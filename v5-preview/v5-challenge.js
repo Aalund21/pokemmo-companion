@@ -208,6 +208,80 @@ function guideActionTiming(run,route,guide,now=Date.now()){
 function guideActionTarget(route,key){
  const hits=guideActionOptions(route).filter(x=>x.key===key);return hits.length===1?hits[0]:null;
 }
+// Map-only aliases never mark a trainer defeated or alter story evidence.
+const guideMapAliases=Object.freeze({
+ 'nuvema-bianca-house':["unova:nuvema-town","interaction:unova:nuvema-town:bianca-house-dialogue","npcs"],
+ 'nuvema-cheren-lab':["unova:nuvema-town","interaction:unova:nuvema-town:cheren-lab-dialogue","npcs"],
+ 'route1-bianca-check':["unova:route-1","interaction:unova:route-1:bianca-encounter-dialogue","npcs"],
+ 'wellspring-rescue':["unova:wellspring-cave","interaction:unova:wellspring-cave:cheren-rescue-dialogue","npcs"],
+ 'opelucid-dialogue':["unova:opelucid-city","interaction:unova:opelucid-city:drayden-before-gym","npcs"],
+ 'dragonspiral-n':["unova:dragonspiral-tower","interaction:unova:dragonspiral-tower:n-summit-scene","npcs"],
+ 'nacrene-basic-badge':['unova:nacrene-city','npc:unova:nacrene-city:gym-leader-lenora'],
+ 'castelia-insect-badge':['unova:castelia-city','npc:unova:castelia-city:gym-leader-burgh'],
+ 'nimbasa-bolt-badge':['unova:nimbasa-city','npc:unova:nimbasa-city:gym-leader-elesa'],
+ 'driftveil-quake-badge':['unova:driftveil-city','npc:unova:driftveil-city:gym-leader-clay'],
+ 'mistralton-jet-badge':['unova:mistralton-city','npc:unova:mistralton-city:gym-leader-skyla'],
+ 'icirrus-freeze-badge':['unova:icirrus-city','npc:unova:icirrus-city:leader-brycen'],
+ 'opelucid-legend-badge':['unova:opelucid-city','npc:unova:opelucid-city:gym-leader-conditional'],
+ 'johto-whitney-badge':['johto:goldenrod-city','npc:johto:goldenrod-city:gym-leader-whitney'],
+ 'accumula-center':["unova:accumula-town","interaction:unova:accumula-town:juniper-center-intro","npcs"],
+ 'celestial-bell':["unova:celestial-tower","interaction:unova:celestial-tower:skyla-rooftop-bell","npcs"],
+ 'briney-transport':["hoenn:route-104","interaction:hoenn:route-104:briney-dewford-boat","npcs"],
+ 'hoenn-slateport-boat':["hoenn:dewford-town","interaction:hoenn:dewford-town:briney-slateport-boat","npcs"],
+ 'hoenn-shipyard':["hoenn:slateport-city","interaction:hoenn:slateport-city:shipyard-story-assistant","npcs"],
+ 'slateport-goods':["hoenn:slateport-city","interaction:hoenn:slateport-city:stern-museum-devon-goods","npcs"],
+ 'lighthouse-jasmine':["johto:glitter-lighthouse","interaction:johto:glitter-lighthouse:jasmine-amphy","npcs"],
+ 'lighthouse-medicine-delivery':["johto:glitter-lighthouse","interaction:johto:glitter-lighthouse:jasmine-amphy","npcs"],
+ 'canalave-library-meeting':["sinnoh:canalave-city","interaction:sinnoh:canalave-city:rowan","npcs"],
+ 'hoenn-lilycove-center':["hoenn:lilycove-city","map-service:bpee:13_6:object0","npcs"],
+ 'hoenn-pacifidlog-center':["hoenn:pacifidlog-town","map-service:bpee:7_0:object0","npcs"],
+ 'elm-egg-delivery':["johto:new-bark-town","elm-everstone","items"],
+ 'azalea-kurt':["johto:azalea-town","fast-ball","items"],
+ 'granite-letter':["hoenn:granite-cave","steel-wing","items"],
+ 'sinnoh-rowan-return':["sinnoh:sandgem-town","rowan-dex","items"],
+ 'cherrygrove-tour':["johto:cherrygrove-city","shoes","items"],
+ 'sinnoh-hq-cyrus':["sinnoh:team-galactic-hq","master-ball","items"],
+ 'hoenn-magma-approach':["hoenn:magma-hideout","npc:hoenn:magma-hideout:maxie-18","trainers"],
+ 'hoenn-aqua-approach':["hoenn:aqua-hideout","npc:hoenn:aqua-hideout:aqua-admin-matt-9","trainers"],
+ 'johto-basement-key':["johto:goldenrod-radio-tower","npc:johto:goldenrod-radio-tower:executive-petrel-area","trainers"],
+ 'hoenn-petalburg-father':["hoenn:petalburg-city","npc:hoenn:petalburg-city:gym-leader-norman","trainers"],
+ 'kanto-forest-north':["kanto:viridian-forest","kanto-forest-north","exits"],
+ 'kanto-rock-tunnel-cross':["kanto:rock-tunnel","kanto-rock-tunnel-cross","exits"],
+ 'kanto-seafoam-cross':["kanto:seafoam-islands","kanto-seafoam-cross","exits"],
+ 'kanto-victory-road-cross':["kanto:victory-road","kanto-victory-road-cross","exits"],
+ 'hoenn-fiery-cross':["hoenn:fiery-path","hoenn-fiery-cross","exits"],
+ 'hoenn-victory-cross':["hoenn:victory-road","hoenn-victory-cross","exits"],
+ 'sinnoh-ravaged-cross':["sinnoh:ravaged-path","sinnoh-ravaged-cross","exits"],
+ 'sinnoh-forest-cross':["sinnoh:eterna-forest","sinnoh-forest-cross","exits"],
+ 'sinnoh-north-coronet-cross':["sinnoh:mt-coronet","sinnoh-north-coronet-cross","exits"],
+ 'sinnoh-victory-cross':["sinnoh:victory-road","sinnoh-victory-cross","exits"]
+});
+function guideMapObjectiveKey(route,key,visit=null){
+ if(!route?.id)return null;
+ const scoped=(kind,id)=>Array.isArray(route[kind])&&route[kind].filter(x=>x.id===id).length===1?JSON.stringify([route.id,kind,id]):null;
+ if(visit==='after-gym'&&route.id==='unova:striaton-city'&&key===null)return scoped('trainers','npc:unova:striaton-city:gym-leader-conditional');
+ if(typeof key!=='string'||key.length>500)return null;
+ let row;try{row=JSON.parse(key)}catch{return null}
+ if(!Array.isArray(row)||row.length!==3||row[0]!==route.id||JSON.stringify(row)!==key)return null;
+ if(['items','trainers'].includes(row[1]))return scoped(row[1],row[2]);
+ const alias=row[1]==='guide-action'&&Object.hasOwn(guideMapAliases,row[2])&&guideMapAliases[row[2]];
+ if(!alias||alias[0]!==route.id||!guideActionTarget(route,key))return null;
+ const kind=alias[2]||'trainers';
+ // Some exact source NPC roles live in the authenticated map registry, not
+ // the route's completion checklist. The map must independently resolve
+ // a unique canonical NPC and marker before opening its floor.
+ return ['npcs','exits'].includes(kind)?JSON.stringify([route.id,kind,alias[1]]):scoped(kind,alias[1]);
+}
+// A live League attempt exposes its actual next opponent with a map-only
+// target. Starting/restarting the attempt never selects a trainer or marks
+// a win, and a stale opponent cannot override the step's exact key.
+function guideMapStepKey(route,target){
+ if(!target||target.done)return null;
+ const key=target.keys?.length===1?target.keys[0]:null;
+ if(target.action||target.visit)return guideMapObjectiveKey(route,key,target.visit);
+ const e=target.leagueEvent;
+ return e?.kind==='victory'&&typeof e.opponent==='string'&&key===JSON.stringify([route.id,'trainers',e.opponent])?guideMapObjectiveKey(route,key):null;
+}
 function storyGuideStatus(run,route,history,now=Date.now()){
  const visit=storyGuideVisit(run,route,now),candidates=storyCandidates(route);
  return candidates.map(x=>{
@@ -1384,5 +1458,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapObjectiveKey,guideMapStepKey,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

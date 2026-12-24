@@ -126,6 +126,28 @@
   });
   return conflicting?null:{x,y,width,height};
  }
+ // Verify the inverse door in the same pinned private release before
+ // pointing at an original crossing endpoint. Any drift fails closed, and
+ // loss of the optional entrance verification never suppresses a valid exit.
+ async function verifyGuideExitTargets({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const goal=targets?.goal;if(goal?.kind!=='exits')return targets;
+  const match=matcher,unit=directory.unit===1?1:32;
+  if(!match||!own(directory.names,goal.section)||!own(directory.names,goal.target))return null;
+  const targetName=directory.names[goal.target];
+  if(typeof targetName!=='string'||targetName!==goal.exitName&&!targetName.startsWith(goal.exitName+' · '))return null;
+  async function inverse(expected,sectionId){
+   if(!expected||!own(directory.names,sectionId))return false;
+   try{
+    const p=await client.section(region,sectionId,release,signal),s=p.section;
+    const marker=match(expected,s.markers);
+    return !!marker&&!!warpHitBox(marker,s,directory.names,unit);
+   }catch{return false}
+  }
+  if(!await inverse(goal.reciprocal,goal.target)||signal?.aborted)return null;
+  const entryVerified=goal.entry&&goal.entryReciprocal?await inverse(goal.entryReciprocal,String(goal.entry.target)):false;
+  if(signal?.aborted)return null;
+  return {...targets,exitRelease:release,entryVerified};
+ }
  // The private pack has independent, unregistered native elevator artwork.
  // Use it only when the exact room has no normal terrain, and never align
  // navigation markers to a diagnostic image without a registered grid.
@@ -667,18 +689,22 @@
     draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':'all',...(warp?{'data-native-exit':'true'}:{})},g);
    }
    exploreArea(id,group,markers);
-   const goal=root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers);
-   const previous=root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.prior,id,nativeMarkers);
-   if(goal&&Number.isFinite(goal.x)&&Number.isFinite(goal.z)){
+   const exit=guideTargets?.goal?.kind==='exits';
+   const exitValid=!exit||guideTargets.exitRelease===release;
+   const goal=exitValid?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers):null;
+   const previous=guideTargets?.prior?.kind!=='exits'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.prior,id,nativeMarkers):null;
+   const entryCandidate=exit&&exitValid&&guideTargets.entryVerified&&!guideTargets.hasPrior&&!guideTargets.prior?root.V5MapNpcCard?.guideWarpMarker?.(guideTargets.goal.entry,nativeMarkers):null;
+   const entrance=entryCandidate&&warpHitBox(entryCandidate,s,directory.names,unit)?entryCandidate:null;
+   if(goal&&Number.isFinite(goal.x)&&Number.isFinite(goal.z)&&(!exit||warpHitBox(goal,s,directory.names,unit))){
     const px=goal.x-x*unit+.5,py=goal.z-z*unit+.5;
     if(px>=0&&py>=0&&px<w&&py<h){
      guidePresentation(true);
-     const points=guideReferenceWalk(s,unit,previous,goal);
+     const points=guideReferenceWalk(s,unit,previous||entrance,goal);
      if(points){
-      const g=draw('g',{'pointer-events':'none',role:'img','aria-label':'Original-map reference walk from previous objective; current walking path unverified','data-guide-reference-path':''});
+      const g=draw('g',{'pointer-events':'none',role:'img','aria-label':entrance?'Original-map reference walk from the documented entrance; current position and walking path unverified':'Original-map reference walk from previous objective; current walking path unverified','data-guide-reference-path':''});
       for(const [color,width] of [['#142a2c','6'],['#85f7cc','3']])draw('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke','stroke-linejoin':'round','stroke-linecap':'round'},g);
      }
-     draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':''});
+     draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':exit?'Next exit · '+guideTargets.goal.exitName+' · original-map reference, current access unverified':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':''});
      info.textContent=points?'Original-map reference walk; current position, facing, access and traversal unverified.':'Next objective marker · original-map position; exact walking path unverified.';
     }
    }
@@ -729,6 +755,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

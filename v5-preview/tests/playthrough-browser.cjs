@@ -790,8 +790,12 @@ async function simpleGameWorkflow(page,origin){
  await findPage(()=>leagueStart.isVisible());
  page.once('dialog',d=>d.accept());await leagueStart.click();
  await findPage(async()=>/Shauntal/i.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Record loss',exact:true}).isVisible());
+ const leagueMap=main.locator('iframe[title="Pokémon League area map"]');
+ assert.deepEqual(JSON.parse(new URL(await leagueMap.getAttribute('src'),origin).searchParams.get('goal')),['unova:pokemon-league','trainers','npc:unova:pokemon-league:elite-four-shauntal-1']);
+
  page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
  await findPage(()=>leagueStart.isVisible());
+ assert.equal(new URL(await leagueMap.getAttribute('src'),origin).searchParams.has('goal'),false);
  page.once('dialog',d=>d.accept());await leagueStart.click();
  for(const name of [/Caitlin/i,/Shauntal/i,/Grimsley/i,/Marshal/i]){
   assert.equal(await nextArea("N's Castle").count(),0);

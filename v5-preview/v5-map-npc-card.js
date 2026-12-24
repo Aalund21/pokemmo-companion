@@ -132,44 +132,79 @@ function regionalInteractionCandidate(m,ref){
 }
 // A Guide destination is a canonical objective in one exact area, not a
 // fuzzy trainer name or floor hint. Multiple native candidates fail closed.
+// Exact original crossing endpoints and their inverse doors from approved
+// native metadata. These are reference destinations, not live access claims.
+const guideCrossingRefs=Object.freeze({
+ "kanto:viridian-forest|kanto-forest-north":{"section":"1_0","target":"15_3","area":"Viridian Forest","region":"Kanto","exitName":"Route 2","goal":{"key":"w2","type":"warp","status":"linked","x":5,"z":9,"target":"15_3","arrival":[7,10]},"reciprocal":{"key":"w1","type":"warp","status":"linked","x":7,"z":10,"target":"1_0","arrival":[5,9]},"entry":{"key":"w0","type":"warp","status":"linked","x":29,"z":62,"target":"15_0","arrival":[7,1]},"entryReciprocal":{"key":"w3","type":"warp","status":"linked","x":7,"z":1,"target":"1_0","arrival":[29,62]}},
+ "kanto:rock-tunnel|kanto-rock-tunnel-cross":{"section":"1_81","target":"3_28","area":"Rock Tunnel","region":"Kanto","exitName":"Route 10","goal":{"key":"w5","type":"warp","status":"linked","x":18,"z":37,"target":"3_28","arrival":[8,57]},"reciprocal":{"key":"w1","type":"warp","status":"linked","x":8,"z":57,"target":"1_81","arrival":[18,37]}},
+ "kanto:seafoam-islands|kanto-seafoam-cross":{"section":"1_83","target":"3_38","area":"Seafoam Islands","region":"Kanto","exitName":"Route 20","goal":{"key":"w3","type":"warp","status":"linked","x":6,"z":21,"target":"3_38","arrival":[60,8]},"reciprocal":{"key":"w0","type":"warp","status":"linked","x":60,"z":8,"target":"1_83","arrival":[6,21]}},
+ "kanto:victory-road|kanto-victory-road-cross":{"section":"1_40","target":"3_42","area":"Victory Road","region":"Kanto","exitName":"Route 23","goal":{"key":"w6","type":"warp","status":"linked","x":48,"z":12,"target":"3_42","arrival":[18,28]},"reciprocal":{"key":"w1","type":"warp","status":"linked","x":18,"z":28,"target":"1_40","arrival":[48,12]}},
+ "hoenn:fiery-path|hoenn-fiery-cross":{"section":"24_14","target":"0_27","area":"Fiery Path","region":"Hoenn","exitName":"Route 112","goal":{"key":"w1","type":"warp","status":"linked","x":26,"z":4,"target":"0_27","arrival":[22,10]},"reciprocal":{"key":"w5","type":"warp","status":"linked","x":22,"z":10,"target":"24_14","arrival":[26,4]},"entry":{"key":"w0","type":"warp","status":"linked","x":26,"z":36,"target":"0_27","arrival":[11,36]},"entryReciprocal":{"key":"w4","type":"warp","status":"linked","x":11,"z":36,"target":"24_14","arrival":[26,36]}},
+ "hoenn:victory-road|hoenn-victory-cross":{"section":"24_43","target":"0_8","area":"Victory Road","region":"Hoenn","exitName":"Ever Grande City","goal":{"key":"w1","type":"warp","status":"linked","x":39,"z":5,"target":"0_8","arrival":[18,27]},"reciprocal":{"key":"w3","type":"warp","status":"linked","x":18,"z":27,"target":"24_43","arrival":[39,5]}},
+ "sinnoh:ravaged-path|sinnoh-ravaged-cross":{"section":"254","target":"346","area":"Ravaged Path","region":"Sinnoh","exitName":"Route 204","goal":{"key":"w1","type":"warp","status":"linked","x":28,"z":44,"target":346,"arrival":[180,698]},"reciprocal":{"key":"w0","type":"warp","status":"linked","x":180,"z":698,"target":254,"arrival":[28,44]}},
+ "sinnoh:eterna-forest|sinnoh-forest-cross":{"section":"203","target":"349","area":"Eterna Forest","region":"Sinnoh","exitName":"Route 205","goal":{"key":"w2","type":"warp","status":"linked","x":86,"z":36,"target":349,"arrival":[259,524]},"reciprocal":{"key":"w1","type":"warp","status":"linked","x":259,"z":524,"target":203,"arrival":[86,36]},"entry":{"key":"w0","type":"warp","status":"linked","x":28,"z":86,"target":347,"arrival":[206,581]},"entryReciprocal":{"key":"w0","type":"warp","status":"linked","x":206,"z":581,"target":203,"arrival":[28,86]}},
+ "sinnoh:mt-coronet|sinnoh-north-coronet-cross":{"section":"217","target":"383","area":"Mt. Coronet","region":"Sinnoh","exitName":"Route 216","goal":{"key":"w1","type":"warp","status":"linked","x":2,"z":18,"target":383,"arrival":[375,403]},"reciprocal":{"key":"w0","type":"warp","status":"linked","x":375,"z":403,"target":217,"arrival":[2,18]}},
+ "sinnoh:victory-road|sinnoh-victory-cross":{"section":"244","target":"172","area":"Victory Road","region":"Sinnoh","exitName":"Pokémon League","goal":{"key":"w8","type":"warp","status":"linked","x":34,"z":5,"target":172,"arrival":[853,582]},"reciprocal":{"key":"w3","type":"warp","status":"linked","x":853,"z":582,"target":244,"arrival":[34,5]}}
+});
+function guideWarpMarker(expected,markers){
+ if(!expected||!Array.isArray(markers)||markers.filter(m=>m?.key===expected.key).length!==1)return null;
+ const m=markers.find(m=>m.key===expected.key);
+ return m.type==='warp'&&m.status==='linked'&&m.x===expected.x&&m.z===expected.z&&String(m.target)===String(expected.target)&&Array.isArray(m.arrival)&&m.arrival.length===2&&m.arrival.every((n,i)=>n===expected.arrival[i])?m:null;
+}
 function parseGuideObjective(raw){
  if(typeof raw!=='string'||raw.length>500)return null;
- try{const a=JSON.parse(raw);return Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&a[0].length<=160&&['items','trainers'].includes(a[1])&&typeof a[2]==='string'&&a[2].length>0&&a[2].length<=200&&JSON.stringify(a)===raw?a:null}catch{return null}
+ try{const a=JSON.parse(raw);return Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&a[0].length<=160&&['items','trainers','npcs','exits'].includes(a[1])&&typeof a[2]==='string'&&a[2].length>0&&a[2].length<=200&&JSON.stringify(a)===raw?a:null}catch{return null}
 }
 function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
  const [,kind,id]=goal,unova=ref.region==='Unova';
+ if(kind==='exits'){
+  const exit=guideCrossingRefs[ref.routeId+'|'+id];
+  return exit&&exit.area===ref.area&&exit.region===ref.region?{...exit,kind,id,key:exit.goal.key,expected:'warp'}:null;
+ }
  if(kind==='items'&&(!Array.isArray(ref.collectibles)||!Array.isArray(ref.gifts))||ref.mapObjectiveItemLinks!==undefined&&!Array.isArray(ref.mapObjectiveItemLinks))return null;
- const rows=kind==='trainers'?ref.trainers:[...ref.collectibles,...ref.gifts];
+ const rows=kind==='trainers'?ref.trainers:kind==='npcs'?ref.npcs:[...ref.collectibles,...ref.gifts];
  if(!Array.isArray(rows)||rows.filter(r=>r?.id===id).length!==1||!rows.some(r=>r?.id===id&&!r.identityUnknown&&!r.stageUnresolved))return null;
  const hits=[];
- function push(section,key,script,expected){
+ function push(section,key,script,expected,sharedGuideTarget){
   if(typeof section!=='string'||!/^\d+(?:_\d+)?$/.test(section)||typeof key!=='string'||!key.length||key.length>100||!(Number.isSafeInteger(script)||script==='unresolved'))return;
-  hits.push({section,key,script,expected,id,kind,area:ref.area,region:ref.region});
+  hits.push({section,key,script,expected,id,kind,area:ref.area,region:ref.region,...(sharedGuideTarget?{sharedGuideTarget}:{})});
  }
  if(kind==='items')for(const r of ref.mapObjectiveItemLinks||[])if(r.id===id&&['item','hidden'].includes(r.kind))push(r.section,r.key,r.script,r.kind);
  for(const [key,link] of Object.entries(ref.mapInteractionLinks||{})){
   if(!link||!['gift','interaction'].includes(link.kind))continue;
-  const belongs=kind==='trainers'?link.trainerId===id:unova?
+  const belongs=kind==='trainers'?link.trainerId===id:kind==='npcs'?link.kind==='interaction'&&(unova?link.id===id:link.npcId===id):unova?
    link.kind==='gift'&&link.id===id||link.kind==='interaction'&&(ref.npcs||[]).filter(n=>n.id===link.id).length===1&&(ref.npcs||[]).some(n=>n.id===link.id&&n.itemIds?.includes(id)):
    Array.isArray(link.giftIds)&&link.giftIds.includes(id);
   if(!belongs)continue;
   const sep=key.indexOf(':');if(sep<=0)continue;
-  push(key.slice(0,sep),unova?key:key.slice(sep+1),link.script,unova?link.kind:'interaction');
+  push(key.slice(0,sep),unova?key:key.slice(sep+1),link.script,unova?link.kind:'interaction',link.sharedGuideTarget);
  }
  if(unova&&kind==='trainers')for(const [script,trainer] of Object.entries(ref.scriptLinks||{}))if(trainer===id&&/^\d+$/.test(script)&&Number.isSafeInteger(Number(script)))hits.push({section:null,key:null,script:Number(script),expected:'native-trainer',id,kind,area:ref.area,region:ref.region});
- return hits.length===1?hits[0]:null;
+ // Only the specifically source-reviewed conditional Striaton actors may
+ // share a target. A missing variant or different tile still fails closed.
+ if(unova&&ref.routeId==='unova:striaton-city'&&kind==='trainers'&&id==='npc:unova:striaton-city:gym-leader-conditional'&&hits.length===3&&hits.every(h=>h.section==='7'&&h.sharedGuideTarget==='striaton-one-corresponding-leader'&&h.expected==='interaction')&&new Set(hits.map(h=>h.key)).size===3&&['7:actor:1','7:actor:2','7:actor:3'].every(key=>hits.some(h=>h.key===key)))return {...hits[0],key:null,script:null,sharedMembers:hits};
+ return hits.length===1&&!hits[0].sharedGuideTarget?hits[0]:null;
 }
 function guideObjectiveMarker(descriptor,section,markers){
  if(!descriptor||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
+ if(descriptor.kind==='exits')return guideWarpMarker(descriptor.goal,markers);
+ if(descriptor.sharedMembers){
+  const members=descriptor.sharedMembers;
+  if(!Array.isArray(members)||members.length!==3||new Set(members.map(m=>m.key)).size!==3)return null;
+  const hits=members.map(member=>guideObjectiveMarker({...member,sharedMembers:undefined},section,markers));
+  if(hits.some(m=>!m||m.sharedGuideTarget!==descriptor.sharedGuideTarget||m.type!=='actor'||!Number.isFinite(m.x)||!Number.isFinite(m.y)||m.x!==hits[0].x||m.y!==hits[0].y))return null;
+  // Location only, deliberately not an arbitrary member's sprite.
+  return {x:hits[0].x,y:hits[0].y,sharedGuideTarget:descriptor.sharedGuideTarget};
+ }
  if(descriptor.key!==null&&markers.filter(m=>m?.key===descriptor.key).length!==1)return null;
  const hits=markers.filter(m=>{
   if(m.script!==descriptor.script)return false;
   if(descriptor.expected==='native-trainer')return m.type==='actor';
   if(m.key!==descriptor.key||m.referenceCandidate!==true||m.referenceArea!==undefined&&m.referenceArea!==descriptor.area||descriptor.region!=='Unova'&&m.referenceArea!==descriptor.area)return false;
   if(['item','hidden'].includes(descriptor.expected))return m.itemRefId===descriptor.id&&itemKind(m)===descriptor.expected;
-  return m.referenceKind===descriptor.expected&&(descriptor.kind!=='trainers'||m.referenceTrainer===true)&&(m.type==='actor'||m.type==='object'||m.type==='interactable'||m.type==='background');
+  return m.referenceKind===descriptor.expected&&(descriptor.kind!=='trainers'||m.referenceTrainer===true)&&(descriptor.kind!=='npcs'||descriptor.region==='Unova'||m.referenceNpc===true)&&(m.type==='actor'||m.type==='object'||m.type==='interactable'||m.type==='background');
  });
  return hits.length===1?hits[0]:null;
 }
@@ -313,6 +348,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker};
-else root.V5MapNpcCard={mount,itemKind,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
+else root.V5MapNpcCard={mount,itemKind,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
 })(globalThis);

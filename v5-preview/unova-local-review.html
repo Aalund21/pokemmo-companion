@@ -135,7 +135,7 @@ async function loadGuideTargets(region,area,signal){
   if(!res.ok)return null;
   const ref=await readHostedCatalog(res);if(ref.region!==region||ref.area!==area&&ref.requestedArea!==area)return null;
   const destination=card.guideObjectiveDescriptor(ref,goal);
-  return destination?{goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal'))}:null;
+  return destination?{goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal')),hasPrior:q.get('hasPrior')==='1'||q.has('fromGoal')}:null;
  }catch{return null}
 }
 async function openSelectiveRegion(name,target=null){
@@ -149,7 +149,9 @@ async function openSelectiveRegion(name,target=null){
  try{
   const signal=AbortSignal.any([attempt.signal,AbortSignal.timeout(30000)]);
   const [{release,directory},loadedGuideTargets]=await Promise.all([client.start(viewer.codes[name],signal),loadGuideTargets(name,target?.name,signal)]);if(!live())return;
-  const guideTargets=loadedGuideTargets?.goal?.section&&Object.hasOwn(directory.names,loadedGuideTargets.goal.section)?loadedGuideTargets:null;
+  let guideTargets=loadedGuideTargets?.goal?.section&&Object.hasOwn(directory.names,loadedGuideTargets.goal.section)?loadedGuideTargets:null;
+  if(guideTargets?.goal?.kind==='exits')guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+  if(!live())return;
   if(guideTargets)target={name:directory.names[guideTargets.goal.section],id:guideTargets.goal.section,release};
   selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
   selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,guideTargets,onBack:openHosted,onLegacy:()=>showPrivateRegion(name),onStatus:message=>{if(sequence===next)status.textContent=message}});
@@ -756,12 +758,18 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    if(ref)drawReferenceCorridor(ref);
    return;
   }
-  if(!guideApproach&&!guideTo&&guideTargets?.goal){
-   const m=guideGoalMarker(area,v);if(!m||!Number.isFinite(m.x)||!Number.isFinite(m.y)||m.x<0||m.y<0||m.x>=v.w||m.y>=v.h)return;
-   const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';
-   pin.setAttribute('role','img');pin.setAttribute('aria-label','Next objective · original-map reference location, current placement unverified');
-   pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.boxShadow='0 0 0 1px #14273b';
-   pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return;
+  if(!guideTo&&guideTargets?.goal){
+   const m=guideGoalMarker(area,v);
+   if(m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h){
+    // Preserve the reviewed outdoor building approach. In the actual target
+    // room (Bianca's house) the same selected Guide step now pins the actor.
+    if(guideApproach){const approaches=approachMarks(area,v);if(approaches.length===1)drawReferenceCorridor(approachReference(catalog.version,guideFrom,guideApproach,v,approaches[0]));}
+    const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';
+    pin.setAttribute('role','img');pin.setAttribute('aria-label','Next objective · original-map reference location, current placement unverified');
+    pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.boxShadow='0 0 0 1px #14273b';
+    pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return;
+   }
+   if(!guideApproach)return;
   }
   const hits=guideApproach?approachMarks(area,v):guideExitMarks(area,v);
   if(hits.length!==1)return;
