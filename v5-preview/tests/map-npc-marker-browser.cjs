@@ -79,7 +79,12 @@ const {chromium}=require('playwright');
      ['267:actor:1',/Concordia[\s\S]+N’s childhood/],
      ['154:actor:12',/Nurse Shery[\s\S]+Battle[\s\S]+Return to Nurse Shery for healing/],
      ['196:actor:8',/Doctor Wayne[\s\S]+Battle[\s\S]+check his dialogue for party healing/],
-     ['340:actor:4',/Nurse Sachiko[\s\S]+Check her dialogue after winning/]
+     ['340:actor:4',/Nurse Sachiko[\s\S]+Check her dialogue after winning/],
+     ['329:actor:14',/Elesa \(drawbridge scene\)[\s\S]+bridge-opening scene/],
+     ['194:actor:1',/Clay \(entrance web\)[\s\S]+clears the web/],
+     ['193:actor:3',/Cheren \(container scene\)[\s\S]+Defeat the required Plasma Grunts/],
+     ['193:actor:0',/Team Plasma \(Cold Storage container\)[\s\S]+first story visit/],
+     ['165:actor:0',/Ghetsis \(Relic Castle story scene\)[\s\S]+not the later Ryoku quest/]
     ]){
      const r=unovaDeskRecords.find(x=>x.key===key);
      const marker={type:'actor',key,script:r.script,...unovaDeskAnnotation(r.area,key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})};
