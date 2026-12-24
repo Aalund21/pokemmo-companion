@@ -1028,9 +1028,12 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   // 32-pixel tiles; never upsample a mixed/missing set or enlarge large maps.
   const limit=Math.floor(4096/Math.max(v.w,v.h)),basePx=Math.min(v.kind==='diagnostic'?256:512,limit);
   const candidate=v.kind==='diagnostic'?v.w===2&&v.h===2&&v.cells.length===1&&v.cells[0].size===2:
-   v.kind==='native'&&v.w*v.h<=8&&Math.max(v.w,v.h)<=4&&v.cells.length>0&&v.cells.every(c=>c.size===1);
+   v.kind==='native'&&v.w*v.h<=8&&Math.max(v.w,v.h)<=4&&v.cells.length===v.w*v.h&&new Set(v.cells.map(c=>c.x+','+c.y)).size===v.cells.length&&v.cells.every(c=>c.size===1);
   const canUseDensity=candidate&&limit>=1024;
-  const originalCssWidth=preserveCamera?canvas.clientWidth:0;
+  // Restoring a previous map uses its saved zoom, not the width of
+  // the different map currently being replaced. Preserve CSS width only
+  // for a same-map layer redraw whose backing density actually changes.
+  const originalCssWidth=preserveCamera&&restoredCamera==null?canvas.clientWidth:0,originalBackingWidth=canvas.width;
   let px=basePx;
   const ctx=canvas.getContext('2d');
   function prepareCanvas(){canvas.width=v.w*px;canvas.height=v.h*px;ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);}
@@ -1051,7 +1054,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    loaded.length=0;
    // When a layer changes density, preserve the displayed map width and
    // camera instead of moving the user's hit targets or resetting the zoom.
-   if(originalCssWidth&&zoom)zoom=originalCssWidth/canvas.width;
+   if(originalCssWidth&&zoom&&originalBackingWidth!==canvas.width)zoom=originalCssWidth/canvas.width;
    scale();[viewport.scrollLeft,viewport.scrollTop]=savedCamera;
   }
   if(!failures){interiorFit=indoorBounds(ctx,v);if(interiorFit){viewport.setAttribute('data-interior-fit','');scale();[viewport.scrollLeft,viewport.scrollTop]=savedCamera;}}
