@@ -1444,6 +1444,13 @@ test('reusable farm sites are separate area references; native berry actors neve
  assert.equal(berryPlotReference('Kanto','Route 104'),null);
  assert.equal(berryPlotReference('Sinnoh','Route 205 · other'),null);
  assert.equal(berryPlotReference('__proto__','Route 205'),null);
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../unova-local-review.html'),'utf8'),start=html.indexOf(' function scopedFeatures('),end=html.indexOf(' function renderFeature(',start);
+ const scoped=new Function('globalThis',html.slice(start,end)+';return scopedFeatures;')({V5MapNpcCard:{berryPlotReference}});
+ const city={name:'Mistralton City',features:[]},farm=berryPlotReference('Unova',city.name);
+ assert.deepEqual(scoped(city),[farm]);assert.deepEqual(city.features,[]);
+ assert.deepEqual(scoped({...city,features:[farm]}),[farm]);
+ assert.deepEqual(scoped({name:'Route 1',features:[]}),[]);
+
  const refs=regionalFeatureReferences('Sinnoh','Fuego Ironworks');assert.equal(refs.filter(r=>r.kind==='Farming reference').length,1);
  assert.match(refs.find(r=>r.kind==='Farming reference').note,/4 plots/);
  const native={type:'regional',key:'o14',sectionId:'347',role:'Berry interaction',script:2800},ref={area:'Route 205',region:'Sinnoh'};

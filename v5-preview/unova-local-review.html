@@ -587,7 +587,14 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  const featureTitle=el('h2','',featureDialog),featureBody=el('div','',featureDialog);
  function closeFeatures(){if(featureDialog.open)featureDialog.close()}
  featureDialog.onclick=e=>{if(e.target!==featureDialog)return;const r=featureDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeFeatures()};
- function scopedFeatures(a){return Array.isArray(a?.features)?a.features.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.note==='string'&&typeof f.historical==='boolean').slice(0,100):[]}
+ function scopedFeatures(a){
+  const rows=Array.isArray(a?.features)?a.features.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.note==='string'&&typeof f.historical==='boolean').slice(0,100):[];
+  // Farm reports share one client-side reference registry with the regional
+  // viewer. Keep the publisher's isolated server catalog dependency-free.
+  const farm=globalThis.V5MapNpcCard?.berryPlotReference?.('Unova',a?.name);
+  if(farm&&!rows.some(f=>f.id===farm.id)&&rows.length<100)rows.push(farm);
+  return rows;
+ }
  function renderFeature(f,parent){
   const row=el('section','',parent);row.style.margin='10px 0';
   el('strong',f.name,row);el('div',String(f.kind||'Feature')+' · '+(f.historical?'Past event reference':'Area reference; current availability unverified'),row);
