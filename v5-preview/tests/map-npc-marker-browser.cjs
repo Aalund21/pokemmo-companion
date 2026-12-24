@@ -534,6 +534,40 @@ const {chromium}=require('playwright');
      await card.getByRole('button',{name:'Hidden item · Leftovers',exact:true}).click();await read(/Leftovers[\s\S]+Hidden item/);
      await page.evaluate(()=>phaseView.dispose());
     }
+    // Exact reviewed multi-room routes in two other regions. Build
+    // canonical endpoint cards with synthetic walked terrain, not private art.
+    for(const [code,region,area,unit,ids,labels,bounds,doors,first,last] of [
+     ['CPUE','Sinnoh','Old Chateau',32,['296','295','298','299'],['Old Chateau · Dining area','Old Chateau · section 295','Old Chateau · Corridor','Old Chateau · Back west room'],[[0,0,2,1],[0,0,1,1],[0,0,2,1],[0,0,1,1]],[[['w0',19,11],['w2',9,5]],[['w3',9,2],['w0',19,5]],[['w1',4,2],['w0',4,7]]],['items','rare-candy'],['items','dread-plate']],
+     ['BPEE','Hoenn','Ever Grande City',1,['16_0','16_5','16_1'],['Ever Grande City · section 16_0','Ever Grande City · section 16_5','Ever Grande City · section 16_1'],[[0,0,13,14],[0,0,11,13],[0,0,13,14]],[[['w1',6,2],['w0',5,12]],[['w1',5,2],['w0',6,13]]],['trainers','npc:hoenn:ever-grande-city:elite-four-sidney'],['trainers','npc:hoenn:ever-grande-city:elite-four-phoebe']]
+    ]){
+     const ref=readFirst(area,region),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),V=require('../v5-incremental-map-viewer.js');
+     const prior=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...first])),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...last]));
+     assert(prior&&goal);assert.equal(prior.section,ids[0]);assert.equal(goal.section,ids.at(-1));
+     const rooms=Object.fromEntries(ids.map((id,index)=>{const b=bounds[index];return [id,{bounds:b,complete_terrain:true,walkGridUnit:unit,walkGrid:Buffer.alloc((b[2]-b[0])*(b[3]-b[1])*unit*unit,3).toString('base64'),cells:[{x:0,z:0,w:b[2],h:b[3]}],markers:[]}]}));
+     const annotate=(d,kind,id)=>{const r=(kind==='items'?R.regionalRecords:R.regionalActorRecords).find(x=>x.code===code&&x.section===d.section&&x.key===d.key&&(kind==='items'?x.id:x.trainerId)===id);assert(r);return regionalMarkerAnnotation(code,d.section,{...r,...(kind==='items'?{nativeItemName:r.originalName||r.name}:{nativeFacingMode:'fixed movement type',nativeInitialFacing:'south'})})};
+     rooms[ids[0]].markers.push(annotate(prior,...first));rooms[ids.at(-1)].markers.push(annotate(goal,...last));
+     for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+     const directory={names:Object.fromEntries(ids.map((id,i)=>[id,labels[i]])),groups:{[area]:ids},unit},release='a'.repeat(64);
+     const fixturePlan=await V.planGuidePortalConnection({client:{async section(_,id){return {section:rooms[id]}}},region:code,release,directory,targets:{goal,prior},matcher:Q.guideObjectiveMarker});assert.deepEqual(fixturePlan?.rooms.map(r=>r.section),ids);
+     await page.evaluate(async ({code,region,ids,rooms,release,directory,goal,prior})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{
+       if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+       const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});
+      });
+      const portalJourney=await api.planGuidePortalConnection({client,region:code,release,directory,targets:{goal,prior}});
+      window.reviewedCorridorView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal,prior,portalJourney},onBack:()=>{},onLegacy:()=>{}});
+      return reviewedCorridorView.open(ids[0]);
+     },{code,region,ids,rooms,release,directory,goal,prior});
+     for(let i=0;i<ids.length;i++){
+      await page.locator('[data-guide-objective-pin]').waitFor();
+      const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});
+      assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+      if(i+1<ids.length)await page.getByRole('button',{name:'Open '+labels[i+1],exact:true}).click();
+     }
+     assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next objective/);
+     await page.evaluate(()=>reviewedCorridorView.dispose());
+    }
     // Dojo balls are different selected objects, but the reward choice is exclusive.
     const dojo=storyActors.filter(r=>r.code==='BPRE'&&r.section==='14_2'&&['object4','object5','object6'].includes(r.key)).map(r=>{
      const {key,type,script,role,x,z,graphics,nativeTrainerName,nativeTrainerClass}=r;

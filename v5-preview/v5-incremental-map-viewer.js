@@ -426,35 +426,53 @@
   if(a.markers.filter(m=>m.key===door.key).length!==1||b.markers.filter(m=>m.key===back.key).length!==1)return null;
   return [door,back];
  }
- // Reviewed original Pokémon Tower 3F–6F stair chain. The Marowak
- // gate to 7F is deliberately outside this reference; no live story unlock
- // is assumed. Only fetch two intermediate rooms after a direct plan fails.
- const towerFloors=['1_90','1_91','1_92','1_93'];
- const towerPortals=[{key:'w1',x:18,z:10},{key:'w0',x:4,z:10},{key:'w1',x:18,z:10}];
- const portalIdentity=m=>({key:m.key,x:m.x,z:m.z,target:m.target,arrival:[...m.arrival]});
- async function planReviewedTowerChain({client,region,release,directory,targets,signal,first,last,source,destination,from,to,group,unit}){
-  if(region!=='BPRE'||unit!==1||targets.goal.area!=='Pokémon Tower'||targets.goal.region!=='Kanto')return null;
-  const a=towerFloors.indexOf(from),b=towerFloors.indexOf(to),delta=a<b?1:-1;
-  if(a<0||b<0||Math.abs(a-b)<2)return null;
-  const floors=[];for(let i=a;;i+=delta){const id=towerFloors[i];
-   if(!group.ids.includes(id)||directory.names[id]!=='Pokémon Tower · '+(i+3)+'F')return null;
-   floors.push(id);if(i===b)break;
+ // Exact reviewed original corridors, never a generic region-wide inferred route.
+ // Each pair below has source-supported scope, occupied reciprocal portals and
+ // a tested local collision segment on every room. Conditional puzzle routes
+ // and the Tower 7F Marowak gate remain out of scope. League paths cover ONLY
+ // consecutive forward opponents, not skipped or reversed battles.
+ const reviewedCorridors=Object.freeze([{"region":"BPRE","unit":1,"area":"Pokémon Tower","sections":["1_90","1_91","1_92","1_93"],"labels":["Pokémon Tower · 3F","Pokémon Tower · 4F","Pokémon Tower · 5F","Pokémon Tower · 6F"],"doors":[[["w1",18,10],["w1",18,10]],[["w0",4,10],["w0",4,10]],[["w1",18,10],["w1",18,10]]]},{"region":"CPUE","unit":32,"area":"Old Chateau","sections":["296","295","298","299"],"labels":["Old Chateau · Dining area","Old Chateau · section 295","Old Chateau · Corridor","Old Chateau · Back west room"],"doors":[[["w0",19,11],["w2",9,5]],[["w3",9,2],["w0",19,5]],[["w1",4,2],["w0",4,7]]],"pairs":[["rare-candy","items","dread-plate","items"],["honey","items","dread-plate","items"]]},{"region":"CPUE","unit":32,"area":"Iron Island","sections":["290","289","291"],"labels":["Iron Island · B1F left room","Iron Island · 1F","Iron Island · B1F right room"],"doors":[[["w0",15,3],["w1",4,3]],[["w2",8,3],["w2",2,3]]],"pairs":[["protector","items","escape-rope","items"]]},{"region":"CPUE","unit":32,"area":"Eterna City","sections":["65","76","77"],"labels":["Eterna City","Eterna City · section 76","Eterna City · section 77"],"doors":[[["w4",315,548],["w0",11,12]],[["w1",15,3],["w0",8,3]]],"pairs":[["super","items","recycle","items"]]},{"region":"BPEE","unit":1,"area":"Ever Grande City","sections":["16_0","16_5","16_1"],"labels":["Ever Grande City · section 16_0","Ever Grande City · section 16_5","Ever Grande City · section 16_1"],"doors":[[["w1",6,2],["w0",5,12]],[["w1",5,2],["w0",6,13]]],"pairs":[["npc:hoenn:ever-grande-city:elite-four-sidney","trainers","npc:hoenn:ever-grande-city:elite-four-phoebe","trainers"]],"forwardOnly":true},{"region":"BPEE","unit":1,"area":"Ever Grande City","sections":["16_1","16_6","16_2"],"labels":["Ever Grande City · section 16_1","Ever Grande City · section 16_6","Ever Grande City · section 16_2"],"doors":[[["w1",6,2],["w0",5,12]],[["w1",5,2],["w0",6,13]]],"pairs":[["npc:hoenn:ever-grande-city:elite-four-phoebe","trainers","npc:hoenn:ever-grande-city:elite-four-glacia","trainers"]],"forwardOnly":true},{"region":"BPEE","unit":1,"area":"Ever Grande City","sections":["16_2","16_7","16_3"],"labels":["Ever Grande City · section 16_2","Ever Grande City · section 16_7","Ever Grande City · section 16_3"],"doors":[[["w1",6,2],["w0",5,12]],[["w1",5,2],["w0",6,13]]],"pairs":[["npc:hoenn:ever-grande-city:elite-four-glacia","trainers","npc:hoenn:ever-grande-city:elite-four-drake","trainers"]],"forwardOnly":true},{"region":"BPEE","unit":1,"area":"Ever Grande City","sections":["16_3","16_8","16_4"],"labels":["Ever Grande City · section 16_3","Ever Grande City · section 16_8","Ever Grande City · section 16_4"],"doors":[[["w1",6,2],["w0",5,33]],[["w1",5,2],["w0",6,12]]],"pairs":[["npc:hoenn:ever-grande-city:elite-four-drake","trainers","npc:hoenn:ever-grande-city:champion-wallace","trainers"]],"forwardOnly":true}]);
+ const portalIdentity=m=>({key:m.key,x:m.x,z:m.z,target:m.target,arrival:[...m.arrival],strictReciprocal:true});
+ function reviewedCorridorSpec(region,unit,targets,from,to,group,directory){
+  const hits=[];
+  for(const spec of reviewedCorridors){
+   if(spec.region!==region||codes[targets.goal.region]!==region||spec.unit!==unit||spec.area!==targets.goal.area)continue;
+   const a=spec.sections.indexOf(from),b=spec.sections.indexOf(to),delta=a<b?1:-1;
+   if(a<0||b<0||Math.abs(a-b)<2||Math.abs(a-b)>3||spec.forwardOnly&&delta<0)continue;
+   if(spec.pairs){
+    if(a!==0&&a!==spec.sections.length-1||b!==0&&b!==spec.sections.length-1)continue;
+    const left=delta>0?targets.prior:targets.goal,right=delta>0?targets.goal:targets.prior;
+    if(!spec.pairs.some(([id,kind,last,lastKind])=>left.id===id&&left.kind===kind&&right.id===last&&right.kind===lastKind))continue;
+   }
+   const floors=[];for(let i=a;;i+=delta){
+    const id=spec.sections[i];if(!group.ids.includes(id)||directory.names[id]!==spec.labels[i])break;
+    floors.push(id);if(i===b)break;
+   }
+   if(floors.length===Math.abs(a-b)+1)hits.push({spec,a,delta,floors});
   }
+  return hits.length===1?hits[0]:null;
+ }
+ async function planReviewedCorridor({client,region,release,directory,targets,signal,first,last,source,destination,from,to,group,unit}){
+  const match=reviewedCorridorSpec(region,unit,targets,from,to,group,directory);if(!match)return null;
+  const {spec,a,delta,floors}=match;
   const middle=await Promise.all(floors.slice(1,-1).map(id=>client.section(region,id,release,signal)));
   if(signal?.aborted)return null;
   const sections=[source,...middle.map(p=>p.section),destination],doors=[];
   for(let i=0;i<floors.length-1;i++){
    const pair=reciprocalGuideDoors(sections[i],sections[i+1],floors[i],floors[i+1],directory,unit);
    if(!pair)return null;
-   const expected=towerPortals[Math.min(a+i*delta,a+(i+1)*delta)];
-   if(!expected||pair.some(m=>m.conditional===true||m.oneWay===true||m.key!==expected.key||m.x!==expected.x||m.z!==expected.z||m.arrival[0]!==expected.x||m.arrival[1]!==expected.z||Array.isArray(m.requires)&&m.requires.length))return null;
+   const expected=spec.doors[Math.min(a+i*delta,a+(i+1)*delta)];
+   if(!expected||pair.some((m,index)=>{
+    const [key,x,z]=expected[delta>0?index:1-index],other=expected[delta>0?1-index:index];
+    return !!m.conditional||!!m.oneWay||m.key!==key||m.x!==x||m.z!==z||m.arrival[0]!==other[1]||m.arrival[1]!==other[2]||m.requires!==undefined&&(!Array.isArray(m.requires)||m.requires.length);
+   }))return null;
    doors.push(pair);
   }
   const rooms=[];
   for(let i=0;i<floors.length;i++){
    const entry=i?doors[i-1][1]:null,exit=i<doors.length?doors[i][0]:null;
    const walk=guideReferenceWalk(sections[i],unit,entry||first,exit||last,{portalEndpoints:true});
-   if(!walk||walk.length<2)return null; // no partial multi-room claim
+   if(!walk||walk.length<2)return null;
    rooms.push({section:floors[i],entry:entry?portalIdentity(entry):null,exit:exit?portalIdentity(exit):null,next:exit?floors[i+1]:null});
   }
   return {release,from,to,sourceLeg:true,destinationLeg:true,partial:false,rooms};
@@ -473,7 +491,7 @@
    if(signal?.aborted)return null;
    const a=p.section,b=q.section,first=matcher(prior,from,a.markers),last=matcher(goal,to,b.markers);
    if(!first||!last)return null;
-   const pair=reciprocalGuideDoors(a,b,from,to,directory,unit);if(!pair)return await planReviewedTowerChain({client,region,release,directory,targets,signal,first,last,source:a,destination:b,from,to,group:aGroup,unit});
+   const pair=reciprocalGuideDoors(a,b,from,to,directory,unit);if(!pair)return await planReviewedCorridor({client,region,release,directory,targets,signal,first,last,source:a,destination:b,from,to,group:aGroup,unit});
    const [door,back]=pair;
    const firstLeg=guideReferenceWalk(a,unit,first,door,{portalEndpoints:true}),secondLeg=guideReferenceWalk(b,unit,back,last,{portalEndpoints:true});
    const sourceLeg=!!firstLeg&&firstLeg.length>1,destinationLeg=!!secondLeg&&secondLeg.length>1;
@@ -923,7 +941,7 @@
    const outgoing=journey?.rooms?chainRoom?.exit:journey?.from===id?journey.door:null;
    const incoming=journey?.rooms?chainRoom?.entry:journey?.to===id?journey.back:null;
    const departing=!!outgoing,arriving=!!incoming,nextRoom=chainRoom?.next||journey?.to;
-   const portalMarker=desc=>{if(!desc)return null;const m=root.V5MapNpcCard?.guideWarpMarker?.(desc,nativeMarkers);return m&&warpHitBox(m,s,directory.names,unit)&&m.conditional!==true&&m.oneWay!==true?m:null};
+   const portalMarker=desc=>{if(!desc)return null;const m=root.V5MapNpcCard?.guideWarpMarker?.(desc,nativeMarkers);return m&&warpHitBox(m,s,directory.names,unit)&&m.conditional!==true&&m.oneWay!==true&&(!desc.strictReciprocal||m.requires===undefined||Array.isArray(m.requires)&&m.requires.length===0)?m:null};
    const departurePortal=portalMarker(outgoing),arrivalPortal=portalMarker(incoming);
    const portalValid=(!departing||!!departurePortal)&&(!arriving||!!arrivalPortal);
    const goal=departing?(portalValid?departurePortal:null):exitValid?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers):null;

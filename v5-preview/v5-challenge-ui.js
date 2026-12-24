@@ -500,8 +500,9 @@ function activeGuide(r,run,o,ctx,q,g){
   // Saved progress without an exact last objective must not masquerade
   // as a first arrival through the documented room entrance.
   if(prior.length===1||completedKeys.size>0)mapQuery.set('hasPrior','1');
-  const mapPrior=prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
-  if(mapPrior&&!mapLocation.crossArea)mapQuery.set('fromGoal',mapPrior);
+  const leaguePrior=target?.leagueEvent?.kind==='victory'?V5LeagueAttempts.guideReferencePrior(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent):null;
+  const mapPrior=target?.leagueEvent?.kind==='victory'&&r.id==='hoenn:ever-grande-city'?leaguePrior:prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
+  if(mapPrior&&!mapLocation.crossArea){mapQuery.set('fromGoal',mapPrior);mapQuery.set('hasPrior','1');}
  }
 
  let starterMapCue=false;

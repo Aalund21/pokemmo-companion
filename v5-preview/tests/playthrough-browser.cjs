@@ -1010,10 +1010,16 @@ async function hoennOpeningWorkflow(page,origin){
  await mark(/Meet Steven/);await open('Cave of Origin');await mark(/Wallace about Sky Pillar/);await open('Sootopolis City');await open('Pacifidlog Town');await open('Route 131');await open('Sky Pillar');await mark(/Sky Pillar Rayquaza scene/);await open('Route 131');await open('Sootopolis City');await mark(/Sootopolis legendary confrontation/);await mark(/Waterfall/);await mark(/Juan/);
  await open('Mossdeep City');await open('Route 127');await open('Route 128');await open('Ever Grande City');await open('Victory Road');await mark(/Wally/);await mark(/Victory Road north exit/);await open('Pokémon League');await open('Ever Grande City');
  const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,72);
- const start=steps.getByRole('button',{name:'Start attempt',exact:true});page.once('dialog',d=>d.accept());await start.click();await mark(/Sidney/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
+ const start=steps.getByRole('button',{name:'Start attempt',exact:true});
+ const leagueMap=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ const leagueTarget=id=>JSON.stringify(['hoenn:ever-grande-city','trainers','npc:hoenn:ever-grande-city:'+id]);
+ page.once('dialog',d=>d.accept());await start.click();assert.equal((await leagueMap()).get('fromGoal'),null);
+ await mark(/Sidney/);assert.equal((await leagueMap()).get('fromGoal'),leagueTarget('elite-four-sidney'));assert.equal((await leagueMap()).get('goal'),leagueTarget('elite-four-phoebe'));
+ page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),count);
- page.once('dialog',d=>d.accept());await start.click();
- for(const name of [/Sidney/,/Phoebe/,/Glacia/,/Drake/,/Champion Wallace/])await mark(name);
+ page.once('dialog',d=>d.accept());await start.click();assert.equal((await leagueMap()).get('fromGoal'),null);
+ const order=[['elite-four-sidney',/Sidney/],['elite-four-phoebe',/Phoebe/],['elite-four-glacia',/Glacia/],['elite-four-drake',/Drake/],['champion-wallace',/Champion Wallace/]];
+ for(let i=0;i<order.length;i++){assert.equal((await leagueMap()).get('goal'),leagueTarget(order[i][0]));assert.equal((await leagueMap()).get('fromGoal'),i?leagueTarget(order[i-1][0]):null);await mark(order[i][1]);}
  const completed=await page.evaluate(n=>V().drafts.storyEvidenceV5.slice(n),count);
  assert.deepEqual(completed.slice(0,5).map(x=>x.name),['Elite Four Sidney','Elite Four Phoebe','Elite Four Glacia','Elite Four Drake','Champion Wallace']);
  assert.equal(completed.length,6);assert.equal(completed[5].kind,'league-attempt');
