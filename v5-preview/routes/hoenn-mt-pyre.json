@@ -639,5 +639,27 @@
     ],
     "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:mt-pyre:aqua-summit-approach",
+      "name": "Team Aqua Grunt (summit approach)",
+      "location": "Mt. Pyre summit, outside the tower",
+      "kind": "Story interaction",
+      "role": "Defeat the Aqua Grunts needed to reach the summit elders. These four original marker locations describe this one story sequence; individual current PokeMMO roster identities and required battle count are not inferred. Do not battle optional interior trainers just to complete this step.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed PokeMMO story role; original map reference only, current placement and access unverified."
+    },
+    {
+      "id": "interaction:hoenn:mt-pyre:summit-elder",
+      "name": "Summit elder (Magma Emblem)",
+      "location": "Mt. Pyre summit, beside the other elder",
+      "kind": "Story interaction",
+      "role": "After resolving the Team Aqua scene, talk to the elderly woman and receive the Magma Emblem. Confirm receipt in the game. The marker is a reference to the original interaction, not a separate collectible or automatic progress mark.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed PokeMMO story role; original map reference only, current placement and access unverified."
+    }
+  ]
 }

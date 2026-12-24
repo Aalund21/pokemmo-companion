@@ -248,5 +248,17 @@
       "reviewed": "2026-12-20",
       "authority": "Player-documented route; not calibrated map tiles"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:team-galactic-hq:release-switch",
+      "name": "Lake Pokémon release switch",
+      "location": "Galactic HQ control room, immediately behind Saturn",
+      "kind": "Story interaction",
+      "role": "Battle Saturn first, then interact with the switch to release all three captive lake Pokémon. Confirm the release itself before marking the Guide step done. This is the switch, not a second battle or a collectible.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role; original map reference only, current placement and access unverified."
+    }
   ]
 }
