@@ -147,3 +147,44 @@ test('Unova map item references use the exact area and retain floor and requirem
  }
  const open=await start(t,{});assert.equal((await fetch(open+query('Route 9'))).status,404);
 });
+
+
+// Approved exact portal geometry; blank synthetic terrain, no game artwork.
+test('reviewed Guide gate chains require both reciprocal three-tile door pairs',async()=>{
+ const html=await fs.readFile(path.join(__dirname,'../unova-local-review.html'),'utf8');
+ const start=html.indexOf(' function reviewedGuideGate('),end=html.indexOf(' function guideExitMarks(',start);
+ assert.ok(start>=0&&end>start);
+ const gate=new Function(html.slice(start,end)+';return reviewedGuideGate;')();
+ const endpoints=[
+  ['Route 3',321,'0','321:0',6.5,54.5],['Nacrene Gate',27,null,'27:0',15.5,4.5],['Nacrene Gate',27,null,'27:1',1.5,4.5],['Nacrene City',16,'0','16:10',63.5,22.5],
+  ['Accumula Town',397,'0','397:5',.5,7.5],['Accumula Gate',320,null,'320:0',15.5,4.5],['Accumula Gate',320,null,'320:1',1.5,4.5],['Route 2',319,'0','319:0',25.5,39.5]
+ ];
+ const make=()=>{
+  const areas=[];
+  endpoints.forEach(([name,zone,matrix,key,x,y],i)=>{
+   let a=areas.find(a=>a.name===name);
+   if(!a){a={name,views:[{kind:'native',zone,matrix,w:2,h:2,cells:[{x:0,y:0,size:2}],markers:[]}]};areas.push(a);}
+   const [bn,bz,bm,bk,bx,by]=endpoints[i^1];
+   a.views[0].markers.push({key,type:'warp',x:x/32,y:y/32,footprint:[1,3],arrivalKey:bk,destination:{name:bn,zone:bz,matrix:bm,arrival:[bx/32,by/32]}});
+  });return {version:'v122',areas};
+ };
+ for(const [i,j] of [[0,3],[3,0],[4,7],[7,4]]){
+  const c=make(),r=gate(c,endpoints[i][0],endpoints[j][0]);
+  assert.equal(r.first.m.key,endpoints[i][3]);assert.equal(r.second.m.key,endpoints[j^1][3]);
+ }
+ const from='Accumula Town',to='Route 2';
+ assert.equal(gate(make(),from,'Nacrene City'),null);
+ for(const mutate of [
+  c=>{c.version='v123'},
+  c=>{c.areas.find(a=>a.name==='Accumula Gate').views[0].markers[1].oneWay=true},
+  c=>{c.areas.find(a=>a.name==='Accumula Gate').views[0].markers[1].conditional=true},
+  c=>{c.areas.find(a=>a.name==='Accumula Gate').views[0].markers[1].destination.arrival[1]=0},
+  c=>{c.areas.find(a=>a.name==='Accumula Gate').views[0].markers[1].arrivalKey='other'},
+  c=>{c.areas.find(a=>a.name==='Accumula Gate').views[0].markers[0].footprint=[1,1]},
+  c=>{c.areas.find(a=>a.name==='Accumula Gate').views[0].markers[0].x+=1/32},
+  c=>{c.areas.find(a=>a.name==='Accumula Gate').views[0].cells=[{x:0,y:0,size:5/32}]},
+  c=>{const a=c.areas.find(a=>a.name==='Accumula Gate');a.views[0].markers.push({...a.views[0].markers[0]})},
+  c=>{const a=c.areas.find(a=>a.name==='Accumula Gate');a.views.push({...a.views[0]})},
+  c=>{c.areas=c.areas.filter(a=>a.name!=='Route 2')}
+ ]){const c=make();mutate(c);assert.equal(gate(c,from,to),null);}
+});
