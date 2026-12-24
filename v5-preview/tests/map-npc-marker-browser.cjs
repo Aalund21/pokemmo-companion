@@ -389,10 +389,14 @@ const {chromium}=require('playwright');
      ['BPEE','Hoenn','2_4','Oldale Town · Mart','Oldale Town','object0',[0,0,11,8],1,/Poké Mart clerk[\s\S]+Speak to the clerk to buy or sell items[\s\S]+Source-listed shop reference[\s\S]+Poké Ball[\s\S]+Potion/],
      ['IPKE','Johto','68','Cherrygrove City · Mart','Cherrygrove City','o3',[0,0,1,1],32,/Poké Mart clerk \(original specialty counter\)[\s\S]+Check the current PokeMMO inventory[\s\S]+Second vendor listed: Vanity/],
      ['CPUE','Sinnoh','6','Jubilife City · Pokémon Center','Jubilife City','o3',[0,0,1,1],32,/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/],
-     ['BPRE','Kanto','5_3','Viridian City · Mart','Viridian City','object0',[0,0,11,9],1,/Viridian Mart clerk[\s\S]+Parcel[\s\S]+Source-listed shop reference[\s\S]+Poké Ball[\s\S]+Potion/]
+     ['BPRE','Kanto','5_3','Viridian City · Mart','Viridian City','object0',[0,0,11,9],1,/Viridian Mart clerk[\s\S]+Parcel[\s\S]+Source-listed shop reference[\s\S]+Poké Ball[\s\S]+Potion/],
+     ['BPRE','Kanto','1_48','Silph Co. · 2F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
+     ['BPRE','Kanto','1_49','Silph Co. · 3F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt A[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPRE','Kanto','1_50','Silph Co. · 4F','Silph Co.','object6',[0,0,36,22],1,/Full Heal[\s\S]+Visible pickup[\s\S]+West room[\s\S]+4F/],
+     ['BPRE','Kanto','1_42','Rocket Hideout · B1F','Rocket Hideout','background0',[0,0,28,34],1,/PP Up[\s\S]+Hidden item[\s\S]+SE plant below entry[\s\S]+B1F/]
     ]){
-     const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===key);
-     const marker=regionalMarkerAnnotation(code,section,{key,type:rec.type,script:rec.script,role:rec.role,x:rec.x,z:rec.z,graphics:rec.graphics,nativeTrainerName:rec.nativeTrainerName,nativeTrainerClass:rec.nativeTrainerClass});
+     const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===key)||require('../beta-map-content-links.cjs').regionalRecords.find(r=>r.code===code&&r.section===section&&r.key===key);
+     const marker=regionalMarkerAnnotation(code,section,{key,type:rec.type,script:rec.script,role:rec.role,x:rec.x,z:rec.z,graphics:rec.graphics,nativeTrainerName:rec.nativeTrainerName,nativeTrainerClass:rec.nativeTrainerClass,...(rec.originalName?{nativeItemName:rec.originalName}:{})});
      await page.evaluate(({code,region,section,name,group,bounds,unit,marker})=>{
       document.querySelector('main').replaceChildren();
       const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:name},groups:{[group]:[section]},unit};
