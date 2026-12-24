@@ -1031,7 +1031,9 @@
       "location": "House north of market",
       "kind": "Repeatable gift",
       "role": "Daily Heart Scale for showing a requested move from owned TMs or HMs.",
-      "itemIds": [],
+      "itemIds": [
+        "heart-daily"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -1040,10 +1042,10 @@
       "name": "Trader wearing a cap",
       "location": "Second row, right house",
       "kind": "Trade",
-      "role": "Offers level-25 Basculin named Blueeye; required input missing from source; do not assume trade terms.",
+      "role": "Source-documented trade: offer Minccino for Basculin. A PokeMMO walkthrough reports Red-Striped Basculin; another area reference lists Blueeye. Confirm current form, level, and any held item before trading; the previously reported Sitrus Berry is disputed. The older guide reports a later optional battle, not a required story victory.",
       "itemIds": [],
-      "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
-      "verification": "Community reference; current gameplay and exact tile unverified"
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331",
+      "verification": "Two PokeMMO walkthroughs document the exchanged species; current offered form, held item and exact tile remain unresolved."
     },
     {
       "id": "interaction:unova:driftveil-city:expert-belt-npc",
@@ -1051,7 +1053,9 @@
       "location": "Market",
       "kind": "Gift",
       "role": "Show a level-30 Pokémon, according to area item listing.",
-      "itemIds": [],
+      "itemIds": [
+        "expert"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -1061,7 +1065,9 @@
       "location": "House southeast of Pokémon Center",
       "kind": "Collection reward",
       "role": "More than 50 Pokémon seen per area listing.",
-      "itemIds": [],
+      "itemIds": [
+        "shell"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     }

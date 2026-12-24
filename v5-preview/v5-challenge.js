@@ -346,6 +346,7 @@ function guideMapObjectiveKey(route,key,visit=null){
  // and progression remain unchanged. No generic conversion of rewards.
  if(route.id==='hoenn:mt-pyre'&&route.region==='Hoenn'&&row[1]==='items'&&row[2]==='summit-magma-emblem-3'&&route.items?.filter(x=>x.id===row[2]).length===1&&route.items.some(x=>x.id===row[2]&&x.name==='Magma Emblem'&&x.kind==='reward'))return JSON.stringify([route.id,'npcs','interaction:hoenn:mt-pyre:summit-elder']);
  if(route.id==='kanto:route-25'&&route.region==='Kanto'&&row[1]==='items'&&row[2]==='ss-ticket'&&route.items?.filter(x=>x.id===row[2]).length===1&&route.items.some(x=>x.id===row[2]&&x.name==='S.S. Ticket'&&x.kind==='reward'))return JSON.stringify([route.id,'rooms','bill-ticket']);
+ if(route.id==='sinnoh:twinleaf-town'&&route.region==='Sinnoh'&&row[1]==='items'&&row[2]==='parcel'&&route.items?.filter(x=>x.id===row[2]).length===1&&route.items.some(x=>x.id===row[2]&&x.name==='Parcel'&&x.kind==='gift'))return JSON.stringify([route.id,'rooms','sinnoh-parcel']);
  if(['items','trainers'].includes(row[1]))return scoped(row[1],row[2]);
  const alias=row[1]==='guide-action'&&Object.hasOwn(guideMapAliases,row[2])&&guideMapAliases[row[2]];
  if(!alias||alias[0]!==route.id||!guideActionTarget(route,key))return null;

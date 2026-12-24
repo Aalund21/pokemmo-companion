@@ -84,7 +84,10 @@ const {chromium}=require('playwright');
      ['194:actor:1',/Clay \(entrance web\)[\s\S]+clears the web/],
      ['193:actor:3',/Cheren \(container scene\)[\s\S]+Defeat the required Plasma Grunts/],
      ['193:actor:0',/Team Plasma \(Cold Storage container\)[\s\S]+first story visit/],
-     ['165:actor:0',/Ghetsis \(Relic Castle story scene\)[\s\S]+not the later Ryoku quest/]
+     ['165:actor:0',/Ghetsis \(Relic Castle story scene\)[\s\S]+not the later Ryoku quest/],
+     ['317:actor:0',/Potion giver \(girl in grass\)[\s\S]+Potion[\s\S]+second grass patch/],
+     ['345:actor:12',/Parasol Lady \(weather rocks\)[\s\S]+weather-boosting rocks/],
+     ['106:actor:0',/Move lover \(daily Heart Scale\)[\s\S]+Heart Scale[\s\S]+requested TM move/]
     ]){
      const r=unovaDeskRecords.find(x=>x.key===key);
      const marker={type:'actor',key,script:r.script,...unovaDeskAnnotation(r.area,key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})};
@@ -381,6 +384,7 @@ const {chromium}=require('playwright');
     const storyActors=require('../beta-map-content-links.cjs').regionalActorRecords;
     for(const [code,region,section,name,group,markerKey,bounds,pattern] of [
      ['BPRE','Kanto','4_3','Pallet Town · Professor Oak’s lab','Pallet Town','object3',[0,0,13,14],/Professor Oak[\s\S]+Poké Ball[\s\S]+Pokédex/],
+     ['CPUE','Sinnoh','414','Twinleaf Town · Player’s house 1F','Twinleaf Town','o1',[0,0,12,14],/Barry’s mother[\s\S]+Parcel[\s\S]+returning from Sandgem/],
      ['BPEE','Hoenn','17_0','Route 104 · Mr. Briney’s house','Route 104','object0',[0,0,12,9],/Mr. Briney[\s\S]+Dewford/],
      ['BPRE','Kanto','3_57','Memorial Pillar','Memorial Pillar','background0',[0,0,25,60],/Tectonix memorial[\s\S]+TM - Baton Pass[\s\S]+Lemonade/]
     ]){
@@ -698,6 +702,7 @@ const {chromium}=require('playwright');
      ['IPKE','Johto','Cherrygrove City','johto-route29-rival','67','Cherrygrove City','Cherrygrove City'],
      ['IPKE','Johto','Goldenrod Radio Tower','johto-rainbow-wing','190','Radio Tower','Radio Tower · observation deck'],
      ['IPKE','Johto',"Dragon's Den",'johto-rising-badge','288','Dragon’s Den','Dragon’s Den · Shrine'],
+     ['CPUE','Sinnoh','Twinleaf Town','sinnoh-parcel','414','Twinleaf Town','Twinleaf Town · Player’s house 1F'],
      ['CPUE','Sinnoh','Lake Verity','sinnoh-lake-intro','311','Lake Verity','Lake Verity · section 311']
     ]){
      const Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'rooms',id]));assert(goal);

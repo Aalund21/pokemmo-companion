@@ -33,7 +33,7 @@ test('first Unova map slice links only the matching native actor/script; no Town
  const home=ref('Nuvema Town'),first=ref('Route 1'),town=ref('Accumula Town');
  assert.deepEqual(home.roleLinks,{});
  assert.deepEqual(Object.entries(home.mapInteractionLinks).filter(([key,r])=>!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['390:actor:0',2,'xtransceiver'],['396:actor:0',2,'interaction:unova:nuvema-town:juniper'],['392:actor:2',5,'interaction:unova:nuvema-town:bianca-house-dialogue'],['389:actor:4',3,'interaction:unova:nuvema-town:cheren-lab-dialogue']]);
- assert.deepEqual(Object.entries(first.mapInteractionLinks).map(([key,r])=>[key,r.script,r.id]),[['317:actor:2',1,'juniper-pokeball'],['317:actor:4',6,'interaction:unova:route-1:bianca-encounter-dialogue']]);
+ assert.deepEqual(Object.entries(first.mapInteractionLinks).map(([key,r])=>[key,r.script,r.id]),[['317:actor:2',1,'juniper-pokeball'],['317:actor:4',6,'interaction:unova:route-1:bianca-encounter-dialogue'],['317:actor:0',2,'npc-potion']]);
  assert.deepEqual(Object.entries(town.mapInteractionLinks).filter(([key,r])=>!r.id.includes(':center-service-')&&!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['398:actor:2',9,'interaction:unova:accumula-town:juniper-center-intro']]);
  assert.equal(home.npcs.find(n=>n.id.endsWith(':juniper')).itemIds.includes('town-map'),false);
  assert.equal(town.gifts.find(i=>i.id==='gate-pokeball').location.includes('Upstairs'),true);
@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,473);
- assert.equal(new Set(records.map(r=>r.key)).size,473);
+ assert.equal(records.length,476);
+ assert.equal(new Set(records.map(r=>r.key)).size,476);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -303,7 +303,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1947);
+ assert.equal(regionalActorRecords.length,1948);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1408);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1360);
 
@@ -1994,10 +1994,10 @@ test('Unova gift and Plasma scene references retain their exact actors and no ex
  }
 });
 
-test('32 reviewed gift NPC aliases resolve existing markers without duplicate gifts or false walking evidence',()=>{
+test('33 reviewed gift NPC aliases resolve existing markers without duplicate gifts or false walking evidence',()=>{
  const fs=require('node:fs'),R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),bundle=fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const records=R.regionalActorRecords.filter(r=>r.giftNpcAliasId);
- assert.equal(records.length,32);assert.equal(new Set(records.map(r=>r.giftNpcAliasId)).size,32);
+ assert.equal(records.length,33);assert.equal(new Set(records.map(r=>r.giftNpcAliasId)).size,33);
  for(const r of records){
   const ref=lookup(r.area,regions[r.code]),key=r.section+':'+r.key,link=ref.mapInteractionLinks[key],goal=JSON.stringify([ref.routeId,'npcs',r.giftNpcAliasId]),m=R.regionalMarkerAnnotation(r.code,r.section,r);
   assert.equal(link.giftNpcAliasId,r.giftNpcAliasId);assert.equal(m.referenceGift,true);assert.equal(m.referenceNpc,undefined);
@@ -2106,4 +2106,45 @@ test('exact Johto rival appearance and four Sinnoh reference rooms keep current 
    assert.equal(goal.roomOnly,true);assert.equal(M.guideRoomAppearance(goal,section,[{type:'object'}]),null);
   }
  }
+});
+
+
+test('three source-reviewed Unova roles map only their exact native actors and use existing rewards',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),fs=require('node:fs'),path=require('node:path'),lookup=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ for(const [area,key,id,kind,item] of [
+  ['Route 1','317:actor:0','npc-potion','gift','npc-potion'],
+  ['Route 8','345:actor:12','interaction:unova:route-8:weather-parasol-lady','interaction',null],
+  ['Driftveil City','106:actor:0','interaction:unova:driftveil-city:move-lover','interaction','heart-daily']
+ ]){
+  const rows=R.records.filter(r=>r.key===key&&r.area===area);assert.equal(rows.length,1);
+  const row=rows[0],record={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor},m=R.markerAnnotation(area,key,'actor',record);
+  assert.equal(m.referenceCandidate,true);assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceKind,kind);
+  const ref=lookup(area,'Unova'),link=ref.mapInteractionLinks[key];assert.equal(link.id,id);assert.equal(link.kind,kind);
+  if(kind==='interaction'){const npc=ref.npcs.find(n=>n.id===id);assert.ok(npc);assert.deepEqual(npc.itemIds,item?[item]:[]);}
+  if(item){assert.equal(ref.gifts.filter(g=>g.id===item).length,1);const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',item]));assert.equal(goal.key,key);}
+  assert.deepEqual(R.markerAnnotation(area,key,'actor',{...record,sprite:row.sprite+1}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,'actor',{...record,script:row.script+1}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,'actor',{...record,anchor:[...row.anchor.slice(0,3),row.anchor[3]+1]}),{});
+ }
+ const route8=lookup('Route 8','Unova');assert.notEqual(route8.mapInteractionLinks['345:actor:0'].id,route8.mapInteractionLinks['345:actor:12'].id);
+});
+
+test('Twinleaf Parcel opens the player’s house scene with Barry’s mother, not a doorway route',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),C=require('../v5-challenge.js');
+ const route=require('../routes/sinnoh-twinleaf-town.json'),lookup=createReferenceIndex('const V5Routes='+JSON.stringify([route])+';'),ref=lookup('Twinleaf Town','Sinnoh'),key=JSON.stringify([route.id,'items','parcel']);
+ const mapKey=C.guideMapObjectiveKey(route,key),goal=Q.guideObjectiveDescriptor(ref,mapKey);
+ assert.equal(mapKey,JSON.stringify([route.id,'rooms','sinnoh-parcel']));assert.equal(goal.section,'414');
+ assert.equal(C.guideMapObjectiveKey({...route,items:[...route.items,route.items.find(x=>x.id==='parcel')]},key),null);
+ const rows=R.regionalActorRecords.filter(r=>r.code==='CPUE'&&r.section==='414');
+ const mom=rows.find(r=>r.key==='o0'),rivalMom=rows.find(r=>r.key==='o1');
+ assert.deepEqual(mom.giftIds,['journal','running-shoes']);assert.deepEqual(rivalMom.giftIds,['parcel']);
+ const markers=rows.map(r=>R.regionalMarkerAnnotation(r.code,r.section,r));
+ const a=markers.find(m=>m.key==='o1');assert.equal(a.referenceMapOnly,true);
+ const card=Q.regionalInteractionCandidate({...a,type:'regional',sectionId:'414'},ref);
+ assert.deepEqual(card.gifts.map(i=>i.id),['parcel']);assert.equal(card.name,'Barry’s mother');assert.equal(card.giftNpcAliasId,'interaction:sinnoh:twinleaf-town:barrys-mother');
+ assert.equal(Q.guideObjectiveMarker(goal,'414',markers),null);
+ assert.equal(Q.guideRoomAppearance(goal,'414',markers).key,'o1');
+ assert.equal(Q.guideRoomAppearance(goal,'414',[...markers,a]),null);
+ assert.equal(Q.guideRoomAppearance(goal,'414',[{...a,x:7}]),null);
+ assert.equal(V.guideRoomSection({names:{414:goal.label},groups:{'Twinleaf Town':[414]}},goal,Q.guideRoomMatch),'414');
 });

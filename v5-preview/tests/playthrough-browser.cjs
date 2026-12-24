@@ -1070,6 +1070,7 @@ async function sinnohStoryWorkflow(page,origin){
   }else{
    const x=refs.get(event.id),target=x.targets[event.index],key=target?JSON.stringify([area,...target]):JSON.stringify([area,'guide-action',event.id]),button=steps.getByRole('button',{name:'Mark done',exact:true}),n=await count();
    assert.equal(JSON.parse(await button.getAttribute('data-guide-confirm'))[3],key,event.id);
+   if(event.id==='sinnoh-parcel'){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,'rooms','sinnoh-parcel']));assert.match(await main.locator('.guide-step').innerText(),/Barry’s mother/);}
    page.once('dialog',d=>d.accept());await button.click();
    assert.equal(await count(),n+1,event.id);
   }
