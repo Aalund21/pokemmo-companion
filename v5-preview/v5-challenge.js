@@ -210,6 +210,13 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "hoenn-slateport-theft":["hoenn:slateport-city","interaction:hoenn:slateport-city:stern-submarine","npcs"],
+ "hoenn-meteor-falls-scene":["hoenn:meteor-falls","interaction:hoenn:meteor-falls:cozmo-rescue","npcs"],
+ "birch-starter":["hoenn:route-101","interaction:hoenn:route-101:birch-starter-bag","npcs"],
+
+ "acuity-barry":["sinnoh:lake-acuity","interaction:sinnoh:lake-acuity:barry-lake-scene","npcs"],
+ "sinnoh-hq-storage-key":["sinnoh:veilstone-city","interaction:sinnoh:veilstone-city:storage-key-grunt","npcs"],
+
  "fortree-gym-blocker":["hoenn:fortree-city","interaction:hoenn:fortree-city:kecleon-gym-blocker","npcs"],
  "hoenn-sootopolis-steven":["hoenn:sootopolis-city","interaction:hoenn:sootopolis-city:steven-origin","npcs"],
  "origin-wallace":["hoenn:cave-of-origin","interaction:hoenn:cave-of-origin:wallace-sky-pillar","npcs"],
@@ -314,9 +321,12 @@ function guideMapStepKey(route,target){
  const e=target.leagueEvent;
  return e?.kind==='victory'&&typeof e.opponent==='string'&&key===JSON.stringify([route.id,'trainers',e.opponent])?guideMapObjectiveKey(route,key):null;
 }
-// Two reviewed story objectives occur in a neighboring reference area.
+// Reviewed story objectives may occur in a neighboring reference map group.
 // Keep the player's current Guide area and evidence keys unchanged.
 const guideCrossAreaScenes=Object.freeze({
+ 'hoenn:mossdeep-space-center|hoenn-space-center':{region:'Hoenn',area:'Mossdeep City',route:'hoenn:mossdeep-city',npc:'interaction:hoenn:mossdeep-city:steven-space-center'},
+ 'sinnoh:hearthome-city|sinnoh-hearthome-contest':{region:'Sinnoh',area:'Contest Hall',route:'sinnoh:hearthome-city',npc:'interaction:sinnoh:hearthome-city:fantina-contest'},
+ 'sinnoh:sunyshore-city|sunyshore-lighthouse-volkner':{region:'Sinnoh',area:'Vista Lighthouse',route:'sinnoh:sunyshore-city',npc:'interaction:sinnoh:sunyshore-city:volkner-lighthouse'},
  'kanto:rocket-game-corner|kanto-hideout-poster':{region:'Kanto',area:'Celadon City',route:'kanto:celadon-city',npc:'interaction:kanto:celadon-city:game-corner-poster'},
  'johto:goldenrod-city|radio-disguise':{region:'Johto',area:'Goldenrod Tunnel',route:'johto:goldenrod-tunnel',npc:'interaction:johto:goldenrod-tunnel:rocket-uniform-grunt'}
 });

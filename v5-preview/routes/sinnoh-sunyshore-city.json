@@ -847,5 +847,27 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:sunyshore-city:volkner-lighthouse",
+      "name": "Volkner (Vista Lighthouse)",
+      "location": "Vista Lighthouse observation room",
+      "kind": "Story interaction",
+      "role": "Speak with Volkner at the Lighthouse before visiting the Gym; do not mark a Gym victory here.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    },
+    {
+      "id": "interaction:sinnoh:sunyshore-city:flint-arrival",
+      "name": "Flint (Sunyshore arrival)",
+      "location": "City approach",
+      "kind": "Story interaction",
+      "role": "Speak to Flint on arriving in Sunyshore before heading to the Vista Lighthouse. This is not his Elite Four battle.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ]
 }

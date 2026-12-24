@@ -957,5 +957,37 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles; species and exact tiles require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:mossdeep-city:steven-space-center",
+      "name": "Steven (Space Center)",
+      "location": "Space Center 2F, western alcove",
+      "kind": "Story interaction",
+      "role": "Join Steven for the required Team Magma story battle; the encounter counts once. Later Dive is obtained separately at his house.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    },
+    {
+      "id": "interaction:hoenn:mossdeep-city:tabitha-space-center",
+      "name": "Tabitha (Space Center)",
+      "location": "Space Center 2F, western alcove",
+      "kind": "Story interaction",
+      "role": "Part of the Team Magma story confrontation with Steven. Do not count a separate win or infer a trainer lineup.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    },
+    {
+      "id": "interaction:hoenn:mossdeep-city:maxie-space-center",
+      "name": "Maxie (Space Center)",
+      "location": "Space Center 2F, western alcove",
+      "kind": "Story interaction",
+      "role": "Part of the Team Magma story confrontation with Steven. Do not count a separate win or infer a trainer lineup.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ]
 }

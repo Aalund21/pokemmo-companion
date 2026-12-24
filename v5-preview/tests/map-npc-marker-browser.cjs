@@ -562,6 +562,31 @@ const {chromium}=require('playwright');
       await page.evaluate(()=>psyduckView.dispose());
      }
     }
+    // The actual Contest Hall / Vista Lighthouse groups resolve the city's
+    // exact canonical actor through a narrow, region-scoped reference alias.
+    for(const [area,section,npc,name,body] of [
+     ['Contest Hall','117','interaction:sinnoh:hearthome-city:fantina-contest','Fantina (Contest Hall)',/before challenging her Gym/],
+     ['Vista Lighthouse','164','interaction:sinnoh:sunyshore-city:volkner-lighthouse','Volkner (Vista Lighthouse)',/before visiting the Gym/]
+    ]){
+     const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),ref=readFirst(area,'Sinnoh');
+     assert(ref.mapReferenceAlias&&ref.requestedArea===area);
+     const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',npc])),r=R.regionalActorRecords.find(r=>r.npcId===npc),marker=regionalMarkerAnnotation('CPUE',section,r);
+     assert(goal&&marker.referenceMapOnly);assert.equal(goal.section,section);
+     await page.evaluate(({area,section,marker,goal})=>{
+      document.querySelector('main').replaceChildren();
+      const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:area},groups:{[area]:[section]},unit:32};
+      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'CPUE',sectionId:section,payload:{sectionId:section,region:'CPUE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers:[marker]},images:{}}}));
+      window.storyRoomView=api.mount({host:document.querySelector('main'),regionName:'Sinnoh',release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});
+      return storyRoomView.open(section);
+     },{area,section,marker,goal});
+     await page.getByRole('heading',{name:area+' · '+section}).waitFor();
+     await page.locator('[data-guide-objective-pin]').waitFor();
+     assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     const button=page.getByRole('button',{name:'Inspect '+name,exact:true});
+     await button.waitFor();await button.focus();await button.press('Enter');await read(body);
+     await page.evaluate(()=>storyRoomView.dispose());
+    }
     // Exact reviewed multi-room routes in two other regions. Build
     // canonical endpoint cards with synthetic walked terrain, not private art.
     for(const [code,region,area,unit,ids,labels,bounds,doors,first,last] of [

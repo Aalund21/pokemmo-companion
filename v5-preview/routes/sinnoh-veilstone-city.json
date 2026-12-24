@@ -693,5 +693,17 @@
   "coverage": {
     "items": "Eight outdoor table rows reviewed; interior items separate",
     "trainers": "Two separate story grunts; gym and HQ battles separate; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:veilstone-city:storage-key-grunt",
+      "name": "Galactic Grunt (Storage Key)",
+      "location": "Outside the northeast Galactic HQ",
+      "kind": "Story interaction",
+      "role": "Speak with this Grunt to resolve the Storage Key scene, then proceed to the warehouse. This is a story interaction, not a separately assumed battle or pickup.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ]
 }

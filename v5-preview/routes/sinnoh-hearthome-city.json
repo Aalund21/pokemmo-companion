@@ -823,5 +823,17 @@
   "coverage": {
     "items": "Source-listed checkpoints, gameplay verification pending",
     "trainers": "Source-listed battles, exact tiles and species unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:hearthome-city:fantina-contest",
+      "name": "Fantina (Contest Hall)",
+      "location": "Contest Hall lobby",
+      "kind": "Story interaction",
+      "role": "Meet Fantina before challenging her Gym; this conversation is not the Gym battle.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ]
 }
