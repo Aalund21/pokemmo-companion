@@ -151,7 +151,10 @@ async function openSelectiveRegion(name,target=null){
   const [{release,directory},loadedGuideTargets]=await Promise.all([client.start(viewer.codes[name],signal),loadGuideTargets(name,target?.name,signal)]);if(!live())return;
   const variantSections=viewer.guideVariantSections(directory,loadedGuideTargets?.goal);
   let guideTargets=variantSections?{...loadedGuideTargets,variantSections}:loadedGuideTargets?.goal?.section&&Object.hasOwn(directory.names,loadedGuideTargets.goal.section)?loadedGuideTargets:null;
-  if(variantSections){ /* reference views only; no current state or walking route inferred */ }
+  if(guideTargets?.goal?.kind==='rooms'){
+   const room=viewer.guideRoomSection(directory,guideTargets.goal);
+   guideTargets=room?{...guideTargets,prior:null,roomRelease:release}:null;
+  }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits')guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
   else if(guideTargets?.prior){
    const portalJourney=await viewer.planGuidePortalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});

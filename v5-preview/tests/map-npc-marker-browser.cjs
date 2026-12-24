@@ -691,6 +691,29 @@ const {chromium}=require('playwright');
      for(let i=0;i<2;i++){await b.nth(i).focus();await b.nth(i).press('Enter');await read(/Defeat Saturn[\s\S]+press the release switch/);}
      assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);await page.evaluate(()=>captiveView.dispose());
     }
+    // Moving story actors use a validated room reference, never the
+    // staging tile, a walking line or a guessed current game state.
+    for(const [code,region,area,id,section,group,label] of [
+     ['IPKE','Johto','Goldenrod Radio Tower','johto-rainbow-wing','190','Radio Tower','Radio Tower · observation deck'],
+     ['IPKE','Johto',"Dragon's Den",'johto-rising-badge','288','Dragon’s Den','Dragon’s Den · Shrine'],
+     ['CPUE','Sinnoh','Lake Verity','sinnoh-lake-intro','311','Lake Verity','Lake Verity · section 311']
+    ]){
+     const Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'rooms',id]));assert(goal);
+     await page.evaluate(({code,region,section,group,label,goal})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit:32};
+      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const actor={key:goal.appearanceKey,type:'object',script:goal.appearanceScript,graphics:goal.appearanceGraphics,x:goal.appearanceX,z:goal.appearanceZ};
+      const sprite={src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=',w:16,h:16};
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds:[0,0,3,2],complete_terrain:true,cells:[{x:0,z:0}],markers:[actor]},images:{},sprites:{[code]:{[goal.appearanceGraphics]:sprite}}}}));
+      window.sceneRoomView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal,roomRelease:release},onBack:()=>{},onLegacy:()=>{}});return sceneRoomView.open(section);
+     },{code,region,section,group,label,goal});
+     await page.getByText('Moving story scene; exact position and walk unverified.',{exact:false}).waitFor();
+     await page.getByAltText(goal.appearanceName+' · original map appearance',{exact:true}).waitFor();
+     assert.equal(await page.locator('[data-guide-scene-appearance]').count(),1);
+     assert.equal(await page.getByRole('button',{name:'Inspect '+goal.appearanceKey,exact:true}).count(),0);
+     assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     await page.evaluate(()=>sceneRoomView.dispose());
+    }
     // Exact reviewed multi-room routes in two other regions. Build
     // canonical endpoint cards with synthetic walked terrain, not private art.
     for(const [code,region,area,unit,ids,labels,bounds,doors,first,last] of [

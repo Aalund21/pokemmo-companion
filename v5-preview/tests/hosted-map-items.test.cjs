@@ -1919,3 +1919,35 @@ test('source-reviewed approach gate references, theater opener, cable car and HQ
   const npc='interaction:sinnoh:team-galactic-hq:captive-'+name.toLowerCase(),records=R.regionalActorRecords.filter(r=>r.npcId===npc);assert.deepEqual(records.map(x=>x.key),[actor,bg]);assert.equal(records[0].x,records[1].x);assert.equal(records[0].z,records[1].z);for(const r of records){const m={...R.regionalMarkerAnnotation(r.code,r.section,r),type:'regional',sectionId:r.section};const card=Q.regionalInteractionCandidate(m,ref);assert.equal(card.npc.id,npc);assert.deepEqual(card.gifts,[]);assert.equal(card.trainer,undefined);assert.equal(Q.regionalInteractionCandidate({...m,script:r.script+1},ref),null);}assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',npc])),null);
  }
 });
+
+test('moving story scenes open only reviewed rooms and never yield a pin or walking plan',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),lookup=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const M=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js');
+ for(const [region,area,id,section,group,label] of [
+  ['Johto','Goldenrod Radio Tower','johto-rainbow-wing','190','Radio Tower','Radio Tower · observation deck'],
+  ['Johto',"Dragon's Den",'johto-rising-badge','288','Dragon’s Den','Dragon’s Den · Shrine'],
+  ['Sinnoh','Lake Verity','sinnoh-lake-intro','311','Lake Verity','Lake Verity · section 311']
+ ]){
+  const ref=lookup(area,region),key=JSON.stringify([ref.routeId,'rooms',id]),goal=M.guideObjectiveDescriptor(ref,key);
+  assert(goal, id);assert.equal(goal.section,section);assert.deepEqual(M.guideRoomMatch(goal),goal);
+  const dir={names:{[section]:label},groups:{[group]:[section]}};
+  assert.equal(V.guideRoomSection(dir,goal,M.guideRoomMatch),section);
+  assert.equal(V.guideRoomSection({...dir,names:{[section]:label+' changed'}},goal,M.guideRoomMatch),null);
+  assert.equal(V.guideRoomSection({...dir,groups:{...dir.groups,Other:[section]}},goal,M.guideRoomMatch),null);
+  for(const change of [{section:'900'},{region:'Kanto'},{group:'Wrong'},{label:'Wrong'},{x:1},{message:'Fake route'}])
+   assert.equal(V.guideRoomSection(dir,{...goal,...change},M.guideRoomMatch),null);
+  assert.equal(M.guideObjectiveDescriptor({...ref,area:'Wrong'},key),null);
+  assert.equal(M.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'rooms','unknown'])),null);
+  const actor={key:goal.appearanceKey,type:'object',script:goal.appearanceScript,graphics:goal.appearanceGraphics,x:goal.appearanceX,z:goal.appearanceZ};
+  assert.deepEqual(M.guideRoomAppearance(goal,section,[actor]),actor);
+  assert.equal(M.guideRoomAppearance(goal,section,[actor,actor]),null);
+  assert.equal(M.guideRoomAppearance(goal,section,[{...actor,graphics:-1}]),null);
+  assert.equal(M.guideRoomAppearance(goal,'999',[actor]),null);
+  assert.equal(M.guideObjectiveMarker(goal,section,[actor]),null);
+  let calls=0;const opts={client:{async section(){calls++;throw Error('must not request terrain for a room-only scene');}},region:V.codes[region],directory:dir,release:'a'.repeat(64),matcher:M.guideObjectiveMarker};
+  assert.equal(await V.planGuideEntranceConnection({...opts,targets:{goal}}),null);
+  assert.equal(await V.planGuidePortalConnection({...opts,targets:{goal,prior:{...goal,section:'999',kind:'npcs'}}}),null);
+  assert.equal(await V.planGuidePortalConnection({...opts,targets:{prior:goal,goal:{...goal,section:'999',kind:'npcs'}}}),null);
+  assert.equal(calls,0);
+ }
+});

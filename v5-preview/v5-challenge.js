@@ -210,6 +210,9 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "johto-rainbow-wing":["johto:goldenrod-radio-tower","johto-rainbow-wing","rooms"],
+ "johto-rising-badge":["johto:dragon-s-den","johto-rising-badge","rooms"],
+ "sinnoh-lake-intro":["sinnoh:lake-verity","sinnoh-lake-intro","rooms"],
  "hoenn-cable-car":["hoenn:route-112","interaction:hoenn:route-112:cable-car-attendant","npcs"],
  "sinnoh-hq-looker":["sinnoh:team-galactic-hq","interaction:sinnoh:team-galactic-hq:looker-hall","npcs"],
  "johto-kimono-sequence":["johto:ecruteak-city","npc:johto:ecruteak-city:kimono-girl-zuki","trainers"],
@@ -330,7 +333,7 @@ function guideMapObjectiveKey(route,key,visit=null){
  // Some exact source NPC roles live in the authenticated map registry, not
  // the route's completion checklist. The map must independently resolve
  // a unique canonical NPC and marker before opening its floor.
- return ['npcs','exits'].includes(kind)?JSON.stringify([route.id,kind,alias[1]]):scoped(kind,alias[1]);
+ return ['npcs','exits','rooms'].includes(kind)?JSON.stringify([route.id,kind,alias[1]]):scoped(kind,alias[1]);
 }
 // A live League attempt exposes its actual next opponent with a map-only
 // target. Starting/restarting the attempt never selects a trainer or marks
