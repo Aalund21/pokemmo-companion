@@ -490,7 +490,7 @@ function activeGuide(r,run,o,ctx,q,g){
  const subject=step?.keys.length===1?R.checkpoint([r],step.keys[0]):null;
  const look=(subject?.kind==='trainers'&&(step!==target||!leg?.markup)&&(!step.done))?window.v5GuideNpcAppearance?.(r,subject.entry):'';
  const appearance=look?'<div class="flex" aria-label="Reviewed overworld appearance">'+look+'<small>'+esc(leg?.moving&&step===target?'Look for '+subject.entry.name:subject.entry.name+' · Overworld appearance')+'</small></div>':'';
- const mapQuery=new URLSearchParams({region:r.region,area:r.name,guide:'1'});
+ const mapQuery=new URLSearchParams({region:r.region,area:r.id==='unova:shopping-mall-nine'?'Shopping Mall':r.name,guide:'1'});
  // Only an actionable, single canonical objective may request a map marker.
  // Prior is the actual last recorded objective, not the previous display row.
  const mapLocation=C.guideMapStepLocation(r,target),mapGoal=mapLocation?.goal;

@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,441);
- assert.equal(new Set(records.map(r=>r.key)).size,441);
+ assert.equal(records.length,473);
+ assert.equal(new Set(records.map(r=>r.key)).size,473);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -1949,5 +1949,45 @@ test('moving story scenes open only reviewed rooms and never yield a pin or walk
   assert.equal(await V.planGuidePortalConnection({...opts,targets:{goal,prior:{...goal,section:'999',kind:'npcs'}}}),null);
   assert.equal(await V.planGuidePortalConnection({...opts,targets:{prior:goal,goal:{...goal,section:'999',kind:'npcs'}}}),null);
   assert.equal(calls,0);
+ }
+});
+
+test('Unova gift and Plasma scene references retain their exact actors and no extra completion',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js');
+ const groups=[
+  ['Striaton City','6:actor:12','roughneck','alley-dusk-ball',false],
+  ['Striaton City','15:actor:2','schoolboy','school-full-heal',true],
+  ['Nacrene City','25:actor:2','starter-item-choice','seed',true],
+  ['Route 7','337:actor:6','charge-beam-giver','charge-beam',true],
+  ['Icirrus City','119:actor:0','fan-club-chairman','exp',true],
+  ['Mistralton City','111:actor:5','cargo-service-greeter','sharp-beak',true],
+  ['Nimbasa City','88:actor:0','strength-giver','strength',true],
+  ['Nimbasa City','89:actor:2','soothe-bell-giver','soothe',true],
+  ['Nimbasa City','95:actor:0','sun-stone-giver','sun',true],
+  ['Shopping Mall','350:actor:7','worker-thunderstone','thunderstone',true],
+  ['Twist Mountain','198:actor:1','alder','surf',true]
+ ];
+ for(const [area,key,npc,gift,mapOnly] of groups){
+  const a=ref(area),r=R.records.find(r=>r.key===key),m=R.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor});
+  const d=Q.guideObjectiveDescriptor(a,JSON.stringify([a.routeId,'items',gift]));
+  assert.equal(d.key,key);assert.equal(a.mapInteractionLinks[key].id,'interaction:'+a.routeId+':'+npc);
+  assert.equal(!!m.referenceMapOnly,mapOnly);assert(Q.guideObjectiveMarker(d,key.split(':')[0],[{...m,type:'actor',key,script:r.script}]));
+  assert.equal(Q.guideObjectiveMarker(d,key.split(':')[0],[{...m,type:'actor',key,script:r.script+1}]),null);
+ }
+ const mall=ref('Shopping Mall Nine'),pp=Q.guideObjectiveDescriptor(mall,JSON.stringify([mall.routeId,'items','pp-up']));
+ assert.equal(pp.key,'351:actor:1');assert.equal(mall.mapInteractionLinks['350:actor:7'].id,'interaction:unova:shopping-mall-nine:worker-thunderstone');
+ const anville=ref('Anville Town');assert.equal(Q.guideObjectiveDescriptor(anville,JSON.stringify([anville.routeId,'items','rare-candy'])).key,'421:actor:0');
+ const cave=ref('Chargestone Cave');assert.equal(Q.guideObjectiveDescriptor(cave,JSON.stringify([cave.routeId,'items','nugget'])),null); // grouped brothers never pick a member
+ for(const [area,id,keys] of [
+ ['Wellspring Cave','plasma-rescue',[2,3,4,5].map(i=>'324:actor:'+i)],
+ ['Dreamyard','plasma-munna-rescue',['152:actor:11']],
+ ['Pinwheel Forest','plasma-chase',[5,24,25,26].map(i=>'155:actor:'+i)],
+ ['Chargestone Cave','plasma-b1f-story',[3,4,5,6,7,10,11].map(i=>'196:actor:'+i)],
+ ['Chargestone Cave','plasma-b2f-return',[6,7].map(i=>'197:actor:'+i)]
+ ]){
+  const a=ref(area),n=a.npcs.find(n=>n.id==='interaction:'+a.routeId+':'+id);
+  assert(n);assert.deepEqual(n.itemIds,[]);
+  for(const key of keys){const r=R.records.find(r=>r.key===key);assert(r.referenceMapOnly);assert.equal(a.mapInteractionLinks[key].id,n.id);assert.equal(a.mapInteractionLinks[key].trainerId,undefined);}
+  if(keys.length>1)assert.equal(Q.guideObjectiveDescriptor(a,JSON.stringify([a.routeId,'npcs',n.id])),null);
  }
 });
