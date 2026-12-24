@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,383);
- assert.equal(new Set(records.map(r=>r.key)).size,383);
+ assert.equal(records.length,400);
+ assert.equal(new Set(records.map(r=>r.key)).size,400);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -106,7 +106,8 @@ test('second Unova slice binds scoped interactions and pickup requirements, leav
  assert.deepEqual(route2.collectibles.find(i=>i.id==='southwest-candy').requires,['Strength']);
  assert.deepEqual(d.collectibles.find(i=>i.id==='east-repel').requires,['Cut']);
  assert.equal(route3.collectibles.find(i=>i.id==='great-ball').kind,'hidden');
- for(const id of ['east-potion','east-ball','northwest-potion','northwest-ball','mom-shoes','crate-awake-w','heal-ball']){
+ for(const [id,key] of Object.entries({'east-potion':'319:actor:13','east-ball':'319:actor:7','northwest-potion':'319:actor:6','northwest-ball':'319:actor:12'}))assert.equal(records.find(r=>r.area==='Route 2'&&r.id===id).key,key);
+ for(const id of ['mom-shoes','crate-awake-w','heal-ball']){
   assert.equal(records.some(row=>['Route 2','Striaton City','Dreamyard','Route 3'].includes(row.area)&&row.id===id),false,id);
  }
 });
@@ -173,7 +174,7 @@ test('desert and castle markers leave disputed or removed pickups out; preserve 
  assert.equal(r.mapInteractionLinks['181:actor:0'].id,'interaction:unova:relic-castle:ryoku');
  assert.equal(d.mapInteractionLinks['158:actor:1'].id,'interaction:unova:desert-resort:soft-sand-giver');
  assert.equal(records.find(x=>x.area==='Relic Castle'&&x.id==='elixir-5').key,'161:interactable:0');
- assert.equal(records.some(x=>x.area==='Relic Castle'&&x.id==='revive-8'),false);
+ assert.equal(records.find(x=>x.area==='Relic Castle'&&x.id==='revive-8').key,'163:actor:1');
 });
 
 test('Nimbasa to Cold Storage markers distinguish hidden items, uncertain TMs, and random rewards',()=>{
@@ -186,7 +187,8 @@ test('Nimbasa to Cold Storage markers distinguish hidden items, uncertain TMs, a
  assert.ok(!records.some(r=>r.area==='Driftveil Drawbridge'));
  assert.equal(records.find(r=>r.area==='Route 16'&&r.id==='payback').key,'383:actor:9');
  assert.deepEqual(ref('Route 16').collectibles.find(i=>i.id==='payback').requires,['Strength']);
- assert.ok(!records.some(r=>r.area==='Route 5'&&['ball','hyper'].includes(r.id)));
+ assert.equal(records.find(r=>r.area==='Route 5'&&r.id==='ball').key,'329:actor:16');
+ assert.equal(records.find(r=>r.area==='Route 5'&&r.id==='hyper').key,'329:actor:2');
  assert.deepEqual(ref('Route 16').collectibles.find(i=>i.id==='rare').requires,['Cut']);
  assert.deepEqual(ref('Driftveil City').collectibles.find(i=>i.id==='water').requires,['Surf']);
  assert.equal(records.find(r=>r.key==='191:interactable:1').id,'super-out');
@@ -250,12 +252,13 @@ test('remaining Unova post-story references keep duplicate names and uncertain i
  const {records}=require('../beta-map-content-links.cjs');
  assert.equal(records.find(r=>r.key==='232:actor:0').id,'forest-revive-3');
  assert.equal(records.find(r=>r.key==='232:actor:7').id,'forest-revive-7');
- assert.ok(!records.some(r=>r.area==='Giant Chasm'&&['cave-star-piece-2','cave-star-piece-3'].includes(r.id)));
+ assert.equal(records.find(r=>r.area==='Giant Chasm'&&r.id==='cave-star-piece-2').key,'231:actor:4');
+ assert.equal(records.find(r=>r.area==='Giant Chasm'&&r.id==='cave-star-piece-3').key,'231:actor:5');
  assert.equal(ref('Route 14').mapInteractionLinks['374:actor:5'].id,'interaction:unova:route-14:giallo');
  assert.equal(ref('Undella Town').mapInteractionLinks['412:actor:1'].id,'interaction:unova:undella-town:dive-giver');
  assert.equal(ref('Marvelous Bridge').mapInteractionLinks['263:actor:6'].id,'interaction:unova:marvelous-bridge:patrat-shuffle');
  assert.ok(!records.some(r=>r.area==='Village Bridge')); // rail diagnostic view not addressable as native tile map
- assert.ok(!records.some(r=>r.area==='Abundant Shrine'&&r.id==='tm-ally-switch-1')); // disputed TM
+ assert.equal(records.find(r=>r.area==='Abundant Shrine'&&r.id==='tm-ally-switch-1').key,'376:actor:7'); // exact original position, source TM name conflict remains documented
 });
 
 test('regional pickup candidates bind only the exact immutable region, marker, script and position',()=>{
@@ -1348,4 +1351,37 @@ test('six Unova maps expose twenty added item associations, correct Timer Ball, 
  assert.equal(records.some(r=>r.area==='Chargestone Cave'&&r.id==='thunder'),false,'Original Thunder Stone anchor is outside rendered artwork; do not mark it on Timer Ball');
  assert.equal(records.some(r=>r.area==='Twist Mountain'&&['revive','ether'].includes(r.id)),false,'Original anchors not in rendered artwork');
  assert.equal(ref.collectibles('Pinwheel Forest').items.filter(x=>x.name==='Ether').length,1);
+});
+test('seventeen newly reviewed Unova pickups resolve exact distinct source associations while preserving old objective IDs',()=>{
+ const {records,markerAnnotation}=require('../beta-map-content-links.cjs'),{guideObjectiveDescriptor,guideObjectiveMarker}=require('../v5-map-npc-card.js');
+ const expected={'Route 2':{'east-potion':'319:actor:13','east-ball':'319:actor:7','northwest-ball':'319:actor:12','northwest-potion':'319:actor:6'},'Cold Storage':{'dive':'191:interactable:0'},'Relic Castle':{'revive-8':'163:actor:1'},'Icirrus City':{'great':'113:interactable:9','timer':'113:interactable:10'},'Mistralton City':{'parlyz':'107:interactable:3','repel':'107:interactable:4'},'Route 12':{'big-mushroom':'368:interactable:5'},'Route 5':{'hyper':'329:actor:2','ball':'329:actor:16'},'Undella Bay':{'stardust':'240:interactable:0'},'Abundant Shrine':{'tm-ally-switch-1':'376:actor:7'},'Giant Chasm':{'cave-star-piece-2':'231:actor:4','cave-star-piece-3':'231:actor:5'}};
+ const seen=new Set();
+ for(const [area,ids] of Object.entries(expected)){
+  const r=ref(area);assert(r,area);
+  for(const [id,key] of Object.entries(ids)){
+   const rows=records.filter(x=>x.area===area&&x.id===id);
+   assert.equal(rows.length,1,area+' '+id);const row=rows[0];assert.equal(row.key,key);
+   assert(!seen.has(key));seen.add(key);
+   const desc=guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'items',id]));
+   assert(desc,area+' '+id);assert.equal(desc.key,key);
+   const marker={key,type:row.type,kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
+   Object.assign(marker,markerAnnotation(area,key,row.type,marker));
+   assert.equal(guideObjectiveMarker(desc,desc.section,[marker])?.key,key);
+   assert(row.evidence&&row.originalItemSource&&row.originalName&&row.source,key);
+  }
+ }
+ assert.equal(seen.size,17);
+ const c=ref('Cold Storage').collectibles.find(v=>v.id==='dive');assert.match(c.location,/East dark grass/);
+ const r5=ref('Route 5').collectibles;
+ assert.equal(r5.find(v=>v.id==='hyper').name,'Super Potion');
+ assert.equal(r5.find(v=>v.id==='ball').kind,'item');
+ const g=ref('Giant Chasm').collectibles;
+ assert.equal(g.find(v=>v.id==='cave-star-piece-2').name,'Stardust');assert.equal(g.find(v=>v.id==='cave-star-piece-3').name,'Stardust');
+ assert.equal(g.find(v=>v.id==='cave-star-piece-5').name,'Star Piece');
+ for(const [area,ids] of [['Village Bridge',['calcium','great-ball','hp-up','full-restore']],['P2 Laboratory',['dubious-disc-area-inside-laboratory']],['Undella Bay',['pearl']]]){
+  for(const id of ids){assert(!records.some(x=>x.area===area&&x.id===id),area+' '+id)}
+ }
+ const raw=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
+ const routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1));
+ for(const area of ['cold-storage','route-5','giant-chasm'])assert.deepEqual(routes.find(x=>x.id==='unova:'+area),require('../routes/unova-'+area+'.json'));
 });
