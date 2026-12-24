@@ -696,11 +696,49 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  function inspectLandmark(m){if(m.featureId&&['footage-registration','hypothesis'].includes(m.type)&&openFeatures(m))return;details.open=true;markerDetail.replaceChildren();el('p',m.label,markerDetail);const note=m.type==='footage-registration'||m.type==='hypothesis'?'MMO placement reference, not confirmed.':m.type==='warp'||m.type==='adjacent'?'Destination map unavailable or ambiguous; PokeMMO activation unverified.':'Original map / placement reference; PokeMMO activation unverified.';el('p',note,markerDetail);info.textContent=m.label+' · '+note}
  // Only a unique, non-conditional exit in this source area can carry an
  // instruction pin. Neighboring chunks alone are not walkability evidence.
+ // Only the two source-reviewed ordinary route gates; never invent a
+ // shortcut or infer a new gate from a name. Both reciprocal pairs must
+ // still match the approved catalog, including their entire door footprint.
+ function reviewedGuideGate(catalog,from,to){
+  if(catalog.version!=='v122')return null;
+  const gates=[
+   [['Route 3',321,'0','321:0',6.5,54.5],['Nacrene Gate',27,null,'27:0',15.5,4.5],['Nacrene Gate',27,null,'27:1',1.5,4.5],['Nacrene City',16,'0','16:10',63.5,22.5]],
+   [['Accumula Town',397,'0','397:5',.5,7.5],['Accumula Gate',320,null,'320:0',15.5,4.5],['Accumula Gate',320,null,'320:1',1.5,4.5],['Route 2',319,'0','319:0',25.5,39.5]]
+  ];
+  const match=gates.find(g=>g[0][0]===from&&g[3][0]===to||g[3][0]===from&&g[0][0]===to);
+  if(!match)return null;
+  const ends=match[0][0]===from?match:[...match].reverse();
+  const find=([name,zone,matrix,key,x,y])=>{
+   const areas=catalog.areas.filter(a=>a.name===name);if(areas.length!==1)return null;
+   const views=areas[0].views.filter(v=>v.kind==='native'&&v.zone===zone&&(v.matrix??null)===matrix);if(views.length!==1)return null;
+   const v=views[0],markers=(v.markers||[]).filter(m=>m.key===key);if(markers.length!==1)return null;
+   const m=markers[0];
+   if(m.type!=='warp'||m.conditional||m.oneWay||m.x!==x/32||m.y!==y/32||m.footprint?.length!==2||m.footprint[0]!==1||m.footprint[1]!==3)return null;
+   if(![0,1,2].every(j=>{const px=m.x-.5/32,py=m.y-.5/32+j/32;return px>=0&&py>=0&&px<v.w&&py<v.h&&v.cells?.some(c=>px>=c.x&&py>=c.y&&px<c.x+c.size&&py<c.y+c.size)}))return null;
+   return {area:areas[0],v,m};
+  };
+  const rows=ends.map(find);if(rows.some(x=>!x)||rows[1].v!==rows[2].v)return null;
+  const connected=(a,b)=>{
+   const d=a.m.destination;
+   if(!d||d.name!==b.area.name||d.zone!==b.v.zone||(d.matrix??null)!==(b.v.matrix??null)&&d.matrix!=null||a.m.arrivalKey!==b.m.key||d.arrival?.length!==2||d.arrival[0]!==b.m.x||d.arrival[1]!==b.m.y)return false;
+   const matches=b.area.views.filter(v=>v.zone===d.zone&&(d.matrix==null||v.matrix===d.matrix));
+   return matches.length===1&&matches[0]===b.v;
+  };
+  if(!connected(rows[0],rows[1])||!connected(rows[1],rows[0])||!connected(rows[2],rows[3])||!connected(rows[3],rows[2]))return null;
+  return {first:rows[0],second:rows[2]};
+ }
  function guideExitMarks(a,v){
-  if(!guideLayer||a?.name!==guideFrom||v?.kind!=='native')return [];
-  return (v.markers||[]).filter(m=>!m.conditional&&m.destination?.name===guideTo&&
+  if(!guideLayer||v?.kind!=='native')return [];
+  const direct=a?.name===guideFrom?(v.markers||[]).filter(m=>!m.conditional&&m.destination?.name===guideTo&&
    (m.type==='warp'||(m.type==='adjacent'&&m.walkable===true))&&resolveConnection(m)&&
-   Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h);
+   Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h):[];
+  if(direct.length)return direct;
+  const chain=reviewedGuideGate(catalog,guideFrom,guideTo);
+  if(!chain)return [];
+  // Don't offer a gated alternative when the initial source now has a
+  // direct exit (including an ambiguous one) to the final destination.
+  if(chain.first.area.views.some(w=>(w.markers||[]).some(m=>!m.conditional&&m.destination?.name===guideTo&&(m.type==='warp'||m.type==='adjacent'&&m.walkable===true)&&resolveConnection(m))))return [];
+  return [chain.first,chain.second].filter(r=>r.area===a&&r.v===v).map(r=>r.m);
  }
  // v122 has the outside door on 390. The bedroom is the other end of its stairs.
  function guideRoom(a,v){
@@ -878,9 +916,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const m=hits[0],ref=guideApproach?approachReference(catalog.version,guideFrom,guideApproach,v,m):referenceCorridor(catalog.version,guideFrom,guideTo,v,m);
   drawReferenceCorridor(ref);
   const pin=el('div','',guideLayer);pin.id='guideNextMapPin';
-  const targetName=guideApproach?ref.name:guideTo;
+  const targetName=guideApproach?ref.name:m.destination.name;
   pin.setAttribute('role','img');pin.setAttribute('aria-label',(guideApproach?'Next building: ':'Next exit: ')+targetName);
   pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+  if(!guideApproach&&(area?.name!==guideFrom||targetName!==guideTo))return 'Next exit: '+targetName+'. Original-map doorway reference; exact walking path unverified.';
  }
  function layoutExits(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||section.hidden)return;
