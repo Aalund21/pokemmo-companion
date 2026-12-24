@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,409);
- assert.equal(new Set(records.map(r=>r.key)).size,409);
+ assert.equal(records.length,418);
+ assert.equal(new Set(records.map(r=>r.key)).size,418);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -107,7 +107,7 @@ test('second Unova slice binds scoped interactions and pickup requirements, leav
  assert.deepEqual(d.collectibles.find(i=>i.id==='east-repel').requires,['Cut']);
  assert.equal(route3.collectibles.find(i=>i.id==='great-ball').kind,'hidden');
  for(const [id,key] of Object.entries({'east-potion':'319:actor:13','east-ball':'319:actor:7','northwest-potion':'319:actor:6','northwest-ball':'319:actor:12'}))assert.equal(records.find(r=>r.area==='Route 2'&&r.id===id).key,key);
- for(const id of ['mom-shoes','crate-awake-w','heal-ball']){
+ for(const id of ['mom-shoes','heal-ball']){
   assert.equal(records.some(row=>['Route 2','Striaton City','Dreamyard','Route 3'].includes(row.area)&&row.id===id),false,id);
  }
 });
@@ -1381,7 +1381,7 @@ test('seventeen newly reviewed Unova pickups resolve exact distinct source assoc
  const g=ref('Giant Chasm').collectibles;
  assert.equal(g.find(v=>v.id==='cave-star-piece-2').name,'Stardust');assert.equal(g.find(v=>v.id==='cave-star-piece-3').name,'Stardust');
  assert.equal(g.find(v=>v.id==='cave-star-piece-5').name,'Star Piece');
- for(const [area,ids] of [['Village Bridge',['calcium','great-ball','hp-up','full-restore']],['P2 Laboratory',['dubious-disc-area-inside-laboratory']],['Undella Bay',['pearl']]]){
+ for(const [area,ids] of [['Village Bridge',['calcium','great-ball','hp-up','full-restore']],['P2 Laboratory',['dubious-disc-area-inside-laboratory']]]){
   for(const id of ids){assert(!records.some(x=>x.area===area&&x.id===id),area+' '+id)}
  }
  const raw=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
@@ -1543,5 +1543,27 @@ test('all three remaining early Route 3 pickups bind the exact original sprite a
   assert.equal(m.itemRefId,id);assert.equal(m.nativeItemName,name);
   assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])).key,key);
   assert.deepEqual(markerAnnotation('Route 3',key,'actor',{...native,sprite:sprite===110?210:110}),{});
+ }
+});
+
+test('late Unova shore, Dreamyard and Route 9 source pickups are distinct and exact; no original-only Max Ether is invented',()=>{
+ const {records,markerAnnotation}=require('../beta-map-content-links.cjs'),{guideObjectiveDescriptor}=require('../v5-map-npc-card.js'),{hiddenHeightAlias}=require('../beta-map-catalog.cjs'),source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(source);
+ const cases=[['Striaton City','route3-zinc','6:interactable:4'],['Dreamyard','west-ball','152:actor:15'],['Dreamyard','crate-awake-w','153:interactable:2'],['Route 9','mall-lemonade','348:interactable:5'],['Route 9','hp-up','348:actor:6'],['Route 9','full-restore','348:actor:7'],['Undella Bay','pearl','240:interactable:1'],['Abundant Shrine','tinymushroom-4','376:interactable:4'],['Route 13','pearl','370:interactable:3']];
+ for(const [area,id,key] of cases){
+  const r=records.find(r=>r.key===key),native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor},ref=lookup(area,'Unova'),m=markerAnnotation(area,key,r.type,native);
+  assert.equal(m.itemRefId,id);assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])).key,key);
+  assert.deepEqual(markerAnnotation(area,key,r.type,{...native,script:r.script+1}),{});
+ }
+ const route=JSON.parse(source.slice(source.indexOf('['),source.lastIndexOf(']')+1)).find(r=>r.id==='unova:route-9');
+ assert.deepEqual(route,require('../routes/unova-route-9.json'));
+ const ref=lookup('Route 9','Unova');
+ assert.equal(ref.collectibles.length,3);
+ assert(ref.collectibles.filter(i=>['hp-up','full-restore'].includes(i.id)).every(i=>i.requirementsUnknown===true));
+ assert(!ref.collectibles.some(i=>i.name==='Max Ether'));
+ // Both shoreline alternate elevations must match the exact reviewed source.
+ for(const [primary,alt,zone,script,anchor,x,z,map,ay,by] of [['240:interactable:1','240:interactable:3',240,8110,[24,9,5,11],773,299,247,-80,-84],['370:interactable:3','370:interactable:10',370,8103,[23,8,5,7],741,263,92,-80,-84]]){
+  const base={kind:'interactable',script,condition:2,rail:0,x,z,zone,matrix:0,map,conditional:true,anchor};
+  const a={...base,key:primary,y:ay},b={...base,key:alt,y:by},native={[primary]:a,[alt]:b},keys=[primary,alt];
+  assert.equal(hiddenHeightAlias(alt,zone,native,keys),true);assert.equal(hiddenHeightAlias(alt,zone,{...native,[alt]:{...b,y:by-1}},keys),false);
  }
 });

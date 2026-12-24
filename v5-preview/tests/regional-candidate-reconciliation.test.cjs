@@ -27,9 +27,9 @@ test('source-reconciled cave and route items preserve gates and original identif
  a.deepEqual(iron.map(x=>x.historicalId).sort(),['iron-plate','strength']);
  const restoredIron=get('sinnoh:iron-island');a.equal(restoredIron.items.length,25);a.equal(restoredIron.items.filter(x=>x.name==='Star Piece').length,5);a.equal(restoredIron.items.filter(x=>x.name==='Iron Plate').length,1);a.equal(restoredIron.items.filter(x=>x.name==='HM - Strength').length,1);
 });
-test('Route 9 promotes only the two sourced pickups; other historical leads remain unverified',()=>{
+test('Route 9 restores source-confirmed HP Up and Full Restore while preserving historical Fling and Lemonade aliases',()=>{
  const r=get('unova:route-9');A.validate([r]);
- for(const id of ['fling','lemonade','hp-up','full-restore']){
+ for(const id of ['fling','lemonade']){
   const q=find(r.id,id);a.ok(q);a.equal(q.requirementsUnknown,true);a.equal(q.status,'historical-review-only');a.equal(r.items.some(i=>i.id===id),false);
  }
  a.match(find(r.id,'lemonade').location,/hidden status/);
@@ -39,8 +39,9 @@ test('Route 9 promotes only the two sourced pickups; other historical leads rema
  const acquisitions=(name)=>A.acquisition([r],name).map(({item})=>item.id);
  a.deepEqual(acquisitions('TM - Fling'),['baseball-fling']);
  a.deepEqual(acquisitions('Lemonade'),['mall-lemonade']);
- a.deepEqual(acquisitions('HP Up'),[]);
- a.deepEqual(acquisitions('Full Restore'),[]);
+ a.deepEqual(acquisitions('HP Up'),['hp-up']);
+ a.deepEqual(acquisitions('Full Restore'),['full-restore']);
+ for(const id of ['hp-up','full-restore']){const i=r.items.find(i=>i.id===id);a.equal(find(r.id,id),undefined);a.equal(i.requirementsUnknown,true);a.match(i.source,/^https:\/\//);}
  a.equal(r.items.find(i=>i.id==='mall-lemonade').kind,'hidden');
  a.equal(r.map.coordinates,null);
  const cards=A.npcInteractionCards(r).filter(n=>n.linked.some(i=>i.id==='baseball-fling'));
