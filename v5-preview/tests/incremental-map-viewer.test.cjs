@@ -629,3 +629,98 @@ test('split reference surfaces have clear directional labels while only detailed
  const names={'345':'Route 204','346':'Route 204'};
  assert.equal(searchPlaces(placeRows('Sinnoh',names),'Route 204 north')[0].id,'346');
 });
+
+
+test('nine entrance display defaults keep original section identity and reject stale labels',()=>{
+ const cases=[
+ [
+  "Kanto",
+  "Mt. Ember",
+  "1_97",
+  "Mt. Ember",
+  "Mt. Ember · section 1_97",
+  "Mt. Ember · Exterior"
+ ],
+ [
+  "Johto",
+  "Frontier Access",
+  "411",
+  "Frontier Access",
+  "Frontier Access · section 411",
+  "Frontier Access · Main area"
+ ],
+ [
+  "Johto",
+  "Global Terminal",
+  "207",
+  "Global Terminal",
+  "Global Terminal 1F",
+  "Global Terminal · 1F"
+ ],
+ [
+  "Johto",
+  "Goldenrod Tunnel",
+  "118",
+  "Goldenrod Tunnel",
+  "Goldenrod Tunnel 1F",
+  "Goldenrod Tunnel · 1F"
+ ],
+ [
+  "Johto",
+  "Team Rocket HQ",
+  "247",
+  "Team Rocket HQ",
+  "Team Rocket HQ · section 247",
+  "Team Rocket HQ · Entrance floor"
+ ],
+ [
+  "Johto",
+  "Whirl Islands",
+  "121",
+  "Whirl Islands",
+  "Whirl Islands · 1F",
+  "Whirl Islands · 1F"
+ ],
+ [
+  "Hoenn",
+  "Trainer Hill",
+  "26_60",
+  "Trainer Hill",
+  "Trainer Hill · section 26_60",
+  "Trainer Hill · Lobby"
+ ],
+ [
+  "Sinnoh",
+  "Distortion World",
+  "573",
+  "Distortion World",
+  "Distortion World · 1F",
+  "Distortion World · 1F"
+ ],
+ [
+  "Sinnoh",
+  "Pokémon Mansion",
+  "368",
+  "Pokémon Mansion",
+  "Pokémon Mansion · section 368",
+  "Pokémon Mansion · Main floor"
+ ]
+];
+ for(const [region,name,id,group,label,display] of cases){
+  const names={[id]:label,other:group+' · Other room'},groups={[group]:[id,'other']};
+  assert.equal(resolvePlace(names,{name},release,region,groups),id,name);
+  assert.equal(resolvePlace(names,{name:display},release,region,groups),id,display);
+  assert.equal(resolvePlace(names,{name:names.other,id:'other',release},release,region,groups),'other');
+  assert.equal(resolvePlace({...names,[id]:'Stale room'},{name},release,region,groups),null);
+  assert.equal(resolvePlace(names,{name},release,region,{...groups,Unexpected:[id]}),null);
+  assert.equal(resolvePlace({...names,duplicate:label},{name},release,region,groups),null);
+  const row=placeRows(region,names).find(r=>r.id===id);
+  assert.equal(row.display||row.name,display);
+  assert.equal(row.name,label);
+  assert.equal(searchPlaces(placeRows(region,names),display)[0].id,id);
+  if(display!==label){
+   if(display.replace(' · ',' ')!==label)assert.equal(resolvePlace(names,{name:display},release,region,{...groups,Unexpected:[id]}),null);
+   assert.equal(placeRows(region,{...names,duplicate:label}).find(r=>r.id===id).display,undefined);
+  }
+ }
+});

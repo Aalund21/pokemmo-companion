@@ -2299,7 +2299,7 @@
         "playthrough",
         "sinnoh-multi-region-guide"
       ],
-      "note": "Defeat Cyrus; no stable trainer entry currently exists.",
+      "note": "Finish the boulder puzzle, speak to Cynthia and ride the next platform down. Defeat Cyrus before moving north toward Giratina. The original B7F room is a reference; no fixed current battle tile or roster is asserted.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2313,7 +2313,7 @@
         "playthrough",
         "sinnoh-multi-region-guide"
       ],
-      "note": "Defeat Giratina as a story encounter; do not record a permanent capture.",
+      "note": "After defeating Cyrus, move onward across the platforms to Giratina and win the story battle. Use the portal that opens afterward to reach Sendoff Spring. This is not a permanent Giratina capture. The original Giratina room is shown without an invented walking line.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -5005,7 +5005,7 @@
         "playthrough",
         "all-region-guide-2018"
       ],
-      "note": "After receiving the Mystery Egg and returning from Cherrygrove, defeat the red-haired rival on the eastbound return to New Bark. The first battle is reported at the city/Route 29 boundary; exact sprite and tile remain unverified.",
+      "note": "After receiving the Mystery Egg, return through Cherrygrove and leave east for Route 29. The red-haired rival approaches near the boundary. Defeat him before continuing to New Bark. The original Cherrygrove actor supplies an appearance reference, not the current battle tile.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -7017,7 +7017,7 @@
         "sinnoh-walkthrough",
         "sinnoh-multi-region-guide"
       ],
-      "note": "Enter from Route 207. Use Surf, Rock Climb, and Strength as needed; traverse the summit passages, snow slopes, and Galactic encounters until you reach Spear Pillar.",
+      "note": "Enter from Route 207 through Mt. Coronet’s south 1F room. Use Surf, Rock Climb and Strength as needed to pass the upper cave and snowy exterior, then continue through the Galactic encounters to Spear Pillar. The map opens the entry room; the exact summit route is not certified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -7047,7 +7047,7 @@
         "sinnoh-walkthrough",
         "sinnoh-multi-region-guide"
       ],
-      "note": "Follow Cynthia’s path across moving platforms and lower the boulders into the holes indicated by Uxie, Mesprit and Azelf; reach Cynthia before Cyrus.",
+      "note": "Follow Cynthia through the moving platforms and use the gray platform controls, including sideways and inverted areas. Use Surf and lower the three boulders to the lake guardians’ floor, then push each into the corresponding hole. Speak to Cynthia after all three; descend to Cyrus. The B6F reference shows the final puzzle floor, not the whole journey.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },

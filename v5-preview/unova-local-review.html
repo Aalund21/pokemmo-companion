@@ -37,7 +37,9 @@ if(guideEmbed){
    const line=[...host.querySelectorAll('#guideReferenceCorridor,[data-guide-reference-path]')].find(el=>visible(el)&&el.querySelector('polyline'));
    const pin=[...host.querySelectorAll('#guideNextMapPin,[data-guide-objective-pin]')].find(visible);
    const scene=[...host.querySelectorAll('[data-guide-scene-appearance]')].find(visible);
-   const state=line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?'pin':scene?'scene':'unavailable';
+   const room=[...host.querySelectorAll('[data-guide-room-reference]')].find(visible);
+   const trigger=[...host.querySelectorAll('[data-guide-scene-trigger]')].find(visible);
+   const state=line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?'pin':trigger?'trigger':scene?'scene':room?'room':'unavailable';
    if(state===prior)return;prior=state;
    window.parent.postMessage({type:'pokemmo:guide-map-presentation-v1',query:location.search,state},location.origin);
   };

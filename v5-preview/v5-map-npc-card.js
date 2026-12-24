@@ -212,6 +212,12 @@ function parseGuideObjective(raw){
 // HGSS D23R0106 (Director) and D44R0103 (Clair); Platinum Lake Verity
 // section 311 (opening scene, different from the later Galactic attack).
 const guideRoomReferences=Object.freeze({
+ // Exact original scene references, not current actor or platform positions.
+ "johto:cherrygrove-city|johto-route29-rival":{"region":"Johto","area":"Cherrygrove City","section":"67","group":"Cherrygrove City","label":"Cherrygrove City","appearanceKey":"o4","appearanceScript":0,"appearanceGraphics":148,"appearanceX":575,"appearanceZ":384,"appearanceName":"Rival Silver","triggerKey":"c1","triggerScript":4,"triggerVariable":16499,"triggerValue":3,"triggerX":575,"triggerZ":398,"triggerWidth":1,"triggerLength":4,"message":"On the return from Mr. Pokémon, leave Cherrygrove east for Route 29. Silver approaches near the boundary; defeat him before continuing to Elm."},
+ "sinnoh:mt-coronet|sinnoh-coronet-summit":{"region":"Sinnoh","area":"Mt. Coronet","section":"207","group":"Mt. Coronet","label":"Mt. Coronet · 1F south","roomOnly":true,"message":"Start at the south 1F entrance from Route 207. Follow the summit cave sequence through the snowy exterior and upper floors; the entrance view is not a completed summit route."},
+ "sinnoh:distortion-world|sinnoh-distortion-puzzle":{"region":"Sinnoh","area":"Distortion World","section":"580","group":"Distortion World","label":"Distortion World · B6F","roomOnly":true,"message":"Use the moving platforms from the entrance and lower the three boulders. This B6F reference is the final puzzle floor. Move the boulders into the holes indicated by the lake guardians, speak to Cynthia, then descend."},
+ "sinnoh:distortion-world|distortion-cyrus":{"region":"Sinnoh","area":"Distortion World","section":"581","group":"Distortion World","label":"Distortion World · B7F","roomOnly":true,"message":"After completing the boulder puzzle and speaking to Cynthia, descend to the lower platform and defeat Cyrus."},
+ "sinnoh:distortion-world|distortion-giratina":{"region":"Sinnoh","area":"Distortion World","section":"582","group":"Distortion World","label":"Distortion World · Giratina room","roomOnly":true,"message":"After defeating Cyrus, continue along the platforms to Giratina. Win the story encounter, then use the story portal to Sendoff Spring; do not mark Giratina as permanently caught."},
  'kanto:route-25|bill-ticket':{"region":"Kanto","area":"Route 25","section":"30_0","group":"Route 25","label":"Route 25 · section 30_0","appearanceKey":"object1","appearanceScript":"unresolved","appearanceGraphics":113,"appearanceX":10,"appearanceZ":6,"appearanceName":"Bill (Clefairy form)","alternateKey":"object0","alternateScript":"unresolved","alternateGraphics":73,"alternateX":7,"alternateZ":5,"alternateName":"Bill (human)","message":"Speak to transformed Bill, use the computer when asked, then speak to restored Bill for the S.S. Ticket."},
  'johto:goldenrod-radio-tower|johto-rainbow-wing':{region:'Johto',area:'Goldenrod Radio Tower',section:'190',group:'Radio Tower',label:'Radio Tower · observation deck',appearanceKey:'o1',appearanceScript:0,appearanceGraphics:341,appearanceX:25,appearanceZ:1,appearanceName:'Director',message:'After Archer, the Director enters the scene and gives the Rainbow Wing.'},
  'johto:dragon-s-den|johto-rising-badge':{region:'Johto',area:"Dragon's Den",section:'288',group:'Dragon’s Den',label:'Dragon’s Den · Shrine',appearanceKey:'o3',appearanceScript:0,appearanceGraphics:359,appearanceX:1,appearanceZ:1,appearanceName:'Clair',message:'After the shrine quiz, Clair appears and gives the Rising Badge.'},
@@ -231,11 +237,22 @@ function guideRoomMatch(d){
  // Its staging coordinate is never exposed as the objective position.
 function guideRoomAppearance(descriptor,section,markers){
  const r=guideRoomMatch(descriptor);
- if(!r||String(section)!==r.section||!Array.isArray(markers))return null;
+ if(!r?.appearanceKey||String(section)!==r.section||!Array.isArray(markers))return null;
  const hits=markers.filter(m=>m?.key===r.appearanceKey);
  if(hits.length!==1)return null;
  const m=hits[0];
  return m.type==='object'&&m.script===r.appearanceScript&&m.graphics===r.appearanceGraphics&&m.x===r.appearanceX&&m.z===r.appearanceZ?m:null;
+}
+// The original Cherrygrove script starts the first rival battle when the
+// player crosses this event strip. Validate the complete trigger identity;
+// this is neither a currently active event nor a walkable destination.
+function guideRoomTrigger(descriptor,section,markers){
+ const r=guideRoomMatch(descriptor);
+ if(!r?.triggerKey||String(section)!==r.section||!Array.isArray(markers))return null;
+ const hits=markers.filter(m=>m?.key===r.triggerKey);
+ if(hits.length!==1)return null;
+ const m=hits[0];
+ return m.type==='coordinate'&&m.script===r.triggerScript&&m.variable===r.triggerVariable&&m.value===r.triggerValue&&m.x===r.triggerX&&m.z===r.triggerZ&&m.width===r.triggerWidth&&m.length===r.triggerLength?m:null;
 }
 // Bill has two mutually exclusive original scene appearances. A stale
 // alternate marker is never hidden or substituted for the primary preview.
@@ -557,6 +574,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance};
-else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger};
+else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger};
 })(globalThis);

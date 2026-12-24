@@ -3,6 +3,14 @@ const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright
 const server=createServer();
 async function workflow(page,origin){
  const errors=[],failed=[];
+ // This farming workflow does not inspect artwork. The dashboard may load
+ // these exact public sprite URLs before switching to Workshop; make their
+ // unrelated CDN availability deterministic, without ignoring any HTTP
+ // failure in the application or mocking farming behavior.
+ await page.route(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/\d+\.png$/,async route=>{
+  if(route.request().resourceType()!=='image')return route.continue();
+  return route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=','base64')});
+ });
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+r.url())});
  page.on('dialog',async d=>{if(d.type()==='prompt'&&d.message()==='Trainer name')await d.accept('Synthetic second character');else if(d.type()==='confirm'&&d.message().startsWith('Remove this incorrect seed extraction'))await d.accept();else{errors.push(d.message());await d.dismiss()}});
  await page.goto(origin,{waitUntil:'load'});await page.evaluate(()=>go('Workshop','Farming'));
