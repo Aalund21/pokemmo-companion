@@ -762,3 +762,58 @@ test("reviewed normal maps, named story variants and reception views remain sepa
  assert.equal(resolvePlace(variants,{name:variants[311],id:"311",release},release,"Sinnoh",g),"311");
  assert.equal(resolvePlace({"539":"Pokémon League · section 539"},{name:"Pokémon League Reception Gate"},release,"Johto",{"Pokémon League":[539]}),null);
 });
+
+
+test('source-backed fixed-facing actors and seven arrival targets use exact source context and local tile checks',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),C=require('../v5-challenge.js');
+ const read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const all=fs.readdirSync(path.join(__dirname,'../routes')).filter(x=>x.endsWith('.json')).map(x=>require('../routes/'+x));
+ const cases=[{"region":"Sinnoh","fromArea":"Route 203","area":"Oreburgh Gate","kind":"items","id":"rock-smash","exitId":"handoff:sinnoh:oreburgh-gate","from":"344","to":"258","fromLabel":"Route 203","toLabel":"Oreburgh Gate · 1F","aBounds":[6,23,8,24],"bBounds":[0,0,1,1],"key":"o10","movement":15,"facing":"south"},{"region":"Sinnoh","fromArea":"Oreburgh Gate","area":"Route 203","kind":"trainers","id":"npc:sinnoh:route-203:sebastian","exitId":"handoff:sinnoh:route-203","from":"258","to":"344","fromLabel":"Oreburgh Gate · 1F","toLabel":"Route 203","aBounds":[0,0,1,1],"bBounds":[6,23,8,24],"key":"o0","movement":16,"facing":"west"},{"region":"Sinnoh","fromArea":"Oreburgh Gate","area":"Route 203","kind":"trainers","id":"npc:sinnoh:route-203:madeline","exitId":"handoff:sinnoh:route-203","from":"258","to":"344","fromLabel":"Oreburgh Gate · 1F","toLabel":"Route 203","aBounds":[0,0,1,1],"bBounds":[6,23,8,24],"key":"o4","movement":15,"facing":"south"},{"region":"Sinnoh","fromArea":"Oreburgh City","area":"Oreburgh Gate","kind":"trainers","id":"npc:sinnoh:oreburgh-gate:curtis","exitId":"handoff:sinnoh:oreburgh-gate","from":"45","to":"258","fromLabel":"Oreburgh City","toLabel":"Oreburgh Gate · 1F","aBounds":[8,23,10,25],"bBounds":[0,0,1,1],"key":"o1","movement":14,"facing":"north"},{"region":"Sinnoh","fromArea":"Oreburgh City","area":"Oreburgh Gate","kind":"trainers","id":"npc:sinnoh:oreburgh-gate:diana","exitId":"handoff:sinnoh:oreburgh-gate","from":"45","to":"258","fromLabel":"Oreburgh City","toLabel":"Oreburgh Gate · 1F","aBounds":[8,23,10,25],"bBounds":[0,0,1,1],"key":"o0","movement":15,"facing":"south"},{"region":"Kanto","fromArea":"Cinnabar Island","area":"Pokémon Mansion","kind":"items","id":"escape-rope-1","exitId":"handoff:kanto:pokemon-mansion","from":"3_8","to":"1_59","fromLabel":"Cinnabar Island","toLabel":"Pokémon Mansion · 1F","aBounds":[0,0,24,20],"bBounds":[0,0,38,35],"key":"object2","movement":8},{"region":"Kanto","fromArea":"Cinnabar Island","area":"Pokémon Mansion","kind":"items","id":"moon-stone-3","exitId":"handoff:kanto:pokemon-mansion","from":"3_8","to":"1_59","fromLabel":"Cinnabar Island","toLabel":"Pokémon Mansion · 1F","aBounds":[0,0,24,20],"bBounds":[0,0,38,35],"key":"background1"}];
+ for(const t of cases){
+  const region=V.codes[t.region],unit=region==='BPRE'?1:32,source=read(t.fromArea,t.region),dest=read(t.area,t.region),arrival=Q.guideObjectiveDescriptor(source,JSON.stringify([source.routeId,'exits',t.exitId])),goal=Q.guideObjectiveDescriptor(dest,JSON.stringify([dest.routeId,t.kind,t.id]));
+  const raw=(region==='CPUE'?R.regionalActorRecords:R.regionalRecords).find(r=>r.code===region&&r.section===t.to&&r.key===t.key);assert(raw&&goal&&arrival,t.id);
+  const mark=(extra={})=>R.regionalMarkerAnnotation(region,t.to,{...raw,...(region==='CPUE'?{movement:t.movement,nativeRecordedFacing:t.facing}:{nativeItemName:raw.originalName||raw.name}),...extra});
+  const marker=mark();if(region==='CPUE'){assert.equal(marker.nativeFacingMode,'fixed movement type');assert.equal(marker.nativeInitialFacing,t.facing);}
+  const directory={unit,names:{[t.from]:t.fromLabel,[t.to]:t.toLabel},groups:{[t.fromArea]:[t.from],[t.area]:[t.to]}};
+  const room=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {section:{bounds,complete_terrain:true,walkGridUnit:unit,walkGrid:Buffer.alloc(w*h*unit*unit,3).toString('base64'),cells:[{x,z,w,h}],markers}}};
+  const rooms={[t.from]:room(t.aBounds,[arrival.goal]),[t.to]:room(t.bBounds,[arrival.reciprocal,marker])};
+  const args={client:{async section(_,id){return rooms[id]}},region,release,directory,targets:{arrival,goal},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,areaResolver:Q.regionalAreaName};
+  let plan=await V.planGuideArrivalConnection(args);assert.equal(plan?.to,t.to,t.id);assert.equal(plan?.from,t.from,t.id);
+  const src=all.find(r=>r.id===source.routeId),dst=all.find(r=>r.id===dest.routeId),key=JSON.stringify([src.id,'exits',arrival.id]);
+  assert.equal(C.guideMapArrivalHint({id:'test',startedAt:0},src,dst,key,1)?.key,key);
+  rooms[t.to]=room(t.bBounds,[{...arrival.reciprocal,conditional:true},marker]);assert.equal(await V.planGuideArrivalConnection(args),null);
+  if(region==='CPUE'){
+   for(const extra of [{movement:3},{movement:String(t.movement)},{nativeRecordedFacing:'unknown'},{nativeInitialFacing:'north'},{nativeFacingMode:'moving'}]){
+    const stale=mark(extra);
+    assert.notEqual(stale.nativeFacingMode,'fixed movement type');
+    rooms[t.to]=room(t.bBounds,[arrival.reciprocal,stale]);assert.equal(await V.planGuideArrivalConnection(args),null,t.id);
+   }
+   // A different original game must not inherit Platinum numeric semantics.
+   assert.equal(R.regionalMarkerAnnotation('IPKE',t.to,{...raw,movement:t.movement,nativeRecordedFacing:t.facing}).nativeInitialFacing,undefined);
+  }
+ }
+});
+
+test('five Sinnoh opening and return objectives can show original-room entrance walks with exact fixed-facing NPCs',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ const read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ for(const [area,id,from,to,label,key,movement,facing,bounds,doorKey,doorX,doorZ,backX,backZ] of [
+  ['Sandgem Town','rowan-dex','418','422','Sandgem Town · Pokémon Research Lab','o0',15,'south',[5,26,6,27],'w2',168,842,7,15],
+  ['Sandgem Town','rowan-return','418','422','Sandgem Town · Pokémon Research Lab','o0',15,'south',[5,26,6,27],'w2',168,842,7,15],
+  ['Sandgem Town','oak-national','418','422','Sandgem Town · Pokémon Research Lab','o4',14,'north',[5,26,6,27],'w2',168,842,7,15],
+  ['Twinleaf Town','journal','411','414','Twinleaf Town · Player’s house 1F','o0',14,'north',[3,27,4,28],'w1',116,885,6,10],
+  ['Twinleaf Town','running-shoes','411','414','Twinleaf Town · Player’s house 1F','o0',14,'north',[3,27,4,28],'w1',116,885,6,10]
+ ]){
+  const ref=read(area,'Sinnoh'),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])),raw=R.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section===to&&r.key===key);assert(raw&&goal);
+  const native={...raw,movement,nativeRecordedFacing:facing},marker=R.regionalMarkerAnnotation('CPUE',to,native);
+  assert.equal(marker.nativeInitialFacing,facing);assert.equal(marker.nativeFacingMode,'fixed movement type');
+  const door={type:'warp',key:doorKey,status:'linked',reciprocal:true,x:doorX,z:doorZ,target:Number(to),arrival:[backX,backZ]},back={type:'warp',key:'w0',status:'linked',reciprocal:true,x:backX,z:backZ,target:Number(from),arrival:[doorX,doorZ]};
+  const room=(b,markers)=>{const [x,z,x1,z1]=b,w=x1-x,h=z1-z;return {section:{bounds:b,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h}],markers}}};
+  const rooms={[from]:room(bounds,[door]),[to]:room([0,0,1,1],[back,marker])},directory={unit:32,names:{[from]:area,[to]:label},groups:{[area]:[from,to]}};
+  const args={client:{async section(_,id){return rooms[id]}},region:'CPUE',release,directory,targets:{goal},matcher:Q.guideObjectiveMarker,areaResolver:Q.regionalAreaName};
+  const plan=await V.planGuideEntranceConnection(args);assert.equal(plan?.to,to,id);assert.equal(plan?.back.key,'w0');
+  assert.equal(await V.planGuideEntranceConnection({...args,targets:{goal,hasPrior:true}}),null);
+  rooms[to]=room([0,0,1,1],[back,R.regionalMarkerAnnotation('CPUE',to,{...native,movement:3})]);assert.equal(await V.planGuideEntranceConnection(args),null,id);
+  rooms[to]=room([0,0,1,1],[{...back,requires:['Surf']},marker]);assert.equal(await V.planGuideEntranceConnection(args),null,id);
+ }
+});

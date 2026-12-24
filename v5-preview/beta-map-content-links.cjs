@@ -3891,7 +3891,12 @@ const regionalByKey=new Map([...regionalRecords,...regionalActorRecords].map(r=>
 function regionalMarkerAnnotation(code,section,m){
  const r=regionalByKey.get(JSON.stringify([code,String(section),m?.key]));
  if(!r||m.type!==r.type||m.role!==r.role||m.script!==r.script||m.x!==r.x||m.z!==r.z||m.graphics!==r.graphics||(r.nativeTrainerName!==undefined?(m.nativeTrainerName!==r.nativeTrainerName||m.nativeTrainerClass!==r.nativeTrainerClass):m.nativeTrainerName)||(r.originalName!==undefined?m.nativeItemName!==r.originalName:m.nativeItemName&&m.nativeItemName!==r.name))return m;
- if(r.kind==='interaction')return {...m,referenceCandidate:true,referenceKind:r.kind,referenceArea:r.area,referenceLabel:r.name,...(r.trainerId?{referenceTrainer:true}:r.giftIds.length?{referenceGift:true}:r.npcId?{referenceNpc:true}:{}),...(r.giftNpcAliasId?{referenceGiftNpcAliasId:r.giftNpcAliasId}:{}),...(r.tradeId?{referenceTrade:true}:{}),...(r.shopName?{referenceShop:true}:{}),...(r.directMartStock?{referenceStock:true}:{}),...(r.mapOnly===true?{referenceMapOnly:true}:{}),...(r.sharedTilePhase===true?{referenceSharedTilePhase:true}:{}),referenceSource:r.source||walkthrough,referenceEvidence:r.evidence};
+ // Platinum's original movement table identifies four stationary look modes.
+ // Only an exact source-linked actor with matching recorded facing qualifies.
+ // https://github.com/pret/pokeplatinum/blob/main/generated/movement_types.txt
+ const fixedFacing=code==='CPUE'&&m.type==='object'&&r.kind==='interaction'&&r.mapOnly!==true&&Number.isInteger(m.movement)&&m.nativeFacingMode===undefined&&m.nativeInitialFacing===undefined?({14:'north',15:'south',16:'west',17:'east'})[m.movement]:null;
+ const facing=fixedFacing&&fixedFacing===m.nativeRecordedFacing?{nativeFacingMode:'fixed movement type',nativeInitialFacing:fixedFacing}:{};
+ if(r.kind==='interaction')return {...m,...facing,referenceCandidate:true,referenceKind:r.kind,referenceArea:r.area,referenceLabel:r.name,...(r.trainerId?{referenceTrainer:true}:r.giftIds.length?{referenceGift:true}:r.npcId?{referenceNpc:true}:{}),...(r.giftNpcAliasId?{referenceGiftNpcAliasId:r.giftNpcAliasId}:{}),...(r.tradeId?{referenceTrade:true}:{}),...(r.shopName?{referenceShop:true}:{}),...(r.directMartStock?{referenceStock:true}:{}),...(r.mapOnly===true?{referenceMapOnly:true}:{}),...(r.sharedTilePhase===true?{referenceSharedTilePhase:true}:{}),referenceSource:r.source||walkthrough,referenceEvidence:r.evidence};
  return {...m,nativeItemName:r.name,referenceCandidate:true,referenceKind:r.kind,itemRefId:r.id,referenceArea:r.area,referenceSource:r.source||walkthrough,referenceEvidence:r.evidence,...(r.floor?{referenceFloor:r.floor}:{})};
 }
 // Build the exact region/area index once; opening a marker card never scans
