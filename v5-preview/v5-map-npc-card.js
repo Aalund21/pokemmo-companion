@@ -349,5 +349,5 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
 if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
-else root.V5MapNpcCard={mount,itemKind,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
+else root.V5MapNpcCard={mount,itemKind,regionalAreaName,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
 })(globalThis);

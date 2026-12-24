@@ -215,7 +215,7 @@ const guideMapAliases=Object.freeze({
  'route1-bianca-check':["unova:route-1","interaction:unova:route-1:bianca-encounter-dialogue","npcs"],
  'wellspring-rescue':["unova:wellspring-cave","interaction:unova:wellspring-cave:cheren-rescue-dialogue","npcs"],
  'opelucid-dialogue':["unova:opelucid-city","interaction:unova:opelucid-city:drayden-before-gym","npcs"],
- 'dragonspiral-n':["unova:dragonspiral-tower","interaction:unova:dragonspiral-tower:n-summit-scene","npcs"],
+ 'dragonspiral-n':["unova:dragonspiral-tower","interaction:unova:dragonspiral-tower:n-roof-dialogue","npcs"],
  'nacrene-basic-badge':['unova:nacrene-city','npc:unova:nacrene-city:gym-leader-lenora'],
  'castelia-insect-badge':['unova:castelia-city','npc:unova:castelia-city:gym-leader-burgh'],
  'nimbasa-bolt-badge':['unova:nimbasa-city','npc:unova:nimbasa-city:gym-leader-elesa'],

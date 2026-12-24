@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,359);
- assert.equal(new Set(records.map(r=>r.key)).size,359);
+ assert.equal(records.length,363);
+ assert.equal(new Set(records.map(r=>r.key)).size,363);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -300,9 +300,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1856);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1387);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1343);
+ assert.equal(regionalActorRecords.length,1874);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1405);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1357);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -1186,4 +1186,39 @@ test('additional original Unova pickups retain their exact source item scope and
  }
  // Source-listed but no reviewed renderable interior: leave P2 unpinned.
  assert.ok(!records.some(r=>r.area==='P2 Laboratory'&&r.id==='dubious-disc-area-inside-laboratory'));
+});
+
+test('remaining named trainer aliases and two adjacent paired actors keep one canonical battle card',()=>{
+ const fs=require('node:fs'),raw=fs.readFileSync(require('path').join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(raw);
+ const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs'),{regionalInteractionCandidate,guideObjectiveDescriptor}=require('../v5-map-npc-card.js');
+ const cases=[['IPKE','Johto','Team Rocket HQ','249','o1','npc:johto:team-rocket-hq:b3f-scientist-ross'],['CPUE','Sinnoh','Fuego Ironworks','205','o7','npc:sinnoh:fuego-ironworks:worker-conrad'],['BPRE','Kanto','S.S. Anne','1_9','object0','npc:kanto:s-s-anne:sailor-trevor-15'],['BPEE','Hoenn','Abandoned Ship','24_55','object1','npc:hoenn:abandoned-ship:tuber-charlie']];
+ for(const [code,region,area,section,key,id] of cases){
+  const r=regionalActorRecords.find(x=>x.code===code&&x.section===section&&x.key===key),ref=lookup(area,region);
+  assert.equal(r.trainerId,id);assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',id])).key,key);
+ }
+ for(const [region,area,id] of [['Hoenn','Route 107','npc:hoenn:route-107:sis-and-bro-lisa-and-ray'],['Hoenn','Route 131','npc:hoenn:route-131:sis-and-bro-reli-ian'],['Kanto','Route 19','npc:kanto:route-19:sis-and-bro-lia-luc'],['Kanto','Route 21','npc:kanto:route-21:sis-and-bro-lil-ian']]){
+  const ref=lookup(area,region),rows=regionalActorRecords.filter(x=>x.area===area&&x.trainerId===id);
+  assert.equal(rows.length,2);assert.equal(Math.abs(rows[0].x-rows[1].x)+Math.abs(rows[0].z-rows[1].z),1);
+  for(const r of rows){
+   const m=regionalMarkerAnnotation(r.code,r.section,{type:r.type,key:r.key,script:r.script,role:r.role,x:r.x,z:r.z,graphics:r.graphics,nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass});
+   assert.equal(regionalInteractionCandidate({...m,type:'regional',sectionId:r.section},ref).trainer.id,id);
+  }
+  assert.equal(ref.trainers.filter(t=>t.id===id).length,1);
+  assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',id])),null);
+ }
+ assert.ok(!regionalActorRecords.some(x=>x.trainerId==='npc:hoenn:route-111:interviewer-gabby-and-ty'));
+});
+
+test('native Clyde roles and story gym battle rewards remain attached only to their exact selected marker',()=>{
+ const {records}=require('../beta-map-content-links.cjs');
+ for(const [area,key] of [['Nacrene City','18:actor:1'],['Mistralton City','108:actor:0'],['Driftveil City','98:actor:1'],['Castelia City','29:actor:10']]){
+  const r=ref(area),x=records.find(y=>y.key===key);assert.equal(x.sprite,187);assert.equal(r.mapInteractionLinks[key].id,'interaction:'+r.routeId+':gym-guide-water');
+  assert.match(r.npcs.find(n=>n.id===x.id).role,/Fresh Water/);assert.equal(r.mapInteractionLinks[key].trainerId,undefined);
+ }
+ for(const [area,key,ending,reward] of [['Nacrene City','19:actor:0','lenora-retaliate','Retaliate'],['Castelia City','29:actor:9','burgh-struggle-bug','Struggle Bug'],['Nimbasa City','63:actor:5','elesa-volt-switch','Volt Switch'],['Mistralton City','108:actor:1','skyla-acrobatics','Acrobatics'],['Opelucid City','121:actor:4','iris-dragon-tail','Dragon Tail']]){
+  const r=ref(area),m=r.mapInteractionLinks[key],actor=records.find(x=>x.key===key);assert.equal(m.id,'interaction:'+r.routeId+':'+ending);assert.equal(m.trainerId,actor.trainerId);
+  assert.match(r.npcs.find(n=>n.id===m.id).role,new RegExp(reward));
+ }
+ const striaton=ref('Striaton City');for(const k of ['7:actor:1','7:actor:2','7:actor:3'])assert.equal(striaton.mapInteractionLinks[k].id,'interaction:unova:striaton-city:first-gym-work-up');
+ const dragon=ref('Dragonspiral Tower');assert.equal(dragon.mapInteractionLinks['213:actor:2'].id,'interaction:unova:dragonspiral-tower:n-roof-dialogue');assert.equal(dragon.npcs.filter(x=>x.id.endsWith('n-summit-scene')).length,0);
 });
