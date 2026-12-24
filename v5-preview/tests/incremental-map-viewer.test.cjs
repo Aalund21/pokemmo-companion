@@ -355,3 +355,13 @@ test('exact named-area deep links open a unique reviewed directory group, not an
  assert.equal(resolvePlace(names,target,release,'Kanto',{'Viridian Forest':['missing']}),null);
  assert.equal(resolvePlace(names,{...target,id:'1_0',release:'wrong'},release,'Kanto',good),null);
 });
+test('ordinary handoff fails closed on stale group, invalid inverse or conditional reciprocal portal',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js');
+ const goal={kind:'exits',directHandoff:true,region:'Kanto',area:'Pokémon Tower',section:'1_88',target:'3_4',exitName:'Lavender Town',goal:{key:'w1',type:'warp',status:'linked',strictReciprocal:true,x:11,z:18,target:'3_4',arrival:[18,6]},reciprocal:{key:'w0',type:'warp',status:'linked',strictReciprocal:true,x:18,z:6,target:'1_88',arrival:[11,18]}};
+ const directory={names:{'1_88':'Pokémon Tower','3_4':'Lavender Town'},groups:{'Pokémon Tower':['1_88'],'Lavender Town':['3_4']},unit:1};
+ const run=(d,m)=>V.verifyGuideExitTargets({client:{section:async()=>({section:{bounds:[0,0,24,24],cells:[{x:0,z:0,w:24,h:24}],markers:[m]}})},region:'BPRE',release:'test',directory:d,targets:{goal},matcher:Q.guideWarpMarker});
+ assert.equal((await run(directory,goal.reciprocal)).exitRelease,'test');
+ for(const bad of [{conditional:true},{reciprocal:false},{oneWay:true},{arrival:[0,0]},{footprint:[2,1]}])assert.equal(await run(directory,{...goal.reciprocal,...bad}),null);
+ assert.equal(await run({...directory,groups:{'Other':['1_88'],'Lavender Town':['3_4']}},goal.reciprocal),null);
+ assert.equal(await run({...directory,groups:{'Pokémon Tower':['1_88','3_4'],'Lavender Town':['3_4']}},goal.reciprocal),null);
+});

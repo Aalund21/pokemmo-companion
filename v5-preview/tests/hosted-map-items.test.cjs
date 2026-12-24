@@ -1061,6 +1061,7 @@ test('source-reviewed story actions point to their exact mapped NPC or destinati
  const {records,regionalActorRecords,markerAnnotation,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
  const cases=[
  ['unova:accumula-town','accumula-center','npcs','398','398:actor:2'],
+ ['johto:dragon-s-den','dragon-den-trial','items','288','o0'],
  ['unova:celestial-tower','celestial-bell','npcs','342','342:actor:0'],
  ['hoenn:route-104','briney-transport','npcs','17_0','object0'],
  ['hoenn:dewford-town','hoenn-slateport-boat','npcs','0_11','object1'],
@@ -1406,4 +1407,30 @@ test('Johto Apricorn trees use separate native interaction anchors and repeatabl
  assert.deepEqual(lookup('Route 35','Johto').collectibles.find(x=>x.id==='apricorn').requires,['Surf']);
  assert.equal(lookup('Route 30','Johto').collectibles.find(x=>x.id==='pink-apricorn').requirementsUnknown,true);
  for(const r of routes.filter(r=>r.region==='Johto'&&r.items.some(i=>/^(Grn|Pnk|Red|Blu|Wht|Ylw|Blk) Apricorn$/.test(i.name))))assert.deepEqual(r,require('../routes/'+r.id.replace(':','-')+'.json'));
+});
+
+test('reviewed regional ordinary handoffs resolve forty exact source and destination warp pairs without inventing travel or gate access',()=>{
+ const fs=require('node:fs'),path=require('node:path'),raw=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js');
+ const expected=[["johto:route-29","johto:route-46","134","w1","48","w0"],["sinnoh:route-203","sinnoh:oreburgh-gate","344","w0","258","w0"],["sinnoh:oreburgh-gate","sinnoh:route-203","258","w0","344","w0"],["sinnoh:oreburgh-gate","sinnoh:oreburgh-city","258","w1","45","w10"],["johto:route-31","johto:violet-city","97","w0","73","w0"],["johto:route-31","johto:dark-cave","35","w2","176","w0"],["sinnoh:oreburgh-city","sinnoh:oreburgh-gate","45","w10","258","w1"],["johto:violet-city","johto:route-31","73","w0","97","w0"],["johto:violet-city","johto:route-36","73","w3","149","w0"],["hoenn:rusturf-tunnel","hoenn:verdanturf-town","24_4","w1","0_14","w4"],["johto:union-cave","johto:route-32","99","w0","36","w2"],["johto:union-cave","johto:route-33","99","w2","37","w0"],["johto:route-33","johto:union-cave","37","w0","99","w2"],["johto:azalea-town","johto:ilex-forest","100","w1","117","w0"],["johto:azalea-town","johto:slowpoke-well","74","w7","114","w0"],["johto:route-32","johto:ruins-of-alph","98","w1","113","w2"],["johto:route-32","johto:union-cave","36","w2","99","w0"],["johto:slowpoke-well","johto:azalea-town","114","w0","74","w7"],["johto:ilex-forest","johto:azalea-town","117","w0","100","w1"],["johto:ilex-forest","johto:route-34","117","w2","171","w1"],["sinnoh:route-208","sinnoh:mt-coronet","354","w3","207","w1"],["johto:sprout-tower","johto:violet-city","110","w0","73","w5"],["johto:burned-tower","johto:ecruteak-city","7","w0","78","w0"],["kanto:cinnabar-island","kanto:pokemon-mansion","3_8","w0","1_59","w1"],["kanto:lavender-town","kanto:pokemon-tower","3_4","w0","1_88","w1"],["hoenn:granite-cave","hoenn:route-106","24_7","w0","0_21","w0"],["sinnoh:snowpoint-temple","sinnoh:snowpoint-city","278","w0","165","w2"],["hoenn:route-111","hoenn:trainer-hill","0_26","w4","26_60","w0"],["johto:ruins-of-alph","johto:route-36","113","w0","103","w1"],["johto:ruins-of-alph","johto:route-32","113","w2","98","w1"],["johto:pokeathlon-dome","johto:route-35","280","w0","102","w2"],["hoenn:trainer-hill","hoenn:route-111","26_60","w0","0_26","w4"],["johto:frontier-access","johto:route-40","411","w0","366","w1"],["sinnoh:mt-coronet","sinnoh:route-208","207","w1","354","w3"],["kanto:silph-co","kanto:saffron-city","1_47","w1","3_10","w0"],["johto:team-rocket-hq","johto:mahogany-town","247","w0","116","w1"],["kanto:pokemon-mansion","kanto:cinnabar-island","1_59","w1","3_8","w0"],["kanto:s-s-anne","kanto:vermilion-city","1_4","w1","3_5","w1"],["kanto:pokemon-tower","kanto:lavender-town","1_88","w1","3_4","w0"],["kanto:safari-zone","kanto:fuchsia-city","1_63","w1","11_0","w0"]];
+ assert.equal(expected.length,40);
+ for(const [rid,did,section,warp,backSection,back] of expected){
+  const r=routes.find(r=>r.id===rid),dest=routes.find(r=>r.id===did),target={done:false,handoff:dest,keys:[]},key=C.guideMapStepKey(r,target);
+  assert.equal(key,JSON.stringify([rid,'exits','handoff:'+did]));
+  const ref=lookup(r.name,r.region),d=Q.guideObjectiveDescriptor(ref,key);assert(d,rid+' '+did);
+  assert.equal(d.section,section);assert.equal(d.goal.key,warp);assert.equal(d.target,backSection);assert.equal(d.reciprocal.key,back);assert.equal(d.directHandoff,true);
+  assert.equal(Q.guideObjectiveMarker(d,section,[d.goal]),d.goal);
+  for(const bad of [{conditional:true},{oneWay:true},{reciprocal:false},{footprint:[2,1]},{arrival:[-1,-1]}])assert.equal(Q.guideObjectiveMarker(d,section,[{...d.goal,...bad}]),null);
+  for(const patch of [{done:true},{advisoryHandoff:true},{travelHandoff:true}])assert.equal(C.guideMapStepKey(r,{...target,...patch}),null);
+  assert.equal(C.guideMapStepKey({...r,connections:[...r.connections,{name:dest.name,requires:[]}]},target),null);
+  assert.equal(C.guideMapStepKey({...r,connections:r.connections.map(c=>c.name===dest.name?{...c,requires:['Surf']}:c)},target),null);
+  assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([rid,'exits','handoff:unknown'])),null);
+ }
+});
+test('Ice Path Kimono Girl and Lake of Rage Lance are exact map-only action aliases, not battle completion',()=>{
+ const fs=require('node:fs'),path=require('node:path'),raw=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js');
+ for(const [rid,id,npc,section,key] of [['johto:ice-path','johto-ice-kimono','interaction:johto:ice-path:kimono-girl','120','o2'],['johto:lake-of-rage','rage-lance','interaction:johto:lake-of-rage:lance-to-mahogany','88','o8']]){
+  const r=routes.find(r=>r.id===rid),before=JSON.stringify(r),goal=C.guideMapObjectiveKey(r,JSON.stringify([rid,'guide-action',id]));
+  assert.equal(goal,JSON.stringify([rid,'npcs',npc]));
+  const d=Q.guideObjectiveDescriptor(lookup(r.name,r.region),goal);assert.equal(d.section,section);assert.equal(d.key,key);assert.equal(JSON.stringify(r),before);
+ }
 });
