@@ -78,5 +78,13 @@ function overview(history,run,route,now=Date.now()){
  const ids=[...d.elite,...(d.champion?[d.champion]:[])];
  return {state:last?.status==='failed'?'restart-required':last?.status||'not-started',attempts:a.length,failed:a.filter(x=>x.status==='failed').length,total:ids.length,done:wins.length,rows:ids.map(id=>({id,name:name(id),state:wins.some(w=>w.id===id)?'won':next.includes(id)?'next':'pending'})),recent:a.slice(-5).reverse().map(x=>({status:x.status,wins:x.wins.length,startedAt:x.startedAt,endedAt:x.endedAt??null}))};
 }
-return {definition,attempts,nextOpponents,apply,completed,overview,reviewedAttempts};
+function guideReferencePrior(history,run,route,opponent,now=Date.now()){
+ if(route?.id!=='hoenn:ever-grande-city'||typeof opponent!=='string')return null;
+ const d=definition(route),attempt=reviewedAttempts(history,run,route,now)?.at(-1);
+ if(d?.status!=='reviewed-roster'||attempt?.status!=='active'||!d.ordered||nextOpponents(d,attempt).length!==1||nextOpponents(d,attempt)[0]!==opponent)return null;
+ const ordered=[...d.elite,d.champion],index=ordered.indexOf(opponent);
+ const prior=attempt.wins.at(-1);if(index<1||attempt.wins.length!==index||prior?.id!==ordered[index-1])return null;
+ return JSON.stringify([route.id,'trainers',prior.id]);
+}
+return {definition,attempts,nextOpponents,apply,completed,overview,reviewedAttempts,guideReferencePrior};
 });

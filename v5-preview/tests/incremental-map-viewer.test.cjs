@@ -398,3 +398,55 @@ test('reviewed Pokémon Tower stair chain supports three and four floor referenc
  assert.equal(await planGuidePortalConnection({...args,directory:{...directory,names:{...names,'1_91':'Unreviewed floor'}}}),null);
  assert.equal(await planGuidePortalConnection({...args,targets:{...args.targets,goal:descriptor('finish','goal','1_94')}}),null);
 });
+
+test('reviewed regional corridors include exact Sinnoh pickup rooms and forward consecutive Hoenn League halls only',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),release='f'.repeat(64);
+ const fixture=(region,unit,area,ids,labels,doors,first,last)=>{
+  const names=Object.fromEntries(ids.map((id,i)=>[id,labels[i]])),directory={names,groups:{[area]:ids},unit};
+  const n=unit===32?1:24,bounds=unit===32?[0,0,1,1]:[0,0,24,24],rooms=Object.fromEntries(ids.map(id=>[id,{section:{bounds,complete_terrain:true,cells:[{x:0,z:0,w:n,h:n}],walkGridUnit:unit,walkGrid:Buffer.alloc((bounds[2]*unit)**2,3).toString('base64'),markers:[]}}]));
+  for(let i=0;i<doors.length;i++){
+   const [[key,x,z],[back,bx,bz]]=doors[i];
+   rooms[ids[i]].section.markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});
+   rooms[ids[i+1]].section.markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});
+  }
+  const descriptor=(spec,section)=>({id:spec.id,key:spec.key,script:spec.script,section,kind:spec.kind,expected:spec.expected,area,region:region==='CPUE'?'Sinnoh':'Hoenn'});
+  rooms[ids[0]].section.markers.push(first.marker);rooms[ids.at(-1)].section.markers.push(last.marker);
+  const client={async section(code,id,sha){assert.equal(code,region);assert.equal(sha,release);return rooms[id]}};
+  return {rooms,opts:{client,region,release,directory,targets:{prior:descriptor(first,ids[0]),goal:descriptor(last,ids.at(-1))},matcher:Q.guideObjectiveMarker}};
+ };
+ const item=(id,key,x,z)=>({id,key,script:'unresolved',kind:'items',expected:'item',marker:{key,type:'object',script:'unresolved',x,z,nativeItemName:id,referenceCandidate:true,referenceArea:'Old Chateau',referenceKind:'item',itemRefId:id}});
+ const chateau=fixture('CPUE',32,'Old Chateau',['296','295','298','299'],['Old Chateau · Dining area','Old Chateau · section 295','Old Chateau · Corridor','Old Chateau · Back west room'],[[['w0',19,11],['w2',9,5]],[['w3',9,2],['w0',19,5]],[['w1',4,2],['w0',4,7]]],item('rare-candy','first',2,2),item('dread-plate','last',15,15));
+ const {opts,rooms}=chateau;let q=await V.planGuidePortalConnection(opts);assert.deepEqual(q?.rooms.map(x=>x.section),['296','295','298','299']);
+ q=await V.planGuidePortalConnection({...opts,targets:{goal:opts.targets.prior,prior:opts.targets.goal}});assert.deepEqual(q?.rooms.map(x=>x.section),['299','298','295','296']);
+ const orig=rooms['295'].section.markers,grid=rooms['295'].section.walkGrid;
+ rooms['295'].section.markers=orig.map(m=>m.key==='w3'?{...m,requires:['Cut']}:m);assert.equal(await V.planGuidePortalConnection(opts),null);
+ rooms['295'].section.markers=orig.map(m=>m.key==='w3'?{...m,arrival:[19,4]}:m);assert.equal(await V.planGuidePortalConnection(opts),null);
+ rooms['295'].section.markers=orig;rooms['295'].section.walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuidePortalConnection(opts),null);
+ rooms['295'].section.walkGrid=grid;assert.equal(await V.planGuidePortalConnection({...opts,directory:{...opts.directory,names:{...opts.directory.names,'295':'Wrong room'}}}),null);
+ assert.equal(await V.planGuidePortalConnection({...opts,targets:{...opts.targets,prior:{...opts.targets.prior,id:'not-reviewed'}}}),null);
+ const trainer=(id,x,z)=>({id:'npc:hoenn:ever-grande-city:'+id,key:'object0',script:'unresolved',kind:'trainers',expected:'interaction',marker:{type:'object',key:'object0',script:'unresolved',x,z,referenceCandidate:true,referenceArea:'Ever Grande City',referenceKind:'interaction',referenceTrainer:true,nativeFacingMode:'fixed movement type',nativeInitialFacing:'south'}});
+ const hoenn=fixture('BPEE',1,'Ever Grande City',['16_0','16_5','16_1'],['Ever Grande City · section 16_0','Ever Grande City · section 16_5','Ever Grande City · section 16_1'],[[['w1',6,2],['w0',5,12]],[['w1',5,2],['w0',6,13]]],trainer('elite-four-sidney',8,8),trainer('elite-four-phoebe',8,8));
+ q=await V.planGuidePortalConnection(hoenn.opts);assert.deepEqual(q?.rooms.map(x=>x.section),['16_0','16_5','16_1']);
+ assert.equal(await V.planGuidePortalConnection({...hoenn.opts,targets:{goal:hoenn.opts.targets.prior,prior:hoenn.opts.targets.goal}}),null);
+ assert.equal(await V.planGuidePortalConnection({...hoenn.opts,targets:{...hoenn.opts.targets,goal:{...hoenn.opts.targets.goal,id:'npc:hoenn:ever-grande-city:elite-four-glacia'}}}),null);
+});
+
+test('Hoenn Guide previous opponent comes only from the current replay-verified active attempt',()=>{
+ const L=require('../v5-league-attempts.js'),route=require('../routes/hoenn-ever-grande-city.json'),run={id:'guide-test',startedAt:1000},d=L.definition(route);
+ assert.equal(d.status,'reviewed-roster');const [sidney,phoebe,glacia]=d.elite;
+ const key=id=>JSON.stringify([route.id,'trainers',id]),at=Date.now();
+ let h=L.apply([],run,route,{kind:'start',eventId:'start-one',at:1001,note:'started',confirmed:true,rosterConfirmed:true},at);
+ assert.equal(L.guideReferencePrior(h,run,route,sidney,at),null);
+ h=L.apply(h,run,route,{kind:'victory',eventId:'win-one',at:1002,note:'won Sidney',confirmed:true,opponent:sidney},at);
+ assert.equal(L.guideReferencePrior(h,run,route,phoebe,at),key(sidney));
+ assert.equal(L.guideReferencePrior(h,run,route,glacia,at),null);
+ assert.equal(L.guideReferencePrior(h,{...run,id:'other-run'},route,phoebe,at),null);
+ assert.equal(L.guideReferencePrior([{...h[0],wins:[{id:phoebe,at:1002}]}],run,route,phoebe,at),null);
+ h=L.apply(h,run,route,{kind:'loss',eventId:'loss-one',at:1003,note:'lost Phoebe',confirmed:true,opponent:phoebe},at);
+ assert.equal(L.guideReferencePrior(h,run,route,phoebe,at),null);
+ h=L.apply(h,run,route,{kind:'start',eventId:'start-two',at:1004,note:'new try',confirmed:true,rosterConfirmed:true},at);
+ assert.equal(L.guideReferencePrior(h,run,route,phoebe,at),null);
+ assert.equal(L.guideReferencePrior(h,run,route,sidney,at),null);
+ h=L.apply(h,run,route,{kind:'victory',eventId:'win-two',at:1005,note:'won again',confirmed:true,opponent:sidney},at);
+ assert.equal(L.guideReferencePrior(h,run,route,phoebe,at),key(sidney));
+});
