@@ -645,6 +645,24 @@ const {chromium}=require('playwright');
     const towerSection={bounds:[0,0,24,24],cells:[{x:0,z:0,w:24,h:24}],markers:[towerDoor.goal]};
     let towerStale=false;
     const townSection=()=>({bounds:[0,0,24,24],cells:[{x:0,z:0,w:24,h:24}],markers:[towerStale?{...towerDoor.reciprocal,arrival:[0,0]}:towerDoor.reciprocal]});
+    // Three-floor fixture uses reviewed Tower stair coordinates and canonical
+    // item identities, but synthetic complete terrain rather than private art.
+    const towerPrior=JSON.stringify([towerRef.routeId,'items','escape-rope-3f-ne-of-west-stairs']);
+    const towerGoal=JSON.stringify([towerRef.routeId,'items','tinymushroom-5f-nw-part']);
+    const towerDesc=require('../v5-map-npc-card.js').guideObjectiveDescriptor;
+    const towerPriorDesc=towerDesc(towerRef,towerPrior),towerGoalDesc=towerDesc(towerRef,towerGoal);
+    assert.equal(towerPriorDesc.section,'1_90');assert.equal(towerGoalDesc.section,'1_92');
+    for(const [section,floor] of [['1_90',3],['1_91',4],['1_92',5],['1_93',6]]){dir.names[section]='Pokémon Tower · '+floor+'F';dir.groups['Pokémon Tower'].push(section)}
+    const towerPickup=(d,x,z)=>({key:d.key,type:d.expected==='hidden'?'background':'object',script:d.script,x,z,referenceCandidate:true,referenceKind:d.expected,referenceArea:'Pokémon Tower',itemRefId:d.id,nativeItemName:d.expected==='hidden'?'TinyMushroom':'Escape Rope'});
+    const towerStair=(key,x,target)=>({key,type:'warp',status:'linked',x,z:10,target,arrival:[x,10]});
+    const towerFloor=markers=>({bounds:[0,0,24,20],complete_terrain:true,cells:[{x:0,z:0,w:24,h:20}],walkGrid:Buffer.alloc(480,3).toString('base64'),markers});
+    let towerMiddleStale=false;
+    const towerFloors=()=>({
+     '1_90':towerFloor([towerPickup(towerPriorDesc,0,6),towerStair('w1',18,'1_91')]),
+     '1_91':towerFloor([towerMiddleStale?{...towerStair('w1',18,'1_90'),arrival:[17,10]}:towerStair('w1',18,'1_90'),towerStair('w0',4,'1_92')]),
+     '1_92':towerFloor([towerStair('w0',4,'1_91'),towerStair('w1',18,'1_93'),towerPickup(towerGoalDesc,23,14)]),
+     '1_93':towerFloor([towerStair('w1',18,'1_92')])
+    });
     const fs=require('node:fs');
     await page.route(guideHost+'/**',route=>{
      const u=new URL(route.request().url());
@@ -661,7 +679,7 @@ const {chromium}=require('playwright');
      if(u.pathname==='/api/incremental-map/v1/regions/CPUE/sections/262')return route.fulfill({json:{schema:1,release,region:'CPUE',sectionId:'262',payload:{sectionId:'262',region:'CPUE',section:{bounds:[0,0,1,1],cells:[],markers:[]},images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/current/BPRE')return route.fulfill({json:{schema:1,release,region:'BPRE',payload:dir}});
      if(u.pathname==='/api/incremental-map/v1/release')return route.fulfill({json:{schema:1,release,regions:['IPKE','CPUE','BPRE','BPEE']}});
-     const forestMock={'1_0':forestSection,'15_0':inverseSection(crossing.entryReciprocal),'15_3':inverseSection(crossing.reciprocal),'1_88':towerSection,'3_4':townSection()};
+     const forestMock={'1_0':forestSection,'15_0':inverseSection(crossing.entryReciprocal),'15_3':inverseSection(crossing.reciprocal),'1_88':towerSection,'3_4':townSection(),...towerFloors()};
      const kId=u.pathname.split('/').at(-1);
      if(u.pathname.startsWith('/api/incremental-map/v1/regions/BPRE/sections/')&&Object.hasOwn(forestMock,kId))return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:kId,payload:{sectionId:kId,region:'BPRE',section:forestMock[kId],images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/regions/BPRE/sections/1_50')return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:'1_50',payload:{sectionId:'1_50',region:'BPRE',section:crossMode==='off'?kSection:crossMode==='entry'?entryRoom:crossMode==='pickup'?pickupSection:crossMode==='partialSource'?{...crossLower,walkGrid:Buffer.alloc(15).toString('base64')}:crossLower,images:{}}}});
@@ -812,6 +830,24 @@ const {chromium}=require('playwright');
     assert.equal(await guideFrame.locator('[data-guide-objective-pin]').count(),0);
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
     towerStale=false;
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Pokémon Tower',goal:towerGoal,fromGoal:towerPrior}));
+    await guideFrame.locator('[data-guide-objective-pin][aria-label*="Next room · Pokémon Tower · 4F"]').waitFor();
+    await guideFrame.locator('[data-guide-reference-path]').waitFor();
+    assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_90');
+    await guideFrame.getByRole('button',{name:'Open Pokémon Tower · 4F',exact:true}).click();
+    await guideFrame.locator('[data-guide-objective-pin][aria-label*="Next room · Pokémon Tower · 5F"]').waitFor();
+    await guideFrame.locator('[data-guide-reference-path][aria-label*="between reviewed stairways"]').waitFor();
+    assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_91');
+    await guideFrame.getByRole('button',{name:'Open Pokémon Tower · 5F',exact:true}).click();
+    await guideFrame.locator('[data-guide-objective-pin][aria-label*="Next objective"]').waitFor();
+    await guideFrame.locator('[data-guide-reference-path]').waitFor();
+    assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_92');
+    towerMiddleStale=true;
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Pokémon Tower',goal:towerGoal,fromGoal:towerPrior}));
+    await guideFrame.locator('[data-guide-objective-pin][aria-label*="Next objective"]').waitFor();
+    assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_92');
+    assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+    towerMiddleStale=false;
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Route 5',goal:r5Potion}));
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     const potionStyle=await guideFrame.locator('[data-guide-objective-pin]').getAttribute('style');
