@@ -694,22 +694,28 @@ const {chromium}=require('playwright');
     // Moving story actors use a validated room reference, never the
     // staging tile, a walking line or a guessed current game state.
     for(const [code,region,area,id,section,group,label] of [
+     ['BPRE','Kanto','Route 25','bill-ticket','30_0','Route 25','Route 25 · section 30_0'],
      ['IPKE','Johto','Goldenrod Radio Tower','johto-rainbow-wing','190','Radio Tower','Radio Tower · observation deck'],
      ['IPKE','Johto',"Dragon's Den",'johto-rising-badge','288','Dragon’s Den','Dragon’s Den · Shrine'],
      ['CPUE','Sinnoh','Lake Verity','sinnoh-lake-intro','311','Lake Verity','Lake Verity · section 311']
     ]){
      const Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'rooms',id]));assert(goal);
      await page.evaluate(({code,region,section,group,label,goal})=>{
-      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit:32};
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit:region==='Kanto'?1:32};
       const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
       const actor={key:goal.appearanceKey,type:'object',script:goal.appearanceScript,graphics:goal.appearanceGraphics,x:goal.appearanceX,z:goal.appearanceZ};
       const sprite={src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=',w:16,h:16};
-      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds:[0,0,3,2],complete_terrain:true,cells:[{x:0,z:0}],markers:[actor]},images:{},sprites:{[code]:{[goal.appearanceGraphics]:sprite}}}}));
+      const alt=goal.alternateKey?{key:goal.alternateKey,type:'object',script:goal.alternateScript,graphics:goal.alternateGraphics,x:goal.alternateX,z:goal.alternateZ}:null;
+      const markers=alt?[actor,alt]:[actor],sprites={[goal.appearanceGraphics]:sprite,...(alt?{[goal.alternateGraphics]:sprite}:{})};
+      const soup=region==='Kanto'?{bounds:[0,0,15,11],cells:[{x:0,z:0,w:15,h:11}]}:{bounds:[0,0,3,2],cells:[{x:0,z:0}]};
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{...soup,complete_terrain:true,markers},images:{},sprites:{[code]:sprites}}}));
       window.sceneRoomView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal,roomRelease:release},onBack:()=>{},onLegacy:()=>{}});return sceneRoomView.open(section);
      },{code,region,section,group,label,goal});
      await page.getByText('Moving story scene; exact position and walk unverified.',{exact:false}).waitFor();
      await page.getByAltText(goal.appearanceName+' · original map appearance',{exact:true}).waitFor();
-     assert.equal(await page.locator('[data-guide-scene-appearance]').count(),1);
+     if(goal.alternateName)await page.getByAltText(goal.alternateName+' · original map appearance',{exact:true}).waitFor();
+     assert.equal(await page.locator('[data-guide-scene-appearance]').count(),goal.alternateName?2:1);
+     if(goal.alternateKey)assert.equal(await page.getByRole('button',{name:'Inspect '+goal.alternateKey,exact:true}).count(),0);
      assert.equal(await page.getByRole('button',{name:'Inspect '+goal.appearanceKey,exact:true}).count(),0);
      assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
      await page.evaluate(()=>sceneRoomView.dispose());
@@ -1009,6 +1015,7 @@ const {chromium}=require('playwright');
     const forestSection={bounds:[0,0,54,69],complete_terrain:true,walkGrid:forestGrid.toString('base64'),cells:[{x:0,z:0,w:54,h:69}],markers:[crossing.entry,crossing.goal]};
     const inverseSection=marker=>({bounds:[0,0,12,12],cells:[{x:0,z:0,w:12,h:12}],markers:[marker]});
     const guideHost='http://guide.fixture',release='b'.repeat(64),dir={names:{'1_47':'Silph Co.','1_50':'Silph Co. · 4F','1_51':'Silph Co. · 5F','1_0':'Viridian Forest · section 1_0','15_0':'Route 2 · section 15_0','15_3':'Route 2 · section 15_3'},groups:{'Silph Co.':['1_47','1_50','1_51'],'Viridian Forest':['1_0'],'Route 2':['15_0','15_3']},unit:1};
+    dir.names['1_1']='Mt. Moon · 1F';dir.names['1_2']='Mt. Moon · B1F';dir.groups['Mt. Moon']=['1_1','1_2'];dir.names['3_10']='Saffron City';dir.names['3_11']='Saffron City';dir.groups['Saffron City']=['3_10','3_11'];
     const towerRef=readFirst('Pokémon Tower','Kanto'),towerHandoff=JSON.stringify([towerRef.routeId,'exits','handoff:kanto:lavender-town']);
     const towerDoor=require('../v5-map-npc-card.js').guideObjectiveDescriptor(towerRef,towerHandoff);
     assert(towerDoor?.directHandoff);
@@ -1077,7 +1084,7 @@ const {chromium}=require('playwright');
      if(u.pathname==='/api/incremental-map/v1/regions/CPUE/sections/262')return route.fulfill({json:{schema:1,release,region:'CPUE',sectionId:'262',payload:{sectionId:'262',region:'CPUE',section:{bounds:[0,0,1,1],cells:[],markers:[]},images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/current/BPRE')return route.fulfill({json:{schema:1,release,region:'BPRE',payload:dir}});
      if(u.pathname==='/api/incremental-map/v1/release')return route.fulfill({json:{schema:1,release,regions:['IPKE','CPUE','BPRE','BPEE']}});
-     const forestMock={'1_0':forestSection,'15_0':inverseSection(crossing.entryReciprocal),'15_3':inverseSection(crossing.reciprocal),'1_88':towerSection,'3_4':townSection(),...towerFloors()};
+     const forestMock={'3_10':{bounds:[0,0,4,4],complete_terrain:true,cells:[{x:0,z:0,w:4,h:4}],markers:[]},'3_11':{bounds:[0,0,4,4],complete_terrain:true,cells:[{x:0,z:0,w:4,h:4}],markers:[]},'1_1':{bounds:[0,0,4,4],complete_terrain:true,cells:[{x:0,z:0,w:4,h:4}],markers:[]},'1_2':{bounds:[0,0,4,4],complete_terrain:true,cells:[{x:0,z:0,w:4,h:4}],markers:[]},'1_0':forestSection,'15_0':inverseSection(crossing.entryReciprocal),'15_3':inverseSection(crossing.reciprocal),'1_88':towerSection,'3_4':townSection(),...towerFloors()};
      const kId=u.pathname.split('/').at(-1);
      if(u.pathname.startsWith('/api/incremental-map/v1/regions/BPRE/sections/')&&Object.hasOwn(forestMock,kId))return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:kId,payload:{sectionId:kId,region:'BPRE',section:forestMock[kId],images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/regions/BPRE/sections/1_50')return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:'1_50',payload:{sectionId:'1_50',region:'BPRE',section:crossMode==='off'?kSection:crossMode==='entry'?entryRoom:crossMode==='pickup'?pickupSection:crossMode==='partialSource'?{...crossLower,walkGrid:Buffer.alloc(15).toString('base64')}:crossLower,images:{}}}});
@@ -1371,6 +1378,12 @@ const {chromium}=require('playwright');
     assert.match(await regionalFeatureModal.innerText(),/Heatran permanent raid/);
     assert.doesNotMatch(await regionalFeatureModal.innerText(),/Cresselia|Meloetta/);
     assert.equal(await guideFrame.locator('[data-guide-objective-pin]').count(),0);
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Mt. Moon'}));
+    await guideFrame.getByRole('heading',{name:'Mt. Moon · 1F · 1_1',exact:true}).waitFor();
+    assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Saffron City'}));
+    await guideFrame.getByRole('heading',{name:'Saffron City · Detailed city map · 3_10',exact:true}).waitFor();
+    assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
     await page.goto(guideHost+'/?'+new URLSearchParams({region:'Kanto',area:'Viridian Forest'}));
     await guideFrame.locator('summary').filter({hasText:'PokeMMO references'}).click();
     await guideFrame.getByRole('button',{name:'PokeMMO area references (3)'}).click();

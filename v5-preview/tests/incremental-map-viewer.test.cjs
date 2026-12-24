@@ -575,3 +575,57 @@ test('exact documented arrival uses the previous-area door without asserting pla
  rooms[37]=room([14,14,15,15],[arrival.reciprocal,{...arrival.reciprocal,key:'other'},marker]);assert.equal(await V.planGuideArrivalConnection(args),null);
  rooms[37]=room([14,14,15,15],[arrival.reciprocal,marker]);rooms[37].section.walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuideArrivalConnection(args),null);
 });
+
+
+test('reviewed map display defaults open exact original areas without guessing current floors',()=>{
+ const examples=[
+ ['Kanto','Mt. Moon','1_1','Mt. Moon','Mt. Moon · 1F'],
+ ['Kanto',"Diglett's Cave",'1_37','Diglett’s Cave','Diglett’s Cave · B1F'],
+ ['Kanto','Celadon Gym','10_16','Celadon City','Celadon City · Gym'],
+ ['Johto','Union Cave','99','Union Cave','Union Cave · 1F'],
+ ['Hoenn','Weather Institute','32_0','Route 119','Route 119 · Weather Institute 1F'],
+ ['Hoenn','Altering Cave (Hoenn)','24_106','Altering Cave','Altering Cave · section 24_106'],
+ ['Sinnoh','Lost Tower','357','Route 209','Route 209 · Lost Tower 1F'],
+ ['Sinnoh','Galactic Warehouse','143','Veilstone City','Veilstone City · Galactic warehouse']
+ ];
+ for(const [region,name,id,group,label] of examples){
+  const names={[id]:label,alternate:group+' · Other floor'},groups={[group]:[id,'alternate']},target={name};
+  assert.equal(resolvePlace(names,target,release,region,groups),id,name);
+  assert.equal(resolvePlace(names,target,release,region,{...groups,Other:[id]}),null);
+  assert.equal(resolvePlace(names,target,release,region,{[group]:[id,id,'alternate']}),null);
+  assert.equal(resolvePlace({...names,[id]:group+' · Stale'},target,release,region,groups),null);
+  assert.equal(resolvePlace({...names,duplicate:label},target,release,region,groups),null);
+  assert.equal(resolvePlace(names,target,release,region,{}),null);
+  // Explicit search hits still choose the exact requested floor.
+  assert.equal(resolvePlace(names,{name:names.alternate,id:'alternate',release},release,region,groups),'alternate');
+ }
+ const variantNames={a:'Shoal Cave · Low tide entrance',b:'Shoal Cave · High tide entrance'};
+ assert.equal(resolvePlace(variantNames,{name:'Shoal Cave'},release,'Hoenn',{'Shoal Cave':['a','b']}),null);
+ const rows=placeRows('Hoenn',{'24_106':'Altering Cave · section 24_106'});
+ assert.equal(searchPlaces(rows,'Altering Cave Hoenn')[0].id,'24_106');
+});
+
+
+test('split reference surfaces have clear directional labels while only detailed Saffron defaults',()=>{
+ const pairs=[
+ ['Kanto','Route 21','3_39','3_40','Pallet side','Cinnabar side'],
+ ['Kanto','Saffron City','3_10','3_11','Detailed city map','Regional outline'],
+ ['Sinnoh','Route 204','345','346','South of Ravaged Path','North of Ravaged Path'],
+ ['Sinnoh','Route 205','347','349','Floaroma side','Eterna side'],
+ ['Sinnoh','Route 211','365','366','West of Mt. Coronet','East of Mt. Coronet'],
+ ['Sinnoh','Route 210','362','363','South section','North section'],
+ ['Sinnoh','Route 212','367','371','Hearthome side','Pastoria side']
+ ];
+ for(const [region,name,a,b,first,second] of pairs){
+  const names={[a]:name,[b]:name},groups={[name]:[a,b]};
+  assert.deepEqual(placeRows(region,names).map(r=>r.display).sort(),[name+' · '+first,name+' · '+second].sort());
+  assert.equal(resolvePlace(names,{name},release,region,groups),name==='Saffron City'?a:null);
+  assert.equal(resolvePlace(names,{name:name+' · '+first},release,region,groups),a);
+  assert.equal(resolvePlace(names,{name:name+' · '+second},release,region,groups),b);
+  assert.equal(resolvePlace({...names,extra:name},{name:name+' · '+first},release,region,groups),null);
+  assert.equal(resolvePlace(names,{name:name+' · '+first},release,region,{...groups,Other:[a]}),null);
+  assert.equal(placeRows(region,{[a]:name})[0].display,undefined);
+ }
+ const names={'345':'Route 204','346':'Route 204'};
+ assert.equal(searchPlaces(placeRows('Sinnoh',names),'Route 204 north')[0].id,'346');
+});

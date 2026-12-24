@@ -28,11 +28,124 @@
   ['Johto','Goldenrod Radio Tower','Radio Tower · 1F'],
   ['Sinnoh','Hallowed Tower','Route 209',true]
  ].map(([region,name,section,site])=>({region,name,key:normalize(name),section,site}));
+ // When an area has no exact objective, show a reviewed, named reference
+ // view rather than a region-wide search. These are display defaults only:
+ // not player spawn points, accessibility, or inferred walking connections.
+ // Every row is tied to the original directory's exact region, ID, group and
+ // section label; stale or ambiguous membership is rejected.
+ const reviewedMapViews=Object.freeze([
+  ["Kanto","Mt. Moon","1_1","Mt. Moon","Mt. Moon · 1F"],
+  ["Kanto","Diglett's Cave","1_37","Diglett’s Cave","Diglett’s Cave · B1F"],
+  ["Kanto","Rock Tunnel","1_81","Rock Tunnel","Rock Tunnel · 1F"],
+  ["Kanto","Seafoam Islands","1_83","Seafoam Islands","Seafoam Islands · 1F"],
+  ["Kanto","Cerulean Cave","1_72","Cerulean Cave","Cerulean Cave · 1F"],
+  ["Kanto","Silph Co.","1_47","Silph Co.","Silph Co. · 1F"],
+  ["Kanto","Pokémon Mansion","1_59","Pokémon Mansion","Pokémon Mansion · 1F"],
+  ["Kanto","S.S. Anne","1_4","S.S. Anne","S.S. Anne · Exterior"],
+  ["Kanto","Pokémon Tower","1_88","Pokémon Tower","Pokémon Tower · 1F"],
+  ["Kanto","Safari Zone","1_63","Safari Zone","Safari Zone · Center"],
+  ["Kanto","Icefall Cave","1_110","Icefall Cave","Icefall Cave · Entrance"],
+  ["Kanto","Victory Road","1_39","Victory Road","Victory Road · 1F"],
+  ["Kanto","Lost Cave","2_12","Lost Cave","Lost Cave · Entrance"],
+  ["Kanto","Celadon Gym","10_16","Celadon City","Celadon City · Gym"],
+  ["Kanto","Cinnabar Gym","12_0","Cinnabar Island","Cinnabar Island · Gym"],
+  ["Kanto","Fuchsia Gym","11_3","Fuchsia City","Fuchsia City · Gym"],
+  ["Kanto","Saffron Gym","14_3","Saffron City","Saffron City · Gym"],
+  ["Kanto","Viridian Gym","5_1","Viridian City","Viridian City · Gym"],
+  ["Johto","Union Cave","99","Union Cave","Union Cave · 1F"],
+  ["Johto","Slowpoke Well","114","Slowpoke Well","Slowpoke Well · Entrance"],
+  ["Johto","Ice Path","120","Ice Path","Ice Path · 1F"],
+  ["Johto","Sprout Tower","110","Sprout Tower","Sprout Tower · 1F"],
+  ["Johto","Burned Tower","7","Burned Tower","Burned Tower · 1F"],
+  ["Johto","Dragon's Den","125","Dragon’s Den","Dragon’s Den · Entrance"],
+  ["Johto","Bell Tower","111","Bell Tower","Bell Tower · 1F"],
+  ["Johto","Mt. Silver Cave","122","Mt. Silver Cave","Mt. Silver Cave · 1F"],
+  ["Johto","Blackthorn Gym","141","Blackthorn City","Blackthorn City · Gym"],
+  ["Johto","Moomoo Farm","214","Route 39","Route 39 · Moomoo Farm house"],
+  ["Hoenn","Meteor Falls","24_0","Meteor Falls","Meteor Falls · 1F room 1"],
+  ["Hoenn","Granite Cave","24_7","Granite Cave","Granite Cave · 1F"],
+  ["Hoenn","Mirage Tower","24_94","Mirage Tower","Mirage Tower · 1F"],
+  ["Hoenn","Mt. Pyre","24_15","Mt. Pyre","Mt. Pyre · 1F"],
+  ["Hoenn","Abandoned Ship","24_54","Abandoned Ship","Abandoned Ship · Deck"],
+  ["Hoenn","Victory Road","24_43","Victory Road","Victory Road · 1F"],
+  ["Hoenn","Cave of Origin","24_37","Cave of Origin","Cave of Origin · Entrance"],
+  ["Hoenn","Seafloor Cavern","24_27","Seafloor Cavern","Seafloor Cavern · Entrance"],
+  ["Hoenn","Magma Hideout","24_86","Magma Hideout","Magma Hideout · 1F"],
+  ["Hoenn","Aqua Hideout","24_23","Aqua Hideout","Aqua Hideout · 1F"],
+  ["Hoenn","Sky Pillar","24_77","Sky Pillar","Sky Pillar · Entrance"],
+  ["Hoenn","Weather Institute","32_0","Route 119","Route 119 · Weather Institute 1F"],
+  ["Hoenn","Dewford Gym","3_3","Dewford Town","Dewford Town · Gym"],
+  ["Hoenn","Mossdeep Space Center","14_9","Mossdeep City","Mossdeep City · Space Center 1F"],
+  ["Hoenn","Sootopolis Gym","15_0","Sootopolis City","Sootopolis City · Gym 1F"],
+  ["Hoenn","Pokémon League","16_10","Ever Grande City","Ever Grande City · Pokémon League 1F"],
+  ["Hoenn","Altering Cave (Hoenn)","24_106","Altering Cave","Altering Cave · section 24_106"],
+  ["Sinnoh","Oreburgh Gate","258","Oreburgh Gate","Oreburgh Gate · 1F"],
+  ["Sinnoh","Old Chateau","295","Old Chateau","Old Chateau · section 295"],
+  ["Sinnoh","Wayward Cave","284","Wayward Cave","Wayward Cave · 1F"],
+  ["Sinnoh","Lost Tower","357","Route 209","Route 209 · Lost Tower 1F"],
+  ["Sinnoh","Victory Road","244","Victory Road","Victory Road · 1F"],
+  ["Sinnoh","Turnback Cave","268","Turnback Cave","Turnback Cave · Entrance"],
+  ["Sinnoh","Canalave Gym","35","Canalave City","Canalave City · Gym"],
+  ["Sinnoh","Pastoria Gym","122","Pastoria City","Pastoria City · Gym"],
+  ["Sinnoh","Snowpoint Gym","167","Snowpoint City","Snowpoint City · Gym"],
+  ["Sinnoh","Veilstone Gym","133","Veilstone City","Veilstone City · Gym"],
+  ["Sinnoh","Canalave Library","38","Canalave Library","Canalave Library · 1F"],
+  ["Sinnoh","Galactic Warehouse","143","Veilstone City","Veilstone City · Galactic warehouse"],
+  ["Sinnoh","Team Galactic HQ","305","Galactic HQ","Galactic HQ · 1F"]
+,
+  ["Kanto","Sea Cottage","30_0","Route 25","Route 25 · section 30_0"],
+  ["Hoenn","Mt. Chimney","24_12","Mt. Chimney","Mt. Chimney · section 24_12"],
+  ["Hoenn","New Mauville","24_53","New Mauville","New Mauville · section 24_53"],
+  ["Sinnoh","Snowpoint Temple","278","Snowpoint Temple","Snowpoint Temple · section 278"],
+  ["Sinnoh","Floaroma Meadow","256","Floaroma Meadow","Floaroma Meadow · section 256"],
+  ["Sinnoh","Oreburgh Mine","198","Oreburgh Mine","Oreburgh Mine · B1F"]
+ ].map(([region,name,id,group,section])=>Object.freeze({region,name,key:normalize(name),id,group,section})));
+ const reviewedViewByName=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.key,r]));
+ const reviewedViewBySection=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.id,r]));
+ function reviewedMapView(names,groups,region,key){
+  const r=reviewedViewByName.get(region+'|'+key);
+  if(!r)return undefined;
+  if(names[r.id]!==r.section||Object.values(names).filter(n=>n===r.section).length!==1)return null;
+  const g=referenceGroup({names,groups},r.id);
+  // Group names sometimes contain numerous valid rooms. The registry selects
+  // only this exact reviewed member; it never chooses the first group entry.
+  if(g?.name!==r.group||!g.ids.includes(r.id)||groups[r.group].filter(id=>String(id)===r.id).length!==1)return null;
+  return r.id;
+ }
+ // Split native surface sections may have duplicate display names. These
+ // labels describe their reviewed relative position or neighboring area, not
+ // a new exit, collision claim or player position.
+ const splitReferenceViews=Object.freeze([
+  ['Kanto','Route 21',[['3_39','Pallet side'],['3_40','Cinnabar side']]],
+  ['Kanto','Saffron City',[['3_10','Detailed city map'],['3_11','Regional outline']],'3_10'],
+  ['Sinnoh','Route 204',[['345','South of Ravaged Path'],['346','North of Ravaged Path']]],
+  ['Sinnoh','Route 205',[['347','Floaroma side'],['349','Eterna side']]],
+  ['Sinnoh','Route 211',[['365','West of Mt. Coronet'],['366','East of Mt. Coronet']]],
+  ['Sinnoh','Route 210',[['362','South section'],['363','North section']]],
+  ['Sinnoh','Route 212',[['367','Hearthome side'],['371','Pastoria side']]]
+ ]);
+ function splitView(region,names,id){
+  const row=splitReferenceViews.find(r=>r[0]===region&&r[2].some(v=>v[0]===id));
+  if(!row||Object.values(names).filter(n=>n===row[1]).length!==row[2].length||row[2].some(v=>names[v[0]]!==row[1]))return null;
+  const [,suffix]=row[2].find(v=>v[0]===id);
+  return {name:row[1]+' · '+suffix,key:normalize(row[1]+' · '+suffix),row};
+ }
+ function splitReferenceTarget(names,groups,region,key){
+  for(const row of splitReferenceViews){
+   if(row[0]!==region)continue;
+   const id=key===normalize(row[1])?row[3]:row[2].find(v=>key===normalize(row[1]+' · '+v[1]))?.[0];
+   if(!id)continue;
+   if(!splitView(region,names,id)||row[2].some(v=>referenceGroup({names,groups},v[0])?.name!==row[1]))return null;
+   return id;
+  }
+  return null;
+ }
  function placeRows(region,names){
   return Object.entries(names).filter(([id,name])=>validId(id)&&typeof name==='string'&&name.trim()&&name.length<=200)
     .map(([id,name])=>{
-    const synonym=destinations.find(entry=>entry.region===region&&entry.section===name);
-    return {region,id,name,key:normalize(name),...(synonym?{synonym}:{})};
+    const reviewed=reviewedViewBySection.get(region+'|'+id),split=splitView(region,names,id);
+    const synonym=split||destinations.find(entry=>entry.region===region&&entry.section===name)||(reviewed?.section===name?reviewed:null);
+    return {region,id,name,key:normalize(name),...(synonym?{synonym}:{}),...(split?{display:split.name}:{})};
    });
  }
  function searchPlaces(rows,query,limit=30){
@@ -49,7 +162,7 @@
    if(useAlias&&(!row.synonym||!matches(row.synonym.key)))continue;
    const key=useAlias?row.synonym.key:native;
    const rank=key===q||region+' '+key===q||key+' '+region===q?0:key.startsWith(q)?1:2;
-   const display=useAlias?row.synonym.name+(row.synonym.site?' · area map: ':' · ')+row.name:row.name;
+   const display=useAlias?(row.display||row.synonym.name+(row.synonym.site?' · area map: ':' · ')+row.name):row.name;
    found.push({row:useAlias?{...row,display}:row,rank});
   }
   return found.sort((a,b)=>a.rank-b.rank||collator.compare(a.row.name,b.row.name)||collator.compare(a.row.region,b.row.region)||collator.compare(a.row.id||'',b.row.id||'')).slice(0,limit).map(x=>x.row);
@@ -62,12 +175,15 @@
   }
   const key=normalize(target.name);if(!key)return null;
   const matches=Object.keys(names).filter(id=>validId(id)&&typeof names[id]==='string'&&normalize(names[id])===key);
-  if(matches.length)return matches.length===1?matches[0]:null;
+  if(matches.length)return matches.length===1?matches[0]:splitReferenceTarget(names,groups,region,key);
+  const split=splitReferenceTarget(names,groups,region,key);if(split)return split;
   const fallback=destinations.find(d=>d.region===region&&d.key===key&&!d.site);
   if(fallback){
    const alternatives=Object.keys(names).filter(id=>validId(id)&&names[id]===fallback.section);
    return alternatives.length===1?alternatives[0]:null;
   }
+  const reviewed=reviewedMapView(names,groups,region,key);
+  if(reviewed!==undefined)return reviewed;
   // A region-area deep link can name a reviewed directory group rather than
   // a physical section (e.g. Viridian Forest · section 1_0). Accept only
   // a single exact, unambiguous group member; do not choose an unknown floor.
@@ -700,6 +816,7 @@
   const overviewData=directory.overview?.schema===1&&[1,32].includes(directory.overview.unit)&&Array.isArray(directory.overview.components)&&directory.overview.components.length<=1000?directory.overview:null;
   const rows=placeRows(regionName,directory.names).sort((a,b)=>collator.compare(a.name,b.name)||collator.compare(a.id,b.id));
   const label=id=>own(directory.names,String(id))?directory.names[String(id)]:'Section '+id;
+  const presentLabel=id=>splitView(regionName,directory.names,String(id))?.name||label(id);
   const cache=tileCache(),pointers=new Map();
   let scene=null,frame=0,regionCamera=null,suppressTap=false;
   const toolbar=el('div','');toolbar.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';
@@ -966,7 +1083,7 @@
    if(diagnostic){
     draw('image',{x:0,y:0,width:w,height:h,href:diagnostic,preserveAspectRatio:'xMidYMid meet','aria-label':'Native elevator artwork preview'});
     exploreArea(id,referenceGroup(directory,id),[]);
-    title.textContent=label(id)+' · '+id;info.textContent='Native elevator artwork preview. Its tile alignment and walking paths are not verified.';
+    title.textContent=presentLabel(id)+' · '+id;info.textContent='Native elevator artwork preview. Its tile alignment and walking paths are not verified.';
     note.textContent='Separate artwork reference; no movement overlay is applied.';redraw();return;
    }
 
@@ -975,6 +1092,7 @@
    const nativeMarkers=Array.isArray(s.markers)?s.markers:[];
    const sceneRoom=guideTargets?.goal?.kind==='rooms'&&guideTargets.roomRelease===release&&guideRoomSection(directory,guideTargets.goal)===id&&s.complete_terrain===true;
    const sceneActor=sceneRoom?root.V5MapNpcCard?.guideRoomAppearance?.(guideTargets.goal,id,nativeMarkers):null;
+   const sceneAlternate=sceneRoom?root.V5MapNpcCard?.guideRoomAlternateAppearance?.(guideTargets.goal,id,nativeMarkers):null;
    for(const m of nativeMarkers){
     const kind=root.V5MapNpcCard?.itemKind?.(m);
     const phase=m.referenceSharedTilePhase===true&&m.referenceMapOnly===true&&m.referenceNpc===true;
@@ -1000,11 +1118,11 @@
    for(const m of nativeMarkers){
     // Hide the reviewed moving actor's off-scene staging tile in Guide;
     // its sprite appears below the map instead. Normal map stays unchanged.
-    if(m===sceneActor||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
+    if(m===sceneActor||m===sceneAlternate||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
     const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>=w||py>=h)continue;
     const warp=m.type==='warp',hit=warp?warpHitBox(m,s,directory.names,unit):null;
     if(warp&&!hit)continue;
-    const markerTitle=warp?label(m.target):m.referenceLabel||nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
+    const markerTitle=warp?presentLabel(m.target):m.referenceLabel||nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
     const g=draw('g',{role:'button',tabindex:0,'aria-label':(warp?'Open ':'Inspect ')+markerTitle});g.style.cursor='pointer';
     const sp=spriteFor(m);
     const action=warp?()=>void open(String(m.target),true,null,{from:id,marker:m}):()=>inspect(m,sp,markerTitle);
@@ -1056,9 +1174,10 @@
    if(sceneRoom){
     guidePresentation(true);
     info.replaceChildren();
-    const appearance=sceneActor?spriteFor(sceneActor):null;
-    if(imageUrl(appearance?.src)){
-     const sprite=el('img','',info);sprite.src=appearance.src;sprite.alt=guideTargets.goal.appearanceName+' · original map appearance';sprite.dataset.guideSceneAppearance='';
+    for(const [actor,name] of [[sceneActor,guideTargets.goal.appearanceName],[sceneAlternate,guideTargets.goal.alternateName]]){
+     const appearance=actor?spriteFor(actor):null;
+     if(!imageUrl(appearance?.src))continue;
+     const sprite=el('img','',info);sprite.src=appearance.src;sprite.alt=name+' · original map appearance';sprite.dataset.guideSceneAppearance='';
      sprite.style.cssText='vertical-align:middle;object-fit:contain;width:30px;height:38px;margin-right:7px;image-rendering:pixelated';
     }
     el('span',guideTargets.goal.message+' Moving story scene; exact position and walk unverified.',info);
@@ -1068,7 +1187,7 @@
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
-   title.textContent=label(id)+' · '+id;note.textContent=(s.complete_terrain?'Native terrain reference.':'Some native terrain is incomplete.')+' Movement and access are not certified; full map mode retains advanced route tools.';redraw();
+   title.textContent=presentLabel(id)+' · '+id;note.textContent=(s.complete_terrain?'Native terrain reference.':'Some native terrain is incomplete.')+' Movement and access are not certified; full map mode retains advanced route tools.';redraw();
   }
   async function open(id,remember=true,prior=null,entry=null){
    if(closed||!own(directory.names,id)||!validId(id))return;
@@ -1076,7 +1195,7 @@
    const before=selected!==null&&scene?{id:selected,camera:{...scene.camera}}:null;
    // A section takes priority over the rest of a large overview download.
    if(overview){regionCamera={component:overview.component,camera:{...scene.camera}};overview.stream?.dispose()}
-   setStatus('Loading '+label(id)+'…');
+   setStatus('Loading '+presentLabel(id)+'…');
    try{
     const p=await client.section(region,id,release,AbortSignal.any([controller.signal,AbortSignal.timeout(35000)]));
     if(closed||serial!==generation)return;
@@ -1084,7 +1203,7 @@
     if(prior)history.pop();
     else if(remember&&before&&before.id!==id){history.push(before);if(history.length>64)history.shift()}
     selected=id;back.hidden=!history.length;
-    setStatus(label(id)+' · '+regionName);
+    setStatus(presentLabel(id)+' · '+regionName);
    }catch(e){
     if(closed||serial!==generation)return;
     if(e.status===409){setStatus('Map update available. Checking for the new release…');onStale();return}
@@ -1102,7 +1221,7 @@
   if(keepArea){
    const component=overviewData?.components.findIndex(c=>c.cells?.some(t=>t.id===initial.area));
    if(component>=0){componentPicker.value=String(component);regionCamera={component}}
-   title.textContent=label(initial.area);void open(initial.area);
+   title.textContent=presentLabel(initial.area);void open(initial.area);
   }else{
    if(overviewData?.components.length)renderOverview(overviewData.components[initial?.component]?initial.component:0);
    else setStatus(regionName+' · '+rows.length+' cataloged sections; choose an area.');

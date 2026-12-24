@@ -257,5 +257,37 @@
   "coverage": {
     "items": "Supplied item table reviewed; exact tiles unverified",
     "trainers": "Supplied trainer cards reviewed; species and rematch teams unresolved"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:route-25:bill-human",
+      "name": "Bill (human)",
+      "location": "Inside the Sea Cottage at the east end of Route 25, after the transformation scene",
+      "kind": "Story dialogue",
+      "role": "When Bill is restored, speak to him to receive the S.S. Ticket. This is the same existing story reward, not another collectible.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "itemIds": [],
+      "verification": "Source-listed story reference; original scene phase and exact current interaction unverified."
+    },
+    {
+      "id": "interaction:kanto:route-25:bill-transformed",
+      "name": "Bill (Clefairy form)",
+      "location": "Inside the Sea Cottage at the east end of Route 25, before the transformation scene",
+      "kind": "Story dialogue",
+      "role": "Speak to the transformed Bill and agree to help. Follow his request to use the computer. No battle is required for this interaction.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "itemIds": [],
+      "verification": "Source-listed story reference; original scene phase and exact current interaction unverified."
+    },
+    {
+      "id": "interaction:kanto:route-25:bill-computer",
+      "name": "Bill’s computer",
+      "location": "Sea Cottage, at the original computer interaction",
+      "kind": "Story interaction",
+      "role": "Use the computer after Bill asks for help to restore him. Then speak to Bill for the existing ticket objective.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "itemIds": [],
+      "verification": "Source-listed story reference; original scene phase and exact current interaction unverified."
+    }
+  ]
 }

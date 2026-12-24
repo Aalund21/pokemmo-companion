@@ -987,7 +987,7 @@
         "kanto-storyline-items",
         "kanto-bill-walkthrough"
       ],
-      "note": "Recover the ship ticket after helping Bill. Documented first-story Kanto progression; exact route access, current NPC presence and cross-region shortcuts remain separate reviews."
+      "note": "Enter the Sea Cottage at the east end of Route 25. Speak to transformed Bill (Clefairy), agree to help, and use his computer after he asks. Speak to restored Bill to receive the S.S. Ticket. Return toward Cerulean. These are source-listed story interactions; current exact walking tiles and active scene phase are unverified."
     },
     {
       "id": "hideout-giovanni",

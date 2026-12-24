@@ -415,3 +415,12 @@ test('Unova service cards use scoped area references without inferred actor mark
  const raw='const V5Routes='+JSON.stringify([{region:'Unova',name:'Mistralton City',id:'unova:mistralton-city',items:[]}])+';';
  assert.ok(!createReferenceIndex(raw)('Mistralton City').npcs.some(n=>n.itemIds.includes('sharp-beak')));
 });
+
+
+test('exact native cave spellings resolve only in their own regions',()=>{
+ const {regionalAreaName}=require('../v5-map-npc-card.js');
+ assert.equal(regionalAreaName('Kanto','Diglett’s Cave'),"Diglett's Cave");
+ assert.equal(regionalAreaName('Johto','Diglett’s Cave'),'Diglett’s Cave');
+ assert.equal(regionalAreaName('Hoenn','Altering Cave'),'Altering Cave (Hoenn)');
+ assert.equal(regionalAreaName('Kanto','Altering Cave'),'Altering Cave');
+});

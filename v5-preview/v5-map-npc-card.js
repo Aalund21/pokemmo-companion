@@ -3,7 +3,7 @@
 'use strict';
 // Per-view bounded cache: static references, including known absent areas.
 // Aborted, malformed and transient responses never enter the cache.
-const mapAreaAliases=Object.freeze({Johto:Object.freeze({'Lighthouse':'Glitter Lighthouse','Radio Tower':'Goldenrod Radio Tower','Dragon’s Den':"Dragon's Den"}),Kanto:Object.freeze({'Rocket Hideout':'Rocket Game Corner'}),Sinnoh:Object.freeze({'Galactic HQ':'Team Galactic HQ','Ruin Maniac Cave':'Maniac Tunnel','Trainers’ School':'Jubilife City','Contest Hall':'Hearthome City','Vista Lighthouse':'Sunyshore City'})});
+const mapAreaAliases=Object.freeze({Johto:Object.freeze({'Lighthouse':'Glitter Lighthouse','Radio Tower':'Goldenrod Radio Tower','Dragon’s Den':"Dragon's Den"}),Kanto:Object.freeze({'Rocket Hideout':'Rocket Game Corner','Diglett’s Cave':"Diglett's Cave"}),Hoenn:Object.freeze({'Altering Cave':'Altering Cave (Hoenn)'}),Sinnoh:Object.freeze({'Galactic HQ':'Team Galactic HQ','Ruin Maniac Cave':'Maniac Tunnel','Trainers’ School':'Jubilife City','Contest Hall':'Hearthome City','Vista Lighthouse':'Sunyshore City'})});
 function regionalAreaName(region,name){
  const aliases=mapAreaAliases[region];
  return aliases&&Object.hasOwn(aliases,name)?aliases[name]:name;
@@ -212,6 +212,7 @@ function parseGuideObjective(raw){
 // HGSS D23R0106 (Director) and D44R0103 (Clair); Platinum Lake Verity
 // section 311 (opening scene, different from the later Galactic attack).
 const guideRoomReferences=Object.freeze({
+ 'kanto:route-25|bill-ticket':{"region":"Kanto","area":"Route 25","section":"30_0","group":"Route 25","label":"Route 25 · section 30_0","appearanceKey":"object1","appearanceScript":"unresolved","appearanceGraphics":113,"appearanceX":10,"appearanceZ":6,"appearanceName":"Bill (Clefairy form)","alternateKey":"object0","alternateScript":"unresolved","alternateGraphics":73,"alternateX":7,"alternateZ":5,"alternateName":"Bill (human)","message":"Speak to transformed Bill, use the computer when asked, then speak to restored Bill for the S.S. Ticket."},
  'johto:goldenrod-radio-tower|johto-rainbow-wing':{region:'Johto',area:'Goldenrod Radio Tower',section:'190',group:'Radio Tower',label:'Radio Tower · observation deck',appearanceKey:'o1',appearanceScript:0,appearanceGraphics:341,appearanceX:25,appearanceZ:1,appearanceName:'Director',message:'After Archer, the Director enters the scene and gives the Rainbow Wing.'},
  'johto:dragon-s-den|johto-rising-badge':{region:'Johto',area:"Dragon's Den",section:'288',group:'Dragon’s Den',label:'Dragon’s Den · Shrine',appearanceKey:'o3',appearanceScript:0,appearanceGraphics:359,appearanceX:1,appearanceZ:1,appearanceName:'Clair',message:'After the shrine quiz, Clair appears and gives the Rising Badge.'},
  'sinnoh:lake-verity|sinnoh-lake-intro':{region:'Sinnoh',area:'Lake Verity',section:'311',group:'Lake Verity',label:'Lake Verity · section 311',appearanceKey:'o0',appearanceScript:4,appearanceGraphics:99,appearanceX:48,appearanceZ:43,appearanceName:'Cyrus',message:'Follow Barry into the lake area to witness Cyrus’s conversation.'}
@@ -235,6 +236,16 @@ function guideRoomAppearance(descriptor,section,markers){
  if(hits.length!==1)return null;
  const m=hits[0];
  return m.type==='object'&&m.script===r.appearanceScript&&m.graphics===r.appearanceGraphics&&m.x===r.appearanceX&&m.z===r.appearanceZ?m:null;
+}
+// Bill has two mutually exclusive original scene appearances. A stale
+// alternate marker is never hidden or substituted for the primary preview.
+function guideRoomAlternateAppearance(descriptor,section,markers){
+ const r=guideRoomMatch(descriptor);
+ if(!r?.alternateKey||String(section)!==r.section||!Array.isArray(markers))return null;
+ const hits=markers.filter(m=>m?.key===r.alternateKey);
+ if(hits.length!==1)return null;
+ const m=hits[0];
+ return m.type==='object'&&m.script===r.alternateScript&&m.graphics===r.alternateGraphics&&m.x===r.alternateX&&m.z===r.alternateZ?m:null;
 }
 // Source-reviewed alternate native sections for the SAME canonical pickup.
 // Never infer which version is active, or use a cross-variant walking path.
@@ -546,6 +557,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance};
-else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance};
+else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance};
 })(globalThis);

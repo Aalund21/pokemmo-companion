@@ -303,7 +303,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1943);
+ assert.equal(regionalActorRecords.length,1946);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1408);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1360);
 
@@ -500,7 +500,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,91);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,94);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics,...(r.nativeTrainerName!==undefined?{nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass}:{})};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -2030,4 +2030,31 @@ test('Shoal Cave high-tide Rare Candy cannot bind to the original low-tide room'
  assert.equal(regionalItemCandidate({...marker,section:'Shoal Cave · High tide upper room'},r)?.id,'rare-candy');
  assert.equal(regionalItemCandidate({...marker,section:'Shoal Cave'},r)?.id,'rare-candy');
  assert.equal(regionalItemCandidate({...marker,section:'Shoal Cave · High tide upper room'}, {...r,collectibles:r.collectibles.map(i=>i.id==='rare-candy'?{...i,reportedUnavailable:true}:i)}),null);
+});
+
+
+test('Bill’s two original scene actors and computer have distinct context-only cards',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),C=require('../v5-challenge.js');
+ const route=require('../routes/kanto-route-25.json'),lookup=createReferenceIndex('const V5Routes='+JSON.stringify([route])+';'),ref=lookup('Route 25','Kanto'),key=JSON.stringify([route.id,'items','ss-ticket']);
+ const mapKey=C.guideMapObjectiveKey(route,key),goal=Q.guideObjectiveDescriptor(ref,mapKey);
+ assert.equal(mapKey,JSON.stringify([route.id,'rooms','bill-ticket']));assert.equal(goal.section,'30_0');
+ assert.equal(C.guideMapObjectiveKey({...route,items:[...route.items,route.items.find(x=>x.id==='ss-ticket')]},key),null);
+ assert.equal(route.items.filter(i=>i.id==='ss-ticket'&&i.kind==='reward').length,1);
+ assert.equal(ref.gifts.some(x=>x.id==='ss-ticket'),false);
+ const rows=R.regionalActorRecords.filter(r=>r.code==='BPRE'&&r.section==='30_0');
+ assert.equal(rows.length,3);
+ const markers=rows.map(r=>R.regionalMarkerAnnotation(r.code,r.section,r));
+ for(const m of markers){
+  assert.equal(m.referenceMapOnly,true);const card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'30_0'},ref);
+  assert.ok(card?.npc);assert.deepEqual(card.gifts,[]);assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'30_1'},ref),null);
+  assert.equal(Q.guideObjectiveMarker(goal,'30_0',[m]),null);
+ }
+ const primary=Q.guideRoomAppearance(goal,'30_0',markers),alternate=Q.guideRoomAlternateAppearance(goal,'30_0',markers);
+ assert.equal(primary.key,'object1');assert.equal(alternate.key,'object0');
+ assert.equal(Q.guideRoomAlternateAppearance(goal,'30_0',[...markers,alternate]),null);
+ assert.equal(Q.guideRoomAlternateAppearance({...goal,alternateX:1},'30_0',markers),null);
+ assert.equal(Q.guideRoomAlternateAppearance(goal,'30_0',[{...alternate,x:0}]),null);
+ const dir={names:{'30_0':goal.label},groups:{'Route 25':['30_0']}};
+ assert.equal(V.guideRoomSection(dir,goal,Q.guideRoomMatch),'30_0');
+ assert.equal(V.guideRoomSection({...dir,groups:{Other:['30_0']}},goal,Q.guideRoomMatch),null);
 });

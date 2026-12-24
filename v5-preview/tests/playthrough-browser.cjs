@@ -912,7 +912,7 @@ async function kantoCorridorWorkflow(page,origin){
  await open('Route 4');await open('Cerulean City');
  await mark(/Misty/);await open('Route 24');
  for(const name of [/Rival Gary/,/Bug Catcher Cale/,/Lass Ali/,/Youngster Timmy/,/Lass Reli/,/Camper Ethan/,/Team Rocket Grunt/])await mark(name);
- await open('Route 25');await mark(/S.S. Ticket/);await open('Route 24');await open('Cerulean City');await mark(/Team Rocket Grunt/);
+ await open('Route 25');const billMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(billMap.get('goal'),JSON.stringify(['kanto:route-25','rooms','bill-ticket']));await mark(/S.S. Ticket/);await open('Route 24');await open('Cerulean City');await mark(/Team Rocket Grunt/);
  await open('Route 5');await open('Underground Route 5-6');await open('Route 6');await open('Vermilion City');
  assert.match(await status.innerText(),/Reference map only/);await open('S.S. Anne');
  await mark(/Rival Gary/);await mark(/Cut/);await open('Vermilion City');await mark(/Lt. Surge/);
