@@ -56,10 +56,11 @@
       "id": "dive",
       "name": "Dive Ball",
       "kind": "hidden",
-      "location": "SW dark grass",
+      "location": "East dark grass, near Protein",
       "quantity": null,
       "requires": null,
-      "floor": "Exterior"
+      "floor": "Exterior",
+      "note": "PokeMMO walkthrough identifies hidden Dive Ball near the eastern grass Protein pickup; original mapped anchor supports the eastern landmark. Actual current tile unverified."
     },
     {
       "id": "protein",

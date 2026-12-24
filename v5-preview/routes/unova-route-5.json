@@ -33,10 +33,11 @@
     {
       "id": "ball",
       "name": "Poké Ball",
-      "kind": "hidden",
+      "kind": "item",
       "location": "East of Lois",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "note": "2022 and April 2026 walkthroughs report a visible Poké Ball northeast near Backpacker Lois. Original Great Ball slot and older guide name differ; legacy ID retained."
     },
     {
       "id": "zinc",
@@ -56,11 +57,12 @@
     },
     {
       "id": "hyper",
-      "name": "Hyper Potion",
+      "name": "Super Potion",
       "kind": "item",
       "location": "Fence south side near bridge",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "note": "2022 and April 2026 PokeMMO walkthroughs report Super Potion at the south fence; original Hyper Potion and older MMO Potion references differ. Legacy ID retained; current gameplay unverified."
     }
   ],
   "trainers": [

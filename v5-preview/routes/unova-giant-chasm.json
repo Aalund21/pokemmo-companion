@@ -36,25 +36,27 @@
     },
     {
       "id": "cave-star-piece-2",
-      "name": "Star Piece",
+      "name": "Stardust",
       "kind": "item",
       "location": "NE of SW corner behind boulder",
       "floor": "Cave",
       "quantity": null,
       "requires": [
         "Strength"
-      ]
+      ],
+      "note": "2022 and April 2026 PokeMMO walkthroughs report Stardust at this boulder; original Black/White Star Piece slot differs. Legacy objective ID retained; actual gameplay unverified."
     },
     {
       "id": "cave-star-piece-3",
-      "name": "Star Piece",
+      "name": "Stardust",
       "kind": "item",
       "location": "East of NW corner behind boulder",
       "floor": "Cave",
       "quantity": null,
       "requires": [
         "Strength"
-      ]
+      ],
+      "note": "2022 and April 2026 PokeMMO walkthroughs report Stardust at this boulder; original Black/White Star Piece slot differs. Legacy objective ID retained; actual gameplay unverified."
     },
     {
       "id": "cave-tinymushroom-4",
