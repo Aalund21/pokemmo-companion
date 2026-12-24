@@ -423,17 +423,17 @@ function guideSteps(r,run,o,ctx,q,g){
   if(row.id==='castle-n-battle'&&finale?.rows[1]?.state!=='done'||row.id==='castle-ghetsis-battle'&&finale?.rows[2]?.state!=='done')continue;
   // The first Driftveil visit points to Cold Storage, not the return-visit gym.
   if(r.id==='unova:driftveil-city'&&['driftveil-quake-badge','driftveil-bianca','driftveil-fly'].includes(row.id)&&!observed.has('cold-storage-plasma'))continue;
-  if(row.id==='mt-moon-fossil-choice'&&keys.length===2&&keys.every(key=>objectives.has(key))){
-   const done=row.evidenceState==='observed',ready=!done&&row.evidenceState==='needs-evidence'&&!localPrerequisiteMissing(row);
+  if(['mt-moon-fossil-choice','saffron-dojo-optional-choice'].includes(row.id)&&keys.length===2&&keys.every(key=>objectives.has(key))){
+   const done=row.evidenceState==='observed',ready=!done&&row.evidenceState==='needs-evidence'&&!localPrerequisiteMissing(row)&&(row.id!=='saffron-dojo-optional-choice'||objectives.get(JSON.stringify([r.id,'trainers','npc:kanto:saffron-city:dojo-koichi']))?.state==='done');
    const choices=ready?keys.filter(k=>!blocked.has(k)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review','alternative-excluded','reported-unavailable'].includes(objectives.get(k).state)).map(key=>({key,label:objectives.get(key).name})): [];
-   steps.push({title:'Choose one fossil',note:row.note,done,keys,choiceActions:choices});continue;
+   steps.push({title:row.id==='saffron-dojo-optional-choice'?'Choose one Dojo reward':'Choose one fossil',note:row.note,done,keys,choiceActions:choices});continue;
   }
-  if(['dreamyard-story-grunts','tower-rocket-rescue','slowpoke-rocket','slateport-aqua','jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts'].includes(row.id)&&keys.length>1&&keys.every(key=>objectives.has(key))){
+  if(['dreamyard-story-grunts','tower-rocket-rescue','slowpoke-rocket','slateport-aqua','jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts','saffron-dojo-optional-battles'].includes(row.id)&&keys.length>1&&keys.every(key=>objectives.has(key))){
    const ready=!localPrerequisiteMissing(row);
    for(const [i,key] of keys.entries()){
     const trainer=objectives.get(key),done=trainer.state==='done';
     const action=!done&&ready&&!blocked.has(key)&&!['identity-review','future-stage','visit-review'].includes(trainer.state)?{key,kind:'trainers'}:null;
-    steps.push({title:row.id==='slowpoke-rocket'?(i===keys.length-1?'Proton':'Team Rocket Grunt '+(i+1)):row.id==='tower-rocket-rescue'?'Team Rocket Grunt '+(i+1):row.id==='slateport-aqua'?'Team Aqua Grunt '+(i+1):['jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts'].includes(row.id)?'Galactic Grunt '+(i+1):'Team Plasma Grunt '+(i+1),note:row.id==='slowpoke-rocket'?'Clear the well’s Rocket occupation; confirm each actual battle separately.':row.id==='tower-rocket-rescue'?'Defeat all three Rocket Grunts on the top floor, then speak to Mr. Fuji. His flute is a separate receipt in Lavender.':row.id==='slateport-aqua'?'Defeat both Aqua Grunts on the museum upper floor before delivering the goods to Stern.':['jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts'].includes(row.id)?row.note:'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
+    steps.push({title:row.id==='saffron-dojo-optional-battles'?trainer.name:row.id==='slowpoke-rocket'?(i===keys.length-1?'Proton':'Team Rocket Grunt '+(i+1)):row.id==='tower-rocket-rescue'?'Team Rocket Grunt '+(i+1):row.id==='slateport-aqua'?'Team Aqua Grunt '+(i+1):['jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts'].includes(row.id)?'Galactic Grunt '+(i+1):'Team Plasma Grunt '+(i+1),note:row.id==='saffron-dojo-optional-battles'?'Fight the optional Dojo trainers and defeat Koichi before choosing one reward.':row.id==='slowpoke-rocket'?'Clear the well’s Rocket occupation; confirm each actual battle separately.':row.id==='tower-rocket-rescue'?'Defeat all three Rocket Grunts on the top floor, then speak to Mr. Fuji. His flute is a separate receipt in Lavender.':row.id==='slateport-aqua'?'Defeat both Aqua Grunts on the museum upper floor before delivering the goods to Stern.':['jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts'].includes(row.id)?row.note:'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
    }
    continue;
   }

@@ -103,6 +103,13 @@ function regionalItemCandidate(m,ref){
  return eligible.length===1&&matches.length===1?eligible[0]:
   eligible.length===1&&floor&&itemFloor(eligible[0].floor)===floor&&matches.every(i=>!!itemFloor(i.floor))?eligible[0]:null;
 }
+// Source-scoped provisional trainer association must survive only while the
+// canonical name, floor, level sequence and listed payout remain unique.
+function trainerSignatureMatch(trainers,id,s){
+ if(!Array.isArray(trainers)||typeof id!=='string'||!s||typeof s.name!=='string'||!Array.isArray(s.levels)||!s.levels.length||!s.levels.every(Number.isInteger)||!Number.isInteger(s.reward))return false;
+ const hits=trainers.filter(t=>t&&typeof t.id==='string'&&t.id.includes('grunt')&&(t.floor??null)===(s.floor??null)&&Array.isArray(t.team)&&t.team.length===s.levels.length&&t.team.every((m,i)=>m?.level===s.levels[i])&&t.listedReward===s.reward);
+ return hits.length===1&&hits[0].id===id&&hits[0].name===s.name;
+}
 function regionalInteractionCandidate(m,ref){
  if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||(!Number.isInteger(m.script)&&m.script!=='unresolved'))return null;
  const link=ref?.mapInteractionLinks?.[m.sectionId+':'+m.key];
@@ -132,6 +139,7 @@ function regionalInteractionCandidate(m,ref){
  const gifts=link.giftIds.map(id=>ref.gifts.filter(g=>g.id===id));
  const trainers=link.trainerId&&Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===link.trainerId):[];
  if(link.trainerId&&trainers.length!==1)return null;
+ if(link.trainerSignature&&!trainerSignatureMatch(ref.trainers,link.trainerId,link.trainerSignature))return null;
  const {sourceListedStock,...scopedLink}=link;
  const directStock=m.referenceStock===true?serviceStockData({sourceListedStock}):null;
  return gifts.every(g=>g.length===1)?{...scopedLink,gifts:gifts.map(g=>g[0]),trainer:trainers[0],...(npc?{npc}:{}),...(tradeRef?{trade:tradeRef}:{}),...(shops.length?{shops}:{}),...(directStock?{sourceListedStock:directStock}:{})}:null;
@@ -212,6 +220,7 @@ function parseGuideObjective(raw){
 // HGSS D23R0106 (Director) and D44R0103 (Clair); Platinum Lake Verity
 // section 311 (opening scene, different from the later Galactic attack).
 const guideRoomReferences=Object.freeze({
+ "kanto:saffron-city|dojo-choice":{"region":"Kanto","area":"Saffron City","section":"14_2","group":"Saffron City","label":"Saffron City · Fighting Dojo","roomOnly":true,"message":"After defeating Koichi, choose either Hitmonlee or Hitmonchan. The two original reward balls are alternatives, not two collectible rewards."},
  // https://github.com/pret/pokeemerald/blob/master/data/maps/Route119/map.json
  // https://github.com/pret/pokeemerald/blob/master/data/maps/Route119/scripts.inc
  // The original trigger is source-documented, not present as a native catalog marker.
@@ -374,6 +383,7 @@ function guideObjectiveDescriptor(ref,raw){
    link.kind==='gift'&&link.id===id||link.kind==='interaction'&&(ref.npcs||[]).filter(n=>n.id===link.id).length===1&&(ref.npcs||[]).some(n=>n.id===link.id&&n.itemIds?.includes(id)):
    Array.isArray(link.giftIds)&&link.giftIds.includes(id);
   if(!belongs)continue;
+  if(link.trainerSignature&&!trainerSignatureMatch(ref.trainers,link.trainerId,link.trainerSignature))return null;
   const sep=key.indexOf(':');if(sep<=0)continue;
   push(key.slice(0,sep),unova?key:key.slice(sep+1),link.script,unova?link.kind:'interaction',link.sharedGuideTarget,alias);
  }
@@ -405,6 +415,14 @@ function guideObjectiveDescriptor(ref,raw){
   const variants=[['object27','Rival (standing)'],['object28','Rival (bike appearance)']];
   if(hits.length!==2||!hits.every(h=>h.section==='0_25'&&h.expected==='interaction'&&h.script==='unresolved'&&!h.sharedGuideTarget)||!variants.every(([key,name])=>hits.filter(h=>h.key===key).length===1&&ref.mapInteractionLinks['0_25:'+key]?.name===name))return null;
   return {...hits[0],key:null,script:null,regionalScene:'hoenn-route110-rival',sharedMembers:hits};
+ }
+ // The two original Fighting Dojo alternatives are also listed on Koichi's
+ // card. Select the exact original ball only when both scoped links agree.
+ if(kind==='items'&&ref.routeId==='kanto:saffron-city'&&ref.region==='Kanto'&&ref.area==='Saffron City'&&['dojo-hitmonlee','dojo-hitmonchan'].includes(id)){
+  const ball=id==='dojo-hitmonlee'?'object5':'object6',other=id==='dojo-hitmonlee'?'dojo-hitmonchan':'dojo-hitmonlee',otherBall=ball==='object5'?'object6':'object5';
+  const b=ref.mapInteractionLinks?.['14_2:'+ball],a=ref.mapInteractionLinks?.['14_2:object4'],o=ref.mapInteractionLinks?.['14_2:'+otherBall];
+  if(hits.length!==2||!hits.every(h=>h.section==='14_2'&&h.expected==='interaction'&&h.script==='unresolved'&&!h.sharedGuideTarget)||hits.filter(h=>h.key==='object4').length!==1||hits.filter(h=>h.key===ball).length!==1||!b||!a||!o||b.kind!=='interaction'||a.kind!=='interaction'||o.kind!=='interaction'||a.trainerId!=='npc:kanto:saffron-city:dojo-koichi'||b.trainerId||o.trainerId||b.giftIds?.length!==1||b.giftIds[0]!==id||o.giftIds?.length!==1||o.giftIds[0]!==other||a.giftIds?.length!==2||!a.giftIds.includes(id)||!a.giftIds.includes(other)||rows.filter(g=>[id,other].includes(g.id)&&g.choiceGroup==='saffron-dojo-gift').length!==2)return null;
+  return hits.find(h=>h.key===ball);
  }
  return hits.length===1&&!hits[0].sharedGuideTarget?hits[0]:null;
 }
@@ -639,6 +657,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack};
-else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch};
+else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch};
 })(globalThis);

@@ -368,6 +368,13 @@ function guideMapObjectiveKey(route,key,visit=null){
 // a win, and a stale opponent cannot override the step's exact key.
 function guideMapStepKey(route,target){
  if(!target||target.done)return null;
+ // Both alternatives are legitimate original reward balls; before the player
+ // chooses, open their shared room rather than guessing which one to mark.
+ if(route?.id==='kanto:saffron-city'&&route.region==='Kanto'&&Array.isArray(target.keys)&&target.keys.length===2&&Array.isArray(target.choiceActions)&&target.choiceActions.length){
+  const ids=['dojo-hitmonlee','dojo-hitmonchan'],keys=ids.map(id=>JSON.stringify([route.id,'items',id]));
+  if(new Set(target.keys).size===2&&keys.every(k=>target.keys.includes(k))&&new Set(target.choiceActions.map(a=>a.key)).size===target.choiceActions.length&&target.choiceActions.every(a=>keys.includes(a.key))&&ids.every(id=>route.items?.filter(x=>x.id===id&&x.choiceGroup==='saffron-dojo-gift'&&x.kind==='gift').length===1))return JSON.stringify([route.id,'rooms','dojo-choice']);
+ }
+
  const key=target.keys?.length===1?target.keys[0]:null;
  if(target.action||target.visit)return guideMapObjectiveKey(route,key,target.visit);
  // An ordinary same-region handoff can request a map-only exit descriptor.

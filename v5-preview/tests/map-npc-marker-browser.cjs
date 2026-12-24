@@ -453,7 +453,7 @@ const {chromium}=require('playwright');
      ['IPKE','Johto','68','Cherrygrove City · Mart','Cherrygrove City','o3',[0,0,1,1],32,/Poké Mart clerk \(original specialty counter\)[\s\S]+Check the current PokeMMO inventory[\s\S]+Second vendor listed: Vanity/],
      ['CPUE','Sinnoh','6','Jubilife City · Pokémon Center','Jubilife City','o3',[0,0,1,1],32,/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/],
      ['BPRE','Kanto','5_3','Viridian City · Mart','Viridian City','object0',[0,0,11,9],1,/Viridian Mart clerk[\s\S]+Parcel[\s\S]+Source-listed shop reference[\s\S]+Poké Ball[\s\S]+Potion/],
-     ['BPRE','Kanto','1_48','Silph Co. · 2F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
+     ['BPRE','Kanto','1_48','Silph Co. · 2F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt A[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPRE','Kanto','1_49','Silph Co. · 3F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt A[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPRE','Kanto','1_50','Silph Co. · 4F','Silph Co.','object6',[0,0,36,22],1,/Full Heal[\s\S]+Visible pickup[\s\S]+West room[\s\S]+4F/],
      ['BPRE','Kanto','1_42','Rocket Hideout · B1F','Rocket Hideout','background0',[0,0,28,34],1,/PP Up[\s\S]+Hidden item[\s\S]+SE plant below entry[\s\S]+B1F/],
@@ -584,6 +584,19 @@ const {chromium}=require('playwright');
       assert.equal(await page.locator('[data-guide-objective-pin],[data-guide-reference-path]').count(),0);
       await page.evaluate(()=>rivalSceneView.dispose());
      }
+    }
+    {
+     const Q=require('../v5-map-npc-card.js'),ref=readFirst('Saffron City','Kanto'),section='14_2',goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'rooms','dojo-choice']));
+     const rows=['object5','object6'].map(key=>storyActors.find(r=>r.code==='BPRE'&&r.section===section&&r.key===key)),markers=rows.map(r=>regionalMarkerAnnotation('BPRE',section,r));assert(markers.every(m=>m.referenceGift&&m.referenceMapOnly));
+     await page.evaluate(({section,goal,markers})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:'Saffron City · Fighting Dojo'},groups:{'Saffron City':[section]},unit:1},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'BPRE',sectionId:section,payload:{sectionId:section,region:'BPRE',section:{bounds:[0,0,13,15],complete_terrain:true,cells:[{x:0,z:0,w:13,h:15}],markers},images:{}}}));
+      window.dojoChoiceRoom=api.mount({host:document.querySelector('main'),regionName:'Kanto',release,directory,client,guideTargets:{goal,roomRelease:release},onBack:()=>{},onLegacy:()=>{}});return dojoChoiceRoom.open(section);
+     },{section,goal,markers});
+     await page.getByText(/choose either Hitmonlee or Hitmonchan/).waitFor();
+     assert.equal(await page.locator('[data-guide-objective-pin],[data-guide-reference-path]').count(),0);
+     for(let i=0;i<rows.length;i++){const b=page.getByRole('button',{name:'Inspect '+rows[i].name,exact:true});await b.waitFor();await b.focus();await b.press('Enter');await read(new RegExp(rows[i].name+'[\\s\\S]+optional alternative'));}
+     await page.evaluate(()=>dojoChoiceRoom.dispose());
     }
     // All four Psyduck markers open one source-reviewed interaction. Only
     // the complete group receives a Guide pin; a stale member must not route.
