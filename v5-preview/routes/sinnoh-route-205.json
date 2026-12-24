@@ -380,5 +380,17 @@
       "note": "Reverse passage unreviewed.",
       "requirementMode": "unresolved"
     }
+  ],
+  "npcs": [
+    {
+      "name": "Little girl (Valley Windworks)",
+      "location": "Southern Route 205 near the Valley Windworks branch",
+      "role": "Speak to the girl asking for help with her father. Go to Floaroma Meadow for the Works Key before returning to the Windworks; she does not grant the key herself.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "id": "interaction:sinnoh:route-205:windworks-little-girl",
+      "kind": "Story dialogue",
+      "itemIds": [],
+      "verification": "Community PokeMMO walkthrough and reviewed original-map actor; current story state and exact interaction location not certified."
+    }
   ]
 }

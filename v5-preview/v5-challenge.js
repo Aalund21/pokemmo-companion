@@ -210,6 +210,11 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "sinnoh-barry-home":["sinnoh:twinleaf-town","interaction:sinnoh:twinleaf-town:barry-home","npcs"],
+ "sinnoh-school-parcel":["sinnoh:jubilife-city","interaction:sinnoh:jubilife-city:barry-school-parcel","npcs"],
+ "oreburgh-mine-roark":["sinnoh:oreburgh-mine","interaction:sinnoh:oreburgh-mine:roark-mine-dialogue","npcs"],
+ "sinnoh-little-girl":["sinnoh:route-205","interaction:sinnoh:route-205:windworks-little-girl","npcs"],
+ "sinnoh-eterna-statue":["sinnoh:eterna-city","interaction:sinnoh:eterna-city:barry-statue-scene","npcs"],
  'nuvema-bianca-house':["unova:nuvema-town","interaction:unova:nuvema-town:bianca-house-dialogue","npcs"],
  'nuvema-cheren-lab':["unova:nuvema-town","interaction:unova:nuvema-town:cheren-lab-dialogue","npcs"],
  'route1-bianca-check':["unova:route-1","interaction:unova:route-1:bianca-encounter-dialogue","npcs"],

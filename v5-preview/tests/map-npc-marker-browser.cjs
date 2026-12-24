@@ -473,6 +473,38 @@ const {chromium}=require('playwright');
      await read(pattern);
      await page.evaluate(()=>gymNPCView.dispose());
     }
+    // Five original Sinnoh scene actors: Guide pins remain location-only,
+    // and the selected card explains what to do (not every town objective).
+    for(const [area,section,key,label,group,bounds,pattern] of [
+     ['Twinleaf Town','413','o0','Twinleaf Town · Rival’s house 2F','Twinleaf Town',[0,0,1,1],/Barry \(home visit\)[\s\S]+Visit Barry upstairs/],
+     ['Jubilife City','29','o1','Trainers’ School','Trainers’ School',[0,0,1,1],/Barry \(school Parcel delivery\)[\s\S]+Deliver the Parcel to Barry/],
+     ['Oreburgh Mine','199','o0','Oreburgh Mine · B2F','Oreburgh Mine',[0,0,1,1],/Roark \(mine dialogue\)[\s\S]+Speak with Roark/],
+     ['Route 205','347','o18','Route 205','Route 205',[6,18,7,21],/Little girl \(Valley Windworks\)[\s\S]+Speak to the girl/],
+     ['Eterna City','65','o33','Eterna City','Eterna City',[9,16,11,18],/Barry \(statue scene\)[\s\S]+Approach Barry/]
+    ]){
+     const rec=storyActors.find(r=>r.code==='CPUE'&&r.section===section&&r.key===key&&r.mapOnly===true);
+     assert(rec);const marker=regionalMarkerAnnotation('CPUE',section,rec);
+     const ref=readFirst(area,'Sinnoh'),goal=require('../v5-map-npc-card.js').guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',rec.npcId]));
+     assert(goal&&goal.section===section);assert(marker.referenceMapOnly);
+     await page.evaluate(({section,label,group,bounds,marker,goal})=>{
+      document.querySelector('main').replaceChildren();
+      const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit:32};
+      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const cells=[];for(let z=bounds[1];z<bounds[3];z++)for(let x=bounds[0];x<bounds[2];x++)cells.push({x,z});
+      const client=api.createClient(async url=>{
+       if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+       return json({schema:1,release,region:'CPUE',sectionId:section,payload:{sectionId:section,region:'CPUE',section:{bounds,complete_terrain:true,cells,markers:[marker]},images:{}}});
+      });
+      window.sinnohSceneView=api.mount({host:document.querySelector('main'),regionName:'Sinnoh',release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});
+      return sinnohSceneView.open(section);
+     },{section,label,group,bounds,marker,goal});
+     await page.getByRole('heading',{name:label+' · '+section}).waitFor();
+     await page.locator('[data-guide-objective-pin]').waitFor();
+     assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     await page.getByRole('button',{name:'Inspect '+rec.name,exact:true}).click();
+     await read(pattern);
+     await page.evaluate(()=>sinnohSceneView.dispose());
+    }
     // Dojo balls are different selected objects, but the reward choice is exclusive.
     const dojo=storyActors.filter(r=>r.code==='BPRE'&&r.section==='14_2'&&['object4','object5','object6'].includes(r.key)).map(r=>{
      const {key,type,script,role,x,z,graphics,nativeTrainerName,nativeTrainerClass}=r;

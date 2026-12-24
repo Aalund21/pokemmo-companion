@@ -102,5 +102,17 @@
     "trainers": "Source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "name": "Roark (mine dialogue)",
+      "location": "B2F · southern passage beside the rocks",
+      "role": "Speak with Roark on the lower mine floor before returning to Oreburgh Gym. Look for his red mining helmet. This scene is separate from the gym battle; current scene visibility and exact interaction tile remain unverified.",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=1506905&do=findComment",
+      "id": "interaction:sinnoh:oreburgh-mine:roark-mine-dialogue",
+      "kind": "Story dialogue",
+      "itemIds": [],
+      "verification": "Community PokeMMO walkthrough and reviewed original-map actor; current story state and exact interaction location not certified."
+    }
+  ]
 }
