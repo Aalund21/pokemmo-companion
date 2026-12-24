@@ -424,5 +424,17 @@
   "coverage": {
     "items": "Rendered table reviewed including hotel; individual pearl tiles unknown",
     "trainers": "Rendered table reviewed; species and patrols unresolved"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-213:fleeing-grunt",
+      "name": "Fleeing Galactic Grunt",
+      "location": "Eastbound road toward Valor Lakefront",
+      "kind": "Story interaction",
+      "role": "Follow the escaping Grunt east through Route 213. Continue toward the resort and Valor Lakefront, where the final encounter occurs. The original chase position is conditional.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
+    }
+  ]
 }

@@ -895,6 +895,16 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Canalave_City",
       "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:sinnoh:canalave-city:barry-bridge",
+      "name": "Barry (bridge encounter)",
+      "location": "Canalave bridge west of the Pokémon Center",
+      "kind": "Story interaction",
+      "role": "Defeat the rival on the bridge before the Iron Island trip. This is the distinct bridge battle, not the later library dialogue. Exact current roster and interaction tile are not certified.",
+      "itemIds": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
     }
   ]
 }

@@ -627,6 +627,30 @@ const {chromium}=require('playwright');
       await page.evaluate(()=>rocketSceneView.dispose());
      }
     }
+    // The actual physical directory groups can differ from canonical cards.
+    // Clicking a reviewed subgroup marker must request exactly its own area.
+    for(const [code,region,section,group,label,area,key,kind,id,pattern] of [
+     ['CPUE','Sinnoh','143','Veilstone City','Veilstone City · Galactic warehouse','Galactic Warehouse','o1','items','hm-fly',/HM - Fly[\s\S]+Visible pickup/],
+     ['IPKE','Johto','182','Goldenrod City','Bike Shop','Goldenrod City','o0','items','bike',/Bike Shop owner[\s\S]+Bicycle/],
+     ['CPUE','Sinnoh','358','Route 209','Route 209 · Lost Tower 2F','Lost Tower','o0','items','oval',/Oval Stone[\s\S]+Visible pickup/],
+     ['CPUE','Sinnoh','358','Route 209','Route 209 · Lost Tower 2F','Lost Tower','o1','trainers','npc:sinnoh:lost-tower:youngster-oliver',/Youngster Oliver[\s\S]+Battle/],
+     ['BPRE','Kanto','1_75','Pokémon League','Pokémon League · Lorelei’s room','Indigo Plateau','object0','trainers','npc:kanto:indigo-plateau:elite-four-lorelei-area',/Elite Four Lorelei[\s\S]+Battle/]
+    ]){
+     const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),r=[...R.regionalRecords,...R.regionalActorRecords].find(r=>r.code===code&&r.section===section&&r.key===key&&r.area===area);
+     const marker=regionalMarkerAnnotation(code,section,{...r,...(r.originalName?{nativeItemName:r.originalName}:{})}),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,kind,id]));
+     // Oliver's unresolved current roster is a valid clickable reference, not a Guide objective.
+     if(id==='npc:sinnoh:lost-tower:youngster-oliver')assert.equal(goal,null);else assert(goal,id);const unit=code==='BPRE'?1:32;
+     await page.evaluate(({code,region,section,group,label,marker,goal,unit})=>{
+      document.querySelector('main').replaceChildren();
+      const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit};
+      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds:unit===1?[0,0,12,12]:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0,w:unit===1?12:1,h:unit===1?12:1}],markers:[marker]},images:{}}}));
+      window.scopeView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});return scopeView.open(section);
+     },{code,region,section,group,label,marker,goal,unit});
+     if(goal)await page.locator('[data-guide-objective-pin]').waitFor();else assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);
+     const b=page.getByRole('button',{name:'Inspect '+r.name,exact:true});await b.waitFor();await b.focus();await b.press('Enter');await read(pattern);
+     await page.evaluate(()=>scopeView.dispose());
+    }
     // Exact reviewed multi-room routes in two other regions. Build
     // canonical endpoint cards with synthetic walked terrain, not private art.
     for(const [code,region,area,unit,ids,labels,bounds,doors,first,last] of [

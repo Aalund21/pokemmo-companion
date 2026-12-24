@@ -181,5 +181,17 @@
       "reviewed": "2026-12-21",
       "authority": "Firsthand PokeMMO walkthrough; no verified tile placement"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:spear-pillar:barry-commanders-partner",
+      "name": "Barry (commander battle partner)",
+      "location": "Near Mars and Jupiter on the summit",
+      "kind": "Story interaction",
+      "role": "Approach the story encounter and fight the two commanders together with Barry. One combined story encounter; do not count Barry or either commander individually through this reference.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
+    }
   ]
 }

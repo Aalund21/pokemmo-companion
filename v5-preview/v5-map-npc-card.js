@@ -135,6 +135,7 @@ function regionalInteractionCandidate(m,ref){
 // Exact original crossing endpoints and their inverse doors from approved
 // native metadata. These are reference destinations, not live access claims.
 const guideCrossingRefs=Object.freeze({
+ "sinnoh:valley-windworks|sinnoh-windworks-door":{"section":"200","target":"201","area":"Valley Windworks","region":"Sinnoh","exitName":"Valley Windworks · Building","referenceMapOnly":true,"goal":{"key":"w0","type":"warp","status":"linked","x":243,"z":654,"target":"201","arrival":[12,16],"strictReciprocal":true},"reciprocal":{"key":"w0","type":"warp","status":"linked","x":12,"z":16,"target":"200","arrival":[243,654],"strictReciprocal":true}},
  "kanto:viridian-forest|kanto-forest-north":{"section":"1_0","target":"15_3","area":"Viridian Forest","region":"Kanto","exitName":"Route 2","goal":{"key":"w2","type":"warp","status":"linked","x":5,"z":9,"target":"15_3","arrival":[7,10]},"reciprocal":{"key":"w1","type":"warp","status":"linked","x":7,"z":10,"target":"1_0","arrival":[5,9]},"entry":{"key":"w0","type":"warp","status":"linked","x":29,"z":62,"target":"15_0","arrival":[7,1]},"entryReciprocal":{"key":"w3","type":"warp","status":"linked","x":7,"z":1,"target":"1_0","arrival":[29,62]}},
  "kanto:rock-tunnel|kanto-rock-tunnel-cross":{"section":"1_81","target":"3_28","area":"Rock Tunnel","region":"Kanto","exitName":"Route 10","goal":{"key":"w5","type":"warp","status":"linked","x":18,"z":37,"target":"3_28","arrival":[8,57]},"reciprocal":{"key":"w1","type":"warp","status":"linked","x":8,"z":57,"target":"1_81","arrival":[18,37]}},
  "kanto:seafoam-islands|kanto-seafoam-cross":{"section":"1_83","target":"3_38","area":"Seafoam Islands","region":"Kanto","exitName":"Route 20","goal":{"key":"w3","type":"warp","status":"linked","x":6,"z":21,"target":"3_38","arrival":[60,8]},"reciprocal":{"key":"w0","type":"warp","status":"linked","x":60,"z":8,"target":"1_83","arrival":[6,21]}},
@@ -276,7 +277,7 @@ function guideObjectiveDescriptor(ref,raw){
 }
 function guideObjectiveMarker(descriptor,section,markers){
  if(!descriptor||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
- if(descriptor.kind==='exits')return guideWarpMarker(descriptor.goal,markers);
+ if(descriptor.kind==='exits'){const m=guideWarpMarker(descriptor.goal,markers);return m&&descriptor.referenceMapOnly===true?{...m,referenceMapOnly:true}:m;}
  if(descriptor.variantMembers){
   const scene=Object.hasOwn(guideRegionalSceneRefs,descriptor.variantRef)&&guideRegionalSceneRefs[descriptor.variantRef];
   if(scene){

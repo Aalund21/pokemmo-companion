@@ -303,9 +303,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1922);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1407);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1359);
+ assert.equal(regionalActorRecords.length,1928);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1408);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1360);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -500,7 +500,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,71);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,76);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics,...(r.nativeTrainerName!==undefined?{nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass}:{})};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -1818,4 +1818,52 @@ test('opening story references and Johto groups use exact markers, alternate roo
  if(count>1){const links={...ref.mapInteractionLinks};delete links[rows[0].section+':'+rows[0].key];assert.equal(Q.guideObjectiveDescriptor({...ref,mapInteractionLinks:links},goal),null);}
  assert.equal(JSON.stringify(route),before);
  }
+});
+
+
+test('86 exact reviewed room markers open the correct canonical area rather than the physical directory group',()=>{
+ const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(raw),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),R=require('../beta-map-content-links.cjs'),regions={CPUE:'Sinnoh',IPKE:'Johto',BPRE:'Kanto',BPEE:'Hoenn'};
+ const sections=[["CPUE","358","Route 209","Lost Tower","Route 209 · Lost Tower 2F",3],["CPUE","359","Route 209","Lost Tower","Route 209 · Lost Tower 3F",3],["CPUE","360","Route 209","Lost Tower","Route 209 · Lost Tower 4F",7],["BPRE","1_31","Underground Path","Underground Route 5-6","Underground Path · North–south tunnel",7],["BPRE","1_34","Underground Path","Underground Route 7-8","Underground Path · East–west tunnel",7],["BPEE","0_50","Underwater 124","Route 124","Underwater 124",6],["BPEE","0_51","Underwater 125","Route 126","Underwater 125",7],["BPEE","0_52","Underwater 126","Route 127","Underwater 126",4],["BPEE","0_53","Underwater 127","Route 128","Underwater 127",2],["CPUE","143","Veilstone City","Galactic Warehouse","Veilstone City · Galactic warehouse",2],["CPUE","310","Galactic HQ","Galactic Warehouse","Galactic HQ · B2F",1],["IPKE","201","Goldenrod City","Goldenrod Tunnel","Goldenrod City · section 201",5],["IPKE","202","Goldenrod City","Goldenrod Tunnel","Goldenrod City · Tunnel warehouse",5],["IPKE","182","Goldenrod City","Goldenrod City","Bike Shop",1],["CPUE","361","Route 209","Lost Tower","Route 209 · Lost Tower 5F",2],["CPUE","492","Café","Route 210","Café · section 492",2],["CPUE","24","Jubilife City","Jubilife City","Condominiums 1F",1],["CPUE","389","Route 218","Jubilife City","Route 218 gate",1],["CPUE","40","Canalave Library","Canalave City","Canalave Library · 3F",3],["IPKE","112","Radio Tower","Goldenrod City","Radio Tower · 1F",1],["IPKE","184","Goldenrod City","Goldenrod City","Flower Shop",2],["IPKE","101","Route 35","Route 35","Route 35 gatehouse",1],["CPUE","71","Cycle Shop","Eterna City","Cycle Shop · section 71",1],["CPUE","430","Flower Shop","Floaroma Town","Flower Shop · section 430",1],["CPUE","375","Footstep House","Route 213","Footstep House · Footstep House",1],["CPUE","378","Grand Lake","Route 213","Grand Lake · section 378",1],["BPEE","32_1","Route 119","Weather Institute","Route 119 · Weather Institute 2F",2],["IPKE","118","Goldenrod Tunnel","Goldenrod City","Goldenrod Tunnel 1F",1],["BPRE","1_75","Pokémon League","Indigo Plateau","Pokémon League · Lorelei’s room",1],["BPRE","1_76","Pokémon League","Indigo Plateau","Pokémon League · Bruno’s room",1],["BPRE","1_77","Pokémon League","Indigo Plateau","Pokémon League · Agatha’s room",1],["BPRE","1_78","Pokémon League","Indigo Plateau","Pokémon League · Lance’s room",1],["BPRE","1_79","Pokémon League","Indigo Plateau","Pokémon League · Champion’s room",1],["CPUE","316","Valor Cavern","Lake Valor","Valor Cavern · section 316",1]];
+ let count=0;
+ for(const [code,sec,group,area,label,n] of sections){
+  const rows=[...R.regionalRecords,...R.regionalActorRecords].filter(r=>r.code===code&&r.section===sec&&r.area===area),region=regions[code],directory={names:{[sec]:label},groups:{[group]:[sec]}},g=V.referenceGroup(directory,sec),ref=lookup(area,region),fallback=g?.name||label;
+  assert.equal(rows.length,n,sec);assert(ref,area);
+  for(const r of rows){
+   const m=R.regionalMarkerAnnotation(code,sec,{...r,...(r.originalName?{nativeItemName:r.originalName}:{})});
+   assert.equal(m.referenceCandidate,true,r.key);
+   assert.equal(V.markerReferenceArea(region,sec,g,label,m,directory),area);
+   assert.equal(V.markerReferenceArea(region,sec,g,label,{...m,x:m.x+1},directory),fallback);
+   assert.equal(V.markerReferenceArea(region,sec,g,label,{...m,referenceArea:'wrong'},directory),fallback);
+   assert.equal(V.markerReferenceArea(region,sec,g,label,{...m,referenceCandidate:false},directory),fallback);
+   assert.equal(V.markerReferenceArea(region,sec,g,label+' changed',m,directory),g?.name||label+' changed');
+   assert.equal(V.markerReferenceArea(region,'9999',g,label,m,directory),fallback);
+   assert.equal(V.markerReferenceArea(region,sec,{name:group,ids:[]},label,m,directory),group);
+   assert.equal(V.markerReferenceArea('Unova',sec,g,label,m,directory),fallback);
+   const candidate=r.kind==='interaction'?Q.regionalInteractionCandidate({...m,type:'regional',sectionId:sec},ref):Q.regionalItemCandidate({...m,section:label},ref);
+   assert(candidate,sec+' '+r.key);
+   count++;
+  }
+ } assert.equal(count,86);
+});
+test('new Sinnoh chase, bridge and partner, Johto starter machine and story-handoff references preserve canonical actions',()=>{
+ const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ for(const [rid,event,id,sec,key,kind] of [
+ ['sinnoh:pastoria-city','sinnoh-marsh-incident','interaction:sinnoh:pastoria-city:marsh-incident-grunt','120','o21','npcs'],
+ ['sinnoh:route-213','sinnoh-grunt-chase','interaction:sinnoh:route-213:fleeing-grunt','373','o30','npcs'],
+ ['sinnoh:canalave-city','sinnoh-canalave-barry','interaction:sinnoh:canalave-city:barry-bridge','33','o11','npcs'],
+ ['sinnoh:valor-lakefront',null,'npc:sinnoh:valor-lakefront:galactic-grunt','336','o5','trainers'],
+ ['sinnoh:spear-pillar','sinnoh-commander-pair','interaction:sinnoh:spear-pillar:barry-commanders-partner','220','o5','npcs'],
+ ['johto:new-bark-town','elm-starter','interaction:johto:new-bark-town:elm-starter-machine','61','b9','npcs'],
+ ['hoenn:sootopolis-city','sootopolis-resolution','interaction:hoenn:sootopolis-city:maxie-resolution','0_7','object15','npcs']
+ ]){
+ const route=routes.find(r=>r.id===rid),ref=lookup(route.name,route.region),goal=JSON.stringify([rid,kind,id]),before=JSON.stringify(route);
+ if(event)assert.equal(C.guideMapObjectiveKey(route,JSON.stringify([rid,'guide-action',event])),goal);
+ const d=Q.guideObjectiveDescriptor(ref,goal),r=R.regionalActorRecords.find(x=>x.section===sec&&x.key===key&&(x.npcId===id||x.trainerId===id));assert(r&&d);const m=R.regionalMarkerAnnotation(r.code,sec,r);assert.equal(m.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(d,sec,[m]),m);const card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:sec},ref);assert.equal(kind==='npcs'?card.npc.id:card.trainer.id,id);assert.equal(JSON.stringify(route),before);
+ }
+ const route=routes.find(r=>r.id==='sinnoh:veilstone-city'),key=JSON.stringify([route.id,'guide-action','sinnoh-warehouse-fly']),target={keys:[key],action:{key,kind:'guide'},done:false},goal=JSON.stringify(['sinnoh:galactic-warehouse','items','hm-fly']);
+ assert.deepEqual(C.guideMapStepLocation(route,target),{area:'Galactic Warehouse',goal,crossArea:true});assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);
+ const d=Q.guideObjectiveDescriptor(lookup('Galactic Warehouse','Sinnoh'),goal);assert.equal(d.section,'143');assert.equal(d.key,'o1');
+ const wind=routes.find(r=>r.id==='sinnoh:valley-windworks'),exit=JSON.stringify([wind.id,'exits','sinnoh-windworks-door']);assert.equal(C.guideMapObjectiveKey(wind,JSON.stringify([wind.id,'guide-action','sinnoh-windworks-door'])),exit);
+ const w=Q.guideObjectiveDescriptor(lookup(wind.name,wind.region),exit);assert.equal(w.section,'200');assert.equal(w.target,'201');
+ const m={...w.goal};assert.equal(Q.guideObjectiveMarker(w,'200',[m]).referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(w,'200',[{...m,z:m.z+1}]),null);assert.equal(Q.guideObjectiveMarker(w,'200',[m,m]),null);
 });
