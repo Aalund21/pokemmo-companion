@@ -206,3 +206,24 @@ test('missing Johto elevator rooms use the exact shared native diagnostic art wi
  assert.equal(elevatorArtwork({...p,section:{...p.section,cells:[{image:'tile'}]},images:{tile:image}},'IPKE','441'),null);
  assert.equal(elevatorArtwork({...p,johtoElevatorArt:{...p.johtoElevatorArt,overhead:'https://example.test/not-private'}},'IPKE','441'),null);
 });
+
+test('reference walk requires a known original complete grid, unique adjacent approaches and same elevation',()=>{
+ const {guideReferenceWalk}=require('../v5-incremental-map-viewer.js');
+ const first={key:'first',type:'object',x:0,z:1},last={key:'last',type:'object',x:4,z:1};
+ const bytes=[0,0,0,0,0,0,1,1,1,0,0,0,0,0,0];
+ const section={bounds:[0,0,5,3],complete_terrain:true,walkGrid:Buffer.from(bytes).toString('base64'),markers:[first,last]};
+ assert.deepEqual(guideReferenceWalk(section,1,first,last),[[1.5,1.5],[2.5,1.5],[3.5,1.5]]);
+ assert.equal(guideReferenceWalk({...section,complete_terrain:false},1,first,last),null);
+ assert.equal(guideReferenceWalk({...section,walkGrid:'bad'},1,first,last),null);
+ assert.equal(guideReferenceWalk({...section,markers:[first,last,{type:'object',x:2,z:1}]},1,first,last),null);
+ assert.equal(guideReferenceWalk({...section,walkGrid:Buffer.from(bytes.map((b,i)=>i===7?2:b)).toString('base64')},1,first,last),null);
+ assert.equal(guideReferenceWalk({...section,walkGrid:Buffer.from(bytes.map((b,i)=>i===0?1:b)).toString('base64')},1,first,last),null);
+ const multi={...section,walkGrid:Buffer.from(bytes.map((b,i)=>i===0?1:b)).toString('base64')};
+ const fixed={...first,nativeFacingMode:'fixed movement type',nativeInitialFacing:'east'};
+ assert.deepEqual(guideReferenceWalk(multi,1,fixed,last),[[1.5,1.5],[2.5,1.5],[3.5,1.5]]);
+ assert.equal(guideReferenceWalk(multi,1,{...fixed,nativeFacingMode:'moving'},last),null);
+
+ assert.equal(guideReferenceWalk(section,32,first,last),null);
+ assert.equal(guideReferenceWalk(section,1,first,first),null);
+ assert.equal(guideReferenceWalk(section,1,first,null),null);
+});

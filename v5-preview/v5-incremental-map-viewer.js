@@ -309,6 +309,48 @@
   const timer=pollMs>0?setInterval(()=>void refresh(),pollMs):null;
   return {refresh,dispose(){closed=true;if(timer!==null)clearInterval(timer);controller?.abort()}};
  }
+ // Original collision metadata only. A line needs unique or explicitly front-facing orthogonal
+ // approaches to two exact source markers on this same complete section.
+ // No inference of the current player tile, field abilities, or floor changes.
+ function guideReferenceWalk(section,unit,first,last){
+  if(!section?.complete_terrain||![1,32].includes(unit)||!first||!last||first.key===last.key||!Array.isArray(section.bounds)||section.bounds.length!==4||section.bounds.some(n=>!Number.isSafeInteger(n))||typeof section.walkGrid!=='string'||section.walkGrid.length>350000||(section.walkGridUnit||1)!==unit)return null;
+  const [x,z,x1,z1]=section.bounds,w=(x1-x)*unit,h=(z1-z)*unit;
+  if(w<=0||h<=0||w*h>262144)return null;
+  let grid;try{grid=Uint8Array.from(atob(section.walkGrid),c=>c.charCodeAt(0))}catch{return null}
+  if(grid.length!==w*h)return null;
+  const pos=m=>Number.isSafeInteger(m?.x)&&Number.isSafeInteger(m?.z)?[m.x-x*unit,m.z-z*unit]:null;
+  const inside=p=>p&&p[0]>=0&&p[1]>=0&&p[0]<w&&p[1]<h,idx=p=>p[1]*w+p[0];
+  const a=pos(first),b=pos(last);if(!inside(a)||!inside(b)||idx(a)===idx(b))return null;
+  for(const m of section.markers||[]){
+   if(!['object','actor','background','interactable','warp'].includes(m.type))continue;
+   const p=pos(m);if(!inside(p))continue;
+   // Block all known actors, interactions and warp footprints, regardless
+   // of current visibility or story state (conservative original reference).
+   const f=m.type==='warp'&&Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint.every(n=>Number.isSafeInteger(n)&&n>0&&n<=32)?m.footprint:[1,1];
+   for(let dz=0;dz<f[1];dz++)for(let dx=0;dx<f[0];dx++){const q=[p[0]+dx,p[1]+dz];if(inside(q))grid[idx(q)]=0}
+  }
+  grid[idx(a)]=0;grid[idx(b)]=0;
+  const near=p=>[[p[0]-1,p[1]],[p[0]+1,p[1]],[p[0],p[1]-1],[p[0],p[1]+1]].filter(q=>inside(q)&&grid[idx(q)]);
+  function approach(m,p){
+   const candidates=near(p);if(candidates.length===1)return candidates[0];
+   // For a fixed native actor, use the original recorded front-facing
+   // approach if the conservative collision grid supports it. This is
+   // a reference approach, not a measurement of the player's position.
+   const facing=m.type==='object'||m.type==='actor'?
+    m.nativeFacingMode==='fixed movement type'?m.nativeInitialFacing:m.movement===0?m.nativeRecordedFacing:null:null;
+   const offsets={north:[0,-1],south:[0,1],west:[-1,0],east:[1,0]};
+   const offset=typeof facing==='string'&&Object.hasOwn(offsets,facing)?offsets[facing]:null;
+   if(!offset)return null;
+   return candidates.find(q=>q[0]===p[0]+offset[0]&&q[1]===p[1]+offset[1])||null;
+  }
+  const start=approach(first,a),end=approach(last,b);if(!start||!end)return null;
+  const si=idx(start),ei=idx(end);if(si===ei||grid[si]!==grid[ei])return null;
+  const prev=new Int32Array(grid.length).fill(-1),queue=new Int32Array(grid.length);prev[si]=si;queue[0]=si;let head=0,tail=1;
+  while(head<tail){const i=queue[head++];if(i===ei){const points=[];for(let j=i;;j=prev[j]){points.push([j%w+.5,Math.floor(j/w)+.5]);if(j===si)break}return points.reverse()}
+   for(const j of [i%w?i-1:-1,i%w<w-1?i+1:-1,i>=w?i-w:-1,i+w<grid.length?i+w:-1])if(j>=0&&prev[j]===-1&&grid[j]===grid[i]){prev[j]=i;queue[tail++]=j}
+  }
+  return null;
+ }
  function mount(options){
   const {host,regionName,release,directory,client,onBack,onLegacy}=options,doc=host.ownerDocument;
   let active,watcher,closed=false;
@@ -324,7 +366,7 @@
   doc.addEventListener('visibilitychange',onVisibility);
   return {dispose,open:(...args)=>active.open(...args),get hasOverview(){return active.hasOverview}};
  }
- function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=null,onStale=()=>{},initial=null}){
+ function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=null,onStale=()=>{},initial=null,guideTargets=null}){
   const region=codes[regionName];if(!region||!validRelease(release)||!dict(directory.names))throw Error('Invalid map preview');
   const doc=host.ownerDocument,ns='http://www.w3.org/2000/svg',panel=doc.createElement('section');panel.setAttribute('aria-label',regionName+' map');
   const el=(tag,label,parent=panel)=>{const e=doc.createElement(tag);if(label)e.textContent=label;parent.append(e);return e};
@@ -354,7 +396,7 @@
   componentPicker.onchange=()=>renderOverview(Number(componentPicker.value));
   const explore=el('details','');explore.hidden=true;
   const summary=el('summary','Explore this area',explore);summary.style.cssText='cursor:pointer;padding:8px 0;color:#a8e4da';
-  const floors=el('select','',explore);floors.setAttribute('aria-label','Browse sections in this area');floors.style.cssText='font:inherit;max-width:100%;padding:7px;margin-bottom:6px';
+  const floors=el('select','',guideTargets?.goal?panel:explore);floors.setAttribute('aria-label','Browse sections in this area');floors.style.cssText='font:inherit;max-width:100%;padding:7px;margin-bottom:6px';
   floors.onchange=()=>{if(floors.value)void open(floors.value)};
   const categories=el('div','',explore);categories.style.cssText='display:flex;flex-wrap:wrap;gap:4px';
   const points=el('div','',explore);points.style.cssText='display:grid;max-height:25dvh;overflow:auto;overscroll-behavior:contain;gap:4px;padding:6px 0';
@@ -403,6 +445,14 @@
   const info=el('div','');info.style.cssText='margin:5px 0;font-size:14px';info.setAttribute('role','status');
   const links=el('div','');links.style.cssText='display:flex;gap:5px;flex-wrap:wrap';
   const retry=button('Retry visible terrain',()=>{retry.hidden=true;redraw(true)});retry.hidden=true;
+  function guidePresentation(found){
+   if(!guideTargets?.goal)return;
+   for(const node of [toolbar,searchPanel,title,componentPicker,explore,links]){
+    if(found)node.dataset.guideHide='';else delete node.dataset.guideHide;
+   }
+   view.style.height=found?'max(240px,calc(100dvh - 76px))':'clamp(260px,calc(100dvh - 255px),800px)';
+  }
+
   const npc=globalThis.V5MapNpcCard?.mount(panel,response=>readJson(response,1048576),undefined,undefined,regionName);
   const status=el('p','');status.className='muted';status.setAttribute('role','status');
   function setStatus(s){if(onStatus)onStatus(s);else status.textContent=s}
@@ -564,7 +614,7 @@
    if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[2]<=b[0]||b[3]<=b[1])throw Error('Invalid area bounds');
    const [x,z,x1,z1]=b,w=(x1-x)*unit,h=(z1-z)*unit;if(w>100000||h>100000)throw Error('Area bounds too large');
    cancelOverview();overviewButton.hidden=!overviewData?.components.length;componentPicker.hidden=true;
-   prepare(w,h,prior?.camera);info.textContent='Tap a doorway, staircase or interaction.';
+   prepare(w,h,prior?.camera);guidePresentation(false);info.textContent='Tap a doorway, staircase or interaction.';
    const diagnostic=elevatorArtwork(p,region,id);
    if(diagnostic){
     draw('image',{x:0,y:0,width:w,height:h,href:diagnostic,preserveAspectRatio:'xMidYMid meet','aria-label':'Native elevator artwork preview'});
@@ -617,6 +667,21 @@
     draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':'all',...(warp?{'data-native-exit':'true'}:{})},g);
    }
    exploreArea(id,group,markers);
+   const goal=root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers);
+   const previous=root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.prior,id,nativeMarkers);
+   if(goal&&Number.isFinite(goal.x)&&Number.isFinite(goal.z)){
+    const px=goal.x-x*unit+.5,py=goal.z-z*unit+.5;
+    if(px>=0&&py>=0&&px<w&&py<h){
+     guidePresentation(true);
+     const points=guideReferenceWalk(s,unit,previous,goal);
+     if(points){
+      const g=draw('g',{'pointer-events':'none',role:'img','aria-label':'Original-map reference walk from previous objective; current walking path unverified','data-guide-reference-path':''});
+      for(const [color,width] of [['#142a2c','6'],['#85f7cc','3']])draw('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke','stroke-linejoin':'round','stroke-linecap':'round'},g);
+     }
+     draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':''});
+     info.textContent=points?'Original-map reference walk; current position, facing, access and traversal unverified.':'Next objective marker · original-map position; exact walking path unverified.';
+    }
+   }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(arrival){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
@@ -664,6 +729,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

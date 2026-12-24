@@ -123,6 +123,21 @@ window.addEventListener('message',async e=>{
 // Missing or unconfigured storage leaves the original regional preview unchanged.
 let selectiveAttempt=null,selectiveView=null;
 function clearSelective(){selectiveAttempt?.abort();selectiveAttempt=null;selectiveView?.dispose();selectiveView=null}
+// Read only the current Guide's exact canonical objective, never a fuzzy
+// search name or caller-provided marker coordinates. A missing reference must
+// not prevent the map itself opening.
+async function loadGuideTargets(region,area,signal){
+ const card=window.V5MapNpcCard,q=new URLSearchParams(location.search),goal=q.get('goal');
+ if(!guideEmbed||q.get('region')!==region||q.get('area')!==area||!card?.parseGuideObjective?.(goal))return null;
+ try{
+  const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area}):'/api/map-npc-references?'+new URLSearchParams({region,area});
+  const res=await fetch(endpoint,{credentials:'same-origin',redirect:'error',signal});
+  if(!res.ok)return null;
+  const ref=await readHostedCatalog(res);if(ref.region!==region||ref.area!==area&&ref.requestedArea!==area)return null;
+  const destination=card.guideObjectiveDescriptor(ref,goal);
+  return destination?{goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal'))}:null;
+ }catch{return null}
+}
 async function openSelectiveRegion(name,target=null){
  if(!Object.hasOwn(privateRegions,name))return;
  controller?.abort();controller=null;packRevision++;cancelHostedRegionPack();
@@ -133,9 +148,11 @@ async function openSelectiveRegion(name,target=null){
  const client=viewer.createClient(fetch);let next=null;
  try{
   const signal=AbortSignal.any([attempt.signal,AbortSignal.timeout(30000)]);
-  const {release,directory}=await client.start(viewer.codes[name],signal);if(!live())return;
+  const [{release,directory},loadedGuideTargets]=await Promise.all([client.start(viewer.codes[name],signal),loadGuideTargets(name,target?.name,signal)]);if(!live())return;
+  const guideTargets=loadedGuideTargets?.goal?.section&&Object.hasOwn(directory.names,loadedGuideTargets.goal.section)?loadedGuideTargets:null;
+  if(guideTargets)target={name:directory.names[guideTargets.goal.section],id:guideTargets.goal.section,release};
   selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
-  selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,onBack:openHosted,onLegacy:()=>showPrivateRegion(name),onStatus:message=>{if(sequence===next)status.textContent=message}});
+  selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,guideTargets,onBack:openHosted,onLegacy:()=>showPrivateRegion(name),onStatus:message=>{if(sequence===next)status.textContent=message}});
   input.disabled=false;hosted.disabled=false;
   const starter={Kanto:'Pallet Town',Hoenn:'Littleroot Town',Johto:'New Bark Town',Sinnoh:'Twinleaf Town'}[name];
   const found=Object.entries(directory.names).find(([,label])=>label===starter);
@@ -461,7 +478,7 @@ function createWorldStage(catalog,parent,chooseArea,imageUrl,onImageError,enterU
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(mode==='region')layoutLabels();else scaleWorldLabels()}):null;observer?.observe(svg);
  openWorld();return {element:wrap,openWorld,openRegion,refresh:apply,season,mode:()=>mode,dispose:()=>observer?.disconnect()};
 }
-function renderHostedCatalog(catalog,id,restore=null){
+function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  if(id!==sequence)return;
  if(catalog.version!=='v122'||!Array.isArray(catalog.areas)||catalog.areas.length>500)throw Error('Invalid regional catalog');
  const el=(tag,text,parent)=>{const x=document.createElement(tag);if(text)x.textContent=text;if(parent)parent.append(x);return x};
@@ -558,7 +575,7 @@ function renderHostedCatalog(catalog,id,restore=null){
  const canvas=el('canvas','',art);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const exitLayer=el('div','',art);exitLayer.setAttribute('aria-label','Map connections');exitLayer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
  const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area'),guideTo=guideQuery?.get('nextExit'),guideApproach=guideFrom==='Nuvema Town'&&['bianca-house','lab','mom'].includes(guideQuery?.get('approach'))?guideQuery.get('approach'):null;
- const guideLayer=guideFrom&&(guideTo&&guideTo.length<=100||guideApproach)?el('div','',art):null;
+ const guideLayer=guideFrom&&(guideTo&&guideTo.length<=100||guideApproach||guideTargets?.goal)?el('div','',art):null;
  if(guideLayer)guideLayer.style.cssText='position:absolute;inset:0;pointer-events:none';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
  const details=el('details','',section),summary=el('summary','Map landmarks',details),markerDetail=el('div','',details),records=el('div','',details);markerDetail.setAttribute('aria-live','polite');
@@ -676,12 +693,23 @@ function renderHostedCatalog(catalog,id,restore=null){
   if(!mom)return null;
   return {points:'2.5,2.5 2.5,4.5 5.5,4.5 5.5,5.5',label:'Reference approach from the stairs to Mom; exact walking tiles not verified',x:5.5/32,y:5.5/32};
  }
+ function guideGoalHits(a){
+  if(!guideTargets?.goal||a?.name!==guideFrom)return [];
+  return a.views.flatMap((v,i)=>{const marker=window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.goal,v.zone,v.markers||[]);return marker?[{i,v,marker}]:[]});
+ }
+ function guideGoalMarker(a,v){
+  const hits=guideGoalHits(a);return hits.length===1&&hits[0].v===v?hits[0].marker:null;
+ }
  function guideEntryIndex(a){
   if(guideApproach&&guideApproach!=='mom'){
    const found=a.views.flatMap((v,i)=>approachMarks(a,v).length===1?[i]:[]);
    if(found.length===1)return found[0];
    const seasonal=found.filter(i=>catalog.regional?.some(m=>String(m.matrix)===String(a.views[i].matrix)&&m.season===stage.season()));
    if(seasonal.length===1)return seasonal[0];
+  }
+  if(!guideApproach&&!guideTo){
+   const goals=guideGoalHits(a);
+   if(goals.length===1)return goals[0].i;
   }
   const room=guideQuery?.get('room');
   if(!guideTo&&['bedroom','downstairs','lab'].includes(room)){
@@ -727,6 +755,13 @@ function renderHostedCatalog(catalog,id,restore=null){
    const ref=homeReference(catalog.version,guideFrom,guideApproach,v,area.views);
    if(ref)drawReferenceCorridor(ref);
    return;
+  }
+  if(!guideApproach&&!guideTo&&guideTargets?.goal){
+   const m=guideGoalMarker(area,v);if(!m||!Number.isFinite(m.x)||!Number.isFinite(m.y)||m.x<0||m.y<0||m.x>=v.w||m.y>=v.h)return;
+   const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';
+   pin.setAttribute('role','img');pin.setAttribute('aria-label','Next objective · original-map reference location, current placement unverified');
+   pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.boxShadow='0 0 0 1px #14273b';
+   pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return;
   }
   const hits=guideApproach?approachMarks(area,v):guideExitMarks(area,v);
   if(hits.length!==1)return;
@@ -841,8 +876,9 @@ function renderHostedCatalog(catalog,id,restore=null){
   if(id!==sequence||token!==drawId)return;
   if(!failures){interiorFit=indoorBounds(ctx,v);if(interiorFit){viewport.setAttribute('data-interior-fit','');scale();[viewport.scrollLeft,viewport.scrollTop]=savedCamera;}}
   const itemKind=m=>globalThis.V5MapNpcCard?.itemKind?.(m);
+  const goalMarker=guideGoalMarker(area,v);
   const markerRows=(v.markers||[]).filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&
-   (itemKind(m)?itemsLayer.checked:(!m.conditional||conditional.checked||(!guideEmbed&&m.referenceCandidate===true))&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:(m.type==='warp'||m.type==='adjacent')?warps.checked&&!!resolveConnection(m):landmarks.checked)));
+   (m===goalMarker||(itemKind(m)?itemsLayer.checked:(!m.conditional||conditional.checked||(!guideEmbed&&m.referenceCandidate===true))&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:(m.type==='warp'||m.type==='adjacent')?warps.checked&&!!resolveConnection(m):landmarks.checked))));
   const sprites=new Map();
   await Promise.all([...new Set(markerRows.filter(m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000).map(m=>m.sprite))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>{onImageError();resolve()};im.src=imageUrl(s)})));
   if(id!==sequence||token!==drawId)return;
@@ -891,13 +927,13 @@ async function readHostedCatalog(response){
   return JSON.parse(parts.join(''));
  }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
 }
-function mountHostedCatalog(catalog,id,client,restore=null){
- hostedView=renderHostedCatalog(catalog,id,restore);
+function mountHostedCatalog(catalog,id,client,restore=null,guideTargets=null){
+ hostedView=renderHostedCatalog(catalog,id,restore,guideTargets);
  if(catalog.release&&client&&window.V5UnovaMapRefresh){
   hostedWatch=V5UnovaMapRefresh.watch({client,release:catalog.release,doc:document,visible:()=>id===sequence&&!document.hidden&&!selectiveAttempt,onChange(next){
    if(id!==sequence||selectiveAttempt)return;
    const prior=hostedView.selection(),fresh=beginLoad('Opening verified map update…');
-   mountHostedCatalog(next,fresh,client,prior);
+   mountHostedCatalog(next,fresh,client,prior,guideTargets);
   }});
  }
 }
@@ -936,11 +972,11 @@ async function openHosted(){
   const request=new AbortController();controller?.abort();controller=request;
   status.textContent='Opening Unova…';
   try{
-   const catalog=await getCatalog();
+   const [catalog,guideTargets]=await Promise.all([getCatalog(),loadGuideTargets('Unova',name,AbortSignal.any([request.signal,AbortSignal.timeout(30000)]))]);
    if(!alive()||request.signal.aborted||controller!==request)return;
    controller=null;
    const next=beginLoad('Opening Unova…');
-   mountHostedCatalog(catalog,next,client,{mode:'region',entry:name||null});
+   mountHostedCatalog(catalog,next,client,{mode:'region',entry:name||null},guideTargets);
   }catch{
    if(alive()&&!request.signal.aborted){controller=null;status.textContent='Unova is unavailable. Tap to retry or choose another region.'}
   }

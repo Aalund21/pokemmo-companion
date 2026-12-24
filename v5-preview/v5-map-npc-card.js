@@ -130,6 +130,49 @@ function regionalInteractionCandidate(m,ref){
  const directStock=m.referenceStock===true?serviceStockData({sourceListedStock}):null;
  return gifts.every(g=>g.length===1)?{...scopedLink,gifts:gifts.map(g=>g[0]),trainer:trainers[0],...(npc?{npc}:{}),...(tradeRef?{trade:tradeRef}:{}),...(shops.length?{shops}:{}),...(directStock?{sourceListedStock:directStock}:{})}:null;
 }
+// A Guide destination is a canonical objective in one exact area, not a
+// fuzzy trainer name or floor hint. Multiple native candidates fail closed.
+function parseGuideObjective(raw){
+ if(typeof raw!=='string'||raw.length>500)return null;
+ try{const a=JSON.parse(raw);return Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&a[0].length<=160&&['items','trainers'].includes(a[1])&&typeof a[2]==='string'&&a[2].length>0&&a[2].length<=200&&JSON.stringify(a)===raw?a:null}catch{return null}
+}
+function guideObjectiveDescriptor(ref,raw){
+ const goal=parseGuideObjective(raw);
+ if(!goal||goal[0]!==ref?.routeId)return null;
+ const [,kind,id]=goal,unova=ref.region==='Unova';
+ if(kind==='items'&&(!Array.isArray(ref.collectibles)||!Array.isArray(ref.gifts))||ref.mapObjectiveItemLinks!==undefined&&!Array.isArray(ref.mapObjectiveItemLinks))return null;
+ const rows=kind==='trainers'?ref.trainers:[...ref.collectibles,...ref.gifts];
+ if(!Array.isArray(rows)||rows.filter(r=>r?.id===id).length!==1||!rows.some(r=>r?.id===id&&!r.identityUnknown&&!r.stageUnresolved))return null;
+ const hits=[];
+ function push(section,key,script,expected){
+  if(typeof section!=='string'||!/^\d+(?:_\d+)?$/.test(section)||typeof key!=='string'||!key.length||key.length>100||!(Number.isSafeInteger(script)||script==='unresolved'))return;
+  hits.push({section,key,script,expected,id,kind,area:ref.area,region:ref.region});
+ }
+ if(kind==='items')for(const r of ref.mapObjectiveItemLinks||[])if(r.id===id&&['item','hidden'].includes(r.kind))push(r.section,r.key,r.script,r.kind);
+ for(const [key,link] of Object.entries(ref.mapInteractionLinks||{})){
+  if(!link||!['gift','interaction'].includes(link.kind))continue;
+  const belongs=kind==='trainers'?link.trainerId===id:unova?
+   link.kind==='gift'&&link.id===id||link.kind==='interaction'&&(ref.npcs||[]).filter(n=>n.id===link.id).length===1&&(ref.npcs||[]).some(n=>n.id===link.id&&n.itemIds?.includes(id)):
+   Array.isArray(link.giftIds)&&link.giftIds.includes(id);
+  if(!belongs)continue;
+  const sep=key.indexOf(':');if(sep<=0)continue;
+  push(key.slice(0,sep),unova?key:key.slice(sep+1),link.script,unova?link.kind:'interaction');
+ }
+ if(unova&&kind==='trainers')for(const [script,trainer] of Object.entries(ref.scriptLinks||{}))if(trainer===id&&/^\d+$/.test(script)&&Number.isSafeInteger(Number(script)))hits.push({section:null,key:null,script:Number(script),expected:'native-trainer',id,kind,area:ref.area,region:ref.region});
+ return hits.length===1?hits[0]:null;
+}
+function guideObjectiveMarker(descriptor,section,markers){
+ if(!descriptor||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
+ if(descriptor.key!==null&&markers.filter(m=>m?.key===descriptor.key).length!==1)return null;
+ const hits=markers.filter(m=>{
+  if(m.script!==descriptor.script)return false;
+  if(descriptor.expected==='native-trainer')return m.type==='actor';
+  if(m.key!==descriptor.key||m.referenceCandidate!==true||m.referenceArea!==undefined&&m.referenceArea!==descriptor.area||descriptor.region!=='Unova'&&m.referenceArea!==descriptor.area)return false;
+  if(['item','hidden'].includes(descriptor.expected))return m.itemRefId===descriptor.id&&itemKind(m)===descriptor.expected;
+  return m.referenceKind===descriptor.expected&&(descriptor.kind!=='trainers'||m.referenceTrainer===true)&&(m.type==='actor'||m.type==='object'||m.type==='interactable'||m.type==='background');
+ });
+ return hits.length===1?hits[0]:null;
+}
 function serviceStockData(npc){
  const v=npc?.sourceListedStock;
  if(typeof v?.source!=='string'||!/^https:\/\/pokemmo\.shoutwiki\.com\/w\/index\.php\?title=Pok%C3%A9mon_MART&oldid=\d+$/.test(v.source)||typeof v.sourceDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.sourceDate))return null;
@@ -208,8 +251,12 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    }else note(body,'What happens here hasn’t been verified yet.');
    return;
   }
-  const link=m.type==='actor'&&Number.isInteger(m.script)?ref?.scriptLinks?.[String(m.script)]:null,t=link&&ref?.trainers?.find(t=>t.id===link);
-  const candidate=m.type==='actor'?(ref?.roleLinks?.[m.key]||(m.referenceCandidate===true&&ref?.mapInteractionLinks?.[m.key]?.kind===m.referenceKind?ref.mapInteractionLinks[m.key]:null)):null,role=candidate&&candidate.script===m.script?candidate:null;
+  const link=m.type==='actor'&&Number.isInteger(m.script)?ref?.scriptLinks?.[String(m.script)]:null;
+  const explicit=m.type==='actor'&&m.referenceCandidate===true&&ref?.mapInteractionLinks?.[m.key]?.kind===m.referenceKind?ref.mapInteractionLinks[m.key]:null;
+  const candidate=m.type==='actor'?(explicit||ref?.roleLinks?.[m.key]):null,role=candidate&&candidate.script===m.script?candidate:null;
+  const roleTrainer=role===explicit&&m.referenceTrainer===true?role?.trainerId:null;
+  const trainerId=link&&roleTrainer&&link!==roleTrainer?null:link||roleTrainer;
+  const trainerHits=trainerId?(ref?.trainers||[]).filter(t=>t.id===trainerId):[],t=trainerHits.length===1?trainerHits[0]:null;
   const g=role?.kind==='gift'?ref.gifts.find(g=>g.id===role.id):null;
   const tr=role?.kind==='trade'?ref.trades.find(t=>t.id===role.id):null;
   const interaction=role?.kind==='interaction'?ref.npcs.find(n=>n.id===role.id):null;
@@ -217,10 +264,10 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
   const shops=role?.kind==='shop'&&role.shopName?ref.shops.filter(s=>s.floor===role.floor&&s.name===role.shopName):[];
   const s=shops.length===1?shops[0]:null;
   title.textContent=t?.name||((g||tr||s||interaction)&&role.name)||(m.type==='actor'?'NPC':'Interaction');
-  if(t){note(body,'Trainer reference matched to this marker. Current placement and roster are unverified.');trainer(body,t,ref)}
-  else if(g||tr||s||interaction){
-   note(body,'Interaction reference matched to this native marker. Current placement and behavior are unverified.');
-   if(ref.mapInteractionLinks?.[m.key]===candidate){note(body,role.evidence);source(body,role.source)}
+  if(t||g||tr||s||interaction){
+   note(body,t?'Trainer reference matched to this marker. Current placement and roster are unverified.':'Interaction reference matched to this native marker. Current placement and behavior are unverified.');
+   if(role&&ref.mapInteractionLinks?.[m.key]===candidate){note(body,role.evidence);source(body,role.source)}
+   if(t)trainer(body,t,ref);
    if(g)gift(body,g,ref);
    if(tr)trade(body,tr);
    if(s)shop(body,s);
@@ -266,6 +313,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData};
-else root.V5MapNpcCard={mount,itemKind};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker};
+else root.V5MapNpcCard={mount,itemKind,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker};
 })(globalThis);

@@ -32,13 +32,13 @@ test('duplicates, uncertain identities, wrong floors, traps and missing names ne
 test('first Unova map slice links only the matching native actor/script; no Town Map or upstairs gift misplacement',()=>{
  const home=ref('Nuvema Town'),first=ref('Route 1'),town=ref('Accumula Town');
  assert.deepEqual(home.roleLinks,{});
- assert.deepEqual(Object.entries(home.mapInteractionLinks).map(([key,r])=>[key,r.script,r.id]),[['390:actor:0',2,'xtransceiver'],['396:actor:0',2,'interaction:unova:nuvema-town:juniper']]);
+ assert.deepEqual(Object.entries(home.mapInteractionLinks).filter(([key,r])=>!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['390:actor:0',2,'xtransceiver'],['396:actor:0',2,'interaction:unova:nuvema-town:juniper']]);
  assert.deepEqual(Object.entries(first.mapInteractionLinks).map(([key,r])=>[key,r.script,r.id]),[['317:actor:2',1,'juniper-pokeball']]);
- assert.deepEqual(Object.entries(town.mapInteractionLinks).filter(([key,r])=>!r.id.includes(':center-service-')).map(([key,r])=>[key,r.script,r.id]),[['398:actor:2',9,'interaction:unova:accumula-town:juniper-center-intro']]);
+ assert.deepEqual(Object.entries(town.mapInteractionLinks).filter(([key,r])=>!r.id.includes(':center-service-')&&!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['398:actor:2',9,'interaction:unova:accumula-town:juniper-center-intro']]);
  assert.equal(home.npcs.find(n=>n.id.endsWith(':juniper')).itemIds.includes('town-map'),false);
  assert.equal(town.gifts.find(i=>i.id==='gate-pokeball').location.includes('Upstairs'),true);
  const missing=createReferenceIndex('const V5Routes='+JSON.stringify([{...routes[0],items:[],npcReferences:[]}])+';');
- assert.deepEqual(missing('Nuvema Town').mapInteractionLinks,{});
+ assert.deepEqual(Object.entries(missing('Nuvema Town').mapInteractionLinks).filter(([key,r])=>!r.trainerId),[]);
 });
 test('loader rejects malformed item list while retaining legacy response compatibility',async()=>{
  const base={region:'Kanto',area:'Route 1',requestedArea:'Route 1',trainers:[],npcs:[],gifts:[],shops:[],trades:[],randomRewards:[]};let calls=0;
@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,323);
- assert.equal(new Set(records.map(r=>r.key)).size,323);
+ assert.equal(records.length,337);
+ assert.equal(new Set(records.map(r=>r.key)).size,337);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -856,7 +856,7 @@ test('Unova center desk candidates retain exact original sprite and script; only
  const source=require('fs').readFileSync(require('path').join(__dirname,'../v5-route-data.js'),'utf8');
  const routes=JSON.parse(source.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(source),all=records.filter(r=>r.serviceKind);
- assert.equal(all.length,33);
+ assert.equal(all.length,36);
  for(const r of all){
   const route=routes.find(q=>q.region==='Unova'&&q.name===r.area),ref=lookup(r.area);
   const anchor={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor};
@@ -945,4 +945,68 @@ test('generic Grunt markers expose only a unique scoped trainer or a roster-free
   assert.equal(regionalMarkerAnnotation(code,section,{...anchor,nativeTrainerName:'Wrong trainer'}).referenceCandidate,undefined);
   assert.equal(regionalInteractionCandidate({...marker,sectionId:'wrong'},ref),null);
  }
+});
+
+test('Guide canonical objective resolution uses unique scoped map records, never an unrelated or duplicate trainer',()=>{
+ const {regionalRecords,regionalActorRecords,regionalMarkerAnnotation,records,markerAnnotation}=require('../beta-map-content-links.cjs');
+ const {guideObjectiveDescriptor,guideObjectiveMarker,parseGuideObjective}=require('../v5-map-npc-card.js');
+ const lookup=createReferenceIndex(require('fs').readFileSync(require('path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const ref=lookup('Silph Co.','Kanto'),id='4f-full-heal',goal=JSON.stringify([ref.routeId,'items',id]);
+ const d=guideObjectiveDescriptor(ref,goal);assert.ok(d);assert.equal(d.section,'1_50');assert.equal(d.key,'object6');
+ const rec=regionalRecords.find(r=>r.code==='BPRE'&&r.section===d.section&&r.key===d.key);
+ const {key,type,role,script,x,z,graphics,originalName}=rec;
+ const m=regionalMarkerAnnotation('BPRE',d.section,{key,type,role,script,x,z,graphics,nativeItemName:originalName});
+ assert.equal(guideObjectiveMarker(d,d.section,[m]),m);
+ assert.equal(guideObjectiveMarker(d,'1_51',[m]),null);
+ assert.equal(guideObjectiveMarker(d,d.section,[m,m]),null);
+ assert.equal(guideObjectiveMarker(d,d.section,[m,{...m,script:9999}]),null);
+ assert.equal(guideObjectiveDescriptor({...ref,collectibles:[...ref.collectibles,{id,identityUnknown:true}]},goal),null);
+ assert.equal(guideObjectiveMarker(d,d.section,[{...m,referenceArea:'Wrong area'}]),null);
+ assert.equal(guideObjectiveMarker(d,d.section,[{...m,itemRefId:'different'}]),null);
+ assert.equal(guideObjectiveDescriptor(ref,JSON.stringify(['other','items',id])),null);
+ assert.equal(guideObjectiveDescriptor({...ref,mapObjectiveItemLinks:[...ref.mapObjectiveItemLinks,...ref.mapObjectiveItemLinks]},goal),null);
+ assert.equal(parseGuideObjective('not JSON'),null);assert.equal(parseGuideObjective(JSON.stringify([ref.routeId,'story','unknown'])),null);
+ const trainer=regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='1_49'&&r.key==='object0');
+ const td=guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',trainer.trainerId]));
+ assert.equal(td.key,'object0');assert.equal(td.expected,'interaction');
+ const ambiguous=regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='1_48'&&r.key==='object0');
+ assert.ok(ambiguous.serviceKind==='battle-role');
+ assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',ambiguous.npcId])),null);
+ const u=lookup('Route 1'),i=records.find(r=>r.area==='Route 1'&&r.kind==='item');
+ const ud=guideObjectiveDescriptor(u,JSON.stringify([u.routeId,'items',i.id]));
+ assert.ok(ud);const um={key:i.key,type:i.type,script:i.script,...markerAnnotation(i.area,i.key,i.type,{kind:i.type,script:i.script,sprite:i.sprite,anchor:i.anchor})};
+ assert.equal(guideObjectiveMarker(ud,ud.section,[um]),um);
+ const momRef=lookup('Nuvema Town'),mom=records.find(r=>r.area==='Nuvema Town'&&r.id==='xtransceiver');
+ const md=guideObjectiveDescriptor(momRef,JSON.stringify([momRef.routeId,'items','xtransceiver']));
+ assert.equal(md.expected,'gift');
+ const mm={key:mom.key,type:mom.type,script:mom.script,...markerAnnotation(mom.area,mom.key,mom.type,{kind:mom.type,script:mom.script,sprite:mom.sprite,anchor:mom.anchor})};
+ assert.equal(guideObjectiveMarker(md,md.section,[mm]),mm);
+
+ const gift=lookup('Viridian City','Kanto'),gd=guideObjectiveDescriptor(gift,JSON.stringify([gift.routeId,'items','oak-parcel']));assert.equal(gd.section,'5_3');
+});
+
+
+test('Unova named story battles bind to exact native actor keys while preserving existing story receipt roles',()=>{
+ const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
+ const {guideObjectiveDescriptor,guideObjectiveMarker}=require('../v5-map-npc-card.js');
+ const lookup=createReferenceIndex(require('fs').readFileSync(require('path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const expected=[["Nuvema Town","391:actor:0","npc:unova:nuvema-town:cheren-first"],["Nuvema Town","391:actor:1","npc:unova:nuvema-town:bianca-first"],["Striaton City","15:actor:5","npc:unova:striaton-cheren"],["Route 10","355:actor:0","npc:unova:route-10:rival-cheren"],["Route 4","326:actor:11","npc:unova:route-4:rival-cheren"],["Accumula Town","397:actor:11","npc:unova:accumula-n"],["Nimbasa City","64:actor:4","npc:unova:nimbasa-city:n"],["Chargestone Cave","195:actor:4","npc:unova:chargestone-cave:n-fourth"],["Mistralton City","108:actor:1","npc:unova:mistralton-city:gym-leader-skyla"],["N's Castle","278:actor:0","npc:unova:n-s-castle:n"],["N's Castle","278:actor:1","npc:unova:n-s-castle:team-plasma-leader-ghetsis"]];
+ for(const [area,key,id] of expected){
+  const r=records.find(r=>r.area===area&&r.key===key),ref=lookup(area);assert.equal(r.trainerId,id);assert.equal(ref.mapInteractionLinks[key].trainerId,id);
+  const desc=guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',id]));assert.equal(desc.key,key);
+  const m={key,type:r.type,script:r.script,...markerAnnotation(area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})};
+  assert.equal(m.referenceTrainer,true);assert.equal(guideObjectiveMarker(desc,desc.section,[m]),m);
+  assert.equal(markerAnnotation(area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite+1,anchor:r.anchor}).referenceTrainer,undefined);
+ }
+ const league=lookup('Pokémon League');
+ for(const [zone,id] of [["140","npc:unova:pokemon-league:elite-four-shauntal-1"],["141","npc:unova:pokemon-league:elite-four-grimsley-3"],["143","npc:unova:pokemon-league:elite-four-caitlin"],["142","npc:unova:pokemon-league:elite-four-marshal-2"]]){const d=guideObjectiveDescriptor(league,JSON.stringify([league.routeId,'trainers',id]));assert.equal(d.section,zone);}
+ assert.equal(guideObjectiveDescriptor(league,JSON.stringify([league.routeId,'trainers','npc:unova:pokemon-league:champion-alder'])),null);
+ const castle=lookup("N's Castle");assert.equal(castle.mapInteractionLinks['278:actor:0'].id,'interaction:unova:n-s-castle:n-zekrom-story');assert.equal(castle.mapInteractionLinks['278:actor:1'].id,'interaction:unova:n-s-castle:ghetsis-finale');
+});
+
+test('browser-global map NPC card exposes exact Guide objective helpers',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+ const sandbox=vm.createContext({});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../v5-map-npc-card.js'),'utf8'),sandbox);
+ for(const name of ['parseGuideObjective','guideObjectiveDescriptor','guideObjectiveMarker'])assert.equal(typeof sandbox.V5MapNpcCard[name],'function');
 });

@@ -491,6 +491,14 @@ function activeGuide(r,run,o,ctx,q,g){
  const look=(subject?.kind==='trainers'&&(step!==target||!leg?.markup)&&(!step.done))?window.v5GuideNpcAppearance?.(r,subject.entry):'';
  const appearance=look?'<div class="flex" aria-label="Reviewed overworld appearance">'+look+'<small>'+esc(leg?.moving&&step===target?'Look for '+subject.entry.name:subject.entry.name+' · Overworld appearance')+'</small></div>':'';
  const mapQuery=new URLSearchParams({region:r.region,area:r.name,guide:'1'});
+ // Only an actionable, single canonical objective may request a map marker.
+ // Prior is the actual last recorded objective, not the previous display row.
+ const isMapObjective=key=>{const hit=typeof key==='string'?R.checkpoint([r],key):null;return hit&&['items','trainers'].includes(hit.kind)};
+ if(target?.action&&isMapObjective(walkTarget)){
+  mapQuery.set('goal',walkTarget);
+  if(prior.length===1&&isMapObjective(prior[0]))mapQuery.set('fromGoal',prior[0]);
+ }
+
  // Room hints locate the event without asserting a player position or a walk.
  if(r.id==='unova:nuvema-town'&&typeof walkTarget==='string'){
   const event=C.guideActionTarget(r,walkTarget)||V5ChallengeReference.storyReviewCandidates.find(x=>

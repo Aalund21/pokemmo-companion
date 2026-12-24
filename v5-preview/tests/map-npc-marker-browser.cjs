@@ -58,7 +58,18 @@ const {chromium}=require('playwright');
     for(const [key,pattern] of [
      ['398:actor:1',/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/],
      ['398:actor:5',/Poké Mart clerk[\s\S]+Source-listed shop reference[\s\S]+Poké Ball[\s\S]+Potion[\s\S]+Badges required: 3[\s\S]+Great Ball/],
-     ['398:actor:0',/Poké Mart clerk \(original lower counter\)[\s\S]+Check the current PokeMMO inventory/]
+     ['398:actor:0',/Poké Mart clerk \(original lower counter\)[\s\S]+Check the current PokeMMO inventory/],
+     ['146:actor:1',/Poké Mart clerk[\s\S]+Source-listed shop reference[\s\S]+Poké Ball/]
+    ]){
+     const r=unovaDeskRecords.find(x=>x.key===key);
+     const marker={type:'actor',key,script:r.script,...unovaDeskAnnotation(r.area,key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})};
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});await read(pattern);
+    }
+    for(const [key,pattern] of [
+     ['391:actor:1',/Rival Bianca[\s\S]+Battle[\s\S]+Listed reward/],
+     ['391:actor:0',/Rival Cheren[\s\S]+Battle[\s\S]+Listed reward/],
+     ['278:actor:0',/N[\s\S]+Battle[\s\S]+story capture of Zekrom[\s\S]+Interaction/],
+     ['140:actor:0',/Elite Four Shauntal[\s\S]+Battle[\s\S]+Listed reward/]
     ]){
      const r=unovaDeskRecords.find(x=>x.key===key);
      const marker={type:'actor',key,script:r.script,...unovaDeskAnnotation(r.area,key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})};
@@ -488,6 +499,49 @@ const {chromium}=require('playwright');
     await page.getByRole('button',{name:'Inspect Super Potion',exact:true}).click();
     await read(/Super Potion[\s\S]+Hidden item[\s\S]+lights six and seven counting from east/);
     await page.evaluate(()=>corridorView.dispose());
+    // Real Guide iframe entry: exact canonical target selects its native floor.
+    // Artwork and collision here are synthetic, never captured game assets.
+    const {records:allUnova,regionalRecords:allRegional,markerAnnotation}=require('../beta-map-content-links.cjs');
+    const uref=readFirst('Route 1'),ur=allUnova.find(r=>r.area==='Route 1'&&r.kind==='item');
+    const ug=JSON.stringify([uref.routeId,'items',ur.id]),uZone=Number(ur.key.split(':')[0]);
+    const uMarker={type:ur.type,key:ur.key,script:ur.script,x:.5,y:.5,label:ur.name,conditional:true,...markerAnnotation(ur.area,ur.key,ur.type,{kind:ur.type,script:ur.script,sprite:ur.sprite,anchor:ur.anchor})};
+    const uCatalog={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:8.5,y:10.5}]}],areas:[{name:'Route 1',views:[{label:'Other room',kind:'native',zone:999,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]},{label:'Source room',kind:'native',zone:uZone,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[uMarker]}]}]};
+    const kref=readFirst('Silph Co.','Kanto'),kg=JSON.stringify([kref.routeId,'items','4f-full-heal']),kp=JSON.stringify([kref.routeId,'items','4f-escape-rope']);
+    const kMarker=(item,x,z)=>{const r=allRegional.find(r=>r.code==='BPRE'&&r.area==='Silph Co.'&&r.id===item);const {key,type,role,script,graphics,originalName}=r;return {...regionalMarkerAnnotation(r.code,r.section,{key,type,role,script,graphics,x:r.x,z:r.z,nativeItemName:originalName}),x,z}};
+    const kSection={bounds:[0,0,5,3],complete_terrain:true,walkGrid:Buffer.from([0,0,0,0,0,0,1,1,0,0,0,0,1,1,0]).toString('base64'),cells:[{x:0,z:0,w:5,h:3}],markers:[kMarker('4f-escape-rope',0,1),kMarker('4f-full-heal',4,2)]};
+    const guideHost='http://guide.fixture',release='b'.repeat(64),dir={names:{'1_47':'Silph Co.','1_50':'Silph Co. · 4F'},groups:{'Silph Co.':['1_47','1_50']},unit:1};
+    const fs=require('node:fs');
+    await page.route(guideHost+'/**',route=>{
+     const u=new URL(route.request().url());
+     if(u.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><iframe title="Guide map" style="width:100%;height:700px" src="/unova-local-review.html?'+u.searchParams.toString().replace(/&/g,'&amp;')+'"></iframe>'});
+     if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../unova-local-review.html'),'utf8')});
+     if(['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
+     if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:uCatalog});
+     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:uref});
+     if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
+     if(u.pathname==='/api/map-npc-references')return route.fulfill({json:kref});
+     if(u.pathname==='/api/incremental-map/v1/current/BPRE')return route.fulfill({json:{schema:1,release,region:'BPRE',payload:dir}});
+     if(u.pathname==='/api/incremental-map/v1/release')return route.fulfill({json:{schema:1,release,regions:['IPKE','CPUE','BPRE','BPEE']}});
+     if(u.pathname==='/api/incremental-map/v1/regions/BPRE/sections/1_50')return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:'1_50',payload:{sectionId:'1_50',region:'BPRE',section:kSection,images:{}}}});
+     if(u.pathname==='/api/incremental-map/v1/regions/BPRE/sections/1_47')return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:'1_47',payload:{sectionId:'1_47',region:'BPRE',section:{bounds:[0,0,5,3],cells:[],markers:[]},images:{}}}});
+     return route.fulfill({status:404,body:'fixture not found'});
+    });
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Route 1',goal:ug}));
+    const guideFrame=page.frameLocator('iframe');
+    await guideFrame.locator('#mapGuideFloor').waitFor();
+    assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
+    await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+    assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Silph Co.',goal:kg,fromGoal:kp}));
+    await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+    await guideFrame.locator('h2').filter({hasText:'Silph Co. · 4F · 1_50'}).waitFor({state:'attached'});
+    assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_50');
+    await guideFrame.locator('[data-guide-reference-path]').waitFor();
+    assert.equal(await guideFrame.locator('[data-guide-reference-path] polyline').first().getAttribute('points'),'1.5,1.5 2.5,1.5 2.5,2.5 3.5,2.5');
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Silph Co.',goal:kg}));
+    await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+    assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+
 
 
 
