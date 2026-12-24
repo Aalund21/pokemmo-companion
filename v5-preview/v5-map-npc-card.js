@@ -212,6 +212,19 @@ function parseGuideObjective(raw){
 // HGSS D23R0106 (Director) and D44R0103 (Clair); Platinum Lake Verity
 // section 311 (opening scene, different from the later Galactic attack).
 const guideRoomReferences=Object.freeze({
+ // https://github.com/pret/pokeemerald/blob/master/data/maps/Route119/map.json
+ // https://github.com/pret/pokeemerald/blob/master/data/maps/Route119/scripts.inc
+ // The original trigger is source-documented, not present as a native catalog marker.
+ "hoenn:route-119|route119-rival-scene":{"region":"Hoenn","area":"Route 119","section":"0_34","group":"Route 119","label":"Route 119","roomOnly":true,"sourceTrigger":true,"triggerX":25,"triggerZ":31,"triggerWidth":2,"triggerLength":1,"sourceActorKey":"object15","sourceActorGraphics":240,"sourceActorX":25,"sourceActorZ":32,"sourceBikeKey":"object24","sourceBikeGraphics":243,"sourceBikeX":17,"sourceBikeZ":33,"message":"After the Weather Institute, cross the bridge and head north. Brendan or May approaches on a bike. The highlighted original-game trigger strip is a reference only; current PokeMMO activation is not verified."},
+ // Original map identity for mandatory encounters and conditional rewards.
+ "kanto:rocket-game-corner|hideout-scope":{"region":"Kanto","area":"Rocket Game Corner","section":"1_45","group":"Rocket Hideout","label":"Rocket Hideout · B4F","appearanceKey":"object1","appearanceScript":"unresolved","appearanceGraphics":92,"appearanceX":20,"appearanceZ":5,"appearanceName":"Silph Scope item ball","message":"After defeating Giovanni, collect the Silph Scope in the northeast part of B4F. The item appears only after the battle in the original game.","roomOnly":true},
+ "sinnoh:floaroma-meadow|meadow-works-key":{"region":"Sinnoh","area":"Floaroma Meadow","section":"256","group":"Floaroma Meadow","label":"Floaroma Meadow · section 256","appearanceKey":"o2","appearanceScript":5,"appearanceGraphics":15,"appearanceX":12,"appearanceZ":46,"appearanceName":"Meadow Honey seller","message":"Defeat both Galactic Grunts. Stay with the rescued Honey seller for the Works Key handoff before going back to Valley Windworks; check your bag rather than trying to collect another key.","roomOnly":true},
+ "sinnoh:floaroma-meadow|meadow-grunt-first":{"region":"Sinnoh","area":"Floaroma Meadow","section":"256","group":"Floaroma Meadow","label":"Floaroma Meadow · section 256","appearanceKey":"o0","appearanceScript":3,"appearanceGraphics":124,"appearanceX":12,"appearanceZ":47,"appearanceName":"Galactic Grunt (first battle)","message":"Approach the two Galactic Grunts harassing the Honey seller. The original encounter begins when you enter the approach strip.","triggerKey":"c0","triggerScript":2,"triggerVariable":16617,"triggerValue":0,"triggerX":12,"triggerZ":48,"triggerWidth":2,"triggerLength":1},
+ "sinnoh:floaroma-meadow|meadow-grunt-second":{"region":"Sinnoh","area":"Floaroma Meadow","section":"256","group":"Floaroma Meadow","label":"Floaroma Meadow · section 256","appearanceKey":"o1","appearanceScript":4,"appearanceGraphics":124,"appearanceX":13,"appearanceZ":47,"appearanceName":"Galactic Grunt (second battle)","message":"Defeat the second Galactic Grunt in the same rescue scene. You do not need to walk to a second independent encounter."},
+ "johto:ecruteak-city|ecruteak-rocket-scene":{"region":"Johto","area":"Ecruteak City","section":"86","group":"Ecruteak City","label":"Ecruteak City · section 86","appearanceKey":"o9","appearanceScript":4,"appearanceGraphics":222,"appearanceX":7,"appearanceZ":6,"appearanceName":"Team Rocket Grunt","message":"Enter the Dance Theater and confront the Rocket Grunt on the stage. This is before the Surf reward, not the later Kimono Girls sequence."},
+ "hoenn:slateport-city|slateport-aqua-first":{"region":"Hoenn","area":"Slateport City","section":"9_8","group":"Slateport City","label":"Slateport City · Oceanic Museum 2F","appearanceKey":"object3","appearanceScript":"unresolved","appearanceGraphics":117,"appearanceX":6,"appearanceZ":1,"appearanceName":"First Team Aqua Grunt","message":"On the museum’s second floor, speak to Captain Stern to trigger the first Team Aqua battle. The grunt approaches you during the cutscene.","alternateKey":"object0","alternateScript":"unresolved","alternateGraphics":46,"alternateX":13,"alternateZ":6,"alternateName":"Captain Stern"},
+ "hoenn:slateport-city|slateport-aqua-second":{"region":"Hoenn","area":"Slateport City","section":"9_8","group":"Slateport City","label":"Slateport City · Oceanic Museum 2F","appearanceKey":"object2","appearanceScript":"unresolved","appearanceGraphics":117,"appearanceX":6,"appearanceZ":1,"appearanceName":"Second Team Aqua Grunt","message":"Continue the same Devon Goods scene and defeat the second Team Aqua Grunt. No separate walk to the original staging tile is required."},
+ "hoenn:seafloor-cavern|seafloor-archie-scene":{"region":"Hoenn","area":"Seafloor Cavern","section":"24_36","group":"Seafloor Cavern","label":"Seafloor Cavern · Room 9","appearanceKey":"object1","appearanceScript":"unresolved","appearanceGraphics":195,"appearanceX":9,"appearanceZ":42,"appearanceName":"Archie","message":"Enter the deepest chamber containing Kyogre and resolve the Archie battle. The original Archie actor moves during this story scene."},
  // Exact original scene references, not current actor or platform positions.
  "johto:cherrygrove-city|johto-route29-rival":{"region":"Johto","area":"Cherrygrove City","section":"67","group":"Cherrygrove City","label":"Cherrygrove City","appearanceKey":"o4","appearanceScript":0,"appearanceGraphics":148,"appearanceX":575,"appearanceZ":384,"appearanceName":"Rival Silver","triggerKey":"c1","triggerScript":4,"triggerVariable":16499,"triggerValue":3,"triggerX":575,"triggerZ":398,"triggerWidth":1,"triggerLength":4,"message":"On the return from Mr. Pokémon, leave Cherrygrove east for Route 29. Silver approaches near the boundary; defeat him before continuing to Elm."},
  "sinnoh:mt-coronet|sinnoh-coronet-summit":{"region":"Sinnoh","area":"Mt. Coronet","section":"207","group":"Mt. Coronet","label":"Mt. Coronet · 1F south","roomOnly":true,"message":"Start at the south 1F entrance from Route 207. Follow the summit cave sequence through the snowy exterior and upper floors; the entrance view is not a completed summit route."},
@@ -249,7 +262,14 @@ function guideRoomAppearance(descriptor,section,markers){
 // this is neither a currently active event nor a walkable destination.
 function guideRoomTrigger(descriptor,section,markers){
  const r=guideRoomMatch(descriptor);
- if(!r?.triggerKey||String(section)!==r.section||!Array.isArray(markers))return null;
+ if(!r||String(section)!==r.section||!Array.isArray(markers))return null;
+ if(r.sourceTrigger===true){
+  // Only this documented two-tile strip; original script actors must still
+  // match their exact identities, and complete terrain is checked by viewer.
+  const actor=(key,gfx,x,z)=>{const hits=markers.filter(m=>m?.key===key),m=hits[0];return hits.length===1&&m.type==='object'&&m.role==='Dynamic native object'&&m.script==='unresolved'&&m.graphics===gfx&&m.x===x&&m.z===z;};
+  return actor(r.sourceActorKey,r.sourceActorGraphics,r.sourceActorX,r.sourceActorZ)&&actor(r.sourceBikeKey,r.sourceBikeGraphics,r.sourceBikeX,r.sourceBikeZ)?{type:'coordinate',x:r.triggerX,z:r.triggerZ,width:r.triggerWidth,length:r.triggerLength,sourceReviewedOnly:true}:null;
+ }
+ if(!r.triggerKey)return null;
  const hits=markers.filter(m=>m?.key===r.triggerKey);
  if(hits.length!==1)return null;
  const m=hits[0];
@@ -286,10 +306,53 @@ function guideRegionalSceneMarker(spec,member,section,markers,hits){
  const m=guideObjectiveMarker(d,section,markers);
  return m&&m.type===type&&m.referenceNpc===true&&m.referenceMapOnly===true&&(m.graphics??null)===gfx&&m.x===x&&m.z===z?m:null;
 }
+
+// These are named scene landmarks, not trainer positions. Exact reciprocal
+// original doors or both original scene actors must still match the catalog.
+// https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html
+// https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/
+const unovaStoryLandmarks=Object.freeze({"unova:nacrene-city|npc:unova:nacrene-city:n":{"routeId":"unova:nacrene-city","area":"Nacrene City","name":"N","type":"door","view":{"zone":16,"matrix":"0","w":2,"h":1,"kind":"native"},"reverseView":{"zone":17,"matrix":null,"w":1,"h":1,"kind":"native"},"door":{"key":"16:11","x":1.140625,"y":0.171875,"arrivalKey":"17:0","destination":{"name":"Nacrene City","zone":17,"arrival":[0.359375,0.890625]},"footprint":[1,1]},"back":{"key":"17:0","x":0.359375,"y":0.890625,"arrivalKey":"16:11","destination":{"name":"Nacrene City","zone":16,"matrix":"0","arrival":[1.140625,0.171875]},"footprint":[3,1]},"note":"N approaches outside the Museum/Gym entrance. The dot marks the original doorway, not N’s exact battle tile. Defeat N before entering."},"unova:castelia-city|npc:unova:castelia-city:team-plasma-grunt":{"routeId":"unova:castelia-city","area":"Castelia City","name":"Team Plasma Grunt","type":"door","view":{"zone":31,"matrix":null,"w":1,"h":2,"kind":"native"},"reverseView":{"zone":56,"matrix":null,"w":1,"h":1,"kind":"native"},"door":{"key":"31:3","x":0.203125,"y":1.015625,"arrivalKey":"56:0","destination":{"name":"Castelia City","zone":56,"arrival":[0.203125,0.390625]},"footprint":[1,3]},"back":{"key":"56:0","x":0.203125,"y":0.390625,"arrivalKey":"31:3","destination":{"name":"Castelia City","zone":31,"arrival":[0.203125,1.015625]},"footprint":[3,1]},"note":"Approach the building opposite Castelia Gym and battle the Plasma Grunt outside. The dot marks the original doorway, not the grunt’s exact battle tile."},"unova:dreamyard|npc:unova:dreamyard:grunt-1":{"routeId":"unova:dreamyard","area":"Dreamyard","name":"Team Plasma Grunt","type":"group","view":{"zone":152,"matrix":null,"w":2,"h":2,"kind":"native"},"actors":[["152:actor:11",0.671875,0.203125,2000],["152:actor:3",0.703125,0.203125,2000]],"note":"After clearing the Cut tree, approach the two Grunts near Munna. This marks the original rescue scene, not the individual battle tile or battle order."},"unova:dreamyard|npc:unova:dreamyard:grunt-2":{"routeId":"unova:dreamyard","area":"Dreamyard","name":"Team Plasma Grunt","type":"group","view":{"zone":152,"matrix":null,"w":2,"h":2,"kind":"native"},"actors":[["152:actor:11",0.671875,0.203125,2000],["152:actor:3",0.703125,0.203125,2000]],"note":"Defeat the second Plasma Grunt in the same Munna rescue scene. The dot marks the original scene, not a separate walking destination."}});
+function storyLandmarkSpec(d){
+ if(d?.region!=='Unova'||d.kind!=='trainers'||d.expected!=='unova-story-landmark')return null;
+ const k=d.routeId+'|'+d.id,r=Object.hasOwn(unovaStoryLandmarks,k)&&unovaStoryLandmarks[k];
+ return r&&d.area===r.area&&d.section===String(r.view.zone)&&d.key===(r.door?.key??null)?r:null;
+}
+function guideStoryLandmarkView(d,v,reverse=false){
+ const r=storyLandmarkSpec(d),q=reverse?r?.reverseView:r?.view;
+ return !!q&&v?.kind===q.kind&&v.zone===q.zone&&(v.matrix??null)===(q.matrix??null)&&v.w===q.w&&v.h===q.h;
+}
+function exactStoryDoor(m,spec){
+ const d=m?.destination,q=spec.destination,f=m?.footprint??[1,1];
+ return m?.type==='warp'&&m.key===spec.key&&m.conditional===false&&!m.oneWay&&m.x===spec.x&&m.y===spec.y&&m.arrivalKey===spec.arrivalKey&&Array.isArray(f)&&f.length===2&&f.every((n,i)=>n===spec.footprint[i])&&d?.name===q.name&&d.zone===q.zone&&(d.matrix??null)===(q.matrix??null)&&Array.isArray(d.arrival)&&d.arrival.length===2&&d.arrival.every((n,i)=>n===q.arrival[i]);
+}
+function storyDoorMarker(markers,spec){
+ if(!Array.isArray(markers))return null;
+ const hits=markers.filter(m=>m?.key===spec.key);
+ return hits.length===1&&exactStoryDoor(hits[0],spec)?hits[0]:null;
+}
+function guideStoryLandmarkBack(d,section,markers){
+ const r=storyLandmarkSpec(d);
+ return r?.type==='door'&&String(section)===String(r.reverseView.zone)?storyDoorMarker(markers,r.back):null;
+}
+function unovaStoryLandmark(d,section,markers){
+ const r=storyLandmarkSpec(d);if(!r||String(section)!==d.section||!Array.isArray(markers))return null;
+ if(r.type==='door'){
+  const m=storyDoorMarker(markers,r.door);
+  return m?{...m,referenceMapOnly:true,guideStoryLandmark:r.note,guideStoryLandmarkDoor:true}:null;
+ }
+ const hits=r.actors.map(([key,x,y,script])=>{
+  const list=markers.filter(m=>m?.key===key);
+  const m=list[0];return list.length===1&&m.type==='actor'&&m.conditional===true&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceMapOnly===true&&m.script===script&&m.x===x&&m.y===y?m:null;
+ });
+ return hits.every(Boolean)?{x:(hits[0].x+hits[1].x)/2,y:(hits[0].y+hits[1].y)/2,referenceMapOnly:true,guideStoryLandmark:r.note}:null;
+}
 function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
  const [,kind,id]=goal,unova=ref.region==='Unova';
+ const storyKey=ref.routeId+'|'+id,landmark=unova&&kind==='trainers'&&Object.hasOwn(unovaStoryLandmarks,storyKey)&&unovaStoryLandmarks[storyKey];
+ if(landmark){const matches=Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===id):[];return ref.area===landmark.area&&matches.length===1&&matches[0].name===landmark.name&&!matches[0].identityUnknown&&!matches[0].stageUnresolved?{kind,id,region:'Unova',area:ref.area,routeId:ref.routeId,section:String(landmark.view.zone),key:landmark.door?.key??null,expected:'unova-story-landmark'}:null;}
+
  if(kind==='rooms')return guideRoomReference(ref,goal);
  if(kind==='exits'){
   const exit=guideCrossingRefs[ref.routeId+'|'+id];
@@ -347,6 +410,7 @@ function guideObjectiveDescriptor(ref,raw){
 }
 function guideObjectiveMarker(descriptor,section,markers){
  if(!descriptor||descriptor.kind==='rooms'||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
+ if(descriptor.expected==='unova-story-landmark')return unovaStoryLandmark(descriptor,section,markers);
  if(descriptor.kind==='exits'){const m=guideWarpMarker(descriptor.goal,markers);return m&&descriptor.referenceMapOnly===true?{...m,referenceMapOnly:true}:m;}
  if(descriptor.variantMembers){
   const scene=Object.hasOwn(guideRegionalSceneRefs,descriptor.variantRef)&&guideRegionalSceneRefs[descriptor.variantRef];
@@ -563,7 +627,7 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  // A visible ball and hidden pickup can share one native tile. Keep both
  // choices in this existing modal instead of offsetting or hiding a marker.
  function choose(name,markers){
-  const options=markers.filter(m=>m.referenceCandidate===true&&(itemKind(m)&&typeof m.nativeItemName==='string'||m.referenceSharedTilePhase===true&&m.referenceNpc===true&&m.referenceKind==='interaction'&&typeof m.label==='string'));
+  const options=markers.filter(m=>m.referenceCandidate===true&&(itemKind(m)&&typeof m.nativeItemName==='string'||m.referenceSharedTilePhase===true&&m.referenceMapOnly===true&&(m.referenceNpc===true||m.referenceTrainer===true)&&m.referenceKind==='interaction'&&typeof m.label==='string'));
   if(options.length<2){if(options.length)void open(name,options[0]);return}
   ++seq;controller?.abort();controller=null;portrait.hidden=true;portrait.removeAttribute('src');
   title.textContent=options.some(m=>m.referenceSharedTilePhase===true)?'Interactions at this tile':'Items at this tile';body.replaceChildren();
@@ -575,6 +639,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger};
-else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack};
+else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack};
 })(globalThis);
