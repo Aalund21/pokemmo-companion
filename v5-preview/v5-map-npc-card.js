@@ -165,7 +165,7 @@ function guideObjectiveDescriptor(ref,raw){
  }
  if(kind==='items'&&(!Array.isArray(ref.collectibles)||!Array.isArray(ref.gifts))||ref.mapObjectiveItemLinks!==undefined&&!Array.isArray(ref.mapObjectiveItemLinks))return null;
  const rows=kind==='trainers'?ref.trainers:kind==='npcs'?ref.npcs:[...ref.collectibles,...ref.gifts];
- if(!Array.isArray(rows)||rows.filter(r=>r?.id===id).length!==1||!rows.some(r=>r?.id===id&&!r.identityUnknown&&!r.stageUnresolved))return null;
+ if(!Array.isArray(rows)||rows.filter(r=>r?.id===id).length!==1||!rows.some(r=>r?.id===id&&!r.identityUnknown&&!r.stageUnresolved&&r.reportedUnavailable!==true))return null;
  const hits=[];
  function push(section,key,script,expected,sharedGuideTarget){
   if(typeof section!=='string'||!/^\d+(?:_\d+)?$/.test(section)||typeof key!=='string'||!key.length||key.length>100||!(Number.isSafeInteger(script)||script==='unresolved'))return;

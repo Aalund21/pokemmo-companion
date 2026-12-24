@@ -52,7 +52,11 @@
       "location": "Held by trade Basculin Redeye",
       "quantity": null,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Sitrus Berry held by the trade Pokémon: the April 2026 player walkthrough lists this original-game item/reward as absent in PokeMMO. Present availability not independently verified; historical reference only."
     },
     {
       "id": "repeat",

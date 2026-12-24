@@ -155,6 +155,17 @@ async function workflow(page,origin){
  await page.getByRole('button',{name:'Back',exact:true}).click();
  await enterRun(page);
  assert.equal(await page.evaluate(()=>JSON.stringify(V().drafts.challengeV5)),snapshot);
+ // A saved mark for an old original-game item is retained, but the real Wiki
+ // deep link must present the source history without a collection/map action.
+ const archivedKey=JSON.stringify(['unova:pinwheel-forest','items','ether2']);
+ const archivedChecks=await page.evaluate(key=>{V().routeChecksV5[key]=true;window.v5OpenAreaCheckpoint(key);return JSON.stringify(V().routeChecksV5)},archivedKey);
+ await visible('Historical collectible · Ether');
+ assert.equal(await page.locator('[data-library-entry="ether2"]').count(),0);
+ assert.equal(await page.locator('[data-library-map]').evaluateAll((nodes,key)=>nodes.filter(x=>x.dataset.libraryMap===key).length,archivedKey),0);
+ await page.getByText('Historical item references (4)',{exact:true}).click();
+ await page.getByText(/Previously marked collected/).waitFor();
+ assert.match(await page.getByText(/Previously marked collected/).innerText(),/April 2026/);
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5)),archivedChecks);
  assert.deepEqual(problems,[]);
 }
 

@@ -1164,13 +1164,13 @@ function objectiveClass(route,kind,x,records=[]){
 }
 function classify(run,route,kind,id,input){
  if(input.status==='optional'&&sourceFor(route,kind,id).some(x=>x.classification==='mandatory'))throw Error('Sourced mandatory objective cannot be downgraded');
- if(!['items','trainers'].includes(kind)||!route[kind]?.some(x=>x.id===id)||input.confirmed!==true||!['required','optional'].includes(input.status)||!label(input.evidence))throw Error('Review exact objective and its required/optional evidence');
+ if(!['items','trainers'].includes(kind)||!route[kind]?.some(x=>x.id===id&&!(kind==='items'&&x.reportedUnavailable===true))||input.confirmed!==true||!['required','optional'].includes(input.status)||!label(input.evidence))throw Error('Review exact objective and its required/optional evidence');
  const key=JSON.stringify([route.id,kind,id]);return {...run,classifications:[...run.classifications.filter(x=>x.key!==key),{key,status:input.status,evidence:input.evidence.trim(),confirmed:true}]};
 }
 function areaObjectives(run,route,checks,tools,access=null){
  const p=run.rules,rows=[],validChoices=new Map();
  for(const kind of ['trainers','items'])for(const x of route[kind]||[]){
- if(!x.choiceGroup||x.repeat||x.identityUnknown||x.stageUnresolved)continue;
+ if(!x.choiceGroup||x.repeat||x.identityUnknown||x.stageUnresolved||kind==='items'&&x.reportedUnavailable===true)continue;
  const key=JSON.stringify([route.id,kind,x.id]),group=JSON.stringify([route.id,x.choiceGroup]);
  if((run.choices||[]).some(y=>y.group===group&&y.key===key)&&(p[kind]==='all'||objectiveClass(route,kind,x,run.classifications)==='required')){
  const c=tools.completion(route,kind,x,checks);
@@ -1178,7 +1178,9 @@ function areaObjectives(run,route,checks,tools,access=null){
  }
  }
  for(const kind of ['trainers','items'])for(const x of route[kind]||[]){
- const key=JSON.stringify([route.id,kind,x.id]),classification=objectiveClass(route,kind,x,run.classifications),c=tools.completion(route,kind,x,checks),wanted=p[kind]==='all'||classification==='required';
+ const key=JSON.stringify([route.id,kind,x.id]);
+ if(kind==='items'&&x.reportedUnavailable===true){rows.push({key,kind,name:x.name,classification:'historical',state:'reported-unavailable',required:false,wanted:false,access:'Reported absent in a prior PokeMMO review',choiceGroup:null,source:x.availabilityNote||'',recorded:checks[key]===true});continue}
+ const classification=objectiveClass(route,kind,x,run.classifications),c=tools.completion(route,kind,x,checks),wanted=p[kind]==='all'||classification==='required';
  const gate=access===null?{status:'Not evaluated',allowed:false}:tools.objectiveAccess({valid:true,key,kind,route,entry:x},access);
  let state=c.conflict?'choice-conflict':c.done?'done':c.excluded?'alternative-excluded':x.repeat?'repeatable':x.identityUnknown||x.stageUnresolved?'identity-review':!wanted?(classification==='unknown'?'classification-review':'skipped-optional'):x.choiceGroup&&validChoices.get(JSON.stringify([route.id,x.choiceGroup]))!==key?(validChoices.has(JSON.stringify([route.id,x.choiceGroup]))?'choice-pending':'choice-review'):!gate.allowed?'access-review':'selected';
  const visit=!x.repeat&&!x.identityUnknown&&!x.stageUnresolved&&!x.choiceGroup?storyGuideTarget(run,route,kind,x.id):null;
@@ -1202,7 +1204,7 @@ function guideCompletionSteps(run,route,objectives,tools,used=new Set(),blocked=
  return objectives.rows.flatMap(x=>{
   if(!['items','trainers'].includes(x.kind)||!x.wanted||used.has(x.key)||!['done','selected'].includes(x.state))return [];
   const hit=tools.checkpoint([route],x.key),entry=hit?.entry;
-  if(!entry||entry.repeat||entry.identityUnknown||entry.stageUnresolved||entry.choiceGroup)return [];
+  if(!entry||entry.repeat||entry.identityUnknown||entry.stageUnresolved||entry.reportedUnavailable===true||entry.choiceGroup)return [];
   const done=x.state==='done',action=!done&&!blocked.has(x.key)?{kind:x.kind,key:x.key}:null;
   return [{title:x.name,note:[entry.floor,entry.location,entry.note].filter(Boolean).join(' · ')||'Exact landmark not yet reviewed.',done,action,keys:[x.key]}];
  });
@@ -1376,7 +1378,7 @@ function revisitObjective(run,routeId,key){
 }
 function deferredHere(run,routeId,key){return (run.deferrals||[]).find(x=>x.routeId===routeId&&x.key===key)}
 function progressSummary(run,objectives,gate){
- const rows=objectives.rows,ordinary=rows.filter(x=>!['repeatable','alternative-excluded','skipped-optional','future-stage'].includes(x.state)&&(x.wanted||['classification-review','identity-review','visit-review','visit-evidence-review'].includes(x.state)));
+ const rows=objectives.rows,ordinary=rows.filter(x=>!['repeatable','alternative-excluded','skipped-optional','future-stage','reported-unavailable'].includes(x.state)&&(x.wanted||['classification-review','identity-review','visit-review','visit-evidence-review'].includes(x.state)));
  const groups=new Map(),singles=[];
  for(const x of ordinary){if(x.choiceGroup){const arr=groups.get(x.choiceGroup)||[];arr.push(x);groups.set(x.choiceGroup,arr)}else singles.push(x)}
  const groupRows=[...groups.values()].map(a=>({state:a.some(x=>x.state==='choice-conflict')?'choice-conflict':a.some(x=>x.state==='done')?'done':a.every(x=>x.state==='deferred')?'deferred':'choice-review'}));
@@ -1394,7 +1396,7 @@ function returnQueue(run,routes,collectionFor,checks,tools,access,dex={},fromId=
  let q=cache.get(r.id);
  if(!q){const c=collectionFor(r),o=areaObjectives(run,r,checks,tools,access),g=areaGate(run,r,c,dex);q={rows:[...o.rows,...g.rows]};cache.set(r.id,q)}
  const x=q.rows.find(x=>x.key===d.key);
- let state=!x?'reference-review':x.state==='done'?'done':x.state==='alternative-excluded'?'alternative-excluded':x.state==='skipped-optional'?'not-selected':x.state==='exception'?'exception':x.state==='selected'||x.state==='missing'?'ready':x.state==='deferred'?'waiting':x.state==='access-review'&&x.access==='Listed field access missing'?'waiting':'review';
+ let state=!x?'reference-review':x.state==='done'?'done':x.state==='alternative-excluded'?'alternative-excluded':['skipped-optional','reported-unavailable'].includes(x.state)?'not-selected':x.state==='exception'?'exception':x.state==='selected'||x.state==='missing'?'ready':x.state==='deferred'?'waiting':x.state==='access-review'&&x.access==='Listed field access missing'?'waiting':'review';
  let travel=null;
  if(state==='ready'&&fromId&&byId.has(fromId)&&byId.get(fromId).region===r.region){
  if(fromId===r.id)travel={status:'Current selected area',steps:[],unknownRequirements:false};
@@ -1423,7 +1425,7 @@ function searchTargets(T,maps,links,from,targets,access,avoid,avoidEncounters,no
 function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destination,access,tools,T,settings={},now=Date.now()){
  const objectives=areaObjectives(run,route,checks,tools,access),gate=areaGate(run,route,collection,dex),start=tools.manualNavigationStatus(position,maps,T);
  const storyBlocked=Array.isArray(settings.blockedObjectives)?settings.blockedObjectives:[],blockedKeys=new Set(storyBlocked.map(x=>x.key));
- const out={objectives,gate,route:null,target:null,missingMarkers:[],unreachable:[],storyBlocked:storyBlocked.filter(x=>objectives.rows.some(r=>r.key===x.key&&!['done','alternative-excluded','skipped-optional','future-stage'].includes(r.state)))};
+ const out={objectives,gate,route:null,target:null,missingMarkers:[],unreachable:[],storyBlocked:storyBlocked.filter(x=>objectives.rows.some(r=>r.key===x.key&&!['done','alternative-excluded','skipped-optional','future-stage','reported-unavailable'].includes(r.state)))};
  if(!start.current)return {...out,status:'Confirm current position on a reviewed grid'};
  const linked=tools.mappedObjectives([route],maps,checks),targets=[];
  for(const row of objectives.selected){

@@ -42,7 +42,11 @@
       "kind": "reward",
       "requires": [],
       "quantity": null,
-      "floor": ""
+      "floor": "",
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Oran Berry from Breeder Adelaide: the April 2026 player walkthrough lists this original-game item/reward as absent in PokeMMO. Present availability not independently verified; historical reference only."
     },
     {
       "id": "repel",

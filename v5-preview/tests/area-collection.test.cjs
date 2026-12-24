@@ -38,3 +38,21 @@ test('challenge collection batch reuses assignments and species indexes across a
  assert.equal(updated(route).hiddenDone,0);assert.equal(updated(second).ot,1);assert.equal(collect(second).ot,0);
  assert.equal(collect(route).hiddenDone,1);
 });
+test('reported absent items retain prior saved flags but cannot count toward current collection or routes',()=>{
+ const archived={id:'old',name:'Pearl',kind:'hidden',requires:[],reportedUnavailable:true,availabilityReviewed:'2026-04',availabilitySource:'https://forums.pokemmo.com/example',availabilityNote:'Reported absent in the April 2026 review.'};
+ const r={...route,items:[...route.items,archived]},k=JSON.stringify([r.id,'items',archived.id]),old={...checks,[k]:true},before=JSON.stringify(old);
+ const q=L.areaCollection(r,species,{},old,A),normal=L.areaCollection(route,species,{},checks,A);
+ assert.deepEqual(q.objectives,normal.objectives);
+ assert.equal(q.hidden,normal.hidden);assert.equal(q.hiddenDone,normal.hiddenDone);
+ assert.deepEqual(q.items,normal.items);assert.equal(q.historicalItems.length,1);assert.equal(q.historicalItems[0].recorded,true);
+ assert.deepEqual(L.routeProgress(r,old),L.routeProgress(route,checks));
+ assert.deepEqual(L.collectionReadiness(r,old,A,{byRegion:{Kanto:['Surf']}}),L.collectionReadiness(route,checks,A,{byRegion:{Kanto:['Surf']}}));
+ assert.equal(A.completion(r,'items',archived,old).routeAllowed,false);
+ assert.equal(A.completion(r,'items',archived,old).done,true);
+ assert.deepEqual(A.summary([r],old),A.summary([route],checks));
+ assert.deepEqual(A.acquisition([r],'Pearl').map(x=>x.item.id),['h']);
+ assert(!A.accessItems([r]).some(x=>x.item.id==='old'));
+ assert.throws(()=>A.setCompletion(r,'items','old',old,true),/historical item reference/i);
+ assert.equal(A.setCompletion(r,'items','old',old,false)[k],false);
+ assert.equal(JSON.stringify(old),before);
+});

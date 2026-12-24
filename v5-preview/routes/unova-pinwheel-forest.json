@@ -74,7 +74,11 @@
       "quantity": null,
       "kind": "hidden",
       "requires": [],
-      "floor": "Outer"
+      "floor": "Outer",
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Hidden Ether near southeast flowers/stones: the April 2026 player walkthrough lists this original-game item/reward as absent in PokeMMO. Present availability not independently verified; historical reference only."
     },
     {
       "id": "ball",
@@ -182,7 +186,11 @@
       "quantity": null,
       "kind": "gift",
       "requires": [],
-      "floor": "Inner"
+      "floor": "Inner",
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Pecha Berry from Ranger Irene: the April 2026 player walkthrough lists this original-game item/reward as absent in PokeMMO. Present availability not independently verified; historical reference only."
     },
     {
       "id": "pecha-miguel",
@@ -191,7 +199,11 @@
       "quantity": null,
       "kind": "gift",
       "requires": [],
-      "floor": "Inner"
+      "floor": "Inner",
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Pecha Berry from Ranger Miguel: the April 2026 player walkthrough lists this original-game item/reward as absent in PokeMMO. Present availability not independently verified; historical reference only."
     },
     {
       "id": "parlyz",
@@ -254,7 +266,11 @@
       "quantity": null,
       "kind": "hidden",
       "requires": [],
-      "floor": "Inner"
+      "floor": "Inner",
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Hidden Rare Candy east of bridge: the April 2026 player walkthrough lists this original-game item/reward as absent in PokeMMO. Present availability not independently verified; historical reference only."
     },
     {
       "id": "super3",

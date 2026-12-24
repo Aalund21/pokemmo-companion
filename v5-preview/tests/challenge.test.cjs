@@ -796,3 +796,19 @@ test('Unova story advice reaches the castle and returns home only after the stor
  assert.equal(go(castle,...end,'nuvema-looker-dialogue'),null);
  assert.equal(go(home,...end,'nuvema-dex'),null);
 });
+test('reported absent original items do not block strict completion or generate Guide actions',()=>{
+ const A=require('../v5-route-tools.js'),E=require('../v5-story-evidence.js');
+ const archived={id:'old',name:'Old hidden item',kind:'hidden',requires:[],reportedUnavailable:true,availabilityNote:'April 2026 reported absent'};
+ const r={...route,items:[{id:'c',name:'Potion',kind:'item',requires:[]},archived],trainers:[]};
+ const run=make('completion',{progression:'strict'}),k=key('items','old'),old={[k]:true},before=JSON.stringify(old);
+ const q=C.areaObjectives(run,r,old,A,[]);
+ assert.equal(q.rows.find(x=>x.key===k).state,'reported-unavailable');
+ assert.equal(q.rows.find(x=>x.key===k).recorded,true);
+ assert.equal(q.rows.find(x=>x.key===k).wanted,false);
+ assert(!q.selected.some(x=>x.key===k));assert(!q.unresolved.some(x=>x.key===k));
+ assert.equal(C.progressSummary(run,q,{rows:[]}).total,1);
+ assert.deepEqual(C.guideCompletionSteps(run,r,q,A).map(x=>x.title),['Potion']);
+ assert.throws(()=>C.classify(run,r,'items','old',{status:'required',confirmed:true,evidence:'old mark'}),/exact objective/);
+ assert.throws(()=>E.record([],run,r,A,C,{objective:k,at:now,confirmed:true,kind:'item-collected',evidence:'Old mark',actionCompleted:true},now),/exact reviewed one-time checkpoint/);
+ assert.equal(JSON.stringify(old),before);
+});

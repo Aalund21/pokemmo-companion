@@ -5,13 +5,15 @@ const {npcTradeIndex,npcServiceNoteIndex}=(typeof module!=='undefined'&&module.e
 const {npcRewardPrerequisiteIndex,pokemonRequestIndex,gymRewardIndex,dexRewardIndex,battleRewardIndex,gymRewardEvidence,conditionalRewardEvidence,rematchRewardEvidence,giftReviewEvidence}=(typeof module!=='undefined'&&module.exports?require('./v5-route-reward-evidence.js'):V5RouteRewardEvidence)();
 const norm=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 function validate(routes){const ids=new Set();for(const r of routes){if(ids.has(r.id)||!r.region||!r.name||!r.source?.url||!r.source?.licenseUrl)throw Error('Invalid route');ids.add(r.id);for(const kind of ['items','trainers']){const seen=new Set();for(const x of r[kind]){if(seen.has(x.id)||!x.name)throw Error('Duplicate checkpoint');seen.add(x.id);if(kind==='items'&&x.quantity!==null&&(!Number.isInteger(x.quantity)||x.quantity<1))throw Error('Invalid quantity');if(kind==='trainers'&&x.listedReward!==null&&(!Number.isInteger(x.listedReward)||x.listedReward<0))throw Error('Invalid reward')}}}return routes}
-function acquisition(routes,itemName){return routes.flatMap(r=>r.items.filter(x=>x.identityUnknown!==true&&norm(x.name)===norm(itemName)).map(x=>({route:r,item:x})))}
+const reportedUnavailable=x=>x?.reportedUnavailable===true;
+function acquisition(routes,itemName){return routes.flatMap(r=>r.items.filter(x=>x.identityUnknown!==true&&!reportedUnavailable(x)&&norm(x.name)===norm(itemName)).map(x=>({route:r,item:x})))}
 const checkpointKey=(route,kind,id)=>JSON.stringify([route.id,kind,id]);
 const checkpointDone=(route,kind,id,checks)=>checks[checkpointKey(route,kind,id)]===true;
-function summary(routes,checks){let out={items:0,trainers:0,itemsDone:0,trainersDone:0};for(const r of routes)for(const k of ['items','trainers'])for(const x of r[k]){out[k]++;if(checkpointDone(r,k,x.id,checks))out[k+'Done']++}return out}
+function summary(routes,checks){let out={items:0,trainers:0,itemsDone:0,trainersDone:0};for(const r of routes)for(const k of ['items','trainers'])for(const x of r[k]){if(k==='items'&&reportedUnavailable(x))continue;out[k]++;if(checkpointDone(r,k,x.id,checks))out[k+'Done']++}return out}
 function completion(route,kind,entry,checks){
  const done=checkpointDone(route,kind,entry.id,checks);
- const choices=kind==='items'&&entry.choiceGroup?route.items.filter(x=>x.choiceGroup===entry.choiceGroup):[];
+ if(kind==='items'&&reportedUnavailable(entry))return {done,excluded:true,conflict:false,repeatable:false,routeAllowed:false,reportedUnavailable:true};
+ const choices=kind==='items'&&entry.choiceGroup?route.items.filter(x=>x.choiceGroup===entry.choiceGroup&&!reportedUnavailable(x)):[];
  const selected=choices.filter(x=>checkpointDone(route,kind,x.id,checks));
  const conflict=selected.length>1,excluded=!done&&selected.length===1;
  return {done,excluded,conflict,repeatable:kind==='items'&&!!entry.repeat,routeAllowed:!done&&!excluded&&!conflict};
@@ -20,7 +22,8 @@ function setCompletion(route,kind,id,checks,value){
  if(!['items','trainers'].includes(kind)||typeof value!=='boolean')throw Error('Invalid checkpoint change');
  const entry=route[kind].find(x=>x.id===id);if(!entry)throw Error('Unknown checkpoint');
  const key=checkpointKey(route,kind,id),next={...checks};
- if(value&&kind==='items'&&entry.choiceGroup&&route.items.some(x=>x.id!==id&&x.choiceGroup===entry.choiceGroup&&checkpointDone(route,kind,x.id,next)))throw Error('Uncheck the previous alternative first');
+ if(value&&kind==='items'&&reportedUnavailable(entry))throw Error('This is a historical item reference, not a current collection objective');
+ if(value&&kind==='items'&&entry.choiceGroup&&route.items.some(x=>x.id!==id&&x.choiceGroup===entry.choiceGroup&&!reportedUnavailable(x)&&checkpointDone(route,kind,x.id,next)))throw Error('Uncheck the previous alternative first');
  next[key]=value;return next;
 }
 function completionSummary(routes,checks){
@@ -29,6 +32,7 @@ function completionSummary(routes,checks){
   // Count flags once; per-item exclusion/conflict is only needed by individual cards and routing.
   const groups=new Map();
   for(const x of r.items){
+   if(reportedUnavailable(x))continue;
    const done=checkpointDone(r,'items',x.id,checks);
    if(x.repeat){totals.repeatable++;if(done)totals.repeatableCollected++;continue}
    if(x.choiceGroup){groups.set(x.choiceGroup,(groups.get(x.choiceGroup)||0)+Number(done));continue}
@@ -148,7 +152,7 @@ function sourceMarkerCurrent(routes,map,p){
   return A.visualMarkerEligible(map,p,routes,T);
  }catch{return false}
 }
-function compatibleMarker(route,kind,entry,map,marker){return (!marker.visualLandmark||map.visualReference?.routeId===route.id)&&route.region===map.region&&(!map.candidateEvidence||route.id===map.candidateEvidence.routeId)&&entry.identityUnknown!==true&&(kind==='trainers'?marker.kind==='Trainer':entry.kind==='hidden'?marker.kind==='Hidden item':entry.kind==='gift'?['NPC','Item'].includes(marker.kind):marker.kind==='Item')}
+function compatibleMarker(route,kind,entry,map,marker){return (!marker.visualLandmark||map.visualReference?.routeId===route.id)&&route.region===map.region&&(!map.candidateEvidence||route.id===map.candidateEvidence.routeId)&&entry.identityUnknown!==true&&(kind!=='items'||!reportedUnavailable(entry))&&(kind==='trainers'?marker.kind==='Trainer':entry.kind==='hidden'?marker.kind==='Hidden item':entry.kind==='gift'?['NPC','Item'].includes(marker.kind):marker.kind==='Item')}
 function checkpoint(routes,key){
  let v;try{v=JSON.parse(key)}catch{return null}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||!['items','trainers'].includes(v[1]))return null;
  const route=routes.find(r=>r.id===v[0]),entry=route?.[v[1]]?.find(x=>x.id===v[2]);return entry?{route,kind:v[1],entry,key:JSON.stringify(v)}:null;
@@ -188,7 +192,7 @@ function objectiveAccess(link,available){
  const z=requirementStatus(ref,abilities);return {...z,allowed:z.status==='Listed field access met',region};
 }
 function objectiveFieldRequirements(routes){
- const seen=new Map();for(const r of routes)for(const e of [...r.items,...r.trainers])for(const x of [...(e.requires||[]),...(e.alternativeRequires||[]).flat()])if(typeof x==='string'&&x.trim())seen.set(abilityKey(x),abilityKey(x)==='bike'?'Bike':x);
+ const seen=new Map();for(const r of routes)for(const e of [...r.items.filter(i=>!reportedUnavailable(i)),...r.trainers])for(const x of [...(e.requires||[]),...(e.alternativeRequires||[]).flat()])if(typeof x==='string'&&x.trim())seen.set(abilityKey(x),abilityKey(x)==='bike'?'Bike':x);
  return [...seen.values()];
 }
 function objectiveAllowed(link,mode='completion'){
@@ -228,6 +232,7 @@ function objectiveCoverage(routes,maps,checks,T){
  const validGrid=m=>{if(!gridChecks.has(m.id)){try{T.validate(m.tileGrid);gridChecks.set(m.id,true)}catch{gridChecks.set(m.id,false)}}return gridChecks.get(m.id)};
  for(const l of linked){const list=byKey.get(l.key)||[];list.push(l);byKey.set(l.key,list)}
  for(const route of routes)for(const kind of ['items','trainers'])for(const entry of route[kind]||[]){
+  if(kind==='items'&&reportedUnavailable(entry))continue;
   const key=JSON.stringify([route.id,kind,entry.id]),links=byKey.get(key)||[],z=completion(route,kind,entry,checks),done=z.done;let status='Not mapped',mapId=null;
   if(links.length){if(links.length!==1||!links[0].valid)status='Conflicting or invalid link';else{const l=links[0],m=byMap.get(l.mapId),p=m.markers[l.index];mapId=m.id;status='Marker only';if(m.tileGrid){try{if(!validGrid(m))throw Error('Invalid grid');const pos=T.cellAt(m.tileGrid,p),terrain=m.tileGrid.cells[pos.row*m.tileGrid.cols+pos.col];status=['unknown','blocked'].includes(terrain)||T.terrain[terrain]?.complex?'Interaction tile needs review':'Reviewed interaction tile'}catch{status='Interaction tile needs review'}}}}
   rows.push({key,region:route.region,area:route.name,name:entry.name,kind,status,mapId,done,excluded:z.excluded,conflict:z.conflict,repeatable:z.repeatable});
@@ -241,6 +246,7 @@ function requirementStatus(entry,available=null){
 function requirementStatusWithAccess(entry,available,readAccess){
  if(available!==null&&!Array.isArray(available))throw Error('Invalid field access list');
  const valid=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.trim().length>0);
+ if(reportedUnavailable(entry))return {status:'Historical item reference — reported unavailable',options:[],missing:[]};
  const common=entry.requires,alternatives=entry.alternativeRequires;
  if(entry.identityUnknown===true||entry.requirementsUnknown===true||!valid(common)||alternatives!==undefined&&(!Array.isArray(alternatives)||!alternatives.length||alternatives.some(a=>!valid(a)||!a.length)))return {status:'Requirements unknown',options:[],missing:[]};
  const options=(alternatives||[[]]).map(a=>[...new Set([...common,...a])]);
@@ -250,6 +256,7 @@ function requirementStatusWithAccess(entry,available,readAccess){
 }
 function acquisitionRequirementText(entry){
  const r=requirementStatus(entry);
+ if(r.status==='Historical item reference — reported unavailable')return r.status;
  if(r.status==='Requirements unknown')return 'Requirements unknown';
  if(r.options.every(x=>!x.length))return 'No field requirements listed';
  return 'Listed field access: '+r.options.map(x=>x.join(' + ')).join(' OR ');
@@ -260,7 +267,7 @@ function accessItems(routes,available=null,{region='',query='',filter='all'}={})
  // An item list uses one field-access snapshot; unknown or unevaluated entries need no index.
  let fieldAccess;
  const readAccess=()=>fieldAccess??=new Set(available.map(abilityKey));
- for(const r of routes){if(region&&r.region!==region)continue;for(const item of r.items){if(q&&!norm(item.name+' '+r.name+' '+item.location).includes(q))continue;const access=requirementStatusWithAccess(item,available,readAccess);
+ for(const r of routes){if(region&&r.region!==region)continue;for(const item of r.items){if(reportedUnavailable(item))continue;if(q&&!norm(item.name+' '+r.name+' '+item.location).includes(q))continue;const access=requirementStatusWithAccess(item,available,readAccess);
  if(filter==='met'&&access.status!=='Listed field access met'||filter==='missing'&&access.status!=='Listed field access missing'||filter==='unknown'&&access.status!=='Requirements unknown'||filter==='repeatable'&&!item.repeat)continue;
  rows.push({route:r,item,key:JSON.stringify([r.id,'items',item.id]),access})}}
  return rows;
@@ -969,7 +976,7 @@ function derivedNpcInteractions(route){
  return regionalNpcItemLeads.filter(n=>n.areaId===route.id&&route.source?.url===n.source&&(route.source?.revision||null)===n.revision).flatMap(n=>{
   if(n.items.some(x=>claimed.has(x.id)||route.items.filter(i=>i?.id===x.id).length!==1))return [];
   const matches=n.items.map(x=>route.items.find(i=>i.id===x.id));
-  if(matches.some((i,j)=>i.name!==n.items[j].name||i.kind!==n.items[j].kind||i.location!==n.items[j].location))return [];
+  if(matches.some((i,j)=>reportedUnavailable(i)||i.name!==n.items[j].name||i.kind!==n.items[j].kind||i.location!==n.items[j].location))return [];
   const environmental=n.id==='interaction-derived:unova:pinwheel-forest:challenge-rock',facility=["interaction-derived:hoenn:lilycove-city:beauty-ribbon-service","interaction-derived:hoenn:lilycove-city:cool-ribbon-service","interaction-derived:hoenn:lilycove-city:cute-ribbon-service","interaction-derived:hoenn:lilycove-city:smart-ribbon-service","interaction-derived:hoenn:lilycove-city:tough-ribbon-service"].includes(n.id);
   const historical=historicalNpcLeadContext[n.id];
   return [{id:n.id,name:n.name,kind:environmental?'Environmental reward lead':facility?'Facility reward reference':'Item-derived interaction lead',location:matches.map(i=>i.location).join(' · '),role:environmental?'Source-listed environmental reward; current access and repeat interval require review.':facility?'Contest Hall ribbon reward references; current contest mechanics, eligibility and giver identity unverified. Categories are not distinct NPCs.':historical?.role||'Source-listed item acquisition; exact NPC identity and current access require review.',itemIds:matches.map(i=>i.id),source:historical?.source||n.revision||n.source,verification:'Derived from existing area item reference; no current gameplay or exact tile verification',derived:true}];
@@ -978,7 +985,7 @@ function derivedNpcInteractions(route){
 function exactNpcRewardEndpoint(routes,e){
  const rr=routes.filter(r=>r?.id===e.area);if(rr.length!==1)return null;
  const r=rr[0],ii=(Array.isArray(r.items)?r.items:[]).filter(i=>i?.id===e.id);
- if(ii.length!==1||ii[0].identityUnknown===true||ii[0].name!==e.name||ii[0].location!==e.location||(r.source?.revision||r.source?.url)!==e.source)return null;
+ if(ii.length!==1||ii[0].identityUnknown===true||reportedUnavailable(ii[0])||ii[0].name!==e.name||ii[0].location!==e.location||(r.source?.revision||r.source?.url)!==e.source)return null;
  return {r,i:ii[0]};
 }
 // A grouped prerequisite is only exposed when every exact endpoint still matches.
@@ -1201,7 +1208,7 @@ function collectibleMilestoneRequirements(routes,areaId,itemId,regionData={},pro
 function exactRewardMetadata(route,itemId,index){
  if(!route||!Array.isArray(route.items))return null;
  const row=index.find(x=>x.area===route.id&&x.item.id===itemId),hits=route.items.filter(x=>x?.id===itemId);
- if(!row||hits.length!==1||(route.source?.revision||route.source?.url)!==row.source||hits[0].identityUnknown===true||!Object.entries(row.item).every(([k,v])=>(hits[0][k]??null)===v))return null;
+ if(!row||hits.length!==1||(route.source?.revision||route.source?.url)!==row.source||hits[0].identityUnknown===true||reportedUnavailable(hits[0])||!Object.entries(row.item).every(([k,v])=>(hits[0][k]??null)===v))return null;
  return row;
 }
 function sourceRewardCondition(route,itemId){
@@ -1214,7 +1221,7 @@ function battleRewardPrerequisites(route,itemId,checks={}){
  const row=battleRewardIndex.find(x=>x.area===route.id&&x.item.id===itemId);
  if(!row||(route.source?.revision||route.source?.url)!==row.source)return [];
  const items=route.items.filter(i=>i?.id===itemId),i=items[0];
- if(items.length!==1||i.identityUnknown===true||i.name!==row.item.name||i.location!==row.item.location||(i.floor||'')!==row.item.floor)return [];
+ if(items.length!==1||i.identityUnknown===true||reportedUnavailable(i)||i.name!==row.item.name||i.location!==row.item.location||(i.floor||'')!==row.item.floor)return [];
  const trainers=row.trainers.map(e=>{const matches=route.trainers.filter(t=>t?.id===e.id),t=matches[0];
   if(matches.length!==1||t.identityUnknown===true||t.stageUnresolved===true||t.name!==e.name||(t.floor||'')!==e.floor)return null;
   const key=JSON.stringify([route.id,'trainers',t.id]);return {id:t.id,key,name:t.name,floor:t.floor||'',marked:checks[key]===true};
@@ -1226,7 +1233,7 @@ function trainerRematchRewardLeads(route,trainerId){
  if(!route||!Array.isArray(route.trainers)||!Array.isArray(route.items))return [];
  return rematchRewardEvidence.filter(q=>q.area===route.id&&q.trainer.id===trainerId).flatMap(q=>{
   const ts=route.trainers.filter(t=>t?.id===trainerId),t=ts[0],is=route.items.filter(i=>i?.id===q.item.id),i=is[0];
-  if(ts.length!==1||is.length!==1||(route.source?.revision||route.source?.url)!==q.source||t.identityUnknown===true||t.stageUnresolved===true||t.rematchListed!==true||t.name!==q.trainer.name||(t.floor||'')!==q.trainer.floor||i.identityUnknown===true||!Object.entries(q.item).every(([k,v])=>(i[k]??null)===v))return [];
+  if(ts.length!==1||is.length!==1||(route.source?.revision||route.source?.url)!==q.source||t.identityUnknown===true||t.stageUnresolved===true||t.rematchListed!==true||t.name!==q.trainer.name||(t.floor||'')!==q.trainer.floor||i.identityUnknown===true||reportedUnavailable(i)||!Object.entries(q.item).every(([k,v])=>(i[k]??null)===v))return [];
   return [{key:JSON.stringify([route.id,'items',i.id]),name:i.name,source:q.source,note:q.note,stage:'rematch-unverified'}];
  });
 }
@@ -1246,6 +1253,7 @@ function npcInteractionCards(route,checks={}){
    if(typeof id!=='string'||!id){unresolved.push('Invalid item identity');continue}
    const hits=items.filter(x=>x?.id===id);
    if(hits.length!==1){unresolved.push(id);continue}
+   if(reportedUnavailable(hits[0]))continue;
    const i=hits[0],z=completion(route,'items',i,checks);
    linked.push({id,name:i.name,location:i.location||'',floor:i.floor||'',note:i.note||'',repeat:i.repeat||'',key:JSON.stringify([route.id,'items',id]),status:z.conflict?'Conflicting choices':z.excluded?'Alternative already selected':z.repeatable?(z.done?'Previously collected; repeatable':'Repeatable; not marked collected'):z.done?'Marked collected':'Not marked collected',fieldRequirements:i.requirementsUnknown||i.requires===null?'Unresolved':Array.isArray(i.alternativeRequires)&&i.alternativeRequires.length&&i.alternativeRequires.every(x=>Array.isArray(x)&&x.length)?i.alternativeRequires.map(x=>x.join(' + ')).join(' OR '):Array.isArray(i.requires)&&i.requires.length?i.requires.join(', '):Array.isArray(i.requires)?'No field move listed':'Unresolved'});
   }
@@ -1261,7 +1269,7 @@ function unresolvedGiftReferences(routes){
   for(const t of r.trainers||[])for(const q of trainerRewardReferences(r,t.id))linked.add(q.key);
   const itemCounts=new Map();for(const i of r.items)if(i&&typeof i.id==='string')itemCounts.set(i.id,(itemCounts.get(i.id)||0)+1);
   for(const i of r.items){
-   if(!i||i.kind!=='gift'||itemCounts.get(i.id)!==1)continue;
+   if(!i||i.kind!=='gift'||reportedUnavailable(i)||itemCounts.get(i.id)!==1)continue;
    const key=JSON.stringify([r.id,'items',i.id]),source=r.source?.revision||r.source?.url||'',e=giftReviewEvidence[r.id+'/'+i.id];
    const conflict=!!(e&&source===e.source&&Object.entries(e.identity).every(([k,v])=>(i[k]??null)===v)),associated=linked.has(key);
    if(!associated||conflict)out.push({areaId:r.id,region:r.region,area:r.name,itemId:i.id,name:i.name,location:i.location||'',floor:i.floor||'',note:i.note||'',source:source.startsWith('https://')?source:'',linked:associated,reason:conflict?e.reason:'No reviewed acquisition association recorded.'});
@@ -1275,7 +1283,7 @@ function areaNPCs(route,checks={}){
  for(const n of route.npcs||[])other.push({kind:'NPC',name:n.name||'Unidentified NPC',location:n.location||n.floor||'',detail:n.role||n.note||'',entry:n});
  for(const n of route.exchangeReferences||[])other.push({kind:'Exchange',name:n.npc||n.name||'Unidentified NPC',location:n.location||'',detail:[n.input,n.name].filter(Boolean).join(' → '),entry:n});
  for(const n of route.shopReferences||[])other.push({kind:'Shop reference',name:n.name||'Unnamed shop',location:n.floor||'',detail:(n.items||[]).length+' listed items',entry:n});
- for(const n of route.items||[])if(['gift','reward','trade','exchange','purchase'].includes(String(n.kind).toLowerCase()))other.push({kind:'Item interaction reference',name:n.name,location:[n.floor,n.location].filter(Boolean).join(' · '),detail:n.kind,entry:n});
+ for(const n of route.items||[])if(!reportedUnavailable(n)&&['gift','reward','trade','exchange','purchase'].includes(String(n.kind).toLowerCase()))other.push({kind:'Item interaction reference',name:n.name,location:[n.floor,n.location].filter(Boolean).join(' · '),detail:n.kind,entry:n});
  for(const n of route.specialEncounters||[])if(n.story===true)other.push({kind:'Special story encounter',name:n.name,location:n.location||'',detail:n.format||'',entry:n});
  for(const n of route.storyEncounters||[])other.push({kind:'Story encounter',name:n.name||n.species||'Unknown encounter',location:n.location||'',detail:n.note||'',entry:n});
  return {trainers,other,remaining:trainers.filter(t=>!t.done).length,unknown:trainers.reduce((s,t)=>s+t.unknown,0)};
@@ -1672,6 +1680,6 @@ function trainerDetailGaps(routes){
  return {counts,regions,rows};
 }
 
-return {guidePatrolTarget,areaPickerMatches,trainerRematchRewardLeads,sourceRewardCondition,unresolvedGiftReferences,acquisitionRequirementText,trainerRosterGaps,trainerDetailGaps,rematchGuideReference,rematchGuideReview,npcTradeReferences,npcAcquisitionDirectory,areaNonwildAcquisition,npcGiftAcquisition,fossilDexAcquisition,npcTradeAcquisition,npcTradeDexStatus,npcTradeCandidates,pokemonRequestCandidates,pokemonRewardRequests,collectibleMilestoneRequirements,battleRewardPrerequisites,trainerRewardReferences,npcRewardUses,npcRewardPrerequisites,npcServiceNotes,npcInteractionCards,trainerRosterSections,trainerStageRosterCoverage,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,connectionNeighborhood,travelRequirements,recordedTravelRequirements,referencePath,referencePathFromConnections,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,conditionalStoryRosters,battleStages,selectBattleStage,trainerReferences,trainerReferenceIndex};
+return {reportedUnavailable,guidePatrolTarget,areaPickerMatches,trainerRematchRewardLeads,sourceRewardCondition,unresolvedGiftReferences,acquisitionRequirementText,trainerRosterGaps,trainerDetailGaps,rematchGuideReference,rematchGuideReview,npcTradeReferences,npcAcquisitionDirectory,areaNonwildAcquisition,npcGiftAcquisition,fossilDexAcquisition,npcTradeAcquisition,npcTradeDexStatus,npcTradeCandidates,pokemonRequestCandidates,pokemonRewardRequests,collectibleMilestoneRequirements,battleRewardPrerequisites,trainerRewardReferences,npcRewardUses,npcRewardPrerequisites,npcServiceNotes,npcInteractionCards,trainerRosterSections,trainerStageRosterCoverage,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,connectionNeighborhood,travelRequirements,recordedTravelRequirements,referencePath,referencePathFromConnections,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,conditionalStoryRosters,battleStages,selectBattleStage,trainerReferences,trainerReferenceIndex};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
