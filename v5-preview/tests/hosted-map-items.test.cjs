@@ -1003,3 +1003,10 @@ test('Unova named story battles bind to exact native actor keys while preserving
  assert.equal(guideObjectiveDescriptor(league,JSON.stringify([league.routeId,'trainers','npc:unova:pokemon-league:champion-alder'])),null);
  const castle=lookup("N's Castle");assert.equal(castle.mapInteractionLinks['278:actor:0'].id,'interaction:unova:n-s-castle:n-zekrom-story');assert.equal(castle.mapInteractionLinks['278:actor:1'].id,'interaction:unova:n-s-castle:ghetsis-finale');
 });
+
+test('browser-global map NPC card exposes exact Guide objective helpers',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+ const sandbox=vm.createContext({});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../v5-map-npc-card.js'),'utf8'),sandbox);
+ for(const name of ['parseGuideObjective','guideObjectiveDescriptor','guideObjectiveMarker'])assert.equal(typeof sandbox.V5MapNpcCard[name],'function');
+});

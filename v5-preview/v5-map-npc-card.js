@@ -314,5 +314,5 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
 if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker};
-else root.V5MapNpcCard={mount,itemKind};
+else root.V5MapNpcCard={mount,itemKind,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker};
 })(globalThis);
