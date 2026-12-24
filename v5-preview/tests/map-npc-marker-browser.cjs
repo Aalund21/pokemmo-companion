@@ -632,9 +632,27 @@ const {chromium}=require('playwright');
       await page.evaluate(()=>rocketSceneView.dispose());
      }
     }
+    // Four original Aqua actors are one summit story sequence, not four inferred wins.
+    {
+     const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),area='Mt. Pyre',section='24_22',label='Mt. Pyre · Summit',ref=readFirst(area,'Hoenn'),npc='interaction:hoenn:mt-pyre:aqua-summit-approach';
+     const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',npc])),markers=R.regionalActorRecords.filter(r=>r.npcId===npc).map(r=>regionalMarkerAnnotation('BPEE',section,r));assert.equal(goal.sharedMembers.length,4);
+     for(const stale of [false,true]){
+      await page.evaluate(({area,section,label,goal,markers,stale})=>{
+       document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[area]:[section]},unit:1};
+       const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+       const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'BPEE',sectionId:section,payload:{sectionId:section,region:'BPEE',section:{bounds:[0,0,40,32],complete_terrain:true,cells:[{x:0,z:0,w:40,h:32}],markers:stale?markers.slice(1):markers},images:{}}}));
+       window.pyreScene=api.mount({host:document.querySelector('main'),regionName:'Hoenn',release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});return pyreScene.open(section);
+      },{area,section,label,goal,markers,stale});
+      await page.getByRole('heading',{name:label+' · '+section}).waitFor();
+      const b=page.getByRole('button',{name:'Inspect Team Aqua Grunt (summit approach)',exact:true});await b.first().waitFor();assert.equal(await b.count(),stale?3:4);
+      if(!stale)await page.locator('[data-guide-objective-pin]').waitFor();else assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);
+      assert.equal(await page.locator('[data-guide-reference-path]').count(),0);await b.first().focus();await b.first().press('Enter');await read(/Defeat the Aqua Grunts needed to reach the summit elders/);await page.evaluate(()=>pyreScene.dispose());
+     }
+    }
     // The actual physical directory groups can differ from canonical cards.
     // Clicking a reviewed subgroup marker must request exactly its own area.
     for(const [code,region,section,group,label,area,key,kind,id,pattern] of [
+     ['CPUE','Sinnoh','494','Galactic HQ','Galactic HQ · Control room','Team Galactic HQ','b3','npcs','interaction:sinnoh:team-galactic-hq:release-switch',/Battle Saturn first[\s\S]+release all three captive lake Pokémon/],
      ['CPUE','Sinnoh','143','Veilstone City','Veilstone City · Galactic warehouse','Galactic Warehouse','o1','items','hm-fly',/HM - Fly[\s\S]+Visible pickup/],
      ['IPKE','Johto','182','Goldenrod City','Bike Shop','Goldenrod City','o0','items','bike',/Bike Shop owner[\s\S]+Bicycle/],
      ['CPUE','Sinnoh','358','Route 209','Route 209 · Lost Tower 2F','Lost Tower','o0','items','oval',/Oval Stone[\s\S]+Visible pickup/],

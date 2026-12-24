@@ -210,6 +210,9 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "hoenn-pyre-aqua":["hoenn:mt-pyre","interaction:hoenn:mt-pyre:aqua-summit-approach","npcs"],
+ "sinnoh-hq-saturn":["sinnoh:team-galactic-hq","interaction:sinnoh:team-galactic-hq:release-switch","npcs"],
+
  "route5-drawbridge-open":["unova:route-5","interaction:unova:route-5:elesa-drawbridge","npcs"],
  "cold-storage-plasma":["unova:cold-storage","interaction:unova:cold-storage:cheren-container","npcs"],
  "relic-castle-confrontation":["unova:relic-castle","interaction:unova:relic-castle:ghetsis-story-clue","npcs"],
@@ -311,6 +314,9 @@ function guideMapObjectiveKey(route,key,visit=null){
  if(typeof key!=='string'||key.length>500)return null;
  let row;try{row=JSON.parse(key)}catch{return null}
  if(!Array.isArray(row)||row.length!==3||row[0]!==route.id||JSON.stringify(row)!==key)return null;
+ // Map-only link for this exact story reward; its existing collection key
+ // and progression remain unchanged. No generic conversion of rewards.
+ if(route.id==='hoenn:mt-pyre'&&route.region==='Hoenn'&&row[1]==='items'&&row[2]==='summit-magma-emblem-3'&&route.items?.filter(x=>x.id===row[2]).length===1&&route.items.some(x=>x.id===row[2]&&x.name==='Magma Emblem'&&x.kind==='reward'))return JSON.stringify([route.id,'npcs','interaction:hoenn:mt-pyre:summit-elder']);
  if(['items','trainers'].includes(row[1]))return scoped(row[1],row[2]);
  const alias=row[1]==='guide-action'&&Object.hasOwn(guideMapAliases,row[2])&&guideMapAliases[row[2]];
  if(!alias||alias[0]!==route.id||!guideActionTarget(route,key))return null;

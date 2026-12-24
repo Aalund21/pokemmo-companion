@@ -303,7 +303,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1928);
+ assert.equal(regionalActorRecords.length,1934);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1408);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1360);
 
@@ -420,7 +420,7 @@ test('Sinnoh exact source candidates preserve meadow sequence, separate ruins st
  const hq=lookup('Galactic HQ','Sinnoh');assert.equal(hq.area,'Team Galactic HQ');assert.equal(lookup('Galactic HQ','Kanto'),null);
  assert.equal(lookup('Galactic Warehouse','Sinnoh').collectibles.filter(i=>i.id==='galactic-key').length,1);assert.equal(hq.collectibles.some(i=>i.id==='galactic-key'),false);
  assert.deepEqual(hq.trainers.map(t=>[t.name,t.team,t.listedReward,t.stageUnresolved]),[['Cyrus',[],null,true],['Saturn',[],null,true]]);
- const hqActors=regionalActorRecords.filter(r=>r.area==='Team Galactic HQ');assert.deepEqual(hqActors.map(r=>[r.name,r.giftIds]),[['Cyrus',['master-ball']],['Saturn',[]]]);
+ const hqActors=regionalActorRecords.filter(r=>r.area==='Team Galactic HQ');assert.deepEqual(hqActors.map(r=>[r.name,r.giftIds]),[['Cyrus',['master-ball']],['Saturn',[]],['Lake Pokémon release switch',[]]]);
  assert.equal(items('Team Galactic HQ').some(r=>['tm-muddy-water','galactic-key','tm-quash','protein'].includes(r.id)),false);const pp=items('Team Galactic HQ').filter(r=>r.id==='pp-up');assert.equal(pp.length,1);assert.equal(pp[0].floor,'1F');assert.ok(pp[0].originalItemSource.includes('pokeplatinum'));
  const iron=items('Iron Island').filter(r=>r.section==='587');assert.deepEqual(iron.map(r=>[r.id,r.kind]),[['metal-coat-cave','item'],['nugget','hidden']]);
  assert.ok(lookup('Iron Island','Sinnoh').gifts.some(i=>i.id==='metal-coat-house'));
@@ -500,7 +500,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,76);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,82);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics,...(r.nativeTrainerName!==undefined?{nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass}:{})};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -1109,7 +1109,7 @@ test('source-reviewed story actions point to their exact mapped NPC or destinati
  }
  // Those story actions refer to different locations or unresolved state:
  // never substitute an actor's unrelated battle, building or item.
- for(const [area,id] of [['johto:goldenrod-city','radio-disguise'],['sinnoh:team-galactic-hq','sinnoh-hq-saturn']]){
+ for(const [area,id] of [['johto:goldenrod-city','radio-disguise']]){
   const route=routes.find(r=>r.id===area);assert.equal(C.guideMapObjectiveKey(route,JSON.stringify([area,'guide-action',id])),null);
  }
 });
@@ -1893,4 +1893,14 @@ test('Unova four scene targets and exact original actors keep progress and unver
  assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',id])),null);
  assert.equal(ref.mapInteractionLinks['193:actor:2'].id,'interaction:unova:cold-storage:zinzolin');
  assert.deepEqual(ref.npcs.find(n=>n.id==='interaction:unova:cold-storage:zinzolin').itemIds,['hone']);
+});
+
+
+test('Mt. Pyre group and Galactic HQ switch resolve exact objective references without marking battles',()=>{
+ const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),all=JSON.parse(raw.trim().replace(/^const V5Routes=/,'').replace(/;$/,'')),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),R=require('../beta-map-content-links.cjs');
+ const pyre=all.find(r=>r.id==='hoenn:mt-pyre'),itemKey=JSON.stringify([pyre.id,'items','summit-magma-emblem-3']),elderGoal=C.guideMapObjectiveKey(pyre,itemKey),elderRef=lookup(pyre.name,pyre.region),elder=Q.guideObjectiveDescriptor(elderRef,elderGoal);assert.deepEqual(JSON.parse(elderGoal),[pyre.id,'npcs','interaction:hoenn:mt-pyre:summit-elder']);assert.equal(elder.key,'object2');assert.equal(elder.section,'24_22');assert.equal(C.guideMapObjectiveKey({...pyre,items:[...pyre.items,pyre.items.find(i=>i.id==='summit-magma-emblem-3')]},itemKey),null);assert.equal(pyre.items.find(i=>i.id==='summit-magma-emblem-3').kind,'reward');
+ for(const [rid,event,code,section,keys,kind] of [['hoenn:mt-pyre','hoenn-pyre-aqua','BPEE','24_22',['object4','object3','object5','object6'],'object'],['sinnoh:team-galactic-hq','sinnoh-hq-saturn','CPUE','494',['b3'],'background']]){
+  const route=all.find(r=>r.id===rid),before=JSON.stringify(route),ref=lookup(route.name,route.region),rawGoal=C.guideMapObjectiveKey(route,JSON.stringify([rid,'guide-action',event])),d=Q.guideObjectiveDescriptor(ref,rawGoal);
+  assert(d);assert.equal(d.section,section);const records=R.regionalActorRecords.filter(r=>r.code===code&&r.section===section&&keys.includes(r.key)),markers=records.map(r=>R.regionalMarkerAnnotation(code,section,{...r}));assert.equal(markers.length,keys.length);const m=Q.guideObjectiveMarker(d,section,markers);assert(m);assert.equal(m.type,kind);assert.equal(m.key,keys[0]);assert.equal(m.referenceMapOnly,true);assert.equal(V.guideReferenceWalk({},code==='BPEE'?1:32,m,m),null);assert.equal(Q.guideObjectiveMarker(d,section,markers.slice(1)),null);assert.equal(Q.guideObjectiveMarker(d,'wrong',markers),null);assert.equal(Q.guideObjectiveMarker(d,section,[...markers,markers[0]]),null);assert.equal(Q.guideObjectiveMarker(d,section,markers.map(m=>({...m,referenceCandidate:false}))),null);assert.equal(JSON.stringify(route),before);
+ }
 });
