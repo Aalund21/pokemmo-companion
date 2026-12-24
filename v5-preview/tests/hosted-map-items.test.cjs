@@ -268,7 +268,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1391);
+ assert.equal(regionalRecords.length,1408);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -1384,4 +1384,26 @@ test('seventeen newly reviewed Unova pickups resolve exact distinct source assoc
  const raw=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1));
  for(const area of ['cold-storage','route-5','giant-chasm'])assert.deepEqual(routes.find(x=>x.id==='unova:'+area),require('../routes/unova-'+area+'.json'));
+});
+test('Johto Apricorn trees use separate native interaction anchors and repeatable harvests without invented Route 26 pin',()=>{
+ const {regionalRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs'),{regionalItemCandidate,guideObjectiveDescriptor}=require('../v5-map-npc-card.js');
+ const fs=require('node:fs'),path=require('node:path'),bundle=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(bundle),routes=JSON.parse(bundle.slice(bundle.indexOf('['),bundle.lastIndexOf(']')+1));
+ const expected={'Route 29':{'green-apricorn':'o9'},'Route 30':{'green-apricorn':'o11','pink-apricorn':'o12'},'Route 31':{'black-apricorn':'o8'},'Violet City':{'yellow-apricorn':'o8'},'Route 33':{'black':'o2','pink':'o1'},'Azalea Town':{'white-apricorn':'o10'},'Route 36':{'blu':'o7'},'Route 35':{'apricorn':'o11'},'Route 37':{'red':'o4','blue':'o5','black':'o6'},'Route 39':{'apricorn':'o9'},'Route 38':{'white':'o5'},'Route 46':{'green':'o3','yellow':'o4'}};
+ for(const [area,ids] of Object.entries(expected))for(const [id,key] of Object.entries(ids)){
+  const rows=regionalRecords.filter(r=>r.code==='IPKE'&&r.area===area&&r.id===id);assert.equal(rows.length,1);
+  const r=rows[0];assert.equal(r.key,key);assert.equal(r.role,'Apricorn tree interaction');
+  const {type,script,x,z,role,graphics}=r,m={key,type,script,x,z,role,graphics};
+  const ref=lookup(area,'Johto'),anno=regionalMarkerAnnotation('IPKE',r.section,m);
+  const item=regionalItemCandidate(anno,ref);
+  assert.equal(item.id,id);assert.equal(item.repeat,'Daily');assert.match(item.note,/healing-center visit/);
+  assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])).key,key);
+  assert.equal(regionalMarkerAnnotation('IPKE',r.section,{...m,x:x+1}).referenceCandidate,undefined);
+ }
+ const allTrees=routes.filter(r=>r.region==='Johto').flatMap(r=>r.items.filter(i=>/^(Grn|Pnk|Red|Blu|Wht|Ylw|Blk) Apricorn$/.test(i.name)));
+ assert.equal(allTrees.length,24);assert.equal(allTrees.filter(i=>i.repeat==='Daily').length,23);assert.equal(allTrees.filter(i=>i.repeat==='Source-listed repeatable').length,1);
+ assert.equal(regionalRecords.filter(r=>r.code==='IPKE'&&r.role==='Apricorn tree interaction').length,23);
+ assert.equal(regionalRecords.some(r=>r.code==='IPKE'&&r.area==='Route 26'&&r.id==='blu-apricorn'),false);
+ assert.deepEqual(lookup('Route 35','Johto').collectibles.find(x=>x.id==='apricorn').requires,['Surf']);
+ assert.equal(lookup('Route 30','Johto').collectibles.find(x=>x.id==='pink-apricorn').requirementsUnknown,true);
+ for(const r of routes.filter(r=>r.region==='Johto'&&r.items.some(i=>/^(Grn|Pnk|Red|Blu|Wht|Ylw|Blk) Apricorn$/.test(i.name))))assert.deepEqual(r,require('../routes/'+r.id.replace(':','-')+'.json'));
 });

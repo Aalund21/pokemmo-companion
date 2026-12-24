@@ -51,7 +51,8 @@
       "quantity": null,
       "kind": "item",
       "requires": [],
-      "repeat": "Daily"
+      "repeat": "Daily",
+      "note": "PokeMMO Apricorn harvest requires a healing-center visit in addition to one game day since the previous harvest. The 2026 official rule supersedes older six-hour-only guides; no automatic availability timer. https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/&do=findComment&comment=2239504"
     },
     {
       "id": "wade-ball",

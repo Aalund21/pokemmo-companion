@@ -45,7 +45,9 @@
       "kind": "item",
       "location": "Next to house midway through route",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "repeat": "Source-listed repeatable",
+      "note": "Community guide lists a Blue Apricorn tree here; no rendered native marker or current placement confirmed. General PokeMMO Apricorn rule: one in-game day between harvests and a healing-center visit before harvesting. https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/&do=findComment&comment=2239504"
     },
     {
       "id": "max-elixir",

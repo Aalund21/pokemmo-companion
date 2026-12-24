@@ -1191,3 +1191,11 @@ test('Johto named community trainer references preserve unknown battles and pair
  a.ok(johto.find(r=>r.id==='johto:route-44').trainers.some(t=>t.name==='Bird Keeper Roy'));
  a.ok(johto.find(r=>r.id==='johto:route-44').trainers.some(t=>t.name==='Bird Keeper Vance'));
 });
+test('all 24 reviewed Johto Apricorn trees are repeatable, not permanent completion blockers',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const harvests=routes.filter(r=>r.region==='Johto').map(r=>({...r,trainers:[],items:r.items.filter(i=>/^(Grn|Pnk|Red|Blu|Wht|Ylw|Blk) Apricorn$/.test(i.name))})).filter(r=>r.items.length);
+ const full=A.completionSummary(harvests,{});assert.equal(full.repeatable,24);assert.equal(full.itemObjectives,0);
+ const route=harvests.find(r=>r.name==='Route 30'),key=JSON.stringify([route.id,'items','pink-apricorn']),marked=A.completionSummary(harvests,{[key]:true});
+ assert.equal(marked.repeatableCollected,1);assert.equal(marked.itemObjectivesDone,0);
+ const item=harvests.find(r=>r.name==='Route 35').items[0];assert.equal(A.requirementStatus(item,[]).status,'Listed field access missing');assert.equal(A.requirementStatus(item,['Surf']).status,'Listed field access met');
+});
