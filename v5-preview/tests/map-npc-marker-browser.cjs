@@ -139,6 +139,11 @@ const {chromium}=require('playwright');
     await read(/What happens here hasn’t been verified yet/);
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',nativeTrainerName:'Selected Trainer',section:'Route 3'}));
     await read(/Selected Trainer[\s\S]+Lillipup/);
+    await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Sinnoh')});
+    await page.evaluate(()=>testCard.open('Route 205',{type:'regional',key:'o14',sectionId:'347',role:'Berry interaction',script:2800,section:'Route 205'}));
+    await read(/Berry interaction[\s\S]+Exact current plot, crop and accessibility are unverified[\s\S]+plant in empty soil[\s\S]+Farming tracker/);
+    await page.evaluate(()=>testCard.open('Route 205',{type:'regional',key:'o14',sectionId:'347',role:'Berry interaction',script:2801,section:'Route 205'}));
+    await read(/What happens here hasn’t been verified yet/);
     // Exercise actual map-marker rendering and click entry points, not a card-only shortcut.
     await page.evaluate(()=>document.querySelector('main').replaceChildren());
     await page.addScriptTag({path:path.join(__dirname,'../v5-incremental-map-viewer.js')});

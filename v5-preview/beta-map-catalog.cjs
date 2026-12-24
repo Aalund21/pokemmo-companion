@@ -4,6 +4,7 @@ const {promisify}=require('node:util');
 const inflate=promisify(require('node:zlib').inflateRaw);
 const {buildRegionAccess}=require('./beta-region-access.cjs');
 const {markerAnnotation}=require('./beta-map-content-links.cjs');
+const {berryPlotReference}=require('./v5-map-npc-card.js');
 // Original mesh-supported *reference* approaches using only existing approved
 // catalog metadata. No live collision, story flags, player position or asset
 // processing. Never infer an edge from geometrically close points.
@@ -251,7 +252,7 @@ async function buildCatalog(index){
    return {name,x,y};});
   return {matrix,season:matrix==='175'?'Winter variant':'Standard',cells,labels,access:buildRegionAccess(d,matrix)};
  });
- return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone),features:areaFeatureReferences(d,a)}))};
+ return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone),features:[...areaFeatureReferences(d,a),...([berryPlotReference('Unova',a.name)].filter(Boolean))]}))};
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
 module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,areaFeatureReferences};

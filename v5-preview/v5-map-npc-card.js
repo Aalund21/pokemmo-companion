@@ -249,6 +249,25 @@ function guideObjectiveMarker(descriptor,section,markers){
  });
  return hits.length===1?hits[0]:null;
 }
+// Reusable farming references are scoped to named locations only. A native
+// berry-tree actor is not proof of the current PokeMMO plot or crop; do not
+// create plot IDs, coordinates, timers or character-access claims here.
+const farmingAreaFacts=Object.freeze({"Unova":{"Mistralton City":["Community route and owner-reviewed layout report 72 plots near the airport; PikaMMO reports 77.","Community counts conflict; use the existing reviewed patch layout for tracking."],"Abundant Shrine":["Community planting route reports 84 plots; PikaMMO reports 36.","Count and exact layout remain disputed."]},"Hoenn":{"Route 104":["Community route reports two beds totaling 11 west of the bridge and north of the house; PikaMMO lists 9.","Exact current count disputed."],"Route 120":["Community route reports 10 near the eastern end before the path turns south; PikaMMO reports 12.","Exact current count disputed."],"Route 123":["Both community references report 12 near the fenced Berry Master house.","Community count agrees; current plot identity/access not independently checked."]},"Sinnoh":{"Floaroma Town":["The community route reports 2 near the wall north of the Pokémon Center; PikaMMO lists 4.","Exact current count disputed."],"Route 205":["The community route reports beds near the Floaroma approach, the river and the Eterna-side path. PikaMMO reports 12 in the area.","Individual beds and exact area boundary counts not independently checked."],"Fuego Ironworks":["Community route reports 4 plots north of the end of the river approach, near the Ironworks.","Area-level report only."],"Route 207":["Community route reports a bed of 4 west of the honey tree on the northward approach from Oreburgh.","Area-level report only; additional nearby plots may belong to Route 206."],"Route 206":["Community route reports two small beds in the approach under Cycling Road; PikaMMO groups routes rather than separating individual counts.","Exact current count and boundary assignment unverified."],"Route 211":["Community route reports 4 plots west of Celestic Town.","Area-level report only."],"Route 210":["Community route reports 4 on the northern approach near the bald trainer and 4 north of Solaceon; PikaMMO reports 8.","Community count agrees; exact plot identity unverified."],"Fight Area":["Both community references report 4 plots next to the Pokémon Center.","Community count agrees."],"Route 230":["Community route reports 4 plots near the water, partly obscured by trees.","Area-level report only."],"Route 225":["Community route reports 4 west of Survival Area, near the tree line.","Area-level report only."],"Route 229":["Community route reports 4 accessible plots beyond the trees north of Resort Area.","Do not count the separate reported unreachable Resort Area bed."],"Route 228":["Community route reports 4 after passing under the bridge and using the ramp and stairs.","Area-level report only."],"Route 222":["Community route includes the northern approach west of Sunyshore; PikaMMO groups this route with others.","No independent per-route count established."],"Route 215":["Community route reports two groups of 2; the second uses Cut.","Area-level report only."],"Route 214":["Community route reports 4 east of the first trainer south of Veilstone.","Area-level report only."],"Route 208":["Community route reports 4 near the house; PikaMMO lists 8.","Exact current count disputed."],"Route 212":["Community route reports 2 near the wealthy trainers, 2 beyond the water and 4 on the southern approach; PikaMMO lists 8.","Reported count agrees; exact geometry not verified."],"Route 209":["Community route reports two beds of 2, near the bridge and before the bicycle ramp.","Area-level report only."],"Solaceon Town":["Both community references list 4 near the Pokémon Center.","Community count agrees."],"Pastoria City":["Both community sources report 4 in the southern part of town.","Community count agrees."],"Route 213":["Community route reports 4 immediately east of Pastoria.","Area-level report only."],"Resort Area":["PikaMMO reports 2 plots; the other route guide reports the bed by the steps as unreachable.","Do not treat these as usable farm capacity."]}});
+const farmingAreaSources=Object.freeze([
+ 'https://forums.pokemmo.com/index.php?%2Fprofile%2F444282-farbarbalu%2F=&%2Fprofile%2F444282-farbarbalu%2Fcontent%2F=&type=forums_topic_post',
+ 'https://www.pikammo.fr/Pokemmo/en/money/berries'
+]);
+function berryPlotReference(region,area){
+ if(typeof region!=='string'||typeof area!=='string'||!Object.hasOwn(farmingAreaFacts,region)||!Object.hasOwn(farmingAreaFacts[region],area))return null;
+ const [fact,certainty]=farmingAreaFacts[region][area];
+ return {id:'farm-area-'+region.toLowerCase()+'-'+area.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:'Berry plots · source reports',kind:'Farming reference',note:fact+' '+certainty+' Current plot occupancy, exact tiles and crop state are unverified; use the Farming tracker for observed plots.',sources:[...farmingAreaSources],historical:false,scope:'Reported reusable berry farming area; not fixed item pickups or verified plot positions.'};
+}
+function berryMarkerReference(region,m,ref){
+ if(m?.type!=='regional'||m.referenceCandidate===true||!ref||ref.region!==region||typeof ref.area!=='string'||typeof m.key!=='string'||typeof m.sectionId!=='string')return null;
+ if(!(region==='Hoenn'&&m.role==='Berry tree'&&m.script==='unresolved'||region==='Sinnoh'&&m.role==='Berry interaction'&&m.script===2800))return null;
+ const site=berryPlotReference(region,ref.area);
+ return {siteListed:!!site,sources:site?.sources||[]};
+}
 function serviceStockData(npc){
  const v=npc?.sourceListedStock;
  if(typeof v?.source!=='string'||!/^https:\/\/pokemmo\.shoutwiki\.com\/w\/index\.php\?title=Pok%C3%A9mon_MART&oldid=\d+$/.test(v.source)||typeof v.sourceDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.sourceDate))return null;
@@ -307,6 +326,16 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    note(body,kind==='hidden'?'Hidden item':/apricorn tree/i.test(m.role||'')?'Apricorn tree':'Visible pickup');
    if(match){note(body,'PokeMMO item reference matches the original map marker. Current tile placement is unverified.');item(body,match,ref);if(m.referenceCandidate){note(body,m.referenceEvidence);source(body,m.referenceSource)}}
    else note(body,'No exact PokeMMO item reference is linked to this marker yet.');
+   return;
+  }
+  const berry=berryMarkerReference(region,m,ref);
+  if(berry){
+   title.textContent='Berry interaction';
+   note(body,'Original map berry-tree reference. Exact current plot, crop and accessibility are unverified.');
+   if(berry.siteListed){
+    note(body,'This area is listed for reusable berry farming. If this is an active plot in PokeMMO, interact to plant in empty soil, water a growing plant, or harvest a mature crop. Record observed plots and crop state in the Farming tracker.');
+    for(const url of berry.sources)source(body,url);
+   }else note(body,'A reusable PokeMMO plot at this original marker has not been established.');
    return;
   }
   if(region!=='Unova'){
@@ -389,6 +418,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
-else root.V5MapNpcCard={mount,itemKind,regionalAreaName,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
+else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
 })(globalThis);

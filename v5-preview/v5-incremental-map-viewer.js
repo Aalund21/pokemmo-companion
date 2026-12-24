@@ -528,6 +528,8 @@
   const halloween='https://forums.pokemmo.com/index.php?/topic/201256-halloween-2026-the-ultimate-halloween-event-guide/&comment=2249711&do=findComment';
   if(historicalBoss)entries.push({name:historicalBoss+' · Past Halloween raid',kind:'Archived den reference',note:'Community guides list this area for a previous Halloween event. Its present-day den location, boss and access are unverified.',sources:[halloween,...(historicalBoss==='Scolipede'?['https://mmobreeder.com/raids/scolipede']:[])],historical:true});
   if(halloweenHubAreas[region]===area)entries.push({name:'Halloween event hub',kind:'Past seasonal service',note:'In the 2026 event, the nearby Pumpking and swarm turn-in NPC were reported here. This is not a current event or exact encounter tile.',sources:['https://forums.pokemmo.com/index.php?/topic/201445-changelog-halloween-2026/', 'https://mmobreeder.com/events/halloween'],historical:true});
+  const farmRef=root.V5MapNpcCard?.berryPlotReference||(typeof module==='object'&&module.exports&&typeof require==='function'?require('./v5-map-npc-card.js').berryPlotReference:null);
+  const farm=farmRef?.(region,area);if(farm)entries.push(farm);
   return entries;
  }
  function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=null,onStale=()=>{},initial=null,guideTargets=null}){
@@ -578,7 +580,7 @@
    featureButton.textContent='PokeMMO area references ('+refs.length+')';
    el('h2',area+' · PokeMMO references',featureBody);
    el('p','Source-listed area references, not exact positions or confirmed active events.',featureBody);
-   function show(r,parent){el('strong',r.name,parent);el('p',r.note,parent);for(const source of r.sources){try{const u=new URL(source);if(u.protocol!=='https:'||!['forums.pokemmo.com','pokemmo.info','scatteredwolf.github.io','support.pokemmo.com','mmobreeder.com','pokemmo-guide.netlify.app'].includes(u.hostname)||u.username||u.password||u.port)continue;const a=el('a','Source · '+u.hostname,parent);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.style.display='block'}catch{}}}
+   function show(r,parent){el('strong',r.name,parent);el('p',r.note,parent);for(const source of r.sources){try{const u=new URL(source);if(u.protocol!=='https:'||!['forums.pokemmo.com','pokemmo.info','scatteredwolf.github.io','support.pokemmo.com','mmobreeder.com','pokemmo-guide.netlify.app','www.pikammo.fr'].includes(u.hostname)||u.username||u.password||u.port)continue;const a=el('a','Source · '+u.hostname,parent);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.style.display='block'}catch{}}}
    for(const r of refs.filter(r=>!r.historical))show(r,featureBody);
    const old=refs.filter(r=>r.historical);if(old.length){const details=el('details','',featureBody);el('summary','Past events ('+old.length+')',details);for(const r of old)show(r,details)}
    return true;

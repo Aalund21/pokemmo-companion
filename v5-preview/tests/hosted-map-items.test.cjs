@@ -1434,3 +1434,24 @@ test('Ice Path Kimono Girl and Lake of Rage Lance are exact map-only action alia
   const d=Q.guideObjectiveDescriptor(lookup(r.name,r.region),goal);assert.equal(d.section,section);assert.equal(d.key,key);assert.equal(JSON.stringify(r),before);
  }
 });
+test('reusable farm sites are separate area references; native berry actors never become current fixed items or inferred plots',()=>{
+ const {berryPlotReference,berryMarkerReference}=require('../v5-map-npc-card.js'),{regionalFeatureReferences}=require('../v5-incremental-map-viewer.js');
+ const source=berryPlotReference('Hoenn','Route 104');assert.match(source.note,/11.*9/);assert.match(source.note,/disputed/);
+ assert.match(berryPlotReference('Unova','Mistralton City').note,/72.*77/);
+ assert.match(berryPlotReference('Unova','Abundant Shrine').note,/84.*36/);
+ assert.match(berryPlotReference('Sinnoh','Resort Area').note,/unreachable/);
+ assert.equal(berryPlotReference('Unova','Lentimas Town'),null);
+ assert.equal(berryPlotReference('Kanto','Route 104'),null);
+ assert.equal(berryPlotReference('Sinnoh','Route 205 · other'),null);
+ assert.equal(berryPlotReference('__proto__','Route 205'),null);
+ const refs=regionalFeatureReferences('Sinnoh','Fuego Ironworks');assert.equal(refs.filter(r=>r.kind==='Farming reference').length,1);
+ assert.match(refs.find(r=>r.kind==='Farming reference').note,/4 plots/);
+ const native={type:'regional',key:'o14',sectionId:'347',role:'Berry interaction',script:2800},ref={area:'Route 205',region:'Sinnoh'};
+ assert.equal(berryMarkerReference('Sinnoh',native,ref).siteListed,true);
+ assert.equal(berryMarkerReference('Sinnoh',native,{...ref,area:'Route 224'}).siteListed,false);
+ assert.equal(berryMarkerReference('Sinnoh',{...native,script:2801},ref),null);
+ assert.equal(berryMarkerReference('Sinnoh',{...native,referenceCandidate:true},ref),null);
+ assert.equal(berryMarkerReference('Hoenn',native,ref),null);
+ assert.equal(berryMarkerReference('Johto',{...native,role:'Apricorn tree interaction'},{region:'Johto',area:'Route 29'}),null);
+ for(const key of ['plotId','coordinate','x','z','available','currentCrop','placement'])assert.equal(Object.hasOwn(source,key),false);
+});
