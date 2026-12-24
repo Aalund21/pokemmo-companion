@@ -451,7 +451,13 @@ const boot=html.slice(start,end);
    assert.equal(await hosted.locator('#hostedMapCanvas').evaluate(c=>c.width),1024);
    const hdPosition=await inMap('verified:nuvema-north'),hdHitbox=await connectionBox('verified:nuvema-north','pin');
    assert.ok(Math.abs(hdPosition.center-northPosition.center)<.01,'Density never moves a logical destination');
-   assert.ok(Math.abs(hdHitbox.width/hdHitbox.canvasWidth-northHitbox.width/northHitbox.canvasWidth)<.002);
+   // A single-tile exit deliberately keeps its 22 CSS-pixel touch
+   // allowance. Relative width may differ when HD fit shows more pixels;
+   // the native tile center and touch-size rule must remain identical.
+   for(const hit of [northHitbox,hdHitbox]){
+    assert.ok(Math.abs(hit.width-Math.max(22,hit.canvasWidth/32))<1,JSON.stringify(hit));
+    assert.ok(Math.abs((hit.x+hit.width/2)/hit.canvasWidth-.65)<.002,JSON.stringify(hit));
+   }
    assert.equal(await hosted.locator('[data-connection-label="nuvema-trees"]').count(),0);
    await hosted.getByLabel('Original image size').click();
    assert.equal(await hosted.locator('#hostedMapCanvas').evaluate(c=>c.clientWidth),1024);
