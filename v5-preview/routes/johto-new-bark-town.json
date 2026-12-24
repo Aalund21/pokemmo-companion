@@ -128,6 +128,16 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=New_Bark_Town&oldid=60741",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:new-bark-town:elm-starter-machine",
+      "name": "Elm’s starter selection machine",
+      "location": "Northeast part of Elm’s laboratory",
+      "kind": "Story interaction",
+      "role": "Interact with the machine to choose a starter after speaking to Elm. Original script calls ChooseStarter; the PokeMMO walkthrough describes this machine. No wild capture or additional pickup.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
     }
   ]
 }

@@ -91,6 +91,27 @@
   const label=directory.names[id];
   return match&&(label===match.name||label.startsWith(match.name+' · '))?match:null;
  }
+ // Some physical rooms are grouped under a neighboring city/route in the
+ // original directory, but their reviewed cards belong to another canonical
+ // area. Select only the exact reviewed marker identity in that exact room;
+ // never redirect an entire city or use a fuzzy room or actor name.
+ const scopedMarkerReferences=Object.freeze([["Sinnoh","358","Route 209","Route 209 · Lost Tower 2F","Lost Tower",[["b0",8187,10,13],["o0",7091,8,7],["o1",3531,8,10]]],["Sinnoh","359","Route 209","Route 209 · Lost Tower 3F","Lost Tower",[["o0",7093,1,13],["o1",3529,7,6],["o2",3528,5,14]]],["Sinnoh","360","Route 209","Route 209 · Lost Tower 4F","Lost Tower",[["o0",7094,6,12],["b0",8188,2,11],["o1",3530,9,11],["o2",3533,4,9],["o3",5533,5,9],["o4",3532,13,13],["o5",5532,13,14]]],["Kanto","1_31","Underground Path","Underground Path · North–south tunnel","Underground Route 5-6",[["background1","unresolved",5,6],["background5","unresolved",3,15],["background3","unresolved",1,24],["background0","unresolved",5,30],["background6","unresolved",3,39],["background4","unresolved",6,53],["background2","unresolved",2,57]]],["Kanto","1_34","Underground Path","Underground Path · East–west tunnel","Underground Route 7-8",[["background4","unresolved",70,3],["background6","unresolved",62,5],["background5","unresolved",55,2],["background3","unresolved",45,3],["background2","unresolved",31,4],["background1","unresolved",17,5],["background0","unresolved",7,3]]],["Hoenn","0_50","Underwater 124","Underwater 124","Route 124",[["background0","unresolved",42,51],["background1","unresolved",14,40],["background2","unresolved",66,34],["background3","unresolved",64,54],["background4","unresolved",70,64],["background6","unresolved",45,36]]],["Hoenn","0_51","Underwater 125","Underwater 125","Route 126",[["background0","unresolved",30,17],["background2","unresolved",63,19],["background3","unresolved",10,36],["background4","unresolved",11,39],["background5","unresolved",12,35],["background6","unresolved",65,60],["background7","unresolved",9,77]]],["Hoenn","0_52","Underwater 126","Underwater 126","Route 127",[["background0","unresolved",12,42],["background1","unresolved",50,36],["background2","unresolved",34,72],["background3","unresolved",72,20]]],["Hoenn","0_53","Underwater 127","Underwater 127","Route 128",[["background0","unresolved",38,19],["background1","unresolved",69,18]]],["Sinnoh","143","Veilstone City","Veilstone City · Galactic warehouse","Galactic Warehouse",[["o1",7236,13,8],["o0",7111,7,4]]],["Sinnoh","310","Galactic HQ","Galactic HQ · B2F","Galactic Warehouse",[["o8",7244,62,3]]],["Johto","201","Goldenrod City","Goldenrod City · section 201","Goldenrod Tunnel",[["o35",7056,7,4],["o36",7057,1,15],["o4",3282,5,9],["o5",3013,7,15],["o28",0,29,29]]],["Johto","202","Goldenrod City","Goldenrod City · Tunnel warehouse","Goldenrod Tunnel",[["o6",7051,6,7],["o5",7050,28,23],["b0",8068,12,11],["b1",8069,27,13],["o3",2,20,13]]],["Johto","182","Goldenrod City","Bike Shop","Goldenrod City",[["o0",1,8,6]]],["Sinnoh","361","Route 209","Route 209 · Lost Tower 5F","Lost Tower",[["o0",1,7,9],["o1",2,8,9]]],["Sinnoh","492","Café","Café · section 492","Route 210",[["o2",3274,1,4],["o4",3365,5,3]]],["Sinnoh","24","Jubilife City","Condominiums 1F","Jubilife City",[["o3",4,8,6]]],["Sinnoh","389","Route 218","Route 218 gate","Jubilife City",[["o1",2,4,8]]],["Sinnoh","40","Canalave Library","Canalave Library · 3F","Canalave City",[["o2",0,8,10],["o3",0,7,10],["o4",0,2,3]]],["Johto","112","Radio Tower","Radio Tower · 1F","Goldenrod City",[["o2",3,13,12]]],["Johto","184","Goldenrod City","Flower Shop","Goldenrod City",[["o0",1,3,5],["o1",2,7,8]]],["Johto","101","Route 35","Route 35 gatehouse","Route 35",[["o0",1,1,8]]],["Sinnoh","71","Cycle Shop","Cycle Shop · section 71","Eterna City",[["o0",1,3,5]]],["Sinnoh","430","Flower Shop","Flower Shop · section 430","Floaroma Town",[["o1",2,4,7]]],["Sinnoh","375","Footstep House","Footstep House · Footstep House","Route 213",[["o0",2,5,6]]],["Sinnoh","378","Grand Lake","Grand Lake · section 378","Route 213",[["o0",1,2,3]]],["Hoenn","32_1","Route 119","Route 119 · Weather Institute 2F","Weather Institute",[["object4","unresolved",18,6],["object2","unresolved",4,6]]],["Johto","118","Goldenrod Tunnel","Goldenrod Tunnel 1F","Goldenrod City",[["o2",0,9,4]]],["Kanto","1_75","Pokémon League","Pokémon League · Lorelei’s room","Indigo Plateau",[["object0","unresolved",6,5]]],["Kanto","1_76","Pokémon League","Pokémon League · Bruno’s room","Indigo Plateau",[["object0","unresolved",6,5]]],["Kanto","1_77","Pokémon League","Pokémon League · Agatha’s room","Indigo Plateau",[["object0","unresolved",6,5]]],["Kanto","1_78","Pokémon League","Pokémon League · Lance’s room","Indigo Plateau",[["object0","unresolved",6,8]]],["Kanto","1_79","Pokémon League","Pokémon League · Champion’s room","Indigo Plateau",[["object0","unresolved",6,8]]],["Sinnoh","316","Valor Cavern","Valor Cavern · section 316","Lake Valor",[["o1",4,14,19]]]]);
+ const scopedMarkerByRoom=new Map(scopedMarkerReferences.map(r=>[JSON.stringify(r.slice(0,4)),r]));
+ function markerReferenceArea(region,section,group,label,m,directory=null){
+  const fallback=group?.name||label;
+  if(m?.referenceCandidate!==true||typeof m.referenceArea!=='string')return fallback;
+  // A few rooms have a standalone display name despite exact directory
+  // membership. Card scope may use that reviewed original membership, but
+  // route navigation still uses the stricter referenceGroup validation.
+  if(!group&&directory?.names?.[section]===label&&dict(directory.groups)){
+   const candidates=Object.entries(directory.groups).filter(([name,ids])=>Array.isArray(ids)&&ids.some(i=>String(i)===String(section)));
+   if(candidates.length===1)group={name:candidates[0][0],ids:candidates[0][1].map(String)};
+  }
+  if(!group)return fallback;
+  const row=scopedMarkerByRoom.get(JSON.stringify([region,String(section),group.name,label]));
+  if(!row||row[4]!==m.referenceArea||!Array.isArray(group.ids)||!group.ids.includes(String(section)))return fallback;
+  return row[5].filter(([key,script,x,z])=>key===m.key&&script===m.script&&x===m.x&&z===m.z).length===1?row[4]:fallback;
+ }
  // Do not guess the active map state. The Guide may show one reviewed
  // reference view and let the player switch between exact known alternatives.
  function guideVariantSections(directory,goal,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)){
@@ -907,7 +928,7 @@
    function inspect(m,sp,title){
     if((m.type==='object'||(m.referenceCandidate===true&&m.referenceKind==='interaction')||root.V5MapNpcCard?.itemKind?.(m))&&npc){
      info.textContent=title+' · Tile '+m.x+', '+m.z;
-     void npc.open(group?.name||label(id),cardMarker(m,sp,title));
+     void npc.open(markerReferenceArea(regionName,id,group,label(id),m,directory),cardMarker(m,sp,title));
      return;
     }
     info.replaceChildren();
@@ -925,7 +946,8 @@
     const action=warp?()=>void open(String(m.target),true,null,{from:id,marker:m}):()=>inspect(m,sp,markerTitle);
     markers.push({m,title:markerTitle,x:px,y:py,inspect:action});
     const coincident=tileItems.get(m.x+','+m.z)||[];
-    const mapAction=coincident.length>1&&coincident.includes(m)&&npc?.choose?()=>npc.choose(group?.name||label(id),coincident.map(n=>cardMarker(n,spriteFor(n),n.referenceLabel||n.nativeItemName))):action;
+    const selectedScope=markerReferenceArea(regionName,id,group,label(id),m,directory);
+    const mapAction=coincident.length>1&&coincident.includes(m)&&npc?.choose&&coincident.every(n=>markerReferenceArea(regionName,id,group,label(id),n,directory)===selectedScope)?()=>npc.choose(selectedScope,coincident.map(n=>cardMarker(n,spriteFor(n),n.referenceLabel||n.nativeItemName))):action;
     g.onclick=mapAction;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapAction()}};
     draw('title',{},g).textContent=markerTitle;
     if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src},g);
@@ -1012,6 +1034,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,markerReferenceArea,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

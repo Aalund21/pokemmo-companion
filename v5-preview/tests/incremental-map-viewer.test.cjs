@@ -450,3 +450,16 @@ test('Hoenn Guide previous opponent comes only from the current replay-verified 
  h=L.apply(h,run,route,{kind:'victory',eventId:'win-two',at:1005,note:'won again',confirmed:true,opponent:sidney},at);
  assert.equal(L.guideReferencePrior(h,run,route,phoebe,at),key(sidney));
 });
+
+test('the Works Key gated Windworks door gets a reference pin only after its real inverse is verified',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),fs=require('node:fs'),path=require('node:path');
+ const ref=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'))('Valley Windworks','Sinnoh'),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits','sinnoh-windworks-door']));
+ const release='b'.repeat(64),directory={names:{'200':'Valley Windworks','201':'Valley Windworks · Building'},groups:{'Valley Windworks':['200','201']},unit:32};
+ let inverse={...goal.reciprocal,reciprocal:true};
+ const client={section:async(region,id,sha)=>{assert.equal(region,'CPUE');assert.equal(id,'201');assert.equal(sha,release);return{section:{bounds:[0,0,1,1],cells:[{x:0,z:0}],markers:[inverse]}}}};
+ const args={client,region:'CPUE',release,directory,targets:{goal},matcher:Q.guideWarpMarker};
+ const ok=await V.verifyGuideExitTargets(args);assert.equal(ok.exitRelease,release);assert.equal(ok.entryVerified,false);
+ inverse={...inverse,arrival:[243,655]};assert.equal(await V.verifyGuideExitTargets(args),null);
+ const m=Q.guideObjectiveMarker(goal,'200',[goal.goal]);assert.equal(m.referenceMapOnly,true);
+ assert.equal(V.guideReferenceWalk({complete_terrain:true,bounds:[7,20,8,21],walkGridUnit:32,walkGrid:Buffer.alloc(1024,3).toString('base64'),markers:[]},32,{type:'object',key:'start',x:240,z:650},m,{portalEndpoints:true}),null);
+});

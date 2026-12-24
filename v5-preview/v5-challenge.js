@@ -210,6 +210,14 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "sootopolis-resolution":["hoenn:sootopolis-city","interaction:hoenn:sootopolis-city:maxie-resolution","npcs"],
+ "sinnoh-windworks-door":["sinnoh:valley-windworks","sinnoh-windworks-door","exits"],
+ "sinnoh-marsh-incident":["sinnoh:pastoria-city","interaction:sinnoh:pastoria-city:marsh-incident-grunt","npcs"],
+ "sinnoh-grunt-chase":["sinnoh:route-213","interaction:sinnoh:route-213:fleeing-grunt","npcs"],
+ "sinnoh-canalave-barry":["sinnoh:canalave-city","interaction:sinnoh:canalave-city:barry-bridge","npcs"],
+ "sinnoh-commander-pair":["sinnoh:spear-pillar","interaction:sinnoh:spear-pillar:barry-commanders-partner","npcs"],
+ "elm-starter":["johto:new-bark-town","interaction:johto:new-bark-town:elm-starter-machine","npcs"],
+
  "pallet-starter":["kanto:pallet-town","interaction:kanto:pallet-town:oak-starter-approach","npcs"],
  "sinnoh-starter":["sinnoh:route-201","interaction:sinnoh:route-201:rowan-starter-briefcase","npcs"],
  "hoenn-home-clock":["hoenn:littleroot-town","interaction:hoenn:littleroot-town:opening-wall-clock","npcs"],
@@ -332,6 +340,7 @@ function guideMapStepKey(route,target){
 // Reviewed story objectives may occur in a neighboring reference map group.
 // Keep the player's current Guide area and evidence keys unchanged.
 const guideCrossAreaScenes=Object.freeze({
+ 'sinnoh:veilstone-city|sinnoh-warehouse-fly':{region:'Sinnoh',area:'Galactic Warehouse',route:'sinnoh:galactic-warehouse',item:'hm-fly'},
  'hoenn:mossdeep-space-center|hoenn-space-center':{region:'Hoenn',area:'Mossdeep City',route:'hoenn:mossdeep-city',npc:'interaction:hoenn:mossdeep-city:steven-space-center'},
  'sinnoh:hearthome-city|sinnoh-hearthome-contest':{region:'Sinnoh',area:'Contest Hall',route:'sinnoh:hearthome-city',npc:'interaction:sinnoh:hearthome-city:fantina-contest'},
  'sinnoh:sunyshore-city|sunyshore-lighthouse-volkner':{region:'Sinnoh',area:'Vista Lighthouse',route:'sinnoh:sunyshore-city',npc:'interaction:sinnoh:sunyshore-city:volkner-lighthouse'},
@@ -343,7 +352,7 @@ function guideMapStepLocation(route,target){
  const key=target.keys?.length===1?target.keys[0]:null;
  const action=target.action?.kind==='guide'&&target.action.key===key?guideActionTarget(route,key):null;
  const cross=action&&guideCrossAreaScenes[route.id+'|'+action.id];
- if(cross&&cross.region===route.region)return {area:cross.area,goal:JSON.stringify([cross.route,'npcs',cross.npc]),crossArea:true};
+ if(cross&&cross.region===route.region)return {area:cross.area,goal:JSON.stringify(cross.item?[cross.route,'items',cross.item]:[cross.route,'npcs',cross.npc]),crossArea:true};
  const goal=guideMapStepKey(route,target);return goal?{area:route.name,goal,crossArea:false}:null;
 }
 function storyGuideStatus(run,route,history,now=Date.now()){

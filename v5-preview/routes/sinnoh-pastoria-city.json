@@ -977,6 +977,16 @@
       "itemIds": [],
       "source": "https://forums.pokemmo.com/index.php?/topic/123296-changelog-29072020/",
       "verification": "Official PokeMMO changelog documents the service in Pokémon Centers; exact actor placement not verified."
+    },
+    {
+      "id": "interaction:sinnoh:pastoria-city:marsh-incident-grunt",
+      "name": "Galactic Grunt (Great Marsh incident)",
+      "location": "Near the Great Marsh on the north side of Pastoria",
+      "kind": "Story interaction",
+      "role": "After the gym, complete the incident with Wake and begin chasing the fleeing Grunt east. This is a conditional original scene anchor, not a verified live position or separate trainer battle.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
     }
   ]
 }
