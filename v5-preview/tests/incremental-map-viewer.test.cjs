@@ -365,3 +365,36 @@ test('ordinary handoff fails closed on stale group, invalid inverse or condition
  assert.equal(await run({...directory,groups:{'Other':['1_88'],'Lavender Town':['3_4']}},goal.reciprocal),null);
  assert.equal(await run({...directory,groups:{'Pokémon Tower':['1_88','3_4'],'Lavender Town':['3_4']}},goal.reciprocal),null);
 });
+
+test('reviewed Pokémon Tower stair chain supports three and four floor reference walks, never the seventh-floor gate',async()=>{
+ const {planGuidePortalConnection}=require('../v5-incremental-map-viewer.js'),{guideObjectiveMarker}=require('../v5-map-npc-card.js');
+ const release='a'.repeat(64),area='Pokémon Tower',names={'1_90':area+' · 3F','1_91':area+' · 4F','1_92':area+' · 5F','1_93':area+' · 6F','1_94':area+' · 7F'},directory={unit:1,names,groups:{[area]:Object.keys(names)}};
+ const item=(key,id,x,z)=>({key,type:'object',script:'unresolved',x,z,referenceCandidate:true,referenceKind:'item',referenceArea:area,itemRefId:id,nativeItemName:'Potion'});
+ const door=(key,x,to)=>({key,type:'warp',status:'linked',x,z:10,target:to,arrival:[x,10]});
+ const a=item('start','prior',0,6),b=item('finish','goal',23,14);
+ const mid=()=>({section:{bounds:[0,0,24,20],complete_terrain:true,cells:[{x:0,z:0,w:24,h:20}],walkGrid:Buffer.alloc(24*20,3).toString('base64'),markers:[]}});
+ const rooms=Object.fromEntries(Object.keys(names).map(id=>[id,mid()]));
+ rooms['1_90'].section.markers=[a,door('w1',18,'1_91')];
+ rooms['1_91'].section.markers=[door('w1',18,'1_90'),door('w0',4,'1_92')];
+ rooms['1_92'].section.markers=[door('w0',4,'1_91'),door('w1',18,'1_93'),b];
+ rooms['1_93'].section.markers=[door('w1',18,'1_92'),b];
+ rooms['1_94'].section.markers=[b];
+ const calls=[],client={async section(region,id,sha){assert.equal(region,'BPRE');assert.equal(sha,release);calls.push(id);return rooms[id]}};
+ const descriptor=(key,id,section)=>({section,key,script:'unresolved',expected:'item',id,kind:'items',area,region:'Kanto'});
+ const args={client,region:'BPRE',release,directory,targets:{goal:descriptor('finish','goal','1_92'),prior:descriptor('start','prior','1_90')},matcher:guideObjectiveMarker};
+ const full=await planGuidePortalConnection(args);assert.deepEqual(full.rooms.map(r=>r.section),['1_90','1_91','1_92']);assert.equal(full.rooms[1].entry.key,'w1');assert.equal(full.rooms[1].exit.key,'w0');assert.equal(full.rooms[1].next,'1_92');assert.equal(full.partial,false);assert.deepEqual(calls,['1_90','1_92','1_91']);
+ const four=await planGuidePortalConnection({...args,targets:{...args.targets,goal:descriptor('finish','goal','1_93')}});assert.deepEqual(four.rooms.map(r=>r.section),['1_90','1_91','1_92','1_93']);
+ const reversed=await planGuidePortalConnection({...args,targets:{goal:args.targets.prior,prior:args.targets.goal}});assert.deepEqual(reversed.rooms.map(r=>r.section),['1_92','1_91','1_90']);
+ // Stale inverse, a conditional stair, a blocked intermediate floor, or
+ // changed directory grouping must fail closed rather than draw a segment.
+ const midMarkers=rooms['1_91'].section.markers;
+ rooms['1_91'].section.markers=[{...midMarkers[0],arrival:[17,10]},midMarkers[1]];
+ assert.equal(await planGuidePortalConnection(args),null);
+ rooms['1_91'].section.markers=[midMarkers[0],{...midMarkers[1],conditional:true}];
+ assert.equal(await planGuidePortalConnection(args),null);
+ rooms['1_91'].section.markers=midMarkers;const grid=rooms['1_91'].section.walkGrid;
+ rooms['1_91'].section.walkGrid=Buffer.alloc(24*20).toString('base64');assert.equal(await planGuidePortalConnection(args),null);
+ rooms['1_91'].section.walkGrid=grid;
+ assert.equal(await planGuidePortalConnection({...args,directory:{...directory,names:{...names,'1_91':'Unreviewed floor'}}}),null);
+ assert.equal(await planGuidePortalConnection({...args,targets:{...args.targets,goal:descriptor('finish','goal','1_94')}}),null);
+});
