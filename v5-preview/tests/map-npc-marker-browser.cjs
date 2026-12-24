@@ -26,12 +26,12 @@ const {chromium}=require('playwright');
      {id:'tinymushroom',name:'TinyMushroom',kind:'hidden',location:'Tree stump'},
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
-    const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine','route-17','route-18','p2-laboratory','lostlorn-forest','route-15','route-11','village-bridge','route-12','lacunosa-town','giant-chasm','challenger-s-cave','route-13','route-14','abundant-shrine','undella-bay','undella-town','marvelous-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
-    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify([...firstRoutes,require('../routes/johto-goldenrod-city.json'),require('../routes/hoenn-petalburg-city.json'),require('../routes/johto-route-40.json'),require('../routes/kanto-pewter-city.json'),require('../routes/kanto-silph-co.json'),require('../routes/kanto-s-s-anne.json'),require('../routes/kanto-underground-route-5-6.json'),require('../routes/kanto-underground-route-7-8.json'),require('../routes/sinnoh-route-227.json'),require('../routes/kanto-pallet-town.json'),require('../routes/hoenn-route-104.json'),require('../routes/hoenn-mossdeep-city.json'),require('../routes/johto-goldenrod-tunnel.json'),require('../routes/kanto-saffron-city.json'),require('../routes/sinnoh-jubilife-city.json'),require('../routes/sinnoh-oreburgh-gate.json'),require('../routes/johto-mahogany-town.json'),require('../routes/kanto-memorial-pillar.json'),require('../routes/johto-violet-city.json'),require('../routes/johto-frontier-access.json'),require('../routes/sinnoh-fuego-ironworks.json'),require('../routes/hoenn-trainer-hill.json')])+';');
+    // Use the actual canonical reference bundle for every real case; Route 3 and Anville remain isolated synthetic tests.
+    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex(require('node:fs').readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
      if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main></main>'});
-     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):(['Johto','Hoenn','Sinnoh'].includes(url.searchParams.get('region'))||['Pewter City','Pallet Town','Silph Co.','S.S. Anne','Underground Route 5-6','Underground Route 7-8','Saffron City','Memorial Pillar'].includes(url.searchParams.get('area')))?readFirst(url.searchParams.get('area'),url.searchParams.get('region')):regional});
+     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):(url.searchParams.get('region')==='Kanto'&&url.searchParams.get('area')==='Route 3'?regional:readFirst(url.searchParams.get('area'),url.searchParams.get('region')))});
      return route.abort();
     });
     await page.goto('http://fixture.local/');
@@ -369,7 +369,11 @@ const {chromium}=require('playwright');
     // Newly sourced gym trainer and tunnel alias use an exact marker's own card.
     for(const [code,region,section,name,group,key,bounds,unit,pattern] of [
      ['BPEE','Hoenn','14_0','Mossdeep City · Gym','Mossdeep City','object1',[0,0,26,36],1,/Psychic Preston[\s\S]+¥960/],
-     ['IPKE','Johto','201','Goldenrod City · section 201','Goldenrod City','o4',[0,0,1,1],32,/Burglar Orson[\s\S]+¥1,960/]
+     ['IPKE','Johto','201','Goldenrod City · section 201','Goldenrod City','o4',[0,0,1,1],32,/Burglar Orson[\s\S]+¥1,960/],
+     ['BPRE','Kanto','4_3','Pallet Town · Oak’s lab','Pallet Town','object7',[0,0,13,14],1,/Rival Gary[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPEE','Hoenn','16_0','Ever Grande City · Sidney','Ever Grande City','object0',[0,0,13,14],1,/Elite Four Sidney[\s\S]+Battle[\s\S]+Listed reward/],
+     ['IPKE','Johto','86','Ecruteak City · Dance Theater','Ecruteak City','o10',[0,0,1,1],32,/Kimono Girl Zuki[\s\S]+Battle[\s\S]+Clear Bell/],
+     ['CPUE','Sinnoh','201','Valley Windworks · Interior','Valley Windworks','o1',[0,0,1,1],32,/Commander Mars[\s\S]+Battle[\s\S]+Listed reward/]
     ]){
      const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===key);
      const marker=regionalMarkerAnnotation(code,section,{key,type:rec.type,script:rec.script,role:rec.role,x:rec.x,z:rec.z,graphics:rec.graphics,nativeTrainerName:rec.nativeTrainerName,nativeTrainerClass:rec.nativeTrainerClass});
