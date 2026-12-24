@@ -144,6 +144,11 @@
   const goal=targets?.goal;if(goal?.kind!=='exits')return targets;
   const match=matcher,unit=directory.unit===1?1:32;
   if(!match||!own(directory.names,goal.section)||!own(directory.names,goal.target))return null;
+  if(goal.directHandoff){
+   const a=referenceGroup(directory,goal.section),b=referenceGroup(directory,goal.target);
+   const name=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name);
+   if(!a||!b||a.name===b.name||name(goal.region,a.name)!==goal.area||name(goal.region,b.name)!==goal.exitName||a.ids.includes(goal.target)||b.ids.includes(goal.section))return null;
+  }
   const targetName=directory.names[goal.target];
   if(typeof targetName!=='string'||targetName!==goal.exitName&&!targetName.startsWith(goal.exitName+' · '))return null;
   async function inverse(expected,sectionId){

@@ -232,9 +232,12 @@ const guideMapAliases=Object.freeze({
  'slateport-goods':["hoenn:slateport-city","interaction:hoenn:slateport-city:stern-museum-devon-goods","npcs"],
  'lighthouse-jasmine':["johto:glitter-lighthouse","interaction:johto:glitter-lighthouse:jasmine-amphy","npcs"],
  'lighthouse-medicine-delivery':["johto:glitter-lighthouse","interaction:johto:glitter-lighthouse:jasmine-amphy","npcs"],
+ 'johto-ice-kimono':['johto:ice-path','interaction:johto:ice-path:kimono-girl','npcs'],
+ 'rage-lance':['johto:lake-of-rage','interaction:johto:lake-of-rage:lance-to-mahogany','npcs'],
  'canalave-library-meeting':["sinnoh:canalave-city","interaction:sinnoh:canalave-city:rowan","npcs"],
  'hoenn-lilycove-center':["hoenn:lilycove-city","map-service:bpee:13_6:object0","npcs"],
  'hoenn-pacifidlog-center':["hoenn:pacifidlog-town","map-service:bpee:7_0:object0","npcs"],
+ 'dragon-den-trial':["johto:dragon-s-den","dratini","items"],
  'elm-egg-delivery':["johto:new-bark-town","elm-everstone","items"],
  'azalea-kurt':["johto:azalea-town","fast-ball","items"],
  'granite-letter':["hoenn:granite-cave","steel-wing","items"],
@@ -279,6 +282,17 @@ function guideMapStepKey(route,target){
  if(!target||target.done)return null;
  const key=target.keys?.length===1?target.keys[0]:null;
  if(target.action||target.visit)return guideMapObjectiveKey(route,key,target.visit);
+ // An ordinary same-region handoff can request a map-only exit descriptor.
+ // The map independently requires one reviewed reciprocal native portal, so
+ // an unknown, gated, advisory, ambiguous or travel transition never gets a
+ // guessed pin or path. No progress or availability inference is made.
+ if(target.handoff&&!target.advisoryHandoff&&!target.travelHandoff&&['Kanto','Johto','Hoenn','Sinnoh'].includes(route.region)){
+  const dest=target.handoff;
+  if(dest.region!==route.region||typeof dest.id!=='string'||dest.id===route.id||typeof dest.name!=='string')return null;
+  const edges=(route.connections||[]).filter(x=>x.name===dest.name&&(x.region||route.region)===route.region);
+  if(edges.length!==1||!Array.isArray(edges[0].requires)||edges[0].requires.length)return null;
+  return JSON.stringify([route.id,'exits','handoff:'+dest.id]);
+ }
  const e=target.leagueEvent;
  return e?.kind==='victory'&&typeof e.opponent==='string'&&key===JSON.stringify([route.id,'trainers',e.opponent])?guideMapObjectiveKey(route,key):null;
 }
