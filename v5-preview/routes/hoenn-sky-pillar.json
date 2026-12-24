@@ -61,5 +61,17 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:sky-pillar:rayquaza-scene",
+      "name": "Rayquaza (story encounter)",
+      "location": "Tower rooftop",
+      "kind": "Story interaction",
+      "role": "Interact with Rayquaza at the top to resolve the story scene, then return to Sootopolis. Do not record permanent capture from this dialogue.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ]
 }

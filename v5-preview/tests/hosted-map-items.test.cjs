@@ -303,7 +303,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1885);
+ assert.equal(regionalActorRecords.length,1895);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1405);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1357);
 
@@ -500,7 +500,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,36);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,46);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -1721,4 +1721,29 @@ test('six story obstacles bind exact phase-scoped map references, separate from 
   for(const patch of [{done:true},{action:null},{keys:[key,key]}])assert.equal(C.guideMapStepLocation(route,{...target,...patch}),null);
   assert.equal(C.guideMapStepLocation({...route,region:'Sinnoh'},target),null);assert.equal(JSON.stringify(route),before);
  }
+});
+
+
+test('Hoenn storyline references and Sinnoh Psyduck group resolve only their exact map markers',()=>{
+ const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ for(const [rid,event,id,section,key] of [['hoenn:fortree-city','fortree-gym-blocker','kecleon-gym-blocker','0_4','object6'],['hoenn:sootopolis-city','hoenn-sootopolis-steven','steven-origin','0_7','object6'],['hoenn:cave-of-origin','origin-wallace','wallace-sky-pillar','24_42','object0'],['hoenn:sky-pillar','sky-pillar-rayquaza','rayquaza-scene','24_85','object1'],['hoenn:sootopolis-city',null,'maxie-resolution','0_7','object15'],['hoenn:sootopolis-city',null,'archie-resolution','0_7','object16']]){
+  const route=routes.find(r=>r.id===rid),ref=lookup(route.name,route.region),npc='interaction:'+rid+':'+id,goal=JSON.stringify([rid,'npcs',npc]),before=JSON.stringify(route);
+  if(event)assert.equal(C.guideMapObjectiveKey(route,JSON.stringify([rid,'guide-action',event])),goal);
+  const d=Q.guideObjectiveDescriptor(ref,goal),r=R.regionalActorRecords.find(x=>x.code==='BPEE'&&x.section===section&&x.key===key&&x.npcId===npc);assert(r&&d);assert.equal(d.key,key);assert.equal(d.section,section);
+  const m=R.regionalMarkerAnnotation('BPEE',section,r);assert.equal(m.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(d,section,[m]),m);
+  assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},ref).npc.id,npc);
+  assert.equal(Q.guideObjectiveMarker(d,section,[m,m]),null);assert.equal(Q.guideObjectiveMarker(d,section,[R.regionalMarkerAnnotation('BPEE',section,{...r,z:r.z+1})]),null);assert.equal(JSON.stringify(route),before);
+ }
+ const route=routes.find(r=>r.id==='sinnoh:route-210'),ref=lookup(route.name,route.region),npc='interaction:sinnoh:route-210:psyduck-roadblock',goal=JSON.stringify([route.id,'npcs',npc]);
+ assert.equal(C.guideMapObjectiveKey(route,JSON.stringify([route.id,'guide-action','sinnoh-psyduck-clear'])),goal);
+ const d=Q.guideObjectiveDescriptor(ref,goal),rows=R.regionalActorRecords.filter(x=>x.npcId===npc);assert.equal(rows.length,4);assert.equal(d.sharedMembers.length,4);
+ const markers=rows.map(r=>R.regionalMarkerAnnotation(r.code,r.section,r));for(const m of markers){assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'362'},ref).npc.id,npc);assert.equal(m.referenceMapOnly,true);}
+ assert.equal(Q.guideObjectiveMarker(d,'362',markers).key,'o19');
+ assert.equal(Q.guideObjectiveMarker(d,'362',markers.slice(1)),null);
+ assert.equal(Q.guideObjectiveMarker(d,'362',[...markers,markers[0]]),null);
+ assert.equal(Q.guideObjectiveMarker(d,'362',[{...markers[0],x:562},...markers.slice(1)]),null);
+ assert.equal(Q.guideObjectiveMarker(d,'362',[{...markers[0],referenceMapOnly:false},...markers.slice(1)]),null);
+ assert.equal(Q.guideObjectiveMarker(d,'363',markers),null);
+ const links={...ref.mapInteractionLinks};delete links['362:o28'];assert.equal(Q.guideObjectiveDescriptor({...ref,mapInteractionLinks:links},goal),null);
+ assert.equal(Q.guideObjectiveDescriptor({...ref,npcs:[]},goal),null);
 });

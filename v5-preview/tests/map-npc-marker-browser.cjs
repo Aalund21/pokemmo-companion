@@ -534,6 +534,34 @@ const {chromium}=require('playwright');
      await card.getByRole('button',{name:'Hidden item · Leftovers',exact:true}).click();await read(/Leftovers[\s\S]+Hidden item/);
      await page.evaluate(()=>phaseView.dispose());
     }
+    // All four Psyduck markers open one source-reviewed interaction. Only
+    // the complete group receives a Guide pin; a stale member must not route.
+    {
+     const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),section='362',area='Route 210',region='Sinnoh',ref=readFirst(area,region),npc='interaction:sinnoh:route-210:psyduck-roadblock';
+     const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',npc])),markers=R.regionalActorRecords.filter(r=>r.npcId===npc).map(r=>regionalMarkerAnnotation('CPUE',section,r));
+     assert(goal&&markers.length===4);assert.equal(Q.guideObjectiveMarker(goal,section,markers).key,'o19');
+     for(const stale of [false,true]){
+      await page.evaluate(({area,section,markers,goal,stale})=>{
+       document.querySelector('main').replaceChildren();
+       const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:area},groups:{[area]:[section]},unit:32},bounds=[17,18,18,19];
+       const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+       const client=api.createClient(async url=>{
+        if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+        return json({schema:1,release,region:'CPUE',sectionId:section,payload:{sectionId:section,region:'CPUE',section:{bounds,complete_terrain:true,cells:[{x:17,z:18}],markers:stale?markers.slice(0,-1):markers},images:{}}});
+       });
+       window.psyduckView=api.mount({host:document.querySelector('main'),regionName:'Sinnoh',release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});
+       return psyduckView.open(section);
+      },{area,section,markers,goal,stale});
+      await page.getByRole('heading',{name:'Route 210 · 362'}).waitFor();
+      const buttons=page.getByRole('button',{name:'Inspect Psyduck (group obstruction)',exact:true});
+      await buttons.first().waitFor();assert.equal(await buttons.count(),stale?3:4);
+      if(!stale)await page.locator('[data-guide-objective-pin]').waitFor();
+      else assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);
+      assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+      await buttons.first().focus();await buttons.first().press('Enter');await read(/Psyduck[\s\S]+SecretPotion/);
+      await page.evaluate(()=>psyduckView.dispose());
+     }
+    }
     // Exact reviewed multi-room routes in two other regions. Build
     // canonical endpoint cards with synthetic walked terrain, not private art.
     for(const [code,region,area,unit,ids,labels,bounds,doors,first,last] of [

@@ -234,6 +234,12 @@ function guideObjectiveDescriptor(ref,raw){
   const alias=hits.length===1&&hits[0].script===Number(script)&&hits[0].expected==='interaction'&&ref.mapInteractionLinks?.[hits[0].key]?.nativeScriptAlias===true&&ref.mapInteractionLinks[hits[0].key].trainerId===id;
   if(!alias)hits.push({section:null,key:null,script:Number(script),expected:'native-trainer',id,kind,area:ref.area,region:ref.region});
  }
+ // The four original Psyduck share one interaction. Verify the complete
+ // group before selecting its southern representative; this is not a walk.
+ if(ref.routeId==='sinnoh:route-210'&&ref.region==='Sinnoh'&&ref.area==='Route 210'&&kind==='npcs'&&id==='interaction:sinnoh:route-210:psyduck-roadblock'){
+  const keys=['o19','o26','o27','o28'];
+  return hits.length===4&&keys.every(key=>hits.filter(h=>h.section==='362'&&h.key===key&&h.script===1&&h.expected==='interaction'&&!h.sharedGuideTarget).length===1)?{...hits[0],key:null,script:null,sharedMembers:hits,regionalScene:'sinnoh-route210-psyduck'}:null;
+ }
  const variant=kind==='items'&&guideVariantRefs[ref.routeId+'|'+id];
  if(variant)return guideVariantMatch(variant,hits,id)?{...hits[0],section:null,key:null,script:null,variantRef:ref.routeId+'|'+id,variantMembers:hits}:null;
  // Only the specifically source-reviewed conditional Striaton actors may
@@ -261,6 +267,16 @@ function guideObjectiveMarker(descriptor,section,markers){
  }
  if(descriptor.sharedMembers){
   const members=descriptor.sharedMembers;
+  if(descriptor.regionalScene==='sinnoh-route210-psyduck'){
+   if(descriptor.region!=='Sinnoh'||descriptor.area!=='Route 210'||descriptor.id!=='interaction:sinnoh:route-210:psyduck-roadblock'||descriptor.kind!=='npcs'||descriptor.section!=='362'||!Array.isArray(members)||members.length!==4)return null;
+   const expected=[['o19',561,587],['o26',560,587],['o27',561,585],['o28',560,586]];
+   const hits=expected.map(([key,x,z])=>{
+    const q=members.filter(h=>h.key===key&&h.section==='362'&&h.script===1&&h.expected==='interaction'&&h.kind===descriptor.kind&&h.id===descriptor.id&&h.area===descriptor.area&&h.region===descriptor.region&&!h.sharedGuideTarget);
+    const m=q.length===1&&guideObjectiveMarker(q[0],section,markers);
+    return m&&m.type==='object'&&m.referenceNpc===true&&m.referenceMapOnly===true&&m.graphics===74&&m.x===x&&m.z===z?m:null;
+   });
+   return hits.every(Boolean)?hits[0]:null;
+  }
   if(descriptor.regionalScene==='hoenn-route110-rival'){
    if(descriptor.region!=='Hoenn'||descriptor.area!=='Route 110'||descriptor.id!=='itemfinder'||descriptor.kind!=='items'||descriptor.section!=='0_25'||!Array.isArray(members)||members.length!==2)return null;
    const expected=[['object27',240],['object28',243]],hits=expected.map(([key,graphics])=>{

@@ -838,6 +838,16 @@
       "itemIds": [],
       "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
       "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    },
+    {
+      "id": "interaction:hoenn:fortree-city:kecleon-gym-blocker",
+      "name": "Kecleon (Gym obstruction)",
+      "location": "Gym approach below the tree houses",
+      "kind": "Story interaction",
+      "role": "Use the Devon Scope to reveal the invisible obstruction and resolve the encounter before entering Fortree Gym. A catch is not a required completion goal.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
     }
   ]
 }

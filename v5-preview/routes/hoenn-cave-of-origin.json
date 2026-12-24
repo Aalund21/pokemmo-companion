@@ -32,5 +32,17 @@
   "coverage": {
     "items": "No item heading found in reviewed source",
     "trainers": "No verified cards"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:cave-of-origin:wallace-sky-pillar",
+      "name": "Wallace (Sky Pillar dialogue)",
+      "location": "B1F",
+      "kind": "Story interaction",
+      "role": "Answer Sky Pillar when speaking with Wallace, then leave for the island tower via Route 131. This is not the later Waterfall gift.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ]
 }
