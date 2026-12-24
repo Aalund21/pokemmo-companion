@@ -715,5 +715,27 @@
     ],
     "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:team-rocket-hq:electrode-signal",
+      "name": "Electrode (signal shutdown)",
+      "location": "B2F west generator bank",
+      "kind": "Story interaction",
+      "role": "Resolve all three Electrode encounters on the west side. Confirm the shutdown in game, then speak to Lance for Whirlpool. The three original markers belong to this one Guide milestone; the east bank is not a separate player objective.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
+    },
+    {
+      "id": "interaction:johto:team-rocket-hq:password-grunts",
+      "name": "Password Grunt (Rocket HQ)",
+      "location": "B3F; female in northeast room and male in southwest room",
+      "kind": "Story interaction",
+      "role": "Battle the two password grunts and acquire both passwords. The original female and male markers are separate locations for one Guide milestone. Exact current roster identity remains unresolved; do not assign either anonymous trainer card or infer two separate progress marks.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
+    }
+  ]
 }

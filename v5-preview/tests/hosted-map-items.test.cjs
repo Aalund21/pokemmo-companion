@@ -303,9 +303,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1906);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1405);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1357);
+ assert.equal(regionalActorRecords.length,1922);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1407);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1359);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -500,9 +500,9 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,57);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,71);
  for(const r of annotated){
-  const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics};
+  const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics,...(r.nativeTrainerName!==undefined?{nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass}:{})};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
   const ref=lookup(r.area,regions[r.code]);assert.equal(m.referenceNpc,true);assert.equal(m.referenceGift,undefined);
   const match=regionalInteractionCandidate(m,ref);assert.equal(match.npc.id,r.npcId);assert.deepEqual(match.gifts,[]);assert.equal(match.trainer,undefined);
@@ -819,7 +819,7 @@ test('named storyline battle markers match their exact reviewed actors without a
  const victoria=regionalActorRecords.find(r=>r.code==='BPEE'&&r.section==='18_0'&&r.key==='object2');
  assert.equal(victoria.trainerId,undefined);assert.deepEqual(victoria.giftIds,['macho-brace']);
  assert.equal(regionalActorRecords.some(r=>r.code==='BPEE'&&r.section==='0_26'&&['object1','object2','object3'].includes(r.key)),false);
- assert.equal(regionalActorRecords.some(r=>r.code==='CPUE'&&r.section==='342'&&r.key==='o2'),false);
+ assert.equal(regionalActorRecords.find(r=>r.code==='CPUE'&&r.section==='342'&&r.key==='o2').trainerId,'npc:sinnoh:route-201:rival-barry');
 });
 
 
@@ -1793,4 +1793,29 @@ test('Hoenn starter and remaining story scenes resolve unique anchors and the Sp
  const goal=JSON.stringify(['hoenn:mossdeep-city','npcs','interaction:hoenn:mossdeep-city:steven-space-center']);
  assert.deepEqual(C.guideMapStepLocation(route,target),{area:'Mossdeep City',goal,crossArea:true});
  assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);assert.equal(JSON.stringify(route),before);
+});
+
+
+test('opening story references and Johto groups use exact markers, alternate rooms, and no invented task progress',()=>{
+ const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ for(const [rid,event,id,kind,count,selected,alternate] of [
+ ['kanto:pallet-town','pallet-starter','interaction:kanto:pallet-town:oak-starter-approach','npcs',1,'object2',false],
+ ['sinnoh:route-201','sinnoh-starter','interaction:sinnoh:route-201:rowan-starter-briefcase','npcs',1,'o12',false],
+ ['sinnoh:route-201',null,'npc:sinnoh:route-201:rival-barry','trainers',1,'o2',false],
+ ['hoenn:littleroot-town','hoenn-home-clock','interaction:hoenn:littleroot-town:opening-wall-clock','npcs',2,'background2',true],
+ ['hoenn:littleroot-town','hoenn-neighbor','interaction:hoenn:littleroot-town:opening-rival-ball','npcs',2,'object14',true],
+ ['johto:burned-tower','burned-tower-beasts','interaction:johto:burned-tower:beasts-scene','npcs',3,'o0',false],
+ ['johto:burned-tower',null,'npc:johto:burned-tower:rival-silver','trainers',1,'o0',false],
+ ['johto:team-rocket-hq','hq-signal','interaction:johto:team-rocket-hq:electrode-signal','npcs',3,'o11',false],
+ ['johto:team-rocket-hq','hq-passwords','interaction:johto:team-rocket-hq:password-grunts','npcs',2,'o4',false]
+ ]){
+ const route=routes.find(r=>r.id===rid),ref=lookup(route.name,route.region),goal=JSON.stringify([rid,kind,id]),before=JSON.stringify(route);
+ if(event){const step=JSON.stringify([rid,'guide-action',event]);assert.equal(C.guideMapObjectiveKey(route,step),goal,event);}else if(kind==='trainers')assert.equal(C.guideMapObjectiveKey(route,goal),goal);
+ const d=Q.guideObjectiveDescriptor(ref,goal),rows=R.regionalActorRecords.filter(x=>x.npcId===id||x.trainerId===id);assert.equal(rows.length,count,id);assert(d,id);
+ const markers=rows.map(r=>R.regionalMarkerAnnotation(r.code,r.section,r));for(let i=0;i<markers.length;i++){const m=markers[i],r=rows[i];assert.equal(m.referenceMapOnly,true);const card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:r.section},ref);assert.equal(kind==='npcs'?card.npc.id:card.trainer.id,id);assert.deepEqual(card.gifts,[]);}
+ if(alternate){assert.equal(d.section,null);assert.equal(d.variantMembers.length,count);assert.equal(Q.guideObjectiveMarker(d,'1_1',[markers[0]]).key,selected);for(let i=0;i<count;i++){const r=rows[i],m=markers[i],g=Q.guideObjectiveMarker(d,r.section,[m]);assert.equal(g.key,r.key);assert.equal(g.guideVariantReference,true);assert.equal(g.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(d,r.section,[{...m,x:m.x+1}]),null);assert.equal(Q.guideObjectiveMarker(d,r.section,[{...m,referenceMapOnly:false}]),null);}assert.equal(Q.guideObjectiveMarker(d,'1_0',markers),null);}
+ else{const section=rows[0].section;assert.equal(Q.guideObjectiveMarker(d,section,markers).key,selected);if(count>1){assert.equal(d.sharedMembers.length,count);assert.equal(Q.guideObjectiveMarker(d,section,markers.slice(1)),null);assert.equal(Q.guideObjectiveMarker(d,section,[...markers,markers[0]]),null);assert.equal(Q.guideObjectiveMarker(d,section,[{...markers[0],z:markers[0].z+1},...markers.slice(1)]),null);assert.equal(Q.guideObjectiveMarker(d,section,[{...markers[0],referenceMapOnly:false},...markers.slice(1)]),null);}}
+ if(count>1){const links={...ref.mapInteractionLinks};delete links[rows[0].section+':'+rows[0].key];assert.equal(Q.guideObjectiveDescriptor({...ref,mapInteractionLinks:links},goal),null);}
+ assert.equal(JSON.stringify(route),before);
+ }
 });

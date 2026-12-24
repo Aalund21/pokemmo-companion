@@ -163,6 +163,16 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pallet_Town&oldid=65272",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:pallet-town:oak-starter-approach",
+      "name": "Professor Oak (starter scene)",
+      "location": "North path toward Route 1",
+      "kind": "Story interaction",
+      "role": "Head toward the northern grass to trigger the starter introduction. Choose a starter through the actual game scene; this original Oak reference is not a verified current encounter tile.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
     }
   ]
 }

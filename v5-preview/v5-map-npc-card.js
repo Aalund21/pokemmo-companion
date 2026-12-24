@@ -202,6 +202,21 @@ const guideVariantRefs=Object.freeze({"johto:national-park|dig":{"area":"Nationa
 function guideVariantMatch(expected,hits,id){
  return !!expected&&Array.isArray(hits)&&hits.length===expected.members.length&&expected.members.every(([section,key,script,kind])=>hits.filter(h=>h?.section===section&&h.key===key&&h.script===script&&h.expected===kind&&h.id===id&&h.kind==='items'&&h.area===expected.area&&h.region===expected.region&&!h.sharedGuideTarget).length===1);
 }
+
+// Specifically reviewed source scenes that share ONE canonical objective.
+// Same-floor groups must match every distinct original object. Alternate
+// rooms are a reference selector only; the game determines the active room.
+const guideRegionalSceneRefs=Object.freeze({"hoenn:littleroot-town|interaction:hoenn:littleroot-town:opening-wall-clock":{"area":"Littleroot Town","region":"Hoenn","mode":"alternate","members":[["1_1","background2","unresolved",5,1,null,"background"],["1_3","background2","unresolved",3,1,null,"background"]]},"hoenn:littleroot-town|interaction:hoenn:littleroot-town:opening-rival-ball":{"area":"Littleroot Town","region":"Hoenn","mode":"alternate","members":[["1_1","object14","unresolved",3,4,59,"object"],["1_3","object15","unresolved",5,4,59,"object"]]},"johto:burned-tower|interaction:johto:burned-tower:beasts-scene":{"area":"Burned Tower","region":"Johto","mode":"same","members":[["217","o0",0,15,16,1039,"object"],["217","o1",0,16,14,1038,"object"],["217","o2",0,14,14,1037,"object"]]},"johto:team-rocket-hq|interaction:johto:team-rocket-hq:electrode-signal":{"area":"Team Rocket HQ","region":"Johto","mode":"same","members":[["248","o11",7,21,16,1019,"object"],["248","o10",6,21,14,1019,"object"],["248","o9",5,21,12,1019,"object"]]},"johto:team-rocket-hq|interaction:johto:team-rocket-hq:password-grunts":{"area":"Team Rocket HQ","region":"Johto","mode":"same","members":[["249","o4",3403,38,15,221,"object"],["249","o3",3221,15,25,222,"object"]]}});
+function guideRegionalSceneMatch(spec,hits,id){
+ return !!spec&&Array.isArray(hits)&&hits.length===spec.members.length&&spec.members.every(([section,key,script])=>hits.filter(h=>h?.section===section&&h.key===key&&h.script===script&&h.expected==='interaction'&&h.id===id&&h.kind==='npcs'&&h.area===spec.area&&h.region===spec.region&&!h.sharedGuideTarget).length===1);
+}
+function guideRegionalSceneMarker(spec,member,section,markers,hits){
+ const [sec,key,script,x,z,gfx,type]=member;
+ if(sec!==String(section))return null;
+ const d=hits.find(h=>h.section===sec&&h.key===key&&h.script===script);
+ const m=guideObjectiveMarker(d,section,markers);
+ return m&&m.type===type&&m.referenceNpc===true&&m.referenceMapOnly===true&&(m.graphics??null)===gfx&&m.x===x&&m.z===z?m:null;
+}
 function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
@@ -240,6 +255,11 @@ function guideObjectiveDescriptor(ref,raw){
   const keys=['o19','o26','o27','o28'];
   return hits.length===4&&keys.every(key=>hits.filter(h=>h.section==='362'&&h.key===key&&h.script===1&&h.expected==='interaction'&&!h.sharedGuideTarget).length===1)?{...hits[0],key:null,script:null,sharedMembers:hits,regionalScene:'sinnoh-route210-psyduck'}:null;
  }
+ const sceneKey=ref.routeId+'|'+id,scene=kind==='npcs'&&Object.hasOwn(guideRegionalSceneRefs,sceneKey)&&guideRegionalSceneRefs[sceneKey];
+ if(scene){
+  if(ref.area!==scene.area||ref.region!==scene.region||!guideRegionalSceneMatch(scene,hits,id))return null;
+  return scene.mode==='alternate'?{...hits[0],section:null,key:null,script:null,variantRef:sceneKey,variantMembers:hits,regionalScene:sceneKey}:{...hits[0],key:null,script:null,regionalScene:sceneKey,sharedMembers:hits};
+ }
  const variant=kind==='items'&&guideVariantRefs[ref.routeId+'|'+id];
  if(variant)return guideVariantMatch(variant,hits,id)?{...hits[0],section:null,key:null,script:null,variantRef:ref.routeId+'|'+id,variantMembers:hits}:null;
  // Only the specifically source-reviewed conditional Striaton actors may
@@ -258,6 +278,13 @@ function guideObjectiveMarker(descriptor,section,markers){
  if(!descriptor||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
  if(descriptor.kind==='exits')return guideWarpMarker(descriptor.goal,markers);
  if(descriptor.variantMembers){
+  const scene=Object.hasOwn(guideRegionalSceneRefs,descriptor.variantRef)&&guideRegionalSceneRefs[descriptor.variantRef];
+  if(scene){
+   if(descriptor.section!==null||descriptor.kind!=='npcs'||descriptor.regionalScene!==descriptor.variantRef||scene.mode!=='alternate'||scene.area!==descriptor.area||scene.region!==descriptor.region||!guideRegionalSceneMatch(scene,descriptor.variantMembers,descriptor.id)||!descriptor.variantRef.endsWith('|'+descriptor.id))return null;
+   const member=scene.members.find(m=>m[0]===String(section));
+   const m=member&&guideRegionalSceneMarker(scene,member,section,markers,descriptor.variantMembers);
+   return m?{...m,referenceMapOnly:true,guideVariantReference:true}:null;
+  }
   const expected=guideVariantRefs[descriptor.variantRef];
   if(descriptor.section!==null||descriptor.kind!=='items'||!expected||expected.area!==descriptor.area||expected.region!==descriptor.region||!guideVariantMatch(expected,descriptor.variantMembers,descriptor.id))return null;
   const variant=expected.members.find(m=>m[0]===String(section));if(!variant)return null;
@@ -267,6 +294,12 @@ function guideObjectiveMarker(descriptor,section,markers){
  }
  if(descriptor.sharedMembers){
   const members=descriptor.sharedMembers;
+  const scene=Object.hasOwn(guideRegionalSceneRefs,descriptor.regionalScene)&&guideRegionalSceneRefs[descriptor.regionalScene];
+  if(scene){
+   if(descriptor.kind!=='npcs'||scene.mode!=='same'||scene.area!==descriptor.area||scene.region!==descriptor.region||!descriptor.regionalScene.endsWith('|'+descriptor.id)||descriptor.section!==scene.members[0][0]||!guideRegionalSceneMatch(scene,members,descriptor.id))return null;
+   const hits=scene.members.map(m=>guideRegionalSceneMarker(scene,m,section,markers,members));
+   return hits.every(Boolean)?hits[0]:null;
+  }
   if(descriptor.regionalScene==='sinnoh-route210-psyduck'){
    if(descriptor.region!=='Sinnoh'||descriptor.area!=='Route 210'||descriptor.id!=='interaction:sinnoh:route-210:psyduck-roadblock'||descriptor.kind!=='npcs'||descriptor.section!=='362'||!Array.isArray(members)||members.length!==4)return null;
    const expected=[['o19',561,587],['o26',560,587],['o27',561,585],['o28',560,586]];
