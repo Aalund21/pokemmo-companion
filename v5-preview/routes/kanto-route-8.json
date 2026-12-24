@@ -325,5 +325,17 @@
   "coverage": {
     "items": "Source item table reviewed; exact tiles unverified",
     "trainers": "Initial source battle cards reviewed; species and additional stages unresolved"
-  }
+  },
+  "npcs": [
+    {
+      "name": "Saffron gate guard",
+      "location": "West entrance gatehouse from Route 8",
+      "role": "Bring Tea from Celadon to a Saffron gate guard if admission is still locked. Once the guards allow passage, no additional Tea is needed for the other gates. Do not confuse this with the Underground Path or the later Gym entrance guard.",
+      "source": "https://www.pikammo.fr/Pokemmo/en/items/tea",
+      "kind": "Story access",
+      "id": "interaction:kanto:route-8:saffron-tea-guard",
+      "itemIds": [],
+      "verification": "Community PokeMMO source and reviewed original map interaction; current gameplay state and location not certified."
+    }
+  ]
 }

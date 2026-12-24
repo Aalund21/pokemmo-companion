@@ -876,14 +876,15 @@
    const nativeMarkers=Array.isArray(s.markers)?s.markers:[];
    for(const m of nativeMarkers){
     const kind=root.V5MapNpcCard?.itemKind?.(m);
-    if(m.referenceCandidate!==true||!kind||!m.nativeItemName||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
+    const phase=m.referenceSharedTilePhase===true&&m.referenceMapOnly===true&&m.referenceNpc===true;
+    if(m.referenceCandidate!==true||(!phase&&(!kind||!m.nativeItemName))||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
     const key=m.x+','+m.z;const items=tileItems.get(key)||[];
     if(!items.some(n=>n.key===m.key||n.nativeItemName===m.nativeItemName&&root.V5MapNpcCard.itemKind(n)===kind))items.push(m);
     tileItems.set(key,items);
    }
    const spriteFor=m=>m.type==='object'?(p.facingSprites?.[region]?.[m.graphics]?.[m.nativeInitialFacing]||p.sprites?.[region]?.[m.graphics]):null;
    function cardMarker(m,sp,title){
-    return {type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceTrainer:m.referenceTrainer,referenceGift:m.referenceGift,referenceNpc:m.referenceNpc,referenceTrade:m.referenceTrade,referenceShop:m.referenceShop,referenceStock:m.referenceStock,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z};
+    return {type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceTrainer:m.referenceTrainer,referenceGift:m.referenceGift,referenceNpc:m.referenceNpc,referenceTrade:m.referenceTrade,referenceShop:m.referenceShop,referenceStock:m.referenceStock,referenceSharedTilePhase:m.referenceSharedTilePhase,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z};
    }
    function inspect(m,sp,title){
     if((m.type==='object'||(m.referenceCandidate===true&&m.referenceKind==='interaction')||root.V5MapNpcCard?.itemKind?.(m))&&npc){
@@ -906,7 +907,7 @@
     const action=warp?()=>void open(String(m.target),true,null,{from:id,marker:m}):()=>inspect(m,sp,markerTitle);
     markers.push({m,title:markerTitle,x:px,y:py,inspect:action});
     const coincident=tileItems.get(m.x+','+m.z)||[];
-    const mapAction=coincident.length>1&&coincident.includes(m)&&npc?.choose?()=>npc.choose(group?.name||label(id),coincident.map(n=>cardMarker(n,spriteFor(n),n.nativeItemName))):action;
+    const mapAction=coincident.length>1&&coincident.includes(m)&&npc?.choose?()=>npc.choose(group?.name||label(id),coincident.map(n=>cardMarker(n,spriteFor(n),n.referenceLabel||n.nativeItemName))):action;
     g.onclick=mapAction;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapAction()}};
     draw('title',{},g).textContent=markerTitle;
     if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src},g);

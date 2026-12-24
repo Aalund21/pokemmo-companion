@@ -1003,5 +1003,17 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "name": "Game Corner poster switch",
+      "location": "Game Corner · north wall behind Rocket guard",
+      "role": "After defeating the guard, interact with the poster to reveal the stairs down into Rocket Hideout. The switch is separate from the battle and does not grant an item.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "kind": "Story access",
+      "id": "interaction:kanto:celadon-city:game-corner-poster",
+      "itemIds": [],
+      "verification": "Community PokeMMO source and reviewed original map interaction; current gameplay state and location not certified."
+    }
+  ]
 }

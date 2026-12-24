@@ -433,5 +433,17 @@
         }
       ]
     }
+  ],
+  "npcs": [
+    {
+      "name": "Snorlax (Route 16 obstruction)",
+      "location": "East approach to Cycling Road",
+      "role": "Use the Poké Flute here to resolve the separate Route 16 encounter. Catching it is optional for clearing the route; the Route 12 encounter is distinct.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "kind": "Story encounter",
+      "id": "interaction:kanto:route-16:snorlax-roadblock",
+      "itemIds": [],
+      "verification": "Community PokeMMO source and reviewed original map interaction; current gameplay state and location not certified."
+    }
   ]
 }

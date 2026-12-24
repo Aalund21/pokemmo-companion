@@ -172,6 +172,16 @@
       "itemIds": [],
       "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
       "verification": "PokeMMO storyline reference; exact actor tile not independently verified."
+    },
+    {
+      "name": "Red Gyarados (story boss)",
+      "location": "Lake of Rage water, northwest of the first house",
+      "role": "Surf toward the red Gyarados and resolve the required PokeMMO storyline boss encounter. Continue with Lance afterward; do not assume the encounter is a normal permanent catch or a current roster.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "kind": "Story boss reference",
+      "id": "interaction:johto:lake-of-rage:red-gyarados-story",
+      "itemIds": [],
+      "verification": "Community PokeMMO source and reviewed original map interaction; current gameplay state and location not certified."
     }
   ]
 }

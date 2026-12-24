@@ -904,7 +904,11 @@ async function kantoCorridorWorkflow(page,origin){
  await open('Route 6');await open('Underground Route 5-6');await open('Route 5');await open('Cerulean City');
  await open('Route 9');await open('Route 10');await open('Rock Tunnel');await mark(/Reach Rock Tunnel south exit/);
  await open('Route 10');await open('Lavender Town');await open('Route 8');await open('Underground Route 7-8');await open('Route 7');await open('Celadon City');
- await mark(/Erika/);await mark(/Tea/);await open('Rocket Game Corner');await mark(/Team Rocket Grunt/);await mark(/Reveal Rocket Hideout stairs/);
+ await mark(/Erika/);await mark(/Tea/);await open('Rocket Game Corner');await mark(/Team Rocket Grunt/);
+ const posterMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin);
+ assert.equal(posterMap.searchParams.get('area'),'Celadon City');assert.equal(posterMap.searchParams.get('goal'),JSON.stringify(['kanto:celadon-city','npcs','interaction:kanto:celadon-city:game-corner-poster']));assert.equal(posterMap.searchParams.get('fromGoal'),null);
+ await main.getByRole('heading',{name:'Current area: Rocket Game Corner',exact:true}).waitFor();
+ await mark(/Reveal Rocket Hideout stairs/);
  await mark(/Lift Key/);await mark(/Giovanni/);await mark(/Silph Scope/);await open('Celadon City');
  await open('Route 7');await open('Underground Route 7-8');await open('Route 8');await open('Lavender Town');await open('Pokémon Tower');
  await mark(/Rival Gary/);await mark(/Resolve Pokémon Tower Marowak ghost/);
@@ -1100,6 +1104,9 @@ async function johtoOpeningWorkflow(page,origin){
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),45);
  await open('Route 42');await open('Ecruteak City');await open('Route 37');await open('Route 36');await open('National Park');await open('Route 35');await open('Goldenrod City');
  assert.match(await status.innerText(),/Rocket takeover/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+ const disguiseMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin);
+ assert.equal(disguiseMap.searchParams.get('area'),'Goldenrod Tunnel');assert.equal(disguiseMap.searchParams.get('goal'),JSON.stringify(['johto:goldenrod-tunnel','npcs','interaction:johto:goldenrod-tunnel:rocket-uniform-grunt']));assert.equal(disguiseMap.searchParams.get('fromGoal'),null);
+ await main.getByRole('heading',{name:'Current area: Goldenrod City',exact:true}).waitFor();
  await mark(/Rocket disguise/);await open('Goldenrod Radio Tower');await mark(/Petrel/);await mark(/Basement Key/);
  await open('Goldenrod City');await open('Goldenrod Tunnel');await mark(/Rival Silver/);await mark(/Card Key/);await open('Goldenrod City');await open('Goldenrod Radio Tower');await mark(/Proton/);await mark(/Ariana/);await mark(/Archer/);await mark(/Rainbow Wing/);
  await open('Goldenrod City');await open('Route 35');await open('National Park');await open('Route 36');await open('Route 37');await open('Ecruteak City');await open('Route 42');await open('Mahogany Town');await open('Route 44');await open('Ice Path');await mark(/Waterfall/);await mark(/Kimono Girl off the ice/);

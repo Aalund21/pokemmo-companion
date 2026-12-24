@@ -210,6 +210,11 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "kanto-route12-snorlax":["kanto:route-12","interaction:kanto:route-12:snorlax-roadblock","npcs"],
+ "route16-snorlax-clearance":["kanto:route-16","interaction:kanto:route-16:snorlax-roadblock","npcs"],
+ "kanto-route8-tea":["kanto:route-8","interaction:kanto:route-8:saffron-tea-guard","npcs"],
+ "route-36-sudowoodo":["johto:route-36","interaction:johto:route-36:sudowoodo-roadblock","npcs"],
+ "johto-rage-boss":["johto:lake-of-rage","interaction:johto:lake-of-rage:red-gyarados-story","npcs"],
  "sinnoh-barry-home":["sinnoh:twinleaf-town","interaction:sinnoh:twinleaf-town:barry-home","npcs"],
  "sinnoh-school-parcel":["sinnoh:jubilife-city","interaction:sinnoh:jubilife-city:barry-school-parcel","npcs"],
  "oreburgh-mine-roark":["sinnoh:oreburgh-mine","interaction:sinnoh:oreburgh-mine:roark-mine-dialogue","npcs"],
@@ -302,6 +307,20 @@ function guideMapStepKey(route,target){
  }
  const e=target.leagueEvent;
  return e?.kind==='victory'&&typeof e.opponent==='string'&&key===JSON.stringify([route.id,'trainers',e.opponent])?guideMapObjectiveKey(route,key):null;
+}
+// Two reviewed story objectives occur in a neighboring reference area.
+// Keep the player's current Guide area and evidence keys unchanged.
+const guideCrossAreaScenes=Object.freeze({
+ 'kanto:rocket-game-corner|kanto-hideout-poster':{region:'Kanto',area:'Celadon City',route:'kanto:celadon-city',npc:'interaction:kanto:celadon-city:game-corner-poster'},
+ 'johto:goldenrod-city|radio-disguise':{region:'Johto',area:'Goldenrod Tunnel',route:'johto:goldenrod-tunnel',npc:'interaction:johto:goldenrod-tunnel:rocket-uniform-grunt'}
+});
+function guideMapStepLocation(route,target){
+ if(!route?.id||!target||target.done)return null;
+ const key=target.keys?.length===1?target.keys[0]:null;
+ const action=target.action?.kind==='guide'&&target.action.key===key?guideActionTarget(route,key):null;
+ const cross=action&&guideCrossAreaScenes[route.id+'|'+action.id];
+ if(cross&&cross.region===route.region)return {area:cross.area,goal:JSON.stringify([cross.route,'npcs',cross.npc]),crossArea:true};
+ const goal=guideMapStepKey(route,target);return goal?{area:route.name,goal,crossArea:false}:null;
 }
 function storyGuideStatus(run,route,history,now=Date.now()){
  const visit=storyGuideVisit(run,route,now),candidates=storyCandidates(route);
@@ -1481,5 +1500,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapObjectiveKey,guideMapStepKey,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapObjectiveKey,guideMapStepKey,guideMapStepLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

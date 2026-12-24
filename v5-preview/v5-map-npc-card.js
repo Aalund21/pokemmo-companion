@@ -443,12 +443,12 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  // A visible ball and hidden pickup can share one native tile. Keep both
  // choices in this existing modal instead of offsetting or hiding a marker.
  function choose(name,markers){
-  const options=markers.filter(m=>m.referenceCandidate===true&&itemKind(m)&&typeof m.nativeItemName==='string');
+  const options=markers.filter(m=>m.referenceCandidate===true&&(itemKind(m)&&typeof m.nativeItemName==='string'||m.referenceSharedTilePhase===true&&m.referenceNpc===true&&m.referenceKind==='interaction'&&typeof m.label==='string'));
   if(options.length<2){if(options.length)void open(name,options[0]);return}
   ++seq;controller?.abort();controller=null;portrait.hidden=true;portrait.removeAttribute('src');
-  title.textContent='Items at this tile';body.replaceChildren();
+  title.textContent=options.some(m=>m.referenceSharedTilePhase===true)?'Interactions at this tile':'Items at this tile';body.replaceChildren();
   for(const m of options){
-   const b=el('button',(itemKind(m)==='hidden'?'Hidden item · ':'Visible pickup · ')+m.nativeItemName,body);
+   const b=el('button',m.referenceSharedTilePhase===true?'Story encounter · '+m.label:(itemKind(m)==='hidden'?'Hidden item · ':'Visible pickup · ')+m.nativeItemName,body);
    b.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;padding:9px';b.onclick=()=>void open(name,m);
   }
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
