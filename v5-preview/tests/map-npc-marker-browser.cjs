@@ -516,7 +516,7 @@ const {chromium}=require('playwright');
     const priorMarker={type:up.type,key:up.key,script:up.script,x:.5/32,y:1.5/32,label:up.name,conditional:true,...markerAnnotation(up.area,up.key,up.type,{kind:up.type,script:up.script,sprite:up.sprite,anchor:up.anchor})};
     const uView=uCatalog.areas[0].views[1];uView.markers.push(priorMarker);
     const mesh={interiorNavigation:{zones:{[uZone]:{cells:{'0_0':1}}},models:{1:{points:{33:0,34:0,66:0,67:0},edges:[[33,34],[34,66],[66,67]]}}}};
-    uView.referenceWalks=require('../beta-unova-mesh-walk.cjs').referenceWalks(mesh,{...uView,origin:[0,0]});
+    uView.referenceWalks=require('../beta-map-catalog.cjs').referenceWalks(mesh,{...uView,origin:[0,0]});
     assert.equal(uView.referenceWalks.length,1);
     const kref=readFirst('Silph Co.','Kanto'),kg=JSON.stringify([kref.routeId,'items','4f-full-heal']),kp=JSON.stringify([kref.routeId,'items','4f-escape-rope']);
     const kMarker=(item,x,z)=>{const r=allRegional.find(r=>r.code==='BPRE'&&r.area==='Silph Co.'&&r.id===item);const {key,type,role,script,graphics,originalName}=r;return {...regionalMarkerAnnotation(r.code,r.section,{key,type,role,script,graphics,x:r.x,z:r.z,nativeItemName:originalName}),x,z}};

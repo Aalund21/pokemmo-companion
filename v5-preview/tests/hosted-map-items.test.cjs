@@ -1246,7 +1246,7 @@ test('hosted Nuvema catalog retains actual reciprocal stair keys so both referen
 });
 
 test('Unova mesh references require exact adjacent edges and source-linked native endpoints',()=>{
- const {referenceWalks}=require('../beta-unova-mesh-walk.cjs');
+ const {referenceWalks}=require('../beta-map-catalog.cjs');
  const a={key:'a',type:'actor',referenceCandidate:true,referenceKind:'item',itemRefId:'a',nativeItemName:'Potion',x:.5/32,y:1.5/32};
  const b={key:'b',type:'interactable',referenceCandidate:true,referenceKind:'hidden',itemRefId:'b',nativeItemName:'Ether',x:4.5/32,y:2.5/32};
  const v={kind:'native',zone:1,w:1,h:1,origin:[0,0],cells:[{x:0,y:0,size:1}],markers:[a,b]};
@@ -1261,7 +1261,7 @@ test('Unova mesh references require exact adjacent edges and source-linked nativ
  d.interiorNavigation.models[5].points[66]=0;d.interiorNavigation.models[5].edges=[[33,66],[66,67]];assert.deepEqual(referenceWalks(d,v),[]);
 });
 test('Unova mesh reference crosses chunks only on explicit same-elevation source seams',()=>{
- const {referenceWalks}=require('../beta-unova-mesh-walk.cjs');
+ const {referenceWalks}=require('../beta-map-catalog.cjs');
  const a={key:'a',type:'actor',referenceCandidate:true,referenceKind:'item',itemRefId:'a',nativeItemName:'Potion',x:29.5/32,y:1.5/32};
  const b={...a,key:'b',itemRefId:'b',x:34.5/32};
  const v={kind:'native',zone:4,matrix:'0',w:2,h:1,origin:[4,5],cells:[{x:0,y:0,size:1},{x:1,y:0,size:1}],markers:[a,b]};
