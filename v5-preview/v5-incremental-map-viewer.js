@@ -123,7 +123,33 @@
   ["Johto","Ecruteak Dance Theater","86","Ecruteak City","Ecruteak City · section 86","Ecruteak City · Dance Theater"],
   ["Johto","Battle Frontier","272","Battle Frontier","Battle Frontier · section 272","Battle Frontier · Outdoor plaza"],
   ["Sinnoh","Battle Frontier","559","Battle Frontier","Battle Frontier · section 559","Battle Frontier · Outdoor plaza"],
-  ["Sinnoh","Solaceon Ruins","226","Solaceon Ruins","Solaceon Ruins · section 226","Solaceon Ruins · Main entrance"]
+  ["Sinnoh","Solaceon Ruins","226","Solaceon Ruins","Solaceon Ruins · section 226","Solaceon Ruins · Main entrance"],
+  // Named original variants are display-only; the active story phase and access
+  // are not inferred. Specific Guide objectives still take priority.
+  // https://github.com/pret/pokeemerald/blob/master/data/maps/map_groups.json
+  // https://github.com/pret/pokeheartgold/blob/master/include/constants/maps.h
+  // https://github.com/pret/pokeplatinum/blob/main/generated/map_headers.txt
+  ["Hoenn","Battle Frontier","26_4","Battle Frontier","Battle Frontier · section 26_4","Battle Frontier · West plaza (entrance)"],
+  ["Hoenn","Battle Frontier East","26_14","Battle Frontier","Battle Frontier · section 26_14","Battle Frontier · East plaza"],
+  ["Hoenn","Safari Zone","26_3","Safari Zone","Safari Zone · South","Safari Zone · South entrance"],
+  ["Hoenn","Sealed Chamber","24_71","Sealed Chamber","Sealed Chamber · section 24_71","Sealed Chamber · Outer room"],
+  ["Hoenn","Sealed Chamber Inner","24_72","Sealed Chamber","Sealed Chamber · section 24_72","Sealed Chamber · Inner room"],
+  ["Johto","National Park","96","National Park","National Park · section 96","National Park · Regular park reference"],
+  ["Johto","National Park Contest","487","National Park","National Park · section 487","National Park · Contest reference"],
+  ["Johto","National Park Unused","488","National Park","National Park · section 488","National Park · Unused original variant"],
+  ["Johto","Pokéathlon Dome","280","Pokéathlon Dome","Pokéathlon Dome · section 280","Pokéathlon Dome · Exterior"],
+  ["Johto","Pokéathlon Dome 1F","281","Pokéathlon Dome","Pokéathlon Dome · section 281","Pokéathlon Dome · 1F"],
+  ["Johto","Pokéathlon Dome 2F","282","Pokéathlon Dome","Pokéathlon Dome · section 282","Pokéathlon Dome · 2F"],
+  ["Sinnoh","Lake Verity","312","Lake Verity","Lake Verity · section 312","Lake Verity · Regular reference"],
+  ["Sinnoh","Lake Verity Low Water","311","Lake Verity","Lake Verity · section 311","Lake Verity · Low-water reference"],
+  ["Sinnoh","Lake Valor","315","Lake Valor","Lake Valor · section 315","Lake Valor · Regular reference"],
+  ["Sinnoh","Lake Valor Drained","314","Lake Valor","Lake Valor · section 314","Lake Valor · Drained reference"],
+  ["Sinnoh","Lake Acuity","318","Lake Acuity","Lake Acuity · section 318","Lake Acuity · Regular reference"],
+  ["Sinnoh","Lake Acuity Low Water","317","Lake Acuity","Lake Acuity · section 317","Lake Acuity · Low-water reference"],
+  ["Sinnoh","Spear Pillar","220","Spear Pillar","Spear Pillar · section 220","Spear Pillar · Story reference"],
+  ["Sinnoh","Spear Pillar Distorted","221","Spear Pillar","Spear Pillar · section 221","Spear Pillar · Distorted reference"],
+  ["Sinnoh","Pal Park","393","Pal Park","Pal Park · section 393","Pal Park · Reception lobby"],
+  ["Sinnoh","Pal Park Field","251","Pal Park","Pal Park · section 251","Pal Park · Outdoor field"]
  ].map(([region,name,id,group,section,display])=>Object.freeze({region,name,key:normalize(name),id,group,section,display})));
  const reviewedViewByName=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.key,r]));
  const reviewedViewBySection=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.id,r]));
@@ -874,7 +900,7 @@
   componentPicker.onchange=()=>renderOverview(Number(componentPicker.value));
   const explore=el('details','');explore.hidden=true;
   const summary=el('summary','Explore this area',explore);summary.style.cssText='cursor:pointer;padding:8px 0;color:#a8e4da';
-  const floors=el('select','',guideTargets?.goal?panel:explore);floors.setAttribute('aria-label','Browse sections in this area');floors.style.cssText='font:inherit;max-width:100%;padding:7px;margin-bottom:6px';
+  const floors=el('select','',guideTargets?.goal||doc.body?.classList.contains('guide-embed')?panel:explore);floors.setAttribute('aria-label','Browse sections in this area');floors.style.cssText='font:inherit;max-width:100%;padding:7px;margin-bottom:6px';
   floors.onchange=()=>{if(floors.value)void open(floors.value)};
   const categories=el('div','',explore);categories.style.cssText='display:flex;flex-wrap:wrap;gap:4px';
   const points=el('div','',explore);points.style.cssText='display:grid;max-height:25dvh;overflow:auto;overscroll-behavior:contain;gap:4px;padding:6px 0';
@@ -907,7 +933,7 @@
    }
    categories.replaceChildren();points.replaceChildren();
    const hasFeatures=areaFeatures(root.V5MapNpcCard?.regionalAreaName?.(regionName,group?.name||label(id))||group?.name||label(id));
-   explore.hidden=floors.hidden&&!markers.length&&!hasFeatures;
+   explore.hidden=(floors.parentElement!==explore||floors.hidden)&&!markers.length&&!hasFeatures;
    summary.textContent=[floors.hidden?'':sectionIds.length+' sections',markers.length?markers.length+' map markers':'',hasFeatures?'PokeMMO references':''].filter(Boolean).join(' · ');
    const groups=new Map();
    for(const entry of markers){
@@ -1202,8 +1228,9 @@
       const g=draw('g',{'pointer-events':'none',role:'img','aria-label':departing&&arriving?'Original-map reference walk between reviewed stairways; current traversal unverified'+(journey.partial?'; partial journey, other segment unavailable':''):arriving?'Original-map reference approach from the reciprocal door; current arrival and walking path unverified'+(journey.partial?'; partial journey, other segment unavailable':''):departing?'Original-map reference approach to the next room’s door; current walking path unverified'+(journey.partial?'; partial journey, other segment unavailable':''):crossCandidate?'Original-map reference walk from the documented arrival from '+crossEntry.fromArea+'; current position and walking path unverified':entrance?'Original-map reference walk from the documented entrance; current position and walking path unverified':'Original-map reference walk from previous objective; current walking path unverified','data-guide-reference-path':''});
       for(const [color,width] of [['#142a2c','6'],['#85f7cc','3']])draw('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke','stroke-linejoin':'round','stroke-linecap':'round'},g);
      }
-     draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':departing?'Next room · '+label(nextRoom)+' · original-map portal, current access unverified':exit?'Next exit · '+guideTargets.goal.exitName+' · original-map reference, current access unverified':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':''});
-     info.textContent=departing?'Next room: '+label(nextRoom)+'. Tap its doorway. Original map only; actual access unverified.':points?'Original-map reference walk; current position, facing, access and traversal unverified.':goal.guideVariantReference?'Objective marker on an alternate original reference view; active map state, access and exact path unverified.':'Next objective marker · original-map position; exact walking path unverified.';
+     const sameInteraction=!journey&&!exit&&!entrance&&s.complete_terrain===true&&root.V5MapNpcCard?.guideSameInteraction?.(guideTargets?.prior,guideTargets?.goal,id,nativeMarkers);
+     draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':departing?'Next room · '+label(nextRoom)+' · original-map portal, current access unverified':exit?'Next exit · '+guideTargets.goal.exitName+' · original-map reference, current access unverified':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':'',...(sameInteraction?{'data-guide-same-interaction':''}: {})});
+     info.textContent=departing?'Next room: '+label(nextRoom)+'. Tap its doorway. Original map only; actual access unverified.':points?'Original-map reference walk; current position, facing, access and traversal unverified.':sameInteraction?'Same original interaction reference as the preceding objective; no separate walking segment is mapped. Current position unverified.':goal.guideVariantReference?'Objective marker on an alternate original reference view; active map state, access and exact path unverified.':'Next objective marker · original-map position; exact walking path unverified.';
      if(journey?.partial&&(departing||arriving))info.textContent+=' Partial journey: '+(points?'other room’s walking segment unavailable.':'no supported walking segment on this floor.');
     }
    }

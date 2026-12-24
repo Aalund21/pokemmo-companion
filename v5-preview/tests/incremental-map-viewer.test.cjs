@@ -741,3 +741,24 @@ test("five additional source-backed entry views select exact maps without inferr
   assert.equal(searchPlaces(placeRows(region,names),display)[0].id,id);
  }
 });
+
+
+test("reviewed normal maps, named story variants and reception views remain separate",()=>{
+ const cases=[["Hoenn", "Battle Frontier", "26_4", "Battle Frontier", "Battle Frontier · section 26_4", "Battle Frontier · West plaza (entrance)"], ["Hoenn", "Battle Frontier East", "26_14", "Battle Frontier", "Battle Frontier · section 26_14", "Battle Frontier · East plaza"], ["Hoenn", "Safari Zone", "26_3", "Safari Zone", "Safari Zone · South", "Safari Zone · South entrance"], ["Hoenn", "Sealed Chamber", "24_71", "Sealed Chamber", "Sealed Chamber · section 24_71", "Sealed Chamber · Outer room"], ["Hoenn", "Sealed Chamber Inner", "24_72", "Sealed Chamber", "Sealed Chamber · section 24_72", "Sealed Chamber · Inner room"], ["Johto", "National Park", "96", "National Park", "National Park · section 96", "National Park · Regular park reference"], ["Johto", "National Park Contest", "487", "National Park", "National Park · section 487", "National Park · Contest reference"], ["Johto", "National Park Unused", "488", "National Park", "National Park · section 488", "National Park · Unused original variant"], ["Johto", "Pokéathlon Dome", "280", "Pokéathlon Dome", "Pokéathlon Dome · section 280", "Pokéathlon Dome · Exterior"], ["Johto", "Pokéathlon Dome 1F", "281", "Pokéathlon Dome", "Pokéathlon Dome · section 281", "Pokéathlon Dome · 1F"], ["Johto", "Pokéathlon Dome 2F", "282", "Pokéathlon Dome", "Pokéathlon Dome · section 282", "Pokéathlon Dome · 2F"], ["Sinnoh", "Lake Verity", "312", "Lake Verity", "Lake Verity · section 312", "Lake Verity · Regular reference"], ["Sinnoh", "Lake Verity Low Water", "311", "Lake Verity", "Lake Verity · section 311", "Lake Verity · Low-water reference"], ["Sinnoh", "Lake Valor", "315", "Lake Valor", "Lake Valor · section 315", "Lake Valor · Regular reference"], ["Sinnoh", "Lake Valor Drained", "314", "Lake Valor", "Lake Valor · section 314", "Lake Valor · Drained reference"], ["Sinnoh", "Lake Acuity", "318", "Lake Acuity", "Lake Acuity · section 318", "Lake Acuity · Regular reference"], ["Sinnoh", "Lake Acuity Low Water", "317", "Lake Acuity", "Lake Acuity · section 317", "Lake Acuity · Low-water reference"], ["Sinnoh", "Spear Pillar", "220", "Spear Pillar", "Spear Pillar · section 220", "Spear Pillar · Story reference"], ["Sinnoh", "Spear Pillar Distorted", "221", "Spear Pillar", "Spear Pillar · section 221", "Spear Pillar · Distorted reference"], ["Sinnoh", "Pal Park", "393", "Pal Park", "Pal Park · section 393", "Pal Park · Reception lobby"], ["Sinnoh", "Pal Park Field", "251", "Pal Park", "Pal Park · section 251", "Pal Park · Outdoor field"]];
+ for(const [region,name,id,group,label,display] of cases){
+  const names={[id]:label,other:group+" · Other reference"},groups={[group]:[id,"other"]};
+  assert.equal(resolvePlace(names,{name},release,region,groups),id);
+  assert.equal(resolvePlace(names,{name:display},release,region,groups),id);
+  assert.equal(resolvePlace({...names,[id]:"Stale label"},{name},release,region,groups),null);
+  assert.equal(resolvePlace({...names,duplicate:label},{name},release,region,groups),null);
+  assert.equal(resolvePlace(names,{name},release,region,{...groups,Other:[id]}),null);
+  assert.equal(resolvePlace(names,{name},release,region,{[group]:[id,id,"other"]}),null);
+  assert.equal(placeRows(region,names).find(r=>r.id===id).display,display);
+  assert.equal(searchPlaces(placeRows(region,names),display)[0].id,id);
+ }
+ const variants={"312":"Lake Verity · section 312","311":"Lake Verity · section 311"},g={"Lake Verity":[311,312]};
+ assert.equal(resolvePlace(variants,{name:"Lake Verity"},release,"Sinnoh",g),"312");
+ assert.equal(resolvePlace(variants,{name:"Lake Verity · Low-water reference"},release,"Sinnoh",g),"311");
+ assert.equal(resolvePlace(variants,{name:variants[311],id:"311",release},release,"Sinnoh",g),"311");
+ assert.equal(resolvePlace({"539":"Pokémon League · section 539"},{name:"Pokémon League Reception Gate"},release,"Johto",{"Pokémon League":[539]}),null);
+});

@@ -2239,3 +2239,27 @@ test('isolated publisher reader can load the exact deployed Unova module set wit
   assert.equal(typeof require(path.join(dir,'beta-map-content-links.cjs')).markerAnnotation,'function');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+
+test('nine repeated story interactions retain exactly one original marker and no invented walking line',()=>{
+ const fs=require('node:fs'),path=require('node:path'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),V=require('../v5-incremental-map-viewer.js');
+ const all=fs.readdirSync(path.join(__dirname,'../routes')).filter(x=>x.endsWith('.json')).map(x=>require('../routes/'+x)),lookup=createReferenceIndex('const V5Routes='+JSON.stringify(all)+';');
+ const cases=[["Johto", "Cherrygrove City", "67", "o0", ["items", "shoes"], ["items", "shoes"]], ["Johto", "Cherrygrove City", "67", "o0", ["items", "shoes"], ["items", "map-card"]], ["Johto", "Sprout Tower", "156", "o3", ["trainers", "npc:johto:sprout-tower:elder-li"], ["items", "flash"]], ["Johto", "Goldenrod City", "137", "o0", ["trainers", "npc:johto:goldenrod-city:gym-leader-whitney"], ["trainers", "npc:johto:goldenrod-city:gym-leader-whitney"]], ["Johto", "Goldenrod Radio Tower", "189", "o2", ["trainers", "npc:johto:goldenrod-radio-tower:executive-petrel-area"], ["trainers", "npc:johto:goldenrod-radio-tower:executive-petrel-area"]], ["Hoenn", "Rusturf Tunnel", "24_4", "object5", ["trainers", "npc:hoenn:rusturf-tunnel:team-aqua-grunt"], ["items", "goods"]], ["Hoenn", "Petalburg City", "8_1", "object0", ["trainers", "npc:hoenn:petalburg-city:gym-leader-norman"], ["items", "norman-facade"]], ["Hoenn", "Magma Hideout", "24_91", "object5", ["trainers", "npc:hoenn:magma-hideout:maxie-18"], ["trainers", "npc:hoenn:magma-hideout:maxie-18"]], ["Hoenn", "Aqua Hideout", "24_25", "object0", ["trainers", "npc:hoenn:aqua-hideout:aqua-admin-matt-9"], ["trainers", "npc:hoenn:aqua-hideout:aqua-admin-matt-9"]]];
+ for(const [region,area,section,key,priorKey,goalKey] of cases){
+  const ref=lookup(area,region),prior=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...priorKey])),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...goalKey]));
+  const record=R.regionalActorRecords.find(r=>r.code===V.codes[region]&&r.section===section&&r.key===key);
+  assert(prior&&goal&&record);
+  const marker=R.regionalMarkerAnnotation(record.code,section,record);
+  assert.equal(Q.guideSameInteraction(prior,goal,section,[marker]),true,area);
+  assert.equal(Q.guideSameInteraction(prior,goal,section,[marker,marker]),false);
+  assert.equal(Q.guideSameInteraction(prior,goal,'999',[marker]),false);
+  assert.equal(Q.guideSameInteraction({...prior,script:'stale'},goal,section,[marker]),false);
+  assert.equal(Q.guideSameInteraction(prior,goal,section,[{...marker,referenceMapOnly:true}]),false);
+  assert.equal(Q.guideSameInteraction(prior,goal,section,[{...marker,referenceSharedTilePhase:true}]),false);
+  assert.equal(Q.guideSameInteraction(prior,goal,section,[{...marker,referenceCandidate:false}]),false);
+  assert.equal(V.guideReferenceWalk({},32,marker,marker),null);
+ }
+ // A pickup is not a repeat conversation even when the URL repeats it.
+ const item={section:'one',key:'item',script:1,expected:'item',kind:'items',id:'potion',area:'Room',region:'Johto'};
+ assert.equal(Q.guideSameInteraction(item,item,'one',[{type:'object',key:'item',script:1,referenceCandidate:true,referenceKind:'item',itemRefId:'potion'}]),false);
+});

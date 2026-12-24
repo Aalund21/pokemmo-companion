@@ -426,6 +426,14 @@ function guideObjectiveDescriptor(ref,raw){
  }
  return hits.length===1&&!hits[0].sharedGuideTarget?hits[0]:null;
 }
+// Two distinct objectives can refer to the same unique original NPC (for
+// example a battle and its reward). This describes the shared reference only,
+// never an inferred player tile, current NPC position or a zero-length route.
+function guideSameInteraction(prior,goal,section,markers){
+ if(!prior||!goal||prior.section===null||goal.section===null||prior.section!==String(section)||goal.section!==String(section)||prior.region!==goal.region||prior.area!==goal.area||prior.expected!=='interaction'||goal.expected!=='interaction'||prior.key!==goal.key||!prior.key||prior.script!==goal.script||prior.variantMembers||goal.variantMembers||prior.sharedMembers||goal.sharedMembers||prior.referenceMapOnly||goal.referenceMapOnly)return false;
+ const a=guideObjectiveMarker(prior,section,markers),g=guideObjectiveMarker(goal,section,markers);
+ return !!a&&a===g&&a.referenceCandidate===true&&a.referenceKind==='interaction'&&a.referenceMapOnly!==true&&a.referenceSharedTilePhase!==true&&a.sharedGuideTarget===undefined&&(a.type==='actor'||a.type==='object')&&(a.referenceNpc===true||a.referenceTrainer===true||a.referenceGift===true);
+}
 function guideObjectiveMarker(descriptor,section,markers){
  if(!descriptor||descriptor.kind==='rooms'||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
  if(descriptor.expected==='unova-story-landmark')return unovaStoryLandmark(descriptor,section,markers);
@@ -657,6 +665,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch};
-else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
+else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
 })(globalThis);
