@@ -45,5 +45,17 @@
   "coverage": {
     "items": "One listed pickup",
     "trainers": "No trainer table in reviewed source"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:lake-acuity:barry-lake-scene",
+      "name": "Barry (Lake Acuity)",
+      "location": "Lower-water lake section, southwest shore",
+      "kind": "Story interaction",
+      "role": "Speak with Barry after Snowpoint, then travel to Veilstone for the Galactic HQ sequence. The original dialogue actor is conditional.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ]
 }

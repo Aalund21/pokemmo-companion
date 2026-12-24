@@ -42,5 +42,17 @@
     "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source only; no tile coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-101:birch-starter-bag",
+      "name": "Professor Birch’s starter bag",
+      "location": "Route 101 opening encounter",
+      "kind": "Story interaction",
+      "role": "Interact with the starter bag during the opening scene and select a starter. Do not count a wild catch, separate item pickup or assume the scene is currently active.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ]
 }

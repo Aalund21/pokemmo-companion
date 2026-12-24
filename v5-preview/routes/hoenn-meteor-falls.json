@@ -187,5 +187,17 @@
   "coverage": {
     "items": "Source-listed checkpoints, not exhaustive or game-verified",
     "trainers": "Source-listed battles; exact tiles and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:meteor-falls:cozmo-rescue",
+      "name": "Professor Cozmo",
+      "location": "First-floor story chamber",
+      "kind": "Story interaction",
+      "role": "After the Magma and Aqua scene, speak to the professor before continuing toward the cable car. This is not a later Steven battle. The older PokeMMO walkthrough is a reference; present behavior is unverified.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/53244-storyline-guide-hoenn-complete-walkthrough-hidden-item-guide-obsolete-outdated/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ]
 }

@@ -183,6 +183,16 @@
       "itemIds": [],
       "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
       "verification": "Documented PokeMMO story route; exact actor tiles and standalone gate conditions not verified."
+    },
+    {
+      "id": "interaction:hoenn:slateport-city:stern-submarine",
+      "name": "Captain Stern (Submarine scene)",
+      "location": "Outside the northeast Harbor",
+      "kind": "Story interaction",
+      "role": "Meet Stern during the submarine theft sequence; follow the story into the harbor if prompted. The original outdoor interview anchor is a phase-dependent reference.",
+      "itemIds": [],
+      "source": "https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=4250s",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
     }
   ]
 }

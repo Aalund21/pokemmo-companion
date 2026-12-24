@@ -303,7 +303,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1895);
+ assert.equal(regionalActorRecords.length,1906);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1405);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1357);
 
@@ -500,7 +500,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,46);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,57);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -1109,7 +1109,7 @@ test('source-reviewed story actions point to their exact mapped NPC or destinati
  }
  // Those story actions refer to different locations or unresolved state:
  // never substitute an actor's unrelated battle, building or item.
- for(const [area,id] of [['johto:goldenrod-city','radio-disguise'],['hoenn:slateport-city','hoenn-slateport-theft'],['sinnoh:team-galactic-hq','sinnoh-hq-saturn']]){
+ for(const [area,id] of [['johto:goldenrod-city','radio-disguise'],['sinnoh:team-galactic-hq','sinnoh-hq-saturn']]){
   const route=routes.find(r=>r.id===area);assert.equal(C.guideMapObjectiveKey(route,JSON.stringify([area,'guide-action',id])),null);
  }
 });
@@ -1746,4 +1746,51 @@ test('Hoenn storyline references and Sinnoh Psyduck group resolve only their exa
  assert.equal(Q.guideObjectiveMarker(d,'363',markers),null);
  const links={...ref.mapInteractionLinks};delete links['362:o28'];assert.equal(Q.guideObjectiveDescriptor({...ref,mapInteractionLinks:links},goal),null);
  assert.equal(Q.guideObjectiveDescriptor({...ref,npcs:[]},goal),null);
+});
+
+
+test('Sinnoh story-scene markers use specific source room or outdoor reference without altering progress',()=>{
+ const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ for(const [rid,event,id,section,key,area,cross] of [
+ ['sinnoh:hearthome-city','sinnoh-hearthome-contest','fantina-contest','117','o10','Contest Hall',true],
+ ['sinnoh:sunyshore-city','sunyshore-lighthouse-volkner','volkner-lighthouse','164','o2','Vista Lighthouse',true],
+ ['sinnoh:lake-acuity','acuity-barry','barry-lake-scene','317','o0','Lake Acuity',false],
+ ['sinnoh:veilstone-city','sinnoh-hq-storage-key','storage-key-grunt','132','o23','Veilstone City',false],
+ ['sinnoh:sunyshore-city',null,'flint-arrival','150','o18','Sunyshore City',false]
+ ]){
+ const route=routes.find(r=>r.id===rid),ref=lookup(area,'Sinnoh'),npc='interaction:'+rid+':'+id,goal=JSON.stringify([rid,'npcs',npc]),before=JSON.stringify(route);
+ if(event){const key=JSON.stringify([rid,'guide-action',event]),target={keys:[key],action:{key,kind:'guide'},done:false};
+ assert.deepEqual(C.guideMapStepLocation(route,target),{area,goal,crossArea:cross});
+ assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);
+ if(cross){assert.equal(ref.requestedArea,area);assert.equal(ref.area,route.name);assert.equal(ref.mapReferenceAlias,true);assert.equal(lookup(area,'Kanto'),null);}
+ }
+ const d=Q.guideObjectiveDescriptor(ref,goal),r=R.regionalActorRecords.find(x=>x.code==='CPUE'&&x.section===section&&x.key===key&&x.npcId===npc);assert(r&&d);assert.equal(d.key,key);assert.equal(d.section,section);
+ const m=R.regionalMarkerAnnotation('CPUE',section,r);assert.equal(m.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(d,section,[m]),m);
+ const match=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},ref);assert.equal(match.npc.id,npc);assert.deepEqual(match.gifts,[]);assert.equal(match.trainer,undefined);
+ assert.equal(Q.guideObjectiveMarker(d,section,[m,m]),null);assert.equal(Q.guideObjectiveMarker(d,section,[R.regionalMarkerAnnotation('CPUE',section,{...r,x:r.x+1})]),null);assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},{...ref,npcs:[]}),null);assert.equal(JSON.stringify(route),before);
+ }
+});
+
+
+test('Hoenn starter and remaining story scenes resolve unique anchors and the Space Center shares Mossdeep’s map',()=>{
+ const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ for(const [rid,event,id,section,key] of [
+ ['hoenn:slateport-city','hoenn-slateport-theft','stern-submarine','0_1','object10'],
+ ['hoenn:meteor-falls','hoenn-meteor-falls-scene','cozmo-rescue','24_0','object9'],
+ ['hoenn:mossdeep-city',null,'steven-space-center','14_10','object3'],
+ ['hoenn:mossdeep-city',null,'tabitha-space-center','14_10','object7'],
+ ['hoenn:mossdeep-city',null,'maxie-space-center','14_10','object8'],
+ ['hoenn:route-101','birch-starter','birch-starter-bag','0_16','object2']
+ ]){
+ const route=routes.find(r=>r.id===rid),ref=lookup(route.name,'Hoenn'),npc='interaction:'+rid+':'+id,goal=JSON.stringify([rid,'npcs',npc]),before=JSON.stringify(route);
+ if(event)assert.equal(C.guideMapObjectiveKey(route,JSON.stringify([rid,'guide-action',event])),goal);
+ const d=Q.guideObjectiveDescriptor(ref,goal),r=R.regionalActorRecords.find(x=>x.code==='BPEE'&&x.section===section&&x.key===key&&x.npcId===npc);assert(r&&d);assert.equal(d.key,key);assert.equal(d.section,section);
+ const m=R.regionalMarkerAnnotation('BPEE',section,r);assert.equal(m.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(d,section,[m]),m);
+ const match=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},ref);assert.equal(match.npc.id,npc);assert.deepEqual(match.gifts,[]);assert.equal(match.trainer,undefined);
+ assert.equal(Q.guideObjectiveMarker(d,section,[m,m]),null);assert.equal(Q.guideObjectiveMarker(d,section,[R.regionalMarkerAnnotation('BPEE',section,{...r,x:r.x+1})]),null);assert.equal(JSON.stringify(route),before);
+ }
+ const route=routes.find(r=>r.id==='hoenn:mossdeep-space-center'),key=JSON.stringify([route.id,'guide-action','hoenn-space-center']),target={keys:[key],action:{key,kind:'guide'},done:false},before=JSON.stringify(route);
+ const goal=JSON.stringify(['hoenn:mossdeep-city','npcs','interaction:hoenn:mossdeep-city:steven-space-center']);
+ assert.deepEqual(C.guideMapStepLocation(route,target),{area:'Mossdeep City',goal,crossArea:true});
+ assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);assert.equal(JSON.stringify(route),before);
 });
