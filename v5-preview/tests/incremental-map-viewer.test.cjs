@@ -344,3 +344,14 @@ test('historical den and hub references remain separated from current source lea
  assert(!refs('Johto','Cerulean Cave',source).some(r=>r.name.includes('Mewtwo')));
  for(const r of forest)assert.equal(r.x,undefined);
 });
+
+test('exact named-area deep links open a unique reviewed directory group, not an inferred floor',()=>{
+ const names={'1_0':'Viridian Forest · section 1_0','7':'Cave · 1F','8':'Cave · B1F'},target={name:'Viridian Forest'},good={'Viridian Forest':['1_0'],Cave:['7','8']};
+ assert.equal(resolvePlace(names,target,release,'Kanto',good),'1_0');
+ assert.equal(resolvePlace(names,{name:'Cave'},release,'Kanto',good),null);
+ assert.equal(resolvePlace(names,target,release,'Kanto',{'Viridian Forest':['1_0','7']}),null);
+ assert.equal(resolvePlace(names,target,release,'Kanto',{'Viridian Forest':['7']}),null);
+ assert.equal(resolvePlace(names,target,release,'Kanto',{'Viridian Forest':['1_0'],Other:['1_0']}),null);
+ assert.equal(resolvePlace(names,target,release,'Kanto',{'Viridian Forest':['missing']}),null);
+ assert.equal(resolvePlace(names,{...target,id:'1_0',release:'wrong'},release,'Kanto',good),null);
+});

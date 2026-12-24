@@ -54,7 +54,7 @@
   }
   return found.sort((a,b)=>a.rank-b.rank||collator.compare(a.row.name,b.row.name)||collator.compare(a.row.region,b.row.region)||collator.compare(a.row.id||'',b.row.id||'')).slice(0,limit).map(x=>x.row);
  }
- function resolvePlace(names,target,release,region){
+ function resolvePlace(names,target,release,region,groups=null){
   if(!target||typeof target.name!=='string')return null;
   if(target.id!==undefined){
    // A search hit is tied to one section in one particular release.
@@ -64,9 +64,20 @@
   const matches=Object.keys(names).filter(id=>validId(id)&&typeof names[id]==='string'&&normalize(names[id])===key);
   if(matches.length)return matches.length===1?matches[0]:null;
   const fallback=destinations.find(d=>d.region===region&&d.key===key&&!d.site);
-  if(!fallback)return null;
-  const alternatives=Object.keys(names).filter(id=>validId(id)&&names[id]===fallback.section);
-  return alternatives.length===1?alternatives[0]:null;
+  if(fallback){
+   const alternatives=Object.keys(names).filter(id=>validId(id)&&names[id]===fallback.section);
+   return alternatives.length===1?alternatives[0]:null;
+  }
+  // A region-area deep link can name a reviewed directory group rather than
+  // a physical section (e.g. Viridian Forest · section 1_0). Accept only
+  // a single exact, unambiguous group member; do not choose an unknown floor.
+  if(!dict(groups))return null;
+  const matchesGroup=Object.entries(groups).filter(([name])=>normalize(name)===key);
+  if(matchesGroup.length!==1)return null;
+  const [groupName,ids]=matchesGroup[0];
+  if(!Array.isArray(ids)||ids.length!==1)return null;
+  const id=String(ids[0]),group=validId(id)&&referenceGroup({names,groups},id);
+  return group&&group.name===groupName&&group.ids.length===1?id:null;
  }
  // Use the verified directory's group membership, never an inferred floor suffix.
  function referenceGroup(directory,id){
@@ -456,7 +467,7 @@
    active?.dispose();
    active=mountSnapshot({...options,release:next,directory:nextDirectory,initial,onBack:()=>{dispose();onBack()},onLegacy:()=>{dispose();onLegacy()},onStale:()=>void watcher?.refresh()});
   }
-  const target=options.target,area=resolvePlace(directory.names,target,release,regionName);
+  const target=options.target,area=resolvePlace(directory.names,target,release,regionName,directory.groups);
   show(release,directory,target?{area,search:area?'':target.name,unresolved:!area}:null);
   watcher=watchRelease({client,region:codes[regionName],release,visible:()=>!doc.hidden,onChange(next,nextDirectory){if(!closed)show(next,nextDirectory,active.getState())}});
   doc.addEventListener('visibilitychange',onVisibility);
