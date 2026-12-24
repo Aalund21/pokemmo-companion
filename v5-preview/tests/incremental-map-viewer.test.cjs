@@ -312,3 +312,35 @@ test('first objective uses a uniquely connected original main-section entrance, 
  rooms.main=section([exit,{...exit,key:'duplicate'}]);assert.equal(await planGuideEntranceConnection(args),null);
  rooms.main=section([exit]);rooms.room=section([entry,end,{type:'object',x:2,z:2}]);calls=[];assert.equal(await planGuideEntranceConnection(args),null);assert.deepEqual(calls,['room']);
 });
+test('regional PokeMMO raid and past-event references use exact source area, never map coordinates',()=>{
+ const {regionalFeatureReferences}=require('../v5-incremental-map-viewer.js'),source=require('../v5-raid-reference.js');
+ const heatran=regionalFeatureReferences('Sinnoh','Stark Mountain',source);
+ assert.equal(heatran.length,1);assert.match(heatran[0].name,/Heatran/);assert.equal(heatran[0].historical,false);assert.equal(heatran[0].x,undefined);
+ assert.deepEqual(regionalFeatureReferences('Hoenn','Stark Mountain',source),[]);
+ assert.deepEqual(regionalFeatureReferences('Sinnoh','Stark Mountain · unrelated',source),[]);
+ assert.equal(regionalFeatureReferences('Sinnoh','Fullmoon Island',source)[0].name,'Cresselia permanent raid');
+ assert.equal(regionalFeatureReferences('Sinnoh','Newmoon Island',source)[0].historical,true);
+ assert.equal(regionalFeatureReferences('Kanto','Birth Island',source)[0].historical,true);
+ assert.equal(regionalFeatureReferences('Johto','Bell Tower',source)[0].historical,false);
+ assert.equal(regionalFeatureReferences('Kanto','Viridian Forest',source)[0].name,'Mossy Rock');
+ assert.equal(regionalFeatureReferences('Johto','Team Rocket HQ',source)[0].name,'Magnetic evolution area');
+ assert.match(regionalFeatureReferences('Hoenn','Shoal Cave',source)[0].note,/ice room at low tide/);
+ assert.equal(regionalFeatureReferences('Sinnoh','Eterna City',source)[0].name,'Rotom room');
+ assert.deepEqual(regionalFeatureReferences('Unova','Viridian Forest',source),[]);
+});
+
+test('historical den and hub references remain separated from current source leads',()=>{
+ const {regionalFeatureReferences:refs}=require('../v5-incremental-map-viewer.js'),source=require('../v5-raid-reference.js');
+ const forest=refs('Kanto','Viridian Forest',source);
+ assert.equal(forest.find(r=>r.name==='Raid den').historical,false);
+ assert.equal(forest.find(r=>r.name.includes('Galvantula')).historical,true);
+ assert.equal(refs('Kanto','Water Path',source).find(r=>r.name.includes('Scolipede')).historical,true);
+ assert.equal(refs('Hoenn','Petalburg Woods',source).find(r=>r.name.includes('Scolipede')).historical,true);
+ assert(!refs('Hoenn','Petalburg City',source).some(r=>r.name.includes('Scolipede')));
+ assert(!refs('Johto','Victory Road',source).some(r=>r.name.includes('Galvantula')));
+ assert.equal(refs('Sinnoh','Solaceon Town',source).find(r=>r.name==='Halloween event hub').historical,true);
+ assert.match(refs('Kanto','Cerulean Cave',source).find(r=>r.name.includes('Mewtwo')).note,/not a permanent Pokémon/);
+ assert.equal(refs('Hoenn','Sky Pillar',source).find(r=>r.name.includes('Rayquaza')).historical,false);
+ assert(!refs('Johto','Cerulean Cave',source).some(r=>r.name.includes('Mewtwo')));
+ for(const r of forest)assert.equal(r.x,undefined);
+});

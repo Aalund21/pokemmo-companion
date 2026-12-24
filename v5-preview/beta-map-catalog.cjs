@@ -76,6 +76,29 @@ async function readViewer(index){
  const d=JSON.parse(html.slice(start,end));if(!Array.isArray(d.zoneDirectory)||!d.matrices)throw Error('Missing area data');
  return d;
 }
+// The reviewed private source register describes PokeMMO-specific features.
+// Area references never create a tile/actor, confer access, or assert an
+// event is currently active. Historical entries are kept separately.
+function areaFeatureReferences(d,area){
+ const register=d.pokemmoOverlayReview;
+ if(register?.schema!=='pokemmo-overlay-review-v1'||!Array.isArray(register.records)||register.records.length>300)return [];
+ const ids=new Map();for(const r of register.records)if(typeof r?.id==='string')ids.set(r.id,(ids.get(r.id)||0)+1);
+ const zones=new Set(area.views.map(v=>v.zone));
+ const allowed=new Set(['forums.pokemmo.com','pokemmo.info','www.pikammo.fr','pokemmo.shoutwiki.com','support.pokemmo.com']);
+ const safe=(s,n)=>typeof s==='string'&&s.length>0&&s.length<=n;
+ const out=[];
+ for(const r of register.records){
+  if(!safe(r?.id,100)||ids.get(r.id)!==1||!safe(r.area,120)||!safe(r.feature,160)||!safe(r.kind,80)||!safe(r.note,1000)||typeof r.historical!=='boolean'||r.placement!=='area only'||!Array.isArray(r.zoneCandidates)||!r.zoneCandidates.some(z=>Number.isInteger(z)&&zones.has(z)))continue;
+  // Regional service reports explicitly list shared center headers; other
+  // features must match the exact source area name as well as a native zone.
+  const shared=r.area==='Unova Pokémon Centers'&&r.kind==='Service'&&['center-tutor','center-relearner'].includes(r.id);
+  if(r.area!==area.name&&!shared)continue;
+  const sources=(Array.isArray(r.sources)?r.sources:[]).filter(s=>safe(s,1000)).filter(s=>{try{const u=new URL(s);return u.protocol==='https:'&&allowed.has(u.hostname)&&!u.username&&!u.password&&!u.port}catch{return false}}).slice(0,5);
+  if(!sources.length)continue;
+  out.push({id:r.id,name:r.feature,kind:r.kind,note:r.note,historical:r.historical,sources,scope:shared?'Regional service report; exact per-center placement unverified':'Source-listed area reference; exact current placement and activation unverified'});
+ }
+ return out;
+}
 async function buildCatalog(index){
  const d=await readViewer(index);
  const areas=new Map(),idFor=n=>typeof n==='string'&&Object.hasOwn(index.manifest,n)?index.manifest[n]:null;
@@ -110,7 +133,12 @@ async function buildCatalog(index){
   for(const [key,c] of Object.entries(d.overlayChunkRecovery?.review?.zones?.[zone]?.cells||{})){
    for(const m of c.markers||[]){if(!['footage-registration','hypothesis'].includes(m.kind)||!Array.isArray(m.tile))continue;
     const [cx,cy]=c.chunk||key.split('_').map(Number);
+    const before=result.length;
     add(m.id,m.kind,cx+(m.tile[0]+.5)/32,cy+(m.tile[1]+.5)/32,m.label,null,null);
+    if(result.length>before&&zone===418&&zoneNames.get(zone)==='Anville Town'&&['anville-den-stair-bottom','anville-den-east-approach','anville-den-approach'].includes(m.id)){
+     const marker=result.at(-1);marker.featureId='meloetta';
+     if(typeof m.note==='string'&&m.note.length>0&&m.note.length<=1000)marker.featureNote=m.note;
+    }
    }
   }
   return result.sort((a,b)=>a.y-b.y||a.x-b.x||a.key.localeCompare(b.key));
@@ -223,7 +251,7 @@ async function buildCatalog(index){
    return {name,x,y};});
   return {matrix,season:matrix==='175'?'Winter variant':'Standard',cells,labels,access:buildRegionAccess(d,matrix)};
  });
- return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone)}))};
+ return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone),features:areaFeatureReferences(d,a)}))};
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks};
+module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,areaFeatureReferences};
