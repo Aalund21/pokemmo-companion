@@ -91,6 +91,15 @@
   const label=directory.names[id];
   return match&&(label===match.name||label.startsWith(match.name+' · '))?match:null;
  }
+ // Do not guess the active map state. The Guide may show one reviewed
+ // reference view and let the player switch between exact known alternatives.
+ function guideVariantSections(directory,goal,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)){
+  if(!goal?.variantRef||goal.section!==null||!Array.isArray(goal.variantMembers)||goal.variantMembers.length<2||goal.variantMembers.length>3)return null;
+  const ids=goal.variantMembers.map(m=>m.section);
+  if(new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'||!validId(id)||!own(directory.names,id)))return null;
+  for(const id of ids){const g=referenceGroup(directory,id);if(!g||areaResolver(goal.region,g.name)!==goal.area)return null;}
+  return ids;
+ }
  function nativeTrainerTitle(marker){
   const clean=x=>typeof x==='string'?x.trim().replace(/\s+/g,' '):'';
   const name=clean(marker.nativeTrainerName),kind=clean(marker.nativeTrainerClass).replace(/_/g,' ');
@@ -355,6 +364,7 @@
    ((m.referenceKind==='item'&&m.type==='object')||(m.referenceKind==='hidden'&&['background','interactable'].includes(m.type)));
  }
  function guideReferenceWalk(section,unit,first,last,{portalEndpoints=false}={}){
+  if(first?.referenceMapOnly===true||last?.referenceMapOnly===true)return null;
   const strict=referenceWalkBetween(section,unit,first,last,portalEndpoints,false);
   if(strict||!(pickupApproachMarker(first)||pickupApproachMarker(last)))return strict;
   return referenceWalkBetween(section,unit,first,last,portalEndpoints,true);
@@ -583,6 +593,7 @@
  }
  function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=null,onStale=()=>{},initial=null,guideTargets=null}){
   const region=codes[regionName];if(!region||!validRelease(release)||!dict(directory.names))throw Error('Invalid map preview');
+  if(guideTargets?.goal?.variantMembers){const ids=guideVariantSections(directory,guideTargets.goal);guideTargets=ids?{...guideTargets,variantSections:ids}:null;}
   const doc=host.ownerDocument,ns='http://www.w3.org/2000/svg',panel=doc.createElement('section');panel.setAttribute('aria-label',regionName+' map');
   const el=(tag,label,parent=panel)=>{const e=doc.createElement(tag);if(label)e.textContent=label;parent.append(e);return e};
   const button=(label,fn,parent=panel)=>{const b=el('button',label,parent);b.type='button';b.onclick=fn;return b};
@@ -635,15 +646,17 @@
    return true;
   }
   function exploreArea(id,group,markers){
-   floors.replaceChildren();floors.hidden=!(group?.ids.length>1);
+   const alternatives=guideTargets?.variantSections?.includes(id)?guideTargets.variantSections:[];
+   const sectionIds=[...new Set([...(group?.ids||[]),...alternatives])];
+   floors.replaceChildren();floors.hidden=sectionIds.length<2;
    if(!floors.hidden){
-    for(const key of group.ids){const o=el('option',label(key)+' ['+key+']',floors);o.value=key}
+    for(const key of sectionIds){const o=el('option',(alternatives.includes(key)?'Reference view · ':'')+label(key)+' ['+key+']',floors);o.value=key}
     floors.value=id;
    }
    categories.replaceChildren();points.replaceChildren();
    const hasFeatures=areaFeatures(root.V5MapNpcCard?.regionalAreaName?.(regionName,group?.name||label(id))||group?.name||label(id));
    explore.hidden=floors.hidden&&!markers.length&&!hasFeatures;
-   summary.textContent=[floors.hidden?'':group.ids.length+' sections',markers.length?markers.length+' map markers':'',hasFeatures?'PokeMMO references':''].filter(Boolean).join(' · ');
+   summary.textContent=[floors.hidden?'':sectionIds.length+' sections',markers.length?markers.length+' map markers':'',hasFeatures?'PokeMMO references':''].filter(Boolean).join(' · ');
    const groups=new Map();
    for(const entry of markers){
     const key=markerGroup(entry.m);
@@ -929,7 +942,7 @@
       for(const [color,width] of [['#142a2c','6'],['#85f7cc','3']])draw('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke','stroke-linejoin':'round','stroke-linecap':'round'},g);
      }
      draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':departing?'Next room · '+label(nextRoom)+' · original-map portal, current access unverified':exit?'Next exit · '+guideTargets.goal.exitName+' · original-map reference, current access unverified':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':''});
-     info.textContent=departing?'Next room: '+label(nextRoom)+'. Tap its doorway. Original map only; actual access unverified.':points?'Original-map reference walk; current position, facing, access and traversal unverified.':'Next objective marker · original-map position; exact walking path unverified.';
+     info.textContent=departing?'Next room: '+label(nextRoom)+'. Tap its doorway. Original map only; actual access unverified.':points?'Original-map reference walk; current position, facing, access and traversal unverified.':goal.guideVariantReference?'Objective marker on an alternate original reference view; active map state, access and exact path unverified.':'Next objective marker · original-map position; exact walking path unverified.';
      if(journey?.partial&&(departing||arriving))info.textContent+=' Partial journey: '+(points?'other room’s walking segment unavailable.':'no supported walking segment on this floor.');
     }
    }
@@ -980,6 +993,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,regionalFeatureReferences,centerMoveServiceReference};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

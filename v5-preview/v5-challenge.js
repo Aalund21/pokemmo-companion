@@ -248,6 +248,7 @@ const guideMapAliases=Object.freeze({
  'hoenn-magma-approach':["hoenn:magma-hideout","npc:hoenn:magma-hideout:maxie-18","trainers"],
  'hoenn-aqua-approach':["hoenn:aqua-hideout","npc:hoenn:aqua-hideout:aqua-admin-matt-9","trainers"],
  'johto-basement-key':["johto:goldenrod-radio-tower","npc:johto:goldenrod-radio-tower:executive-petrel-area","trainers"],
+ 'hoenn-route110-rival':['hoenn:route-110','itemfinder','items'],
  'hoenn-petalburg-father':["hoenn:petalburg-city","npc:hoenn:petalburg-city:gym-leader-norman","trainers"],
  'kanto-forest-north':["kanto:viridian-forest","kanto-forest-north","exits"],
  'kanto-rock-tunnel-cross':["kanto:rock-tunnel","kanto-rock-tunnel-cross","exits"],
