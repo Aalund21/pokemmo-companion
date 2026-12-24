@@ -54,32 +54,6 @@
       "status": "historical-review-only"
     },
     {
-      "area": "unova:route-9",
-      "region": "Unova",
-      "historicalId": "hp-up",
-      "name": "HP Up",
-      "location": "Dark grass below the fence",
-      "kind": "item",
-      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified. Secondary historical walkthrough: Southern grass branch approached from Opelucid; not independently verified.",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "unova:route-9",
-      "region": "Unova",
-      "historicalId": "full-restore",
-      "name": "Full Restore",
-      "location": "Southern part of the area beyond the fence",
-      "kind": "item",
-      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
-      "note": "Historical PokeMMO walkthrough lead; current availability and exact tile unverified. Secondary historical walkthrough: Southern branch near cave approach; not independently verified.",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
       "area": "unova:undella-town",
       "region": "Unova",
       "historicalId": "prism-scale",

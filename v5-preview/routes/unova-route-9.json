@@ -59,6 +59,28 @@
       "requires": [],
       "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
       "note": "Source-listed outdoor pickup; exact tile unverified."
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "South of the fence near the Tubeline Bridge gate",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "PokeMMO community walkthrough reports this pickup on a later sweep before entering Challenger’s Cave. Current earlier access not independently reviewed. https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html"
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "Far south of the fence near Challenger’s Cave entrance",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "Reported on a later PokeMMO sweep after HP Up, outside the cave; earlier access not independently reviewed. https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html"
     }
   ],
   "trainers": [
