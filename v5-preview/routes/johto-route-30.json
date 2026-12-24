@@ -54,7 +54,8 @@
       "quantity": null,
       "kind": "item",
       "requires": [],
-      "repeat": "Daily"
+      "repeat": "Every 6 real hours (community report)",
+      "note": "PokeMMO community Apricorn guide reports a one-game-day regrowth (6 real hours). Current cooldown not independently verified. https://forums.pokemmo.com/index.php?/topic/160158-johto-apricorn-guide/"
     },
     {
       "id": "apricorn-box",
@@ -78,7 +79,10 @@
       "location": "Tree west of Mr. Pokémon's home",
       "quantity": null,
       "kind": "item",
-      "requires": []
+      "requires": [],
+      "repeat": "Every 6 real hours (community report)",
+      "note": "PokeMMO community Apricorn guide reports a one-game-day regrowth (6 real hours). Current cooldown not independently verified. https://forums.pokemmo.com/index.php?/topic/160158-johto-apricorn-guide/ Community route guides disagree on Cut being necessary; exact earliest access unverified.",
+      "requirementsUnknown": true
     },
     {
       "id": "mystery-egg",

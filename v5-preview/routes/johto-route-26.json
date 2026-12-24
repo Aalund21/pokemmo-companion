@@ -45,7 +45,9 @@
       "kind": "item",
       "location": "Next to house midway through route",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "repeat": "Every 6 real hours (community report)",
+      "note": "PokeMMO community Apricorn guide reports a one-game-day regrowth (6 real hours). Current cooldown not independently verified. https://forums.pokemmo.com/index.php?/topic/160158-johto-apricorn-guide/"
     },
     {
       "id": "max-elixir",

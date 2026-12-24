@@ -56,10 +56,14 @@
       "id": "apricorn",
       "name": "Grn Apricorn",
       "kind": "item",
-      "location": "Tree, exact tile unverified",
+      "location": "Tree west of the main road across water",
       "quantity": null,
-      "requires": null,
-      "repeat": "Daily"
+      "requires": [
+        "Surf"
+      ],
+      "repeat": "Every 6 real hours (community report)",
+      "note": "PokeMMO community Apricorn guide reports a one-game-day regrowth (6 real hours). Current cooldown not independently verified. https://forums.pokemmo.com/index.php?/topic/160158-johto-apricorn-guide/",
+      "requirementsUnknown": false
     },
     {
       "id": "nugget",

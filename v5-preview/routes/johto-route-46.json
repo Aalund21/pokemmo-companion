@@ -40,7 +40,8 @@
       "location": "Near western side of cave entrance",
       "quantity": null,
       "requires": null,
-      "repeat": "Daily"
+      "repeat": "Every 6 real hours (community report)",
+      "note": "PokeMMO community Apricorn guide reports a one-game-day regrowth (6 real hours). Current cooldown not independently verified. https://forums.pokemmo.com/index.php?/topic/160158-johto-apricorn-guide/"
     },
     {
       "id": "yellow",
@@ -49,7 +50,8 @@
       "location": "Near western side of cave entrance",
       "quantity": null,
       "requires": null,
-      "repeat": "Daily"
+      "repeat": "Every 6 real hours (community report)",
+      "note": "PokeMMO community Apricorn guide reports a one-game-day regrowth (6 real hours). Current cooldown not independently verified. https://forums.pokemmo.com/index.php?/topic/160158-johto-apricorn-guide/"
     },
     {
       "id": "x-speed",
