@@ -7,9 +7,9 @@ const {markerAnnotation}=require('./beta-map-content-links.cjs');
 // Original mesh-supported *reference* approaches using only existing approved
 // catalog metadata. No live collision, story flags, player position or asset
 // processing. Never infer an edge from geometrically close points.
-function referenceWalks(d,v){
+function referenceWalks(d,v,portalKeys=new Set()){
  if(v?.kind!=='native'||!Array.isArray(v.cells)||!Array.isArray(v.markers)||!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32)return [];
- const markers=v.markers.filter(m=>m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
+ const markers=v.markers.filter(m=>(m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)||m.type==='warp'&&portalKeys.has(m.key))&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
  if(markers.length<2||markers.length>40)return [];
  const index=m=>[m.x*32-.5,m.y*32-.5],coord=(x,y)=>y*v.w*32+x,inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<v.w*32&&y<v.h*32;
  const byKey=new Map(),points=new Map(),graph=new Map(),blocked=new Set();
@@ -59,7 +59,7 @@ function referenceWalks(d,v){
   const prev=new Map(starts.map(k=>[k,k])),queue=starts.slice();
   for(let h=0;h<queue.length;h++)for(const n of graph.get(queue[h])||[])if(!prev.has(n)){prev.set(n,queue[h]);queue.push(n)}
   for(const {m:target,starts:ends} of endpoints.slice(i+1)){
-   if(!ends.length||ends.some(k=>starts.includes(k)))continue;
+   if(m.type==='warp'&&target.type==='warp'||!ends.length||ends.some(k=>starts.includes(k)))continue;
    const end=queue.find(n=>ends.includes(n));if(end===undefined)continue;
    const path=[];for(let n=end;;n=prev.get(n)){const p=points.get(n);path.push([p.x+.5,p.y+.5]);if(n===prev.get(n))break;if(path.length>512)break}
    if(path.length<2||path.length>512)continue;
@@ -163,7 +163,7 @@ async function buildCatalog(index){
     if(box[0]>=0&&box[1]>=0&&box[2]<=v.w&&box[3]<=v.h)m.hitbox=box;
    }
   }
-  if(v.matrix==null){const walks=referenceWalks(d,v);if(walks.length)v.referenceWalks=walks;delete v.origin;continue;}
+  if(v.matrix==null)continue;
   const seen=new Set();
   // Adjacent native map chunks are spatial references, never evidence of a walkable boundary.
   for(const c of v.cells)for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
@@ -192,8 +192,22 @@ async function buildCatalog(index){
     if(matches.length===1)matches[0].hitbox=bounds;
    }
   }
-  const walks=referenceWalks(d,v);if(walks.length)v.referenceWalks=walks;
-  delete v.origin;
+ }
+ // Resolve candidate portal approaches only after both exact view destinations
+ // are known. The client still requires a unique canonical prior and goal.
+ for(const a of areas.values()){
+  const views=a.views.filter(v=>v.kind==='native'),portals=new Map(views.map(v=>[v,new Set()]));
+  const eligible=m=>m.type==='warp'&&!m.conditional&&!m.oneWay&&m.destination?.name===a.name&&typeof m.arrivalKey==='string'&&(!m.footprint||m.footprint[0]===1&&m.footprint[1]===1)&&Array.isArray(m.destination.arrival);
+  for(let i=0;i<views.length;i++)for(const to of views.slice(i+1)){
+   const from=views[i];if(from.zone===to.zone)continue;
+   const pairs=[];
+   for(const door of from.markers.filter(m=>eligible(m)&&m.destination.zone===to.zone&&(m.destination.matrix??null)===(to.matrix??null))){
+    const inverse=to.markers.filter(m=>eligible(m)&&m.destination.zone===from.zone&&(m.destination.matrix??null)===(from.matrix??null)&&m.key===door.arrivalKey&&m.arrivalKey===door.key&&m.x===door.destination.arrival[0]&&m.y===door.destination.arrival[1]&&m.destination.arrival[0]===door.x&&m.destination.arrival[1]===door.y);
+    if(inverse.length===1)pairs.push([door,inverse[0]]);
+   }
+   if(pairs.length===1){const [door,back]=pairs[0];portals.get(from).add(door.key);portals.get(to).add(back.key);}
+  }
+  for(const v of a.views){const walks=referenceWalks(d,v,portals.get(v)||new Set());if(walks.length)v.referenceWalks=walks;delete v.origin;}
  }
  const priority=v=>v.label==='Town map'||v.label==='Outdoor map'?0:v.kind==='diagnostic'?1:2;
  // World navigation uses original regional chunk coordinates, not fabricated area positions.
