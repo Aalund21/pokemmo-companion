@@ -72,6 +72,12 @@ function itemFloor(n){
  const hits=n.toUpperCase().match(/\b(?:B[1-9]\d{0,2}F|[1-9]\d{0,2}F)\b/g)||[];
  return new Set(hits).size===1?hits[0]:null;
 }
+// Explicitly different tide variants are not equivalent pickup locations.
+// Do not infer current tide from the original map; only reject contradictions.
+function tideConflict(section,item){
+ const variant=value=>{const states=new Set(typeof value==='string'?[...value.matchAll(/\b(high|low)[ -]tide\b/gi)].map(x=>x[1].toLowerCase()):[]);return states.size===1?[...states][0]:null;};
+ const native=variant(section),source=variant(item?.note);return !!native&&!!source&&native!==source;
+}
 function regionalItemCandidate(m,ref){
  const kind=itemKind(m),name=normalizedItemName(m?.nativeItemName);
  if(!kind||!name||!Array.isArray(ref?.collectibles)||(m.referenceArea!==undefined&&m.referenceArea!==ref.area))return null;
@@ -83,16 +89,16 @@ function regionalItemCandidate(m,ref){
   // pickups, but it cannot override a mismatched source floor or name/kind.
   if(m.referenceCandidate!==true)return null;
   const exact=matches.filter(i=>i.id===m.itemRefId);
-  if(exact.length!==1||exact[0].identityUnknown||exact[0].stageUnresolved)return null;
+  if(exact.length!==1||exact[0].identityUnknown||exact[0].stageUnresolved||exact[0].reportedUnavailable===true||tideConflict(m.section,exact[0]))return null;
   const reviewedFloor=itemFloor(m.referenceFloor),sourceFloor=itemFloor(exact[0].floor);
   if(floor&&m.referenceFloor&&(!reviewedFloor||floor!==reviewedFloor))return null;
   if(sourceFloor&&sourceFloor!==(reviewedFloor||floor))return null;
   return exact[0];
  }
- if(!matches.length||matches.some(i=>i.identityUnknown||i.stageUnresolved))return null;
+ if(!matches.length||matches.some(i=>i.identityUnknown||i.stageUnresolved||i.reportedUnavailable===true))return null;
  const eligible=matches.filter(i=>{
   const sourceFloor=itemFloor(i.floor);
-  return !sourceFloor||sourceFloor===floor;
+  return (!sourceFloor||sourceFloor===floor)&&!tideConflict(m.section,i);
  });
  return eligible.length===1&&matches.length===1?eligible[0]:
   eligible.length===1&&floor&&itemFloor(eligible[0].floor)===floor&&matches.every(i=>!!itemFloor(i.floor))?eligible[0]:null;
@@ -193,7 +199,7 @@ const guideCrossingRefs=Object.freeze({
 function guideWarpMarker(expected,markers){
  if(!expected||!Array.isArray(markers)||markers.filter(m=>m?.key===expected.key).length!==1)return null;
  const m=markers.find(m=>m.key===expected.key);
- if(expected.strictReciprocal&&(m.reciprocal===false||m.conditional||m.oneWay||m.footprint!==undefined&&(!Array.isArray(m.footprint)||m.footprint.length!==2||m.footprint[0]!==1||m.footprint[1]!==1)))return null;
+ if(expected.strictReciprocal&&(m.reciprocal===false||m.conditional||m.oneWay||m.requires!==undefined&&(!Array.isArray(m.requires)||m.requires.length)||m.footprint!==undefined&&(!Array.isArray(m.footprint)||m.footprint.length!==2||m.footprint[0]!==1||m.footprint[1]!==1)))return null;
  return m.type==='warp'&&m.status==='linked'&&m.x===expected.x&&m.z===expected.z&&String(m.target)===String(expected.target)&&Array.isArray(m.arrival)&&m.arrival.length===2&&m.arrival.every((n,i)=>n===expected.arrival[i])?m:null;
 }
 function parseGuideObjective(raw){
@@ -264,19 +270,20 @@ function guideObjectiveDescriptor(ref,raw){
  const rows=kind==='trainers'?ref.trainers:kind==='npcs'?ref.npcs:[...ref.collectibles,...ref.gifts];
  if(!Array.isArray(rows)||rows.filter(r=>r?.id===id).length!==1||!rows.some(r=>r?.id===id&&!r.identityUnknown&&!r.stageUnresolved&&r.reportedUnavailable!==true))return null;
  const hits=[];
- function push(section,key,script,expected,sharedGuideTarget){
+ function push(section,key,script,expected,sharedGuideTarget,giftNpcAlias){
   if(typeof section!=='string'||!/^\d+(?:_\d+)?$/.test(section)||typeof key!=='string'||!key.length||key.length>100||!(Number.isSafeInteger(script)||script==='unresolved'))return;
-  hits.push({section,key,script,expected,id,kind,area:ref.area,region:ref.region,...(sharedGuideTarget?{sharedGuideTarget}:{})});
+  hits.push({section,key,script,expected,id,kind,area:ref.area,region:ref.region,...(sharedGuideTarget?{sharedGuideTarget}:{}),...(giftNpcAlias?{giftNpcAlias:true}:{})});
  }
  if(kind==='items')for(const r of ref.mapObjectiveItemLinks||[])if(r.id===id&&['item','hidden'].includes(r.kind))push(r.section,r.key,r.script,r.kind);
  for(const [key,link] of Object.entries(ref.mapInteractionLinks||{})){
   if(!link||!['gift','interaction'].includes(link.kind))continue;
-  const belongs=kind==='trainers'?link.trainerId===id:kind==='npcs'?link.kind==='interaction'&&(unova?link.id===id:link.npcId===id):unova?
+  const alias=kind==='npcs'&&!unova&&link.kind==='interaction'&&link.giftNpcAliasId===id&&!link.npcId&&!link.trainerId&&!link.tradeId&&!link.shopName&&Array.isArray(link.giftIds)&&link.giftIds.length>0&&new Set(link.giftIds).size===link.giftIds.length&&rows.some(n=>n.id===id&&n.name===link.name&&n.source===link.giftNpcAliasSource&&Array.isArray(n.itemIds)&&n.itemIds.length===link.giftIds.length&&new Set(n.itemIds).size===link.giftIds.length&&n.itemIds.every(id=>link.giftIds.includes(id)&&ref.gifts?.filter(g=>g.id===id&&!g.identityUnknown&&!g.stageUnresolved&&g.reportedUnavailable!==true).length===1));
+  const belongs=kind==='trainers'?link.trainerId===id:kind==='npcs'?link.kind==='interaction'&&(unova?link.id===id:link.npcId===id||alias):unova?
    link.kind==='gift'&&link.id===id||link.kind==='interaction'&&(ref.npcs||[]).filter(n=>n.id===link.id).length===1&&(ref.npcs||[]).some(n=>n.id===link.id&&n.itemIds?.includes(id)):
    Array.isArray(link.giftIds)&&link.giftIds.includes(id);
   if(!belongs)continue;
   const sep=key.indexOf(':');if(sep<=0)continue;
-  push(key.slice(0,sep),unova?key:key.slice(sep+1),link.script,unova?link.kind:'interaction',link.sharedGuideTarget);
+  push(key.slice(0,sep),unova?key:key.slice(sep+1),link.script,unova?link.kind:'interaction',link.sharedGuideTarget,alias);
  }
  if(unova&&kind==='trainers')for(const [script,trainer] of Object.entries(ref.scriptLinks||{}))if(trainer===id&&/^\d+$/.test(script)&&Number.isSafeInteger(Number(script))){
   // A reviewed healing role can enrich an already linked native trainer.
@@ -366,9 +373,9 @@ function guideObjectiveMarker(descriptor,section,markers){
   if(descriptor.expected==='native-trainer')return m.type==='actor';
   if(m.key!==descriptor.key||m.referenceCandidate!==true||m.referenceArea!==undefined&&m.referenceArea!==descriptor.area||descriptor.region!=='Unova'&&m.referenceArea!==descriptor.area)return false;
   if(['item','hidden'].includes(descriptor.expected))return m.itemRefId===descriptor.id&&itemKind(m)===descriptor.expected;
-  return m.referenceKind===descriptor.expected&&(descriptor.kind!=='trainers'||m.referenceTrainer===true)&&(descriptor.kind!=='npcs'||descriptor.region==='Unova'||m.referenceNpc===true)&&(m.type==='actor'||m.type==='object'||m.type==='interactable'||m.type==='background');
+  return m.referenceKind===descriptor.expected&&(descriptor.kind!=='trainers'||m.referenceTrainer===true)&&(descriptor.kind!=='npcs'||descriptor.region==='Unova'||(descriptor.giftNpcAlias===true?m.referenceGift===true&&m.referenceGiftNpcAliasId===descriptor.id:m.referenceNpc===true))&&(m.type==='actor'||m.type==='object'||m.type==='interactable'||m.type==='background');
  });
- return hits.length===1?hits[0]:null;
+ return hits.length===1?(descriptor.giftNpcAlias===true?{...hits[0],referenceMapOnly:true}:hits[0]):null;
 }
 // Reusable farming references are scoped to named locations only. A native
 // berry-tree actor is not proof of the current PokeMMO plot or crop; do not

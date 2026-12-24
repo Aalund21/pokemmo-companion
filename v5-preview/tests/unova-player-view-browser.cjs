@@ -150,7 +150,8 @@ const boot=html.slice(start,end);
 
     if(u.pathname==='/api/map-npc-references'){assert.deepEqual([...u.searchParams],[['region','Kanto'],['area','Route 3']]);return route.fulfill({contentType:'application/json',body:JSON.stringify({region:'Kanto',area:'Route 3',trainers:[{id:'fixture-lass',name:'Lass Janice',team:[{species:null,level:9}]}],gifts:[{name:'Fixture gift'}],shops:[{name:'Fixture shop'}],trades:[{name:'Fixture trade'}],npcs:[{name:'Fixture NPC'}]})})}
     if(u.pathname==='/api/unova-map/v122/catalog'){const body=JSON.stringify(fixture);return route.fulfill({contentType:'application/json',body})}
-    if(/^\/api\/unova-map\/v122\/image\/[0-2]$/.test(u.pathname))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="'+(u.pathname.endsWith('/1')?'blue':'red')+'"/></svg>'});
+    if(/^\/api\/unova-map\/v122\/image\/[0-3]$/.test(u.pathname)){const density=u.pathname.endsWith('/3')?1024:512;return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+density+'" height="'+density+'"><rect width="'+density+'" height="'+density+'" fill="'+(u.pathname.endsWith('/1')?'blue':'red')+'"/></svg>'})}
+
     return route.fulfill({status:404,body:'not found'});
    });
    await page.goto(base+'/unova-local-review.html');
@@ -439,6 +440,28 @@ const boot=html.slice(start,end);
    assert.ok(Math.abs(northPosition.center-.65)<.04&&northPosition.y<20&&northPosition.height<=13,JSON.stringify(northPosition));
    assert.ok(Math.abs(northPosition.y+northPosition.height/2-northHitbox.y-northHitbox.height/2)<=8,'Label stays on the north exit tiles');
    assert.equal(await hosted.locator('[data-connection-label="nuvema-trees"]').count(),0);
+   assert.equal(await hosted.locator('#hostedMapCanvas').evaluate(c=>c.width),512);
+   // An authorized higher-density image uses the same map coordinates, and
+   // a clean no-import view can use all its pixels instead of clipping them.
+   fixture.areas.find(a=>a.name==='Nuvema Town').views[0].cells[0].id=3;
+   fixture.areas.find(a=>a.name==='Nuvema Town').views.push({label:'Mixed density fixture',kind:'native',zone:501,w:2,h:1,cells:[{x:0,y:0,id:3,size:1},{x:1,y:0,id:0,size:1}],markers:[]});
+   await page.goto(base+'/unova-local-review.html?region=Unova&area=Nuvema+Town');
+   await hosted.locator('#hostedMapCanvas[data-high-density]').waitFor({state:'attached'});
+   await hosted.locator('[data-connection-label="verified:nuvema-north"]').waitFor();
+   assert.equal(await hosted.locator('#hostedMapCanvas').evaluate(c=>c.width),1024);
+   const hdPosition=await inMap('verified:nuvema-north'),hdHitbox=await connectionBox('verified:nuvema-north','pin');
+   assert.ok(Math.abs(hdPosition.center-northPosition.center)<.01,'Density never moves a logical destination');
+   assert.ok(Math.abs(hdHitbox.width/hdHitbox.canvasWidth-northHitbox.width/northHitbox.canvasWidth)<.002);
+   assert.equal(await hosted.locator('[data-connection-label="nuvema-trees"]').count(),0);
+   await hosted.getByLabel('Original image size').click();
+   assert.equal(await hosted.locator('#hostedMapCanvas').evaluate(c=>c.clientWidth),1024);
+   await hosted.getByLabel('Fit map').click();
+   await hosted.getByLabel('Map section').selectOption('1');
+   await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   assert.equal(await hosted.locator('#hostedMapCanvas').evaluate(c=>c.width),1024);
+   assert.equal(await hosted.locator('#hostedMapCanvas[data-high-density]').count(),0,'Mixed sources must not be called HD');
+   await hosted.getByLabel('Map section').selectOption('0');
+   await hosted.locator('[data-connection-label="verified:nuvema-north"]').waitFor();
    await hosted.locator('[data-connection-pin="verified:nuvema-north"]').click();
    await hosted.getByRole('heading',{name:'Route 1',exact:true}).waitFor();
    // All four regions open from the authenticated hosted fixture without file selection.

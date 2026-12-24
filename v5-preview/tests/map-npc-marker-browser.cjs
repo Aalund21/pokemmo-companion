@@ -748,6 +748,70 @@ const {chromium}=require('playwright');
      assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next objective/);
      await page.evaluate(()=>reviewedCorridorView.dispose());
     }
+    // First objective in a named entrance room: use the actual canonical
+    // Rare Candy record and the reviewed Old Chateau dining-room reciprocal
+    // doorway, without claiming the player already walked to that entrance.
+    {
+     const area='Old Chateau',region='Sinnoh',code='CPUE',ref=readFirst(area,region),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+     const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','rare-candy']));assert.equal(goal.section,'296');
+     const r=R.regionalRecords.find(x=>x.code===code&&x.section===goal.section&&x.key===goal.key&&x.id===goal.id);assert(r);
+     const marker=regionalMarkerAnnotation(code,goal.section,{...r,nativeItemName:r.originalName||r.name});
+     const directory={names:{295:'Old Chateau · section 295',296:'Old Chateau · Dining area'},groups:{[area]:['295','296']},unit:32},release='a'.repeat(64);
+     const room=(w,markers)=>({bounds:[0,0,w,1],complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*1024,3).toString('base64'),cells:[{x:0,z:0,w,h:1}],markers});
+     const rooms={295:room(1,[{key:'w2',type:'warp',status:'linked',x:9,z:5,target:'296',arrival:[19,11]}]),296:room(2,[{key:'w0',type:'warp',status:'linked',x:19,z:11,target:'295',arrival:[9,5]},marker])};
+     for(const state of ['first','prior','stale']){
+      await page.evaluate(async ({state,code,region,rooms,release,directory,goal})=>{
+       document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+       if(state==='stale'){rooms[295].markers[0].x=10;rooms[296].markers[0].arrival=[10,5];}
+       const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+       const targets={goal,hasPrior:state==='prior'},entranceJourney=await api.planGuideEntranceConnection({client,region:code,release,directory,targets});
+       window.namedEntryView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{...targets,entranceJourney},onBack:()=>{},onLegacy:()=>{}});return namedEntryView.open('296');
+      },{state,code,region,rooms,release,directory,goal});
+      await page.locator('[data-guide-objective-pin]').waitFor();
+      if(state==='first'){
+       const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});
+       assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+       assert.match(await page.locator('[data-guide-reference-path]').getAttribute('aria-label'),/documented entrance/);
+      }else assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+      await page.evaluate(()=>namedEntryView.dispose());
+     }
+    }
+    // The last completed Route 32 gift leads first to the reviewed
+    // Pokémon Center door, then the actual Union Cave exit, not an empty map.
+    {
+     const area='Route 32',region='Johto',code='IPKE',ref=readFirst(area,region),Q=require('../v5-map-npc-card.js');
+     const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits','handoff:johto:union-cave'])),prior=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','lure']));
+     assert.equal(prior.section,'169');assert.equal(goal.section,'36');
+     const marker=regionalMarkerAnnotation(code,'169',{type:'object',key:'o6',x:1,z:18,graphics:328,script:3,role:'Native object — role unverified',movement:0,nativeRecordedFacing:'east'});
+     assert.equal(Q.guideObjectiveMarker(prior,'169',[marker]),marker);
+     const directory={names:{169:'Route 32 · Pokémon Center 1F',36:'Route 32',99:'Union Cave'},groups:{[area]:['169','36'],'Union Cave':['99']},unit:32},release='a'.repeat(64);
+     const room=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h}],markers}};
+     const rooms={169:room([0,0,1,1],[marker,{key:'w0',type:'warp',status:'linked',x:8,z:19,target:'36',arrival:[468,418]}]),36:room([14,13,15,14],[{key:'w3',type:'warp',status:'linked',x:468,z:418,target:'169',arrival:[8,19]},goal.goal]),99:room([0,1,1,2],[goal.reciprocal])};
+     for(const state of ['full','partial','blocked']){
+      await page.evaluate(async ({state,code,region,rooms,release,directory,goal,prior})=>{
+       document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+       if(state==='partial')rooms[169].walkGrid=btoa(String.fromCharCode(...new Uint8Array(1024)));
+       if(state==='blocked')rooms[36].markers[0].requires=['Cut'];
+       const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+       const targets=await api.verifyGuideExitTargets({client,region:code,release,directory,targets:{goal,prior,hasPrior:true}}),portalJourney=await api.planGuidePortalConnection({client,region:code,release,directory,targets});
+       window.exitLegView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{...targets,portalJourney},onBack:()=>{},onLegacy:()=>{}});return exitLegView.open(portalJourney?.from||goal.section);
+      },{state,code,region,rooms,release,directory,goal,prior});
+      await page.locator('[data-guide-objective-pin]').waitFor();
+      if(state!=='blocked'){
+       assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next room/);
+       if(state==='full')await page.locator('[data-guide-reference-path]').waitFor({state:'attached'});else assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+       await page.evaluate(()=>exitLegView.open('36'));
+       await page.locator('[data-guide-objective-pin][aria-label*="Next exit"]').waitFor();
+       const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});
+       assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+       if(state==='partial')assert.match(await page.locator('[data-guide-reference-path]').getAttribute('aria-label'),/partial journey/);
+      }else{
+       assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next exit/);
+       assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+      }
+      await page.evaluate(()=>exitLegView.dispose());
+     }
+    }
     // Dojo balls are different selected objects, but the reward choice is exclusive.
     const dojo=storyActors.filter(r=>r.code==='BPRE'&&r.section==='14_2'&&['object4','object5','object6'].includes(r.key)).map(r=>{
      const {key,type,script,role,x,z,graphics,nativeTrainerName,nativeTrainerClass}=r;
