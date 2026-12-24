@@ -335,6 +335,8 @@ function guideMapProgressContext(run,route,history,completedKeys,now=Date.now())
  const prior=visit.valid&&last.length===1&&last[0].areaId===route.id&&completedKeys.has(last[0].objective)&&latest>boundary?[last[0].objective]:[];
  return {prior,hasPrior};
 }
+// Exact existing mandatory encounter/reward keys mapped to scene-only rooms.
+const mandatoryRoomMap=Object.freeze({"kanto:rocket-game-corner|items|silph-scope-18":{"region":"Kanto","name":"Silph Scope","room":"hideout-scope","itemKind":"reward"},"sinnoh:floaroma-meadow|items|works-key":{"region":"Sinnoh","name":"Works Key","room":"meadow-works-key","itemKind":"reward"},"sinnoh:floaroma-meadow|trainers|npc:sinnoh:floaroma-meadow:galactic-grunt-a":{"region":"Sinnoh","name":"Galactic Grunt A","room":"meadow-grunt-first"},"sinnoh:floaroma-meadow|trainers|npc:sinnoh:floaroma-meadow:galactic-grunt-b":{"region":"Sinnoh","name":"Galactic Grunt B","room":"meadow-grunt-second"},"johto:ecruteak-city|trainers|npc:johto:ecruteak-city:rocket-grunt":{"region":"Johto","name":"Rocket Grunt","room":"ecruteak-rocket-scene"},"hoenn:slateport-city|trainers|npc:hoenn:slateport-city:grunt-1":{"region":"Hoenn","name":"Team Aqua Grunt","room":"slateport-aqua-first"},"hoenn:slateport-city|trainers|npc:hoenn:slateport-city:grunt-2":{"region":"Hoenn","name":"Team Aqua Grunt","room":"slateport-aqua-second"},"hoenn:seafloor-cavern|trainers|npc:hoenn:seafloor-cavern:aqua-admin-archie-deepest-room":{"region":"Hoenn","name":"Aqua Admin Archie","room":"seafloor-archie-scene"},"hoenn:route-119|trainers|npc:hoenn:route-119:rival-brendan-may":{"region":"Hoenn","name":"Rival Brendan / May","room":"route119-rival-scene"}});
 function guideMapObjectiveKey(route,key,visit=null){
  if(!route?.id)return null;
  const scoped=(kind,id)=>Array.isArray(route[kind])&&route[kind].filter(x=>x.id===id).length===1?JSON.stringify([route.id,kind,id]):null;
@@ -342,6 +344,11 @@ function guideMapObjectiveKey(route,key,visit=null){
  if(typeof key!=='string'||key.length>500)return null;
  let row;try{row=JSON.parse(key)}catch{return null}
  if(!Array.isArray(row)||row.length!==3||row[0]!==route.id||JSON.stringify(row)!==key)return null;
+ const roomKey=row.join('|'),scene=Object.hasOwn(mandatoryRoomMap,roomKey)&&mandatoryRoomMap[roomKey];
+ if(scene){
+  const hits=Array.isArray(route[row[1]])?route[row[1]].filter(x=>x.id===row[2]):[];
+  return scene.region===route.region&&hits.length===1&&hits[0].name===scene.name&&(!scene.itemKind||hits[0].kind===scene.itemKind)&&!hits[0].identityUnknown&&!hits[0].stageUnresolved?JSON.stringify([route.id,'rooms',scene.room]):null;
+ }
  // Map-only link for this exact story reward; its existing collection key
  // and progression remain unchanged. No generic conversion of rewards.
  if(route.id==='hoenn:mt-pyre'&&route.region==='Hoenn'&&row[1]==='items'&&row[2]==='summit-magma-emblem-3'&&route.items?.filter(x=>x.id===row[2]).length===1&&route.items.some(x=>x.id===row[2]&&x.name==='Magma Emblem'&&x.kind==='reward'))return JSON.stringify([route.id,'npcs','interaction:hoenn:mt-pyre:summit-elder']);

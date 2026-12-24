@@ -120,6 +120,7 @@
   // Original portal metadata confirms section identity, not present-day access.
   ["Hoenn","Artisan Cave","24_99","Artisan Cave","Artisan Cave · B1F","Artisan Cave · B1F entrance"],
   ["Johto","Mt. Mortar","119","Mt. Mortar","Mt. Mortar · section 119","Mt. Mortar · Entrance floor"],
+  ["Johto","Ecruteak Dance Theater","86","Ecruteak City","Ecruteak City · section 86","Ecruteak City · Dance Theater"],
   ["Johto","Battle Frontier","272","Battle Frontier","Battle Frontier · section 272","Battle Frontier · Outdoor plaza"],
   ["Sinnoh","Battle Frontier","559","Battle Frontier","Battle Frontier · section 559","Battle Frontier · Outdoor plaza"],
   ["Sinnoh","Solaceon Ruins","226","Solaceon Ruins","Solaceon Ruins · section 226","Solaceon Ruins · Main entrance"]
@@ -1130,15 +1131,15 @@
    const sceneAlternate=sceneRoom?root.V5MapNpcCard?.guideRoomAlternateAppearance?.(guideTargets.goal,id,nativeMarkers):null;
    for(const m of nativeMarkers){
     const kind=root.V5MapNpcCard?.itemKind?.(m);
-    const phase=m.referenceSharedTilePhase===true&&m.referenceMapOnly===true&&m.referenceNpc===true;
+    const phase=m.referenceSharedTilePhase===true&&m.referenceMapOnly===true&&(m.referenceNpc===true||m.referenceTrainer===true)&&m.referenceKind==="interaction";
     if(m.referenceCandidate!==true||(!phase&&(!kind||!m.nativeItemName))||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
     const key=m.x+','+m.z;const items=tileItems.get(key)||[];
-    if(!items.some(n=>n.key===m.key||n.nativeItemName===m.nativeItemName&&root.V5MapNpcCard.itemKind(n)===kind))items.push(m);
+    if(!items.some(n=>n.key===m.key||!phase&&!!kind&&n.nativeItemName===m.nativeItemName&&root.V5MapNpcCard.itemKind(n)===kind))items.push(m);
     tileItems.set(key,items);
    }
    const spriteFor=m=>m.type==='object'?(p.facingSprites?.[region]?.[m.graphics]?.[m.nativeInitialFacing]||p.sprites?.[region]?.[m.graphics]):null;
    function cardMarker(m,sp,title){
-    return {type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceTrainer:m.referenceTrainer,referenceGift:m.referenceGift,referenceNpc:m.referenceNpc,referenceTrade:m.referenceTrade,referenceShop:m.referenceShop,referenceStock:m.referenceStock,referenceSharedTilePhase:m.referenceSharedTilePhase,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z};
+    return {type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceTrainer:m.referenceTrainer,referenceGift:m.referenceGift,referenceNpc:m.referenceNpc,referenceTrade:m.referenceTrade,referenceShop:m.referenceShop,referenceStock:m.referenceStock,referenceSharedTilePhase:m.referenceSharedTilePhase,referenceMapOnly:m.referenceMapOnly,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z};
    }
    function inspect(m,sp,title){
     if((m.type==='object'||(m.referenceCandidate===true&&m.referenceKind==='interaction')||root.V5MapNpcCard?.itemKind?.(m))&&npc){
@@ -1220,7 +1221,7 @@
      const sprite=el('img','',info);sprite.src=appearance.src;sprite.alt=name+' · original map appearance';sprite.dataset.guideSceneAppearance='';
      sprite.style.cssText='vertical-align:middle;object-fit:contain;width:30px;height:38px;margin-right:7px;image-rendering:pixelated';
     }
-    const refNote=el('span',guideTargets.goal.message+(guideTargets.goal.roomOnly?' Reference room; current platform state and exact walking path unverified.':' Moving story scene; exact position and walk unverified.'),info);refNote.dataset.guideRoomReference='';
+    const refNote=el('span',guideTargets.goal.message+(guideTargets.goal.roomOnly?' Reference room; current access and exact walking path unverified.':' Moving story scene; exact position and walk unverified.'),info);refNote.dataset.guideRoomReference='';
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(arrival&&!sceneRoom&&!((departing||arriving)&&goal)){

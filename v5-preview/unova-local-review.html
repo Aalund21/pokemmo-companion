@@ -39,7 +39,7 @@ if(guideEmbed){
    const scene=[...host.querySelectorAll('[data-guide-scene-appearance]')].find(visible);
    const room=[...host.querySelectorAll('[data-guide-room-reference]')].find(visible);
    const trigger=[...host.querySelectorAll('[data-guide-scene-trigger]')].find(visible);
-   const state=line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?'pin':trigger?'trigger':scene?'scene':room?'room':'unavailable';
+   const state=line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-story-landmark')?'landmark':'pin'):trigger?'trigger':scene?'scene':room?'room':'unavailable';
    if(state===prior)return;prior=state;
    window.parent.postMessage({type:'pokemmo:guide-map-presentation-v1',query:location.search,state},location.origin);
   };
@@ -834,7 +834,20 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  }
  function guideGoalHits(a){
   if(!guideTargets?.goal||a?.name!==guideFrom)return [];
-  return a.views.flatMap((v,i)=>{const marker=window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.goal,v.zone,v.markers||[]);return marker?[{i,v,marker}]:[]});
+  return a.views.flatMap((v,i)=>{
+   const Q=window.V5MapNpcCard,d=guideTargets.goal,marker=Q?.guideObjectiveMarker?.(d,v.zone,v.markers||[]);
+   if(!marker)return [];
+   if(marker.guideStoryLandmark){
+    if(catalog.version!=='v122'||!Q.guideStoryLandmarkView(d,v))return [];
+    if(marker.guideStoryLandmarkDoor){
+     const target=resolveConnection(marker),backView=target?.area.views[target.index];
+     if(target?.area!==a||!Q.guideStoryLandmarkView(d,backView,true))return [];
+     const back=Q.guideStoryLandmarkBack(d,backView.zone,backView.markers||[]),source=back&&resolveConnection(back);
+     if(source?.area!==a||source.index!==i)return [];
+    }
+   }
+   return [{i,v,marker}];
+  });
  }
  function guideGoalMarker(a,v){
   const hits=guideGoalHits(a);return hits.length===1&&hits[0].v===v?hits[0].marker:null;
@@ -903,7 +916,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(catalog.version!=='v122'||a?.name!==guideFrom||guideApproach||guideTo||!guideTargets?.prior)return null;
   const goals=guideGoalHits(a),priors=a.views.flatMap((v,i)=>{const marker=window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.prior,v.zone,v.markers||[]);return marker?[{i,v,marker}]:[]});
   if(goals.length!==1||priors.length!==1)return null;
-  const from=priors[0],to=goals[0];if(from.v===to.v||from.v.zone===to.v.zone||from.v.kind!=='native'||to.v.kind!=='native')return null;
+  const from=priors[0],to=goals[0];if(to.marker.guideStoryLandmark||from.marker.guideStoryLandmark||from.v===to.v||from.v.zone===to.v.zone||from.v.kind!=='native'||to.v.kind!=='native')return null;
   const pair=meshPortalPair(a,from.v,to.v);if(!pair)return null;
   const [door,back]=pair,first=meshSegment(from.v,from.marker,door),last=meshSegment(to.v,back,to.marker);
   return first||last?{from,to,door,back,first,last,partial:!(first&&last)}:null;
@@ -949,8 +962,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     else drawReferenceCorridor(meshReference(area,v,m)||meshEntrance(area,v,m),v);
     const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';
     pin.setAttribute('role','img');pin.setAttribute('aria-label',departing?'Next room · original-map doorway, current access unverified':'Next objective · original-map reference location, current placement unverified');
+    if(m.guideStoryLandmark){pin.dataset.guideStoryLandmark='';pin.setAttribute('aria-label','Original story landmark; exact battle tile unverified');}
     pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.boxShadow='0 0 0 1px #14273b';
     pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+    if(m.guideStoryLandmark)return m.guideStoryLandmark;
     if(departing||arriving)return (departing?'Next room: '+journey.to.v.label+'. Tap its doorway. ':'Next objective in this room. ')+(journey.partial?((departing?journey.first:journey.last)?'Partial journey; other room’s walking segment unavailable.':'Partial journey; no supported walking segment on this floor.'):'Original-map reference only; actual access unverified.');
     return;
    }
