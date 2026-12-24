@@ -187,12 +187,34 @@ const {chromium}=require('playwright');
      return bikeView.open('182');
     },bike);
     await page.getByRole('heading',{name:'Bike Shop · 182'}).waitFor();
+    assert.equal(await page.getByRole('button',{name:/PokeMMO area references/}).count(),0);
     await page.getByRole('button',{name:'Inspect Bike Shop owner',exact:true}).click();
     await card.getByText('Loading interaction reference…',{exact:true}).waitFor({state:'hidden'});
     value=await card.innerText();assert.match(value,/Bike Shop owner[\s\S]+Bicycle/);assert.doesNotMatch(value,/Coin Case|Fashion Case|SquirtBottle|Gracidea|Radio Card/);await card.getByRole('button',{name:'Close NPC card'}).click();
     await page.getByRole('button',{name:'Inspect Other NPC',exact:true}).click();
     await read(/What happens here hasn’t been verified yet/);
     await page.evaluate(()=>bikeView.dispose());
+    // Move services belong to the actual center area, not a bike shop room.
+    await page.evaluate(()=>{
+     document.querySelector('main').replaceChildren();
+     const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'76':'Goldenrod City'},groups:{'Goldenrod City':[76]},unit:32};
+     const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+     const client=api.createClient(async url=>{
+      if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+      return json({schema:1,release,region:'IPKE',sectionId:'76',payload:{sectionId:'76',region:'IPKE',section:{bounds:[0,0,1,1],cells:[],markers:[]},images:{}}});
+     });
+     window.goldenView=api.mount({host:document.querySelector('main'),regionName:'Johto',release,directory,client,onBack:()=>{},onLegacy:()=>{}});
+     return goldenView.open('76');
+    });
+    await page.getByRole('heading',{name:'Goldenrod City · 76'}).waitFor();
+    await page.locator('summary').filter({hasText:'PokeMMO references'}).click();
+    await page.getByRole('button',{name:/PokeMMO area references/}).click();
+    const johtoServices=page.getByRole('dialog',{name:'PokeMMO area references'});
+    await johtoServices.waitFor();
+    assert.match(await johtoServices.innerText(),/Move Maniac[\s\S]+separate Johto shard master is not established/);
+    assert.doesNotMatch(await johtoServices.innerText(),/Regional Move Master:/);
+    await johtoServices.getByRole('button',{name:'Close',exact:true}).click();
+    await page.evaluate(()=>goldenView.dispose());
     // A reviewed replacement must identify the original marker exactly.
     // A second ball with the same original-game name remains unlinked.
     const original={type:'object',key:'object5',x:19,z:2,script:'unresolved',graphics:59,role:'Item ball appearance',nativeItemName:'Max Revive'};
@@ -209,6 +231,12 @@ const {chromium}=require('playwright');
      return petalView.open('0_0');
     },{corrected,wrong});
     await page.getByRole('heading',{name:'Petalburg City · 0_0'}).waitFor();
+    await page.locator('summary').filter({hasText:'PokeMMO references'}).click();
+    await page.getByRole('button',{name:/PokeMMO area references/}).click();
+    const hoennServices=page.getByRole('dialog',{name:'PokeMMO area references'});
+    await hoennServices.waitFor();
+    assert.match(await hoennServices.innerText(),/Move Maniac[\s\S]+Regional Move Master[\s\S]+Exact NPC position is not verified/);
+    await hoennServices.getByRole('button',{name:'Close',exact:true}).click();
     await page.getByRole('button',{name:'Inspect Revive',exact:true}).click();
     await read(/Revive[\s\S]+Visible pickup[\s\S]+North side of northeastern pond/);
     await page.getByRole('button',{name:'Inspect Max Revive',exact:true}).click();

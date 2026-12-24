@@ -1462,3 +1462,27 @@ test('reusable farm sites are separate area references; native berry actors neve
  assert.equal(berryMarkerReference('Johto',{...native,role:'Apricorn tree interaction'},{region:'Johto',area:'Route 29'}),null);
  for(const key of ['plotId','coordinate','x','z','available','currentCrop','placement'])assert.equal(Object.hasOwn(source,key),false);
 });
+
+test('move services are exact center-area references, not fabricated NPC markers or Johto shard tutors',()=>{
+ const {centerMoveServiceReference,regionalFeatureReferences}=require('../v5-incremental-map-viewer.js');
+ const {regionalActorRecords}=require('../beta-map-content-links.cjs');
+ const codes={Kanto:'BPRE',Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'};
+ let count=0;
+ for(const [region,code] of Object.entries(codes)){
+  const areas=[...new Set(regionalActorRecords.filter(r=>r.code===code&&r.serviceKind==='heal'&&r.serviceLocation.startsWith('Pokémon Center')).map(r=>r.area))];
+  for(const area of areas){
+   const ref=centerMoveServiceReference(region,area);assert(ref,region+'/'+area);count++;
+   assert.match(ref.note,/Move Maniac/);assert.match(ref.note,/Exact NPC position is not verified/);
+   assert.equal(ref.note.includes('Regional Move Master:'),region!=='Johto');
+   assert.equal(regionalFeatureReferences(region,area).filter(r=>r.id===ref.id).length,1);
+   for(const key of ['x','y','z','key','section','marker','npcId','available'])assert.equal(Object.hasOwn(ref,key),false);
+   assert.equal(centerMoveServiceReference(region,area+' · unrelated'),null);
+  }
+ }
+ assert.equal(count,63);
+ assert.equal(centerMoveServiceReference('Johto','Route 29'),null);
+ assert.equal(centerMoveServiceReference('Kanto','Pallet Town'),null);
+ assert.equal(centerMoveServiceReference('Unova','Nacrene City'),null); // existing hosted center reference
+ assert.equal(centerMoveServiceReference('__proto__','Route 4'),null);
+ assert.equal(centerMoveServiceReference('Kanto','Azalea Town'),null);
+});

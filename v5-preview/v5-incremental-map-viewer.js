@@ -495,6 +495,21 @@
   Sinnoh:{'Route 221':'Galvantula','Route 225':'Banette','Fuego Ironworks':'Hypno','Iron Island':'Golurk','Eterna Forest':'Scolipede','Route 207':'Mandibuzz','Route 217':'Absol'}
  });
  const halloweenHubAreas=Object.freeze({Kanto:'Lavender Town',Johto:'Ecruteak City',Hoenn:'Fallarbor Town',Sinnoh:'Solaceon Town'});
+ // Official PokeMMO changes place move services in healing centers. Restrict
+ // the reference to named, reviewed center areas; it is not an actor pin.
+ // The four regional masters predate Johto, so only the Move Maniac is
+ // listed there (official Johto healing-center update).
+ const moveServiceAreas=Object.freeze({"Kanto":["Celadon City","Cerulean City","Cinnabar Island","Five Island","Four Island","Fuchsia City","Indigo Plateau","Lavender Town","Pewter City","Route 10","Route 4","Saffron City","Seven Island","Six Island","Three Island","Two Island","Vermilion City","Viridian City"],"Johto":["Azalea Town","Blackthorn City","Cherrygrove City","Cianwood City","Ecruteak City","Frontier Access","Goldenrod City","Mahogany Town","Mt. Silver","Olivine City","Route 32","Safari Zone Gate","Violet City"],"Hoenn":["Battle Frontier","Dewford Town","Ever Grande City","Fallarbor Town","Fortree City","Lavaridge Town","Lilycove City","Mauville City","Mossdeep City","Oldale Town","Pacifidlog Town","Petalburg City","Rustboro City","Slateport City","Sootopolis City","Verdanturf Town"],"Sinnoh":["Canalave City","Celestic Town","Eterna City","Fight Area","Floaroma Town","Hearthome City","Jubilife City","Oreburgh City","Pastoria City","Resort Area","Sandgem Town","Snowpoint City","Solaceon Town","Sunyshore City","Survival Area","Veilstone City"]});
+ function centerMoveServiceReference(region,area){
+  if(!own(moveServiceAreas,region)||!moveServiceAreas[region].includes(area))return null;
+  const general='https://forums.pokemmo.com/index.php?/topic/123296-changelog-29072020/';
+  const guide='https://forums.pokemmo.com/index.php?/topic/157054-pokemmo-tutor-moves-listing-and-requirements-2nd-edition/';
+  const johto=region==='Johto';
+  return {id:'center-moves-'+region.toLowerCase()+'-'+area.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:johto?'Move Maniac · Pokémon Center':'Move-learning services · Pokémon Center',kind:'Service reference',
+   note:(johto?'Move Maniac: relearn eligible level-up moves or forget moves. A separate Johto shard master is not established by these sources.':'Move Maniac: relearn eligible level-up moves or forget moves. Regional Move Master: offers region-specific moves for materials, subject to unlocks.')+' Check the current NPC menu for availability, badge requirements and cost. Exact NPC position is not verified.',
+   sources:johto?[general,'https://forums.pokemmo.com/index.php?/topic/159797-pokemmo-heartgoldsoulsilver-12082023/']: [general,guide],
+   historical:false,scope:'Official service class, reviewed center area only; no actor identity, tile or access claim.'};
+ }
  function regionalFeatureReferences(region,area,reference=root.V5RaidReference){
   if(typeof area!=='string')return [];
   const entries=(Array.isArray(reference?.rows)?reference.rows:[]).filter(r=>r.region===region&&r.area===area).map(r=>({name:r.boss+' permanent raid',kind:'Raid reference',note:r.notes,sources:[r.source,r.extra].filter(Boolean),historical:false}));
@@ -530,6 +545,7 @@
   if(halloweenHubAreas[region]===area)entries.push({name:'Halloween event hub',kind:'Past seasonal service',note:'In the 2026 event, the nearby Pumpking and swarm turn-in NPC were reported here. This is not a current event or exact encounter tile.',sources:['https://forums.pokemmo.com/index.php?/topic/201445-changelog-halloween-2026/', 'https://mmobreeder.com/events/halloween'],historical:true});
   const farmRef=root.V5MapNpcCard?.berryPlotReference||(typeof module==='object'&&module.exports&&typeof require==='function'?require('./v5-map-npc-card.js').berryPlotReference:null);
   const farm=farmRef?.(region,area);if(farm)entries.push(farm);
+  const moveService=centerMoveServiceReference(region,area);if(moveService)entries.push(moveService);
   return entries;
  }
  function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=null,onStale=()=>{},initial=null,guideTargets=null}){
@@ -927,6 +943,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,regionalFeatureReferences};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,regionalFeatureReferences,centerMoveServiceReference};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
