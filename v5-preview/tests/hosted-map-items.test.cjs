@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,400);
- assert.equal(new Set(records.map(r=>r.key)).size,400);
+ assert.equal(records.length,409);
+ assert.equal(new Set(records.map(r=>r.key)).size,409);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -1061,6 +1061,7 @@ test('source-reviewed story actions point to their exact mapped NPC or destinati
  const {records,regionalActorRecords,markerAnnotation,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
  const cases=[
  ['unova:accumula-town','accumula-center','npcs','398','398:actor:2'],
+ ['unova:nacrene-city','nacrene-dark-stone','npcs','16','16:actor:13'],
  ['johto:dragon-s-den','dragon-den-trial','items','288','o0'],
  ['unova:celestial-tower','celestial-bell','npcs','342','342:actor:0'],
  ['hoenn:route-104','briney-transport','npcs','17_0','object0'],
@@ -1108,7 +1109,7 @@ test('source-reviewed story actions point to their exact mapped NPC or destinati
  }
  // Those story actions refer to different locations or unresolved state:
  // never substitute an actor's unrelated battle, building or item.
- for(const [area,id] of [['unova:nacrene-city','nacrene-dark-stone'],['johto:goldenrod-city','radio-disguise'],['hoenn:slateport-city','hoenn-slateport-theft'],['sinnoh:team-galactic-hq','sinnoh-hq-saturn']]){
+ for(const [area,id] of [['johto:goldenrod-city','radio-disguise'],['hoenn:slateport-city','hoenn-slateport-theft'],['sinnoh:team-galactic-hq','sinnoh-hq-saturn']]){
   const route=routes.find(r=>r.id===area);assert.equal(C.guideMapObjectiveKey(route,JSON.stringify([area,'guide-action',id])),null);
  }
 });
@@ -1285,6 +1286,7 @@ test('Unova mesh portal segments accept only catalog-authorized door keys, never
  assert.deepEqual(referenceWalks(d,v,new Set(['wrong'])),[]);
  assert.deepEqual(referenceWalks(d,v,new Set(['door'])),[{from:'pickup',to:'door',points:[[1.5,1.5],[2.5,1.5],[2.5,2.5],[3.5,2.5]]}]);
  assert.deepEqual(referenceWalks(d,{...v,markers:[{...item,type:'warp'},door]},new Set(['pickup','door'])),[]);
+ assert.deepEqual(referenceWalks(d,{...v,markers:[{...item,referenceMapOnly:true},door]},new Set(['door'])),[]);
 });
 test('PokeMMO source register exposes only scoped area references, not fabricated tile markers',async()=>{
  const {buildCatalog,areaFeatureReferences}=require('../beta-map-catalog.cjs'),{deflateRawSync}=require('node:zlib');
@@ -1499,5 +1501,47 @@ test('Abandoned Ship Revive cabin is separate from the Dive-only Room 3 Water St
   assert.equal(item.id,id);assert.equal(item.floor,floor);assert.deepEqual(item.requires,requires);
   assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])).key,key);
   assert.equal(regionalMarkerAnnotation('BPEE',section,{...marker,z:marker.z+1}).referenceCandidate,undefined);
+ }
+});
+
+test('reviewed same-script alternate heights collapse only exact hidden item pairs and never invent a route',()=>{
+ const {hiddenHeightAlias}=require('../beta-map-catalog.cjs'),{records,markerAnnotation}=require('../beta-map-content-links.cjs'),{guideObjectiveDescriptor}=require('../v5-map-npc-card.js');
+ const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(source);
+ for(const [area,id,primary,alt,zone,script,anchor,x,z,map,ay,by] of [
+ ['Route 18','pearl-se','387:interactable:2','387:interactable:3',387,8120,[20,22,12,25],652,729,26,-16,-20],
+ ['Opelucid City','repel','120:interactable:6','120:interactable:9',120,8083,[13,5,12,19],428,179,77,0,-16],
+ ['Opelucid City','ultra','120:interactable:7','120:interactable:8',120,8084,[13,4,3,20],419,148,76,0,-16]]){
+  const base={kind:'interactable',script,condition:2,rail:0,x,z,zone,matrix:0,map,conditional:true,anchor};
+  const a={...base,key:primary,y:ay},b={...base,key:alt,y:by},native={[primary]:a,[alt]:b},keys=[primary,alt];
+  assert.equal(hiddenHeightAlias(alt,zone,native,keys),true);
+  for(const bad of [{y:by+1},{script:script+1},{condition:0},{rail:1},{anchor:[...anchor.slice(0,3),anchor[3]+1]},{map:map+1},{x:x+1},{zone:zone+1},{kind:'actor'}])assert.equal(hiddenHeightAlias(alt,zone,{...native,[alt]:{...b,...bad}},keys),false);
+  assert.equal(hiddenHeightAlias(alt,zone,native,[alt]),false);
+  assert.equal(hiddenHeightAlias(alt,zone,native,[primary,primary,alt]),false);
+  const annotation=markerAnnotation(area,primary,'interactable',a),ref=lookup(area,'Unova');
+  assert.equal(annotation.itemRefId,id);assert.equal(annotation.referenceMapOnly,true);
+  assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])).key,primary);
+  assert.deepEqual(markerAnnotation(area,alt,'interactable',b),{});
+ }
+ const item=records.find(r=>r.key==='387:interactable:1'),mushroom=records.find(r=>r.key==='331:interactable:4');
+ assert.equal(item.id,'pearl-e');assert.equal(mushroom.id,'mushroom-lab');
+ for(const r of [item,mushroom]){
+  const ref=lookup(r.area,'Unova'),m=markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,anchor:r.anchor});
+  assert.equal(m.itemRefId,r.id);assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',r.id])).key,r.key);
+ }
+ const lenora=records.find(r=>r.key==='16:actor:13');
+ const data={kind:'actor',script:14,sprite:86,anchor:lenora.anchor};
+ assert.equal(markerAnnotation('Nacrene City',lenora.key,'actor',data).referenceMapOnly,true);
+ assert.deepEqual(markerAnnotation('Nacrene City','16:actor:8','actor',{...data,sprite:134,script:2000}),{});
+ assert(!records.some(r=>r.key==='199:actor:6'||r.key==='199:actor:2')); // unrendered
+});
+
+test('all three remaining early Route 3 pickups bind the exact original sprite and current source identity',()=>{
+ const {records,markerAnnotation}=require('../beta-map-content-links.cjs'),{guideObjectiveDescriptor}=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8')),ref=lookup('Route 3','Unova');
+ for(const [key,id,name,sprite] of [['321:actor:29','potion','Potion',210],['321:actor:30','antidote','Antidote',210],['321:actor:19','pok-ball','Poké Ball',110]]){
+  const r=records.find(r=>r.key===key),native={kind:'actor',script:r.script,sprite,anchor:r.anchor};
+  const m=markerAnnotation('Route 3',key,'actor',native);
+  assert.equal(m.itemRefId,id);assert.equal(m.nativeItemName,name);
+  assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])).key,key);
+  assert.deepEqual(markerAnnotation('Route 3',key,'actor',{...native,sprite:sprite===110?210:110}),{});
  }
 });

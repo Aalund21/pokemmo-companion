@@ -224,6 +224,7 @@ const guideMapAliases=Object.freeze({
  'icirrus-freeze-badge':['unova:icirrus-city','npc:unova:icirrus-city:leader-brycen'],
  'opelucid-legend-badge':['unova:opelucid-city','npc:unova:opelucid-city:gym-leader-conditional'],
  'johto-whitney-badge':['johto:goldenrod-city','npc:johto:goldenrod-city:gym-leader-whitney'],
+ 'nacrene-dark-stone':['unova:nacrene-city','interaction:unova:nacrene-city:lenora-story-stone','npcs'],
  'accumula-center':["unova:accumula-town","interaction:unova:accumula-town:juniper-center-intro","npcs"],
  'celestial-bell':["unova:celestial-tower","interaction:unova:celestial-tower:skyla-rooftop-bell","npcs"],
  'briney-transport':["hoenn:route-104","interaction:hoenn:route-104:briney-dewford-boat","npcs"],
