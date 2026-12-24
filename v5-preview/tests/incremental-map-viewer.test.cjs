@@ -243,3 +243,38 @@ test('crossing guide verifies an exact reciprocal native door in the same releas
  snapshots.north=s([goal.reciprocal,goal.reciprocal]);assert.equal(await verifyGuideExitTargets(args),null);
  snapshots.north=s([goal.reciprocal]);assert.equal(await verifyGuideExitTargets({...args,directory:{...directory,names:{...directory.names,north:'Wrong'}}}),null);
 });
+
+test('direct cross-floor Guide path requires a unique reciprocal one-tile door and two original collision approaches',async()=>{
+ const {planGuidePortalConnection,guideReferenceWalk}=require('../v5-incremental-map-viewer.js');
+ const {guideObjectiveMarker}=require('../v5-map-npc-card.js');
+ const directory={unit:1,names:{lower:'House · 1F',upper:'House · 2F'},groups:{House:['lower','upper']}};
+ const start={key:'start',type:'object',script:'unresolved',x:0,z:1,referenceCandidate:true,referenceKind:'item',referenceArea:'House',itemRefId:'prior',nativeItemName:'Potion'};
+ const end={...start,key:'end',x:4,z:2,itemRefId:'goal'};
+ const door={key:'up',type:'warp',status:'linked',x:4,z:2,target:'upper',arrival:[0,1]};
+ const back={key:'down',type:'warp',status:'linked',x:0,z:1,target:'lower',arrival:[4,2]};
+ const g=Buffer.from([0,0,0,0,0,0,1,1,0,0,0,0,1,1,0]).toString('base64');
+ const room=markers=>({section:{bounds:[0,0,5,3],complete_terrain:true,cells:[{x:0,z:0,w:5,h:3}],walkGrid:g,markers}});
+ const rooms={lower:room([start,door]),upper:room([back,end])},calls=[],release='a'.repeat(64),client={async section(region,id,sha){assert.equal(region,'BPRE');assert.equal(sha,release);calls.push(id);return rooms[id]}};
+ const goal={section:'upper',key:'end',script:'unresolved',expected:'item',id:'goal',kind:'items',area:'House',region:'Kanto'},prior={...goal,section:'lower',key:'start',id:'prior'};
+ const args={client,region:'BPRE',release,directory,targets:{goal,prior},matcher:guideObjectiveMarker};
+ const result=await planGuidePortalConnection(args);assert.ok(result);assert.equal(result.release,release);assert.equal(result.from,'lower');assert.equal(result.to,'upper');assert.equal(result.door.key,'up');assert.equal(result.back.key,'down');assert.deepEqual(calls,['lower','upper']);
+ assert.deepEqual(guideReferenceWalk(rooms.lower.section,1,start,door,{portalEndpoints:true}),[[1.5,1.5],[2.5,1.5],[2.5,2.5],[3.5,2.5]]);
+ rooms.upper=room([{...back,arrival:[3,2]},end]);assert.equal(await planGuidePortalConnection(args),null);
+ rooms.upper=room([{...back,reciprocal:false},end]);assert.equal(await planGuidePortalConnection(args),null);
+ rooms.upper=room([{...back,footprint:[2,1]},end]);assert.equal(await planGuidePortalConnection(args),null);
+ rooms.upper=room([back,end,{type:'object',x:2,z:2}]);assert.equal(await planGuidePortalConnection(args),null);
+ rooms.upper=room([back,end]);rooms.lower=room([start,door,{...door,key:'duplicate'}]);assert.equal(await planGuidePortalConnection(args),null);
+ rooms.lower=room([start,door]);assert.equal(await planGuidePortalConnection({...args,directory:{...directory,groups:{House:['lower'],Other:['upper']}}}),null);
+ assert.equal(await planGuidePortalConnection({...args,targets:{goal,prior:null}}),null);
+ const named={...directory,names:{lower:'Old label · 1F',upper:'Old label · 2F'},groups:{'Old label':['lower','upper']}};
+ assert.equal(await planGuidePortalConnection({...args,directory:named}),null);
+ assert.ok(await planGuidePortalConnection({...args,directory:named,areaResolver:(region,name)=>name==='Old label'?'House':name}));
+});
+test('one exact reciprocal portal may use multiple original approaches without relaxing fixed NPC approach rules',()=>{
+ const {guideReferenceWalk}=require('../v5-incremental-map-viewer.js');
+ const a={key:'A',type:'warp',x:0,z:1},b={key:'B',type:'object',x:3,z:1};
+ const s={bounds:[0,0,4,3],complete_terrain:true,walkGrid:Buffer.from([1,0,0,0,0,1,1,0,1,0,0,0]).toString('base64'),markers:[a,b]};
+ assert.equal(guideReferenceWalk(s,1,a,b),null);
+ assert.deepEqual(guideReferenceWalk(s,1,a,b,{portalEndpoints:true}),[[1.5,1.5],[2.5,1.5]]);
+ assert.equal(guideReferenceWalk(s,1,{...a,type:'object'},b,{portalEndpoints:true}),null);
+});

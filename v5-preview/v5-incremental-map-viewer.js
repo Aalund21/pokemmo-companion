@@ -334,7 +334,7 @@
  // Original collision metadata only. A line needs unique or explicitly front-facing orthogonal
  // approaches to two exact source markers on this same complete section.
  // No inference of the current player tile, field abilities, or floor changes.
- function guideReferenceWalk(section,unit,first,last){
+ function guideReferenceWalk(section,unit,first,last,{portalEndpoints=false}={}){
   if(!section?.complete_terrain||![1,32].includes(unit)||!first||!last||first.key===last.key||!Array.isArray(section.bounds)||section.bounds.length!==4||section.bounds.some(n=>!Number.isSafeInteger(n))||typeof section.walkGrid!=='string'||section.walkGrid.length>350000||(section.walkGridUnit||1)!==unit)return null;
   const [x,z,x1,z1]=section.bounds,w=(x1-x)*unit,h=(z1-z)*unit;
   if(w<=0||h<=0||w*h>262144)return null;
@@ -353,25 +353,54 @@
   }
   grid[idx(a)]=0;grid[idx(b)]=0;
   const near=p=>[[p[0]-1,p[1]],[p[0]+1,p[1]],[p[0],p[1]-1],[p[0],p[1]+1]].filter(q=>inside(q)&&grid[idx(q)]);
-  function approach(m,p){
-   const candidates=near(p);if(candidates.length===1)return candidates[0];
-   // For a fixed native actor, use the original recorded front-facing
-   // approach if the conservative collision grid supports it. This is
-   // a reference approach, not a measurement of the player's position.
+  function approaches(m,p){
+   const candidates=near(p);
+   // Only callers with a checked exact reciprocal portal may choose among
+   // its original walkable adjacent tiles. This is one reference approach,
+   // never a measured spawn point or movement across the portal itself.
+   if(portalEndpoints&&m.type==='warp'||candidates.length===1)return candidates;
+   // The existing NPC/pickup rule stays strict: unique or fixed native front.
    const facing=m.type==='object'||m.type==='actor'?
     m.nativeFacingMode==='fixed movement type'?m.nativeInitialFacing:m.movement===0?m.nativeRecordedFacing:null:null;
    const offsets={north:[0,-1],south:[0,1],west:[-1,0],east:[1,0]};
    const offset=typeof facing==='string'&&Object.hasOwn(offsets,facing)?offsets[facing]:null;
-   if(!offset)return null;
-   return candidates.find(q=>q[0]===p[0]+offset[0]&&q[1]===p[1]+offset[1])||null;
+   return offset?candidates.filter(q=>q[0]===p[0]+offset[0]&&q[1]===p[1]+offset[1]):[];
   }
-  const start=approach(first,a),end=approach(last,b);if(!start||!end)return null;
-  const si=idx(start),ei=idx(end);if(si===ei||grid[si]!==grid[ei])return null;
-  const prev=new Int32Array(grid.length).fill(-1),queue=new Int32Array(grid.length);prev[si]=si;queue[0]=si;let head=0,tail=1;
-  while(head<tail){const i=queue[head++];if(i===ei){const points=[];for(let j=i;;j=prev[j]){points.push([j%w+.5,Math.floor(j/w)+.5]);if(j===si)break}return points.reverse()}
+  const starts=approaches(first,a),ends=new Set(approaches(last,b).map(idx));
+  if(!starts.length||!ends.size)return null;
+  const prev=new Int32Array(grid.length).fill(-1),queue=new Int32Array(grid.length);let head=0,tail=0;
+  for(const p of starts){const i=idx(p);if(!portalEndpoints&&ends.has(i))return null;prev[i]=i;queue[tail++]=i}
+  while(head<tail){const i=queue[head++];if(ends.has(i)){const points=[];for(let j=i;;j=prev[j]){points.push([j%w+.5,Math.floor(j/w)+.5]);if(j===prev[j])break}return points.reverse()}
    for(const j of [i%w?i-1:-1,i%w<w-1?i+1:-1,i>=w?i-w:-1,i+w<grid.length?i+w:-1])if(j>=0&&prev[j]===-1&&grid[j]===grid[i]){prev[j]=i;queue[tail++]=j}
   }
   return null;
+ }
+ // A direct room-to-room Guide walk is only an original-reference plan
+ // for a unique, exact one-tile reciprocal portal, with both local
+ // collision legs supported. Fetch only the two relevant sections.
+ async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
+  const goal=targets?.goal,prior=targets?.prior;
+  if(!matcher||!goal?.section||!prior?.section||goal.section===prior.section||goal.kind==='exits'||prior.kind==='exits'||goal.area!==prior.area||goal.region!==prior.region)return null;
+  const from=prior.section,to=goal.section,aGroup=referenceGroup(directory,from),bGroup=referenceGroup(directory,to),unit=directory.unit===1?1:32;
+  if(!aGroup||!bGroup||aGroup.name!==bGroup.name||areaResolver(goal.region,aGroup.name)!==goal.area||!aGroup.ids.includes(to)||!bGroup.ids.includes(from))return null;
+  try{
+   const [p,q]=await Promise.all([client.section(region,from,release,signal),client.section(region,to,release,signal)]);
+   if(signal?.aborted)return null;
+   const a=p.section,b=q.section,first=matcher(prior,from,a.markers),last=matcher(goal,to,b.markers);
+   if(!first||!last)return null;
+   const isPortal=(m,s,dest)=>m?.type==='warp'&&m.status==='linked'&&m.reciprocal!==false&&String(m.target)===dest&&(!m.footprint||m.footprint[0]===1&&m.footprint[1]===1)&&Array.isArray(m.arrival)&&m.arrival.length===2&&m.arrival.every(Number.isSafeInteger)&&!!warpHitBox(m,s,directory.names,unit);
+   const candidates=[];
+   for(const door of a.markers.filter(m=>isPortal(m,a,to))){
+    const returns=b.markers.filter(m=>isPortal(m,b,from)&&m.x===door.arrival[0]&&m.z===door.arrival[1]&&m.arrival[0]===door.x&&m.arrival[1]===door.z);
+    if(returns.length===1)candidates.push([door,returns[0]]);
+   }
+   if(candidates.length!==1)return null;
+   const [door,back]=candidates[0];
+   if(a.markers.filter(m=>m.key===door.key).length!==1||b.markers.filter(m=>m.key===back.key).length!==1)return null;
+   const firstLeg=guideReferenceWalk(a,unit,first,door,{portalEndpoints:true}),secondLeg=guideReferenceWalk(b,unit,back,last,{portalEndpoints:true});
+   if(!firstLeg||!secondLeg)return null;
+   return {release,from,to,door:{key:door.key,x:door.x,z:door.z,target:door.target,arrival:door.arrival},back:{key:back.key,x:back.x,z:back.z,target:back.target,arrival:back.arrival}};
+  }catch{return null}
  }
  function mount(options){
   const {host,regionName,release,directory,client,onBack,onLegacy}=options,doc=host.ownerDocument;
@@ -691,21 +720,25 @@
    exploreArea(id,group,markers);
    const exit=guideTargets?.goal?.kind==='exits';
    const exitValid=!exit||guideTargets.exitRelease===release;
-   const goal=exitValid?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers):null;
-   const previous=guideTargets?.prior?.kind!=='exits'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.prior,id,nativeMarkers):null;
+   const journey=guideTargets?.portalJourney?.release===release?guideTargets.portalJourney:null;
+   const departing=journey?.from===id,arriving=journey?.to===id;
+   const portal=departing?root.V5MapNpcCard?.guideWarpMarker?.(journey.door,nativeMarkers):arriving?root.V5MapNpcCard?.guideWarpMarker?.(journey.back,nativeMarkers):null;
+   const portalValid=portal&&warpHitBox(portal,s,directory.names,unit);
+   const goal=departing?(portalValid?portal:null):exitValid?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers):null;
+   const previous=arriving?(portalValid?portal:null):guideTargets?.prior?.kind!=='exits'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.prior,id,nativeMarkers):null;
    const entryCandidate=exit&&exitValid&&guideTargets.entryVerified&&!guideTargets.hasPrior&&!guideTargets.prior?root.V5MapNpcCard?.guideWarpMarker?.(guideTargets.goal.entry,nativeMarkers):null;
    const entrance=entryCandidate&&warpHitBox(entryCandidate,s,directory.names,unit)?entryCandidate:null;
-   if(goal&&Number.isFinite(goal.x)&&Number.isFinite(goal.z)&&(!exit||warpHitBox(goal,s,directory.names,unit))){
+   if(goal&&Number.isFinite(goal.x)&&Number.isFinite(goal.z)&&(!(exit||departing)||warpHitBox(goal,s,directory.names,unit))){
     const px=goal.x-x*unit+.5,py=goal.z-z*unit+.5;
     if(px>=0&&py>=0&&px<w&&py<h){
      guidePresentation(true);
-     const points=guideReferenceWalk(s,unit,previous||entrance,goal);
-     if(points){
-      const g=draw('g',{'pointer-events':'none',role:'img','aria-label':entrance?'Original-map reference walk from the documented entrance; current position and walking path unverified':'Original-map reference walk from previous objective; current walking path unverified','data-guide-reference-path':''});
+     const points=guideReferenceWalk(s,unit,previous||entrance,goal,{portalEndpoints:!!(exit&&exitValid||portalValid)});
+     if(points&&points.length>1){
+      const g=draw('g',{'pointer-events':'none',role:'img','aria-label':arriving?'Original-map reference approach from the reciprocal door; current arrival and walking path unverified':departing?'Original-map reference approach to the next room’s door; current walking path unverified':entrance?'Original-map reference walk from the documented entrance; current position and walking path unverified':'Original-map reference walk from previous objective; current walking path unverified','data-guide-reference-path':''});
       for(const [color,width] of [['#142a2c','6'],['#85f7cc','3']])draw('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke','stroke-linejoin':'round','stroke-linecap':'round'},g);
      }
-     draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':exit?'Next exit · '+guideTargets.goal.exitName+' · original-map reference, current access unverified':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':''});
-     info.textContent=points?'Original-map reference walk; current position, facing, access and traversal unverified.':'Next objective marker · original-map position; exact walking path unverified.';
+     draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':departing?'Next room · '+label(journey.to)+' · original-map portal, current access unverified':exit?'Next exit · '+guideTargets.goal.exitName+' · original-map reference, current access unverified':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':''});
+     info.textContent=departing?'Next room: '+label(journey.to)+'. Tap its doorway. Original map only; actual access unverified.':points?'Original-map reference walk; current position, facing, access and traversal unverified.':'Next objective marker · original-map position; exact walking path unverified.';
     }
    }
    const arrival=arrivalPoint(entry,id,s,unit);
@@ -755,6 +788,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

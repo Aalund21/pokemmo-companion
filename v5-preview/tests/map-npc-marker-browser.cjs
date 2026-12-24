@@ -69,7 +69,10 @@ const {chromium}=require('playwright');
      ['391:actor:1',/Rival Bianca[\s\S]+Battle[\s\S]+Listed reward/],
      ['391:actor:0',/Rival Cheren[\s\S]+Battle[\s\S]+Listed reward/],
      ['278:actor:0',/N[\s\S]+Battle[\s\S]+story capture of Zekrom[\s\S]+Interaction/],
-     ['140:actor:0',/Elite Four Shauntal[\s\S]+Battle[\s\S]+Listed reward/]
+     ['140:actor:0',/Elite Four Shauntal[\s\S]+Battle[\s\S]+Listed reward/],
+     ['18:actor:1',/Nacrene Gym guide[\s\S]+Fresh Water/],
+     ['19:actor:0',/Gym Leader Lenora[\s\S]+Battle[\s\S]+Retaliate/],
+     ['7:actor:1',/Gym Leader Cilan[\s\S]+Battle[\s\S]+Work Up/]
     ]){
      const r=unovaDeskRecords.find(x=>x.key===key);
      const marker={type:'actor',key,script:r.script,...unovaDeskAnnotation(r.area,key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})};
@@ -404,7 +407,10 @@ const {chromium}=require('playwright');
      ['BPRE','Kanto','1_48','Silph Co. · 2F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
      ['BPRE','Kanto','1_49','Silph Co. · 3F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt A[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPRE','Kanto','1_50','Silph Co. · 4F','Silph Co.','object6',[0,0,36,22],1,/Full Heal[\s\S]+Visible pickup[\s\S]+West room[\s\S]+4F/],
-     ['BPRE','Kanto','1_42','Rocket Hideout · B1F','Rocket Hideout','background0',[0,0,28,34],1,/PP Up[\s\S]+Hidden item[\s\S]+SE plant below entry[\s\S]+B1F/]
+     ['BPRE','Kanto','1_42','Rocket Hideout · B1F','Rocket Hideout','background0',[0,0,28,34],1,/PP Up[\s\S]+Hidden item[\s\S]+SE plant below entry[\s\S]+B1F/],
+     ['BPRE','Kanto','1_9','S.S. Anne · Deck','S.S. Anne','object0',[0,0,32,20],1,/Sailor Trevor[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPEE','Hoenn','0_22','Route 107','Route 107','object4',[0,0,50,24],1,/Sis and Bro Lisa and Ray[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPEE','Hoenn','0_22','Route 107','Route 107','object5',[0,0,50,24],1,/Sis and Bro Lisa and Ray[\s\S]+Battle[\s\S]+Listed reward/]
     ]){
      const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===key)||require('../beta-map-content-links.cjs').regionalRecords.find(r=>r.code===code&&r.section===section&&r.key===key);
      const marker=regionalMarkerAnnotation(code,section,{key,type:rec.type,script:rec.script,role:rec.role,x:rec.x,z:rec.z,graphics:rec.graphics,nativeTrainerName:rec.nativeTrainerName,nativeTrainerClass:rec.nativeTrainerClass,...(rec.originalName?{nativeItemName:rec.originalName}:{})});
@@ -509,6 +515,11 @@ const {chromium}=require('playwright');
     const kref=readFirst('Silph Co.','Kanto'),kg=JSON.stringify([kref.routeId,'items','4f-full-heal']),kp=JSON.stringify([kref.routeId,'items','4f-escape-rope']);
     const kMarker=(item,x,z)=>{const r=allRegional.find(r=>r.code==='BPRE'&&r.area==='Silph Co.'&&r.id===item);const {key,type,role,script,graphics,originalName}=r;return {...regionalMarkerAnnotation(r.code,r.section,{key,type,role,script,graphics,x:r.x,z:r.z,nativeItemName:originalName}),x,z}};
     const kSection={bounds:[0,0,5,3],complete_terrain:true,walkGrid:Buffer.from([0,0,0,0,0,0,1,1,0,0,0,0,1,1,0]).toString('base64'),cells:[{x:0,z:0,w:5,h:3}],markers:[kMarker('4f-escape-rope',0,1),kMarker('4f-full-heal',4,2)]};
+    const crossGoal=JSON.stringify([kref.routeId,'items','5f-protein']);
+    const upDoor={key:'synthetic-up',type:'warp',status:'linked',x:4,z:2,target:'1_51',arrival:[0,1]},downDoor={key:'synthetic-down',type:'warp',status:'linked',x:0,z:1,target:'1_50',arrival:[4,2]};
+    const crossLower={...kSection,markers:[kMarker('4f-escape-rope',0,1),upDoor]},crossUpper={...kSection,markers:[downDoor,kMarker('5f-protein',4,2)]};
+    let crossMode='off';
+
     const striatonRef=readFirst('Striaton City'),striatonGoal=JSON.stringify([striatonRef.routeId,'trainers','npc:unova:striaton-city:gym-leader-conditional']);
     const conditionalLeaders=allUnova.filter(r=>r.area==='Striaton City'&&r.sharedGuideTarget).map(r=>({type:r.type,key:r.key,script:r.script,x:12.5/32,y:3.5/32,conditional:true,...markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})}));
     uCatalog.areas.push({name:'Striaton City',views:[{label:'Other room',kind:'native',zone:998,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]},{label:'Gym room',kind:'native',zone:7,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:conditionalLeaders}]});
@@ -534,7 +545,7 @@ const {chromium}=require('playwright');
     for(let x=5;x<=29;x++)forestGrid[10*54+x]=3;
     const forestSection={bounds:[0,0,54,69],complete_terrain:true,walkGrid:forestGrid.toString('base64'),cells:[{x:0,z:0,w:54,h:69}],markers:[crossing.entry,crossing.goal]};
     const inverseSection=marker=>({bounds:[0,0,12,12],cells:[{x:0,z:0,w:12,h:12}],markers:[marker]});
-    const guideHost='http://guide.fixture',release='b'.repeat(64),dir={names:{'1_47':'Silph Co.','1_50':'Silph Co. · 4F','1_0':'Viridian Forest · section 1_0','15_0':'Route 2 · section 15_0','15_3':'Route 2 · section 15_3'},groups:{'Silph Co.':['1_47','1_50'],'Viridian Forest':['1_0'],'Route 2':['15_0','15_3']},unit:1};
+    const guideHost='http://guide.fixture',release='b'.repeat(64),dir={names:{'1_47':'Silph Co.','1_50':'Silph Co. · 4F','1_51':'Silph Co. · 5F','1_0':'Viridian Forest · section 1_0','15_0':'Route 2 · section 15_0','15_3':'Route 2 · section 15_3'},groups:{'Silph Co.':['1_47','1_50','1_51'],'Viridian Forest':['1_0'],'Route 2':['15_0','15_3']},unit:1};
     const fs=require('node:fs');
     await page.route(guideHost+'/**',route=>{
      const u=new URL(route.request().url());
@@ -552,7 +563,8 @@ const {chromium}=require('playwright');
      const forestMock={'1_0':forestSection,'15_0':inverseSection(crossing.entryReciprocal),'15_3':inverseSection(crossing.reciprocal)};
      const kId=u.pathname.split('/').at(-1);
      if(u.pathname.startsWith('/api/incremental-map/v1/regions/BPRE/sections/')&&Object.hasOwn(forestMock,kId))return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:kId,payload:{sectionId:kId,region:'BPRE',section:forestMock[kId],images:{}}}});
-     if(u.pathname==='/api/incremental-map/v1/regions/BPRE/sections/1_50')return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:'1_50',payload:{sectionId:'1_50',region:'BPRE',section:kSection,images:{}}}});
+     if(u.pathname==='/api/incremental-map/v1/regions/BPRE/sections/1_50')return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:'1_50',payload:{sectionId:'1_50',region:'BPRE',section:crossMode==='off'?kSection:crossLower,images:{}}}});
+     if(u.pathname==='/api/incremental-map/v1/regions/BPRE/sections/1_51')return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:'1_51',payload:{sectionId:'1_51',region:'BPRE',section:crossMode==='bad'?{...crossUpper,markers:[{...downDoor,arrival:[3,2]},kMarker('5f-protein',4,2)]}:crossUpper,images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/regions/BPRE/sections/1_47')return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:'1_47',payload:{sectionId:'1_47',region:'BPRE',section:{bounds:[0,0,5,3],cells:[],markers:[]},images:{}}}});
      return route.fulfill({status:404,body:'fixture not found'});
     });
@@ -603,6 +615,23 @@ const {chromium}=require('playwright');
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Silph Co.',goal:kg}));
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+    crossMode='good';
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Silph Co.',goal:crossGoal,fromGoal:kp}));
+    await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+    assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_50');
+    await guideFrame.locator('[data-guide-reference-path]').waitFor();
+    assert.match(await guideFrame.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next room.*5F/);
+    await guideFrame.getByRole('button',{name:'Open Silph Co. · 5F',exact:true}).click();
+    await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+    assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_51');
+    await guideFrame.locator('[data-guide-reference-path]').waitFor();
+    assert.match(await guideFrame.locator('[data-guide-reference-path]').getAttribute('aria-label'),/reciprocal door/);
+    crossMode='bad';
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Silph Co.',goal:crossGoal,fromGoal:kp}));
+    await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+    assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_51');
+    assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+
 
 
 
