@@ -846,7 +846,16 @@ const {chromium}=require('playwright');
     assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_90');
     await guideFrame.getByRole('button',{name:'Open Pokémon Tower · 4F',exact:true}).click();
     await guideFrame.locator('[data-guide-objective-pin][aria-label*="Next room · Pokémon Tower · 5F"]').waitFor();
-    await guideFrame.locator('[data-guide-reference-path][aria-label*="between reviewed stairways"]').waitFor();
+    // A straight horizontal SVG path has a zero-height geometric bbox in
+    // Playwright even when its nonzero stroke is painted. Assert the actual
+    // polyline, positive path length, stroke and visibility instead.
+    const middleWalk=guideFrame.locator('[data-guide-reference-path][aria-label*="between reviewed stairways"]');
+    await middleWalk.waitFor({state:'attached'});
+    assert.equal(await middleWalk.locator('polyline').count(),2);
+    assert.equal(await middleWalk.locator('polyline').last().evaluate(line=>{
+     const css=getComputedStyle(line);
+     return line.getTotalLength()>0&&parseFloat(css.strokeWidth)>0&&css.stroke!=='none'&&css.visibility==='visible'&&css.display!=='none'&&line.closest('svg').getBoundingClientRect().width>0;
+    }),true);
     assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_91');
     await guideFrame.getByRole('button',{name:'Open Pokémon Tower · 5F',exact:true}).click();
     await guideFrame.locator('[data-guide-objective-pin][aria-label*="Next objective"]').waitFor();
