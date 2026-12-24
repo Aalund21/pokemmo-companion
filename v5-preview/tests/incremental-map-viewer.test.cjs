@@ -509,3 +509,48 @@ test('audited partial Violet City, Pokémon Tower and Sinnoh corridors keep inte
  const cp=await V.planGuidePortalConnection(chateau.opts);assert.deepEqual(cp.rooms.map(r=>r.walkSupported),[false,true,true,true]);assert(cp.partial);
  chateau.opts.directory.names['298']='wrong corridor';assert.equal(await V.planGuidePortalConnection(chateau.opts),null);
 });
+test('reviewed named entry floors show an approach only for the exact objective and reciprocal tile',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),release='a'.repeat(64);
+ const directory={unit:32,names:{115:'Lighthouse · 1F',220:'Lighthouse · 2F'},groups:{Lighthouse:[115,220]}};
+ const door={key:'w2',type:'warp',status:'linked',x:2,z:3,target:220,arrival:[5,3],reciprocal:true},back={key:'w0',type:'warp',status:'linked',x:5,z:3,target:115,arrival:[2,3],reciprocal:true};
+ const marker={key:'o0',type:'object',script:2,x:9,z:8,referenceCandidate:true,referenceKind:'interaction',referenceArea:'Glitter Lighthouse',referenceTrainer:true,nativeFacingMode:'fixed movement type',nativeInitialFacing:'south'};
+ const section=markers=>({section:{bounds:[0,0,1,1],complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(1024,1).toString('base64'),cells:[{x:0,z:0,w:1,h:1}],markers}});
+ const rooms={115:section([door]),220:section([back,marker])},calls=[];
+ const client={async section(code,id,sha){assert.equal(code,'IPKE');assert.equal(sha,release);calls.push(id);return rooms[id]}};
+ const goal={section:'220',key:'o0',script:2,expected:'interaction',id:'npc:johto:glitter-lighthouse:gentleman-alfred',kind:'trainers',area:'Glitter Lighthouse',region:'Johto'};
+ const opts={client,region:'IPKE',release,directory,targets:{goal,hasPrior:false},matcher:Q.guideObjectiveMarker,areaResolver:Q.regionalAreaName};
+ const result=await V.planGuideEntranceConnection(opts);assert.equal(result?.from,'115');assert.equal(result?.to,'220');assert.equal(result?.back.key,'w0');assert.deepEqual(calls,['220','115']);assert(result.back.strictReciprocal);
+ for(const targets of [{goal,hasPrior:true},{goal,prior:goal},{goal:{...goal,id:'another-trainer'}},{goal:{...goal,kind:'npcs'}}]){calls.length=0;assert.equal(await V.planGuideEntranceConnection({...opts,targets}),null);assert.deepEqual(calls,[]);}
+ for(const name of ['Lighthouse · wrong floor','Lighthouse'])assert.equal(await V.planGuideEntranceConnection({...opts,directory:{...directory,names:{...directory.names,115:name}}}),null);
+ rooms[115]=section([{...door,x:3}]);rooms[220]=section([{...back,arrival:[3,3]},marker]);
+ assert.equal(await V.planGuideEntranceConnection(opts),null,'reciprocal but changed coordinates');
+ rooms[115]=section([door]);rooms[220]=section([{...back,requires:['Surf']},marker]);assert.equal(await V.planGuideEntranceConnection(opts),null);
+ rooms[220]=section([back,{...marker,referenceMapOnly:true}]);assert.equal(await V.planGuideEntranceConnection(opts),null);
+});
+
+test('reviewed two-room departure chooses the last objective floor and verified exit, rejecting changed doors, gates and wrong progress',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js');
+ const release='a'.repeat(64),region='IPKE',name='Johto',area='Route 32';
+ const directory={unit:32,names:{169:'Route 32 · Pokémon Center 1F',36:'Route 32',99:'Union Cave'},groups:{[area]:['169','36'],'Union Cave':['99']}};
+ const door={key:'w0',type:'warp',status:'linked',x:8,z:19,target:'36',arrival:[468,418]};
+ const back={key:'w3',type:'warp',status:'linked',x:468,z:418,target:'169',arrival:[8,19]};
+ const goal={kind:'exits',id:'handoff:johto:union-cave',directHandoff:true,region:name,area,section:'36',target:'99',exitName:'Union Cave',goal:{key:'w2',type:'warp',status:'linked',x:462,z:430,target:99,arrival:[27,43],strictReciprocal:true},reciprocal:{key:'w0',type:'warp',status:'linked',x:27,z:43,target:36,arrival:[462,430],strictReciprocal:true}};
+ const marker={type:'object',key:'lure',script:'unresolved',x:1,z:18,referenceCandidate:true,referenceKind:'item',referenceArea:area,itemRefId:'lure',nativeItemName:'Lure'};
+ const prior={kind:'items',id:'lure',region:name,area,section:'169',key:'lure',script:'unresolved',expected:'item'};
+ const room=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {section:{bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h}],markers}}};
+ const rooms={169:room([0,0,1,1],[marker,door]),36:room([14,13,15,14],[back,goal.goal]),99:room([0,1,1,2],[goal.reciprocal])};
+ const client={async section(code,id,sha){assert.equal(code,region);assert.equal(sha,release);return rooms[id]}};
+ const verified=await V.verifyGuideExitTargets({client,region,release,directory,targets:{goal,prior},matcher:Q.guideWarpMarker});assert.equal(verified.exitRelease,release);
+ const args={client,region,release,directory,targets:verified,matcher:Q.guideObjectiveMarker,areaResolver:Q.regionalAreaName};
+ const plan=await V.planGuidePortalConnection(args);assert.equal(plan.from,'169');assert.equal(plan.to,'36');assert.equal(plan.partial,false);
+ for(const targets of [{goal,prior},{...verified,exitRelease:'stale'},{...verified,prior:{...prior,id:'unreviewed'}},{...verified,goal:{...goal,referenceMapOnly:true}}])assert.equal(await V.planGuidePortalConnection({...args,targets}),null);
+ for(const bad of [{requires:['Cut']},{requires:null},{requires:'unknown'},{conditional:true},{oneWay:true},{footprint:[1,1,1]}]){
+  rooms[99]=room([0,1,1,2],[{...goal.reciprocal,...bad}]);assert.equal(await V.verifyGuideExitTargets({client,region,release,directory,targets:{goal,prior},matcher:Q.guideWarpMarker}),null);
+  rooms[36]=room([14,13,15,14],[back,{...goal.goal,...bad}]);assert.equal(await V.planGuidePortalConnection(args),null);
+  rooms[36]=room([14,13,15,14],[{...back,...bad},goal.goal]);assert.equal(await V.planGuidePortalConnection(args),null);
+ }
+ rooms[36]=room([14,13,15,14],[{...back,x:467},goal.goal]);rooms[169]=room([0,0,1,1],[marker,{...door,arrival:[467,418]}]);assert.equal(await V.planGuidePortalConnection(args),null);
+ rooms[36]=room([14,13,15,14],[back,goal.goal]);rooms[169]=room([0,0,1,1],[marker,door]);rooms[169].section.walkGrid=Buffer.alloc(1024).toString('base64');
+ const partial=await V.planGuidePortalConnection(args);assert.equal(partial.partial,true);assert.equal(partial.sourceLeg,false);assert.equal(partial.destinationLeg,true);
+ rooms[36].section.walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuidePortalConnection(args),null);
+});

@@ -443,7 +443,7 @@
   return null;
  }
  // Unknown/conditional portal state cannot establish a walking leg.
- const unconditionalGuideDoor=m=>m&&m.reciprocal!==false&&!m.conditional&&!m.oneWay&&(m.requires===undefined||Array.isArray(m.requires)&&m.requires.length===0);
+ const unconditionalGuideDoor=m=>m&&(m.footprint===undefined||Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint[0]===1&&m.footprint[1]===1)&&m.reciprocal!==false&&!m.conditional&&!m.oneWay&&(m.requires===undefined||Array.isArray(m.requires)&&m.requires.length===0);
  function reciprocalGuideDoors(a,b,from,to,directory,unit){
   const isPortal=(m,s,dest)=>m?.type==='warp'&&m.status==='linked'&&m.reciprocal!==false&&String(m.target)===dest&&(!m.footprint||m.footprint[0]===1&&m.footprint[1]===1)&&Array.isArray(m.arrival)&&m.arrival.length===2&&m.arrival.every(Number.isSafeInteger)&&!!warpHitBox(m,s,directory.names,unit);
   const candidates=[];
@@ -514,21 +514,28 @@
   }
   return {release,from,to,sourceLeg,destinationLeg,partial,rooms};
  }
+ // Exact reviewed local room/gatehouse legs to an already verified exit.
+ // The unsupported portion stays unpainted; no path through a story gate is inferred.
+ const reviewedExitLegs=Object.freeze([{"region":"Johto","area":"Route 29","from":"33","to":"134","exit":"handoff:johto:route-46","doors":[["w0",626,389],["w0",5,12]],"prior":[["items","east-potion"],["items","green-apricorn"],["items","catch-balls"],["items","tuscany-spoon"]],"labels":["Route 29","Route 29 · section 134"]},{"region":"Johto","area":"Route 31","from":"35","to":"97","exit":"handoff:johto:violet-city","doors":[["w0",518,269],["w1",10,7]],"prior":[["items","black-apricorn"]],"labels":["Route 31","Route 31 · Violet gatehouse"]},{"region":"Johto","area":"Violet City","from":"157","to":"73","exit":"handoff:johto:route-31","doors":[["w0",4,11],["w10",469,257]],"prior":[["items","mart-egg"]],"labels":["Violet City · Poké Mart","Violet City"]},{"region":"Johto","area":"Violet City","from":"157","to":"73","exit":"handoff:johto:route-36","doors":[["w0",4,11],["w10",469,257]],"prior":[["items","mart-egg"]],"labels":["Violet City · Poké Mart","Violet City"]},{"region":"Johto","area":"Azalea Town","from":"74","to":"100","exit":"handoff:johto:ilex-forest","doors":[["w0",392,462],["w0",10,7]],"prior":[["trainers","npc:johto:azalea-town:silver"],["items","full-heal"],["items","white-apricorn"]],"labels":["Azalea Town","Azalea Town · Ilex Forest gatehouse"]},{"region":"Johto","area":"Route 32","from":"36","to":"98","exit":"handoff:johto:ruins-of-alph","doors":[["w0",454,293],["w0",10,7]],"prior":[["items","pier-ball"],["items","repel"],["items","super"],["items","bullet"],["items","bell"],["items","scale"],["items","cave-ball"],["items","seed"],["items","barb"],["items","roar"]],"labels":["Route 32","Route 32 · Ruins of Alph gatehouse"]},{"region":"Johto","area":"Route 32","from":"169","to":"36","exit":"handoff:johto:union-cave","doors":[["w0",8,19],["w3",468,418]],"prior":[["items","rod"],["items","lure"]],"labels":["Route 32 · Pokémon Center 1F","Route 32"]},{"region":"Johto","area":"Slowpoke Well","from":"177","to":"114","exit":"handoff:johto:azalea-town","doors":[["w0",42,27],["w1",11,6]],"prior":[["trainers","npc:johto:slowpoke-well:proton"],["items","super"],["items","hidden-super"],["items","heal"]],"labels":["Slowpoke Well · B1F","Slowpoke Well · Entrance"]}]);
  // A direct room-to-room Guide reference requires a unique, exact one-tile
  // reciprocal portal. A supported local segment may be displayed on its own,
  // but a missing segment is never drawn or described as a complete walk.
  // Fetch only the two relevant sections.
  async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,prior=targets?.prior;
-  if(!matcher||!goal?.section||!prior?.section||goal.section===prior.section||['exits','rooms'].includes(goal.kind)||['exits','rooms'].includes(prior.kind)||goal.area!==prior.area||goal.region!==prior.region)return null;
+  if(!matcher||!goal?.section||!prior?.section||goal.section===prior.section||goal.kind==='rooms'||['exits','rooms'].includes(prior.kind)||goal.area!==prior.area||goal.region!==prior.region)return null;
   const from=prior.section,to=goal.section,aGroup=referenceGroup(directory,from),bGroup=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   if(!aGroup||!bGroup||aGroup.name!==bGroup.name||areaResolver(goal.region,aGroup.name)!==goal.area||!aGroup.ids.includes(to)||!bGroup.ids.includes(from))return null;
+  const isExit=goal.kind==='exits';
+  const exitSpec=isExit&&reviewedExitLegs.find(r=>r.region===goal.region&&codes[r.region]===region&&r.area===aGroup.name&&r.from===from&&r.to===to&&r.exit===goal.id&&r.labels[0]===directory.names[from]&&r.labels[1]===directory.names[to]&&r.prior.some(([kind,id])=>prior.kind===kind&&prior.id===id));
+  if(isExit&&(!exitSpec||targets.exitRelease!==release||!goal.directHandoff||goal.referenceMapOnly))return null;
   try{
    const [p,q]=await Promise.all([client.section(region,from,release,signal),client.section(region,to,release,signal)]);
    if(signal?.aborted)return null;
    const a=p.section,b=q.section,first=matcher(prior,from,a.markers),last=matcher(goal,to,b.markers);
-   if(!first||!last)return null;
-   const pair=reciprocalGuideDoors(a,b,from,to,directory,unit);if(!pair)return await planReviewedCorridor({client,region,release,directory,targets,signal,first,last,source:a,destination:b,from,to,group:aGroup,unit});
+   if(!first||!last||isExit&&(first.referenceMapOnly||last.referenceMapOnly||last.type!=='warp'||!unconditionalGuideDoor(last)||!warpHitBox(last,b,directory.names,unit)))return null;
+   const pair=reciprocalGuideDoors(a,b,from,to,directory,unit);if(!pair&&isExit)return null;if(!pair)return await planReviewedCorridor({client,region,release,directory,targets,signal,first,last,source:a,destination:b,from,to,group:aGroup,unit});
+   if(exitSpec&&pair.some((m,i)=>m.key!==exitSpec.doors[i][0]||m.x!==exitSpec.doors[i][1]||m.z!==exitSpec.doors[i][2]))return null;
    const [door,back]=pair;
    const firstLeg=guideReferenceWalk(a,unit,first,door,{portalEndpoints:true}),secondLeg=guideReferenceWalk(b,unit,back,last,{portalEndpoints:true});
    const sourceLeg=!!firstLeg&&firstLeg.length>1,destinationLeg=!!secondLeg&&secondLeg.length>1;
@@ -536,6 +543,11 @@
    return {release,from,to,sourceLeg,destinationLeg,partial:!(sourceLeg&&destinationLeg),door:portalIdentity(door),back:portalIdentity(back)};
   }catch{return null}
  }
+ // Original named entrance floors and corridors are not always labeled with
+ // exactly the area name. These source-reviewed exceptions are scoped by
+ // exact objective, region, directory group, room names and reciprocal tiles.
+ // A conditional/puzzle entrance is deliberately not inferred.
+ const reviewedFirstEntrances=Object.freeze([{"region":"IPKE","area":"Lighthouse","source":"115","target":"220","labels":["Lighthouse · 1F","Lighthouse · 2F"],"doors":[["w2",2,3],["w0",5,3]],"goals":[["trainers","npc:johto:glitter-lighthouse:gentleman-alfred"],["trainers","npc:johto:glitter-lighthouse:sailor-huey"]]},{"region":"BPEE","area":"Mt. Pyre","source":"24_15","target":"24_21","labels":["Mt. Pyre · 1F","Mt. Pyre · Exterior"],"doors":[["w1",3,6],["w0",10,42]],"goals":[["items","lower-exterior-approach-tm-guard-swap-2"]]},{"region":"BPEE","area":"Artisan Cave","source":"24_100","target":"24_99","labels":["Artisan Cave · 1F","Artisan Cave · B1F"],"doors":[["w1",6,5],["w1",38,5]],"goals":[["items","iron-b1f"],["items","protein-b1f"]]},{"region":"CPUE","area":"Old Chateau","source":"295","target":"296","labels":["Old Chateau · section 295","Old Chateau · Dining area"],"doors":[["w2",9,5],["w0",19,11]],"goals":[["items","honey"],["items","rare-candy"]]},{"region":"BPEE","area":"Abandoned Ship","source":"24_54","target":"24_63","labels":["Abandoned Ship · Deck","Abandoned Ship · Captain’s office"],"doors":[["w4",12,5],["w0",7,6]],"goals":[["items","captain-s-office-storage-key-1"]]},{"region":"BPRE","area":"S.S. Anne","source":"1_5","target":"1_8","labels":["S.S. Anne · 1F corridor","S.S. Anne · B1F corridor"],"doors":[["w5",28,17],["w0",19,3]],"goals":[["items","super-potion-2"]]},{"region":"BPRE","area":"S.S. Anne","source":"1_5","target":"1_10","labels":["S.S. Anne · 1F corridor","S.S. Anne · Kitchen"],"doors":[["w1",2,18],["w0",7,1]],"goals":[["items","great-ball-6"],["items","pecha-berry-7"],["items","cheri-berry-8"],["items","chesto-berry-9"]]},{"region":"BPRE","area":"S.S. Anne","source":"1_5","target":"1_13","labels":["S.S. Anne · 1F corridor","S.S. Anne · 1F room 2"],"doors":[["w7",8,10],["w0",2,1]],"goals":[["items","tm-submission-1"],["trainers","npc:kanto:s-s-anne:youngster-tyler-1"]]},{"region":"BPRE","area":"S.S. Anne","source":"1_5","target":"1_16","labels":["S.S. Anne · 1F corridor","S.S. Anne · 1F room 5"],"doors":[["w10",17,10],["w0",2,1]],"goals":[["trainers","npc:kanto:s-s-anne:gentleman-arthur-3"]]},{"region":"BPRE","area":"S.S. Anne","source":"1_5","target":"1_17","labels":["S.S. Anne · 1F corridor","S.S. Anne · 1F room 7"],"doors":[["w11",23,10],["w0",2,1]],"goals":[["trainers","npc:kanto:s-s-anne:gentleman-thomas-4"]]}]);
  // First objective in a uniquely connected room: show a route from its
  // documented original main-section entrance, not an inferred player tile.
  async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
@@ -544,8 +556,11 @@
   const group=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   if(!group||areaResolver(goal.region,group.name)!==goal.area)return null;
   const bases=group.ids.filter(id=>id!==to&&directory.names[id]===group.name);
-  if(bases.length!==1)return null;
-  const from=bases[0];
+  const named=reviewedFirstEntrances.filter(r=>r.region===region&&r.area===group.name&&r.target===to&&r.goals.some(([kind,id])=>kind===goal.kind&&id===goal.id));
+  if(named.length>1||!named.length&&bases.length!==1)return null;
+  const special=named[0];
+  if(special&&(codes[goal.region]!==region||bases.length||!group.ids.includes(special.source)||directory.names[special.source]!==special.labels[0]||directory.names[to]!==special.labels[1]))return null;
+  const from=special?.source||bases[0];
   try{
    // Read the goal room first. No extra main-section art request when
    // local evidence already rules out a usable approach.
@@ -556,6 +571,7 @@
    const p=await client.section(region,from,release,signal),a=p.section;
    if(signal?.aborted)return null;
    const pair=reciprocalGuideDoors(a,b,from,to,directory,unit);if(!pair)return null;
+   if(special&&pair.some((m,i)=>m.key!==special.doors[i][0]||m.x!==special.doors[i][1]||m.z!==special.doors[i][2]))return null;
    const [,back]=pair,leg=guideReferenceWalk(b,unit,back,last,{portalEndpoints:true});
    if(!leg||leg.length<2)return null;
    return {release,to,from,back:portalIdentity(back)};

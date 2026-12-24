@@ -536,7 +536,9 @@ test('area-indexed actor links are identical to exact full-registry filtering, i
    const shop=shops.length>0&&r.source===(route.source?.revision||route.source?.url)&&shops.every(t=>Array.isArray(t.items)&&t.items.length&&(!Object.hasOwn(t,'badges')||Number.isInteger(t.badges)))&&new Set(shops.map(t=>t.badges??null)).size===shops.length;
    if(!r.trainerId&&!r.giftIds.length&&!r.npcId&&!trade&&!shop)continue;
    const directStock=r.directMartStock===true?sourceListedMartStock(route.region,route.name,'mart'):null;
-   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId}:{}),...(r.npcId?{npcId:r.npcId}:{}),...(trade?{tradeId:trade.id,tradeSource:trade.source,tradeInput:trade.input,tradeName:trade.name}:{}),...(shop?{shopName:r.shopName,shopFloor:r.shopFloor||null}:{}),...(directStock?{sourceListedStock:directStock}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
+   const sameId=areaNpcs.filter(n=>r.giftNpcAliasId&&n.id===r.giftNpcAliasId),n=sameId[0];
+   const alias=sameId.length===1&&!r.npcId&&!r.trainerId&&!r.shopName&&!r.tradeId&&r.giftIds.length&&n.name===r.name&&n.source===r.giftNpcAliasSource&&Array.isArray(n.itemIds)&&JSON.stringify([...n.itemIds].sort())===JSON.stringify([...r.giftIds].sort())?n:null;
+   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId}:{}),...(r.npcId?{npcId:r.npcId}:{}),...(alias?{giftNpcAliasId:alias.id,giftNpcAliasSource:alias.source}:{}),...(trade?{tradeId:trade.id,tradeSource:trade.source,tradeInput:trade.input,tradeName:trade.name}:{}),...(shop?{shopName:r.shopName,shopFloor:r.shopFloor||null}:{}),...(directStock?{sourceListedStock:directStock}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
   }
   return result;
  };
@@ -1990,4 +1992,42 @@ test('Unova gift and Plasma scene references retain their exact actors and no ex
   for(const key of keys){const r=R.records.find(r=>r.key===key);assert(r.referenceMapOnly);assert.equal(a.mapInteractionLinks[key].id,n.id);assert.equal(a.mapInteractionLinks[key].trainerId,undefined);}
   if(keys.length>1)assert.equal(Q.guideObjectiveDescriptor(a,JSON.stringify([a.routeId,'npcs',n.id])),null);
  }
+});
+
+test('32 reviewed gift NPC aliases resolve existing markers without duplicate gifts or false walking evidence',()=>{
+ const fs=require('node:fs'),R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),bundle=fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
+ const records=R.regionalActorRecords.filter(r=>r.giftNpcAliasId);
+ assert.equal(records.length,32);assert.equal(new Set(records.map(r=>r.giftNpcAliasId)).size,32);
+ for(const r of records){
+  const ref=lookup(r.area,regions[r.code]),key=r.section+':'+r.key,link=ref.mapInteractionLinks[key],goal=JSON.stringify([ref.routeId,'npcs',r.giftNpcAliasId]),m=R.regionalMarkerAnnotation(r.code,r.section,r);
+  assert.equal(link.giftNpcAliasId,r.giftNpcAliasId);assert.equal(m.referenceGift,true);assert.equal(m.referenceNpc,undefined);
+  const d=Q.guideObjectiveDescriptor(ref,goal);assert(d?.giftNpcAlias);assert.equal(d.section,r.section);assert.equal(d.key,r.key);
+  assert.equal(Q.guideObjectiveMarker(d,r.section,[m]).referenceMapOnly,true);
+  assert.equal(Q.guideObjectiveMarker(d,r.section,[{...m,referenceGiftNpcAliasId:'wrong'}]),null);
+  assert.equal(Q.guideObjectiveMarker(d,r.section,[{...m,referenceGift:false}]),null);
+  assert.equal(Q.guideObjectiveMarker(d,r.section,[m,m]),null);
+  const asCard={...m,type:'regional',sectionId:r.section};
+  assert.deepEqual(Q.regionalInteractionCandidate(asCard,ref).gifts.map(g=>g.id),r.giftIds);
+  const stale={...ref,mapInteractionLinks:{...ref.mapInteractionLinks,[key]:{...link,giftNpcAliasSource:'wrong'}}};
+  assert.equal(Q.guideObjectiveDescriptor(stale,goal),null);
+  assert.deepEqual(Q.regionalInteractionCandidate(asCard,stale).gifts.map(g=>g.id),r.giftIds);
+  const npc=ref.npcs.find(x=>x.id===r.giftNpcAliasId);
+  assert.equal(Q.guideObjectiveDescriptor({...ref,npcs:[...ref.npcs,npc]},goal),null);
+  const wrongRewards={...ref,npcs:ref.npcs.map(n=>n===npc?{...n,itemIds:['not-this-gift']}:n)};
+  assert.equal(Q.guideObjectiveDescriptor(wrongRewards,goal),null);
+  assert.equal(Q.guideObjectiveDescriptor({...ref,gifts:ref.gifts.filter(g=>g.id!==r.giftIds[0])},goal),null);
+  for(const id of r.giftIds){const item=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id]));assert(item);assert.equal(item.key,r.key);assert.equal(item.giftNpcAlias,undefined);}
+ }
+ const hoenn=lookup('Littleroot Town','Hoenn');
+ assert.equal(Q.guideObjectiveDescriptor(hoenn,JSON.stringify([hoenn.routeId,'npcs','interaction:hoenn:littleroot-town:mother'])),null);
+});
+
+test('Shoal Cave high-tide Rare Candy cannot bind to the original low-tide room',()=>{
+ const shoal=require('../routes/hoenn-shoal-cave.json'),lookup=createReferenceIndex('const V5Routes='+JSON.stringify([shoal])+';'),r=lookup('Shoal Cave','Hoenn');
+ const marker={type:'object',key:'object0',x:26,z:14,script:'unresolved',role:'Item ball appearance',nativeItemName:'Rare Candy',section:'Shoal Cave · Low tide inner room'};
+ assert.equal(regionalItemCandidate(marker,r),null);
+ assert.equal(regionalItemCandidate({...marker,referenceCandidate:true,itemRefId:'rare-candy'},r),null);
+ assert.equal(regionalItemCandidate({...marker,section:'Shoal Cave · High tide upper room'},r)?.id,'rare-candy');
+ assert.equal(regionalItemCandidate({...marker,section:'Shoal Cave'},r)?.id,'rare-candy');
+ assert.equal(regionalItemCandidate({...marker,section:'Shoal Cave · High tide upper room'}, {...r,collectibles:r.collectibles.map(i=>i.id==='rare-candy'?{...i,reportedUnavailable:true}:i)}),null);
 });
