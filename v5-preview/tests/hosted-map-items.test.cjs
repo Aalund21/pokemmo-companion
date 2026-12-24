@@ -1271,3 +1271,14 @@ test('Unova mesh reference crosses chunks only on explicit same-elevation source
  d.candidateNavigation.seams=[['0_4_5',63,'0_5_5',32]];d.candidateNavigation.models[2].points[32]=1;assert.deepEqual(referenceWalks(d,v),[]);
  d.candidateNavigation.models[2].points[32]=0;d.candidateNavigation.cells['0_5_5'].zone=8;assert.deepEqual(referenceWalks(d,v),[]);
 });
+test('Unova mesh portal segments accept only catalog-authorized door keys, never door-to-door guesses',()=>{
+ const {referenceWalks}=require('../beta-map-catalog.cjs');
+ const item={key:'pickup',type:'actor',referenceCandidate:true,referenceKind:'item',itemRefId:'item',nativeItemName:'Potion',x:.5/32,y:1.5/32};
+ const door={key:'door',type:'warp',x:4.5/32,y:2.5/32};
+ const v={kind:'native',zone:1,w:1,h:1,origin:[0,0],cells:[{x:0,y:0,size:1}],markers:[item,door]};
+ const d={interiorNavigation:{zones:{1:{cells:{'0_0':5}}},models:{5:{points:{33:0,34:0,66:0,67:0},edges:[[33,34],[34,66],[66,67]]}}}};
+ assert.deepEqual(referenceWalks(d,v),[]);
+ assert.deepEqual(referenceWalks(d,v,new Set(['wrong'])),[]);
+ assert.deepEqual(referenceWalks(d,v,new Set(['door'])),[{from:'pickup',to:'door',points:[[1.5,1.5],[2.5,1.5],[2.5,2.5],[3.5,2.5]]}]);
+ assert.deepEqual(referenceWalks(d,{...v,markers:[{...item,type:'warp'},door]},new Set(['pickup','door'])),[]);
+});

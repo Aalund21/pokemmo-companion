@@ -244,7 +244,7 @@ test('crossing guide verifies an exact reciprocal native door in the same releas
  snapshots.north=s([goal.reciprocal]);assert.equal(await verifyGuideExitTargets({...args,directory:{...directory,names:{...directory.names,north:'Wrong'}}}),null);
 });
 
-test('direct cross-floor Guide path requires a unique reciprocal one-tile door and two original collision approaches',async()=>{
+test('direct cross-floor Guide reference requires a unique reciprocal door and supported local segment',async()=>{
  const {planGuidePortalConnection,guideReferenceWalk}=require('../v5-incremental-map-viewer.js');
  const {guideObjectiveMarker}=require('../v5-map-npc-card.js');
  const directory={unit:1,names:{lower:'House · 1F',upper:'House · 2F'},groups:{House:['lower','upper']}};
@@ -257,12 +257,15 @@ test('direct cross-floor Guide path requires a unique reciprocal one-tile door a
  const rooms={lower:room([start,door]),upper:room([back,end])},calls=[],release='a'.repeat(64),client={async section(region,id,sha){assert.equal(region,'BPRE');assert.equal(sha,release);calls.push(id);return rooms[id]}};
  const goal={section:'upper',key:'end',script:'unresolved',expected:'item',id:'goal',kind:'items',area:'House',region:'Kanto'},prior={...goal,section:'lower',key:'start',id:'prior'};
  const args={client,region:'BPRE',release,directory,targets:{goal,prior},matcher:guideObjectiveMarker};
- const result=await planGuidePortalConnection(args);assert.ok(result);assert.equal(result.release,release);assert.equal(result.from,'lower');assert.equal(result.to,'upper');assert.equal(result.door.key,'up');assert.equal(result.back.key,'down');assert.deepEqual(calls,['lower','upper']);
+ const result=await planGuidePortalConnection(args);assert.ok(result);assert.equal(result.release,release);assert.equal(result.from,'lower');assert.equal(result.to,'upper');assert.equal(result.door.key,'up');assert.equal(result.back.key,'down');assert.equal(result.partial,false);assert.deepEqual(calls,['lower','upper']);
  assert.deepEqual(guideReferenceWalk(rooms.lower.section,1,start,door,{portalEndpoints:true}),[[1.5,1.5],[2.5,1.5],[2.5,2.5],[3.5,2.5]]);
  rooms.upper=room([{...back,arrival:[3,2]},end]);assert.equal(await planGuidePortalConnection(args),null);
  rooms.upper=room([{...back,reciprocal:false},end]);assert.equal(await planGuidePortalConnection(args),null);
  rooms.upper=room([{...back,footprint:[2,1]},end]);assert.equal(await planGuidePortalConnection(args),null);
- rooms.upper=room([back,end,{type:'object',x:2,z:2}]);assert.equal(await planGuidePortalConnection(args),null);
+ rooms.upper=room([back,end,{type:'object',x:2,z:2}]);
+ const partial=await planGuidePortalConnection(args);assert.equal(partial.partial,true);assert.equal(partial.sourceLeg,true);assert.equal(partial.destinationLeg,false);
+ rooms.lower=room([start,door,{type:'object',x:2,z:2}]);assert.equal(await planGuidePortalConnection(args),null);
+ rooms.upper=room([back,end]);const destOnly=await planGuidePortalConnection(args);assert.equal(destOnly.sourceLeg,false);assert.equal(destOnly.destinationLeg,true);assert.equal(destOnly.partial,true);rooms.lower=room([start,door]);
  rooms.upper=room([back,end]);rooms.lower=room([start,door,{...door,key:'duplicate'}]);assert.equal(await planGuidePortalConnection(args),null);
  rooms.lower=room([start,door]);assert.equal(await planGuidePortalConnection({...args,directory:{...directory,groups:{House:['lower'],Other:['upper']}}}),null);
  assert.equal(await planGuidePortalConnection({...args,targets:{goal,prior:null}}),null);
@@ -291,4 +294,21 @@ test('exact source pickup may use original adjacent approaches but unknown objec
  }
  assert.equal(guideReferenceWalk({...s,markers:[...s.markers,{type:'object',x:2,z:1}]},1,a,b),null);
  assert.equal(guideReferenceWalk({...s,walkGrid:Buffer.from([1,0,0,0,1,0,1,2,1,0,0,0,0,0,0]).toString('base64')},1,a,b),null);
+});
+test('first objective uses a uniquely connected original main-section entrance, not an assumed player position',async()=>{
+ const {planGuideEntranceConnection}=require('../v5-incremental-map-viewer.js'),{guideObjectiveMarker}=require('../v5-map-npc-card.js');
+ const directory={unit:1,names:{main:'House',room:'House · Room'},groups:{House:['main','room']}};
+ const entry={key:'entry',type:'warp',status:'linked',x:0,z:1,target:'main',arrival:[4,2]};
+ const exit={key:'exit',type:'warp',status:'linked',x:4,z:2,target:'room',arrival:[0,1]};
+ const end={key:'end',type:'object',script:'unresolved',x:4,z:2,referenceCandidate:true,referenceKind:'item',referenceArea:'House',itemRefId:'goal',nativeItemName:'Potion'};
+ const grid=Buffer.from([0,0,0,0,0,0,1,1,0,0,0,0,1,1,0]).toString('base64');
+ const section=markers=>({section:{bounds:[0,0,5,3],complete_terrain:true,cells:[{x:0,z:0,w:5,h:3}],walkGrid:grid,markers}}),rooms={room:section([entry,end]),main:section([exit])};
+ let calls=[];const client={async section(region,id){calls.push(id);return rooms[id]}},goal={section:'room',key:'end',script:'unresolved',expected:'item',id:'goal',kind:'items',area:'House',region:'Kanto'};
+ const args={client,region:'BPRE',release:'a'.repeat(64),directory,targets:{goal,hasPrior:false},matcher:guideObjectiveMarker};
+ const plan=await planGuideEntranceConnection(args);assert.equal(plan.to,'room');assert.equal(plan.back.key,'entry');assert.deepEqual(calls,['room','main']);
+ calls=[];assert.equal(await planGuideEntranceConnection({...args,targets:{goal,hasPrior:true}}),null);assert.deepEqual(calls,[]);
+ assert.equal(await planGuideEntranceConnection({...args,targets:{goal,prior:goal}}),null);
+ rooms.main=section([{...exit,arrival:[1,1]}]);assert.equal(await planGuideEntranceConnection(args),null);
+ rooms.main=section([exit,{...exit,key:'duplicate'}]);assert.equal(await planGuideEntranceConnection(args),null);
+ rooms.main=section([exit]);rooms.room=section([entry,end,{type:'object',x:2,z:2}]);calls=[];assert.equal(await planGuideEntranceConnection(args),null);assert.deepEqual(calls,['room']);
 });

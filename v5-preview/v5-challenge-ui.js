@@ -496,7 +496,9 @@ function activeGuide(r,run,o,ctx,q,g){
  const mapGoal=C.guideMapStepKey(r,target);
  if(mapGoal){
   mapQuery.set('goal',mapGoal);
-  if(prior.length===1)mapQuery.set('hasPrior','1');
+  // Saved progress without an exact last objective must not masquerade
+  // as a first arrival through the documented room entrance.
+  if(prior.length===1||completedKeys.size>0)mapQuery.set('hasPrior','1');
   const mapPrior=prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
   if(mapPrior)mapQuery.set('fromGoal',mapPrior);
  }
