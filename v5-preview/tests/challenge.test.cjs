@@ -812,3 +812,43 @@ test('reported absent original items do not block strict completion or generate 
  assert.throws(()=>E.record([],run,r,A,C,{objective:k,at:now,confirmed:true,kind:'item-collected',evidence:'Old mark',actionCompleted:true},now),/exact reviewed one-time checkpoint/);
  assert.equal(JSON.stringify(old),before);
 });
+
+test('Guide origin is the current visit’s unique last completed checkpoint, never an earlier visit or another area',()=>{
+ const r={id:'unova:striaton-city',region:'Unova',name:'Striaton City'},run=C.newRun({id:'scoped',name:'Visit test',at:10,mode:'story'},100),k=JSON.stringify([r.id,'trainers','trainer']),done=new Set([k]),origin={runId:run.id,areaId:r.id,objective:k,at:19};
+ const ctx=(a,h,keys=done)=>C.guideMapProgressContext(a,r,h,keys,100);
+ assert.deepEqual(ctx(run,[],new Set()),{prior:[],hasPrior:false});
+ assert.deepEqual(ctx(run,[origin]),{prior:[k],hasPrior:true});
+ assert.deepEqual(ctx(run,[origin,{...origin,objective:'another',at:19}]),{prior:[],hasPrior:true});
+ assert.deepEqual(ctx(run,[origin,{...origin,areaId:'unova:accumula-town',at:20}]),{prior:[],hasPrior:true});
+ assert.deepEqual(ctx(run,[{...origin,runId:'another-run'}],new Set()),{prior:[],hasPrior:false});
+ assert.deepEqual(ctx(run,[origin],new Set()),{prior:[],hasPrior:true},'an earlier mark is not evidence of a first entrance');
+ const visited=C.recordStoryGuideVisit(run,r,{stage:'after-gym',at:20,confirmed:true,evidence:'Gym verified'},100);
+ assert.deepEqual(ctx(visited,[origin]),{prior:[],hasPrior:true});
+ assert.deepEqual(ctx(visited,[],new Set()),{prior:[],hasPrior:true});
+ assert.deepEqual(ctx(visited,[{...origin,at:20}]),{prior:[],hasPrior:true});
+ assert.deepEqual(ctx(visited,[{...origin,at:21}]),{prior:[k],hasPrior:true});
+ const otherAreaVisit={...visited,storyGuideVisits:[...visited.storyGuideVisits,{runId:run.id,areaId:'unova:dreamyard',at:22,confirmed:true}]};
+ assert.deepEqual(ctx(otherAreaVisit,[{...origin,at:21}]),{prior:[],hasPrior:true});
+ const invalid={...visited,storyGuideVisits:[{...visited.storyGuideVisits[0],stageId:'wrong'}]};
+ assert.deepEqual(ctx(invalid,[{...origin,at:21}]),{prior:[],hasPrior:true});
+});
+
+test('Guide arrival hints use only reviewed doorway pairs and never record travel or reuse a stale run',()=>{
+ const fs=require('node:fs'),path=require('node:path'),raw=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('const V5Routes=[')+'const V5Routes='.length,raw.lastIndexOf('];')+1));
+ const by=id=>routes.find(r=>r.id===id),run=C.newRun({id:'arrival',name:'Arrival test',at:10},100);
+ const source=by('johto:union-cave'),dest=by('johto:route-33'),key=JSON.stringify([source.id,'exits','handoff:'+dest.id]),before=JSON.stringify(run),hint=C.guideMapArrivalHint(run,source,dest,key,20);
+ assert(hint);assert.equal(JSON.stringify(run),before);
+ assert.deepEqual(C.guideMapArrivalReference(run,dest,routes,[],hint,100),{fromArea:'Union Cave',key});
+ for(const h of [null,{...hint,runId:'other'},{...hint,area:'johto:azalea-town'},{...hint,at:101},{...hint,key:'bad'}])assert.equal(C.guideMapArrivalReference(run,dest,routes,[],h,100),null);
+ assert.equal(C.guideMapArrivalHint(run,source,by('johto:azalea-town'),key,20),null);
+ const next={runId:run.id,areaId:dest.id,at:21,objective:JSON.stringify([dest.id,'items','black'])};
+ assert.equal(C.guideMapArrivalReference(run,dest,routes,[next],hint,100),null);
+ assert.equal(C.guideMapArrivalReference(run,dest,routes,[{...next,at:20}],hint,100),null);
+ const cave=by('kanto:rock-tunnel'),route10=by('kanto:route-10'),mark={runId:run.id,areaId:cave.id,at:30,objective:JSON.stringify([cave.id,'guide-action','kanto-rock-tunnel-cross'])};
+ assert.deepEqual(C.guideMapArrivalReference(run,route10,routes,[mark],null,100),{fromArea:'Rock Tunnel',key:JSON.stringify([cave.id,'exits','kanto-rock-tunnel-cross'])});
+ assert.equal(C.guideMapArrivalReference(run,by('kanto:route-9'),routes,[mark],null,100),null);
+ assert.equal(C.guideMapArrivalReference(run,route10,routes,[mark,{...mark,objective:'unknown',at:30}],null,100),null);
+ assert.equal(C.guideMapArrivalReference(run,route10,routes,[mark,{...mark,objective:'unknown',at:31}],null,100),null);
+ const laterVisit={...run,storyGuideVisits:[{runId:run.id,areaId:'kanto:other-area',confirmed:true,at:31}]};
+ assert.equal(C.guideMapArrivalReference(laterVisit,route10,routes,[mark],null,100),null);
+});

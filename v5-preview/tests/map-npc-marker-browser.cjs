@@ -1046,16 +1046,28 @@ const {chromium}=require('playwright');
      region:'BPRE',release,directory:dir,targets:{goal:towerGoalDesc,prior:towerPriorDesc},matcher:towerMatcher
     });
     assert.deepEqual(towerFixturePlan?.rooms.map(r=>r.section),['1_90','1_91','1_92']);
+    // Actual Guide iframe arrival lookup, with separate source and
+    // destination catalogs and source-linked original apricorn identity.
+    const arrivalSource=readFirst('Union Cave','Johto'),arrivalDest=readFirst('Route 33','Johto'),arrivalKey=JSON.stringify([arrivalSource.routeId,'exits','handoff:johto:route-33']),arrivalGoalKey=JSON.stringify([arrivalDest.routeId,'items','black']);
+    const exitFrom=towerDesc(arrivalSource,arrivalKey),arrivalGoal=towerDesc(arrivalDest,arrivalGoalKey);
+    const arrivalRecord=require('../beta-map-content-links.cjs').regionalRecords.find(r=>r.code==='IPKE'&&r.section==='37'&&r.key===arrivalGoal.key&&r.id===arrivalGoal.id);
+    assert(arrivalRecord);const arrivalItem=regionalMarkerAnnotation('IPKE','37',{...arrivalRecord,nativeItemName:arrivalRecord.originalName||arrivalRecord.name});
+    assert(towerMatcher(arrivalGoal,'37',[arrivalItem]));
+    Object.assign(parkDirectory.names,{99:'Union Cave · 1F',37:'Route 33'});Object.assign(parkDirectory.groups,{'Union Cave':[99],'Route 33':[37]});
+    const arrivalRoom=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h}],markers}};
+    let arrivalBlocked=false;
+    const arrivalSections=()=>({99:arrivalRoom([0,0,1,3],[arrivalBlocked?{...exitFrom.goal,requires:['Cut']}:exitFrom.goal]),37:arrivalRoom([14,14,15,15],[exitFrom.reciprocal,arrivalItem])});
     const fs=require('node:fs');
     await page.route(guideHost+'/**',route=>{
      const u=new URL(route.request().url());
-     if(u.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><iframe title="Guide map" style="width:100%;height:700px" src="/unova-local-review.html?'+u.searchParams.toString().replace(/&/g,'&amp;')+'"></iframe>'});
+     if(u.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><script>addEventListener("message",e=>{if(e.origin===location.origin&&e.source===document.querySelector("iframe")?.contentWindow&&e.data?.type==="pokemmo:guide-map-presentation-v1")document.body.dataset.guidePresentation=e.data.state})</script><iframe title="Guide map" style="width:100%;height:700px" src="/unova-local-review.html?'+u.searchParams.toString().replace(/&/g,'&amp;')+'"></iframe>'});
      if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../unova-local-review.html'),'utf8')});
      if(['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js','/v5-raid-reference.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
      if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:uref});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
-     if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Johto'?parkRef:u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
+     if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
+     if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(99|37)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:arrivalSections()[id],images:{}}}});}
      if(u.pathname==='/api/incremental-map/v1/current/IPKE')return route.fulfill({json:{schema:1,release,region:'IPKE',payload:parkDirectory}});
      if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(96|487)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:parkSection(id),images:{}}}})}
      if(u.pathname==='/api/incremental-map/v1/current/BPEE')return route.fulfill({json:{schema:1,release,region:'BPEE',payload:bDir}});
@@ -1075,12 +1087,26 @@ const {chromium}=require('playwright');
     });
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Route 1',goal:ug}));
     const guideFrame=page.frameLocator('iframe');
+    const arrivalQuery={guide:'1',region:'Johto',area:'Route 33',goal:arrivalGoalKey,arrivalFrom:'Union Cave',arrivalGoal:arrivalKey};
+    await page.goto(guideHost+'/?'+new URLSearchParams(arrivalQuery));
+    await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+    const arrivalLine=guideFrame.locator('[data-guide-reference-path][aria-label*="documented arrival from Union Cave"] polyline').last();await arrivalLine.waitFor({state:'attached'});
+    assert.equal(await arrivalLine.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+    await page.locator('body[data-guide-presentation="walk"]').waitFor();
+    arrivalBlocked=true;
+    await page.goto(guideHost+'/?'+new URLSearchParams(arrivalQuery));await guideFrame.locator('[data-guide-objective-pin]').waitFor();assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+    await page.locator('body[data-guide-presentation="pin"]').waitFor();
+    arrivalBlocked=false;
+    await page.goto(guideHost+'/?'+new URLSearchParams({...arrivalQuery,fromGoal:arrivalGoalKey}));await guideFrame.locator('[data-guide-objective-pin]').waitFor();assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Route 1',goal:ug}));
+
     await guideFrame.locator('#mapGuideFloor').waitFor();
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Route 1',goal:ug,fromGoal:upGoal}));
     await guideFrame.locator('#guideReferenceCorridor[aria-label*="mesh reference walk"]').waitFor();
+    await page.locator('body[data-guide-presentation="walk"]').waitFor();
     assert.equal(await guideFrame.locator('#guideReferenceCorridor polyline').first().getAttribute('points'),'1.5,1.5 2.5,1.5 2.5,2.5 3.5,2.5');
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Route 1',goal:upGoal,fromGoal:ug}));
     await guideFrame.locator('#guideReferenceCorridor[aria-label*="mesh reference walk"]').waitFor();
