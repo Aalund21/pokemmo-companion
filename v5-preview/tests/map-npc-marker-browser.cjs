@@ -369,7 +369,11 @@ const {chromium}=require('playwright');
     // Newly sourced gym trainer and tunnel alias use an exact marker's own card.
     for(const [code,region,section,name,group,key,bounds,unit,pattern] of [
      ['BPEE','Hoenn','14_0','Mossdeep City · Gym','Mossdeep City','object1',[0,0,26,36],1,/Psychic Preston[\s\S]+¥960/],
-     ['IPKE','Johto','201','Goldenrod City · section 201','Goldenrod City','o4',[0,0,1,1],32,/Burglar Orson[\s\S]+¥1,960/]
+     ['IPKE','Johto','201','Goldenrod City · section 201','Goldenrod City','o4',[0,0,1,1],32,/Burglar Orson[\s\S]+¥1,960/],
+     ['BPRE','Kanto','4_3','Pallet Town · Oak’s lab','Pallet Town','object7',[0,0,13,14],1,/Rival Gary[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPEE','Hoenn','16_0','Ever Grande City · Sidney','Ever Grande City','object0',[0,0,13,14],1,/Elite Four Sidney[\s\S]+Battle[\s\S]+Listed reward/],
+     ['IPKE','Johto','86','Ecruteak City · Dance Theater','Ecruteak City','o10',[0,0,1,1],32,/Kimono Girl Zuki[\s\S]+Battle[\s\S]+Clear Bell/],
+     ['CPUE','Sinnoh','201','Valley Windworks · Interior','Valley Windworks','o1',[0,0,1,1],32,/Commander Mars[\s\S]+Battle[\s\S]+Listed reward/]
     ]){
      const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===key);
      const marker=regionalMarkerAnnotation(code,section,{key,type:rec.type,script:rec.script,role:rec.role,x:rec.x,z:rec.z,graphics:rec.graphics,nativeTrainerName:rec.nativeTrainerName,nativeTrainerClass:rec.nativeTrainerClass});
