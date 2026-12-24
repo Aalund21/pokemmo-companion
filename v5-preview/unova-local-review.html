@@ -577,7 +577,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  const minus=el('button','−',tools),reset=el('button','Fit',tools),native=el('button','Original size',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');reset.setAttribute('aria-label','Fit map');native.setAttribute('aria-label','Original image size');plus.setAttribute('aria-label','Zoom in');
  const layerMenu=el('details','',section);el('summary','Map layers',layerMenu);const layers=el('div','',layerMenu);layers.className='file';layers.style.margin='8px 0';
  function layer(label,checked){const l=el('label','',layers),c=el('input','',l);c.type='checkbox';c.checked=checked;l.append(' '+label);c.onchange=()=>draw(true);return c}
- const actors=layer('NPCs',true),objects=layer('Interactions',true),warps=layer('Exits',true),landmarks=layer('PokeMMO reference markers',true),itemsLayer=layer('Items & hidden items',!guideEmbed),conditional=layer('Conditional NPCs / events',false),seams=layer('Earlier boundary artwork (candidate)',false);
+ const actors=layer('NPCs',true),objects=layer('Interactions',true),warps=layer('Exits',true),landmarks=layer('MMO references',true),itemsLayer=layer('Items & hidden items',!guideEmbed),conditional=layer('Conditional NPCs / events',false),seams=layer('Earlier boundary artwork (candidate)',false);
  // Area-only PokeMMO additions are intentionally not drawn as precise map pins.
  // The existing layer menu exposes them on demand without adding Guide clutter.
  const featureButton=el('button','PokeMMO area references',layers);featureButton.type='button';featureButton.hidden=true;
