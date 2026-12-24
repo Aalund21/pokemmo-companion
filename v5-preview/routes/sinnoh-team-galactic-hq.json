@@ -259,6 +259,46 @@
       "itemIds": [],
       "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
       "verification": "Source-listed PokeMMO story role; original map reference only, current placement and access unverified."
+    },
+    {
+      "id": "interaction:sinnoh:team-galactic-hq:looker-hall",
+      "name": "Looker (HQ scene)",
+      "location": "Galactic HQ hall",
+      "kind": "Story interaction",
+      "role": "Reach the hall after the Galactic Key gate and teleporters, then complete Looker’s story dialogue. He can move during this scene; the original actor reference is for identification, not a fixed current encounter tile.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed PokeMMO scene, original position reference only. Current event phase and access unverified."
+    },
+    {
+      "id": "interaction:sinnoh:team-galactic-hq:captive-azelf",
+      "name": "Azelf (containment machine)",
+      "location": "Galactic HQ control room",
+      "kind": "Story interaction",
+      "role": "This is a captive lake Pokémon and its associated containment machine in the headquarters story scene. Defeat Saturn, then press the release switch to free the three. The original actor and machine share this exact tile and show the same card; neither is a wild encounter, individual battle, capture or collectible.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO scene, original position reference only. Current event phase and access unverified."
+    },
+    {
+      "id": "interaction:sinnoh:team-galactic-hq:captive-mesprit",
+      "name": "Mesprit (containment machine)",
+      "location": "Galactic HQ control room",
+      "kind": "Story interaction",
+      "role": "This is a captive lake Pokémon and its associated containment machine in the headquarters story scene. Defeat Saturn, then press the release switch to free the three. The original actor and machine share this exact tile and show the same card; neither is a wild encounter, individual battle, capture or collectible.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO scene, original position reference only. Current event phase and access unverified."
+    },
+    {
+      "id": "interaction:sinnoh:team-galactic-hq:captive-uxie",
+      "name": "Uxie (containment machine)",
+      "location": "Galactic HQ control room",
+      "kind": "Story interaction",
+      "role": "This is a captive lake Pokémon and its associated containment machine in the headquarters story scene. Defeat Saturn, then press the release switch to free the three. The original actor and machine share this exact tile and show the same card; neither is a wild encounter, individual battle, capture or collectible.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO scene, original position reference only. Current event phase and access unverified."
     }
   ]
 }

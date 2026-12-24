@@ -303,7 +303,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1934);
+ assert.equal(regionalActorRecords.length,1943);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1408);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1360);
 
@@ -420,7 +420,7 @@ test('Sinnoh exact source candidates preserve meadow sequence, separate ruins st
  const hq=lookup('Galactic HQ','Sinnoh');assert.equal(hq.area,'Team Galactic HQ');assert.equal(lookup('Galactic HQ','Kanto'),null);
  assert.equal(lookup('Galactic Warehouse','Sinnoh').collectibles.filter(i=>i.id==='galactic-key').length,1);assert.equal(hq.collectibles.some(i=>i.id==='galactic-key'),false);
  assert.deepEqual(hq.trainers.map(t=>[t.name,t.team,t.listedReward,t.stageUnresolved]),[['Cyrus',[],null,true],['Saturn',[],null,true]]);
- const hqActors=regionalActorRecords.filter(r=>r.area==='Team Galactic HQ');assert.deepEqual(hqActors.map(r=>[r.name,r.giftIds]),[['Cyrus',['master-ball']],['Saturn',[]],['Lake Pokémon release switch',[]]]);
+ const hqActors=regionalActorRecords.filter(r=>r.area==='Team Galactic HQ');assert.deepEqual(hqActors.map(r=>[r.name,r.giftIds]),[['Cyrus',['master-ball']],['Saturn',[]],['Lake Pokémon release switch',[]],['Looker (HQ scene)',[]],...['Azelf','Mesprit','Uxie'].flatMap(n=>[[n+' (containment machine)',[]],[n+' (containment machine)',[]]])]);
  assert.equal(items('Team Galactic HQ').some(r=>['tm-muddy-water','galactic-key','tm-quash','protein'].includes(r.id)),false);const pp=items('Team Galactic HQ').filter(r=>r.id==='pp-up');assert.equal(pp.length,1);assert.equal(pp[0].floor,'1F');assert.ok(pp[0].originalItemSource.includes('pokeplatinum'));
  const iron=items('Iron Island').filter(r=>r.section==='587');assert.deepEqual(iron.map(r=>[r.id,r.kind]),[['metal-coat-cave','item'],['nugget','hidden']]);
  assert.ok(lookup('Iron Island','Sinnoh').gifts.some(i=>i.id==='metal-coat-house'));
@@ -500,7 +500,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,82);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,91);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics,...(r.nativeTrainerName!==undefined?{nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass}:{})};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -1902,5 +1902,20 @@ test('Mt. Pyre group and Galactic HQ switch resolve exact objective references w
  for(const [rid,event,code,section,keys,kind] of [['hoenn:mt-pyre','hoenn-pyre-aqua','BPEE','24_22',['object4','object3','object5','object6'],'object'],['sinnoh:team-galactic-hq','sinnoh-hq-saturn','CPUE','494',['b3'],'background']]){
   const route=all.find(r=>r.id===rid),before=JSON.stringify(route),ref=lookup(route.name,route.region),rawGoal=C.guideMapObjectiveKey(route,JSON.stringify([rid,'guide-action',event])),d=Q.guideObjectiveDescriptor(ref,rawGoal);
   assert(d);assert.equal(d.section,section);const records=R.regionalActorRecords.filter(r=>r.code===code&&r.section===section&&keys.includes(r.key)),markers=records.map(r=>R.regionalMarkerAnnotation(code,section,{...r}));assert.equal(markers.length,keys.length);const m=Q.guideObjectiveMarker(d,section,markers);assert(m);assert.equal(m.type,kind);assert.equal(m.key,keys[0]);assert.equal(m.referenceMapOnly,true);assert.equal(V.guideReferenceWalk({},code==='BPEE'?1:32,m,m),null);assert.equal(Q.guideObjectiveMarker(d,section,markers.slice(1)),null);assert.equal(Q.guideObjectiveMarker(d,'wrong',markers),null);assert.equal(Q.guideObjectiveMarker(d,section,[...markers,markers[0]]),null);assert.equal(Q.guideObjectiveMarker(d,section,markers.map(m=>({...m,referenceCandidate:false}))),null);assert.equal(JSON.stringify(route),before);
+ }
+});
+
+
+test('source-reviewed approach gate references, theater opener, cable car and HQ scene resolve without guessed traversal',async()=>{
+ const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),all=JSON.parse(raw.trim().replace(/^const V5Routes=/,'').replace(/;$/,'')),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),R=require('../beta-map-content-links.cjs');
+ for(const [rid,event,sec,key,id,kind] of [['hoenn:route-112','hoenn-cable-car','19_0','object0','interaction:hoenn:route-112:cable-car-attendant','npcs'],['sinnoh:team-galactic-hq','sinnoh-hq-looker','569','o3','interaction:sinnoh:team-galactic-hq:looker-hall','npcs'],['johto:ecruteak-city','johto-kimono-sequence','86','o10','npc:johto:ecruteak-city:kimono-girl-zuki','trainers']]){
+  const route=all.find(x=>x.id===rid),ref=lookup(route.name,route.region),before=JSON.stringify(route),goal=C.guideMapObjectiveKey(route,JSON.stringify([rid,'guide-action',event]));assert.equal(goal,JSON.stringify([rid,kind,id]));const d=Q.guideObjectiveDescriptor(ref,goal),r=R.regionalActorRecords.find(x=>x.section===sec&&x.key===key&&(x.npcId===id||x.trainerId===id));assert(d&&r);const m=R.regionalMarkerAnnotation(r.code,sec,r);assert.equal(Q.guideObjectiveMarker(d,sec,[m]),m);assert.equal(m.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(d,sec,[m,m]),null);assert.equal(Q.guideObjectiveMarker(d,sec,[{...m,referenceCandidate:false}]),null);assert.equal(JSON.stringify(route),before);
+ }
+ for(const [rid,event,section,target] of [['kanto:pokemon-tower','tower-ghost','1_93','1_94'],['hoenn:seafloor-cavern','hoenn-seafloor-approach','24_35','24_36']]){
+  const route=all.find(x=>x.id===rid),ref=lookup(route.name,route.region),goal=C.guideMapObjectiveKey(route,JSON.stringify([rid,'guide-action',event]));assert.equal(goal,JSON.stringify([rid,'exits',event]));const d=Q.guideObjectiveDescriptor(ref,goal);assert.equal(d.section,section);assert.equal(d.target,target);assert.equal(d.referenceMapOnly,true);assert.deepEqual(d.goal.arrival,[d.reciprocal.x,d.reciprocal.z]);assert.deepEqual(d.reciprocal.arrival,[d.goal.x,d.goal.z]);const m=Q.guideObjectiveMarker(d,section,[d.goal]);assert.equal(m.referenceMapOnly,true);assert.equal(V.guideReferenceWalk({},1,{type:'object',key:'a',x:2,z:2},m,{portalEndpoints:true}),null);assert.equal(Q.guideObjectiveMarker(d,section,[d.goal,d.goal]),null);
+  let inverse=d.reciprocal;const args={client:{section:async()=>({section:{bounds:[0,0,30,40],cells:[{x:0,z:0,w:30,h:40}],markers:[inverse]}})},region:route.region==='Kanto'?'BPRE':'BPEE',release:'test',directory:{unit:1,names:{[section]:route.name,[target]:d.exitName}},targets:{goal:d},matcher:Q.guideWarpMarker};assert((await V.verifyGuideExitTargets(args))?.exitRelease==='test');inverse={...inverse,x:inverse.x+1};assert.equal(await V.verifyGuideExitTargets(args),null);
+ }
+ const ref=lookup('Team Galactic HQ','Sinnoh');for(const [name,actor,bg] of [['Azelf','o1','b2'],['Mesprit','o2','b1'],['Uxie','o3','b0']]){
+  const npc='interaction:sinnoh:team-galactic-hq:captive-'+name.toLowerCase(),records=R.regionalActorRecords.filter(r=>r.npcId===npc);assert.deepEqual(records.map(x=>x.key),[actor,bg]);assert.equal(records[0].x,records[1].x);assert.equal(records[0].z,records[1].z);for(const r of records){const m={...R.regionalMarkerAnnotation(r.code,r.section,r),type:'regional',sectionId:r.section};const card=Q.regionalInteractionCandidate(m,ref);assert.equal(card.npc.id,npc);assert.deepEqual(card.gifts,[]);assert.equal(card.trainer,undefined);assert.equal(Q.regionalInteractionCandidate({...m,script:r.script+1},ref),null);}assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',npc])),null);
  }
 });

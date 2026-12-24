@@ -210,6 +210,12 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "hoenn-cable-car":["hoenn:route-112","interaction:hoenn:route-112:cable-car-attendant","npcs"],
+ "sinnoh-hq-looker":["sinnoh:team-galactic-hq","interaction:sinnoh:team-galactic-hq:looker-hall","npcs"],
+ "johto-kimono-sequence":["johto:ecruteak-city","npc:johto:ecruteak-city:kimono-girl-zuki","trainers"],
+ "tower-ghost":["kanto:pokemon-tower","tower-ghost","exits"],
+ "hoenn-seafloor-approach":["hoenn:seafloor-cavern","hoenn-seafloor-approach","exits"],
+
  "hoenn-pyre-aqua":["hoenn:mt-pyre","interaction:hoenn:mt-pyre:aqua-summit-approach","npcs"],
  "sinnoh-hq-saturn":["sinnoh:team-galactic-hq","interaction:sinnoh:team-galactic-hq:release-switch","npcs"],
 
