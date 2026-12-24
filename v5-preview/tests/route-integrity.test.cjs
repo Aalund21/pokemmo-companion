@@ -48,13 +48,19 @@ test('walkthrough data keeps stable IDs, valid levels, explicit source attributi
  }
 });
 
-test('Unova Route 9 tracks two optional outdoor pickups without creating verified pins',()=>{
+test('Unova Route 9 tracks four optional pickups while retaining unknown later-access requirements',()=>{
  const r=require('../routes/unova-route-9.json');
  const T=require('../v5-route-tools.js');
  const {items}=r;
- assert.deepEqual(items.map(x=>[x.id,x.kind]),[['baseball-fling','gift'],['mall-lemonade','hidden']]);
+ assert.deepEqual(items.map(x=>[x.id,x.kind]),[['baseball-fling','gift'],['mall-lemonade','hidden'],['hp-up','item'],['full-restore','item']]);
  assert.deepEqual(T.npcInteractionCards(r).filter(x=>x.linked.some(i=>i.id==='baseball-fling')).map(x=>x.id),['interaction:unova:route-9:baseball-fling-gift']);
- assert.equal(T.completionSummary([r],{}).itemObjectives,2);
+ assert.equal(T.completionSummary([r],{}).itemObjectives,4);
+ for(const id of ['hp-up','full-restore']) {
+  const pickup=items.find(x=>x.id===id);
+  assert.equal(pickup.requires,null);
+  assert.equal(pickup.requirementsUnknown,true);
+  assert.match(pickup.note,/earlier access not independently reviewed/i);
+ }
  assert.equal(T.completionSummary([r],T.setCompletion(r,'items','baseball-fling',{},true)).itemObjectivesDone,1);
  assert.equal(r.map.coordinates,null);
  assert.ok(r.navigationNotes.some(n=>n.includes('not verified map pins')));
