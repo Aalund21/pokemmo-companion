@@ -210,6 +210,10 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "route5-drawbridge-open":["unova:route-5","interaction:unova:route-5:elesa-drawbridge","npcs"],
+ "cold-storage-plasma":["unova:cold-storage","interaction:unova:cold-storage:cheren-container","npcs"],
+ "relic-castle-confrontation":["unova:relic-castle","interaction:unova:relic-castle:ghetsis-story-clue","npcs"],
+
  "sootopolis-resolution":["hoenn:sootopolis-city","interaction:hoenn:sootopolis-city:maxie-resolution","npcs"],
  "sinnoh-windworks-door":["sinnoh:valley-windworks","sinnoh-windworks-door","exits"],
  "sinnoh-marsh-incident":["sinnoh:pastoria-city","interaction:sinnoh:pastoria-city:marsh-incident-grunt","npcs"],
@@ -340,6 +344,7 @@ function guideMapStepKey(route,target){
 // Reviewed story objectives may occur in a neighboring reference map group.
 // Keep the player's current Guide area and evidence keys unchanged.
 const guideCrossAreaScenes=Object.freeze({
+ "unova:route-6|route6-clay-clearance":{region:"Unova",area:"Chargestone Cave",route:"unova:chargestone-cave",npc:"interaction:unova:chargestone-cave:clay-web-clearance"},
  'sinnoh:veilstone-city|sinnoh-warehouse-fly':{region:'Sinnoh',area:'Galactic Warehouse',route:'sinnoh:galactic-warehouse',item:'hm-fly'},
  'hoenn:mossdeep-space-center|hoenn-space-center':{region:'Hoenn',area:'Mossdeep City',route:'hoenn:mossdeep-city',npc:'interaction:hoenn:mossdeep-city:steven-space-center'},
  'sinnoh:hearthome-city|sinnoh-hearthome-contest':{region:'Sinnoh',area:'Contest Hall',route:'sinnoh:hearthome-city',npc:'interaction:sinnoh:hearthome-city:fantina-contest'},

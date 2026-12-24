@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,425);
- assert.equal(new Set(records.map(r=>r.key)).size,425);
+ assert.equal(records.length,441);
+ assert.equal(new Set(records.map(r=>r.key)).size,441);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -1866,4 +1866,31 @@ test('new Sinnoh chase, bridge and partner, Johto starter machine and story-hand
  const wind=routes.find(r=>r.id==='sinnoh:valley-windworks'),exit=JSON.stringify([wind.id,'exits','sinnoh-windworks-door']);assert.equal(C.guideMapObjectiveKey(wind,JSON.stringify([wind.id,'guide-action','sinnoh-windworks-door'])),exit);
  const w=Q.guideObjectiveDescriptor(lookup(wind.name,wind.region),exit);assert.equal(w.section,'200');assert.equal(w.target,'201');
  const m={...w.goal};assert.equal(Q.guideObjectiveMarker(w,'200',[m]).referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(w,'200',[{...m,z:m.z+1}]),null);assert.equal(Q.guideObjectiveMarker(w,'200',[m,m]),null);
+});
+
+test('Unova four scene targets and exact original actors keep progress and unverified paths separate',()=>{
+ const fs=require('node:fs'),path=require('node:path'),raw=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(raw),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1));
+ const C=require('../v5-challenge.js'),R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js');
+ for(const [routeId,event,area,key,npc] of [
+ ['unova:route-5','route5-drawbridge-open','Route 5','329:actor:14','interaction:unova:route-5:elesa-drawbridge'],
+ ['unova:route-6','route6-clay-clearance','Chargestone Cave','194:actor:1','interaction:unova:chargestone-cave:clay-web-clearance'],
+ ['unova:cold-storage','cold-storage-plasma','Cold Storage','193:actor:3','interaction:unova:cold-storage:cheren-container'],
+ ['unova:relic-castle','relic-castle-confrontation','Relic Castle','165:actor:0','interaction:unova:relic-castle:ghetsis-story-clue']]){
+  const route=routes.find(r=>r.id===routeId),before=JSON.stringify(route),a=C.guideActionOptions(route).find(x=>x.id===event);assert(a);
+  const loc=C.guideMapStepLocation(route,{keys:[a.key],action:{key:a.key,kind:'guide'},done:false});
+  assert.equal(loc.area,area);assert.equal(loc.crossArea,routeId==='unova:route-6');
+  const ref=lookup(area,'Unova'),d=Q.guideObjectiveDescriptor(ref,loc.goal);assert.equal(d.key,key);assert.equal(d.id,npc);
+  const r=R.records.find(r=>r.key===key);assert(r&&r.referenceMapOnly);
+  const marker={type:'actor',key,script:r.script,...R.markerAnnotation(area,key,'actor',{kind:'actor',sprite:r.sprite,script:r.script,anchor:r.anchor})};
+  assert.equal(marker.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(d,d.section,[marker]),marker);
+  assert.equal(Q.guideObjectiveMarker(d,d.section,[{...marker,script:marker.script+1}]),null);
+  assert.equal(Q.guideObjectiveMarker(d,d.section,[marker,marker]),null);
+  assert.equal(Q.guideObjectiveMarker(d,'0',[marker]),null);assert.equal(JSON.stringify(route),before);
+ }
+ const ref=lookup('Cold Storage','Unova'),id='interaction:unova:cold-storage:plasma-container-clear';
+ const group=R.records.filter(r=>r.id===id);assert.equal(group.length,8);assert.equal(new Set(group.map(r=>r.key)).size,8);
+ for(const r of group){assert.equal(ref.mapInteractionLinks[r.key].id,id);assert.equal(r.referenceMapOnly,true);assert.equal(ref.npcs.find(n=>n.id===id).itemIds.length,0);}
+ assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',id])),null);
+ assert.equal(ref.mapInteractionLinks['193:actor:2'].id,'interaction:unova:cold-storage:zinzolin');
+ assert.deepEqual(ref.npcs.find(n=>n.id==='interaction:unova:cold-storage:zinzolin').itemIds,['hone']);
 });
