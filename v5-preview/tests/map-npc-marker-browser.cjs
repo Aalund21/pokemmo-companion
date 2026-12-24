@@ -53,6 +53,17 @@ const {chromium}=require('playwright');
     await read(/Selected Trainer[\s\S]+Lillipup/);
     await open('actor','gift-marker',9);
     await read(/Linked gift NPC[\s\S]+Rare Candy/);
+    // Actual source-linked Unova desk markers use their exact native metadata.
+    const {records:unovaDeskRecords,markerAnnotation:unovaDeskAnnotation}=require('../beta-map-content-links.cjs');
+    for(const [key,pattern] of [
+     ['398:actor:1',/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/],
+     ['398:actor:5',/Poké Mart clerk[\s\S]+Source-listed shop reference[\s\S]+Poké Ball[\s\S]+Potion[\s\S]+Badges required: 3[\s\S]+Great Ball/],
+     ['398:actor:0',/Poké Mart clerk \(original lower counter\)[\s\S]+Check the current PokeMMO inventory/]
+    ]){
+     const r=unovaDeskRecords.find(x=>x.key===key);
+     const marker={type:'actor',key,script:r.script,...unovaDeskAnnotation(r.area,key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})};
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});await read(pattern);
+    }
     await open('actor','gift-marker',8);
     await read(/What happens here hasn’t been verified yet/);
     await open('actor','floor-only',10);
@@ -375,9 +386,10 @@ const {chromium}=require('playwright');
      ['IPKE','Johto','86','Ecruteak City · Dance Theater','Ecruteak City','o10',[0,0,1,1],32,/Kimono Girl Zuki[\s\S]+Battle[\s\S]+Clear Bell/],
      ['CPUE','Sinnoh','201','Valley Windworks · Interior','Valley Windworks','o1',[0,0,1,1],32,/Commander Mars[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPRE','Kanto','5_4','Viridian City · Pokémon Center','Viridian City','object0',[0,0,15,10],1,/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/],
-     ['BPEE','Hoenn','2_4','Oldale Town · Mart','Oldale Town','object0',[0,0,11,8],1,/Poké Mart clerk[\s\S]+Speak to the clerk to buy or sell items[\s\S]+Current stock/],
-     ['IPKE','Johto','68','Cherrygrove City · Mart','Cherrygrove City','o3',[0,0,1,1],32,/Poké Mart clerk \(original specialty counter\)[\s\S]+Check the current PokeMMO inventory/],
-     ['CPUE','Sinnoh','6','Jubilife City · Pokémon Center','Jubilife City','o3',[0,0,1,1],32,/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/]
+     ['BPEE','Hoenn','2_4','Oldale Town · Mart','Oldale Town','object0',[0,0,11,8],1,/Poké Mart clerk[\s\S]+Speak to the clerk to buy or sell items[\s\S]+Source-listed shop reference[\s\S]+Poké Ball[\s\S]+Potion/],
+     ['IPKE','Johto','68','Cherrygrove City · Mart','Cherrygrove City','o3',[0,0,1,1],32,/Poké Mart clerk \(original specialty counter\)[\s\S]+Check the current PokeMMO inventory[\s\S]+Second vendor listed: Vanity/],
+     ['CPUE','Sinnoh','6','Jubilife City · Pokémon Center','Jubilife City','o3',[0,0,1,1],32,/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/],
+     ['BPRE','Kanto','5_3','Viridian City · Mart','Viridian City','object0',[0,0,11,9],1,/Viridian Mart clerk[\s\S]+Parcel[\s\S]+Source-listed shop reference[\s\S]+Poké Ball[\s\S]+Potion/]
     ]){
      const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===key);
      const marker=regionalMarkerAnnotation(code,section,{key,type:rec.type,script:rec.script,role:rec.role,x:rec.x,z:rec.z,graphics:rec.graphics,nativeTrainerName:rec.nativeTrainerName,nativeTrainerClass:rec.nativeTrainerClass});

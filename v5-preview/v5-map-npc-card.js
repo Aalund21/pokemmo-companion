@@ -126,7 +126,18 @@ function regionalInteractionCandidate(m,ref){
  const gifts=link.giftIds.map(id=>ref.gifts.filter(g=>g.id===id));
  const trainers=link.trainerId&&Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===link.trainerId):[];
  if(link.trainerId&&trainers.length!==1)return null;
- return gifts.every(g=>g.length===1)?{...link,gifts:gifts.map(g=>g[0]),trainer:trainers[0],...(npc?{npc}:{}),...(tradeRef?{trade:tradeRef}:{}),...(shops.length?{shops}:{})}:null;
+ const {sourceListedStock,...scopedLink}=link;
+ const directStock=m.referenceStock===true?serviceStockData({sourceListedStock}):null;
+ return gifts.every(g=>g.length===1)?{...scopedLink,gifts:gifts.map(g=>g[0]),trainer:trainers[0],...(npc?{npc}:{}),...(tradeRef?{trade:tradeRef}:{}),...(shops.length?{shops}:{}),...(directStock?{sourceListedStock:directStock}:{})}:null;
+}
+function serviceStockData(npc){
+ const v=npc?.sourceListedStock;
+ if(typeof v?.source!=='string'||!/^https:\/\/pokemmo\.shoutwiki\.com\/w\/index\.php\?title=Pok%C3%A9mon_MART&oldid=\d+$/.test(v.source)||typeof v.sourceDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.sourceDate))return null;
+ if(typeof v.category==='string'&&['Vanity','TM','Crafting'].includes(v.category)&&v.tiers===undefined)return v;
+ if(!Array.isArray(v.tiers)||!v.tiers.length||v.category!==undefined)return null;
+ const ids=new Set(),items=new Set();
+ if(!v.tiers.every(t=>Number.isInteger(t.badges)&&t.badges>=0&&t.badges<=8&&!ids.has(t.badges)&&ids.add(t.badges)&&Array.isArray(t.items)&&t.items.length&&t.items.every(i=>typeof i==='string'&&i.trim()&&!items.has(i)&&items.add(i))))return null;
+ return v;
 }
 function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onImageError=()=>{},region='Unova'){
  const el=(tag,t,p)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(p)p.append(n);return n};
@@ -156,6 +167,14 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  function gift(p,g,ref){el('h3',(g.name||'Gift')+(g.quantity!=null?' × '+g.quantity:''),p);fact(p,'How to receive',g.location);fact(p,'Requirements',g.requires?.length?g.requires:g.requirementsUnknown?'Not established':null);fact(p,'Repeat',g.repeat);if(g.choiceGroup)note(p,'Choosing this reward excludes the other alternatives.');note(p,g.note);source(p,g.source||ref.source)}
  function shop(p,s,showTitle=true){if(showTitle)el('h3',s.name||'Shop',p);fact(p,'Floor',s.floor);fact(p,'Badges required',s.badges);note(p,s.note);const grid=el('div','',p);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:14px';for(const i of s.items||[]){const row=el('div',val(i),grid);row.style.cssText='padding:5px;border-bottom:1px solid #334b59'}if(showTitle)note(p,'Prices are shown only when present in reviewed data.')}
+ function serviceStock(p,npc){
+  const stock=serviceStockData(npc);if(!stock)return;
+  el('h3','Source-listed shop reference',p);
+  note(p,'PokeMMO Wiki · '+stock.sourceDate+'. Current inventory, exact counter and prices are not independently verified.');
+  if(stock.category)fact(p,'Second vendor listed',stock.category);
+  else for(const t of stock.tiers)shop(p,{name:'Poké Mart',badges:t.badges||undefined,items:t.items,note:t.badges?'Additional items at this badge tier.':'Base items listed.'},false);
+  source(p,stock.source);
+ }
  function trade(p,t,showSource=true){el('h3',t.name||'Trade',p);fact(p,'NPC',t.npc);fact(p,'Give',t.input);fact(p,'Required gender',t.gender);fact(p,'Receive',Array.isArray(t.outputs)&&t.outputs.length?t.outputs.map(o=>o.name+(o.quantity!=null?' × '+o.quantity:'')):(t.output||t.name||'Unknown')+(Number.isInteger(t.outputMinimumSourceListed)?' × '+t.outputMinimumSourceListed:''));fact(p,'Held item',t.held);fact(p,'Location',t.location);if(t.repeatable===true)fact(p,'Repeat','Source-listed repeatable');note(p,t.note);note(p,t.verifiedInGame?'Reviewed in game':'Current availability not independently verified.');if(showSource)source(p,t.source)}
  function item(p,i,ref){
   fact(p,'Location',i.location);fact(p,'Floor',i.floor);fact(p,'Quantity',i.quantity);fact(p,'Requirements',i.requires?.length?i.requires:i.requirementsUnknown?'Not established':null);fact(p,'Repeat',i.repeat);note(p,i.note);source(p,i.source||ref.source);
@@ -179,9 +198,10 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
     note(body,interaction.evidence);source(body,interaction.source);
     if(interaction.trainer)trainer(body,interaction.trainer,ref);
     for(const g of interaction.gifts)gift(body,g,ref);
+    serviceStock(body,interaction);
     if(interaction.trade)trade(body,interaction.trade,interaction.trade.source!==interaction.source);
     (interaction.shops||[]).forEach((s,i)=>shop(body,s,i===0));
-    if(interaction.npc&&!interaction.trade){fact(body,'Interaction',interaction.npc.role);fact(body,'Location',interaction.npc.location);note(body,interaction.npc.verification);}
+    if(interaction.npc&&!interaction.trade){fact(body,'Interaction',interaction.npc.role);fact(body,'Location',interaction.npc.location);note(body,interaction.npc.verification);serviceStock(body,interaction.npc);}
    }else if(match){
     note(body,'Trainer reference matched by name. Current placement and roster are unverified.');
     trainer(body,match,ref);
@@ -205,7 +225,7 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    if(tr)trade(body,tr);
    if(s)shop(body,s);
    if(interaction){
-    fact(body,'Interaction',interaction.role);fact(body,'Location',interaction.location);source(body,interaction.source||ref.source);
+    fact(body,'Interaction',interaction.role);fact(body,'Location',interaction.location);source(body,interaction.source||ref.source);serviceStock(body,interaction);
     for(const id of interaction.itemIds||[]){const gifts=ref.gifts.filter(g=>g.id===id);if(gifts.length===1)gift(body,gifts[0],ref)}
    }
   }else note(body,'What happens here hasn’t been verified yet.');
@@ -246,6 +266,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData};
 else root.V5MapNpcCard={mount,itemKind};
 })(globalThis);
