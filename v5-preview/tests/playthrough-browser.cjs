@@ -511,7 +511,7 @@ async function simpleGameWorkflow(page,origin){
  await centered();
  // Knowing the floor is not evidence of either exact route endpoint.
  assert.match(await status.innerText(),/gift box on the upstairs table.*Exact walking path not verified/s);
- assert.match(await steps.innerText(),/gift box upstairs/i);
+ assert.match(await main.getByRole('region',{name:'Current step'}).innerText(),/gift box upstairs/i);
  assert.equal(await child.locator('#guideNextMapPin').count(),0);
  assert.equal(await child.locator('main > header').isVisible(),false);
  assert.match(await status.innerText(),/Starter selected/);

@@ -653,7 +653,7 @@ const {chromium}=require('playwright');
     const towerPriorDesc=towerDesc(towerRef,towerPrior),towerGoalDesc=towerDesc(towerRef,towerGoal);
     assert.equal(towerPriorDesc.section,'1_90');assert.equal(towerGoalDesc.section,'1_92');
     for(const [section,floor] of [['1_90',3],['1_91',4],['1_92',5],['1_93',6]]){dir.names[section]='Pokémon Tower · '+floor+'F';dir.groups['Pokémon Tower'].push(section)}
-    const towerPickup=(d,x,z)=>({key:d.key,type:d.expected==='hidden'?'background':'object',script:d.script,x,z,referenceCandidate:true,referenceKind:d.expected,referenceArea:'Pokémon Tower',itemRefId:d.id,nativeItemName:d.expected==='hidden'?'TinyMushroom':'Escape Rope'});
+    const towerPickup=(d,x,z)=>({key:d.key,type:d.expected==='hidden'?'background':'object',script:d.script,x,z,referenceCandidate:true,referenceKind:d.expected,referenceArea:'Pokémon Tower',itemRefId:d.id,role:d.expected==='hidden'?'Hidden item':'Item ball appearance',nativeItemName:d.expected==='hidden'?'TinyMushroom':'Escape Rope'});
     const towerStair=(key,x,target)=>({key,type:'warp',status:'linked',x,z:10,target,arrival:[x,10]});
     const towerFloor=markers=>({bounds:[0,0,24,20],complete_terrain:true,cells:[{x:0,z:0,w:24,h:20}],walkGrid:Buffer.alloc(480,3).toString('base64'),markers});
     let towerMiddleStale=false;
@@ -663,6 +663,16 @@ const {chromium}=require('playwright');
      '1_92':towerFloor([towerStair('w0',4,'1_91'),towerStair('w1',18,'1_93'),towerPickup(towerGoalDesc,23,14)]),
      '1_93':towerFloor([towerStair('w1',18,'1_92')])
     });
+    // Verify the fixture itself against the production exact marker matcher
+    // and portal planner before opening the iframe.
+    const towerFixture=towerFloors(),towerMatcher=require('../v5-map-npc-card.js').guideObjectiveMarker;
+    assert(towerMatcher(towerPriorDesc,'1_90',towerFixture['1_90'].markers));
+    assert(towerMatcher(towerGoalDesc,'1_92',towerFixture['1_92'].markers));
+    const towerFixturePlan=await require('../v5-incremental-map-viewer.js').planGuidePortalConnection({
+     client:{async section(region,id,sha){assert.equal(region,'BPRE');assert.equal(sha,release);return {section:towerFixture[id]}}},
+     region:'BPRE',release,directory:dir,targets:{goal:towerGoalDesc,prior:towerPriorDesc},matcher:towerMatcher
+    });
+    assert.deepEqual(towerFixturePlan?.rooms.map(r=>r.section),['1_90','1_91','1_92']);
     const fs=require('node:fs');
     await page.route(guideHost+'/**',route=>{
      const u=new URL(route.request().url());
