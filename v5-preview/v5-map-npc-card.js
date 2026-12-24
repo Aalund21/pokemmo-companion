@@ -196,6 +196,12 @@ function parseGuideObjective(raw){
  if(typeof raw!=='string'||raw.length>500)return null;
  try{const a=JSON.parse(raw);return Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&a[0].length<=160&&['items','trainers','npcs','exits'].includes(a[1])&&typeof a[2]==='string'&&a[2].length>0&&a[2].length<=200&&JSON.stringify(a)===raw?a:null}catch{return null}
 }
+// Source-reviewed alternate native sections for the SAME canonical pickup.
+// Never infer which version is active, or use a cross-variant walking path.
+const guideVariantRefs=Object.freeze({"johto:national-park|dig":{"area":"National Park","region":"Johto","members":[["96","o0",7064,"item",24,58],["487","o0",7064,"item",24,58]]},"johto:national-park|soothe-bell":{"area":"National Park","region":"Johto","members":[["96","o1",7063,"item",77,33],["487","o1",7063,"item",77,33]]},"johto:national-park|shiny-stone":{"area":"National Park","region":"Johto","members":[["96","o25",7065,"item",81,16],["487","o12",7065,"item",81,16]]},"sinnoh:lake-verity|tm-fire-blast-area":{"area":"Lake Verity","region":"Sinnoh","members":[["311","o6",7239,"item",25,54],["312","o4",7239,"item",25,54]]},"sinnoh:lake-valor|tm-thunder":{"area":"Lake Valor","region":"Sinnoh","members":[["314","o29",7240,"item",53,46],["315","o0",7240,"item",53,46]]},"sinnoh:lake-acuity|tm-blizzard":{"area":"Lake Acuity","region":"Sinnoh","members":[["317","o1",7241,"item",38,8],["318","o0",7241,"item",38,8]]},"sinnoh:maniac-tunnel|tm-horn-drill":{"area":"Maniac Tunnel","region":"Sinnoh","members":[["286","o0",7116,"item",4,3],["512","o1",7116,"item",58,3],["513","o1",7116,"item",90,3]]},"johto:national-park|full-heal-fountain":{"area":"National Park","region":"Johto","members":[["96","b3",8034,"hidden",41,62],["487","b3",8034,"hidden",41,62]]},"johto:national-park|full-heal-flowers":{"area":"National Park","region":"Johto","members":[["96","b4",8035,"hidden",53,78],["487","b4",8035,"hidden",53,78]]},"sinnoh:mt-coronet|snowy-exterior-star-piece-2":{"area":"Mt. Coronet","region":"Sinnoh","members":[["210","b0",8084,"hidden",41,44],["211","b0",8084,"hidden",41,7]]},"sinnoh:mt-coronet|snowy-exterior-star-piece-1":{"area":"Mt. Coronet","region":"Sinnoh","members":[["210","b1",8092,"hidden",44,47],["211","b1",8092,"hidden",44,10]]}});
+function guideVariantMatch(expected,hits,id){
+ return !!expected&&Array.isArray(hits)&&hits.length===expected.members.length&&expected.members.every(([section,key,script,kind])=>hits.filter(h=>h?.section===section&&h.key===key&&h.script===script&&h.expected===kind&&h.id===id&&h.kind==='items'&&h.area===expected.area&&h.region===expected.region&&!h.sharedGuideTarget).length===1);
+}
 function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
@@ -222,17 +228,48 @@ function guideObjectiveDescriptor(ref,raw){
   const sep=key.indexOf(':');if(sep<=0)continue;
   push(key.slice(0,sep),unova?key:key.slice(sep+1),link.script,unova?link.kind:'interaction',link.sharedGuideTarget);
  }
- if(unova&&kind==='trainers')for(const [script,trainer] of Object.entries(ref.scriptLinks||{}))if(trainer===id&&/^\d+$/.test(script)&&Number.isSafeInteger(Number(script)))hits.push({section:null,key:null,script:Number(script),expected:'native-trainer',id,kind,area:ref.area,region:ref.region});
+ if(unova&&kind==='trainers')for(const [script,trainer] of Object.entries(ref.scriptLinks||{}))if(trainer===id&&/^\d+$/.test(script)&&Number.isSafeInteger(Number(script))){
+  // A reviewed healing role can enrich an already linked native trainer.
+  // Retain one exact marker; no generic script/role ambiguity is relaxed.
+  const alias=hits.length===1&&hits[0].script===Number(script)&&hits[0].expected==='interaction'&&ref.mapInteractionLinks?.[hits[0].key]?.nativeScriptAlias===true&&ref.mapInteractionLinks[hits[0].key].trainerId===id;
+  if(!alias)hits.push({section:null,key:null,script:Number(script),expected:'native-trainer',id,kind,area:ref.area,region:ref.region});
+ }
+ const variant=kind==='items'&&guideVariantRefs[ref.routeId+'|'+id];
+ if(variant)return guideVariantMatch(variant,hits,id)?{...hits[0],section:null,key:null,script:null,variantRef:ref.routeId+'|'+id,variantMembers:hits}:null;
  // Only the specifically source-reviewed conditional Striaton actors may
  // share a target. A missing variant or different tile still fails closed.
  if(unova&&ref.routeId==='unova:striaton-city'&&kind==='trainers'&&id==='npc:unova:striaton-city:gym-leader-conditional'&&hits.length===3&&hits.every(h=>h.section==='7'&&h.sharedGuideTarget==='striaton-one-corresponding-leader'&&h.expected==='interaction')&&new Set(hits.map(h=>h.key)).size===3&&['7:actor:1','7:actor:2','7:actor:3'].every(key=>hits.some(h=>h.key===key)))return {...hits[0],key:null,script:null,sharedMembers:hits};
+ // The reviewed original standing/bike rival actors share the source-listed
+ // Route 110 Itemfinder scene. Location only; never choose a moving sprite.
+ if(ref.routeId==='hoenn:route-110'&&kind==='items'&&id==='itemfinder'){
+  const variants=[['object27','Rival (standing)'],['object28','Rival (bike appearance)']];
+  if(hits.length!==2||!hits.every(h=>h.section==='0_25'&&h.expected==='interaction'&&h.script==='unresolved'&&!h.sharedGuideTarget)||!variants.every(([key,name])=>hits.filter(h=>h.key===key).length===1&&ref.mapInteractionLinks['0_25:'+key]?.name===name))return null;
+  return {...hits[0],key:null,script:null,regionalScene:'hoenn-route110-rival',sharedMembers:hits};
+ }
  return hits.length===1&&!hits[0].sharedGuideTarget?hits[0]:null;
 }
 function guideObjectiveMarker(descriptor,section,markers){
  if(!descriptor||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
  if(descriptor.kind==='exits')return guideWarpMarker(descriptor.goal,markers);
+ if(descriptor.variantMembers){
+  const expected=guideVariantRefs[descriptor.variantRef];
+  if(descriptor.section!==null||descriptor.kind!=='items'||!expected||expected.area!==descriptor.area||expected.region!==descriptor.region||!guideVariantMatch(expected,descriptor.variantMembers,descriptor.id))return null;
+  const variant=expected.members.find(m=>m[0]===String(section));if(!variant)return null;
+  const item=descriptor.variantMembers.find(m=>m.section===variant[0]&&m.key===variant[1]);
+  const marker=guideObjectiveMarker(item,section,markers);
+  return marker&&marker.x===variant[4]&&marker.z===variant[5]?{...marker,referenceMapOnly:true,guideVariantReference:true}:null;
+ }
  if(descriptor.sharedMembers){
   const members=descriptor.sharedMembers;
+  if(descriptor.regionalScene==='hoenn-route110-rival'){
+   if(descriptor.region!=='Hoenn'||descriptor.area!=='Route 110'||descriptor.id!=='itemfinder'||descriptor.kind!=='items'||descriptor.section!=='0_25'||!Array.isArray(members)||members.length!==2)return null;
+   const expected=[['object27',240],['object28',243]],hits=expected.map(([key,graphics])=>{
+    const q=members.filter(h=>h.key===key&&h.section==='0_25'&&h.script==='unresolved'&&h.expected==='interaction'&&h.kind==='items'&&h.id==='itemfinder'&&h.area==='Route 110'&&h.region==='Hoenn');
+    const m=q.length===1&&guideObjectiveMarker({...q[0],sharedMembers:undefined},section,markers);
+    return m&&m.type==='object'&&m.referenceGift===true&&m.role==='Dynamic native object'&&m.graphics===graphics&&m.x===34&&m.z===54?m:null;
+   });
+   return hits.every(Boolean)?{x:34,z:54,referenceMapOnly:true,sharedGuideTarget:'hoenn-route110-rival'}:null;
+  }
   if(!Array.isArray(members)||members.length!==3||new Set(members.map(m=>m.key)).size!==3)return null;
   const hits=members.map(member=>guideObjectiveMarker({...member,sharedMembers:undefined},section,markers));
   if(hits.some(m=>!m||m.sharedGuideTarget!==descriptor.sharedGuideTarget||m.type!=='actor'||!Number.isFinite(m.x)||!Number.isFinite(m.y)||m.x!==hits[0].x||m.y!==hits[0].y))return null;

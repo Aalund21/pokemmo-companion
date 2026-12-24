@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,418);
- assert.equal(new Set(records.map(r=>r.key)).size,418);
+ assert.equal(records.length,425);
+ assert.equal(new Set(records.map(r=>r.key)).size,425);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -1565,5 +1565,109 @@ test('late Unova shore, Dreamyard and Route 9 source pickups are distinct and ex
   const base={kind:'interactable',script,condition:2,rail:0,x,z,zone,matrix:0,map,conditional:true,anchor};
   const a={...base,key:primary,y:ay},b={...base,key:alt,y:by},native={[primary]:a,[alt]:b},keys=[primary,alt];
   assert.equal(hiddenHeightAlias(alt,zone,native,keys),true);assert.equal(hiddenHeightAlias(alt,zone,{...native,[alt]:{...b,y:by-1}},keys),false);
+ }
+});
+
+test('Route 110 rival variants share only the exact original Itemfinder scene pin',()=>{
+ const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8');
+ const route=JSON.parse(source.slice(source.indexOf('['),source.lastIndexOf(']')+1)).find(r=>r.id==='hoenn:route-110'),ref=createReferenceIndex(source)('Route 110','Hoenn');
+ const C=require('../v5-challenge.js'),M=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),R=require('../beta-map-content-links.cjs');
+ const key=JSON.stringify([route.id,'items','itemfinder']),action=JSON.stringify([route.id,'guide-action','hoenn-route110-rival']);
+ assert.equal(C.guideMapObjectiveKey(route,action),key);
+ const descriptor=M.guideObjectiveDescriptor(ref,key);assert.equal(descriptor.section,'0_25');assert.equal(descriptor.regionalScene,'hoenn-route110-rival');
+ const rows=R.regionalActorRecords.filter(x=>x.code==='BPEE'&&x.section==='0_25'&&['object27','object28'].includes(x.key)),markers=rows.map(r=>R.regionalMarkerAnnotation(r.code,r.section,r));
+ const pin=M.guideObjectiveMarker(descriptor,'0_25',markers);
+ assert.deepEqual(pin,{x:34,z:54,referenceMapOnly:true,sharedGuideTarget:'hoenn-route110-rival'});
+ assert.equal(M.guideObjectiveMarker(descriptor,'0_24',markers),null);
+ assert.equal(M.guideObjectiveMarker(descriptor,'0_25',markers.slice(0,1)),null);
+ assert.equal(M.guideObjectiveMarker(descriptor,'0_25',[...markers,markers[0]]),null);
+ for(const change of [{z:55},{graphics:240},{role:'Trainer encounter'},{referenceGift:false},{script:1},{referenceArea:'Route 109'}])
+  assert.equal(M.guideObjectiveMarker(descriptor,'0_25',[markers[0],{...markers[1],...change}]),null,JSON.stringify(change));
+ const stale={...ref,mapInteractionLinks:{...ref.mapInteractionLinks}};delete stale.mapInteractionLinks['0_25:object28'];
+ assert.equal(M.guideObjectiveDescriptor(stale,key),null);
+ const grid={bounds:[0,0,40,100],complete_terrain:true,walkGrid:Buffer.alloc(4000,3).toString('base64'),markers};
+ assert.equal(V.guideReferenceWalk(grid,1,{key:'start',type:'object',x:33,z:54,referenceCandidate:true},pin),null);
+ assert.equal(V.guideReferenceWalk(grid,1,pin,{key:'end',type:'object',x:35,z:54,referenceCandidate:true}),null);
+});
+
+test('reviewed alternate original pickup views retain one canonical objective without assuming map state',()=>{
+ const fs=require('node:fs'),path=require('node:path'),raw=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(raw);
+ const M=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),R=require('../beta-map-content-links.cjs');
+ const groups=[
+  ['Johto','IPKE','National Park','dig',['96','487']],['Johto','IPKE','National Park','soothe-bell',['96','487']],['Johto','IPKE','National Park','shiny-stone',['96','487']],
+  ['Johto','IPKE','National Park','full-heal-fountain',['96','487']],['Johto','IPKE','National Park','full-heal-flowers',['96','487']],
+  ['Sinnoh','CPUE','Lake Verity','tm-fire-blast-area',['311','312']],['Sinnoh','CPUE','Lake Valor','tm-thunder',['314','315']],['Sinnoh','CPUE','Lake Acuity','tm-blizzard',['317','318']],
+  ['Sinnoh','CPUE','Maniac Tunnel','tm-horn-drill',['286','512','513']],['Sinnoh','CPUE','Mt. Coronet','snowy-exterior-star-piece-1',['210','211']],['Sinnoh','CPUE','Mt. Coronet','snowy-exterior-star-piece-2',['210','211']]
+ ];
+ let count=0;
+ for(const [region,code,area,id,sections] of groups){
+  const ref=lookup(area,region),key=JSON.stringify([ref.routeId,'items',id]),d=M.guideObjectiveDescriptor(ref,key);
+  assert.equal(d.section,null);assert.deepEqual(d.variantMembers.map(m=>m.section),sections);assert(d.variantRef);
+  const rows=R.regionalRecords.filter(r=>r.code===code&&r.area===area&&r.id===id);assert.equal(rows.length,sections.length);
+  const dir={names:{},groups:{}};
+  for(const r of rows){
+   const group=area==='Maniac Tunnel'&&r.section!=='513'?'Ruin Maniac Cave':area;
+   dir.names[r.section]=group+' · reference '+r.section;(dir.groups[group]??=[]).push(r.section);
+   const marker=R.regionalMarkerAnnotation(code,r.section,r),pin=M.guideObjectiveMarker(d,r.section,[marker]);
+   assert(pin?.guideVariantReference);assert.equal(pin.itemRefId,id);assert.equal(pin.referenceMapOnly,true);
+   assert.equal(M.guideObjectiveMarker(d,r.section,[{...marker,x:marker.x+1}]),null);
+   assert.equal(M.guideObjectiveMarker(d,r.section,[marker,marker]),null);
+   assert.equal(M.guideObjectiveMarker(d,r.section,[]),null);
+   assert.equal(V.guideReferenceWalk({complete_terrain:true},32,{key:'prior',x:0,z:0},pin),null);
+   count++;
+  }
+  assert.deepEqual(V.guideVariantSections(dir,d,M.regionalAreaName),sections);
+  const invalid={...dir,names:{...dir.names}};delete invalid.names[sections[0]];assert.equal(V.guideVariantSections(invalid,d,M.regionalAreaName),null);
+  const wrong={...dir,groups:{...dir.groups,Unrelated:[sections[0]]}};assert.equal(V.guideVariantSections(wrong,d,M.regionalAreaName),null);
+  const stale={...ref,mapObjectiveItemLinks:ref.mapObjectiveItemLinks.filter(x=>x.id!==id||x.section!==sections[0])};assert.equal(M.guideObjectiveDescriptor(stale,key),null);
+ }
+ assert.equal(count,23);
+ // Two distinct same-section hidden pickups are not a scene variant.
+ const route41=lookup('Route 41','Johto');
+ assert.equal(M.guideObjectiveDescriptor(route41,JSON.stringify([route41.routeId,'items','dust-ne'])),null);
+});
+
+test('four source-reviewed Unova NPC roles use exact native actors and no unrelated room inventory',()=>{
+ const fs=require('node:fs'),path=require('node:path'),lookup=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const R=require('../beta-map-content-links.cjs'),M=require('../v5-map-npc-card.js');
+ const cases=[
+  ['Nacrene City','16:actor:7','interaction:unova:nacrene-city:cheren-chesto',7,2000,[19,18,26,11],['chesto']],
+  ['Nacrene City','17:actor:10','interaction:unova:nacrene-city:fossil-restorer',76,10280,[0,0,15,25],[]],
+  ["N's Castle",'267:actor:0','interaction:unova:n-s-castle:anthemia-healing',102,1,[0,0,8,16],[]],
+  ["N's Castle",'267:actor:1','interaction:unova:n-s-castle:concordia',193,2,[0,0,10,16],[]]
+ ];
+ for(const [area,key,id,sprite,script,anchor,gifts] of cases){
+  const marker=R.markerAnnotation(area,key,'actor',{kind:'actor',sprite,script,anchor}),ref=lookup(area,'Unova'),d=M.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',id]));
+  assert.equal(marker.referenceCandidate,true);assert.equal(marker.referenceKind,'interaction');assert.equal(ref.mapInteractionLinks[key].id,id);assert.equal(d.key,key);
+  assert.deepEqual(ref.npcs.find(n=>n.id===id).itemIds,gifts);
+  assert.deepEqual(R.markerAnnotation(area,key,'actor',{kind:'actor',sprite,script:script+1,anchor}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,'actor',{kind:'actor',sprite:sprite+1,script,anchor}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,'actor',{kind:'actor',sprite,script,anchor:[...anchor.slice(0,3),anchor[3]+1]}),{});
+  if(key==='16:actor:7'){assert.equal(marker.referenceMapOnly,true);assert.equal(M.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','chesto'])).key,key);}
+ }
+});
+
+test('Nurse and doctor cards preserve the exact original trainer link while adding the selected healing role',()=>{
+ const fs=require('node:fs'),path=require('node:path'),lookup=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const R=require('../beta-map-content-links.cjs'),M=require('../v5-map-npc-card.js');
+ const cases=[
+ ['Pinwheel Forest','154:actor:12','interaction:unova:pinwheel-forest:nurse-healer','npc:unova:pinwheel-forest:shery',51,3546,[18,18,12,16]],
+ ['Chargestone Cave','196:actor:8','interaction:unova:chargestone-cave:doctor-wayne-service','npc:unova:chargestone-cave:doctor-wayne',50,3150,[1,1,28,10]],
+ ['Celestial Tower','340:actor:4','interaction:unova:celestial-tower:nurse-sachiko-service',null,51,3152,[0,0,17,21]]
+ ];
+ for(const [area,key,id,trainer,sprite,script,anchor] of cases){
+  const ref=lookup(area,'Unova'),record={kind:'actor',sprite,script,anchor},annotation=R.markerAnnotation(area,key,'actor',record);
+  assert.equal(annotation.referenceCandidate,true);assert.equal(annotation.referenceMapOnly,true);assert.equal(ref.mapInteractionLinks[key].id,id);
+  const marker={type:'actor',key,script,...annotation};
+  const npc=M.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',id]));assert.equal(npc.key,key);assert.equal(M.guideObjectiveMarker(npc,npc.section,[marker]),marker);
+  assert.deepEqual(R.markerAnnotation(area,key,'actor',{...record,sprite:sprite+1}),{});
+  if(trainer){
+   const raw=JSON.stringify([ref.routeId,'trainers',trainer]),link=ref.mapInteractionLinks[key];
+   assert.equal(ref.scriptLinks[String(script)],trainer);assert.equal(link.trainerId,trainer);
+   const d=M.guideObjectiveDescriptor(ref,raw);assert.equal(d.key,key);assert.equal(M.guideObjectiveMarker(d,d.section,[marker]),marker);
+   const wrong={...ref,mapInteractionLinks:{...ref.mapInteractionLinks,[key]:{...link,nativeScriptAlias:false}}};assert.equal(M.guideObjectiveDescriptor(wrong,raw),null);
+   const stale={...ref,mapInteractionLinks:{...ref.mapInteractionLinks}};delete stale.mapInteractionLinks[key];const previous=M.guideObjectiveDescriptor(stale,raw);assert.equal(previous.expected,'native-trainer');assert.equal(previous.script,script);
+   assert.equal(M.guideObjectiveMarker(d,d.section,[{...marker,script:script+1}]),null);
+  }else assert.equal(ref.mapInteractionLinks[key].trainerId,undefined);
  }
 });

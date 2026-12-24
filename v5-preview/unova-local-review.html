@@ -149,8 +149,10 @@ async function openSelectiveRegion(name,target=null){
  try{
   const signal=AbortSignal.any([attempt.signal,AbortSignal.timeout(30000)]);
   const [{release,directory},loadedGuideTargets]=await Promise.all([client.start(viewer.codes[name],signal),loadGuideTargets(name,target?.name,signal)]);if(!live())return;
-  let guideTargets=loadedGuideTargets?.goal?.section&&Object.hasOwn(directory.names,loadedGuideTargets.goal.section)?loadedGuideTargets:null;
-  if(guideTargets?.goal?.kind==='exits')guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+  const variantSections=viewer.guideVariantSections(directory,loadedGuideTargets?.goal);
+  let guideTargets=variantSections?{...loadedGuideTargets,variantSections}:loadedGuideTargets?.goal?.section&&Object.hasOwn(directory.names,loadedGuideTargets.goal.section)?loadedGuideTargets:null;
+  if(variantSections){ /* reference views only; no current state or walking route inferred */ }
+  else if(guideTargets?.goal?.kind==='exits')guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
   else if(guideTargets?.prior){
    const portalJourney=await viewer.planGuidePortalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
@@ -159,7 +161,7 @@ async function openSelectiveRegion(name,target=null){
    if(entranceJourney)guideTargets={...guideTargets,entranceJourney};
   }
   if(!live())return;
-  if(guideTargets){const id=guideTargets.portalJourney?.from||guideTargets.goal.section;target={name:directory.names[id],id,release};}
+  if(guideTargets){const id=variantSections?(variantSections.includes(target?.id)&&target.release===release?target.id:variantSections[0]):guideTargets.portalJourney?.from||guideTargets.goal.section;target={name:directory.names[id],id,release};}
   selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
   selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,guideTargets,onBack:openHosted,onLegacy:()=>showPrivateRegion(name),onStatus:message=>{if(sequence===next)status.textContent=message}});
   input.disabled=false;hosted.disabled=false;
