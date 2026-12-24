@@ -1395,12 +1395,12 @@ test('Johto Apricorn trees use separate native interaction anchors and repeatabl
   const {type,script,x,z,role,graphics}=r,m={key,type,script,x,z,role,graphics};
   const ref=lookup(area,'Johto'),anno=regionalMarkerAnnotation('IPKE',r.section,m);
   const item=regionalItemCandidate(anno,ref);
-  assert.equal(item.id,id);assert.match(item.repeat,/Every 6 real hours/);
+  assert.equal(item.id,id);assert.equal(item.repeat,'Daily');assert.match(item.note,/healing-center visit/);
   assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])).key,key);
   assert.equal(regionalMarkerAnnotation('IPKE',r.section,{...m,x:x+1}).referenceCandidate,undefined);
  }
  const allTrees=routes.filter(r=>r.region==='Johto').flatMap(r=>r.items.filter(i=>/^(Grn|Pnk|Red|Blu|Wht|Ylw|Blk) Apricorn$/.test(i.name)));
- assert.equal(allTrees.length,24);assert(allTrees.every(i=>i.repeat==='Every 6 real hours (community report)'));
+ assert.equal(allTrees.length,24);assert.equal(allTrees.filter(i=>i.repeat==='Daily').length,23);assert.equal(allTrees.filter(i=>i.repeat==='Source-listed repeatable').length,1);
  assert.equal(regionalRecords.filter(r=>r.code==='IPKE'&&r.role==='Apricorn tree interaction').length,23);
  assert.equal(regionalRecords.some(r=>r.code==='IPKE'&&r.area==='Route 26'&&r.id==='blu-apricorn'),false);
  assert.deepEqual(lookup('Route 35','Johto').collectibles.find(x=>x.id==='apricorn').requires,['Surf']);

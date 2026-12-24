@@ -48,7 +48,7 @@ test('additional early-area data connects region-specific routes, documents shor
  const ids=['kanto:route-1','kanto:viridian-city','johto:route-29','hoenn:route-101','hoenn:oldale-town','sinnoh:jubilife-city'],added=ids.map(id=>routes.find(x=>x.id===id));
  assert.equal(added.reduce((n,r)=>n+r.items.length,0),22);assert.equal(added[1].items.filter(x=>x.id==='oak-parcel').length,1);assert.equal(added.reduce((n,r)=>n+r.items.filter(x=>x.id!=='oak-parcel').length,0),21);assert.equal(added.reduce((n,r)=>n+r.connections.length,0),18);assert.equal(added[1].connections.filter(c=>c.name==='Viridian Gym').length,1);assert.equal(added.reduce((n,r)=>n+r.trainers.length,0),7);
  assert.equal(A.referencePath(routes,'kanto:pallet-town','kanto:viridian-city').steps.length,2);assert.equal(A.referencePath(routes,'hoenn:littleroot-town','hoenn:oldale-town').steps.length,2);
- assert.equal(added[2].items.find(x=>x.repeat==='Every 6 real hours (community report)').name,'Grn Apricorn');assert.equal(added[5].trainers.filter(t=>t.rematchListed).length,2);assert.equal(added[5].trainers.every(t=>t.team.every(p=>p.species===null)),true);assert.equal(added[1].items.find(x=>x.id==='dream-eater').alternativeRequires.length,2);
+ assert.equal(added[2].items.find(x=>x.repeat==='Daily').name,'Grn Apricorn');assert.equal(added[5].trainers.filter(t=>t.rematchListed).length,2);assert.equal(added[5].trainers.every(t=>t.team.every(p=>p.species===null)),true);assert.equal(added[1].items.find(x=>x.id==='dream-eater').alternativeRequires.length,2);
  for(const r of added){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
 });
 
@@ -111,7 +111,7 @@ test('new city and Johto references close additional routes without inferring co
  const ids=['johto:route-31','kanto:pewter-city','sinnoh:oreburgh-city'],rows=ids.map(id=>routes.find(r=>r.id===id));
  assert.equal(rows.reduce((n,r)=>n+r.items.length,0),20);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),7);
  assert.equal(A.referencePath(routes,'johto:route-30','johto:route-31').steps.length,1);assert.equal(A.referencePath(routes,'kanto:viridian-city','kanto:pewter-city').steps.length,2);assert.equal(A.referencePath(routes,'sinnoh:jubilife-city','sinnoh:oreburgh-city').steps.length,3);
- assert.equal(rows[0].trainers[0].rematchStages[0].listedReward,624);assert.equal(rows[0].items.find(x=>x.repeat==='Every 6 real hours (community report)').name,'Blk Apricorn');assert.equal(A.requirementStatus(rows[1].items.find(x=>x.id==='museum-seismic'),['Cut']).status,'Requirements unknown');assert.equal(rows[2].items.filter(x=>x.kind==='hidden').length,2);
+ assert.equal(rows[0].trainers[0].rematchStages[0].listedReward,624);assert.equal(rows[0].items.find(x=>x.repeat==='Daily').name,'Blk Apricorn');assert.equal(A.requirementStatus(rows[1].items.find(x=>x.id==='museum-seismic'),['Cut']).status,'Requirements unknown');assert.equal(rows[2].items.filter(x=>x.kind==='hidden').length,2);
  for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}
 });
 
