@@ -210,6 +210,10 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "sinnoh-coronet-summit":["sinnoh:mt-coronet","sinnoh-coronet-summit","rooms"],
+ "sinnoh-distortion-puzzle":["sinnoh:distortion-world","sinnoh-distortion-puzzle","rooms"],
+ "distortion-cyrus":["sinnoh:distortion-world","distortion-cyrus","rooms"],
+ "distortion-giratina":["sinnoh:distortion-world","distortion-giratina","rooms"],
  "johto-rainbow-wing":["johto:goldenrod-radio-tower","johto-rainbow-wing","rooms"],
  "johto-rising-badge":["johto:dragon-s-den","johto-rising-badge","rooms"],
  "sinnoh-lake-intro":["sinnoh:lake-verity","sinnoh-lake-intro","rooms"],
@@ -408,6 +412,7 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
 // Reviewed story objectives may occur in a neighboring reference map group.
 // Keep the player's current Guide area and evidence keys unchanged.
 const guideCrossAreaScenes=Object.freeze({
+ 'johto:route-29|johto-route29-rival':{region:'Johto',area:'Cherrygrove City',route:'johto:cherrygrove-city',room:'johto-route29-rival'},
  "unova:route-6|route6-clay-clearance":{region:"Unova",area:"Chargestone Cave",route:"unova:chargestone-cave",npc:"interaction:unova:chargestone-cave:clay-web-clearance"},
  'sinnoh:veilstone-city|sinnoh-warehouse-fly':{region:'Sinnoh',area:'Galactic Warehouse',route:'sinnoh:galactic-warehouse',item:'hm-fly'},
  'hoenn:mossdeep-space-center|hoenn-space-center':{region:'Hoenn',area:'Mossdeep City',route:'hoenn:mossdeep-city',npc:'interaction:hoenn:mossdeep-city:steven-space-center'},
@@ -421,7 +426,7 @@ function guideMapStepLocation(route,target){
  const key=target.keys?.length===1?target.keys[0]:null;
  const action=target.action?.kind==='guide'&&target.action.key===key?guideActionTarget(route,key):null;
  const cross=action&&guideCrossAreaScenes[route.id+'|'+action.id];
- if(cross&&cross.region===route.region)return {area:cross.area,goal:JSON.stringify(cross.item?[cross.route,'items',cross.item]:[cross.route,'npcs',cross.npc]),crossArea:true};
+ if(cross&&cross.region===route.region)return {area:cross.area,goal:JSON.stringify(cross.item?[cross.route,'items',cross.item]:cross.room?[cross.route,'rooms',cross.room]:[cross.route,'npcs',cross.npc]),crossArea:true};
  const goal=guideMapStepKey(route,target);return goal?{area:route.name,goal,crossArea:false}:null;
 }
 function storyGuideStatus(run,route,history,now=Date.now()){

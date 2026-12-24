@@ -303,7 +303,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1946);
+ assert.equal(regionalActorRecords.length,1947);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1408);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1360);
 
@@ -500,7 +500,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,94);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,95);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics,...(r.nativeTrainerName!==undefined?{nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass}:{})};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -1147,7 +1147,7 @@ test('ten reviewed crossing objectives bind exact original destination doors, no
  }
  // Conditional summit destinations and unsupported maps remain unpinned.
  const mt=routes.find(r=>r.id==='sinnoh:mt-coronet');
- assert.equal(C.guideMapObjectiveKey(mt,JSON.stringify([mt.id,'guide-action','sinnoh-coronet-summit'])),null);
+ assert.equal(C.guideMapObjectiveKey(mt,JSON.stringify([mt.id,'guide-action','sinnoh-coronet-summit'])),JSON.stringify([mt.id,'rooms','sinnoh-coronet-summit']));
 });
 
 test('opening and later Unova dialogue targets distinguish separate scenes and exact native actor records',()=>{
@@ -2057,4 +2057,53 @@ test('Bill’s two original scene actors and computer have distinct context-only
  const dir={names:{'30_0':goal.label},groups:{'Route 25':['30_0']}};
  assert.equal(V.guideRoomSection(dir,goal,Q.guideRoomMatch),'30_0');
  assert.equal(V.guideRoomSection({...dir,groups:{Other:['30_0']}},goal,Q.guideRoomMatch),null);
+});
+
+
+test('exact Johto rival appearance and four Sinnoh reference rooms keep current location and progress separate',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),lookup=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const M=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),C=require('../v5-challenge.js'),R=require('../beta-map-content-links.cjs');
+ const cases=[
+ ['johto-route-29','johto-route29-rival','Johto','Cherrygrove City','67','Cherrygrove City','Cherrygrove City',true],
+ ['sinnoh-mt-coronet','sinnoh-coronet-summit','Sinnoh','Mt. Coronet','207','Mt. Coronet','Mt. Coronet · 1F south',false],
+ ['sinnoh-distortion-world','sinnoh-distortion-puzzle','Sinnoh','Distortion World','580','Distortion World','Distortion World · B6F',false],
+ ['sinnoh-distortion-world','distortion-cyrus','Sinnoh','Distortion World','581','Distortion World','Distortion World · B7F',false],
+ ['sinnoh-distortion-world','distortion-giratina','Sinnoh','Distortion World','582','Distortion World','Distortion World · Giratina room',false]
+ ];
+ for(const [file,id,region,area,section,group,label,crossArea] of cases){
+  const route=require('../routes/'+file+'.json'),key=JSON.stringify([route.id,'guide-action',id]),before=JSON.stringify(route),target={keys:[key],action:{kind:'guide',key},done:false};
+  assert.ok(C.guideActionTarget(route,key),id);
+  const ref=lookup(area,region),mapKey=JSON.stringify([ref.routeId,'rooms',id]);
+  assert.deepEqual(C.guideMapStepLocation(route,target),{area,goal:mapKey,crossArea});
+  assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);
+  assert.equal(C.guideMapStepLocation(route,{...target,keys:[key,key]}),null);
+  assert.equal(JSON.stringify(route),before);
+  const goal=M.guideObjectiveDescriptor(ref,mapKey),directory={names:{[section]:label},groups:{[group]:[section]}};
+  assert.ok(goal);assert.equal(V.guideRoomSection(directory,goal,M.guideRoomMatch),section);
+  for(const dir of [{...directory,names:{[section]:label+' stale'}},{...directory,names:{...directory.names,wrong:label}},{...directory,groups:{[group]:[section,section]}},{...directory,groups:{...directory.groups,Other:[section]}}])assert.equal(V.guideRoomSection(dir,goal,M.guideRoomMatch),null);
+  assert.equal(V.guideRoomSection(directory,{...goal,section:'999'},M.guideRoomMatch),null);
+  assert.equal(M.guideObjectiveMarker(goal,section,[]),null);
+  let calls=0;const opts={client:{async section(){calls++;throw Error('must not plan room-only scene');}},region:V.codes[region],directory,release:'a'.repeat(64),matcher:M.guideObjectiveMarker};
+  assert.equal(await V.planGuideEntranceConnection({...opts,targets:{goal}}),null);
+  assert.equal(await V.planGuidePortalConnection({...opts,targets:{goal,prior:{...goal,section:'999',kind:'npcs'}}}),null);
+  assert.equal(calls,0);
+  if(crossArea){
+   const rows=R.regionalActorRecords.filter(r=>r.npcId==='interaction:johto:cherrygrove-city:silver-first-battle');
+   assert.equal(rows.length,1);const m=R.regionalMarkerAnnotation('IPKE','67',rows[0]);
+   assert.equal(m.referenceMapOnly,true);assert.deepEqual(M.guideRoomAppearance(goal,section,[m]),m);
+   assert.equal(M.guideRoomAppearance(goal,section,[m,m]),null);
+   assert.equal(M.guideRoomAppearance(goal,section,[{...m,x:m.x+1}]),null);
+   const trigger={type:'coordinate',key:'c1',script:4,variable:16499,value:3,x:575,z:398,width:1,length:4};
+   assert.deepEqual(M.guideRoomTrigger(goal,section,[trigger]),trigger);
+   for(const bad of [{...trigger,type:'object'},{...trigger,width:2},{...trigger,script:3},{...trigger,value:0},{...trigger,variable:0},{...trigger,z:399}])assert.equal(M.guideRoomTrigger(goal,section,[bad]),null);
+   assert.equal(M.guideRoomTrigger(goal,section,[trigger,trigger]),null);
+   assert.equal(M.guideRoomTrigger({...goal,triggerX:576},section,[trigger]),null);
+   assert.equal(M.guideRoomTrigger(goal,'33',[trigger]),null);
+
+   const card=M.regionalInteractionCandidate({...m,type:'regional',sectionId:'67'},ref);
+   assert.ok(card.npc);assert.deepEqual(card.gifts,[]);
+  }else{
+   assert.equal(goal.roomOnly,true);assert.equal(M.guideRoomAppearance(goal,section,[{type:'object'}]),null);
+  }
+ }
 });

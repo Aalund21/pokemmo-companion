@@ -98,12 +98,24 @@
   ["Hoenn","New Mauville","24_53","New Mauville","New Mauville · section 24_53"],
   ["Sinnoh","Snowpoint Temple","278","Snowpoint Temple","Snowpoint Temple · section 278"],
   ["Sinnoh","Floaroma Meadow","256","Floaroma Meadow","Floaroma Meadow · section 256"],
-  ["Sinnoh","Oreburgh Mine","198","Oreburgh Mine","Oreburgh Mine · B1F"]
- ].map(([region,name,id,group,section])=>Object.freeze({region,name,key:normalize(name),id,group,section})));
+  ["Sinnoh","Oreburgh Mine","198","Oreburgh Mine","Oreburgh Mine · B1F"],
+  // The following entry views have original external links to their source-listed
+  // approach areas. The readable names do not imply access or a spawn tile.
+  ["Kanto","Mt. Ember","1_97","Mt. Ember","Mt. Ember · section 1_97","Mt. Ember · Exterior"],
+  ["Johto","Frontier Access","411","Frontier Access","Frontier Access · section 411","Frontier Access · Main area"],
+  ["Johto","Global Terminal","207","Global Terminal","Global Terminal 1F","Global Terminal · 1F"],
+  ["Johto","Goldenrod Tunnel","118","Goldenrod Tunnel","Goldenrod Tunnel 1F","Goldenrod Tunnel · 1F"],
+  ["Johto","Team Rocket HQ","247","Team Rocket HQ","Team Rocket HQ · section 247","Team Rocket HQ · Entrance floor"],
+  ["Johto","Whirl Islands","121","Whirl Islands","Whirl Islands · 1F","Whirl Islands · 1F"],
+  ["Hoenn","Trainer Hill","26_60","Trainer Hill","Trainer Hill · section 26_60","Trainer Hill · Lobby"],
+  ["Sinnoh","Distortion World","573","Distortion World","Distortion World · 1F","Distortion World · 1F"],
+  ["Sinnoh","Pokémon Mansion","368","Pokémon Mansion","Pokémon Mansion · section 368","Pokémon Mansion · Main floor"]
+ ].map(([region,name,id,group,section,display])=>Object.freeze({region,name,key:normalize(name),id,group,section,display})));
  const reviewedViewByName=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.key,r]));
  const reviewedViewBySection=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.id,r]));
+ const reviewedViewByDisplay=new Map(reviewedMapViews.filter(r=>r.display).map(r=>[r.region+'|'+normalize(r.display),r]));
  function reviewedMapView(names,groups,region,key){
-  const r=reviewedViewByName.get(region+'|'+key);
+  const r=reviewedViewByName.get(region+'|'+key)||reviewedViewByDisplay.get(region+'|'+key);
   if(!r)return undefined;
   if(names[r.id]!==r.section||Object.values(names).filter(n=>n===r.section).length!==1)return null;
   const g=referenceGroup({names,groups},r.id);
@@ -140,12 +152,19 @@
   }
   return null;
  }
+ function displayReferenceSection(region,names,id){
+  const split=splitView(region,names,id);
+  if(split)return split.name;
+  const reviewed=reviewedViewBySection.get(region+'|'+id);
+  return reviewed?.display&&names[id]===reviewed.section&&Object.values(names).filter(n=>n===reviewed.section).length===1?reviewed.display:names[id];
+ }
  function placeRows(region,names){
   return Object.entries(names).filter(([id,name])=>validId(id)&&typeof name==='string'&&name.trim()&&name.length<=200)
     .map(([id,name])=>{
     const reviewed=reviewedViewBySection.get(region+'|'+id),split=splitView(region,names,id);
-    const synonym=split||destinations.find(entry=>entry.region===region&&entry.section===name)||(reviewed?.section===name?reviewed:null);
-    return {region,id,name,key:normalize(name),...(synonym?{synonym}:{}),...(split?{display:split.name}:{})};
+    const display=displayReferenceSection(region,names,id);
+    const synonym=split||(display!==name?{...reviewed,name:display,key:normalize(display)}:null)||destinations.find(entry=>entry.region===region&&entry.section===name)||(reviewed?.section===name?reviewed:null);
+    return {region,id,name,key:normalize(name),...(synonym?{synonym}:{}),...(display!==name?{display}:{})};
    });
  }
  function searchPlaces(rows,query,limit=30){
@@ -205,7 +224,10 @@
    match={name,ids:[...new Set(ids.map(String).filter(k=>validId(k)&&own(directory.names,k)))]};
   }
   const label=directory.names[id];
-  return match&&(label===match.name||label.startsWith(match.name+' · '))?match:null;
+  // Two original Johto first-floor labels omit the directory separator.
+  // Accept only the exact known label and group, never arbitrary prefixes.
+  const unseparated=match&&((id==='207'&&label==='Global Terminal 1F'&&match.name==='Global Terminal')||(id==='118'&&label==='Goldenrod Tunnel 1F'&&match.name==='Goldenrod Tunnel'));
+  return match&&(label===match.name||label.startsWith(match.name+' · ')||unseparated)?match:null;
  }
  // Some physical rooms are grouped under a neighboring city/route in the
  // original directory, but their reviewed cards belong to another canonical
@@ -240,9 +262,9 @@
  // A moving scene may open only its exact original directory room.
  // Do not treat it as an NPC position or invoke any walking planner.
  function guideRoomSection(directory,goal,matcher=root.V5MapNpcCard?.guideRoomMatch){
-  const r=matcher?.(goal);if(!r||directory?.names?.[r.section]!==r.label)return null;
+  const r=matcher?.(goal);if(!r||directory?.names?.[r.section]!==r.label||Object.values(directory.names).filter(n=>n===r.label).length!==1)return null;
   const g=referenceGroup(directory,r.section);
-  return g?.name===r.group&&g.ids.includes(r.section)?r.section:null;
+  return g?.name===r.group&&g.ids.includes(r.section)&&directory.groups[r.group].filter(id=>String(id)===r.section).length===1?r.section:null;
  }
  function nativeTrainerTitle(marker){
   const clean=x=>typeof x==='string'?x.trim().replace(/\s+/g,' '):'';
@@ -816,7 +838,7 @@
   const overviewData=directory.overview?.schema===1&&[1,32].includes(directory.overview.unit)&&Array.isArray(directory.overview.components)&&directory.overview.components.length<=1000?directory.overview:null;
   const rows=placeRows(regionName,directory.names).sort((a,b)=>collator.compare(a.name,b.name)||collator.compare(a.id,b.id));
   const label=id=>own(directory.names,String(id))?directory.names[String(id)]:'Section '+id;
-  const presentLabel=id=>splitView(regionName,directory.names,String(id))?.name||label(id);
+  const presentLabel=id=>displayReferenceSection(regionName,directory.names,String(id))||label(id);
   const cache=tileCache(),pointers=new Map();
   let scene=null,frame=0,regionCamera=null,suppressTap=false;
   const toolbar=el('div','');toolbar.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';
@@ -866,7 +888,7 @@
    const sectionIds=[...new Set([...(group?.ids||[]),...alternatives])];
    floors.replaceChildren();floors.hidden=sectionIds.length<2;
    if(!floors.hidden){
-    for(const key of sectionIds){const o=el('option',(alternatives.includes(key)?'Reference view · ':'')+label(key)+' ['+key+']',floors);o.value=key}
+    for(const key of sectionIds){const o=el('option',(alternatives.includes(key)?'Reference view · ':'')+presentLabel(key)+' ['+key+']',floors);o.value=key}
     floors.value=id;
    }
    categories.replaceChildren();points.replaceChildren();
@@ -1173,6 +1195,11 @@
    }
    if(sceneRoom){
     guidePresentation(true);
+    const trigger=root.V5MapNpcCard?.guideRoomTrigger?.(guideTargets.goal,id,nativeMarkers);
+    const tx=trigger?.x-x*unit,tz=trigger?.z-z*unit;
+    const triggerVisible=!!trigger&&Number.isFinite(tx)&&Number.isFinite(tz)&&tx>=0&&tz>=0&&tx+trigger.width<=w&&tz+trigger.length<=h&&Array.from({length:trigger.width*trigger.length},(_,i)=>[tx+i%trigger.width,tz+Math.floor(i/trigger.width)]).every(([a,b])=>s.cells.some(c=>a>=(c.x-x)*unit&&a<(c.x-x+(c.w||1))*unit&&b>=(c.z-z)*unit&&b<(c.z-z+(c.h||1))*unit));
+    if(triggerVisible)draw('rect',{x:tx+.1,y:tz+.1,width:trigger.width-.2,height:trigger.length-.2,rx:'.12',fill:'#ffdc7540',stroke:'#ffdc75','stroke-width':'2','stroke-dasharray':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original story trigger area; current event activation and walking path unverified','data-guide-scene-trigger':''});
+
     info.replaceChildren();
     for(const [actor,name] of [[sceneActor,guideTargets.goal.appearanceName],[sceneAlternate,guideTargets.goal.alternateName]]){
      const appearance=actor?spriteFor(actor):null;
@@ -1180,7 +1207,7 @@
      const sprite=el('img','',info);sprite.src=appearance.src;sprite.alt=name+' · original map appearance';sprite.dataset.guideSceneAppearance='';
      sprite.style.cssText='vertical-align:middle;object-fit:contain;width:30px;height:38px;margin-right:7px;image-rendering:pixelated';
     }
-    el('span',guideTargets.goal.message+' Moving story scene; exact position and walk unverified.',info);
+    const refNote=el('span',guideTargets.goal.message+(guideTargets.goal.roomOnly?' Reference room; current platform state and exact walking path unverified.':' Moving story scene; exact position and walk unverified.'),info);refNote.dataset.guideRoomReference='';
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(arrival&&!sceneRoom&&!((departing||arriving)&&goal)){

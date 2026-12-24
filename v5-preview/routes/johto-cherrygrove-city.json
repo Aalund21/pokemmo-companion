@@ -86,5 +86,17 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:cherrygrove-city:silver-first-battle",
+      "name": "Rival Silver (first battle scene)",
+      "location": "Cherrygrove City / Route 29 boundary on the return to New Bark Town",
+      "kind": "Story battle scene",
+      "role": "Defeat the red-haired rival after obtaining the Mystery Egg. The rival moves into the roadside scene; this original-map appearance is not a fixed battle tile or a rematch roster.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "itemIds": [],
+      "verification": "Source-listed story scene; original staging position is not a verified current interaction tile."
+    }
+  ]
 }
