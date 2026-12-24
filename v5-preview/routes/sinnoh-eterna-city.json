@@ -767,5 +767,17 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Source-listed battles; exact positions unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
-  }
+  },
+  "npcs": [
+    {
+      "name": "Barry (statue scene)",
+      "location": "North of the Pokémon Center · statue approach",
+      "role": "Approach Barry for the statue scene, then head toward Cynthia for Cut. The original actor is a visual reference for the moving story scene; his actual position and trigger can change.",
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=1506905&do=findComment",
+      "id": "interaction:sinnoh:eterna-city:barry-statue-scene",
+      "kind": "Story dialogue",
+      "itemIds": [],
+      "verification": "Community PokeMMO walkthrough and reviewed original-map actor; current story state and exact interaction location not certified."
+    }
+  ]
 }

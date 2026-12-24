@@ -343,6 +343,16 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "name": "Barry (school Parcel delivery)",
+      "location": "Trainers’ School, west of the Pokémon Center",
+      "role": "Deliver the Parcel to Barry inside the school before continuing through Jubilife. Do not treat this dialogue as a battle or an additional collectible.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "id": "interaction:sinnoh:jubilife-city:barry-school-parcel",
+      "kind": "Story dialogue",
+      "itemIds": [],
+      "verification": "Community PokeMMO walkthrough and reviewed original-map actor; current story state and exact interaction location not certified."
     }
   ]
 }

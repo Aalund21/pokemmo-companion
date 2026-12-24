@@ -303,7 +303,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1874);
+ assert.equal(regionalActorRecords.length,1879);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1405);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1357);
 
@@ -500,7 +500,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,25);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,30);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -1670,4 +1670,27 @@ test('Nurse and doctor cards preserve the exact original trainer link while addi
    assert.equal(M.guideObjectiveMarker(d,d.section,[{...marker,script:script+1}]),null);
   }else assert.equal(ref.mapInteractionLinks[key].trainerId,undefined);
  }
+});
+
+
+test('five Sinnoh story scenes resolve only the named original actors and never invent a walking path',()=>{
+ const fs=require('node:fs'),path=require('node:path'),raw=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),V=require('../v5-incremental-map-viewer.js');
+ const cases=[["sinnoh:twinleaf-town","sinnoh-barry-home","barry-home","413","o0"],["sinnoh:jubilife-city","sinnoh-school-parcel","barry-school-parcel","29","o1"],["sinnoh:oreburgh-mine","oreburgh-mine-roark","roark-mine-dialogue","199","o0"],["sinnoh:route-205","sinnoh-little-girl","windworks-little-girl","347","o18"],["sinnoh:eterna-city","sinnoh-eterna-statue","barry-statue-scene","65","o33"]];
+ for(const [rid,event,id,section,key] of cases){
+  const route=routes.find(r=>r.id===rid),before=JSON.stringify(route),ref=lookup(route.name,'Sinnoh'),npc='interaction:'+rid+':'+id,action=JSON.stringify([rid,'guide-action',event]),goal=C.guideMapObjectiveKey(route,action);
+  assert.equal(goal,JSON.stringify([rid,'npcs',npc]));const d=Q.guideObjectiveDescriptor(ref,goal);assert.equal(d.section,section);assert.equal(d.key,key);
+  const r=R.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section===section&&r.key===key&&r.npcId===npc);assert(r);
+  const m=R.regionalMarkerAnnotation('CPUE',section,r);assert.equal(m.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(d,section,[m]),m);
+  const card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},ref);
+  assert.equal(card?.npc?.id,npc);assert.deepEqual(card.gifts,[]);assert.equal(card.trainer,undefined);
+  assert.equal(Q.guideObjectiveMarker(d,section,[m,m]),null);
+  for(const patch of [{x:r.x+1},{script:r.script+1},{graphics:r.graphics+1}]){
+   const stale=R.regionalMarkerAnnotation('CPUE',section,{...r,...patch});assert.equal(stale.referenceCandidate,undefined);assert.equal(Q.guideObjectiveMarker(d,section,[stale]),null);
+  }
+  assert.equal(Q.guideObjectiveDescriptor({...ref,npcs:[]},goal),null);
+  assert.equal(V.guideReferenceWalk({complete_terrain:true,bounds:[0,0,32,32],walkGrid:Buffer.alloc(1024,3).toString('base64'),markers:[]},1,{key:'other',x:1,z:1,type:'warp'},m,{portalEndpoints:true}),null);
+  assert.equal(JSON.stringify(route),before);
+ }
+ const school=lookup('Trainers’ School','Sinnoh');
+ assert.equal(school.area,'Jubilife City');assert.equal(school.requestedArea,'Trainers’ School');assert.equal(school.mapReferenceAlias,true);assert.equal(lookup('Trainers’ School','Hoenn'),null);
 });
