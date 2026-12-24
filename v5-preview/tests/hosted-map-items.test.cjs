@@ -268,7 +268,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1408);
+ assert.equal(regionalRecords.length,1410);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -1485,4 +1485,19 @@ test('move services are exact center-area references, not fabricated NPC markers
  assert.equal(centerMoveServiceReference('Unova','Nacrene City'),null); // existing hosted center reference
  assert.equal(centerMoveServiceReference('__proto__','Route 4'),null);
  assert.equal(centerMoveServiceReference('Kanto','Azalea Town'),null);
+});
+
+test('Abandoned Ship Revive cabin is separate from the Dive-only Room 3 Water Stone, preserving both saved IDs',()=>{
+ const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
+ const actual=JSON.parse(source.slice(source.indexOf('['),source.lastIndexOf(']')+1)).find(r=>r.id==='hoenn:abandoned-ship');
+ assert.deepEqual(actual,require('../routes/hoenn-abandoned-ship.json'));
+ const lookup=createReferenceIndex(source),ref=lookup('Abandoned Ship','Hoenn'),{regionalRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs'),{guideObjectiveDescriptor}=require('../v5-map-npc-card.js');
+ for(const [id,section,key,floor,requires] of [['dive-area-revive-1','24_62','object2','1F',['Surf']],['lower-deck-water-stone-1','24_66','object3','B1F',['Surf','Dive']]]){
+  const r=regionalRecords.find(r=>r.code==='BPEE'&&r.section===section&&r.key===key);
+  const marker={key,type:r.type,script:r.script,role:r.role,x:r.x,z:r.z,graphics:r.graphics,nativeItemName:r.originalName};
+  const annotated=regionalMarkerAnnotation('BPEE',section,marker),item=regionalItemCandidate(annotated,ref);
+  assert.equal(item.id,id);assert.equal(item.floor,floor);assert.deepEqual(item.requires,requires);
+  assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])).key,key);
+  assert.equal(regionalMarkerAnnotation('BPEE',section,{...marker,z:marker.z+1}).referenceCandidate,undefined);
+ }
 });
