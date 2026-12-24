@@ -724,3 +724,20 @@ test('nine entrance display defaults keep original section identity and reject s
   }
  }
 });
+
+
+test("five additional source-backed entry views select exact maps without inferring access",()=>{
+ const cases=[["Hoenn", "Artisan Cave", "24_99", "Artisan Cave", "Artisan Cave · B1F", "Artisan Cave · B1F entrance"], ["Johto", "Mt. Mortar", "119", "Mt. Mortar", "Mt. Mortar · section 119", "Mt. Mortar · Entrance floor"], ["Johto", "Battle Frontier", "272", "Battle Frontier", "Battle Frontier · section 272", "Battle Frontier · Outdoor plaza"], ["Sinnoh", "Battle Frontier", "559", "Battle Frontier", "Battle Frontier · section 559", "Battle Frontier · Outdoor plaza"], ["Sinnoh", "Solaceon Ruins", "226", "Solaceon Ruins", "Solaceon Ruins · section 226", "Solaceon Ruins · Main entrance"]];
+ for(const [region,name,id,group,label,display] of cases){
+  const names={[id]:label,other:group+" · Other room"},groups={[group]:[id,"other"]};
+  assert.equal(resolvePlace(names,{name},release,region,groups),id);
+  assert.equal(resolvePlace(names,{name:display},release,region,groups),id);
+  assert.equal(resolvePlace({...names,[id]:"Stale label"},{name},release,region,groups),null);
+  assert.equal(resolvePlace({...names,duplicate:label},{name},release,region,groups),null);
+  assert.equal(resolvePlace(names,{name},release,region,{...groups,Other:[id]}),null);
+  assert.equal(resolvePlace(names,{name},release,region,{[group]:[id,id,"other"]}),null);
+  assert.equal(resolvePlace(names,{name:names.other,id:"other",release},release,region,groups),"other");
+  assert.equal(placeRows(region,names).find(r=>r.id===id).display,display);
+  assert.equal(searchPlaces(placeRows(region,names),display)[0].id,id);
+ }
+});

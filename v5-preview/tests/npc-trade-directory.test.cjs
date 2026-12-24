@@ -14,6 +14,10 @@ test('trade direction, gender and held item remain separate',()=>{
 test('conflicting or incomplete terms are not guessed',()=>{
  a.equal(q('unova:route-15').status,'conflict');a.equal(q('unova:route-15').input,null);a.equal(q('unova:route-15').output,null);
  a.equal(q('unova:driftveil-city').input,'Minccino');a.equal(q('unova:driftveil-city').held,null);
+ a.equal(q('unova:driftveil-city').output,'Basculin');a.match(q('unova:driftveil-city').location,/forms conflict/);
+ const drift=rs.find(r=>r.id==='unova:driftveil-city');
+ const changed={...drift,npcs:drift.npcs.map(n=>n.id==='interaction:unova:driftveil-city:basculin-trader'?{...n,role:'Stale source role'}:n)};
+ a.deepEqual(R.npcTradeReferences(rs.map(r=>r===drift?changed:r),drift.id),[]);
  a.equal(q('unova:nacrene-city').input,null);a.equal(q('unova:nacrene-city').status,'incomplete');
 });
 test('exact note, NPC and item identities fail closed if stale',()=>{

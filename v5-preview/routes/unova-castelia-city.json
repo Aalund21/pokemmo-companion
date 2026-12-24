@@ -1374,7 +1374,11 @@
       "location": "Thumb Pier",
       "kind": "Choice gift",
       "role": "Choose one of Leaf Stone, Fire Stone or Water Stone.",
-      "itemIds": [],
+      "itemIds": [
+        "stone-leaf",
+        "stone-fire",
+        "stone-water"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -1384,7 +1388,14 @@
       "location": "Pokémon Center",
       "kind": "Pokédex / collection rewards",
       "role": "Gift milestones at 5, 10, 20, 30, 40 and 50 distinct outsider trainer IDs.",
-      "itemIds": [],
+      "itemIds": [
+        "outsider-5",
+        "outsider-10",
+        "outsider-20",
+        "outsider-30",
+        "outsider-40",
+        "outsider-50"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -1394,7 +1405,10 @@
       "location": "Battle Company 47F, upper-right",
       "kind": "Gift",
       "role": "Provides Quick Ball and Timer Ball.",
-      "itemIds": [],
+      "itemIds": [
+        "quick",
+        "timer"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -1404,7 +1418,9 @@
       "location": "Battle Company 47F, lower-right",
       "kind": "Gift",
       "role": "Provides Scope Lens.",
-      "itemIds": [],
+      "itemIds": [
+        "scope"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -1414,7 +1430,9 @@
       "location": "West building, Castelia Street",
       "kind": "Gift",
       "role": "Provides TM Rest.",
-      "itemIds": [],
+      "itemIds": [
+        "rest"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -1424,7 +1442,13 @@
       "location": "Studio",
       "kind": "Repeatable gift",
       "role": "Show a requested Pokémon type for a daily berry choice; reset timing not independently verified.",
-      "itemIds": [],
+      "itemIds": [
+        "studio-cheri",
+        "studio-chesto",
+        "studio-pecha",
+        "studio-rawst",
+        "studio-aspear"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -1434,7 +1458,9 @@
       "location": "Narrow Street, by dumpster",
       "kind": "Gift",
       "role": "Provides Flash per area source.",
-      "itemIds": [],
+      "itemIds": [
+        "flash"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -1444,7 +1470,9 @@
       "location": "After Munna rescue",
       "kind": "Story gift",
       "role": "Provides Yache Berry.",
-      "itemIds": [],
+      "itemIds": [
+        "yache"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     },
@@ -1454,7 +1482,9 @@
       "location": "Northeast building",
       "kind": "Collection reward",
       "role": "Eviolite after 25 Pokémon seen.",
-      "itemIds": [],
+      "itemIds": [
+        "eviolite"
+      ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
       "verification": "Community reference; current gameplay and exact tile unverified"
     }

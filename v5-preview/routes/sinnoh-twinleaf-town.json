@@ -46,10 +46,12 @@
     {
       "id": "parcel",
       "name": "Parcel",
-      "location": "Mother",
+      "location": "Player’s house 1F; Barry’s mother after returning from Sandgem Town",
       "kind": "gift",
       "requires": null,
-      "quantity": 1
+      "quantity": 1,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/twinleaf-town",
+      "note": "Talk to your own mother first; Barry’s mother arrives during the scene. Original event placement is conditional, not a fixed interaction tile."
     },
     {
       "id": "running-shoes",
@@ -79,6 +81,18 @@
       "kind": "Story dialogue",
       "itemIds": [],
       "verification": "Community PokeMMO walkthrough and reviewed original-map actor; current story state and exact interaction location not certified."
+    },
+    {
+      "id": "interaction:sinnoh:twinleaf-town:barrys-mother",
+      "name": "Barry’s mother",
+      "location": "Player’s house · 1F, after returning from Sandgem",
+      "kind": "Story gift",
+      "role": "During the return-home scene, your mother gives the Journal; Barry’s mother arrives and gives the Parcel to deliver to Barry at the Trainers’ School.",
+      "itemIds": [
+        "parcel"
+      ],
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/twinleaf-town",
+      "verification": "PokeMMO location source and original named conditional actor; exact active position not certified."
     }
   ]
 }

@@ -611,6 +611,11 @@
       "type": "firsthand-playthrough",
       "url": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
       "label": "PokeMMO single-team five-region storyline walkthrough"
+    },
+    "sinnoh-twinleaf-parcel-source": {
+      "type": "community-reference",
+      "url": "https://www.pikammo.fr/Pokemmo/en/locations/twinleaf-town",
+      "label": "PikaMMO Twinleaf Town item location"
     }
   },
   "objectives": [
@@ -6358,9 +6363,10 @@
       ],
       "sourceIds": [
         "sinnoh-farm-walkthrough-2022",
-        "sinnoh-walkthrough"
+        "sinnoh-walkthrough",
+        "sinnoh-twinleaf-parcel-source"
       ],
-      "note": "Return home after receiving Rowan’s Pokédex and collect the Parcel from Mom.",
+      "note": "Return to your house after receiving Rowan’s Pokédex. Talk to your mother, then receive the Parcel when Barry’s mother arrives. Deliver it to Barry in Jubilife’s Trainers’ School.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review",
       "visitStage": {
