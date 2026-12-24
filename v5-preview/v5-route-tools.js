@@ -1227,7 +1227,7 @@ function battleRewardPrerequisites(route,itemId,checks={}){
   const key=JSON.stringify([route.id,'trainers',t.id]);return {id:t.id,key,name:t.name,floor:t.floor||'',marked:checks[key]===true};
  });
  if(trainers.some(t=>!t))return [];
- return [{key:JSON.stringify([route.id,'items',i.id]),name:i.name,source:row.source,note:row.note,trainers,marked:trainers.filter(t=>t.marked).length}];
+ return [{key:JSON.stringify([route.id,'items',i.id]),name:i.name,source:row.source,note:[row.note,i.availabilityNote].filter(Boolean).join(' '),trainers,marked:trainers.filter(t=>t.marked).length}];
 }
 function trainerRematchRewardLeads(route,trainerId){
  if(!route||!Array.isArray(route.trainers)||!Array.isArray(route.items))return [];
@@ -1255,7 +1255,7 @@ function npcInteractionCards(route,checks={}){
    if(hits.length!==1){unresolved.push(id);continue}
    if(reportedUnavailable(hits[0]))continue;
    const i=hits[0],z=completion(route,'items',i,checks);
-   linked.push({id,name:i.name,location:i.location||'',floor:i.floor||'',note:i.note||'',repeat:i.repeat||'',key:JSON.stringify([route.id,'items',id]),status:z.conflict?'Conflicting choices':z.excluded?'Alternative already selected':z.repeatable?(z.done?'Previously collected; repeatable':'Repeatable; not marked collected'):z.done?'Marked collected':'Not marked collected',fieldRequirements:i.requirementsUnknown||i.requires===null?'Unresolved':Array.isArray(i.alternativeRequires)&&i.alternativeRequires.length&&i.alternativeRequires.every(x=>Array.isArray(x)&&x.length)?i.alternativeRequires.map(x=>x.join(' + ')).join(' OR '):Array.isArray(i.requires)&&i.requires.length?i.requires.join(', '):Array.isArray(i.requires)?'No field move listed':'Unresolved'});
+   linked.push({id,name:i.name,location:i.location||'',floor:i.floor||'',note:[i.note,i.availabilityNote].filter(Boolean).join(' '),repeat:i.repeat||'',key:JSON.stringify([route.id,'items',id]),status:z.conflict?'Conflicting choices':z.excluded?'Alternative already selected':z.repeatable?(z.done?'Previously collected; repeatable':'Repeatable; not marked collected'):z.done?'Marked collected':'Not marked collected',fieldRequirements:i.requirementsUnknown||i.requires===null?'Unresolved':Array.isArray(i.alternativeRequires)&&i.alternativeRequires.length&&i.alternativeRequires.every(x=>Array.isArray(x)&&x.length)?i.alternativeRequires.map(x=>x.join(' + ')).join(' OR '):Array.isArray(i.requires)&&i.requires.length?i.requires.join(', '):Array.isArray(i.requires)?'No field move listed':'Unresolved'});
   }
   return {id:n.id,name:n.name,kind:n.kind||'Interaction',location:n.location||n.floor||'',role:n.role||n.note||'',source:typeof n.source==='string'&&n.source.startsWith('https://')?n.source:null,verification:n.verification||'Current gameplay unverified',derived:n.derived===true,linked,unresolved};
  });

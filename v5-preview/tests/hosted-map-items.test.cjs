@@ -1327,7 +1327,7 @@ test('six Unova maps expose twenty added item associations, correct Timer Ball, 
    assert(row.originalItemSource.startsWith('https://theroutepedia.com/pokemon-'));
   }
  }
- const old={'Pinwheel Forest':['ether2','candy','pecha-irene','pecha-miguel'],'Route 3':['oran-berry'],'Nacrene City':['cheri'],'Driftveil City':['sitrus'],'Twist Mountain':['stardust-main','rare']};
+ const old={'Pinwheel Forest':['ether2','candy'],'Twist Mountain':['stardust-main','rare']};
  for(const [area,ids] of Object.entries(old)){
   const r=ref(area);
   for(const id of ids){
@@ -1336,6 +1336,10 @@ test('six Unova maps expose twenty added item associations, correct Timer Ball, 
    assert(!r.mapObjectiveItemLinks.some(x=>x.id===id),key);
    assert.equal(guideObjectiveDescriptor(r,key),null,key);
   }
+ }
+ const disputed={'Pinwheel Forest':['pecha-irene','pecha-miguel'],'Route 3':['oran-berry'],'Nacrene City':['cheri'],'Driftveil City':['sitrus']};
+ for(const [area,ids] of Object.entries(disputed)){
+  const raw=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),r=routes.find(r=>r.region==='Unova'&&r.name===area);for(const id of ids){const item=r.items.find(x=>x.id===id);assert(item,area+' '+id);assert.equal(item.reportedUnavailable,undefined);assert.equal(item.availabilityDisputed,true);assert.match(item.availabilityNote,/April 2026 PokeMMO player review/);}
  }
  assert.equal(ref('Pinwheel Forest').collectibles.some(x=>x.id==='ether1'),true);
  assert.equal(ref('Dreamyard').collectibles.find(x=>x.id==='south-potion').name,'Dream Ball');

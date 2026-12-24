@@ -10,7 +10,7 @@ test('revisit summary matches detailed collection and evaluates each collectible
  const species=Array.from({length:649},(_,i)=>{const r=routes[i%routes.length];return {id:i+1,name:'Synthetic '+(i+1),obtainable:i%3!==0,locations:[{region_name:r.region,location_name:r.name,type:'Grass',min_level:2,max_level:4,is_horde_5x:i%3===0}]}});
  const dex=Object.fromEntries(species.filter(x=>x.id%4===0).map(x=>[x.id,{seen:true,ot:x.id%8===0}]));
  const checks=Object.fromEntries(routes.flatMap(r=>r.items.slice(0,1).map(x=>[JSON.stringify([r.id,'items',x.id]),true])));
- const total=routes.reduce((n,r)=>n+r.items.length,0);
+ const total=routes.reduce((n,r)=>n+r.items.filter(i=>i.reportedUnavailable!==true).length,0);
  for(const source of [null,species,[...species,{...species[0],name:'Duplicate name',locations:[]}]]){
   const assigned=L.encounterAssignments(routes,source);let calls=0;const tools={...A,completion(...args){calls++;return A.completion(...args)}};
   const actual=L.revisitAreas(routes,checks,tools,null,[],source,dex,assigned);

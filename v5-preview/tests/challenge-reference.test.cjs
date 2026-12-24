@@ -529,7 +529,7 @@ test('Castelia and Nacrene collection notes separate floors, choice gifts, and l
 test('Driftveil sweep keeps bridge randomness and postgame rewards out of the story',()=>{
  const g=R.collectionGuides;
  assert.match(g['unova:driftveil-drawbridge'][0][1],/shared random shadow pool, not seven fixed pickups/);
- assert.match(g['unova:driftveil-city'][0][1],/Sitrus Berry is held by that Basculin.*Heart Scale gift/);
+ assert.match(g['unova:driftveil-city'][0][1],/Sitrus Berry held by that Basculin.*reports the berry absent.*Heart Scale gift/);
  assert.match(g['unova:driftveil-city'][1][1],/hidden Heart Scale.*separate from the requested-move gift/);
  assert.match(g['unova:driftveil-city'][2][1],/HM Fly.*west on foot.*Water Stone.*Surf/);
  const [yard,warehouse,container]=g['unova:cold-storage'];
