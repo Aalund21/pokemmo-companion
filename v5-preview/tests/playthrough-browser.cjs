@@ -162,7 +162,7 @@ async function workflow(page,origin){
  await visible('Historical collectible · Ether');
  assert.equal(await page.locator('[data-library-entry="ether2"]').count(),0);
  assert.equal(await page.locator('[data-library-map]').evaluateAll((nodes,key)=>nodes.filter(x=>x.dataset.libraryMap===key).length,archivedKey),0);
- await page.getByText('Historical item references (4)',{exact:true}).click();
+ await page.getByText('Historical item references (2)',{exact:true}).click();
  await page.getByText(/Previously marked collected/).waitFor();
  assert.match(await page.getByText(/Previously marked collected/).innerText(),/April 2026/);
  assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5)),archivedChecks);
