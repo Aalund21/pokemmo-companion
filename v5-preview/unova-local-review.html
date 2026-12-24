@@ -276,7 +276,7 @@ function frameBoot(){
    if(w<1||h<1||w>32||h>32){info.textContent='Map extent requires research review.';viewport.hidden=true;return}
    const px=Math.min(512,Math.floor(4096/Math.max(w,h)));canvas.width=w*px;canvas.height=h*px;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);applyZoom();viewport.scrollLeft=viewport.scrollTop=0;
    info.textContent='Loading terrain…';let failed=0;await Promise.all(v.cells.map(c=>new Promise(resolve=>{const im=new Image();im.onload=()=>{if(token===seq)ctx.drawImage(im,(c.x-minX)*px,(c.y-minY)*px,c.size*px,c.size*px);resolve()};im.onerror=()=>{failed++;resolve()};im.src=c.image})));if(token!==seq)return;
-   info.textContent=(guideNote?guideNote+' ':'')+(v.kind==='diagnostic'?'Incomplete terrain preview; some materials and objects are missing.':'Original-ROM terrain preview; NPCs, items, collision and PokeMMO-specific additions are not fully verified.')+(failed?' '+failed+' images unavailable.':'');
+   info.textContent=(v.kind==='diagnostic'?'Incomplete terrain preview; some materials and objects are missing.':'Original-ROM terrain preview; NPCs, items, collision and PokeMMO-specific additions are not fully verified.')+(failed?' '+failed+' images unavailable.':'');
   }
   selector.onchange=()=>{zoom=1;draw()};search.oninput=refreshNames;minus.onclick=()=>{zoom=Math.max(1,zoom-.5);applyZoom()};plus.onclick=()=>{zoom=Math.min(4,zoom+.5);applyZoom()};reset.onclick=()=>{zoom=1;applyZoom()};addEventListener('resize',()=>{if(!p.hidden&&!section.hidden&&!viewport.hidden)applyZoom()});
   refreshNames();
