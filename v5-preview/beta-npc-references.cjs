@@ -9,7 +9,7 @@ const {npcTradeReferences}=require('./v5-route-tools.js');
  // Shop counter positions/roles from bank 700 and map 535, corroborated by the original-game
  // left/right floor layout: https://bulbapedia.bulbagarden.net/wiki/Shopping_Mall_Nine
  // The MMO's third-floor inventory categories differ; do not assign either category to a side.
- const {provisionalRoles,regionalInteractionLinks,regionalServiceReferences,unovaServiceReferences}=require('./beta-map-content-links.cjs');
+ const {provisionalRoles,regionalInteractionLinks,regionalServiceReferences,unovaServiceReferences,mapObjectiveItemLinks}=require('./beta-map-content-links.cjs');
  const roleRegistry={
   'Shopping Mall':{
    '350:actor:7':{script:9,kind:'gift',id:'thunderstone',name:'Thunderstone worker',evidence:'Native dialogue and item-gift script match the reviewed worker reward.'},
@@ -29,7 +29,8 @@ const {npcTradeReferences}=require('./v5-route-tools.js');
  function rolesFor(name,route,npcs,registry=roleRegistry){
   const out={};for(const [key,role] of Object.entries(Object.hasOwn(registry,name)?registry[name]:{})){
    if(role.kind==='gift'&&(route.items||[]).filter(i=>i.id===role.id&&i.kind==='gift').length!==1)continue;
-   if(role.kind==='interaction'){
+   if(role.trainerId&&(route.trainers||[]).filter(t=>t.id===role.trainerId).length!==1)continue;
+   if(role.kind==='interaction'&&role.id!==role.trainerId){
     const hits=npcs.filter(n=>n.id===role.id);
     if(role.id.includes(':center-service-')&&!unovaServiceReferences(route).some(n=>n.id===role.id))continue;
     if(hits.length!==1||!role.id.startsWith('interaction:'+route.id+':')||!(hits[0].itemIds||[]).every(id=>(route.items||[]).filter(i=>i.id===id&&i.kind==='gift').length===1))continue;
@@ -407,7 +408,7 @@ function createReferenceIndex(source){
   const npcs=[...reviewedAreaInteractions(route),...regionalServiceReferences(route),...unovaServiceReferences(route)];
   const ids=new Set(npcs.flatMap(n=>n.itemIds||[]));
   const trades=region==='Unova'?(route.exchangeReferences||[]):regionalTradeReferences(route);
-  return {region:route.region,area:route.name,requestedArea:name,...(region!=='Unova'&&name!==route.name?{mapReferenceAlias:true}:{}),routeId:route.id,source:route.source,trainers,scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route,npcs):{},mapInteractionLinks:region==='Unova'?rolesFor(name,route,npcs,provisionalRoles):regionalInteractionLinks(route,trades),npcs,collectibles:(route.items||[]).filter(i=>['item','hidden'].includes(i.kind)),gifts:(route.items||[]).filter(i=>ids.has(i.id)||i.kind==='gift'),shops:route.shopReferences||[],trades,randomRewards:route.randomRewardPools||[]};
+  return {region:route.region,area:route.name,requestedArea:name,...(region!=='Unova'&&name!==route.name?{mapReferenceAlias:true}:{}),routeId:route.id,source:route.source,trainers,mapObjectiveItemLinks:mapObjectiveItemLinks(route),scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route,npcs):{},mapInteractionLinks:region==='Unova'?rolesFor(name,route,npcs,provisionalRoles):regionalInteractionLinks(route,trades),npcs,collectibles:(route.items||[]).filter(i=>['item','hidden'].includes(i.kind)),gifts:(route.items||[]).filter(i=>ids.has(i.id)||i.kind==='gift'),shops:route.shopReferences||[],trades,randomRewards:route.randomRewardPools||[]};
  };
  npcReferences.collectibles=name=>{
   const route=lookup(name);if(!route)return null;
