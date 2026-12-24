@@ -9,7 +9,7 @@ const {markerAnnotation}=require('./beta-map-content-links.cjs');
 // processing. Never infer an edge from geometrically close points.
 function referenceWalks(d,v,portalKeys=new Set()){
  if(v?.kind!=='native'||!Array.isArray(v.cells)||!Array.isArray(v.markers)||!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32)return [];
- const markers=v.markers.filter(m=>(m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)||m.type==='warp'&&portalKeys.has(m.key))&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
+ const markers=v.markers.filter(m=>m.referenceMapOnly!==true&&(m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)||m.type==='warp'&&portalKeys.has(m.key))&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
  if(markers.length<2||markers.length>40)return [];
  const index=m=>[m.x*32-.5,m.y*32-.5],coord=(x,y)=>y*v.w*32+x,inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<v.w*32&&y<v.h*32;
  const byKey=new Map(),points=new Map(),graph=new Map(),blocked=new Set();
@@ -99,6 +99,16 @@ function areaFeatureReferences(d,area){
  }
  return out;
 }
+// Identical 2D positions of the same hidden script at reviewed heights represent
+// one pickup reference. Preserve distinct records whenever any metadata differs.
+const reviewedHiddenHeightPairs=Object.freeze([{"primary":"387:interactable:2","alternate":"387:interactable:3","record":{"kind":"interactable","script":8120,"condition":2,"rail":0,"x":652,"z":729,"zone":387,"matrix":0,"map":26,"conditional":true,"anchor":[20,22,12,25]},"primaryY":-16,"alternateY":-20},{"primary":"120:interactable:6","alternate":"120:interactable:9","record":{"kind":"interactable","script":8083,"condition":2,"rail":0,"x":428,"z":179,"zone":120,"matrix":0,"map":77,"conditional":true,"anchor":[13,5,12,19]},"primaryY":0,"alternateY":-16},{"primary":"120:interactable:7","alternate":"120:interactable:8","record":{"kind":"interactable","script":8084,"condition":2,"rail":0,"x":419,"z":148,"zone":120,"matrix":0,"map":76,"conditional":true,"anchor":[13,4,3,20]},"primaryY":0,"alternateY":-16}]);
+function hiddenHeightAlias(key,zone,records,keys){
+ const g=reviewedHiddenHeightPairs.find(r=>r.alternate===key&&r.record.zone===zone);
+ if(!g||!Array.isArray(keys)||keys.filter(k=>k===g.primary).length!==1||keys.filter(k=>k===key).length!==1)return false;
+ const a=records?.[g.primary],b=records?.[key];
+ if(!a||!b||a.key!==g.primary||b.key!==key||a.y!==g.primaryY||b.y!==g.alternateY)return false;
+ return Object.entries(g.record).every(([k,v])=>Array.isArray(v)?Array.isArray(a[k])&&Array.isArray(b[k])&&JSON.stringify(a[k])===JSON.stringify(v)&&JSON.stringify(b[k])===JSON.stringify(v):a[k]===v&&b[k]===v);
+}
 async function buildCatalog(index){
  const d=await readViewer(index);
  const areas=new Map(),idFor=n=>typeof n==='string'&&Object.hasOwn(index.manifest,n)?index.manifest[n]:null;
@@ -126,7 +136,8 @@ async function buildCatalog(index){
    }return result;
   }
   const point=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isInteger)?[(a[0]*32+a[2]+.5)/32,(a[1]*32+a[3]+.5)/32]:null;
-  for(const key of d.nativeEntities?.zones?.[zone]||[]){const n=d.nativeEntities.records[key],p=point(n?.anchor);if(!p)continue;
+  const entityKeys=d.nativeEntities?.zones?.[zone]||[];
+  for(const key of entityKeys){const n=d.nativeEntities.records[key],p=point(n?.anchor);if(!p||kind==='native'&&hiddenHeightAlias(key,zone,d.nativeEntities.records,entityKeys))continue;
    add(key,n.kind,...p,n.kind==='actor'?'Native NPC '+n.id+' · sprite '+n.sprite:'Native interactable · script '+n.script,n,d.nativeEntities.frames?.[n.frame],!!n.conditional);
   }
   for(const [key,w] of warpByZone.get(zone)||[]){if(matrix!=null&&w.matrix!=null&&String(w.matrix)!==String(matrix))continue;const p=point(w.anchor);if(!p)continue;const before=result.length;add(key,'warp',...p,'Native transition to '+(zoneNames.get(w.target_zone)||'zone '+w.target_zone),w,null,!!w.conditional);if(result.length>before&&Number.isInteger(w.target_zone)){const m=result.at(-1);m.to=w.target_zone;m.targetName=zoneNames.get(w.target_zone)||'Zone '+w.target_zone;if(Number.isInteger(w.target_warp)&&w.target_warp>=0)m.arrivalKey=w.target_zone+':'+w.target_warp;if(w.reciprocal===false)m.oneWay=true;if(Number.isInteger(w.width)&&Number.isInteger(w.height)&&w.width>0&&w.height>0&&w.width<=32&&w.height<=32&&(w.width>1||w.height>1))m.footprint=[w.width,w.height];}}
@@ -254,4 +265,4 @@ async function buildCatalog(index){
  return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone),features:areaFeatureReferences(d,a)}))};
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,areaFeatureReferences};
+module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,areaFeatureReferences,hiddenHeightAlias};
