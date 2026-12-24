@@ -596,7 +596,7 @@ const {chromium}=require('playwright');
      assert.equal(goal.variantMembers.length,2);
      await page.evaluate(({area,goal,markers})=>{
       document.querySelector('main').replaceChildren();
-      const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'1_1':'Brendan’s house 2F','1_3':'May’s house 2F'},groups:{[area]:['1_1','1_3']},unit:1};
+      const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'1_1':'Littleroot Town · Brendan’s house 2F','1_3':'Littleroot Town · May’s house 2F'},groups:{[area]:['1_1','1_3']},unit:1};
       const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
       const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const section=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:'BPEE',sectionId:section,payload:{sectionId:section,region:'BPEE',section:{bounds:[0,0,9,9],complete_terrain:true,cells:[{x:0,z:0,w:9,h:9}],markers:[markers[section]]},images:{}}});});
       window.clockView=api.mount({host:document.querySelector('main'),regionName:'Hoenn',release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});
@@ -605,7 +605,7 @@ const {chromium}=require('playwright');
      await page.locator('[data-guide-objective-pin]').waitFor();
      assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
      const picker=page.getByLabel('Browse sections in this area');assert.match(await picker.innerText(),/Reference view/);
-     await picker.selectOption('1_3');await page.getByRole('heading',{name:'May’s house 2F · 1_3'}).waitFor();
+     await picker.selectOption('1_3');await page.getByRole('heading',{name:'Littleroot Town · May’s house 2F · 1_3'}).waitFor();
      await page.locator('[data-guide-objective-pin]').waitFor();assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
      const b=page.getByRole('button',{name:'Inspect Wall clock (player’s room)',exact:true});await b.focus();await b.press('Enter');await read(/Set the clock upstairs/);
      await page.evaluate(()=>clockView.dispose());
