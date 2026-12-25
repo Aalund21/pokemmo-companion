@@ -274,370 +274,415 @@
       "name": "Policeman Bobby",
       "team": [
         {
-          "species": null,
+          "species": "Hoothoot",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 26
         }
       ],
       "listedReward": 1040,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "North",
-      "note": "Night only, source-listed"
+      "note": "Night only, source-listed",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTrainerName": "Policeman Bobby(Night only)",
+      "sourceTableSection": "Northern Area"
     },
     {
       "id": "npc:sinnoh:route-212:policeman-alex",
       "name": "Policeman Alex",
       "team": [
         {
-          "species": null,
+          "species": "Hoothoot",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 25
         }
       ],
       "listedReward": 1000,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "North",
-      "note": "Night only, source-listed"
+      "note": "Night only, source-listed",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTrainerName": "Policeman Alex(Night only)",
+      "sourceTableSection": "Northern Area"
     },
     {
       "id": "npc:sinnoh:route-212:policeman-dylan",
       "name": "Policeman Dylan",
       "team": [
         {
-          "species": null,
+          "species": "Hoothoot",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 24
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "North",
-      "note": "Night only, source-listed"
+      "note": "Night only, source-listed",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTrainerName": "Policeman Dylan(Night only)",
+      "sourceTableSection": "Northern Area"
     },
     {
       "id": "npc:sinnoh:route-212:socialite-reina",
       "name": "Socialite Reina",
       "team": [
         {
-          "species": null,
+          "species": "Roselia",
           "level": 27
         }
       ],
       "listedReward": 2160,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "North",
-      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Northern Area"
     },
     {
       "id": "npc:sinnoh:route-212:gentleman-jeremy",
       "name": "Gentleman Jeremy",
       "team": [
         {
-          "species": null,
+          "species": "Chatot",
           "level": 27
         }
       ],
       "listedReward": 2160,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "North",
-      "note": "Community post-story rerun guide reports 5,880 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "note": "Community post-story rerun guide reports 5,880 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Northern Area"
     },
     {
       "id": "npc:sinnoh:route-212:policeman-caleb",
       "name": "Policeman Caleb",
       "team": [
         {
-          "species": null,
+          "species": "Hoothoot",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 27
         }
       ],
       "listedReward": 1080,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "North",
-      "note": "Night only, source-listed"
+      "note": "Night only, source-listed",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTrainerName": "Policeman Caleb(Night only)",
+      "sourceTableSection": "Northern Area"
     },
     {
       "id": "npc:sinnoh:route-212:rich-boy-jason",
       "name": "Rich Boy Jason",
       "team": [
         {
-          "species": null,
+          "species": "Prinplup",
           "level": 27
         }
       ],
       "listedReward": 2160,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "North",
-      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Northern Area"
     },
     {
       "id": "npc:sinnoh:route-212:lady-melissa",
       "name": "Lady Melissa",
       "team": [
         {
-          "species": null,
+          "species": "Cherubi",
           "level": 27
         }
       ],
       "listedReward": 2160,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "North",
-      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Northern Area"
     },
     {
       "id": "npc:sinnoh:route-212:pok-mon-ranger-jeffrey",
       "name": "Pokémon Ranger Jeffrey",
       "team": [
         {
-          "species": null,
+          "species": "Monferno",
           "level": 31
         }
       ],
       "listedReward": 1860,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:pok-mon-ranger-allison",
       "name": "Pokémon Ranger Allison",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Leafeon",
           "level": 29
         }
       ],
       "listedReward": 1740,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:scientist-stefano",
       "name": "Scientist Stefano",
       "team": [
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 30
         }
       ],
       "listedReward": 1440,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:officer-danny",
       "name": "Policeman Danny",
       "team": [
         {
-          "species": null,
+          "species": "Hoothoot",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 28
         }
       ],
       "listedReward": 1120,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "South",
       "note": "Night only, source-listed Earlier catalog label: Officer Danny. Exact PokeMMO source name and native location agree; previously source-listed roster slots and payout are retained as unverified reference only. Rebattle community observation: 2000 Pokéyen without boost, not a current payout guarantee.",
-      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTrainerName": "Officer Danny(Night only)",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:collector-dean",
       "name": "Collector Dean",
       "team": [
         {
-          "species": null,
+          "species": "Umbreon",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Espeon",
           "level": 27
         }
       ],
       "listedReward": 1404,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:fisherman-travis",
       "name": "Fisherman Travis",
       "team": [
         {
-          "species": null,
+          "species": "Barboach",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Barboach",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Barboach",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 26
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:fisherman-josh",
       "name": "Fisherman Josh",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 27
         }
       ],
       "listedReward": 864,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:fisherman-juan",
       "name": "Fisherman Juan",
       "team": [
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:parasol-lady-alexa",
       "name": "Parasol Lady Alexa",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Bibarel",
           "level": 27
         }
       ],
       "listedReward": 864,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:pok-mon-ranger-taylor",
       "name": "Pokémon Ranger Taylor",
       "team": [
         {
-          "species": null,
+          "species": "Carnivine",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Luxio",
           "level": 30
         }
       ],
       "listedReward": 1800,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:scientist-shaun",
       "name": "Scientist Shaun",
       "team": [
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 30
         }
       ],
       "listedReward": 1248,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     },
     {
       "id": "npc:sinnoh:route-212:parasol-lady-sabrina",
       "name": "Parasol Lady Sabrina",
       "team": [
         {
-          "species": null,
+          "species": "Wooper",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Quagsire",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_212&oldid=67482",
+      "sourceTableSection": "Southern Area"
     }
   ],
   "navigationNotes": [

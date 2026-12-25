@@ -135,320 +135,352 @@
       "name": "Cooltrainer Albert",
       "team": [
         {
-          "species": null,
+          "species": "Magneton",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Muk",
           "level": 43
         }
       ],
       "listedReward": 2064,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-hope",
       "name": "Cooltrainer Hope",
       "team": [
         {
-          "species": null,
+          "species": "Roselia",
           "level": 45
         }
       ],
       "listedReward": 2160,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-edgar",
       "name": "Cooltrainer Edgar",
       "team": [
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Cacturne",
           "level": 43
         }
       ],
       "listedReward": 2064,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-quincy",
       "name": "Cooltrainer Quincy",
       "team": [
         {
-          "species": null,
+          "species": "Slaking",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Dusclops",
           "level": 43
         }
       ],
       "listedReward": 2064,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-katelynn",
       "name": "Cooltrainer Katelynn",
       "team": [
         {
-          "species": null,
+          "species": "Gardevoir",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Slaking",
           "level": 43
         }
       ],
       "listedReward": 2064,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-shannon",
       "name": "Cooltrainer Shannon",
       "team": [
         {
-          "species": null,
+          "species": "Claydol",
           "level": 45
         }
       ],
       "listedReward": 2160,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-samuel",
       "name": "Cooltrainer Samuel",
       "team": [
         {
-          "species": null,
+          "species": "Mawile",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Swellow",
           "level": 42
         }
       ],
       "listedReward": 2016,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-michelle",
       "name": "Cooltrainer Michelle",
       "team": [
         {
-          "species": null,
+          "species": "Torkoal",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Ludicolo",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Medicham",
           "level": 42
         }
       ],
       "listedReward": 2016,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-halle",
       "name": "Cooltrainer Halle",
       "team": [
         {
-          "species": null,
+          "species": "Absol",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Sableye",
           "level": 43
         }
       ],
       "listedReward": 2064,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-mitchell",
       "name": "Cooltrainer Mitchell",
       "team": [
         {
-          "species": null,
+          "species": "Lunatone",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Solrock",
           "level": 43
         }
       ],
       "listedReward": 2064,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-julie",
       "name": "Cooltrainer Julie",
       "team": [
         {
-          "species": null,
+          "species": "Sandslash",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Ninetales",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Tropius",
           "level": 42
         }
       ],
       "listedReward": 2016,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-owen",
       "name": "Cooltrainer Owen",
       "team": [
         {
-          "species": null,
+          "species": "Graveler",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Kecleon",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Wailord",
           "level": 42
         }
       ],
       "listedReward": 2016,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-dianne",
       "name": "Cooltrainer Dianne",
       "team": [
         {
-          "species": null,
+          "species": "Claydol",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Lanturn",
           "level": 43
         }
       ],
       "listedReward": 2064,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-felix",
       "name": "Cooltrainer Felix",
       "team": [
         {
-          "species": null,
+          "species": "Medicham",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Claydol",
           "level": 43
         }
       ],
       "listedReward": 2064,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-vito",
       "name": "Cooltrainer Vito",
       "team": [
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Dodrio",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Shiftry",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Electrode",
           "level": 42
         }
       ],
       "listedReward": 2016,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:hoenn:victory-road:cooltrainer-caroline",
       "name": "Cooltrainer Caroline",
       "team": [
         {
-          "species": null,
+          "species": "Skarmory",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Sableye",
           "level": 43
         }
       ],
       "listedReward": 2064,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Hoenn)&oldid=69821",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:hoenn:victory-road:wally",

@@ -108,183 +108,203 @@
       "name": "Youngster Joey",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 9
         }
       ],
       "listedReward": 144,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692"
     },
     {
       "id": "npc:hoenn:route-116:jose",
       "name": "Bug Catcher Jose",
       "team": [
         {
-          "species": null,
+          "species": "Nincada",
           "level": 8
         },
         {
-          "species": null,
+          "species": "Wurmple",
           "level": 8
         }
       ],
       "listedReward": 128,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692"
     },
     {
       "id": "npc:hoenn:route-116:karen",
       "name": "School Kid Karen",
       "team": [
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 9
         }
       ],
       "listedReward": 180,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Loudred",
               "level": 22
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 23
             }
           ],
-          "listedReward": 460
+          "listedReward": 460,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Loudred",
               "level": 31
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 31
             }
           ],
-          "listedReward": 640
+          "listedReward": 640,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Dewgong",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Exploud",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 41
             }
           ],
-          "listedReward": 820
+          "listedReward": 820,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692"
     },
     {
       "id": "npc:hoenn:route-116:johnson",
       "name": "Youngster Johnson",
       "team": [
         {
-          "species": null,
+          "species": "Lotad",
           "level": 8
         },
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 8
         }
       ],
       "listedReward": 128,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692"
     },
     {
       "id": "npc:hoenn:route-116:clark",
       "name": "Hiker Clark",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 8
         }
       ],
       "listedReward": 320,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692"
     },
     {
       "id": "npc:hoenn:route-116:devan",
       "name": "Hiker Devan",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 8
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 8
         }
       ],
       "listedReward": 320,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692"
     },
     {
       "id": "npc:hoenn:route-116:janice",
       "name": "Lass Janice",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 9
         }
       ],
       "listedReward": 144,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "requires": [
         "Cut"
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+      "sourceTableSection": "Requires Cut to Access"
     },
     {
       "id": "npc:hoenn:route-116:jerry",
       "name": "School Kid Jerry",
       "team": [
         {
-          "species": null,
+          "species": "Ralts",
           "level": 9
         }
       ],
       "listedReward": 180,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "requires": [
         "Cut"
       ],
@@ -293,103 +313,121 @@
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Kirlia",
               "level": 24
             },
             {
-              "species": null,
+              "species": "Shuppet",
               "level": 23
             },
             {
-              "species": null,
+              "species": "Meditite",
               "level": 23
             }
           ],
-          "listedReward": 180
+          "listedReward": 180,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Gardevoir",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Shuppet",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Meditite",
               "level": 32
             }
           ],
-          "listedReward": 660
+          "listedReward": 660,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Banette",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Pawniard",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Gardevoir",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Medicham",
               "level": 41
             }
           ],
-          "listedReward": 840
+          "listedReward": 840,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+      "sourceTableSection": "Requires Cut to Access"
     },
     {
       "id": "npc:hoenn:route-116:sarah",
       "name": "Lady Sarah",
       "team": [
         {
-          "species": null,
+          "species": "Lotad",
           "level": 8
         },
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 8
         }
       ],
       "listedReward": 544,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "requires": [
         "Cut"
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+      "sourceTableSection": "Requires Cut to Access"
     },
     {
       "id": "npc:hoenn:route-116:dawson",
       "name": "Rich Boy Dawson",
       "team": [
         {
-          "species": null,
+          "species": "Poochyena",
           "level": 8
         },
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 8
         }
       ],
       "listedReward": 544,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "requires": [
         "Cut"
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+      "sourceTableSection": "Requires Cut to Access"
     }
   ],
   "navigationNotes": [

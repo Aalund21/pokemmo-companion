@@ -218,14 +218,14 @@
       "name": "Scientist Ronald",
       "team": [
         {
-          "species": null,
+          "species": "Klink",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "1F",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -236,21 +236,23 @@
         "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:unova:chargestone-cave:ace-trainer-jared",
       "name": "Ace Trainer Jared",
       "team": [
         {
-          "species": null,
+          "species": "Archen",
           "level": 31
         }
       ],
       "listedReward": 1736,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "1F",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Archen. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -261,25 +263,27 @@
         "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:unova:chargestone-cave:hiker-hardy",
       "name": "Hiker Hardy",
       "team": [
         {
-          "species": null,
+          "species": "Boldore",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Gurdurr",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "1F",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Boldore, Gurdurr. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -291,21 +295,23 @@
         "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:unova:chargestone-cave:scientist-naoko",
       "name": "Scientist Naoko",
       "team": [
         {
-          "species": null,
+          "species": "Klink",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "1F",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -316,21 +322,23 @@
         "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:unova:chargestone-cave:scientist-orville",
       "name": "Scientist Orville",
       "team": [
         {
-          "species": null,
+          "species": "Klink",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "1F",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -341,25 +349,27 @@
         "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:unova:chargestone-cave:ace-trainer-corky",
       "name": "Ace Trainer Corky",
       "team": [
         {
-          "species": null,
+          "species": "Whimsicott",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Tirtouga",
           "level": 30
         }
       ],
       "listedReward": 1800,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "1F",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Whimsicott, Tirtouga. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -371,68 +381,76 @@
         "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:unova:chargestone-cave:doctor-wayne",
       "name": "Doctor Wayne",
       "team": [
         {
-          "species": null,
+          "species": "Swadloon",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Audino",
           "level": 27
         }
       ],
       "listedReward": 1624,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:unova:chargestone-cave:ace-trainer-allison",
       "name": "Ace Trainer Allison",
       "team": [
         {
-          "species": null,
+          "species": "Drilbur",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Zebstrika",
           "level": 30
         }
       ],
       "listedReward": 1680,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:unova:chargestone-cave:ace-trainer-stella",
       "name": "Ace Trainer Stella",
       "team": [
         {
-          "species": null,
+          "species": "Gothita",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Lilligant",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Ducklett",
           "level": 29
         }
       ],
       "listedReward": 1624,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:unova:chargestone-cave:grunt-b1f-1",
@@ -680,7 +698,7 @@
     "Three floors; magnetic stone puzzles and initial access gate require gameplay review.",
     "Source infobox includes an inconsistent Pewter City link; omitted.",
     "Postgame Grunts kept separate; exact identities and locations unverified.",
-    "Historical guide lists only Swadloon for Doctor Wayne, whereas existing source lists two level slots. Do not assign species until the discrepancy is resolved. Generic Plasma Grunts are not mapped by sequence."
+    "Historical guide lists only Swadloon for Doctor Wayne. The reviewed PokeMMO wiki trainer-table revision 66142 separately lists Swadloon Lv. 29 and Audino Lv. 27; source-listed, not current-game verified. Generic Plasma Grunts are not mapped by sequence."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",

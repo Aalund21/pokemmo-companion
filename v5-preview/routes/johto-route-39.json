@@ -107,110 +107,115 @@
       "name": "Psychic Nelson",
       "team": [
         {
-          "species": null,
+          "species": "Slowpoke",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Slowking",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_39&oldid=66612"
     },
     {
       "id": "npc:johto:route-39:sailor-eugene",
       "name": "Sailor Eugene",
       "team": [
         {
-          "species": null,
+          "species": "Poliwhirl",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Krabby",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_39&oldid=66612"
     },
     {
       "id": "npc:johto:route-39:pok-fan-derek",
       "name": "Pokéfan Derek",
       "team": [
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Teddiursa",
           "level": 26
         }
       ],
       "listedReward": 1664,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_39&oldid=66612"
     },
     {
       "id": "npc:johto:route-39:pok-fan-ruth",
       "name": "Pokéfan Ruth",
       "team": [
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Smeargle",
           "level": 26
         }
       ],
       "listedReward": 1664,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_39&oldid=66612"
     },
     {
       "id": "npc:johto:route-39:pok-fan-joshua",
       "name": "Pokéfan Joshua",
       "team": [
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 23
         }
       ],
       "listedReward": 1472,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_39&oldid=66612"
     }
   ],
   "navigationNotes": [

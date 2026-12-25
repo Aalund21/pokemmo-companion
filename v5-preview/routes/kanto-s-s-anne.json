@@ -140,304 +140,336 @@
       "name": "Youngster Tyler",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♂",
           "level": 21
         }
       ],
       "listedReward": 336,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "1F Entrance"
     },
     {
       "id": "npc:kanto:s-s-anne:lass-ann-2",
       "name": "Lass Ann",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♀",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "1F Entrance"
     },
     {
       "id": "npc:kanto:s-s-anne:gentleman-arthur-3",
       "name": "Gentleman Arthur",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♂",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Nidoran♀",
           "level": 19
         }
       ],
       "listedReward": 1064,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "1F Entrance"
     },
     {
       "id": "npc:kanto:s-s-anne:gentleman-thomas-4",
       "name": "Gentleman Thomas",
       "team": [
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 18
         }
       ],
       "listedReward": 1008,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "1F Entrance"
     },
     {
       "id": "npc:kanto:s-s-anne:sailor-duncan-5",
       "name": "Sailor Duncan",
       "team": [
         {
-          "species": null,
+          "species": "Wooper",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Shellder",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 17
         }
       ],
       "listedReward": 544,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:kanto:s-s-anne:sailor-leonard-6",
       "name": "Sailor Leonard",
       "team": [
         {
-          "species": null,
+          "species": "Shellder",
           "level": 21
         }
       ],
       "listedReward": 672,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:kanto:s-s-anne:sailor-dylan-7",
       "name": "Sailor Dylan",
       "team": [
         {
-          "species": null,
+          "species": "Horsea",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 17
         }
       ],
       "listedReward": 544,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:kanto:s-s-anne:sailor-huey-8",
       "name": "Sailor Huey",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 18
         }
       ],
       "listedReward": 576,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:kanto:s-s-anne:fisherman-barny-9",
       "name": "Fisherman Barny",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Staryu",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Shellder",
           "level": 17
         }
       ],
       "listedReward": 612,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:kanto:s-s-anne:sailor-phillip-10",
       "name": "Sailor Phillip",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 20
         }
       ],
       "listedReward": 640,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:kanto:s-s-anne:fisherman-dale-11",
       "name": "Fisherman Dale",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 17
         }
       ],
       "listedReward": 612,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "Second Floor"
     },
     {
       "id": "npc:kanto:s-s-anne:gentleman-brooks-12",
       "name": "Gentleman Brooks",
       "team": [
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 23
         }
       ],
       "listedReward": 1288,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "Second Floor"
     },
     {
       "id": "npc:kanto:s-s-anne:gentleman-lamar-13",
       "name": "Gentleman Lamar",
       "team": [
         {
-          "species": null,
+          "species": "Ponyta",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 17
         }
       ],
       "listedReward": 952,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "Second Floor"
     },
     {
       "id": "npc:kanto:s-s-anne:lass-dawn-14",
       "name": "Lass Dawn",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "Second Floor"
     },
     {
       "id": "npc:kanto:s-s-anne:sailor-trevor-15",
       "name": "Sailor Trevor",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 17
         }
       ],
       "listedReward": 544,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "3rd Floor"
     },
     {
       "id": "npc:kanto:s-s-anne:sailor-edmond-16",
       "name": "Sailor Edmond",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Shellder",
           "level": 18
         }
       ],
       "listedReward": 576,
       "rematchListed": null,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=S.S._Anne&oldid=66578",
+      "sourceTableSection": "3rd Floor"
     },
     {
       "id": "npc:kanto:s-s-anne:rival-gary-17",

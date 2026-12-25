@@ -294,351 +294,406 @@
       "name": "Dragon Tamer Darien",
       "team": [
         {
-          "species": null,
+          "species": "Dragonite",
           "level": 60
         }
       ],
       "listedReward": 2880,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Exterior"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Exterior",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Exterior"
     },
     {
       "id": "npc:sinnoh:stark-mountain:ace-trainer-keenan",
       "name": "Ace Trainer Keenan",
       "team": [
         {
-          "species": null,
+          "species": "Primeape",
           "level": 58
         },
         {
-          "species": null,
-          "level": 58
-        },
-        {
-          "species": null,
+          "species": "Banette",
           "level": 59
+        },
+        {
+          "species": "Electabuzz",
+          "level": 58
         }
       ],
       "listedReward": 3776,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "sourcePriorLevels": [
+        58,
+        58,
+        59
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:ace-trainer-kassandra",
       "name": "Ace Trainer Kassandra",
       "team": [
         {
-          "species": null,
+          "species": "Jumpluff",
           "level": 58
         },
         {
-          "species": null,
-          "level": 58
-        },
-        {
-          "species": null,
+          "species": "Ampharos",
           "level": 59
+        },
+        {
+          "species": "Onix",
+          "level": 58
         }
       ],
       "listedReward": 3776,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "sourcePriorLevels": [
+        58,
+        58,
+        59
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:ace-trainer-stefan",
       "name": "Ace Trainer Stefan",
       "team": [
         {
-          "species": null,
+          "species": "Pupitar",
           "level": 58
         },
         {
-          "species": null,
+          "species": "Torterra",
           "level": 61
         }
       ],
       "listedReward": 3904,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:ace-trainer-jasmin",
       "name": "Ace Trainer Jasmin",
       "team": [
         {
-          "species": null,
+          "species": "Drapion",
           "level": 61
         }
       ],
       "listedReward": 3904,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:bird-keeper-krystal",
       "name": "Bird Keeper Krystal",
       "team": [
         {
-          "species": null,
+          "species": "Staravia",
           "level": 55
         },
         {
-          "species": null,
-          "level": 59
+          "species": "Fearow",
+          "level": 57
         },
         {
-          "species": null,
-          "level": 57
+          "species": "Noctowl",
+          "level": 59
         }
       ],
       "listedReward": 1888,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "sourcePriorLevels": [
+        55,
+        59,
+        57
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:black-belt-ray",
       "name": "Black Belt Ray",
       "team": [
         {
-          "species": null,
+          "species": "Breloom",
           "level": 58
         },
         {
-          "species": null,
+          "species": "Toxicroak",
           "level": 58
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:ace-trainer-abel",
       "name": "Ace Trainer Abel",
       "team": [
         {
-          "species": null,
+          "species": "Glalie",
           "level": 59
         },
         {
-          "species": null,
+          "species": "Crobat",
           "level": 60
         }
       ],
       "listedReward": 3840,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:ace-trainer-monique",
       "name": "Ace Trainer Monique",
       "team": [
         {
-          "species": null,
+          "species": "Luxray",
           "level": 58
         },
         {
-          "species": null,
-          "level": 58
-        },
-        {
-          "species": null,
+          "species": "Ursaring",
           "level": 59
+        },
+        {
+          "species": "Gliscor",
+          "level": 58
         }
       ],
       "listedReward": 3776,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "sourcePriorLevels": [
+        58,
+        58,
+        59
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:psychic-chelsey",
       "name": "Psychic Chelsey",
       "team": [
         {
-          "species": null,
+          "species": "Lunatone",
           "level": 57
         },
         {
-          "species": null,
+          "species": "Gardevoir",
           "level": 59
         }
       ],
       "listedReward": 1888,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:psychic-sterling",
       "name": "Psychic Sterling",
       "team": [
         {
-          "species": null,
+          "species": "Solrock",
           "level": 57
         },
         {
-          "species": null,
+          "species": "Gallade",
           "level": 59
         }
       ],
       "listedReward": 1888,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:veteran-harlan",
       "name": "Veteran Harlan",
       "team": [
         {
-          "species": null,
+          "species": "Raticate",
           "level": 57
         },
         {
-          "species": null,
-          "level": 59
+          "species": "Drifblim",
+          "level": 58
         },
         {
-          "species": null,
-          "level": 58
+          "species": "Shiftry",
+          "level": 59
         }
       ],
       "listedReward": 4720,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "sourcePriorLevels": [
+        57,
+        59,
+        58
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:dragon-tamer-kenny",
       "name": "Dragon Tamer Kenny",
       "team": [
         {
-          "species": null,
+          "species": "Bagon",
           "level": 57
         },
         {
-          "species": null,
+          "species": "Shelgon",
           "level": 57
         },
         {
-          "species": null,
+          "species": "Vibrava",
           "level": 57
         }
       ],
       "listedReward": 2736,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "Interior 2"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior 2",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:ace-trainer-skylar",
       "name": "Ace Trainer Skylar",
       "team": [
         {
-          "species": null,
+          "species": "Loudred",
           "level": 58
         },
         {
-          "species": null,
+          "species": "Rampardos",
           "level": 59
         },
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 58
         }
       ],
       "listedReward": 3776,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior 2",
-      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898"
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:ace-trainer-natasha",
       "name": "Ace Trainer Natasha",
       "team": [
         {
-          "species": null,
+          "species": "Wigglytuff",
           "level": 58
         },
         {
-          "species": null,
+          "species": "Gardevoir",
           "level": 59
         },
         {
-          "species": null,
+          "species": "Medicham",
           "level": 58
         }
       ],
       "listedReward": 3776,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior 2",
-      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898"
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:dragon-tamer-drake",
       "name": "Dragon Tamer Drake",
       "team": [
         {
-          "species": null,
+          "species": "Gible",
           "level": 57
         },
         {
-          "species": null,
+          "species": "Gabite",
           "level": 57
         },
         {
-          "species": null,
+          "species": "Dragonair",
           "level": 57
         }
       ],
       "listedReward": 2736,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior 2",
-      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898"
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:black-belt-jarrett",
       "name": "Black Belt Jarrett",
       "team": [
         {
-          "species": null,
+          "species": "Machamp",
           "level": 60
         }
       ],
       "listedReward": 1440,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior 2",
-      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898"
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898",
+      "sourceTableSection": "Interior 2"
     },
     {
       "id": "npc:sinnoh:stark-mountain:commander-mars",

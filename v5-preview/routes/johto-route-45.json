@@ -123,202 +123,211 @@
       "name": "Hiker Erik",
       "team": [
         {
-          "species": null,
+          "species": "Pupitar",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Graveler",
           "level": 37
         }
       ],
       "listedReward": 864,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801"
     },
     {
       "id": "npc:johto:route-45:ace-trainer-ryan",
       "name": "Ace Trainer Ryan",
       "team": [
         {
-          "species": null,
+          "species": "Leafeon",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Electabuzz",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Pidgeot",
           "level": 38
         }
       ],
       "listedReward": 2280,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801"
     },
     {
       "id": "npc:johto:route-45:ace-trainer-kelly",
       "name": "Ace Trainer Kelly",
       "team": [
         {
-          "species": null,
+          "species": "Feraligatr",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Croconaw",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Azumarill",
           "level": 39
         }
       ],
       "listedReward": 2340,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801"
     },
     {
       "id": "npc:johto:route-45:hiker-parry",
       "name": "Hiker Parry",
       "team": [
         {
-          "species": null,
+          "species": "Piloswine",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Onix",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Graveler",
           "level": 37
         }
       ],
       "listedReward": 1520,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801"
     },
     {
       "id": "npc:johto:route-45:black-belt-kenji",
       "name": "Black Belt Kenji",
       "team": [
         {
-          "species": null,
+          "species": "Onix",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Hitmonlee",
           "level": 37
         }
       ],
       "listedReward": 1184,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801"
     },
     {
       "id": "npc:johto:route-45:hiker-timothy",
       "name": "Hiker Timothy",
       "team": [
         {
-          "species": null,
+          "species": "Diglett",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Dugtrio",
           "level": 27
         }
       ],
       "listedReward": 864,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801"
     },
     {
       "id": "npc:johto:route-45:hiker-michael",
       "name": "Hiker Michael",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 36
         },
         {
-          "species": null,
+          "species": "Graveler",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Golem",
           "level": 38
         }
       ],
       "listedReward": 1520,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801"
     },
     {
       "id": "npc:johto:route-45:ace-trainer-quinn",
       "name": "Ace Trainer Quinn",
       "team": [
         {
-          "species": null,
+          "species": "Bayleef",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Starmie",
           "level": 39
         }
       ],
       "listedReward": 2340,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801"
     },
     {
       "id": "npc:johto:route-45:fisherman-kyler",
       "name": "Fisherman Kyler",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 44
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 46
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 40
         }
       ],
       "listedReward": 1800,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801"
     }
   ],
   "navigationNotes": [

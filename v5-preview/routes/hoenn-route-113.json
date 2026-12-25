@@ -93,300 +93,334 @@
       "name": "Youngster Jaylen",
       "team": [
         {
-          "species": null,
+          "species": "Trapinch",
           "level": 19
         }
       ],
       "listedReward": 304,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700"
     },
     {
       "id": "npc:hoenn:route-113:camper-lawrence",
       "name": "Camper Lawrence",
       "team": [
         {
-          "species": null,
+          "species": "Baltoy",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700"
     },
     {
       "id": "npc:hoenn:route-113:pokemaniac-wyatt",
       "name": "PokéManiac Wyatt",
       "team": [
         {
-          "species": null,
+          "species": "Aron",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Aron",
           "level": 18
         }
       ],
       "listedReward": 1008,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700"
     },
     {
       "id": "npc:hoenn:route-113:ninja-boy-lung",
       "name": "Ninja Boy Lung",
       "team": [
         {
-          "species": null,
+          "species": "Ninjask",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Ninjask",
           "level": 18
         }
       ],
       "listedReward": 216,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700"
     },
     {
       "id": "npc:hoenn:route-113:parasol-lady-madeline",
       "name": "Parasol Lady Madeline",
       "team": [
         {
-          "species": null,
+          "species": "Numel",
           "level": 19
         }
       ],
       "listedReward": 760,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Rematch",
           "team": [
             {
-              "species": null,
+              "species": "Numel",
               "level": 27
             },
             {
-              "species": null,
+              "species": "Roselia",
               "level": 27
             },
             {
-              "species": null,
+              "species": "Starmie",
               "level": 27
             }
           ],
-          "listedReward": 1080
+          "listedReward": 1080,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Numel",
               "level": 37
             },
             {
-              "species": null,
+              "species": "Roselia",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Starmie",
               "level": 37
             }
           ],
-          "listedReward": 1480
+          "listedReward": 1480,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Numel",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Starmie",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Roserade",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Seaking",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Walrein",
               "level": 45
             }
           ],
-          "listedReward": 1800
+          "listedReward": 1800,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700"
     },
     {
       "id": "npc:hoenn:route-113:twins-tori-tia",
       "name": "Twins Tori & Tia",
       "team": [
         {
-          "species": null,
+          "species": "Spinda",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Spinda",
           "level": 19
         }
       ],
       "listedReward": 228,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700"
     },
     {
       "id": "npc:hoenn:route-113:ninja-boy-lao",
       "name": "Ninja Boy Lao",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 17
         }
       ],
       "listedReward": 204,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Rematch",
           "team": [
             {
-              "species": null,
+              "species": "Koffing",
               "level": 28
             },
             {
-              "species": null,
+              "species": "Koffing",
               "level": 27
             },
             {
-              "species": null,
+              "species": "Koffing",
               "level": 26
             }
           ],
-          "listedReward": 336
+          "listedReward": 336,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Weezing",
               "level": 37
             },
             {
-              "species": null,
+              "species": "Weezing",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Weezing",
               "level": 36
             }
           ],
-          "listedReward": 444
+          "listedReward": 444,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Koffing",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Weezing",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Spinda",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Weezing",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Weezing",
               "level": 45
             }
           ],
-          "listedReward": 540
+          "listedReward": 540,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700"
     },
     {
       "id": "npc:hoenn:route-113:youngster-dillon",
       "name": "Youngster Dillon",
       "team": [
         {
-          "species": null,
+          "species": "Aron",
           "level": 19
         }
       ],
       "listedReward": 304,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700"
     },
     {
       "id": "npc:hoenn:route-113:bird-keeper-coby",
       "name": "Bird Keeper Coby",
       "team": [
         {
-          "species": null,
+          "species": "Skarmory",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Swellow",
           "level": 19
         }
       ],
       "listedReward": 608,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700"
     },
     {
       "id": "npc:hoenn:route-113:picnicker-sophie",
       "name": "Picnicker Sophie",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Lombre",
           "level": 19
         }
       ],
       "listedReward": 304,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_113&oldid=69700"
     }
   ],
   "navigationNotes": [

@@ -76,234 +76,261 @@
       "name": "Bug Catcher Cale",
       "team": [
         {
-          "species": null,
+          "species": "Caterpie",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Metapod",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Weedle",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Kakuna",
           "level": 10
         }
       ],
       "listedReward": 120,
       "rematchListed": true,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "6 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Metapod",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Metapod",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Kakuna",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Kakuna",
               "level": 36
             }
           ],
-          "listedReward": 420
+          "listedReward": 420,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230"
     },
     {
       "id": "npc:kanto:route-24:lass-ali",
       "name": "Lass Ali",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Bellsprout",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Oddish",
           "level": 12
         }
       ],
       "listedReward": 192,
       "rematchListed": true,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "6 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Pidgeotto",
               "level": 37
             },
             {
-              "species": null,
+              "species": "Gloom",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Weepinbell",
               "level": 33
             }
           ],
-          "listedReward": 592
+          "listedReward": 592,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230"
     },
     {
       "id": "npc:kanto:route-24:youngster-timmy",
       "name": "Youngster Timmy",
       "team": [
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Ekans",
           "level": 14
         }
       ],
       "listedReward": 224,
       "rematchListed": true,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "6 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Sandshrew",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Zubat",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Arbok",
               "level": 35
             }
           ],
-          "listedReward": 224
+          "listedReward": 224,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230"
     },
     {
       "id": "npc:kanto:route-24:lass-reli",
       "name": "Lass Reli",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♀",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Nidoran♂",
           "level": 16
         }
       ],
       "listedReward": 256,
       "rematchListed": true,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "6 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Nidorina",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Nidorino",
               "level": 36
             }
           ],
-          "listedReward": 576
+          "listedReward": 576,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230"
     },
     {
       "id": "npc:kanto:route-24:camper-ethan",
       "name": "Camper Ethan",
       "team": [
         {
-          "species": null,
+          "species": "Mankey",
           "level": 18
         }
       ],
       "listedReward": 360,
       "rematchListed": true,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "6 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Primeape",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Psyduck",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Hoothoot",
               "level": 35
             }
           ],
-          "listedReward": 700
+          "listedReward": 700,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230"
     },
     {
       "id": "npc:kanto:route-24:team-rocket-grunt",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Ekans",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Zubat",
           "level": 15
         }
       ],
       "listedReward": 480,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230"
     },
     {
       "id": "npc:kanto:route-24:camper-shane",
       "name": "Camper Shane",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Ekans",
           "level": 14
         }
       ],
       "listedReward": 280,
       "rematchListed": true,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_24&oldid=61230"
     },
     {
       "id": "npc:kanto:route-24:rival-gary",
