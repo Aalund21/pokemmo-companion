@@ -3894,8 +3894,15 @@ function regionalMarkerAnnotation(code,section,m){
  // Platinum's original movement table identifies four stationary look modes.
  // Only an exact source-linked actor with matching recorded facing qualifies.
  // https://github.com/pret/pokeplatinum/blob/main/generated/movement_types.txt
- const fixedFacing=code==='CPUE'&&m.type==='object'&&r.kind==='interaction'&&r.mapOnly!==true&&Number.isInteger(m.movement)&&m.nativeFacingMode===undefined&&m.nativeInitialFacing===undefined?({14:'north',15:'south',16:'west',17:'east'})[m.movement]:null;
- const facing=fixedFacing&&fixedFacing===m.nativeRecordedFacing?{nativeFacingMode:'fixed movement type',nativeInitialFacing:fixedFacing}:{};
+ // FireRed and Emerald use the same four fixed-facing object movement types.
+ // https://github.com/pret/pokefirered/blob/master/include/constants/event_object_movement.h
+ // https://github.com/pret/pokeemerald/blob/master/include/constants/event_object_movement.h
+ // HeartGold/SoulSilver's movement callback table also indexes fixed look modes 14–17.
+ // https://github.com/ctrl-cheeb-del/pokeheartgold/blob/master/asm/map_object_movement_tables.s
+ // https://github.com/ctrl-cheeb-del/pokeheartgold/blob/master/src/map_object_movement.c
+ const gba=code==='BPRE'||code==='BPEE';
+ const fixedFacing=m.type==='object'&&r.kind==='interaction'&&r.mapOnly!==true&&Number.isInteger(m.movement)&&m.nativeFacingMode===undefined&&m.nativeInitialFacing===undefined?(gba?({7:'north',8:'south',9:'west',10:'east'})[m.movement]:['CPUE','IPKE'].includes(code)?({14:'north',15:'south',16:'west',17:'east'})[m.movement]:null):null;
+ const facing=fixedFacing&&(gba&&m.nativeRecordedFacing===undefined||fixedFacing===m.nativeRecordedFacing)?{nativeFacingMode:'fixed movement type',nativeInitialFacing:fixedFacing}:{};
  if(r.kind==='interaction')return {...m,...facing,referenceCandidate:true,referenceKind:r.kind,referenceArea:r.area,referenceLabel:r.name,...(r.trainerId?{referenceTrainer:true}:r.giftIds.length?{referenceGift:true}:r.npcId?{referenceNpc:true}:{}),...(r.giftNpcAliasId?{referenceGiftNpcAliasId:r.giftNpcAliasId}:{}),...(r.tradeId?{referenceTrade:true}:{}),...(r.shopName?{referenceShop:true}:{}),...(r.directMartStock?{referenceStock:true}:{}),...(r.mapOnly===true?{referenceMapOnly:true}:{}),...(r.sharedTilePhase===true?{referenceSharedTilePhase:true}:{}),referenceSource:r.source||walkthrough,referenceEvidence:r.evidence};
  return {...m,nativeItemName:r.name,referenceCandidate:true,referenceKind:r.kind,itemRefId:r.id,referenceArea:r.area,referenceSource:r.source||walkthrough,referenceEvidence:r.evidence,...(r.floor?{referenceFloor:r.floor}:{})};
 }

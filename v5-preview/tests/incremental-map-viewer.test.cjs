@@ -817,3 +817,45 @@ test('five Sinnoh opening and return objectives can show original-room entrance 
   rooms[to]=room([0,0,1,1],[{...back,requires:['Surf']},marker]);assert.equal(await V.planGuideEntranceConnection(args),null,id);
  }
 });
+
+test('Johto and GBA fixed-look source evidence opens five room approaches and three arrival legs without guessing',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),C=require('../v5-challenge.js');
+ const read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const routeRows=fs.readdirSync(path.join(__dirname,'../routes')).filter(x=>x.endsWith('.json')).map(x=>require('../routes/'+x));
+ const room=(bounds,markers,unit)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {section:{bounds,complete_terrain:true,walkGridUnit:unit,walkGrid:Buffer.alloc(w*h*unit*unit,3).toString('base64'),cells:[{x,z,w,h}],markers}}};
+ const cases=[
+ ['Hoenn','Littleroot Town','rival-balls','0_9','1_4','Littleroot Town · Professor Birch’s lab',[0,0,20,20],[0,0,13,13],'object2',8,undefined,'south','w2',7,16,6,12],
+ ['Johto','Azalea Town','fast-ball','74','164','Azalea Town · Kurt’s house',[12,14,14,15],[0,0,1,1],'o0',15,'south','south','w6',399,454,4,9],
+ ['Johto','Ecruteak City','surf','78','86','Ecruteak City · section 86',[11,4,13,6],[0,0,1,1],'o2',14,'north','north','w4',397,173,7,17],
+ ['Johto','Route 32','rod','36','169','Route 32 · Pokémon Center 1F',[14,9,15,14],[0,0,1,1],'o4',15,'south','south','w3',468,418,8,19],
+ ['Johto','Route 39','natural','43','214','Route 39 · Moomoo Farm house',[8,5,9,7],[0,0,1,1],'o1',16,'west','west','w0',265,164,6,10]];
+ for(const [region,area,id,from,to,label,aBounds,bBounds,key,movement,recorded,facing,doorKey,x,z,bx,bz] of cases){
+  const code=V.codes[region],unit=region==='Hoenn'?1:32,ref=read(area,region),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id]));
+  const raw=R.regionalActorRecords.find(r=>r.code===code&&r.section===to&&r.key===key);assert(raw&&goal,id);
+  const native={...raw,movement,...(recorded?{nativeRecordedFacing:recorded}:{})};
+  const marker=R.regionalMarkerAnnotation(code,to,native);assert.equal(marker.nativeInitialFacing,facing,id);assert.equal(marker.nativeFacingMode,'fixed movement type');
+  const door={type:'warp',key:doorKey,status:'linked',x,z,target:to,arrival:[bx,bz]},back={type:'warp',key:'w0',status:'linked',x:bx,z:bz,target:from,arrival:[x,z]};
+  const rooms={[from]:room(aBounds,[door],unit),[to]:room(bBounds,[back,marker],unit)},directory={unit,names:{[from]:area,[to]:label},groups:{[area]:[from,to]}};
+  const args={client:{async section(_,id){return rooms[id]}},region:code,release,directory,targets:{goal},matcher:Q.guideObjectiveMarker,areaResolver:Q.regionalAreaName};
+  assert.equal((await V.planGuideEntranceConnection(args))?.to,to,id);
+  for(const stale of [{movement:3},{movement:String(movement)},{nativeRecordedFacing:'unreviewed'},{nativeInitialFacing:'west'},{nativeFacingMode:'moving'}]){
+   const m=R.regionalMarkerAnnotation(code,to,{...native,...stale});assert.notEqual(m.nativeFacingMode,'fixed movement type');
+   rooms[to]=room(bBounds,[back,m],unit);if(stale.nativeInitialFacing===undefined)assert.equal(await V.planGuideEntranceConnection(args),null,id);
+  }
+ }
+ const arrivals=[
+ ['Route 33','Union Cave','trainers','npc:johto:union-cave:bill','handoff:johto:union-cave','37','99','Route 33','Union Cave · 1F',[14,14,15,15],[0,0,1,3],'o2',17,'east'],
+ ['Route 32','Union Cave','trainers','npc:johto:union-cave:daniel','handoff:johto:union-cave','36','99','Route 32','Union Cave · 1F',[14,9,15,14],[0,0,1,3],'o0',17,'east'],
+ ['Azalea Town','Ilex Forest','items','cut','handoff:johto:ilex-forest','100','117','Azalea Town · Ilex Forest gatehouse','Ilex Forest · section 117',[0,0,1,1],[0,0,2,3],'o4',14,'north']];
+ for(const [fromArea,area,kind,id,exitId,from,to,fromLabel,toLabel,aBounds,bBounds,key,movement,facing] of arrivals){
+  const source=read(fromArea,'Johto'),dest=read(area,'Johto'),arrival=Q.guideObjectiveDescriptor(source,JSON.stringify([source.routeId,'exits',exitId])),goal=Q.guideObjectiveDescriptor(dest,JSON.stringify([dest.routeId,kind,id]));
+  const raw=R.regionalActorRecords.find(r=>r.code==='IPKE'&&r.section===to&&r.key===key);assert(raw&&arrival&&goal,id);
+  const marker=R.regionalMarkerAnnotation('IPKE',to,{...raw,movement,nativeRecordedFacing:facing});
+  const directory={unit:32,names:{[from]:fromLabel,[to]:toLabel},groups:{[fromArea]:[from],[area]:[to]}},rooms={[from]:room(aBounds,[arrival.goal],32),[to]:room(bBounds,[arrival.reciprocal,marker],32)};
+  const args={client:{async section(_,id){return rooms[id]}},region:'IPKE',release,directory,targets:{arrival,goal},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,areaResolver:Q.regionalAreaName};
+  assert.equal((await V.planGuideArrivalConnection(args))?.to,to,id);
+  const src=routeRows.find(r=>r.id===source.routeId),dst=routeRows.find(r=>r.id===dest.routeId),hint=JSON.stringify([src.id,'exits',arrival.id]);assert.equal(C.guideMapArrivalHint({id:'test',startedAt:0},src,dst,hint,1)?.key,hint);
+  rooms[to]=room(bBounds,[arrival.reciprocal,R.regionalMarkerAnnotation('IPKE',to,{...raw,movement,nativeRecordedFacing:'unknown'})],32);assert.equal(await V.planGuideArrivalConnection(args),null,id);
+  rooms[to]=room(bBounds,[{...arrival.reciprocal,conditional:true},marker],32);assert.equal(await V.planGuideArrivalConnection(args),null,id);
+ }
+});
