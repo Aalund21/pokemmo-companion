@@ -2445,3 +2445,20 @@ test('Johto background signs require a matched original signpost opcode and exac
  }
  assert.match(nativeSignReference('Johto','33',{type:'background',key:'b0',script:5,native_type:1,x:581,z:397,role:'Background interaction — role unverified'}).action,/not a verified exit/);
 });
+
+
+test('GBA service controls match nine exact original background events without claiming current menus or routes',()=>{
+ const {nativeServiceReference,nativeSignReference}=require('../v5-map-npc-card.js');
+ const rows=[["Kanto", "1_46", "background0", 0, 2, "RocketHideout_Elevator_EventScript_FloorSelect"], ["Kanto", "1_58", "background0", 0, 2, "SilphCo_Elevator_EventScript_FloorSelect"], ["Kanto", "10_5", "background1", 10, 3, "CeladonCity_DepartmentStore_Roof_EventScript_VendingMachine"], ["Kanto", "10_5", "background2", 11, 3, "CeladonCity_DepartmentStore_Roof_EventScript_VendingMachine"], ["Kanto", "10_5", "background3", 12, 3, "CeladonCity_DepartmentStore_Roof_EventScript_VendingMachine"], ["Kanto", "10_6", "background0", 0, 2, "CeladonCity_DepartmentStore_Elevator_EventScript_FloorSelect"], ["Kanto", "10_6", "background1", 4, 1, "CeladonCity_DepartmentStore_Elevator_EventScript_FloorSelect"], ["Hoenn", "13_21", "background0", 9, 1, "LilycoveCity_DepartmentStoreRooftop_EventScript_VendingMachine"], ["Hoenn", "13_21", "background1", 10, 1, "LilycoveCity_DepartmentStoreRooftop_EventScript_VendingMachine"]];
+ for(const [region,section,key,x,z,script] of rows){
+  const m={type:'background',key,x,z,kind:0,script:'unresolved',role:'Background interaction — role unverified'};
+  const service=nativeServiceReference(region,section,m);
+  assert.equal(service.name,script.endsWith('VendingMachine')?'Vending machine':'Elevator controls');
+  assert.equal(Object.hasOwn(service,'target'),false);assert.match(service.source,/map\.json$/);assert.match(service.gameSource,/forums\.pokemmo\.com/);
+  assert.deepEqual(nativeServiceReference(region,section,{...m,type:'regional',nativeMarkerType:'background'}),service);
+  assert.equal(nativeSignReference(region,section,m),null);
+  for(const drift of [{x:x+1},{z:z+1},{kind:1},{script:0},{role:'Hidden item'},{type:'object'},{key:'background999'},{referenceCandidate:true},{referenceNpc:true},{nativeItemName:'Potion'}])assert.equal(nativeServiceReference(region,section,{...m,...drift}),null);
+  assert.equal(nativeServiceReference('Johto',section,m),null);assert.equal(nativeServiceReference(region,'999_999',m),null);
+ }
+ assert.match(nativeServiceReference('Kanto','1_46',{type:'background',key:'background0',x:0,z:2,kind:0,script:'unresolved',role:'Background interaction — role unverified'}).action,/Lift Key/);
+});

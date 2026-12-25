@@ -1186,7 +1186,7 @@
     return {type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',nativeMarkerType:m.type,kind:m.kind,native_type:m.native_type,graphics:m.graphics,key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceTrainer:m.referenceTrainer,referenceGift:m.referenceGift,referenceNpc:m.referenceNpc,referenceTrade:m.referenceTrade,referenceShop:m.referenceShop,referenceStock:m.referenceStock,referenceSharedTilePhase:m.referenceSharedTilePhase,referenceMapOnly:m.referenceMapOnly,referenceTideSite:m.referenceTideSite,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z};
    }
    function inspect(m,sp,title){
-    if((m.type==='object'||(m.referenceCandidate===true&&m.referenceKind==='interaction')||root.V5MapNpcCard?.itemKind?.(m)||root.V5MapNpcCard?.nativeSignReference?.(regionName,id,m))&&npc){
+    if((m.type==='object'||(m.referenceCandidate===true&&m.referenceKind==='interaction')||root.V5MapNpcCard?.itemKind?.(m)||root.V5MapNpcCard?.nativeSignReference?.(regionName,id,m)||root.V5MapNpcCard?.nativeServiceReference?.(regionName,id,m))&&npc){
      info.textContent=title+' · Tile '+m.x+', '+m.z;
      void npc.open(markerReferenceArea(regionName,id,group,label(id),m,directory),cardMarker(m,sp,title));
      return;
@@ -1202,7 +1202,7 @@
     const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>=w||py>=h)continue;
     const warp=m.type==='warp',hit=warp?warpHitBox(m,s,directory.names,unit):null;
     if(warp&&!hit)continue;
-    const markerTitle=warp?presentLabel(m.target):m.referenceLabel||root.V5MapNpcCard?.fieldObstacleReference?.(regionName,m)?.name||root.V5MapNpcCard?.nativeSignReference?.(regionName,id,m)?.name||nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
+    const markerTitle=warp?presentLabel(m.target):m.referenceLabel||root.V5MapNpcCard?.fieldObstacleReference?.(regionName,m)?.name||root.V5MapNpcCard?.nativeSignReference?.(regionName,id,m)?.name||root.V5MapNpcCard?.nativeServiceReference?.(regionName,id,m)?.name||nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
     const g=draw('g',{role:'button',tabindex:0,'aria-label':(warp?'Open ':'Inspect ')+markerTitle});g.style.cursor='pointer';
     const sp=spriteFor(m);
     const action=warp?()=>void open(String(m.target),true,null,{from:id,marker:m}):()=>inspect(m,sp,markerTitle);

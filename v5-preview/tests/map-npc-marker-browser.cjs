@@ -707,6 +707,24 @@ const {chromium}=require('playwright');
      assert.equal(await modal.getByText(/Loading interaction reference|Reference data unavailable/).count(),0);
      await page.keyboard.press('Escape');await page.evaluate(()=>gbaSignView.dispose());
     }
+    // Vending and elevator controls open dedicated service cards, not town lists or guessed portals.
+    for(const [region,code,section,area,marker,title,bounds,expected] of [
+     ['Kanto','BPRE','10_5','Celadon City',{key:'background1',type:'background',script:'unresolved',kind:0,x:10,z:3,role:'Background interaction — role unverified'},'Vending machine',[0,0,19,14],'Fresh Water'],
+     ['Kanto','BPRE','1_46','Rocket Hideout',{key:'background0',type:'background',script:'unresolved',kind:0,x:0,z:2,role:'Background interaction — role unverified'},'Elevator controls',[0,0,5,7],'Lift Key'],
+     ['Hoenn','BPEE','13_21','Lilycove City',{key:'background0',type:'background',script:'unresolved',kind:0,x:9,z:1,role:'Background interaction — role unverified'},'Vending machine',[0,0,18,12],'Soda Pop']
+    ]){
+     await page.evaluate(({region,code,section,area,marker,bounds})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:area},groups:{[area]:[section]},unit:1},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds,complete_terrain:true,cells:[{x:0,z:0,w:bounds[2],h:bounds[3]}],markers:[marker]},images:{}}}));
+      window.serviceView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,onBack:()=>{},onLegacy:()=>{}});return serviceView.open(section);
+     },{region,code,section,area,marker,bounds});
+     await page.getByRole('button',{name:'Inspect '+title,exact:true}).click();
+     const modal=page.locator('dialog[open]');await modal.getByText(new RegExp(expected)).waitFor();
+     assert.equal(await modal.getByText(/current PokeMMO exact tile/i).count(),1);
+     assert.equal(await modal.getByText(/Loading interaction reference|Reference data unavailable|Other area references/).count(),0);
+     assert.equal(await modal.locator('a').count(),2);
+     await page.keyboard.press('Escape');await page.evaluate(()=>serviceView.dispose());
+    }
     // Johto sign metadata is matched to a direct original signpost opcode.
     {
      const section='33',marker={key:'b0',type:'background',script:5,native_type:1,x:581,z:397,role:'Background interaction — role unverified'};
