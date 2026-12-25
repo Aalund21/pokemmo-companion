@@ -4,7 +4,8 @@ const {createReferenceIndex}=require('../beta-npc-references.cjs'),links=require
 test('native trainer link registry uses exact area and existing unique named reference IDs',()=>{
  const read=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
  let count=0;for(const [name,entry] of Object.entries(links)){const ref=read(name);assert.equal(ref.routeId,entry.routeId);for(const [script,id] of Object.entries(entry.trainers)){assert.match(script,/^3[0-6][0-9]{2}$/);assert.equal(ref.scriptLinks[script],id);assert.equal(ref.trainers.filter(t=>t.id===id).length,1);count++}}
- assert.equal(count,233);assert.equal(Object.keys(links).length,38);
+ assert.equal(count,233);assert.equal(Object.keys(links).length,39);
+ assert.deepEqual(links["Guidance Chamber"],{routeId:"unova:mistralton-cave",trainers:{}});
  const mall=read('Shopping Mall');assert.deepEqual(Object.entries(mall.scriptLinks).map(([script,id])=>[script,mall.trainers.find(t=>t.id===id).name]),[['3097','Waiter Bert'],['3098','Waitress Flo'],['3107','Lady Isabel'],['3108','Rich Boy Manuel']]);
  assert.equal(mall.shops.length,5);assert.ok(mall.gifts.some(g=>g.name==='Thunderstone'));
  assert.equal(Object.keys(mall.roleLinks).length,6);assert.deepEqual([mall.roleLinks['350:actor:7'].script,mall.roleLinks['350:actor:7'].id],[9,'thunderstone']);

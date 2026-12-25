@@ -2,6 +2,8 @@
 // Native White actor script -> existing PokeMMO reference ID. Exact area + unique class/name match only; not confirmation of current MMO sprite, stage or roster.
 // Derived locally from original trainer text bank 190, class bank 191, trainer data archive and v122 native actor script records. No ROM artwork, raw text banks, or original game rosters included.
 module.exports={
+ // Exact distinct original room; its collectible references live in the Mistralton Cave entry.
+ "Guidance Chamber":{"routeId":"unova:mistralton-cave","trainers":{}},
  "Castelia City": {
   "routeId": "unova:castelia-city",
   "trainers": {
