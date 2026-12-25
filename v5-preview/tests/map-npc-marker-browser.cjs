@@ -707,6 +707,21 @@ const {chromium}=require('playwright');
      assert.equal(await modal.getByText(/Loading interaction reference|Reference data unavailable/).count(),0);
      await page.keyboard.press('Escape');await page.evaluate(()=>gbaSignView.dispose());
     }
+    // Johto sign metadata is matched to a direct original signpost opcode.
+    {
+     const section='33',marker={key:'b0',type:'background',script:5,native_type:1,x:581,z:397,role:'Background interaction — role unverified'};
+     await page.evaluate(({section,marker})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:'Route 29'},groups:{'Route 29':[section]},unit:32},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'IPKE',sectionId:section,payload:{sectionId:section,region:'IPKE',section:{bounds:[18,12,21,13],complete_terrain:true,cells:[{x:18,z:12}],markers:[marker]},images:{}}}));
+      window.johtoSignView=api.mount({host:document.querySelector('main'),regionName:'Johto',release,directory,client,onBack:()=>{},onLegacy:()=>{}});return johtoSignView.open(section);
+     },{section,marker});
+     await page.getByRole('button',{name:'Inspect Directional signpost',exact:true}).click();
+     const modal=page.locator('dialog[open]');await modal.getByText(/not a verified exit or walking path/).waitFor();
+     assert.equal(await modal.locator('a[href$="030_R29.json"]').count(),1);
+     assert.equal(await modal.locator('a[href$="scr_seq_0225_R29.s"]').count(),1);
+     assert.equal(await modal.getByText(/Loading interaction reference|Reference data unavailable/).count(),0);
+     await page.keyboard.press('Escape');await page.evaluate(()=>johtoSignView.dispose());
+    }
     // Shared original scene stays visual without guessing which individual battle tile is active.
     {
      const Q=require('../v5-map-npc-card.js'),C=require('../v5-challenge.js'),route=require('../routes/sinnoh-spear-pillar.json'),ref=readFirst('Spear Pillar','Sinnoh'),section='220';
