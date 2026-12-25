@@ -2422,3 +2422,26 @@ test('GBA source sign backgrounds are identifiable without guessing their curren
  }
  assert.match(nativeSignReference('Kanto','1_0',{type:'background',key:'background3',kind:0,x:6,z:12,script:'unresolved',role:'Background interaction — role unverified'}).action,/not a verified exit/);
 });
+
+test('Johto background signs require a matched original signpost opcode and exact native identity',()=>{
+ const {nativeSignReference}=require('../v5-map-npc-card.js');
+ const fixtures=[
+  ['33','b0',5,581,397,'Directional signpost','030_R29','0225_R29'],
+  ['34','b2',8,549,319,'Trainer tips sign','031_R30','0227_R30'],
+  ['34','b3',9,566,294,'Landmark signboard','031_R30','0227_R30'],
+  ['60','b2',15,685,400,'Map signpost','057_T20','0842_T20']
+ ];
+ for(const [section,key,script,x,z,name,eventFile,scriptFile] of fixtures){
+  const m={type:'background',key,script,native_type:1,x,z,role:'Background interaction — role unverified'};
+  const sign=nativeSignReference('Johto',section,m);
+  assert.equal(sign.name,name);
+  assert.ok(sign.source.endsWith('/'+eventFile+'.json'));
+  assert.ok(sign.scriptSource.endsWith('/scr_seq_'+scriptFile+'.s'));
+  assert.equal(Object.hasOwn(sign,'target'),false);
+  assert.deepEqual(nativeSignReference('Johto',section,{...m,type:'regional',nativeMarkerType:'background'}),sign);
+  for(const drift of [{script:script+1},{native_type:0},{x:x+1},{z:z+1},{role:'Hidden item interaction'},{key:'b999'},{referenceCandidate:true},{referenceNpc:true},{nativeItemName:'Potion'},{type:'object'}])assert.equal(nativeSignReference('Johto',section,{...m,...drift}),null);
+  assert.equal(nativeSignReference('Sinnoh',section,m),null);
+  assert.equal(nativeSignReference('Johto','9999',m),null);
+ }
+ assert.match(nativeSignReference('Johto','33',{type:'background',key:'b0',script:5,native_type:1,x:581,z:397,role:'Background interaction — role unverified'}).action,/not a verified exit/);
+});
