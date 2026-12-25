@@ -183,249 +183,287 @@
       "name": "Beauty Thalia",
       "team": [
         {
-          "species": null,
+          "species": "Horsea",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Wailmer",
           "level": 25
         }
       ],
       "listedReward": 1400,
       "rematchListed": true,
       "floor": "1F West",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Rematch",
           "team": [
             {
-              "species": null,
+              "species": "Luvdisc",
               "level": 30
             },
             {
-              "species": null,
+              "species": "Wailmer",
               "level": 29
             },
             {
-              "species": null,
+              "species": "Seadra",
               "level": 32
             }
           ],
-          "listedReward": 1792
+          "listedReward": 1792,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Luvdisc",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Wailord",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Seadra",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Milotic",
               "level": 38
             }
           ],
-          "listedReward": 2240
+          "listedReward": 2240,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Marshtomp",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Kingdra",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Milotic",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Luvdisc",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Wailord",
               "level": 48
             }
           ],
-          "listedReward": 2688
+          "listedReward": 2688,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+      "sourceTableSection": "1F West"
     },
     {
       "id": "npc:hoenn:abandoned-ship:youngster-demetrius",
       "name": "Youngster Demetrius",
       "team": [
         {
-          "species": null,
+          "species": "Electrike",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 25
         }
       ],
       "listedReward": 400,
       "rematchListed": false,
       "floor": "1F West",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+      "sourceTableSection": "1F West"
     },
     {
       "id": "npc:hoenn:abandoned-ship:tuber-charlie",
       "name": "Tuber Charlie",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 26
         }
       ],
       "listedReward": 104,
       "rematchListed": false,
       "floor": "1F East",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+      "sourceTableSection": "1F East"
     },
     {
       "id": "npc:hoenn:abandoned-ship:ruin-maniac-garrison",
       "name": "Ruin Maniac Garrison",
       "team": [
         {
-          "species": null,
+          "species": "Sandslash",
           "level": 26
         }
       ],
       "listedReward": 1456,
       "rematchListed": false,
       "floor": "1F East",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+      "sourceTableSection": "1F East"
     },
     {
       "id": "npc:hoenn:abandoned-ship:tuber-jani",
       "name": "Tuber Jani",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 26
         }
       ],
       "listedReward": 104,
       "rematchListed": false,
       "floor": "1F East",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+      "sourceTableSection": "1F East"
     },
     {
       "id": "npc:hoenn:abandoned-ship:young-couple-kira-dan",
       "name": "Young Couple Kira & Dan",
       "team": [
         {
-          "species": null,
+          "species": "Volbeat",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Illumise",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": true,
       "floor": "1F East",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Rematch",
           "team": [
             {
-              "species": null,
+              "species": "Volbeat",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Illumise",
               "level": 31
             }
           ],
-          "listedReward": 1024
+          "listedReward": 1024,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Volbeat",
               "level": 39
             },
             {
-              "species": null,
+              "species": "Illumise",
               "level": 39
             },
             {
-              "species": null,
+              "species": "Plusle",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Minun",
               "level": 38
             }
           ],
-          "listedReward": 1248
+          "listedReward": 1248,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Minun",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Plusle",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Volbeat",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Illumise",
               "level": 49
             }
           ],
-          "listedReward": 1568
+          "listedReward": 1568,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+      "sourceTableSection": "1F East"
     },
     {
       "id": "npc:hoenn:abandoned-ship:sailor-duncan",
       "name": "Sailor Duncan",
       "team": [
         {
-          "species": null,
+          "species": "Machoke",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Spheal",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
       "floor": "B1F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Abandoned_Ship&oldid=69812",
+      "sourceTableSection": "B1F"
     }
   ],
   "navigationNotes": [

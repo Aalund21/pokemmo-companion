@@ -47,43 +47,46 @@
       "name": "Aroma Lady Miah",
       "team": [
         {
-          "species": null,
+          "species": "Bellossom",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Bellossom",
           "level": 50
         }
       ],
       "listedReward": 1400,
       "rematchListed": true,
-      "teamStatus": "Source-listed party levels; species unverified",
-      "rewardStatus": "Community reference payout; current game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
       "rematchStages": [
         {
           "stage": "Unspecified rematch",
           "team": [
             {
-              "species": null,
+              "species": "Vileplume",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Bellossom",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Bellossom",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Vileplume",
               "level": 59
             }
           ],
           "listedReward": 1652,
           "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
-          "note": "Listed levels and payout; exact progression tier and current roster unverified."
+          "note": "Listed levels and payout; exact progression tier and current roster unverified.",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
       ]
     },
@@ -92,55 +95,58 @@
       "name": "Juggler Mason",
       "team": [
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 47
         },
         {
-          "species": null,
+          "species": "Pineco",
           "level": 47
         },
         {
-          "species": null,
+          "species": "Pineco",
           "level": 47
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 47
         }
       ],
       "listedReward": 1880,
       "rematchListed": true,
-      "teamStatus": "Source-listed party levels; species unverified",
-      "rewardStatus": "Community reference payout; current game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
       "rematchStages": [
         {
           "stage": "Unspecified rematch",
           "team": [
             {
-              "species": null,
+              "species": "Forretress",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Electrode",
               "level": 58
             },
             {
-              "species": null,
+              "species": "Voltorb",
               "level": 57
             },
             {
-              "species": null,
+              "species": "Pineco",
               "level": 58
             },
             {
-              "species": null,
+              "species": "Electrode",
               "level": 58
             }
           ],
           "listedReward": 1880,
           "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
-          "note": "Listed levels and payout; exact progression tier and current roster unverified."
+          "note": "Listed levels and payout; exact progression tier and current roster unverified.",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
       ]
     },
@@ -149,47 +155,50 @@
       "name": "Pokémon Ranger Nicolas",
       "team": [
         {
-          "species": null,
+          "species": "Weepinbell",
           "level": 51
         },
         {
-          "species": null,
+          "species": "Victreebel",
           "level": 51
         }
       ],
       "listedReward": 1836,
       "rematchListed": true,
-      "teamStatus": "Source-listed party levels; species unverified",
-      "rewardStatus": "Community reference payout; current game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
       "rematchStages": [
         {
           "stage": "Unspecified rematch",
           "team": [
             {
-              "species": null,
+              "species": "Sunflora",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Victreebel",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Venusaur",
               "level": 60
             },
             {
-              "species": null,
+              "species": "Tangrowth",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Victreebel",
               "level": 59
             }
           ],
           "listedReward": 2160,
           "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
-          "note": "Listed levels and payout; exact progression tier and current roster unverified."
+          "note": "Listed levels and payout; exact progression tier and current roster unverified.",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
       ]
     },
@@ -198,47 +207,50 @@
       "name": "Pokémon Ranger Madeline",
       "team": [
         {
-          "species": null,
+          "species": "Gloom",
           "level": 51
         },
         {
-          "species": null,
+          "species": "Vileplume",
           "level": 51
         }
       ],
       "listedReward": 1836,
       "rematchListed": true,
-      "teamStatus": "Source-listed party levels; species unverified",
-      "rewardStatus": "Community reference payout; current game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
       "rematchStages": [
         {
           "stage": "Unspecified rematch",
           "team": [
             {
-              "species": null,
+              "species": "Victreebel",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Vileplume",
               "level": 58
             },
             {
-              "species": null,
+              "species": "Leafeon",
               "level": 60
             },
             {
-              "species": null,
+              "species": "Bellossom",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Vileplume",
               "level": 59
             }
           ],
           "listedReward": 2160,
           "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
-          "note": "Listed levels and payout; exact progression tier and current roster unverified."
+          "note": "Listed levels and payout; exact progression tier and current roster unverified.",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
       ]
     },
@@ -247,39 +259,42 @@
       "name": "Young Couple Eve & Jon",
       "team": [
         {
-          "species": null,
+          "species": "Golduck",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Psyduck",
           "level": 50
         }
       ],
       "listedReward": 1400,
       "rematchListed": true,
-      "teamStatus": "Source-listed party levels; species unverified",
-      "rewardStatus": "Community reference payout; current game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
       "rematchStages": [
         {
           "stage": "Unspecified rematch",
           "team": [
             {
-              "species": null,
+              "species": "Golduck",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Furret",
               "level": 59
             },
             {
-              "species": null,
+              "species": "Golduck",
               "level": 59
             }
           ],
           "listedReward": 1652,
           "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
-          "note": "Listed levels and payout; exact progression tier and current roster unverified."
+          "note": "Listed levels and payout; exact progression tier and current roster unverified.",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
       ]
     }

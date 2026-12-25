@@ -29,12 +29,12 @@ test('duplicates, uncertain identities, wrong floors, traps and missing names ne
  assert.equal(regionalItemCandidate({type:'background',role:'Hidden item interaction'},r),null);
  assert.equal(itemKind({type:'object',role:'Gift NPC'}),null);
 });
-test('first Unova map slice links only the matching native actor/script; no Town Map or upstairs gift misplacement',()=>{
+test('first Unova map slice links only the matching native actor/script; no Town Map misplacement and exact upstairs gift',()=>{
  const home=ref('Nuvema Town'),first=ref('Route 1'),town=ref('Accumula Town');
  assert.deepEqual(home.roleLinks,{});
  assert.deepEqual(Object.entries(home.mapInteractionLinks).filter(([key,r])=>!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['390:actor:0',2,'xtransceiver'],['396:actor:0',2,'interaction:unova:nuvema-town:juniper'],['392:actor:2',5,'interaction:unova:nuvema-town:bianca-house-dialogue'],['389:actor:4',3,'interaction:unova:nuvema-town:cheren-lab-dialogue'],['392:actor:0',1,'interaction:unova:nuvema-town:bianca-father'],['396:actor:3',4,'interaction:unova:nuvema-town:cedric']]);
  assert.deepEqual(Object.entries(first.mapInteractionLinks).map(([key,r])=>[key,r.script,r.id]),[['317:actor:2',1,'juniper-pokeball'],['317:actor:4',6,'interaction:unova:route-1:bianca-encounter-dialogue'],['317:actor:0',2,'npc-potion']]);
- assert.deepEqual(Object.entries(town.mapInteractionLinks).filter(([key,r])=>!r.id.includes(':center-service-')&&!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['398:actor:2',9,'interaction:unova:accumula-town:juniper-center-intro']]);
+ assert.deepEqual(Object.entries(town.mapInteractionLinks).filter(([key,r])=>!r.id.includes(':center-service-')&&!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['398:actor:2',9,'interaction:unova:accumula-town:juniper-center-intro'],['404:actor:1',1,'interaction:unova:accumula-town:gate-building-npc']]);
  assert.equal(home.npcs.find(n=>n.id.endsWith(':juniper')).itemIds.includes('town-map'),false);
  assert.equal(town.gifts.find(i=>i.id==='gate-pokeball').location.includes('Upstairs'),true);
  const missing=createReferenceIndex('const V5Routes='+JSON.stringify([{...routes[0],items:[],npcReferences:[]}])+';');
@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,512);
- assert.equal(new Set(records.map(r=>r.key)).size,512);
+ assert.equal(records.length,524);
+ assert.equal(new Set(records.map(r=>r.key)).size,524);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -2840,4 +2840,36 @@ test('six supervised original storyline actors carry exact map-only role links, 
   if(gift){assert.equal(a.gifts.filter(i=>i.id===gift).length,1);assert(a.npcs.find(n=>n.id===id).itemIds.includes(gift));}
   assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}),{});
  }
+});
+
+test('twelve exact original Unova services, gifts and story actors retain source-only scope',()=>{
+ const R=require('../beta-map-content-links.cjs');
+ const rows=[
+ ['Accumula Town','404:actor:1','gate-building-npc','Gift','gate-pokeball'],
+ ['Route 4','327:actor:0','rest-house-healer','Party healing'],
+ ['Route 6','336:actor:2','house-healer','Party healing'],
+ ['Route 4','326:actor:8','badge-worker','Story access'],
+ ['Twist Mountain','198:actor:3','badge-worker','Story gate'],
+ ['Twist Mountain','202:actor:9','fossil-worker','Gift'],
+ ['Twist Mountain','200:actor:4','clay-entrance-dialogue','Story dialogue'],
+ ['Undella Town','413:actor:7','prism-scale-giver','Gift'],
+ ['Undella Town','414:actor:0','relic-item-buyer','Sells to NPC'],
+ ['Opelucid City','124:actor:1','drayden-house-linebacker','Gift','float'],
+ ['Opelucid City','124:actor:2','drayden-house-ring-target-giver','Gift','ring'],
+ ['Victory Road','228:actor:0','cheren-postgame-battle','Optional post-story battle']
+ ];
+ for(const [area,key,suffix,kind,gift] of rows){
+  const a=ref(area),id='interaction:'+a.routeId+':'+suffix,r=R.records.find(r=>r.area===area&&r.key===key);
+  assert(r);assert.equal(r.id,id);assert.equal(r.referenceMapOnly,true);
+  assert.equal(a.npcs.filter(n=>n.id===id&&n.kind===kind).length,1);
+  const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor},m=R.markerAnnotation(area,key,r.type,native);
+  assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceKind,'interaction');assert.equal(a.mapInteractionLinks[key].id,id);
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,script:r.script+1}),{});
+  assert.deepEqual(R.markerAnnotation('Other',key,r.type,native),{});
+  if(gift){assert.equal(a.gifts.filter(i=>i.id===gift).length,1);assert(a.npcs.find(n=>n.id===id).itemIds.includes(gift));}
+ }
+ assert.notEqual(ref('Route 6').mapInteractionLinks['336:actor:1'].id,ref('Route 6').mapInteractionLinks['336:actor:2'].id);
+ assert(!Object.values(ref('Route 4').mapInteractionLinks).some(r=>r.id.endsWith(':dig-giver')),'Ambiguous Dig placement remains unpinned');
+ assert(!Object.values(ref('Twist Mountain').mapInteractionLinks).some(r=>r.id.endsWith(':doctor-hank-seasonal-fork')),'Missing terrain cannot certify a map role');
 });

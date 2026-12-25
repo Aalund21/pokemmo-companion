@@ -94,244 +94,256 @@
       "name": "Swimmer Jerome",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 26
         }
       ],
       "listedReward": 304,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-charlie",
       "name": "Swimmer Charlie",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Shellder",
           "level": 27
         }
       ],
       "listedReward": 304,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-george",
       "name": "Swimmer George",
       "team": [
         {
-          "species": null,
+          "species": "Remoraid",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Mantine",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Staryu",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 24
         }
       ],
       "listedReward": 304,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-susie",
       "name": "Swimmer Susie",
       "team": [
         {
-          "species": null,
+          "species": "Psyduck",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 22
         }
       ],
       "listedReward": 352,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-kaylee",
       "name": "Swimmer Kaylee",
       "team": [
         {
-          "species": null,
+          "species": "Corsola",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 27
         }
       ],
       "listedReward": 320,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-matthew",
       "name": "Swimmer Matthew",
       "team": [
         {
-          "species": null,
+          "species": "Kingler",
           "level": 30
         }
       ],
       "listedReward": 480,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-wendy",
       "name": "Swimmer Wendy",
       "team": [
         {
-          "species": null,
+          "species": "Horsea",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 21
         }
       ],
       "listedReward": 336,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-berke",
       "name": "Swimmer Berke",
       "team": [
         {
-          "species": null,
+          "species": "Qwilfish",
           "level": 30
         }
       ],
       "listedReward": 368,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-lori",
       "name": "Swimmer Lori",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Staryu",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Starmie",
           "level": 27
         }
       ],
       "listedReward": 320,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-kara",
       "name": "Swimmer Kara",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Staryu",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Starmie",
           "level": 27
         }
       ],
       "listedReward": 320,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-ronald",
       "name": "Swimmer Ronald",
       "team": [
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 20
         }
       ],
       "listedReward": 320,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     },
     {
       "id": "npc:johto:route-41:swimmer-denise",
       "name": "Swimmer Denise",
       "team": [
         {
-          "species": null,
+          "species": "Seel",
           "level": 22
         }
       ],
       "listedReward": 352,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_41&oldid=60797"
     }
   ],
   "navigationNotes": [

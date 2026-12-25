@@ -45,234 +45,245 @@
       "name": "Picnicker Alma",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 28
         }
       ],
       "listedReward": 560,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_13&oldid=60714"
     },
     {
       "id": "npc:kanto:route-13:bird-keeper-sebastian",
       "name": "Bird Keeper Sebastian",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_13&oldid=60714"
     },
     {
       "id": "npc:kanto:route-13:picnicker-susie",
       "name": "Picnicker Susie",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Snubbull",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Meowth",
           "level": 24
         }
       ],
       "listedReward": 480,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_13&oldid=60714"
     },
     {
       "id": "npc:kanto:route-13:beauty-lola",
       "name": "Beauty Lola",
       "team": [
         {
-          "species": null,
+          "species": "Sentret",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Furret",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 27
         }
       ],
       "listedReward": 1512,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_13&oldid=60714"
     },
     {
       "id": "npc:kanto:route-13:beauty-shelia",
       "name": "Beauty Sheila",
       "team": [
         {
-          "species": null,
+          "species": "Meowth",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Clefairy",
           "level": 29
         }
       ],
       "listedReward": 1624,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "identityReviewNote": "Source and original marker agree on Sheila; preserve earlier Shelia record ID and historical battle data.",
-      "identitySource": "https://pikammo.fr/Pokemmo/en/money/trainer-runs"
+      "identitySource": "https://pikammo.fr/Pokemmo/en/money/trainer-runs",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_13&oldid=60714",
+      "sourceTrainerName": "Beauty Shelia"
     },
     {
       "id": "npc:kanto:route-13:picnicker-valerie",
       "name": "Picnicker Valerie",
       "team": [
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 30
         }
       ],
       "listedReward": 600,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_13&oldid=60714"
     },
     {
       "id": "npc:kanto:route-13:picnicker-gwen",
       "name": "Picnicker Gwen",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Meowth",
           "level": 27
         }
       ],
       "listedReward": 540,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_13&oldid=60714"
     },
     {
       "id": "npc:kanto:route-13:bird-keeper-robert",
       "name": "Bird Keeper Robert",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Spearow",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Fearow",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_13&oldid=60714"
     },
     {
       "id": "npc:kanto:route-13:biker-jared",
       "name": "Biker Jared",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         }
       ],
       "listedReward": 560,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_13&oldid=60714"
     },
     {
       "id": "npc:kanto:route-13:bird-keeper-perry",
       "name": "Bird Keeper Perry",
       "team": [
         {
-          "species": null,
+          "species": "Spearow",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Spearow",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Hoothoot",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_13&oldid=60714"
     }
   ],
   "navigationNotes": [

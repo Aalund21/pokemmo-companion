@@ -198,19 +198,21 @@
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 20
         }
       ],
       "listedReward": 640,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rocket_Game_Corner&oldid=61258",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-2",
@@ -255,184 +257,200 @@
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 19
         }
       ],
       "listedReward": 608,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rocket_Game_Corner&oldid=61258",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-5",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 20
         }
       ],
       "listedReward": 640,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rocket_Game_Corner&oldid=61258",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-6",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 22
         }
       ],
       "listedReward": 704,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rocket_Game_Corner&oldid=61258",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-7",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Zubat",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Zubat",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 17
         }
       ],
       "listedReward": 544,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rocket_Game_Corner&oldid=61258",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-8",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Grimer",
           "level": 17
         }
       ],
       "listedReward": 640,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rocket_Game_Corner&oldid=61258",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-9",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 21
         }
       ],
       "listedReward": 672,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rocket_Game_Corner&oldid=61258",
+      "sourceTableSection": "B3F"
     },
     {
       "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-10",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Drowzee",
           "level": 20
         }
       ],
       "listedReward": 640,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rocket_Game_Corner&oldid=61258",
+      "sourceTableSection": "B3F"
     },
     {
       "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-11",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 21
         }
       ],
       "listedReward": 672,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B4F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B4F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rocket_Game_Corner&oldid=61258",
+      "sourceTableSection": "B4F"
     },
     {
       "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-12",
