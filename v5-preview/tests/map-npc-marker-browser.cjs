@@ -1166,6 +1166,13 @@ const {chromium}=require('playwright');
     const arrivalRoom=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h}],markers}};
     let arrivalBlocked=false;
     const arrivalSections=()=>({99:arrivalRoom([0,0,1,3],[arrivalBlocked?{...exitFrom.goal,requires:['Cut']}:exitFrom.goal]),37:arrivalRoom([14,14,15,15],[exitFrom.reciprocal,arrivalItem])});
+    const ilexRef=readFirst('Ilex Forest','Johto'),azaleaRef=readFirst('Azalea Town','Johto'),ilexGoal=JSON.stringify([ilexRef.routeId,'items','cut']),ilexArrival=JSON.stringify([azaleaRef.routeId,'exits','handoff:johto:ilex-forest']);
+    const ilexPair=towerDesc(azaleaRef,ilexArrival),ilexTarget=towerDesc(ilexRef,ilexGoal);
+    const ilexRaw=require('../beta-map-content-links.cjs').regionalActorRecords.find(r=>r.code==='IPKE'&&r.section==='117'&&r.key===ilexTarget.key);assert(ilexRaw);
+    let ilexStale=false;
+    const ilexSections=()=>({'100':arrivalRoom([0,0,1,1],[ilexPair.goal]),'117':arrivalRoom([0,0,2,3],[ilexPair.reciprocal,regionalMarkerAnnotation('IPKE','117',{...ilexRaw,movement:ilexStale?3:14,nativeRecordedFacing:'north'})])});
+    Object.assign(parkDirectory.names,{'100':'Azalea Town · Ilex Forest gatehouse','117':'Ilex Forest · section 117'});
+    Object.assign(parkDirectory.groups,{'Azalea Town':[100],'Ilex Forest':[117]});
     const gateRef=readFirst('Oreburgh Gate','Sinnoh'),gateSource=readFirst('Route 203','Sinnoh'),gateGoal=JSON.stringify([gateRef.routeId,'items','rock-smash']),gateArrival=JSON.stringify([gateSource.routeId,'exits','handoff:sinnoh:oreburgh-gate']);
     const gatePair=towerDesc(gateSource,gateArrival),gateTarget=towerDesc(gateRef,gateGoal);
     const staticActor=(section,key,movement,facing)=>{const r=require('../beta-map-content-links.cjs').regionalActorRecords.find(r=>r.code==='CPUE'&&r.section===section&&r.key===key);assert(r);return regionalMarkerAnnotation('CPUE',section,{...r,movement,nativeRecordedFacing:facing})};
@@ -1191,7 +1198,8 @@ const {chromium}=require('playwright');
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
      if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
-     if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Oreburgh Gate'?gateRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Route 203'?gateSource:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Sandgem Town'?labRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
+     if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Oreburgh Gate'?gateRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Route 203'?gateSource:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Sandgem Town'?labRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Ilex Forest'?ilexRef:u.searchParams.get('area')==='Azalea Town'?azaleaRef:u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
+     if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(100|117)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:ilexSections()[id],images:{}}}});}
      if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(99|37)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:arrivalSections()[id],images:{}}}});}
      if(u.pathname==='/api/incremental-map/v1/regions/IPKE/sections/156')return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:'156',payload:{sectionId:'156',region:'IPKE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers:[sproutMarker]},images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/current/IPKE')return route.fulfill({json:{schema:1,release,region:'IPKE',payload:parkDirectory}});
@@ -1229,6 +1237,14 @@ const {chromium}=require('playwright');
      }
     }
     staticFacingStale=false;
+    for(const stale of [false,true]){
+     ilexStale=stale;
+     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Johto',area:'Ilex Forest',goal:ilexGoal,arrivalFrom:'Azalea Town',arrivalGoal:ilexArrival}));
+     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+     if(stale){assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);await page.locator('body[data-guide-presentation="pin"]').waitFor();}
+     else {await guideFrame.locator('[data-guide-reference-path][aria-label*="documented arrival from Azalea Town"] polyline').first().waitFor({state:'attached'});await page.locator('body[data-guide-presentation="walk"]').waitFor();}
+    }
+    ilexStale=false;
     const arrivalQuery={guide:'1',region:'Johto',area:'Route 33',goal:arrivalGoalKey,arrivalFrom:'Union Cave',arrivalGoal:arrivalKey};
     await page.goto(guideHost+'/?'+new URLSearchParams(arrivalQuery));
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
