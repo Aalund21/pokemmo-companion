@@ -114,6 +114,7 @@ function itemKind(m){
  if(!m||m.type==='warp'||m.nativeTrainerName)return null;
  const role=typeof m.role==='string'?m.role:'';
  if(/hidden item/i.test(role))return 'hidden';
+ if(role==='Tidal collectible'&&m.referenceTideSite&&m.referenceCandidate===true&&m.referenceMapOnly===true&&m.referenceArea==='Shoal Cave'&&typeof m.nativeItemName==='string'&&['object','background'].includes(m.type))return 'item';
  if(typeof m.nativeItemName==='string'&&m.nativeItemName.trim()&&(m.type==='object'||(m.type==='actor'&&m.referenceCandidate===true&&m.role==='Item pickup'&&typeof m.itemRefId==='string')))return 'item';
  if(m.type==='object'&&/^(?:visible )?item(?: pickup| ball| object)?$/i.test(role))return 'item';
  return null;
@@ -660,7 +661,15 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    const match=regionalItemCandidate(m,ref);
    title.textContent=match?.name||m.nativeItemName||(kind==='hidden'?'Hidden item':'Item');
    note(body,kind==='hidden'?'Hidden item':/apricorn tree/i.test(m.role||'')?'Apricorn tree':'Visible pickup');
-   if(match){note(body,'PokeMMO item reference matches the original map marker. Current tile placement is unverified.');item(body,match,ref);if(m.referenceCandidate){note(body,m.referenceEvidence);source(body,m.referenceSource)}}
+   if(match){
+    const tide=m.referenceTideSite;
+    note(body,'PokeMMO item reference matches the original map marker. Current tile placement is unverified.');
+    if(tide&&m.referenceMapOnly===true&&m.referenceArea==='Shoal Cave'&&['High','Low'].includes(tide.tide)&&Number.isInteger(tide.index)&&Number.isInteger(tide.total)&&tide.index>=1&&tide.index<=tide.total&&tide.total===match.quantity){
+     fact(body,'Tide',tide.tide+' tide');if(tide.total>1)fact(body,'Original site',tide.index+' of '+tide.total+' (one source-listed group)');
+     item(body,{...match,quantity:tide.total>1?undefined:match.quantity},ref);source(body,tide.source);source(body,tide.scriptSource);
+    }else item(body,match,ref);
+    if(m.referenceCandidate){note(body,m.referenceEvidence);source(body,m.referenceSource)}
+   }
    else note(body,'No exact PokeMMO item reference is linked to this marker yet.');
    return;
   }

@@ -34,11 +34,60 @@ function createReader(root,read,{cacheBytes=8*1024*1024,maxReadConcurrent=6}={})
  async function value(path){const parts=path.split('/');if(parts.length>8)throw Error('Invalid path');let r=root;for(const name of parts)r=await child(r,name);if(r.kind!=='data')throw Error('Expected map data');return get(r)}
  async function optional(path){try{return await value(path)}catch(e){if(e instanceof MissingPath)return undefined;throw e}}
  async function directory(region){if(!regions.has(region))throw Error('Invalid region');const d=await value('regions/'+region+'/index');if(!dict(d)||!dict(d.names)||!dict(d.groups))throw Error('Invalid region directory');return d}
- async function section(region,id,{sprites=true}={}){
+ // Emerald uses the low-tide event bank while switching the two room layouts.
+// These exact source-reviewed sites are map references, never extra checklist
+// quantities or proof of current PokeMMO tide, collection, access or reset.
+// https://github.com/pret/pokeemerald/tree/master/data/maps/ShoalCave_LowTideInnerRoom
+const tideSites=Object.freeze({
+ '24_46':{label:'Shoal Cave · Low tide entrance',high:'24_50',highLabel:'Shoal Cave · High tide entrance',folder:'ShoalCave_LowTideEntranceRoom',sites:[['object0',30,3,'Stardust','stardust','High',1,1,'Big Pearl']]},
+ '24_47':{label:'Shoal Cave · Low tide inner room',high:'24_51',highLabel:'Shoal Cave · High tide inner room',folder:'ShoalCave_LowTideInnerRoom',sites:[
+  ['object0',26,14,'Rare Candy','rare-candy','High',1,1,'Rare Candy'],
+  ['background0',31,8,'Shoal Salt','shoal-salt','Low',1,4],
+  ['background1',14,26,'Shoal Salt','shoal-salt','Low',2,4],
+  ['background2',41,20,'Shoal Shell','shoal-shell','High',1,4],
+  ['background3',41,10,'Shoal Shell','shoal-shell','High',2,4],
+  ['background4',6,9,'Shoal Shell','shoal-shell','High',3,4],
+  ['background5',16,13,'Shoal Shell','shoal-shell','High',4,4]
+ ]},
+ '24_48':{label:'Shoal Cave · Low tide stairs',folder:'ShoalCave_LowTideStairsRoom',sites:[['background0',11,11,'Shoal Salt','shoal-salt','Low',3,4]]},
+ '24_49':{label:'Shoal Cave · Low tide lower room',folder:'ShoalCave_LowTideLowerRoom',sites:[['background0',18,2,'Shoal Salt','shoal-salt','Low',4,4]]}
+});
+const highTideSources=Object.fromEntries(Object.entries(tideSites).filter(([,r])=>r.high).map(([id,r])=>[r.high,id]));
+function tideTile(s,x,z){
+ return s?.complete_terrain===true&&Array.isArray(s.bounds)&&s.bounds.length===4&&s.bounds.every(Number.isSafeInteger)&&x>=s.bounds[0]&&z>=s.bounds[1]&&x<s.bounds[2]&&z<s.bounds[3]&&Array.isArray(s.cells)&&s.cells.some(c=>x>=c.x&&z>=c.z&&x<c.x+(c.w||1)&&z<c.z+(c.h||1));
+}
+function tideMarker(m,row){
+ const [key,x,z]=row,original=row[8];
+ return m?.key===key&&m.x===x&&m.z===z&&m.script==='unresolved'&&(original?m.type==='object'&&m.role==='Item ball appearance'&&m.graphics===59&&m.nativeItemName===original:m.type==='background'&&m.role==='Background interaction — role unverified'&&m.kind===0);
+}
+async function applyTideSites(region,id,layout,markers){
+ if(region!=='BPEE'||!own(tideSites,id)&&!own(highTideSources,id))return markers;
+ const from=highTideSources[id]||id,review=tideSites[from],high=from!==id;
+ const dir=await directory(region),groups=dir.groups['Shoal Cave'];
+ const uniqueGroup=s=>Object.values(dir.groups).filter(ids=>Array.isArray(ids)&&ids.map(String).includes(s)).length===1;
+ if(dir.names[from]!==review.label||dir.names[id]!==(high?review.highLabel:review.label)||!Array.isArray(groups)||!groups.map(String).includes(id)||!groups.map(String).includes(from)||!uniqueGroup(id)||!uniqueGroup(from))return markers;
+ // Never merge projections into an updated layout with its own native records.
+ if(high&&markers?.length)return markers;
+ const source=high?await Promise.all([optional('regions/'+region+'/sections/'+from+'/layout'),optional('regions/'+region+'/sections/'+from+'/markers')]):[layout,markers];
+ if(!Array.isArray(source[1])||source[1].length>10000||!source[0]||!Array.isArray(source[0].bounds)||!Array.isArray(layout.bounds)||JSON.stringify(source[0].bounds)!==JSON.stringify(layout.bounds))return markers;
+ const additions=new Map();
+ for(const row of review.sites){
+  const [key,x,z,name,itemRefId,tide,index,total]=row,matches=source[1].filter(m=>m.key===key);
+  if(matches.length!==1||!tideMarker(matches[0],row)||!tideTile(source[0],x,z)||!tideTile(layout,x,z)||source[1].filter(m=>m.x===x&&m.z===z).length!==1)continue;
+  if(high&&tide!=='High')continue;
+  if(!high&&tide==='High'){additions.set(key,{...matches[0],referenceInactiveTide:true});continue}
+  additions.set(key,{...matches[0],role:'Tidal collectible',nativeItemName:name,referenceCandidate:true,referenceKind:'item',itemRefId,referenceArea:'Shoal Cave',referenceMapOnly:true,
+   referenceTideSite:{tide,index,total,source:'https://github.com/pret/pokeemerald/blob/master/data/maps/'+review.folder+'/map.json',scriptSource:'https://github.com/pret/pokeemerald/blob/master/data/maps/'+review.folder+'/scripts.inc'},
+   referenceSource:'https://pikammo.fr/Pokemmo/en/locations/shoal-cave',referenceEvidence:'Original event-site reference'+(high?' on its scripted high-tide layout':' on the low-tide layout')+'; PokeMMO location and tide source-listed.'+(row[8]&&row[8]!==name?' Original pickup: '+row[8]+'; PokeMMO lists '+name+' at the corresponding ledge.':'')+' Current placement, access and collection reset are unverified.'});
+ }
+ return high?[...additions.values()]:(markers||[]).map(m=>additions.get(m.key)||m);
+}
+async function section(region,id,{sprites=true}={}){
   if(!regions.has(region))throw Error('Invalid region');segment(id);const p='regions/'+region+'/sections/'+id;
   const [layout,markers,collision]=await Promise.all([value(p+'/layout'),optional(p+'/markers'),optional(p+'/collision')]);
   if(!dict(layout)||!Array.isArray(layout.cells)||layout.cells.length>1024||markers!==undefined&&(!Array.isArray(markers)||markers.length>10000)||collision!==undefined&&!dict(collision))throw Error('Invalid section');
-  const s={...layout,...collision,...(markers===undefined?{}:{markers:markers.map(m=>regionalMarkerAnnotation(region,id,m))})},images=Object.create(null),base=Object.create(null),faces=Object.create(null);
+  const tideMarkers=await applyTideSites(region,id,layout,markers);
+  const s={...layout,...collision,...(tideMarkers===undefined?{}:{markers:tideMarkers.map(m=>regionalMarkerAnnotation(region,id,m))})},images=Object.create(null),base=Object.create(null),faces=Object.create(null);
   const imageIds=[...new Set(layout.cells.map(c=>c.image).filter(x=>typeof x==='string'))];
   for(const [id,image] of await mapBatches(imageIds,async id=>[segment(id),await value('shared/images/'+id)]))images[id]=image;
   if(sprites){const ids=new Map();for(const m of markers||[]){if(m.type!=='object'||m.kind||!Number.isSafeInteger(m.graphics))continue;const k=segment(String(m.graphics));if(!ids.has(k))ids.set(k,new Set());ids.get(k).add(m.nativeInitialFacing)}
