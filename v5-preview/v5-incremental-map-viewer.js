@@ -1165,7 +1165,7 @@
    }
    const spriteFor=m=>m.type==='object'?(p.facingSprites?.[region]?.[m.graphics]?.[m.nativeInitialFacing]||p.sprites?.[region]?.[m.graphics]):null;
    function cardMarker(m,sp,title){
-    return {type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceTrainer:m.referenceTrainer,referenceGift:m.referenceGift,referenceNpc:m.referenceNpc,referenceTrade:m.referenceTrade,referenceShop:m.referenceShop,referenceStock:m.referenceStock,referenceSharedTilePhase:m.referenceSharedTilePhase,referenceMapOnly:m.referenceMapOnly,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z};
+    return {type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',nativeMarkerType:m.type,graphics:m.graphics,key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceTrainer:m.referenceTrainer,referenceGift:m.referenceGift,referenceNpc:m.referenceNpc,referenceTrade:m.referenceTrade,referenceShop:m.referenceShop,referenceStock:m.referenceStock,referenceSharedTilePhase:m.referenceSharedTilePhase,referenceMapOnly:m.referenceMapOnly,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z};
    }
    function inspect(m,sp,title){
     if((m.type==='object'||(m.referenceCandidate===true&&m.referenceKind==='interaction')||root.V5MapNpcCard?.itemKind?.(m))&&npc){
@@ -1184,7 +1184,7 @@
     const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>=w||py>=h)continue;
     const warp=m.type==='warp',hit=warp?warpHitBox(m,s,directory.names,unit):null;
     if(warp&&!hit)continue;
-    const markerTitle=warp?presentLabel(m.target):m.referenceLabel||nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
+    const markerTitle=warp?presentLabel(m.target):m.referenceLabel||root.V5MapNpcCard?.fieldObstacleReference?.(regionName,m)?.name||nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
     const g=draw('g',{role:'button',tabindex:0,'aria-label':(warp?'Open ':'Inspect ')+markerTitle});g.style.cursor='pointer';
     const sp=spriteFor(m);
     const action=warp?()=>void open(String(m.target),true,null,{from:id,marker:m}):()=>inspect(m,sp,markerTitle);
