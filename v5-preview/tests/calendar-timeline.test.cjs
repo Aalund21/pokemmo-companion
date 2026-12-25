@@ -81,3 +81,16 @@ test('one calendar draw reuses time and date formatters without sharing locale s
  a.equal(second('clock',next),new Intl.DateTimeFormat('en-GB',{...clock,timeZone:'UTC'}).format(next));
  a.notEqual(first('clock',next),second('clock',next));
 });
+
+
+test('confirmed Christmas window survives the New Year, without false exact UTC cutoff or historical clutter',()=>{
+ const rows=C.seasonal(history),x=rows.find(e=>e.name==='Christmas 2026');
+ a.equal(x.dateOnly,true);a.equal(x.until,+C.read('2027-01-09'));
+ a.ok(!rows.some(e=>e.name==='Christmas 2026 · claim only'));
+ const dec=+C.read('2026-12-25'),jan=+C.read('2027-01-02'),after=+C.read('2027-01-09');
+ a.ok(C.currentSeasonal(rows,dec).includes(x));
+ a.ok(C.currentSeasonal(rows,jan).includes(x));
+ a.ok(!C.currentSeasonal(rows,after).includes(x));
+ a.ok(!C.currentSeasonal(rows,dec).some(e=>e.name==='Christmas 2025'));
+ a.ok(C.collect(C.period('month','2027-01-02'),C.currentSeasonal(rows,jan)).includes(x));
+});

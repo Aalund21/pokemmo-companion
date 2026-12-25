@@ -63,8 +63,7 @@ function events(p,hidden){
   const report={id:JSON.stringify([r.site,r.area,r.slot,r.label,r.at]),region:site.region,area:r.area,site:site.name,slot:r.slot,resetAt:r.resetAt};
   out.push({name:r.label,kind:'sighting',at:r.at,until:r.resetAt??undefined,category:'Rotation',report});
  }
- const currentYear=String(new Date(now).getFullYear());
- return [...out,...seasonal.filter(e=>e.meta.start.slice(0,4)===currentYear),...(window.v5CalendarCommunityWindows?.()||[])];
+ return [...out,...C.currentSeasonal(seasonal,now),...(window.v5CalendarCommunityWindows?.()||[])];
 }
 const nav=(label,attr,value='',className='')=>'<button type="button" class="'+className+'" '+attr+'="'+esc(value)+'">'+esc(label)+'</button>';
 function label(p,fmt){
@@ -249,7 +248,7 @@ function refreshManage(){
 function focusManage(){document.querySelector('[data-cal-tool="manage"]')?.focus({preventScroll:true});}
 function archive(trigger){
  const year=new Date().getFullYear(),S=V5SeasonalCalendar;
- const rows=S.currentHolidays(year).map(group=>group.editions.length?group.editions.map(e=>
+ const rows=S.currentHolidays(year,S.history,C.civil(new Date())).map(group=>group.editions.length?group.editions.map(e=>
   '<div class="calendar-season-row"><div><b>'+esc(group.label)+'</b><small>'+esc(S.dateRange(e))+'</small></div>'+
   '<button type="button" data-cal-archive="'+esc(e.start)+'" aria-label="'+esc(e.name)+'">View</button></div>').join(''):
   '<div class="calendar-season-row"><div><b>'+esc(group.label)+'</b><small>No confirmed date in this reference.</small></div><span class="calendar-season-tba">TBA</span></div>').join('');

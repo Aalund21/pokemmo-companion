@@ -223,7 +223,8 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await tapBackdrop(page,dialog,width);
   await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
   a.match(await dialog.innerText(),/Seasonal dates · 2026/);
-  a.match(await dialog.innerText(),/Holiday Special[\s\S]*TBA/);
+  a.match(await dialog.innerText(),/Holiday Special[\s\S]*December 25, 2026 to January 8, 2027/);
+  a.equal(await dialog.getByRole('button',{name:'Christmas 2026',exact:true}).count(),1);
   a.doesNotMatch(await dialog.innerText(),/Christmas 2025|Halloween 2024|Anniversary/);
   await fitsForm(dialog);
   await dialog.getByRole('button',{name:'Halloween 2026',exact:true}).click();
@@ -271,6 +272,20 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await dialog.locator('input[type=date]').fill('2027-01-02');
   await dialog.getByRole('button',{name:'Go to date',exact:true}).click();
   a.equal(await cal.getByRole('button',{name:/Zapdos · Kanto|Articuno · Kanto/}).count(),0);
+  const xmas=cal.getByRole('button',{name:/^Christmas 2026 · 2026-12-25 to 2027-01-08/});
+  await xmas.click();
+  a.match(await dialog.innerText(),/15% higher/);
+  a.match(await dialog.innerText(),/Holiday Charm timer/);
+  a.match(await dialog.innerText(),/Three additional days/);
+  a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/202376/);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await page.clock.setFixedTime(new Date('2027-01-02T18:00:00Z'));
+  await page.evaluate(()=>go('Dashboard','Calendar'));
+  await xmas.waitFor();
+  await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
+  a.equal(await dialog.getByRole('button',{name:'Christmas 2026',exact:true}).count(),1);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   a.deepEqual(errors,[]);
   await context.close();console.log('Calendar timeline '+engine+' passed '+width+'px');
