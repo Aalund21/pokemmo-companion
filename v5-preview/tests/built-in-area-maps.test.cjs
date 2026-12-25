@@ -497,7 +497,9 @@ test('Map reference scope filters derive floor choices from exact records across
   a.ok(options.every(x=>typeof x[1]==='string'&&x[1].length),r.id);a.deepEqual(api.mapReferenceFloorOptions(r,'alpha'),[],r.id);
   if(all.length)areas++;const known=options.filter(x=>x[0]!=='unknown');if(known.length)floorAreas++;if(known.length>1)multi++;records+=all.length;
  }
- a.equal(areas,335);a.equal(floorAreas,134);a.equal(multi,97);a.equal(records,4287);
+ a.equal(areas,335);a.equal(floorAreas,134);a.equal(multi,97);a.equal(records,4288); // The second documented winter TinyMushroom is a separate source record.
+ const ice=rows.find(r=>r.id==='unova:icirrus-city');a.deepEqual(api.mapReferenceRows(ice,'items').filter(x=>x.name==='TinyMushroom').map(x=>x.id),['tiny','tiny-east']);
+ const lake=rows.find(r=>r.id==='sinnoh:lake-verity');a.equal(api.mapReferenceRows(lake,'items').find(x=>x.id==='tinymushroom-area').identityUnknown,true);
  const S=api.mapReferenceScopeMatches;
  a.equal(S('required',{classification:'Story required',progress:'Not marked complete'}),true);
  a.equal(S('complete',{classification:'Optional',progress:'Previously collected'}),true);

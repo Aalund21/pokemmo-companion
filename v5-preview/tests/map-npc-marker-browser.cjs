@@ -573,6 +573,7 @@ const {chromium}=require('playwright');
      ['BPEE','Hoenn','24_9','Granite Cave · B2F','Granite Cave','background0',[0,0,32,26],1,/Everstone[\s\S]+Hidden item[\s\S]+Rock near Rare Candy[\s\S]+B2F/],
      ['BPEE','Hoenn','24_9','Granite Cave · B2F','Granite Cave','background1',[0,0,32,26],1,/Everstone[\s\S]+Hidden item[\s\S]+Rock on central raised platform[\s\S]+B2F/],
      ['BPRE','Kanto','1_64','Safari Zone · East','Safari Zone','object0',[0,0,54,35],1,/Max Potion[\s\S]+Visible pickup[\s\S]+East sector, left side/],
+     ['CPUE','Sinnoh','240','Solaceon Ruins · section 240','Solaceon Ruins','o1',[0,0,1,1],32,/Potion[\s\S]+Visible pickup[\s\S]+Deep chamber floor/],
      ['CPUE','Sinnoh','334','Verity Lakefront','Verity Lakefront','b0',[2,26,3,27],32,/TinyMushroom[\s\S]+Hidden item[\s\S]+Gameplay screenshot shows/],
      ['CPUE','Sinnoh','29','Trainers’ School','Trainers’ School','o8',[0,0,1,1],32,/X Attack[\s\S]+PokeMMO item reference/],
      ['CPUE','Sinnoh','29','Trainers’ School','Trainers’ School','o6',[0,0,1,1],32,/School Kid Harrison[\s\S]+Battle[\s\S]+Listed reward/],
@@ -978,6 +979,8 @@ const {chromium}=require('playwright');
      ['CPUE','Sinnoh','143','Veilstone City','Veilstone City · Galactic warehouse','Galactic Warehouse','o1','items','hm-fly',/HM - Fly[\s\S]+Visible pickup/],
      ['CPUE','Sinnoh','310','Galactic HQ','Galactic HQ · B2F','Galactic Warehouse','o2','items','tm-muddy-water',/TM - Muddy Water[\s\S]+Visible pickup/],
      ['CPUE','Sinnoh','310','Galactic HQ','Galactic HQ · B2F','Galactic Warehouse','o5','items','galactic-key',/Galactic Key[\s\S]+Visible pickup/],
+     ['CPUE','Sinnoh','379','Grand Lake','Grand Lake · section 379','Route 213','b0','items','max-revive-bin',/Max Revive[\s\S]+Hidden item[\s\S]+Northeast bungalow bin[\s\S]+Rock Climb/],
+     ['CPUE','Sinnoh','433','Solaceon Town','Solaceon Town','Solaceon Ruins','o20','items','rare-candy',/Rare Candy[\s\S]+Visible pickup[\s\S]+Maniac Tunnel/],
      ['IPKE','Johto','182','Goldenrod City','Bike Shop','Goldenrod City','o0','items','bike',/Bike Shop owner[\s\S]+Bicycle/],
      ['CPUE','Sinnoh','358','Route 209','Route 209 · Lost Tower 2F','Lost Tower','o0','items','oval',/Oval Stone[\s\S]+Visible pickup/],
      ['CPUE','Sinnoh','358','Route 209','Route 209 · Lost Tower 2F','Lost Tower','o1','trainers','npc:sinnoh:lost-tower:youngster-oliver',/Youngster Oliver[\s\S]+Battle/],
@@ -991,7 +994,8 @@ const {chromium}=require('playwright');
       document.querySelector('main').replaceChildren();
       const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit};
       const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
-      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds:unit===1?[0,0,12,12]:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0,w:unit===1?12:1,h:unit===1?12:1}],markers:[marker]},images:{}}}));
+      const bx=section==='433'?Math.floor(marker.x/32):0,bz=section==='433'?Math.floor(marker.z/32):0;
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds:unit===1?[0,0,12,12]:[bx,bz,bx+1,bz+1],complete_terrain:true,cells:[{x:bx,z:bz,w:unit===1?12:1,h:unit===1?12:1}],markers:[marker]},images:{}}}));
       window.scopeView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});return scopeView.open(section);
      },{code,region,section,group,label,marker,goal,unit});
      if(goal)await page.locator('[data-guide-objective-pin]').waitFor();else assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);

@@ -269,7 +269,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1432);
+ assert.equal(regionalRecords.length,1435);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -2685,4 +2685,25 @@ test('restored screenshot candidates preserve separate winter picks and uncertai
  assert.equal(tools.completion(lakeRoute,'items',lakeRoute.items.find(x=>x.id==='tinymushroom-area'),{[key]:true}).done,true);
 
  assert.equal(R.records.some(r=>r.key==='113:interactable:6'||r.key==='370:interactable:4'),false);
+});
+
+test('three scoped pickup references preserve separate map rooms and canonical item identities',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const expected=[{"code":"CPUE","section":"379","area":"Route 213","key":"b0","type":"background","script":8174,"x":9,"z":6,"role":"Hidden item interaction","floor":"Hotel Grand Lake","id":"max-revive-bin","name":"Max Revive","kind":"hidden","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalItemSource":"https://github.com/pret/pokeplatinum/blob/main/res/field/maps/grand_lake_route_213_northeast_house/events.json","originalEvent":"FLAG_OBTAINED_HIDDEN_GRAND_LAKE_ROUTE_213_NORTHEAST_HOUSE_MAX_REVIVE","originalEventBlob":"1957e14d1a09ad170270be1c3d04849ecb5fa0e6","evidence":"Exact original bungalow bin hidden item (9,6), with reciprocal door to Route 213. PokeMMO walkthrough explicitly describes this trash-can pickup; distinct from pool umbrella and offshore Max Revive. Rock Climb requirement preserved. Original-map reference only; current placement and access are not independently verified."},{"code":"CPUE","section":"240","area":"Solaceon Ruins","key":"o1","type":"object","script":7096,"x":6,"z":9,"role":"Visible item interaction","graphics":87,"floor":"Deep Room","id":"potion","name":"Potion","kind":"item","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalItemSource":"https://github.com/pret/pokeplatinum/blob/main/res/field/maps/solaceon_ruins_room_7/events.json","originalEvent":"LOCALID_ITEM_ODD_INCENSE","originalEventBlob":"f9bfeb25564e6542ce03e4e9f8d71d94e9d229cd","evidence":"The restored PokeMMO walkthrough explicitly enumerates all four final-room pickups: Defog, Nugget, Potion and Mind Plate. Original exact events match the three other already-linked markers; the remaining southeast original Odd Incense object is the provisional replacement Potion. Original-map reference only; current placement and access are not independently verified."},{"code":"CPUE","section":"433","area":"Solaceon Ruins","key":"o20","type":"object","script":7276,"x":594,"z":653,"role":"Visible item interaction","graphics":87,"id":"rare-candy","name":"Rare Candy","kind":"item","source":"https://pokemmo.shoutwiki.com/wiki/Solaceon_Ruins","originalItemSource":"https://github.com/pret/pokeplatinum/blob/main/res/field/maps/solaceon_town/events.json","originalEvent":"LOCALID_ITEM_RARE_CANDY","originalEventBlob":"b3175e4776ccdd5334e17b994687b8b7e4a0a271","evidence":"The canonical PokeMMO reference lists a Rare Candy accessed through Maniac Tunnel. Exact original exterior Rare Candy is three tiles west of the separate tunnel-room exit at (597,652). Current gate requirements are unknown; no direct stair shortcut or access promise. Original-map reference only; current placement and access are not independently verified."}];
+ for(const r of expected){
+  const m=R.regionalMarkerAnnotation('CPUE',r.section,r),ref=lookup(r.area,'Sinnoh'),desc=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',r.id]));
+  assert.equal(m.referenceCandidate,true);assert.equal(Q.regionalItemCandidate(m,ref)?.id,r.id);
+  assert.equal(desc?.key,r.key);assert.equal(desc?.section,r.section);
+  assert.equal(R.regionalMarkerAnnotation('CPUE',r.section,{...r,x:r.x+1}).referenceCandidate,undefined);
+ }
+ const bin=R.regionalRecords.find(r=>r.code==='CPUE'&&r.section==='379'&&r.key==='b0'),candy=R.regionalRecords.find(r=>r.code==='CPUE'&&r.section==='433'&&r.key==='o20');
+ for(const [r,group,label] of [[bin,'Grand Lake','Grand Lake · section 379'],[candy,'Solaceon Town','Solaceon Town']]){
+  const m=R.regionalMarkerAnnotation('CPUE',r.section,r),g={name:group,ids:[r.section]};
+  assert.equal(V.markerReferenceArea('Sinnoh',r.section,g,label,m),r.area);
+  assert.equal(V.markerReferenceArea('Sinnoh',r.section,g,label,{...m,x:m.x+1}),group);
+  assert.equal(V.markerReferenceArea('Sinnoh',r.section,g,label,{...m,script:m.script+1}),group);
+ }
+ const route=lookup('Route 213','Sinnoh');assert.deepEqual(route.collectibles.find(x=>x.id==='max-revive-bin').requires,['Rock Climb']);
+ const ruin=lookup('Solaceon Ruins','Sinnoh');assert.equal(ruin.collectibles.find(x=>x.id==='rare-candy').requirementsUnknown,true);
+ assert.equal(R.regionalRecords.some(x=>x.section==='379'&&x.key==='o0'&&x.name==='Coin Toss'),false);
 });
