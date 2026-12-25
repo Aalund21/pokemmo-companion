@@ -54,222 +54,233 @@
       "name": "Bird Keeper Carter",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Doduo",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     },
     {
       "id": "npc:kanto:route-14:bird-keeper-mitch",
       "name": "Bird Keeper Mitch",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Spearow",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Fearow",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     },
     {
       "id": "npc:kanto:route-14:bird-keeper-beck",
       "name": "Bird Keeper Beck",
       "team": [
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Fearow",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     },
     {
       "id": "npc:kanto:route-14:bird-keeper-marlon",
       "name": "Bird Keeper Marlon",
       "team": [
         {
-          "species": null,
+          "species": "Spearow",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Fearow",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Doduo",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     },
     {
       "id": "npc:kanto:route-14:biker-gerald",
       "name": "Biker Gerald",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Muk",
           "level": 29
         }
       ],
       "listedReward": 600,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     },
     {
       "id": "npc:kanto:route-14:biker-lukas",
       "name": "Biker Lukas",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Grimer",
           "level": 26
         }
       ],
       "listedReward": 520,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     },
     {
       "id": "npc:kanto:route-14:biker-malik",
       "name": "Biker Malik",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Grimer",
           "level": 29
         }
       ],
       "listedReward": 580,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     },
     {
       "id": "npc:kanto:route-14:biker-isaac",
       "name": "Biker Isaac",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Grimer",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Grimer",
           "level": 28
         }
       ],
       "listedReward": 560,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     },
     {
       "id": "npc:kanto:route-14:bird-keeper-donald",
       "name": "Bird Keeper Donald",
       "team": [
         {
-          "species": null,
+          "species": "Farfetch'd",
           "level": 33
         }
       ],
       "listedReward": 1056,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     },
     {
       "id": "npc:kanto:route-14:bird-keeper-benny",
       "name": "Bird Keeper Benny",
       "team": [
         {
-          "species": null,
+          "species": "Spearow",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Fearow",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     },
     {
       "id": "npc:kanto:route-14:twins-kiri-jan",
       "name": "Twins Kiri & Jan",
       "team": [
         {
-          "species": null,
+          "species": "Squirtle",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Charmander",
           "level": 29
         }
       ],
       "listedReward": 464,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_14&oldid=61273"
     }
   ],
   "navigationNotes": [

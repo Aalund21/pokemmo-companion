@@ -109,279 +109,305 @@
       "name": "PokéManiac Donald",
       "team": [
         {
-          "species": null,
+          "species": "Slowpoke",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Slowpoke",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Larvitar",
           "level": 18
         }
       ],
       "listedReward": 1008,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:super-nerd-teru-2",
       "name": "Super Nerd Teru",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 17
         }
       ],
       "listedReward": 432,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:poke-maniac-issac-3",
       "name": "Poké Maniac Issac",
       "team": [
         {
-          "species": null,
+          "species": "Lickitung",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Rhyhorn",
           "level": 19
         }
       ],
       "listedReward": 1064,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:super-nerd-eric-4",
       "name": "Super Nerd Eric",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Grimer",
           "level": 19
         }
       ],
       "listedReward": 456,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-5",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Raticate",
           "level": 36
         },
         {
-          "species": null,
+          "species": "Murkrow",
           "level": 36
         }
       ],
       "listedReward": 1440,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-6",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Muk",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 25
         }
       ],
       "listedReward": 1000,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:burglar-duncan-7",
       "name": "Burglar Duncan",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Magmar",
           "level": 25
         }
       ],
       "listedReward": 2024,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:burglar-orson-8",
       "name": "Burglar Orson",
       "team": [
         {
-          "species": null,
+          "species": "Ponyta",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 35
         }
       ],
       "listedReward": 1960,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-9",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Golbat",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Muk",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 35
         }
       ],
       "listedReward": 1400,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-10",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Gloom",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Gloom",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Sneasel",
           "level": 35
         }
       ],
       "listedReward": 1400,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-11",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Raticate",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Golbat",
           "level": 24
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "Warehouse"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Warehouse",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "Warehouse"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-12",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Weezing",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Grimer",
           "level": 26
         }
       ],
       "listedReward": 920,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "Warehouse"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Warehouse",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "Warehouse"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:team-rocket-grunt-13",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         }
       ],
       "listedReward": 1000,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "Warehouse"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Warehouse",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_Tunnel&oldid=54854",
+      "sourceTableSection": "Warehouse"
     },
     {
       "id": "npc:johto:goldenrod-tunnel:rival-silver-14",

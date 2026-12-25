@@ -147,140 +147,158 @@
       "name": "Youngster Albert",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 10
         }
       ],
       "listedReward": 168,
       "rematchListed": null,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; battle stage unresolved, current game roster not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "notes": "Battle stage not identified; source includes mixed low and high levels.",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "sourceTableRematchListed": true
     },
     {
       "id": "npc:johto:route-32:liz",
       "name": "Picnicker Liz",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♀",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Bellsprout",
           "level": 10
         }
       ],
       "listedReward": 168,
       "rematchListed": null,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; battle stage unresolved, current game roster not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "notes": "Battle stage not identified; source includes mixed low and high levels.",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "sourceTrainerName": "Picknicker Liz",
+      "sourceTableRematchListed": true
     },
     {
       "id": "npc:johto:route-32:henry",
       "name": "Fisherman Henry",
       "team": [
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Chinchou",
           "level": 10
         }
       ],
       "listedReward": 453,
       "rematchListed": null,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; battle stage unresolved, current game roster not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "notes": "Battle stage not identified; source includes mixed low and high levels.",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "sourceTrainerName": "fisherman Henry",
+      "sourceTableRematchListed": true
     },
     {
       "id": "npc:johto:route-32:justin",
       "name": "Fisherman Justin",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 50
         }
       ],
       "listedReward": 567,
       "rematchListed": null,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; battle stage unresolved, current game roster not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "notes": "Battle stage not identified; source includes mixed low and high levels.",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "sourceTrainerName": "fisherman Justin",
+      "sourceTableRematchListed": true
     },
     {
       "id": "npc:johto:route-32:ralph",
       "name": "Fisherman Ralph",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 13
         }
       ],
       "listedReward": 491,
       "rematchListed": null,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; battle stage unresolved, current game roster not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "notes": "Battle stage not identified; source includes mixed low and high levels.",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "sourceTrainerName": "fisherman Ralph",
+      "sourceTableRematchListed": true
     },
     {
       "id": "npc:johto:route-32:roland",
       "name": "Camper Roland",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♀",
           "level": 12
         }
       ],
       "listedReward": 201,
       "rematchListed": null,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; battle stage unresolved, current game roster not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "notes": "Battle stage not identified; source includes mixed low and high levels.",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "sourceTableRematchListed": true
     },
     {
       "id": "npc:johto:route-32:gordon",
       "name": "Youngster Gordon",
       "team": [
         {
-          "species": null,
+          "species": "Wooper",
           "level": 12
         }
       ],
       "listedReward": 201,
       "rematchListed": null,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; battle stage unresolved, current game roster not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "notes": "Battle stage not identified; source includes mixed low and high levels.",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_32&oldid=61399",
+      "sourceTableRematchListed": true
     },
     {
       "id": "npc:johto:route-32:miah",
@@ -299,7 +317,7 @@
       "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "notes": "Source table duplicates the Canyon Entrance row; Johto identity and battle stage are unverified. No confirmed Route 32 placement or generic battle objective.",
       "stageUnresolved": true
     },
     {
@@ -327,7 +345,7 @@
       "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "notes": "Source table duplicates the Canyon Entrance row; Johto identity and battle stage are unverified. No confirmed Route 32 placement or generic battle objective.",
       "stageUnresolved": true
     },
     {
@@ -347,7 +365,7 @@
       "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "notes": "Source table duplicates the Canyon Entrance row; Johto identity and battle stage are unverified. No confirmed Route 32 placement or generic battle objective.",
       "stageUnresolved": true
     },
     {
@@ -367,7 +385,7 @@
       "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "notes": "Source table duplicates the Canyon Entrance row; Johto identity and battle stage are unverified. No confirmed Route 32 placement or generic battle objective.",
       "stageUnresolved": true
     },
     {
@@ -387,7 +405,7 @@
       "rematchListed": null,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "notes": "Battle stage not identified; source includes mixed low and high levels.",
+      "notes": "Source table duplicates the Canyon Entrance row; Johto identity and battle stage are unverified. No confirmed Route 32 placement or generic battle objective.",
       "stageUnresolved": true
     },
     {
@@ -404,7 +422,8 @@
   ],
   "navigationNotes": [
     "Southward progression blocked until Egg acquired from Elm's aide.",
-    "Choose pier or grass path; different trainers on each. Friday NPC and weekday hidden-item availability need in-game confirmation."
+    "Choose pier or grass path; different trainers on each. Friday NPC and weekday hidden-item availability need in-game confirmation.",
+    "Five anomalous high-level cards (Miah, Mason, Nicolas, Madeline, Eve & Jon) duplicate the exact names, levels, species and payouts in the Canyon Entrance source (oldid=65916). Their Johto identity and availability are unresolved; do not use them as Route 32 battle objectives. The originally unresolved reference cards are retained separately."
   ],
   "coverage": {
     "items": "Selected source-listed entries; completeness unverified",

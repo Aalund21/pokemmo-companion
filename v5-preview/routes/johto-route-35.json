@@ -117,204 +117,214 @@
       "name": "Picnicker Kim",
       "team": [
         {
-          "species": null,
+          "species": "Nidorina",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Vulpix",
           "level": 20
         }
       ],
       "listedReward": 320,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     },
     {
       "id": "npc:johto:route-35:youngster-warren",
       "name": "Youngster Warren",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Spearow",
           "level": 19
         }
       ],
       "listedReward": 304,
       "rematchListed": null,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     },
     {
       "id": "npc:johto:route-35:camper-elliot",
       "name": "Camper Elliot",
       "team": [
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Marill",
           "level": 19
         }
       ],
       "listedReward": 240,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     },
     {
       "id": "npc:johto:route-35:picnicker-brooke",
       "name": "Picnicker Brooke",
       "team": [
         {
-          "species": null,
+          "species": "Meowth",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Eevee",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     },
     {
       "id": "npc:johto:route-35:camper-ivan",
       "name": "Camper Ivan",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Diglett",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Diglett",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": true,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     },
     {
       "id": "npc:johto:route-35:juggler-irwin",
       "name": "Juggler Irwin",
       "team": [
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 18
         }
       ],
       "listedReward": 420,
       "rematchListed": true,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     },
     {
       "id": "npc:johto:route-35:firebreather-walt",
       "name": "Firebreather Walt",
       "team": [
         {
-          "species": null,
+          "species": "Magby",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Magmar",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Magby",
           "level": 19
         }
       ],
       "listedReward": 608,
       "rematchListed": true,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     },
     {
       "id": "npc:johto:route-35:policeman-dirk",
       "name": "Policeman Dirk",
       "team": [
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 20
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     },
     {
       "id": "npc:johto:route-35:bug-catcher-arnie",
       "name": "Bug Catcher Arnie",
       "team": [
         {
-          "species": null,
+          "species": "Pineco",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Venonat",
           "level": 19
         }
       ],
       "listedReward": 240,
       "rematchListed": true,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     },
     {
       "id": "npc:johto:route-35:bird-keeper-bryan",
       "name": "Bird Keeper Bryan",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Doduo",
           "level": 19
         }
       ],
       "listedReward": 448,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610"
     }
   ],
   "navigationNotes": [

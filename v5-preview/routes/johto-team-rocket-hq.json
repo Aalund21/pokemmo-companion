@@ -449,18 +449,21 @@
       "floor": "B2F",
       "team": [
         {
-          "species": null,
+          "species": "Venonat",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Venonat",
           "level": 33
         }
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Team_Rocket_HQ&oldid=65900",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "Basement 2F"
     },
     {
       "id": "npc:johto:team-rocket-hq:b2f-team-rocket-grunt-b",
@@ -468,18 +471,21 @@
       "floor": "B2F",
       "team": [
         {
-          "species": null,
+          "species": "Houndour",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Golbat",
           "level": 32
         }
       ],
       "listedReward": 1280,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Team_Rocket_HQ&oldid=65900",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "Basement 2F"
     },
     {
       "id": "npc:johto:team-rocket-hq:b2f-team-rocket-grunt-c",
@@ -487,22 +493,25 @@
       "floor": "B2F",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Zubat",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 32
         }
       ],
       "listedReward": 1280,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Team_Rocket_HQ&oldid=65900",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "Basement 2F"
     },
     {
       "id": "npc:johto:team-rocket-hq:b3f-team-rocket-grunt-a",
@@ -510,18 +519,21 @@
       "floor": "B3F",
       "team": [
         {
-          "species": null,
+          "species": "Gloom",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Ekans",
           "level": 33
         }
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Team_Rocket_HQ&oldid=65900",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "Basement 3F"
     },
     {
       "id": "npc:johto:team-rocket-hq:b3f-team-rocket-grunt-b",
@@ -529,14 +541,17 @@
       "floor": "B3F",
       "team": [
         {
-          "species": null,
+          "species": "Raticate",
           "level": 35
         }
       ],
       "listedReward": 1400,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Team_Rocket_HQ&oldid=65900",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "Basement 3F"
     },
     {
       "id": "npc:johto:team-rocket-hq:b3f-scientist-mitch",

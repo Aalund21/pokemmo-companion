@@ -58,241 +58,263 @@
       "name": "Picnicker Becky",
       "team": [
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Raichu",
           "level": 29
         }
       ],
       "listedReward": 580,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Upper Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Upper Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Upper Road"
     },
     {
       "id": "npc:kanto:route-15:crush-kin-ron-mya",
       "name": "Crush Kin Ron & Mya",
       "team": [
         {
-          "species": null,
+          "species": "Hitmonlee",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Hitmonchan",
           "level": 29
         }
       ],
       "listedReward": 696,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Upper Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Upper Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Upper Road"
     },
     {
       "id": "npc:kanto:route-15:picnicker-celia",
       "name": "Picnicker Celia",
       "team": [
         {
-          "species": null,
+          "species": "Clefairy",
           "level": 33
         }
       ],
       "listedReward": 660,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Upper Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Upper Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Upper Road"
     },
     {
       "id": "npc:kanto:route-15:biker-ernest",
       "name": "Biker Ernest",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         }
       ],
       "listedReward": 500,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Lower Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Lower Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Lower Road"
     },
     {
       "id": "npc:kanto:route-15:biker-alex",
       "name": "Biker Alex",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 28
         }
       ],
       "listedReward": 560,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Lower Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Lower Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Lower Road"
     },
     {
       "id": "npc:kanto:route-15:beauty-grace",
       "name": "Beauty Grace",
       "team": [
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Wigglytuff",
           "level": 29
         }
       ],
       "listedReward": 1624,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Lower Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Lower Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Lower Road"
     },
     {
       "id": "npc:kanto:route-15:beauty-olivia",
       "name": "Beauty Olivia",
       "team": [
         {
-          "species": null,
+          "species": "Bulbasaur",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Ivysaur",
           "level": 29
         }
       ],
       "listedReward": 1624,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Lower Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Lower Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Lower Road"
     },
     {
       "id": "npc:kanto:route-15:picnicker-kindra",
       "name": "Picnicker Kindra",
       "team": [
         {
-          "species": null,
+          "species": "Oddish",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Oddish",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Gloom",
           "level": 28
         }
       ],
       "listedReward": 560,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Lower Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Lower Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Lower Road"
     },
     {
       "id": "npc:kanto:route-15:bird-keeper-chester",
       "name": "Bird Keeper Chester",
       "team": [
         {
-          "species": null,
+          "species": "Doduo",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Doduo",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Dodrio",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Lower Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Lower Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Lower Road"
     },
     {
       "id": "npc:kanto:route-15:bird-keeper-edwin",
       "name": "Bird Keeper Edwin",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Doduo",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Farfetch'd",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Lower Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Lower Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Lower Road"
     },
     {
       "id": "npc:kanto:route-15:picnicker-yazmin",
       "name": "Picnicker Yazmin",
       "team": [
         {
-          "species": null,
+          "species": "Oddish",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Bellsprout",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Tangela",
           "level": 29
         }
       ],
       "listedReward": 580,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Lower Road"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Lower Road",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_15&oldid=60716",
+      "sourceTableSection": "Lower Road"
     }
   ],
   "navigationNotes": [

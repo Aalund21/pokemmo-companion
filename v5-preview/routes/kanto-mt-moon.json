@@ -212,183 +212,201 @@
       "name": "Bug Catcher Kent",
       "team": [
         {
-          "species": null,
+          "species": "Weedle",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Kakuna",
           "level": 11
         }
       ],
       "listedReward": 132,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:mt-moon:lass-iris",
       "name": "Lass Iris",
       "team": [
         {
-          "species": null,
+          "species": "Clefairy",
           "level": 14
         }
       ],
       "listedReward": 224,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:mt-moon:super-nerd-jovan",
       "name": "Super Nerd Jovan",
       "team": [
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 11
         }
       ],
       "listedReward": 224,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:mt-moon:bug-catcher-robby",
       "name": "Bug Catcher Robby",
       "team": [
         {
-          "species": null,
+          "species": "Caterpie",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Caterpie",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Metapod",
           "level": 10
         }
       ],
       "listedReward": 120,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:mt-moon:lass-miriam",
       "name": "Lass Miriam",
       "team": [
         {
-          "species": null,
+          "species": "Bellsprout",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Oddish",
           "level": 11
         }
       ],
       "listedReward": 176,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:mt-moon:youngster-josh",
       "name": "Youngster Josh",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Sentret",
           "level": 10
         }
       ],
       "listedReward": 160,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:mt-moon:hiker-marcos",
       "name": "Hiker Marcos",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Onix",
           "level": 10
         }
       ],
       "listedReward": 360,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:mt-moon:grunt-1",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Ekans",
           "level": 11
         }
       ],
       "listedReward": 352,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:kanto:mt-moon:grunt-2",
       "name": "Team Rocket Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 11
         }
       ],
       "listedReward": 352,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "sourceTableSection": "B2F"
     },
     {
       "id": "npc:kanto:mt-moon:grunt-3",
@@ -433,23 +451,25 @@
       "name": "Super Nerd Miguel",
       "team": [
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Grimer",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 12
         }
       ],
       "listedReward": 288,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage",
-      "floor": "B2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "sourceTableSection": "B2F"
     }
   ],
   "navigationNotes": [

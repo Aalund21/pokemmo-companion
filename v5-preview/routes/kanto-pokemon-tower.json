@@ -135,282 +135,317 @@
       "name": "Channeler Hope",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "3F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-patricia-3f",
       "name": "Channeler Patricia",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 27
         }
       ],
       "listedReward": 864,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "3F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-carly-3f",
       "name": "Channeler Carly",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "3F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-laurel-4f",
       "name": "Channeler Laurel",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Gastly",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "4F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "4F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "4F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-jody-4f",
       "name": "Channeler Jody",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 27
         }
       ],
       "listedReward": 864,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "4F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "4F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "4F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-paula-4f",
       "name": "Channeler Paula",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "4F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "4F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "4F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-ruth-5f",
       "name": "Channeler Ruth",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 27
         }
       ],
       "listedReward": 864,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "5F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "5F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "5F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-tammy-5f",
       "name": "Channeler Tammy",
       "team": [
         {
-          "species": null,
+          "species": "Haunter",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "5F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "5F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "5F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-karina-5f",
       "name": "Channeler Karina",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "5F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "5F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "5F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-janae-5f",
       "name": "Channeler Janae",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 27
         }
       ],
       "listedReward": 864,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "5F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "5F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "5F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-angelica-6f",
       "name": "Channeler Angelica",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Gastly",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Gastly",
           "level": 27
         }
       ],
       "listedReward": 864,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "6F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "6F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "6F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-jennifer-6f",
       "name": "Channeler Jennifer",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "6F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "6F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "6F"
     },
     {
       "id": "npc:kanto:pokemon-tower:channeler-emilia-6f",
       "name": "Channeler Emilia",
       "team": [
         {
-          "species": null,
+          "species": "Gastly",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "6F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "6F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "sourceTableSection": "6F"
     },
     {
       "id": "npc:kanto:pokemon-tower:team-rocket-grunt-1-7f",
       "name": "Team Rocket Grunt 1",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Golbat",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Houndour",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "7F rescue battle documented in PokeMMO; opponent species unverified, levels source-listed only.",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "7F",
       "location": "Pokémon Tower 7F, beyond the Marowak story encounter. Beat all three Rocket Grunts, then speak to Mr. Fuji. He gives the Poké Flute back in Lavender Town, not in the tower.",
-      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&tab=comments"
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "priorSource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&tab=comments",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "7F"
     },
     {
       "id": "npc:kanto:pokemon-tower:team-rocket-grunt-2-7f",
       "name": "Team Rocket Grunt 2",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Drowzee",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "7F rescue battle documented in PokeMMO; opponent species unverified, levels source-listed only.",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "7F",
       "location": "Pokémon Tower 7F, beyond the Marowak story encounter. Beat all three Rocket Grunts, then speak to Mr. Fuji. He gives the Poké Flute back in Lavender Town, not in the tower.",
-      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&tab=comments"
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "priorSource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&tab=comments",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "7F"
     },
     {
       "id": "npc:kanto:pokemon-tower:team-rocket-grunt-3-7f",
       "name": "Team Rocket Grunt 3",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Zubat",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Houndour",
           "level": 23
         }
       ],
       "listedReward": 736,
       "rematchListed": false,
-      "teamStatus": "7F rescue battle documented in PokeMMO; opponent species unverified, levels source-listed only.",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "7F",
       "location": "Pokémon Tower 7F, beyond the Marowak story encounter. Beat all three Rocket Grunts, then speak to Mr. Fuji. He gives the Poké Flute back in Lavender Town, not in the tower.",
-      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&tab=comments"
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Tower&oldid=66629",
+      "priorSource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&tab=comments",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "7F"
     },
     {
       "id": "npc:kanto:pokemon-tower:rival-gary-area",

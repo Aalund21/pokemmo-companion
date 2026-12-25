@@ -137,265 +137,306 @@
       "name": "Swimmer Pete",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 34
         }
       ],
       "listedReward": 272,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
-      "location": "Middle"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "location": "Middle",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+      "sourceTableSection": "Middle"
     },
     {
       "id": "npc:hoenn:route-103:isabelle",
       "name": "Swimmer Isabelle",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 34
         }
       ],
       "listedReward": 272,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
-      "location": "Middle"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "location": "Middle",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+      "sourceTableSection": "Middle"
     },
     {
       "id": "npc:hoenn:route-103:daisy",
       "name": "Aroma Lady Daisy",
       "team": [
         {
-          "species": null,
+          "species": "Roselia",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 14
         }
       ],
       "listedReward": 560,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
-      "location": "East"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "location": "East",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+      "sourceTableSection": "Eastern Side"
     },
     {
       "id": "npc:hoenn:route-103:rhett",
       "name": "Black Belt Rhett",
       "team": [
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 15
         }
       ],
       "listedReward": 480,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
-      "location": "East"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "location": "East",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+      "sourceTableSection": "Eastern Side"
     },
     {
       "id": "npc:hoenn:route-103:marcos",
       "name": "Guitarist Marcos",
       "team": [
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 15
         }
       ],
       "listedReward": 480,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
-      "location": "East"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "location": "East",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+      "sourceTableSection": "Eastern Side"
     },
     {
       "id": "npc:hoenn:route-103:twins",
       "name": "Twins Amy & Liv",
       "team": [
         {
-          "species": null,
+          "species": "Minun",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Plusle",
           "level": 15
         }
       ],
       "listedReward": 180,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "location": "East",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Minun",
               "level": 25
             },
             {
-              "species": null,
+              "species": "Plusle",
               "level": 25
             }
           ],
-          "listedReward": 300
+          "listedReward": 300,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Minun",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Plusle",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Pikachu",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Pikachu",
               "level": 32
             }
           ],
-          "listedReward": 396
+          "listedReward": 396,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Pikachu",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Plusle",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Pikachu",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Minun",
               "level": 43
             }
           ],
-          "listedReward": 516
+          "listedReward": 516,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+      "sourceTableSection": "Eastern Side"
     },
     {
       "id": "npc:hoenn:route-103:miguel",
       "name": "Pokéfan Miguel",
       "team": [
         {
-          "species": null,
+          "species": "Skitty",
           "level": 15
         }
       ],
       "listedReward": 840,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "location": "East",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 24
             },
             {
-              "species": null,
+              "species": "Treecko",
               "level": 24
             },
             {
-              "species": null,
+              "species": "Torchic",
               "level": 24
             },
             {
-              "species": null,
+              "species": "Mudkip",
               "level": 24
             }
           ],
-          "listedReward": 1344
+          "listedReward": 1344,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Grovyle",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Combusken",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Marshtomp",
               "level": 33
             }
           ],
-          "listedReward": 1960
+          "listedReward": 1960,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Blaziken",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Swampert",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Sceptile",
               "level": 43
             }
           ],
-          "listedReward": null
+          "listedReward": null,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Table displays an anomalous 25; actual postgame payout remains unverified.",
+          "sourceTableRewardUnresolved": true,
+          "sourceTableStage": "Post-Game"
         }
       ],
-      "notes": "Postgame reward printed as 25 in source; unresolved rather than inferred."
+      "notes": "Postgame reward printed as 25 in source; unresolved rather than inferred.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+      "sourceTableSection": "Eastern Side"
     },
     {
       "id": "npc:hoenn:route-103:andrew",
       "name": "Fisherman Andrew",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 5
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 15
         }
       ],
       "listedReward": 600,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Source-listed reward; verify actual payout",
-      "location": "East"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "location": "East",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_103&oldid=69697",
+      "sourceTableSection": "Eastern Side"
     }
   ],
   "navigationNotes": [

@@ -83,7 +83,7 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  }
  const tower=read('Pokémon Tower','Kanto');
  for(const [idx,id] of ["npc:kanto:pokemon-tower:team-rocket-grunt-1-7f","npc:kanto:pokemon-tower:team-rocket-grunt-2-7f","npc:kanto:pokemon-tower:team-rocket-grunt-3-7f"].entries()){
-  const battle=tower.trainers.filter(t=>t.id===id); assert.equal(battle.length,1); assert.equal(battle[0].floor,'7F'); assert.match(battle[0].location,/speak to Mr\. Fuji.*back in Lavender Town/); assert.equal(battle[0].team.length,[3,2,4][idx]); assert.ok(battle[0].team.every(m=>m.species===null)); assert.equal(battle[0].rematchListed,false);
+  const battle=tower.trainers.filter(t=>t.id===id); assert.equal(battle.length,1); assert.equal(battle[0].floor,'7F'); assert.match(battle[0].location,/speak to Mr\. Fuji.*back in Lavender Town/); assert.equal(battle[0].team.length,[3,2,4][idx]); assert.deepEqual(battle[0].team.map(m=>m.species),[['Zubat','Golbat','Houndour'],['Koffing','Drowzee'],['Rattata','Raticate','Zubat','Houndour']][idx]); assert.match(battle[0].teamStatus,/not independently verified/); assert.equal(battle[0].rematchListed,false);
  }
  for(const [i,id] of ["npc:hoenn:slateport-city:grunt-1","npc:hoenn:slateport-city:grunt-2"].entries()){const cards=slateport.trainers.filter(t=>t.id===id); assert.equal(cards.length,1); assert.match(cards[0].location,/Upstairs in the Oceanic Museum.*later harbor incident/); assert.equal(cards[0].team.length,i+1); assert.equal(cards[0].listedReward,[300,280][i]); assert.ok(cards[0].team.every(m=>m.species===null)); assert.equal(cards[0].rematchListed,false);}
  assert.equal(read('Route 202','Kanto'),null);

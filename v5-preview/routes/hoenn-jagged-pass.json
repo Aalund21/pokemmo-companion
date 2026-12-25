@@ -70,204 +70,226 @@
       "name": "Hiker Eric",
       "team": [
         {
-          "species": null,
+          "species": "Baltoy",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 20
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jagged_Pass&oldid=69816"
     },
     {
       "id": "npc:hoenn:jagged-pass:team-magma-grunt",
       "name": "Team Magma Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Numel",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Poochyena",
           "level": 22
         }
       ],
       "listedReward": 440,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jagged_Pass&oldid=69816"
     },
     {
       "id": "npc:hoenn:jagged-pass:picnicker-diana",
       "name": "Picnicker Diana",
       "team": [
         {
-          "species": null,
+          "species": "Oddish",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Swablu",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 19
         }
       ],
       "listedReward": 304,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Altaria",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Vileplume",
               "level": 36
             }
           ],
-          "listedReward": 576
+          "listedReward": 576,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jagged_Pass&oldid=69816",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Breloom",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Altaria",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Spoink",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Vileplume",
               "level": 45
             }
           ],
-          "listedReward": 720
+          "listedReward": 720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jagged_Pass&oldid=69816",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jagged_Pass&oldid=69816"
     },
     {
       "id": "npc:hoenn:jagged-pass:picnicker-autumn",
       "name": "Picnicker Autumn",
       "team": [
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 21
         }
       ],
       "listedReward": 336,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jagged_Pass&oldid=69816"
     },
     {
       "id": "npc:hoenn:jagged-pass:triathlete-julio",
       "name": "Triathlete Julio",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 21
         }
       ],
       "listedReward": 840,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jagged_Pass&oldid=69816"
     },
     {
       "id": "npc:hoenn:jagged-pass:camper-ethan",
       "name": "Camper Ethan",
       "team": [
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Taillow",
           "level": 20
         }
       ],
       "listedReward": 320,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 34
             },
             {
-              "species": null,
+              "species": "Swellow",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Golbat",
               "level": 34
             },
             {
-              "species": null,
+              "species": "Sandslash",
               "level": 34
             },
             {
-              "species": null,
+              "species": "Gulpin",
               "level": 33
             }
           ],
-          "listedReward": 560
+          "listedReward": 560,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jagged_Pass&oldid=69816",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Crobat",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Swellow",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Skuntank",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Sandslash",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Swalot",
               "level": 42
             }
           ],
-          "listedReward": 704
+          "listedReward": 704,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jagged_Pass&oldid=69816",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jagged_Pass&oldid=69816"
     }
   ],
   "navigationNotes": [
