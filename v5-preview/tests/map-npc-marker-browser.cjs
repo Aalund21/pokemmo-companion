@@ -619,6 +619,34 @@ const {chromium}=require('playwright');
      }
      await page.evaluate(()=>homeVariant.dispose());
     }
+    // A real native field obstacle needs no town-reference network search.
+    {
+     const section='7',marker={key:'o8',type:'object',script:10001,graphics:85,x:5,z:22,role:'Rock Smash interaction'};
+     await page.evaluate(({section,marker})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:'Burned Tower · 1F'},groups:{'Burned Tower':[section]},unit:32},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'IPKE',sectionId:section,payload:{sectionId:section,region:'IPKE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers:[marker]},images:{}}}));
+      window.fieldObstacleView=api.mount({host:document.querySelector('main'),regionName:'Johto',release,directory,client,onBack:()=>{},onLegacy:()=>{}});return fieldObstacleView.open(section);
+     },{section,marker});
+     await page.getByRole('button',{name:'Inspect Rock Smash rock',exact:true}).click();
+     const modal=page.locator('dialog[open]');await modal.getByText('Use Rock Smash to break the cracked rock if the obstacle is active.',{exact:true}).waitFor();
+     assert.equal(await modal.getByText(/current PokeMMO tile, local unlock/).count(),1);
+     assert.equal(await modal.getByText(/What happens here|Loading interaction reference|Reference data unavailable/).count(),0);
+     await page.keyboard.press('Escape');await page.evaluate(()=>fieldObstacleView.dispose());
+    }
+    // Shared original scene stays visual without guessing which individual battle tile is active.
+    {
+     const Q=require('../v5-map-npc-card.js'),C=require('../v5-challenge.js'),route=require('../routes/sinnoh-spear-pillar.json'),ref=readFirst('Spear Pillar','Sinnoh'),section='220';
+     const key=JSON.stringify([route.id,'trainers','npc:sinnoh:spear-pillar:galactic-grunt-1']),loc=C.guideMapStepLocation(route,{keys:[key],action:{kind:'trainers',key}}),goal=Q.guideObjectiveDescriptor(ref,loc.goal);
+     const markers=[{key:'o0',type:'object',script:6,graphics:125,x:30,z:48},{key:'o3',type:'object',script:6,graphics:124,x:32,z:48}];
+     await page.evaluate(({section,goal,markers})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:goal.label},groups:{'Spear Pillar':[section]},unit:32},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'CPUE',sectionId:section,payload:{sectionId:section,region:'CPUE',section:{bounds:[0,0,2,2],complete_terrain:true,cells:[{x:0,z:0},{x:1,z:0},{x:0,z:1},{x:1,z:1}],markers},images:{}}}));
+      window.spearScene=api.mount({host:document.querySelector('main'),regionName:'Sinnoh',release,directory,client,guideTargets:{goal,roomRelease:release},onBack:()=>{},onLegacy:()=>{}});return spearScene.open(section);
+     },{section,goal,markers});
+     await page.getByText(/same documented double battle/).waitFor();
+     assert.equal(await page.locator('[data-guide-objective-pin],[data-guide-reference-path],[data-guide-scene-trigger]').count(),0);
+     await page.evaluate(()=>spearScene.dispose());
+    }
     {
      const Q=require('../v5-map-npc-card.js'),ref=readFirst('Saffron City','Kanto'),section='14_2',goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'rooms','dojo-choice']));
      const rows=['object5','object6'].map(key=>storyActors.find(r=>r.code==='BPRE'&&r.section===section&&r.key===key)),markers=rows.map(r=>regionalMarkerAnnotation('BPRE',section,r));assert(markers.every(m=>m.referenceGift&&m.referenceMapOnly));

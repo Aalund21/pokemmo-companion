@@ -2298,3 +2298,44 @@ test('story scene gaps use eleven exact scene-only targets and two alternate hom
  assert.equal(V.markerReferenceArea('Kanto','10_14',V.referenceGroup(guardDir,'10_14'),guardDir.names['10_14'],marker,guardDir),'Rocket Game Corner');
  assert.equal(V.markerReferenceArea('Kanto','10_14',V.referenceGroup(guardDir,'10_14'),guardDir.names['10_14'],{...marker,x:12},guardDir),'Celadon City');
 });
+
+test('source-reviewed rival and paired Galactic scene references open exact original areas without paths',()=>{
+ const fs=require('node:fs'),path=require('node:path'),Q=require('../v5-map-npc-card.js'),C=require('../v5-challenge.js'),V=require('../v5-incremental-map-viewer.js');
+ const all=fs.readdirSync(path.join(__dirname,'../routes')).filter(x=>x.endsWith('.json')).map(x=>require('../routes/'+x)),lookup=createReferenceIndex('const V5Routes='+JSON.stringify(all)+';');
+ const rows=[
+  ['kanto:route-24','rival-gary','Cerulean City','kanto:cerulean-city','route24-rival-scene','3_3','Cerulean City','Cerulean City',['object7','unresolved',72,22,0],null],
+  ['sinnoh:pokemon-league','rival-barry','Pokémon League','sinnoh:pokemon-league','league-barry-scene','175','Pokémon League','Pokémon League · North Pokémon Center 1F',['o5',0,148,11,11],null],
+  ...['galactic-grunt-1','galactic-grunt-2'].map(id=>['sinnoh:spear-pillar',id,'Spear Pillar','sinnoh:spear-pillar','spear-grunts-scene','220','Spear Pillar','Spear Pillar · section 220',['o0',6,125,30,48],['o3',6,124,32,48]]),
+  ...['commander-mars','commander-jupiter'].map(id=>['sinnoh:spear-pillar',id,'Spear Pillar','sinnoh:spear-pillar','spear-commanders-scene','220','Spear Pillar','Spear Pillar · section 220',['o2',8,121,33,32],['o4',7,123,29,32]]),
+  ...['galactic-grunt-1','galactic-grunt-2'].map(id=>['sinnoh:veilstone-city',id,'Veilstone City','sinnoh:veilstone-city','veilstone-dex-grunts-scene','132','Veilstone City','Veilstone City',['o7',11,124,697,595],['o20',12,124,697,597]])
+ ];
+ for(const [rid,short,area,dest,room,section,group,label,actor,alt] of rows){
+  const route=all.find(r=>r.id===rid),id='npc:'+rid+':'+short,key=JSON.stringify([rid,'trainers',id]),goal=JSON.stringify([dest,'rooms',room]),target={action:{kind:'trainers',key},keys:[key]};
+  assert.deepEqual(C.guideMapStepLocation(route,target),{area,goal,crossArea:rid!==dest});
+  assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);
+  assert.equal(C.guideMapStepLocation(route,{...target,keys:[key,key]}),null);
+  for(const changed of [{name:'wrong'},{identityUnknown:true},{stageUnresolved:true}])assert.equal(C.guideMapStepLocation({...route,trainers:route.trainers.map(t=>t.id===id?{...t,...changed}:t)},target),null);
+  const d=Q.guideObjectiveDescriptor(lookup(area,route.region),goal),directory={names:{[section]:label},groups:{[group]:[section]}};
+  assert.equal(V.guideRoomSection(directory,d,Q.guideRoomMatch),section);assert.equal(V.guideRoomSection({...directory,names:{[section]:'Wrong room'}},d,Q.guideRoomMatch),null);
+  const markers=[actor,alt].filter(Boolean).map(([key,script,graphics,x,z])=>({type:'object',key,script,graphics,x,z}));
+  assert.equal(Q.guideRoomAppearance(d,section,markers),markers[0]);assert.equal(Q.guideRoomAppearance(d,section,[{...markers[0],graphics:999}]),null);assert.equal(Q.guideRoomAppearance(d,section,[...markers,markers[0]]),null);
+  if(alt){assert.equal(Q.guideRoomAlternateAppearance(d,section,markers),markers[1]);assert.equal(Q.guideRoomAlternateAppearance(d,section,[markers[0],{...markers[1],z:999}]),null);}
+  assert.equal(Q.guideRoomTrigger(d,section,markers),null);assert.equal(Q.guideObjectiveMarker(d,section,markers),null);
+ }
+});
+
+test('native field obstacle cards require exact regional role, graphics and script, not area-level assumptions',()=>{
+ const Q=require('../v5-map-npc-card.js');
+ const rows=[['Kanto','Cut tree',95,'unresolved','Cut'],['Kanto','Rock Smash rock',96,'unresolved','Rock Smash'],['Kanto','Strength boulder',97,'unresolved','Strength'],['Hoenn','Cut tree',82,'unresolved','Cut'],['Hoenn','Rock Smash rock',86,'unresolved','Rock Smash'],['Hoenn','Strength boulder',87,'unresolved','Strength'],['Johto','Cut interaction',86,10000,'Cut'],['Johto','Rock Smash interaction',85,10001,'Rock Smash'],['Johto','Strength interaction',84,10002,'Strength'],['Sinnoh','Field move interaction',86,10000,'Cut'],['Sinnoh','Field move interaction',85,10001,'Rock Smash'],['Sinnoh','Field move interaction',84,10002,'Strength']];
+ for(const [region,role,graphics,script,move] of rows){
+  const raw={type:'object',key:'object2',role,graphics,script,x:5,z:6};
+  const card={...raw,type:'regional',nativeMarkerType:'object'};
+  for(const marker of [raw,card]){
+   const info=Q.fieldObstacleReference(region,marker);assert.equal(info.move,move);assert.ok(info.action.includes(move));
+   for(const delta of [{graphics:255},{script:'stale'},{role:'Unverified'},{type:'warp'},{key:''},{x:NaN},{referenceCandidate:true},{referenceGift:true},{nativeItemName:'Potion'},{nativeTrainerName:'NPC'}])assert.equal(Q.fieldObstacleReference(region,{...marker,...delta}),null);
+   assert.equal(Q.fieldObstacleReference('Unova',marker),null);
+  }
+  assert.equal(Q.fieldObstacleReference(region,{...card,nativeMarkerType:'background'}),null);
+ }
+ assert.equal(Q.fieldObstacleReference('Sinnoh',{type:'object',key:'o2',role:'Field move interaction',graphics:86,script:10001,x:3,z:4}),null);
+});

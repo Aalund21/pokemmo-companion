@@ -51,6 +51,25 @@ function regionalCandidate(nativeName,ref){
 // A native item marker is a source candidate, not a confirmed PokeMMO pickup.
 // Resolve only an exact item name and visibility kind in the scoped area.
 // A floor is used only when both the source and selected section agree.
+// Original native field-move identity is based on the matching object role,
+// graphics and script, not on an area-wide HM requirement or guessed obstacle.
+// PokeMMO field-use reference: https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/
+const fieldObstacleSpecs=Object.freeze({
+ Kanto:[['Cut tree',95,'unresolved','cut'],['Rock Smash rock',96,'unresolved','rock'],['Strength boulder',97,'unresolved','strength']],
+ Hoenn:[['Cut tree',82,'unresolved','cut'],['Rock Smash rock',86,'unresolved','rock'],['Strength boulder',87,'unresolved','strength']],
+ Johto:[['Cut interaction',86,10000,'cut'],['Rock Smash interaction',85,10001,'rock'],['Strength interaction',84,10002,'strength']],
+ Sinnoh:[['Field move interaction',86,10000,'cut'],['Field move interaction',85,10001,'rock'],['Field move interaction',84,10002,'strength']]
+});
+const fieldObstacleDetails=Object.freeze({
+ cut:Object.freeze({name:'Cut tree',move:'Cut',action:'Use Cut to clear the small tree if this obstacle is active in PokeMMO.'}),
+ rock:Object.freeze({name:'Rock Smash rock',move:'Rock Smash',action:'Use Rock Smash to break the cracked rock if the obstacle is active.'}),
+ strength:Object.freeze({name:'Strength boulder',move:'Strength',action:'Activate Strength and push the boulder along the puzzle’s available tiles. This marker does not establish a puzzle solution.'})
+});
+function fieldObstacleReference(region,m){
+ if(!Object.hasOwn(fieldObstacleSpecs,region)||!m||!(m.type==='object'||m.type==='regional'&&m.nativeMarkerType==='object')||typeof m.key!=='string'||!m.key||!Number.isSafeInteger(m.x)||!Number.isSafeInteger(m.z)||m.referenceCandidate===true||m.referenceTrainer||m.referenceNpc||m.referenceGift||m.referenceTrade||m.referenceShop||m.nativeItemName||m.nativeTrainerName)return null;
+ const spec=fieldObstacleSpecs[region].find(([role,graphics,script])=>m.role===role&&m.graphics===graphics&&m.script===script);
+ return spec?fieldObstacleDetails[spec[3]]:null;
+}
 function itemKind(m){
  if(!m||m.type==='warp'||m.nativeTrainerName)return null;
  const role=typeof m.role==='string'?m.role:'';
@@ -220,6 +239,15 @@ function parseGuideObjective(raw){
 // HGSS D23R0106 (Director) and D44R0103 (Clair); Platinum Lake Verity
 // section 311 (opening scene, different from the later Galactic attack).
 const guideRoomReferences=Object.freeze({
+ // Original factual scene identity: pret/pokefirered data/maps/CeruleanCity/map.json;
+ // pret/pokeplatinum res/field/maps/{pokemon_league_north_pokecenter_1f,spear_pillar,veilstone_city}/events.json and scripts.s.
+ // PokeMMO storyline corroboration: https://seviichamp.blogspot.com/2019/08/guia-pokemmo-detonado-pokemon-platinum-sinnoh.html
+ "kanto:cerulean-city|route24-rival-scene":{"region":"Kanto","area":"Cerulean City","section":"3_3","group":"Cerulean City","label":"Cerulean City","roomOnly":true,"message":"Approach the north bridge from Cerulean City to meet Gary before the Nugget Bridge trainers. His original actor is on the city side of the boundary; current position and encounter trigger are not certified.","appearanceKey":"object7","appearanceScript":"unresolved","appearanceGraphics":72,"appearanceX":22,"appearanceZ":0,"appearanceName":"Rival Gary"},
+ "sinnoh:pokemon-league|league-barry-scene":{"region":"Sinnoh","area":"Pokémon League","section":"175","group":"Pokémon League","label":"Pokémon League · North Pokémon Center 1F","roomOnly":true,"message":"Meet Barry in the north Pokémon Center before starting the League attempt. In the original scene he enters from a doorway and moves to the player; the sprite is an appearance reference, not his live position.","appearanceKey":"o5","appearanceScript":0,"appearanceGraphics":148,"appearanceX":11,"appearanceZ":11,"appearanceName":"Rival Barry"},
+ "sinnoh:spear-pillar|spear-grunts-scene":{"region":"Sinnoh","area":"Spear Pillar","section":"220","group":"Spear Pillar","label":"Spear Pillar · section 220","roomOnly":true,"message":"The two entrance guards belong to the same documented double battle. These are their original scene appearances; do not infer a separate route or battle for each actor.","appearanceKey":"o0","appearanceScript":6,"appearanceGraphics":125,"appearanceX":30,"appearanceZ":48,"appearanceName":"Galactic Grunt (female)","alternateKey":"o3","alternateScript":6,"alternateGraphics":124,"alternateX":32,"alternateZ":48,"alternateName":"Galactic Grunt (male)"},
+ "sinnoh:spear-pillar|spear-commanders-scene":{"region":"Sinnoh","area":"Spear Pillar","section":"220","group":"Spear Pillar","label":"Spear Pillar · section 220","roomOnly":true,"message":"Fight Mars and Jupiter together with Barry before entering the Distortion World. The original commander appearances are not current battle positions.","appearanceKey":"o2","appearanceScript":8,"appearanceGraphics":121,"appearanceX":33,"appearanceZ":32,"appearanceName":"Commander Mars","alternateKey":"o4","alternateScript":7,"alternateGraphics":123,"alternateX":29,"alternateZ":32,"alternateName":"Commander Jupiter"},
+ "sinnoh:veilstone-city|veilstone-dex-grunts-scene":{"region":"Sinnoh","area":"Veilstone City","section":"132","group":"Veilstone City","label":"Veilstone City","roomOnly":true,"message":"After Maylene, meet Rowan’s assistant by the northwest warehouse to recover the Pokédex from the two Galactic Grunts in one documented partner battle. Both original scene actors are shown; no individual card-to-tile assignment is implied.","appearanceKey":"o7","appearanceScript":11,"appearanceGraphics":124,"appearanceX":697,"appearanceZ":595,"appearanceName":"Galactic Grunt","alternateKey":"o20","alternateScript":12,"alternateGraphics":124,"alternateX":697,"alternateZ":597,"alternateName":"Galactic Grunt"},
+
  // Original scene-only references. No live actor position, active phase, or walking path implied.
  // https://github.com/pret/pokefirered/blob/master/data/maps/PokemonTower_2F/map.json
  // https://github.com/pret/pokefirered/blob/master/data/maps/RocketHideout_B4F/map.json
@@ -657,6 +685,14 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    (typeof m.portrait==='string'&&/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(m.portrait)?m.portrait:null);
   portrait.onerror=onImageError;portrait.hidden=!src;if(src)portrait.src=src;else portrait.removeAttribute('src');
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+  // No area reference lookup is needed for a native obstacle. Keep its popup
+  // limited to the actual interaction; don't load unrelated town records.
+  const field=fieldObstacleReference(region,m);
+  if(field){
+   title.textContent=field.name;body.replaceChildren();note(body,field.action);
+   fact(body,'Field move',field.move);note(body,'Original map reference. The current PokeMMO tile, local unlock, restrictions and puzzle state are not verified.');
+   controller=null;return;
+  }
   try{
    // Some visual subareas share a generic name (e.g. Bridge Gate). An exact
    // server-annotated actor may point to its canonical area, but never let a
@@ -686,6 +722,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
-else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
+else root.V5MapNpcCard={mount,itemKind,fieldObstacleReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
 })(globalThis);
