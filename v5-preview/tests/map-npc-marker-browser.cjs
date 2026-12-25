@@ -453,6 +453,8 @@ const {chromium}=require('playwright');
      ['IPKE','Johto','68','Cherrygrove City · Mart','Cherrygrove City','o3',[0,0,1,1],32,/Poké Mart clerk \(original specialty counter\)[\s\S]+Check the current PokeMMO inventory[\s\S]+Second vendor listed: Vanity/],
      ['CPUE','Sinnoh','6','Jubilife City · Pokémon Center','Jubilife City','o3',[0,0,1,1],32,/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/],
      ['BPRE','Kanto','5_3','Viridian City · Mart','Viridian City','object0',[0,0,11,9],1,/Viridian Mart clerk[\s\S]+Parcel[\s\S]+Source-listed shop reference[\s\S]+Poké Ball[\s\S]+Potion/],
+     ['IPKE','Johto','186','Radio Tower · 2F','Radio Tower','o4',[0,0,1,1],32,/Team Rocket Grunt 2[\s\S]+Battle[\s\S]+¥920/],
+     ['CPUE','Sinnoh','212','Mt. Coronet · 4F rooms 1 and 2','Mt. Coronet','o6',[0,0,2,1],32,/Galactic Grunt 4F B[\s\S]+Battle[\s\S]+¥1,600/],
      ['BPRE','Kanto','1_48','Silph Co. · 2F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt A[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPRE','Kanto','1_49','Silph Co. · 3F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt A[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPRE','Kanto','1_50','Silph Co. · 4F','Silph Co.','object6',[0,0,36,22],1,/Full Heal[\s\S]+Visible pickup[\s\S]+West room[\s\S]+4F/],
@@ -465,7 +467,7 @@ const {chromium}=require('playwright');
      ['BPEE','Hoenn','0_22','Route 107','Route 107','object5',[0,0,50,24],1,/Sis and Bro Lisa and Ray[\s\S]+Battle[\s\S]+Listed reward/]
     ]){
      const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===key)||require('../beta-map-content-links.cjs').regionalRecords.find(r=>r.code===code&&r.section===section&&r.key===key);
-     const marker=regionalMarkerAnnotation(code,section,{key,type:rec.type,script:rec.script,role:rec.role,x:rec.x,z:rec.z,graphics:rec.graphics,nativeTrainerName:rec.nativeTrainerName,nativeTrainerClass:rec.nativeTrainerClass,...(rec.originalName?{nativeItemName:rec.originalName}:{})});
+     const marker=regionalMarkerAnnotation(code,section,{key,type:rec.type,script:rec.script,role:rec.role,x:rec.x,z:rec.z,graphics:rec.graphics,nativeTrainerName:rec.nativeTrainerName,nativeTrainerClass:rec.nativeTrainerClass,...(rec.originalTrainerId!==undefined?{trainerId:rec.originalTrainerId}:{}),...(rec.originalName?{nativeItemName:rec.originalName}:{})});
      await page.evaluate(({code,region,section,name,group,bounds,unit,marker})=>{
       document.querySelector('main').replaceChildren();
       const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:name},groups:{[group]:[section]},unit};
