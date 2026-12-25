@@ -155,309 +155,336 @@
       "name": "PokéManiac Mark",
       "team": [
         {
-          "species": null,
+          "species": "Rhyhorn",
           "level": 31
         }
       ],
       "listedReward": 1736,
       "rematchListed": false,
       "floor": "2F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:hex-maniac-leah",
       "name": "Hex Maniac Leah",
       "team": [
         {
-          "species": null,
+          "species": "Spoink",
           "level": 31
         }
       ],
       "listedReward": 744,
       "rematchListed": false,
       "floor": "2F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:black-belt-zander",
       "name": "Black Belt Zander",
       "team": [
         {
-          "species": null,
+          "species": "Hariyama",
           "level": 31
         }
       ],
       "listedReward": 992,
       "rematchListed": false,
       "floor": "2F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:young-couple-dez-and-luke",
       "name": "Young Couple Dez and Luke",
       "team": [
         {
-          "species": null,
+          "species": "Manectric",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Delcatty",
           "level": 31
         }
       ],
       "listedReward": 992,
       "rematchListed": false,
       "floor": "2F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:psychic-kayla",
       "name": "Psychic Kayla",
       "team": [
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Natu",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Wobbuffet",
           "level": 26
         }
       ],
       "listedReward": 624,
       "rematchListed": false,
       "floor": "3F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:pokemon-breeder-gabrielle",
       "name": "Pokémon Breeder Gabrielle",
       "team": [
         {
-          "species": null,
+          "species": "Lotad",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Taillow",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Skitty",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Poochyena",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Seedot",
           "level": 26
         }
       ],
       "listedReward": 1040,
       "rematchListed": true,
       "floor": "3F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Rematch",
           "team": [
             {
-              "species": null,
+              "species": "Lombre",
               "level": 30
             },
             {
-              "species": null,
+              "species": "Taillow",
               "level": 30
             },
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 30
             },
             {
-              "species": null,
+              "species": "Zigzagoon",
               "level": 30
             },
             {
-              "species": null,
+              "species": "Poochyena",
               "level": 30
             },
             {
-              "species": null,
+              "species": "Nuzleaf",
               "level": 30
             }
           ],
-          "listedReward": 1200
+          "listedReward": 1200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Swellow",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Ludicolo",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Shiftry",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Mightyena",
               "level": 48
             }
           ],
-          "listedReward": 1960
+          "listedReward": 1960,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:psychic-william",
       "name": "Psychic William",
       "team": [
         {
-          "species": null,
+          "species": "Ralts",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Ralts",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Kirlia",
           "level": 26
         }
       ],
       "listedReward": 624,
       "rematchListed": false,
       "floor": "3F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:hex-maniac-tasha",
       "name": "Hex Maniac Tasha",
       "team": [
         {
-          "species": null,
+          "species": "Shuppet",
           "level": 32
         }
       ],
       "listedReward": 768,
       "rematchListed": false,
       "floor": "4F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:black-belt-atsushi",
       "name": "Black Belt Atsushi",
       "team": [
         {
-          "species": null,
+          "species": "Hariyama",
           "level": 32
         }
       ],
       "listedReward": 1024,
       "rematchListed": false,
       "floor": "5F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:hex-maniac-valerie",
       "name": "Hex Maniac Valerie",
       "team": [
         {
-          "species": null,
+          "species": "Sableye",
           "level": 32
         }
       ],
       "listedReward": 768,
       "rematchListed": true,
       "floor": "6F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Rematch",
           "team": [
             {
-              "species": null,
+              "species": "Sableye",
               "level": 34
             },
             {
-              "species": null,
+              "species": "Duskull",
               "level": 34
             }
           ],
-          "listedReward": 816
+          "listedReward": 816,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Grumpig",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Sableye",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Mismagius",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Dusclops",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Banette",
               "level": 49
             }
           ],
-          "listedReward": 1176
+          "listedReward": 1176,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:psychic-cedric",
       "name": "Psychic Cedric",
       "team": [
         {
-          "species": null,
+          "species": "Wobbuffet",
           "level": 32
         }
       ],
       "listedReward": 768,
       "rematchListed": false,
       "floor": "6F",
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Pyre&oldid=69819"
     },
     {
       "id": "npc:hoenn:mt-pyre:team-aqua-grunt-a",

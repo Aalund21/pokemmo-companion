@@ -351,558 +351,631 @@
       "name": "Psychic Bryce",
       "team": [
         {
-          "species": null,
+          "species": "Haunter",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Gengar",
           "level": 46
         },
         {
-          "species": null,
+          "species": "Gardevoir",
           "level": 46
         }
       ],
       "listedReward": 1472,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:bird-keeper-hana-area",
       "name": "Bird Keeper Hana",
       "team": [
         {
-          "species": null,
+          "species": "Noctowl",
           "level": 45
         },
         {
-          "species": null,
+          "species": "Togetic",
           "level": 47
         }
       ],
       "listedReward": 1504,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:ace-trainer-mariah-area",
       "name": "Ace Trainer Mariah",
       "team": [
         {
-          "species": null,
+          "species": "Blissey",
           "level": 45
         },
         {
-          "species": null,
-          "level": 48
+          "species": "Glalie",
+          "level": 46
         },
         {
-          "species": null,
-          "level": 46
+          "species": "Magnezone",
+          "level": 48
         }
       ],
       "listedReward": 2880,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        45,
+        48,
+        46
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:ace-trainer-omar-area",
       "name": "Ace Trainer Omar",
       "team": [
         {
-          "species": null,
+          "species": "Mamoswine",
           "level": 45
         },
         {
-          "species": null,
-          "level": 48
+          "species": "Mothim",
+          "level": 46
         },
         {
-          "species": null,
-          "level": 46
+          "species": "Rampardos",
+          "level": 48
         }
       ],
       "listedReward": 2880,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        45,
+        48,
+        46
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:ace-trainer-sydney-area",
       "name": "Ace Trainer Sydney",
       "team": [
         {
-          "species": null,
+          "species": "Clefable",
           "level": 47
         },
         {
-          "species": null,
+          "species": "Torterra",
           "level": 48
         }
       ],
       "listedReward": 2880,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:veteran-clayton-area",
       "name": "Veteran Clayton",
       "team": [
         {
-          "species": null,
+          "species": "Staraptor",
           "level": 47
         },
         {
-          "species": null,
+          "species": "Lickilicky",
           "level": 47
         }
       ],
       "listedReward": 3760,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:double-team-al-kay-area",
       "name": "Double Team Al & Kay",
       "team": [
         {
-          "species": null,
+          "species": "Staraptor",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Ambipom",
           "level": 50
         }
       ],
       "listedReward": 12000,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:black-belt-miles-area",
       "name": "Black Belt Miles",
       "team": [
         {
-          "species": null,
+          "species": "Machamp",
           "level": 48
         }
       ],
       "listedReward": 1152,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:psychic-valencia-area",
       "name": "Psychic Valencia",
       "team": [
         {
-          "species": null,
+          "species": "Chimecho",
           "level": 44
         },
         {
-          "species": null,
-          "level": 46
+          "species": "Absol",
+          "level": 45
         },
         {
-          "species": null,
-          "level": 45
+          "species": "Dusknoir",
+          "level": 46
         }
       ],
       "listedReward": 1472,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        44,
+        46,
+        45
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:double-team-pat-jo-area",
       "name": "Double Team Pat & Jo",
       "team": [
         {
-          "species": null,
+          "species": "Lumineon",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Rapidash",
           "level": 50
         }
       ],
       "listedReward": 12000,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:ace-trainer-henry-area",
       "name": "Ace Trainer Henry",
       "team": [
         {
-          "species": null,
+          "species": "Rhydon",
           "level": 47
         },
         {
-          "species": null,
+          "species": "Carnivine",
           "level": 48
         }
       ],
       "listedReward": 2880,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:dragon-tamer-ondrej-area",
       "name": "Dragon Tamer Ondrej",
       "team": [
         {
-          "species": null,
+          "species": "Altaria",
           "level": 45
         },
         {
-          "species": null,
+          "species": "Gabite",
           "level": 47
         }
       ],
       "listedReward": 1504,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:veteran-edgar-area",
       "name": "Veteran Edgar",
       "team": [
         {
-          "species": null,
+          "species": "Porygon-Z",
           "level": 46
         },
         {
-          "species": null,
+          "species": "Tangrowth",
           "level": 46
         },
         {
-          "species": null,
+          "species": "Empoleon",
           "level": 46
         }
       ],
       "listedReward": 3680,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:dragon-tamer-clinton-area",
       "name": "Dragon Tamer Clinton",
       "team": [
         {
-          "species": null,
+          "species": "Gible",
           "level": 43
         },
         {
-          "species": null,
-          "level": 47
+          "species": "Swablu",
+          "level": 45
         },
         {
-          "species": null,
-          "level": 45
+          "species": "Gabite",
+          "level": 47
         }
       ],
       "listedReward": 1504,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        43,
+        47,
+        45
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:ace-trainer-micah-area",
       "name": "Ace Trainer Micah",
       "team": [
         {
-          "species": null,
+          "species": "Metang",
           "level": 55
         },
         {
-          "species": null,
+          "species": "Ludicolo",
           "level": 56
         }
       ],
       "listedReward": 3360,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:ace-trainer-brandi-area",
       "name": "Ace Trainer Brandi",
       "team": [
         {
-          "species": null,
+          "species": "Marowak",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Kangaskhan",
           "level": 57
         }
       ],
       "listedReward": 3420,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:psychic-desiree-area",
       "name": "Psychic Desiree",
       "team": [
         {
-          "species": null,
+          "species": "Mr. Mime",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Mismagius",
           "level": 54
         }
       ],
       "listedReward": 1728,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:psychic-landon-area",
       "name": "Psychic Landon",
       "team": [
         {
-          "species": null,
+          "species": "Shuppet",
           "level": 53
         },
         {
-          "species": null,
+          "species": "Alakazam",
           "level": 55
         }
       ],
       "listedReward": 1760,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:black-belt-eddie-area",
       "name": "Black Belt Eddie",
       "team": [
         {
-          "species": null,
+          "species": "Mankey",
           "level": 51
         },
         {
-          "species": null,
-          "level": 55
+          "species": "Machoke",
+          "level": 53
         },
         {
-          "species": null,
-          "level": 53
+          "species": "Infernape",
+          "level": 55
         }
       ],
       "listedReward": 1320,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "sourcePriorLevels": [
+        51,
+        55,
+        53
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:veteran-terrell-area",
       "name": "Veteran Terrell",
       "team": [
         {
-          "species": null,
+          "species": "Parasect",
           "level": 53
         },
         {
-          "species": null,
-          "level": 55
+          "species": "Rhydon",
+          "level": 54
         },
         {
-          "species": null,
-          "level": 54
+          "species": "Magmar",
+          "level": 55
         }
       ],
       "listedReward": 4400,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "sourcePriorLevels": [
+        53,
+        55,
+        54
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:dragon-tamer-joe-area",
       "name": "Dragon Tamer Joe",
       "team": [
         {
-          "species": null,
+          "species": "Dratini",
           "level": 52
         },
         {
-          "species": null,
+          "species": "Gabite",
           "level": 56
         }
       ],
       "listedReward": 1792,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:bird-keeper-autumn-area",
       "name": "Bird Keeper Autumn",
       "team": [
         {
-          "species": null,
+          "species": "Murkrow",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Xatu",
           "level": 54
         }
       ],
       "listedReward": 1728,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:psychic-deandre-area",
       "name": "Psychic Deandre",
       "team": [
         {
-          "species": null,
+          "species": "Dusknoir",
           "level": 56
         }
       ],
       "listedReward": 1792,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:psychic-kendra-area",
       "name": "Psychic Kendra",
       "team": [
         {
-          "species": null,
+          "species": "Chimecho",
           "level": 52
         },
         {
-          "species": null,
+          "species": "Haunter",
+          "level": 52
+        },
+        {
+          "species": "Gengar",
           "level": 55
-        },
-        {
-          "species": null,
-          "level": 52
         }
       ],
       "listedReward": 1760,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "sourcePriorLevels": [
+        52,
+        55,
+        52
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:black-belt-willie-area",
       "name": "Black Belt Willie",
       "team": [
         {
-          "species": null,
+          "species": "Heracross",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Machamp",
           "level": 54
         }
       ],
       "listedReward": 1296,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:veteran-brenden-area",
       "name": "Veteran Brenden",
       "team": [
         {
-          "species": null,
+          "species": "Forretress",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Hippowdon",
           "level": 54
         }
       ],
       "listedReward": 4320,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:ace-trainer-arthur-area",
       "name": "Ace Trainer Arthur",
       "team": [
         {
-          "species": null,
+          "species": "Gastrodon",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Beedrill",
+          "level": 54
+        },
+        {
+          "species": "Electrode",
           "level": 55
-        },
-        {
-          "species": null,
-          "level": 54
         }
       ],
       "listedReward": 3300,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "sourcePriorLevels": [
+        54,
+        55,
+        54
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     },
     {
       "id": "npc:sinnoh:victory-road:ace-trainer-clarice-area",
       "name": "Ace Trainer Clarice",
       "team": [
         {
-          "species": null,
+          "species": "Swalot",
           "level": 53
         },
         {
-          "species": null,
-          "level": 56
+          "species": "Ninetales",
+          "level": 54
         },
         {
-          "species": null,
-          "level": 54
+          "species": "Magnezone",
+          "level": 56
         }
       ],
       "listedReward": 3360,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed initial payout; game verification pending",
-      "note": "After obtaining Sinnoh National Pokédex"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After obtaining Sinnoh National Pokédex",
+      "sourcePriorLevels": [
+        53,
+        56,
+        54
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Sinnoh)&oldid=65748"
     }
   ],
   "navigationNotes": [

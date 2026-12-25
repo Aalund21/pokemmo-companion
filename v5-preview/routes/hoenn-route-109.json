@@ -124,408 +124,465 @@
       "name": "Sailor Huey",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 12
         }
       ],
       "listedReward": 384,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
-      "floor": "Beach"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Beach",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:sailor-edmond",
       "name": "Sailor Edmond",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 13
         }
       ],
       "listedReward": 416,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
-      "floor": "Beach"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Beach",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:tuber-hailey",
       "name": "Tuber Hailey",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 13
         }
       ],
       "listedReward": 52,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
-      "floor": "Beach"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Beach",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:tuber-ricky",
       "name": "Tuber Ricky",
       "team": [
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 13
         }
       ],
       "listedReward": 52,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Beach",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 25
             },
             {
-              "species": null,
+              "species": "Psyduck",
               "level": 25
             }
           ],
-          "listedReward": 100
+          "listedReward": 100,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 34
             },
             {
-              "species": null,
+              "species": "Golduck",
+              "level": 34
+            },
+            {
+              "species": "Marill",
               "level": 33
-            },
-            {
-              "species": null,
-              "level": 34
             }
           ],
-          "listedReward": 136
+          "listedReward": 136,
+          "sourcePriorLevels": [
+            34,
+            33,
+            34
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 43
             },
             {
-              "species": null,
-              "level": 43
-            },
-            {
-              "species": null,
+              "species": "Zigzagoon",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Golduck",
+              "level": 43
+            },
+            {
+              "species": "Marill",
               "level": 42
             }
           ],
-          "listedReward": 172
+          "listedReward": 172,
+          "sourcePriorLevels": [
+            43,
+            43,
+            42,
+            42
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:tuber-lola",
       "name": "Tuber Lola",
       "team": [
         {
-          "species": null,
+          "species": "Azurill",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Azurill",
           "level": 12
         }
       ],
       "listedReward": 48,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Beach",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Marill",
               "level": 24
             },
             {
-              "species": null,
+              "species": "Marill",
               "level": 24
             },
             {
-              "species": null,
+              "species": "Marill",
               "level": 24
             }
           ],
-          "listedReward": 96
+          "listedReward": 96,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Marill",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Marill",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Azumarill",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Marill",
               "level": 32
             }
           ],
-          "listedReward": 132
+          "listedReward": 132,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Marill",
               "level": 42
             },
             {
-              "species": null,
-              "level": 42
-            },
-            {
-              "species": null,
+              "species": "Azumarill",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Marill",
+              "level": 42
+            },
+            {
+              "species": "Azumarill",
               "level": 43
             }
           ],
-          "listedReward": 172
+          "listedReward": 172,
+          "sourcePriorLevels": [
+            42,
+            42,
+            43,
+            43
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:tuber-chandler",
       "name": "Tuber Chandler",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 12
         }
       ],
       "listedReward": 48,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Beach"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Beach",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:tuber-simon",
       "name": "Tuber Simon",
       "team": [
         {
-          "species": null,
+          "species": "Azurill",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Marill",
           "level": 12
         }
       ],
       "listedReward": 48,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Seashore House"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Seashore House",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:beauty-johanna",
       "name": "Beauty Johanna",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 13
         }
       ],
       "listedReward": 728,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Seashore House"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Seashore House",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:sailor-dwayne",
       "name": "Sailor Dwayne",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 11
         }
       ],
       "listedReward": 352,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Seashore House"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Seashore House",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:swimmer-alice",
       "name": "Swimmer Alice",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 24
         }
       ],
       "listedReward": 192,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Requires Surf"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Requires Surf",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:swimmer-david",
       "name": "Swimmer David",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Carvanha",
           "level": 25
         }
       ],
       "listedReward": 200,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Requires Surf"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Requires Surf",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:bird-keeper-elijah",
       "name": "Bird Keeper Elijah",
       "team": [
         {
-          "species": null,
+          "species": "Skarmory",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Skarmory",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Southern Island"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Southern Island",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:fisherman-carter",
       "name": "Fisherman Carter",
       "team": [
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Wailmer",
           "level": 25
         }
       ],
       "listedReward": 1000,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Southern Island"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Southern Island",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:young-couple-mel-paul",
       "name": "Young Couple Mel & Paul",
       "team": [
         {
-          "species": null,
+          "species": "Dustox",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Beautifly",
           "level": 27
         }
       ],
       "listedReward": 864,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Western Island"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Western Island",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:tuber-austina",
       "name": "Tuber Austina",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 26
         }
       ],
       "listedReward": 104,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Eastern Island"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Eastern Island",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     },
     {
       "id": "npc:hoenn:route-109:tuber-gwen",
       "name": "Tuber Gwen",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 26
         }
       ],
       "listedReward": 104,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "Eastern Island"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Eastern Island",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_109&oldid=69815"
     }
   ],
   "navigationNotes": [

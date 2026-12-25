@@ -108,398 +108,440 @@
       "name": "Bug Maniac Cale",
       "team": [
         {
-          "species": null,
+          "species": "Dustox",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Beautifly",
           "level": 29
         }
       ],
       "listedReward": 1624,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799"
     },
     {
       "id": "npc:hoenn:route-121:hex-maniac-tammy",
       "name": "Hex Maniac Tammy",
       "team": [
         {
-          "species": null,
+          "species": "Duskull",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Shuppet",
           "level": 29
         }
       ],
       "listedReward": 696,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799"
     },
     {
       "id": "npc:hoenn:route-121:beauty-jessica",
       "name": "Beauty Jessica",
       "team": [
         {
-          "species": null,
+          "species": "Seviper",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Kecleon",
           "level": 29
         }
       ],
       "listedReward": 1624,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Unspecified rematch",
           "team": [
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Kecleon",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Seviper",
               "level": 33
             }
           ],
-          "listedReward": 1848
+          "listedReward": 1848,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Kecleon",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Sealeo",
               "level": 39
             },
             {
-              "species": null,
+              "species": "Seviper",
               "level": 40
             }
           ],
-          "listedReward": 2296
+          "listedReward": 2296,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Kecleon",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Seviper",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Sealeo",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Krookodile",
               "level": 50
             }
           ],
-          "listedReward": 2800
+          "listedReward": 2800,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799"
     },
     {
       "id": "npc:hoenn:route-121:sr-and-jr-kate-joy",
       "name": "Sr. and Jr. Kate & Joy",
       "team": [
         {
-          "species": null,
+          "species": "Spinda",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Slaking",
           "level": 32
         }
       ],
       "listedReward": 512,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799"
     },
     {
       "id": "npc:hoenn:route-121:pok-mon-breeder-pat",
       "name": "Pokémon Breeder Pat",
       "team": [
         {
-          "species": null,
+          "species": "Poochyena",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Electrike",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Marill",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Gulpin",
           "level": 25
         }
       ],
       "listedReward": 1000,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799"
     },
     {
       "id": "npc:hoenn:route-121:pok-mon-breeder-myles",
       "name": "Pokémon Breeder Myles",
       "team": [
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Wingull",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Tropius",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Electrike",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Numel",
           "level": 25
         }
       ],
       "listedReward": 1000,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799"
     },
     {
       "id": "npc:hoenn:route-121:gentleman-walter",
       "name": "Gentleman Walter",
       "team": [
         {
-          "species": null,
+          "species": "Manectric",
           "level": 29
         }
       ],
       "listedReward": 1680,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Golduck",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Manectric",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Houndour",
               "level": 40
             }
           ],
-          "listedReward": 2240
+          "listedReward": 2240,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Golduck",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Stoutland",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Houndour",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Manectric",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 49
             }
           ],
-          "listedReward": 2744
+          "listedReward": 2744,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799"
     },
     {
       "id": "npc:hoenn:route-121:pok-fan-vanessa",
       "name": "Pokéfan Vanessa",
       "team": [
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 30
         }
       ],
       "listedReward": 1680,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799"
     },
     {
       "id": "npc:hoenn:route-121:cooltrainer-marcel",
       "name": "Cooltrainer Marcel",
       "team": [
         {
-          "species": null,
+          "species": "Manectric",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Shiftry",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799"
     },
     {
       "id": "npc:hoenn:route-121:cooltrainer-cristin",
       "name": "Cooltrainer Cristin",
       "team": [
         {
-          "species": null,
+          "species": "Loudred",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Vigoroth",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Unspecified rematch",
           "team": [
             {
-              "species": null,
+              "species": "Spinda",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Exploud",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Swellow",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Slaking",
               "level": 42
             }
           ],
-          "listedReward": 2016
+          "listedReward": 2016,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Slaking",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Exploud",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Swellow",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Spinda",
               "level": 40
             }
           ],
-          "listedReward": 2016
+          "listedReward": 2016,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Swellow",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Slaking",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Spinda",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Wigglytuff",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Girafarig",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Exploud",
               "level": 48
             }
           ],
-          "listedReward": 2304
+          "listedReward": 2304,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_121&oldid=69799"
     }
   ],
   "navigationNotes": [

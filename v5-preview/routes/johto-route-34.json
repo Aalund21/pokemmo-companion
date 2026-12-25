@@ -101,419 +101,462 @@
       "name": "Youngster Samuel",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Spearow",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Spearow",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 16
         }
       ],
       "listedReward": 256,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Rattata",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Fearow",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Sandslash",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Spearow",
               "level": 40
             }
           ],
-          "listedReward": 656
+          "listedReward": 656,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     },
     {
       "id": "npc:johto:route-34:youngster-owen",
       "name": "Youngster Owen",
       "team": [
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 19
         }
       ],
       "listedReward": 304,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Noctowl",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Granbull",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Growlithe",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Vulpix",
               "level": 40
             }
           ],
-          "listedReward": 656
+          "listedReward": 656,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     },
     {
       "id": "npc:johto:route-34:pok-fan-brandon",
       "name": "Pokéfan Brandon",
       "team": [
         {
-          "species": null,
+          "species": "Snubbull",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Mareep",
           "level": 18
         }
       ],
       "listedReward": 1216,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Ampharos",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Meganium",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Togekiss",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Granbull",
               "level": 41
             }
           ],
-          "listedReward": 2688
+          "listedReward": 2688,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     },
     {
       "id": "npc:johto:route-34:picnicker-gina",
       "name": "Picnicker Gina",
       "team": [
         {
-          "species": null,
+          "species": "Sunkern",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Hoppip",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Chikorita",
           "level": 17
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Skiploom",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Jumpluff",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Meganium",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Sunflora",
               "level": 40
             }
           ],
-          "listedReward": 656
+          "listedReward": 656,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     },
     {
       "id": "npc:johto:route-34:youngster-ian",
       "name": "Youngster Ian",
       "team": [
         {
-          "species": null,
+          "species": "Mankey",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Diglett",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Dugtrio",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Granbull",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Pidgeotto",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Mankey",
               "level": 40
             }
           ],
-          "listedReward": 656
+          "listedReward": 656,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     },
     {
       "id": "npc:johto:route-34:policeman-keith",
       "name": "Policeman Keith",
       "team": [
         {
-          "species": null,
+          "species": "Hoothoot",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 19
         }
       ],
       "listedReward": 760,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Arcanine",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Granbull",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Machamp",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Noctowl",
               "level": 41
             }
           ],
-          "listedReward": 1680
+          "listedReward": 1680,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     },
     {
       "id": "npc:johto:route-34:camper-todd",
       "name": "Camper Todd",
       "team": [
         {
-          "species": null,
+          "species": "Slugma",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Psyduck",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 17
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Golem",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Graveler",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Golduck",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Magcargo",
               "level": 40
             }
           ],
-          "listedReward": 656
+          "listedReward": 656,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     },
     {
       "id": "npc:johto:route-34:bird-keeper-hank",
       "name": "Bird Keeper Hank",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 20
         }
       ],
       "listedReward": 640,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Natu",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Togetic",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Fearow",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Pidgeot",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Pidgeot",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Xatu",
               "level": 41
             }
           ],
-          "listedReward": 1312
+          "listedReward": 1312,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     },
     {
       "id": "npc:johto:route-34:ace-trainer-irene",
       "name": "Ace Trainer Irene",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 24
         }
       ],
       "listedReward": 1440,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     },
     {
       "id": "npc:johto:route-34:ace-trainer-jenn",
       "name": "Ace Trainer Jenn",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Starmie",
           "level": 26
         }
       ],
       "listedReward": 1560,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     },
     {
       "id": "npc:johto:route-34:ace-trainer-kate",
       "name": "Ace Trainer Kate",
       "team": [
         {
-          "species": null,
+          "species": "Shellder",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Cloyster",
           "level": 28
         }
       ],
       "listedReward": 1680,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758"
     }
   ],
   "navigationNotes": [

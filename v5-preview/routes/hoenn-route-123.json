@@ -138,427 +138,498 @@
       "name": "Bug Catcher Davis",
       "team": [
         {
-          "species": null,
+          "species": "Pinsir",
           "level": 27
         }
       ],
       "listedReward": 432,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "West Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "West Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:cooltrainer-jazmyn",
       "name": "Cooltrainer Jazmyn",
       "team": [
         {
-          "species": null,
+          "species": "Absol",
           "level": 27
         }
       ],
       "listedReward": 540,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "West Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "West Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:aroma-lady-violet",
       "name": "Aroma Lady Violet",
       "team": [
         {
-          "species": null,
+          "species": "Gloom",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Roselia",
           "level": 26
         }
       ],
       "listedReward": 1040,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "West Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "West Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:twins-miu-yuki",
       "name": "Twins Miu & Yuki",
       "team": [
         {
-          "species": null,
+          "species": "Beautifly",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Dustox",
           "level": 26
         }
       ],
       "listedReward": 312,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "West Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "West Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:hex-maniac-kindra",
       "name": "Hex Maniac Kindra",
       "team": [
         {
-          "species": null,
+          "species": "Duskull",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Shuppet",
           "level": 30
         }
       ],
       "listedReward": 720,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "East Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:collector-ed",
       "name": "Collector Ed",
       "team": [
         {
-          "species": null,
+          "species": "Zangoose",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Seviper",
           "level": 30
         }
       ],
       "listedReward": 1680,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "East Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:cooltrainer-wendy",
       "name": "Cooltrainer Wendy",
       "team": [
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Mawile",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Roselia",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "East Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:cooltrainer-braxton",
       "name": "Cooltrainer Braxton",
       "team": [
         {
-          "species": null,
+          "species": "Shiftry",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Wailmer",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Magneton",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Swellow",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Trapinch",
           "level": 28
         }
       ],
       "listedReward": 1344,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "East Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:guitarist-fernando",
       "name": "Guitarist Fernando",
       "team": [
         {
-          "species": null,
+          "species": "Electrike",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Loudred",
           "level": 30
         }
       ],
       "listedReward": 960,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "East Section",
       "rematchStages": [
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Manectric",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Loudred",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Electrode",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Manectric",
               "level": 40
             }
           ],
-          "listedReward": 1312
+          "listedReward": 1312,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Manectric",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Exploud",
+              "level": 51
+            },
+            {
+              "species": "Electrode",
               "level": 50
             },
             {
-              "species": null,
-              "level": 51
-            },
-            {
-              "species": null,
+              "species": "Manectric",
               "level": 50
             }
           ],
-          "listedReward": 1632
+          "listedReward": 1632,
+          "sourcePriorLevels": [
+            51,
+            50,
+            51,
+            50
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:bird-keeper-alberto",
       "name": "Bird Keeper Alberto",
       "team": [
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Xatu",
           "level": 30
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "East Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:psychic-jacki",
       "name": "Psychic Jacki",
       "team": [
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Lunatone",
           "level": 28
         }
       ],
       "listedReward": 720,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "East Section",
       "rematchStages": [
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Lunatone",
               "level": 40
             },
             {
-              "species": null,
-              "level": 40
-            },
-            {
-              "species": null,
+              "species": "Chimecho",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Banette",
+              "level": 40
+            },
+            {
+              "species": "Alakazam",
               "level": 41
             }
           ],
-          "listedReward": 984
+          "listedReward": 984,
+          "sourcePriorLevels": [
+            40,
+            40,
+            41,
+            41
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Alakazam",
               "level": 50
             },
             {
-              "species": null,
+              "species": "Banette",
               "level": 49
             },
             {
-              "species": null,
-              "level": 49
-            },
-            {
-              "species": null,
-              "level": 49
-            },
-            {
-              "species": null,
+              "species": "Chimecho",
               "level": 50
+            },
+            {
+              "species": "Kadabra",
+              "level": 49
+            },
+            {
+              "species": "Lunatone",
+              "level": 49
             }
           ],
-          "listedReward": 1200
+          "listedReward": 1200,
+          "sourcePriorLevels": [
+            50,
+            49,
+            49,
+            49,
+            50
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:expert-fredrick",
       "name": "Expert Fredrick",
       "team": [
         {
-          "species": null,
+          "species": "Machoke",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 30
         }
       ],
       "listedReward": 1200,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "East Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:psychic-cameron",
       "name": "Psychic Cameron",
       "team": [
         {
-          "species": null,
+          "species": "Solrock",
           "level": 31
         }
       ],
       "listedReward": 744,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "East Section",
       "rematchStages": [
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Alakazam",
               "level": 41
             },
             {
-              "species": null,
-              "level": 41
-            },
-            {
-              "species": null,
+              "species": "Solrock",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Claydol",
+              "level": 41
+            },
+            {
+              "species": "Kirlia",
               "level": 40
             }
           ],
-          "listedReward": 984
+          "listedReward": 984,
+          "sourcePriorLevels": [
+            41,
+            41,
+            40,
+            40
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Alakazam",
               "level": 50
             },
             {
-              "species": null,
+              "species": "Kirlia",
               "level": 49
             },
             {
-              "species": null,
-              "level": 49
-            },
-            {
-              "species": null,
+              "species": "Solrock",
               "level": 50
             },
             {
-              "species": null,
+              "species": "Exeggutor",
+              "level": 49
+            },
+            {
+              "species": "Claydol",
               "level": 50
             }
           ],
-          "listedReward": 1200
+          "listedReward": 1200,
+          "sourcePriorLevels": [
+            50,
+            49,
+            49,
+            50,
+            50
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:parasol-lady-kayley",
       "name": "Parasol Lady Kayley",
       "team": [
         {
-          "species": null,
+          "species": "Castform",
           "level": 31
         }
       ],
       "listedReward": 1240,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "East Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     },
     {
       "id": "npc:hoenn:route-123:ninja-boy-jonas",
       "name": "Ninja Boy Jonas",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 31
         }
       ],
       "listedReward": 372,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "East Section"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East Section",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_123&oldid=69801"
     }
   ],
   "navigationNotes": [

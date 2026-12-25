@@ -63,542 +63,614 @@
       "name": "Triathlete Dylan",
       "team": [
         {
-          "species": null,
+          "species": "Doduo",
           "level": 17
         }
       ],
       "listedReward": 680,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Zigzagoon",
               "level": 25
             },
             {
-              "species": null,
+              "species": "Doduo",
               "level": 25
             },
             {
-              "species": null,
+              "species": "Manectric",
               "level": 26
             }
           ],
-          "listedReward": 1040
+          "listedReward": 1040,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Dodrio",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Manectric",
               "level": 35
             }
           ],
-          "listedReward": 1400
+          "listedReward": 1400,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Manectric",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Arcanine",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Dodrio",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 53
             }
           ],
-          "listedReward": 2120
+          "listedReward": 2120,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694"
     },
     {
       "id": "npc:hoenn:route-117:sr-and-jr-anna-meg",
       "name": "Sr and Jr Anna & Meg",
       "team": [
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 17
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 26
             },
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 27
             }
           ],
-          "listedReward": 432
+          "listedReward": 432,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 34
             },
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 34
             },
             {
-              "species": null,
+              "species": "Mightyena",
               "level": 34
             },
             {
-              "species": null,
+              "species": "Masquerain",
               "level": 34
             }
           ],
-          "listedReward": 544
+          "listedReward": 544,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Masquerain",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Mightyena",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 44
             }
           ],
-          "listedReward": 720
+          "listedReward": 720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694"
     },
     {
       "id": "npc:hoenn:route-117:pok-mon-breeder-isaac",
       "name": "Pokémon Breeder Isaac",
       "team": [
         {
-          "species": null,
+          "species": "Poochyena",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Taillow",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Whismur",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Aron",
           "level": 11
         }
       ],
       "listedReward": 440,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Mightyena",
               "level": 23
             },
             {
-              "species": null,
+              "species": "Zigzagoon",
               "level": 22
             },
             {
-              "species": null,
+              "species": "Taillow",
               "level": 22
             },
             {
-              "species": null,
+              "species": "Loudred",
               "level": 23
             },
             {
-              "species": null,
+              "species": "Makuhita",
               "level": 22
             },
             {
-              "species": null,
+              "species": "Aron",
               "level": 23
             }
           ],
-          "listedReward": 920
+          "listedReward": 920,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Mightyena",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Taillow",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Loudred",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Makuhita",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Lairon",
               "level": 32
             }
           ],
-          "listedReward": 1280
+          "listedReward": 1280,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Mightyena",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Lairon",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Loudred",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Swellow",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 43
             }
           ],
-          "listedReward": 1720
+          "listedReward": 1720,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694"
     },
     {
       "id": "npc:hoenn:route-117:triathlete-maria",
       "name": "Triathlete Maria",
       "team": [
         {
-          "species": null,
+          "species": "Doduo",
           "level": 17
         }
       ],
       "listedReward": 680,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Combusken",
               "level": 25
             },
             {
-              "species": null,
+              "species": "Doduo",
               "level": 26
             },
             {
-              "species": null,
+              "species": "Doduo",
               "level": 26
             }
           ],
-          "listedReward": 1040
+          "listedReward": 1040,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Combusken",
               "level": 34
             },
             {
-              "species": null,
+              "species": "Dodrio",
               "level": 34
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Dodrio",
               "level": 33
             }
           ],
-          "listedReward": 1400
+          "listedReward": 1400,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Dodrio",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Blaziken",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Dodrio",
               "level": 44
             }
           ],
-          "listedReward": 1760
+          "listedReward": 1760,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694"
     },
     {
       "id": "npc:hoenn:route-117:bug-maniac-derek",
       "name": "Bug Maniac Derek",
       "team": [
         {
-          "species": null,
+          "species": "Dustox",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Beautifly",
           "level": 16
         }
       ],
       "listedReward": 896,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694"
     },
     {
       "id": "npc:hoenn:route-117:psychic-brandi",
       "name": "Psychic Brandi",
       "team": [
         {
-          "species": null,
+          "species": "Ralts",
           "level": 17
         }
       ],
       "listedReward": 408,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694"
     },
     {
       "id": "npc:hoenn:route-117:triathlete-melina",
       "name": "Triathlete Melina",
       "team": [
         {
-          "species": null,
+          "species": "Doduo",
           "level": 17
         }
       ],
       "listedReward": 680,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694"
     },
     {
       "id": "npc:hoenn:route-117:battle-girl-aisha",
       "name": "Battle Girl Aisha",
       "team": [
         {
-          "species": null,
+          "species": "Meditite",
           "level": 17
         }
       ],
       "listedReward": 408,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694"
     },
     {
       "id": "npc:hoenn:route-117:breeder-lydia",
       "name": "Breeder Lydia",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Marill",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Roselia",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Skitty",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 11
         }
       ],
       "listedReward": 440,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Wingull",
               "level": 22
             },
             {
-              "species": null,
+              "species": "Shroomish",
               "level": 22
             },
             {
-              "species": null,
+              "species": "Marill",
               "level": 22
             },
             {
-              "species": null,
+              "species": "Roselia",
               "level": 23
             },
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 23
             },
             {
-              "species": null,
+              "species": "Goldeen",
               "level": 23
             }
           ],
-          "listedReward": 920
+          "listedReward": 920,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTrainerName": "Pokémon Breeder Lydia",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Pelipper",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Shroomish",
               "level": 31
             },
             {
-              "species": null,
+              "species": "Azumarill",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Roselia",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Seaking",
               "level": 33
             }
           ],
-          "listedReward": 1320
+          "listedReward": 1320,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTrainerName": "Pokémon Breeder Lydia",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Delcatty",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Seaking",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Pelipper",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Roselia",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Azumarill",
               "level": 42
             }
           ],
-          "listedReward": 1680
+          "listedReward": 1680,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTrainerName": "Pokémon Breeder Lydia",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_117&oldid=69694"
     }
   ],
   "navigationNotes": [

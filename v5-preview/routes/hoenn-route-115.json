@@ -104,136 +104,151 @@
       "name": "Black Belt Nob",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 19
         }
       ],
       "listedReward": 608,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify actual battle stage",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Machoke",
               "level": 28
             },
             {
-              "species": null,
+              "species": "Machamp",
               "level": 29
             }
           ],
-          "listedReward": 928
+          "listedReward": 928,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Machoke",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Machamp",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Machoke",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Machamp",
               "level": 36
             }
           ],
-          "listedReward": 1152
+          "listedReward": 1152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Machamp",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Machoke",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Primeape",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Machoke",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Hitmonlee",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Machamp",
               "level": 45
             }
           ],
-          "listedReward": 1440
+          "listedReward": 1440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691"
     },
     {
       "id": "npc:hoenn:route-115:collector-hector",
       "name": "Collector Hector",
       "team": [
         {
-          "species": null,
+          "species": "Zangoose",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Seviper",
           "level": 18
         }
       ],
       "listedReward": 1008,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify actual battle stage"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691"
     },
     {
       "id": "npc:hoenn:route-115:psychic-marlene",
       "name": "Psychic Marlene",
       "team": [
         {
-          "species": null,
+          "species": "Spoink",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Meditite",
           "level": 18
         }
       ],
       "listedReward": 432,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify actual battle stage"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691"
     },
     {
       "id": "npc:hoenn:route-115:battle-girl-cyndy",
       "name": "Battle Girl Cyndy",
       "team": [
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Meditite",
           "level": 18
         }
       ],
       "listedReward": 432,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify actual battle stage",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "requires": [
         "Surf"
       ],
@@ -242,231 +257,258 @@
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Combusken",
               "level": 27
             },
             {
-              "species": null,
+              "species": "Meditite",
               "level": 28
             },
             {
-              "species": null,
+              "species": "Makuhita",
               "level": 27
             }
           ],
-          "listedReward": 672
+          "listedReward": 672,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Combusken",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Medicham",
               "level": 37
             }
           ],
-          "listedReward": 888
+          "listedReward": 888,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Medicham",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Hitmonchan",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Combusken",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 46
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 45
             }
           ],
-          "listedReward": 1104
+          "listedReward": 1104,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691"
     },
     {
       "id": "npc:hoenn:route-115:triathlete-kyra",
       "name": "Triathlete Kyra",
       "team": [
         {
-          "species": null,
+          "species": "Doduo",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Dodrio",
           "level": 26
         }
       ],
       "listedReward": 1040,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify actual battle stage"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691"
     },
     {
       "id": "npc:hoenn:route-115:black-belt-koichi",
       "name": "Black Belt Koichi",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify actual battle stage"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691"
     },
     {
       "id": "npc:hoenn:route-115:ninja-boy-jaiden",
       "name": "Ninja Boy Jaiden",
       "team": [
         {
-          "species": null,
+          "species": "Gulpin",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Ninjask",
           "level": 26
         }
       ],
       "listedReward": 312,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify actual battle stage"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691"
     },
     {
       "id": "npc:hoenn:route-115:expert-timothy",
       "name": "Expert Timothy",
       "team": [
         {
-          "species": null,
+          "species": "Hariyama",
           "level": 27
         }
       ],
       "listedReward": 1080,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify actual battle stage",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 39
             },
             {
-              "species": null,
+              "species": "Lairon",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Slaking",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Swellow",
               "level": 39
             },
             {
-              "species": null,
+              "species": "Absol",
               "level": 39
             }
           ],
-          "listedReward": 1560
+          "listedReward": 1560,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Swellow",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Absol",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Slaking",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Conkeldurr",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Aggron",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 48
             }
           ],
-          "listedReward": 1920
+          "listedReward": 1920,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691"
     },
     {
       "id": "npc:hoenn:route-115:psychic-alix",
       "name": "Psychic Alix",
       "team": [
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Kirlia",
           "level": 26
         }
       ],
       "listedReward": 624,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify actual battle stage"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691"
     },
     {
       "id": "npc:hoenn:route-115:battle-girl-helene",
       "name": "Battle Girl Helene",
       "team": [
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Meditite",
           "level": 26
         }
       ],
       "listedReward": 624,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify actual battle stage"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_115&oldid=69691"
     }
   ],
   "navigationNotes": [
