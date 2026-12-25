@@ -72,18 +72,18 @@
       "name": "Swimmer Nikki",
       "team": [
         {
-          "species": null,
+          "species": "Seel",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Dewgong",
           "level": 41
         }
       ],
       "listedReward": 656,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
       "note": "Source rematch field is '?'; no generic timer assumed.",
       "rematchStages": [
@@ -91,47 +91,52 @@
           "stage": "After Johto Elite Four",
           "team": [
             {
-              "species": null,
+              "species": "Quagsire",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Dewgong",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Dewgong",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Vaporeon",
               "level": 48
             }
           ],
-          "listedReward": 768
+          "listedReward": 768,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812"
     },
     {
       "id": "npc:johto:route-26:fisherman-scott",
       "name": "Fisherman Scott",
       "team": [
         {
-          "species": null,
+          "species": "Qwilfish",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Qwilfish",
           "level": 40
         }
       ],
       "listedReward": 1440,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
       "note": "Source rematch field is '?'; no generic timer assumed.",
       "rematchStages": [
@@ -139,47 +144,52 @@
           "stage": "After Johto Elite Four",
           "team": [
             {
-              "species": null,
+              "species": "Remoraid",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Poliwhirl",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Qwilfish",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Seaking",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Qwilfish",
               "level": 47
             }
           ],
-          "listedReward": 1692
+          "listedReward": 1692,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812"
     },
     {
       "id": "npc:johto:route-26:psychic-vernon",
       "name": "Psychic Vernon",
       "team": [
         {
-          "species": null,
+          "species": "Mr. Mime",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Espeon",
           "level": 41
         }
       ],
       "listedReward": 1312,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
       "note": "Source rematch field is '?'; no generic timer assumed.",
       "rematchStages": [
@@ -187,51 +197,56 @@
           "stage": "After Johto Elite Four",
           "team": [
             {
-              "species": null,
+              "species": "Espeon",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Wynaut",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Alakazam",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Hypno",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Mr. Mime",
               "level": 47
             }
           ],
-          "listedReward": 1504
+          "listedReward": 1504,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812"
     },
     {
       "id": "npc:johto:route-26:psychic-herman",
       "name": "Psychic Herman",
       "team": [
         {
-          "species": null,
+          "species": "Exeggutor",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Exeggcute",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Exeggcute",
           "level": 40
         }
       ],
       "listedReward": 1312,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
       "note": "Source rematch field is '?'; no generic timer assumed.",
       "rematchStages": [
@@ -239,51 +254,56 @@
           "stage": "After Johto Elite Four",
           "team": [
             {
-              "species": null,
+              "species": "Hypno",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Exeggutor",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Slowking",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Exeggutor",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Exeggcute",
               "level": 47
             }
           ],
-          "listedReward": 1538
+          "listedReward": 1538,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812"
     },
     {
       "id": "npc:johto:route-26:ace-trainer-joyce",
       "name": "Ace Trainer Joyce",
       "team": [
         {
-          "species": null,
+          "species": "Umbreon",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Feraligatr",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 43
         }
       ],
       "listedReward": 2580,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
       "note": "Source rematch field is '?'; no generic timer assumed.",
       "rematchStages": [
@@ -291,55 +311,60 @@
           "stage": "After Johto Elite Four",
           "team": [
             {
-              "species": null,
+              "species": "Feraligatr",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Skarmory",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Muk",
               "level": 46
             },
             {
-              "species": null,
+              "species": "Yanmega",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Umbreon",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Pikachu",
               "level": 48
             }
           ],
-          "listedReward": 2880
+          "listedReward": 2880,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812"
     },
     {
       "id": "npc:johto:route-26:ace-trainer-gaven",
       "name": "Ace Trainer Gaven",
       "team": [
         {
-          "species": null,
+          "species": "Flareon",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Victreebel",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Kingler",
           "level": 41
         }
       ],
       "listedReward": 2520,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
       "note": "Source rematch field is '?'; no generic timer assumed.",
       "rematchStages": [
@@ -347,59 +372,64 @@
           "stage": "After Johto Elite Four",
           "team": [
             {
-              "species": null,
+              "species": "Flareon",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Mr. Mime",
               "level": 46
             },
             {
-              "species": null,
+              "species": "Kingler",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Scizor",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Victreebel",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Clefable",
               "level": 46
             }
           ],
-          "listedReward": 2880
+          "listedReward": 2880,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812"
     },
     {
       "id": "npc:johto:route-26:ace-trainer-jake",
       "name": "Ace Trainer Jake",
       "team": [
         {
-          "species": null,
+          "species": "Parasect",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Pinsir",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Vaporeon",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Golduck",
           "level": 40
         }
       ],
       "listedReward": 2400,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
       "note": "Source rematch field is '?'; no generic timer assumed.",
       "rematchStages": [
@@ -407,55 +437,60 @@
           "stage": "After Johto Elite Four",
           "team": [
             {
-              "species": null,
+              "species": "Magnezone",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Rhyperior",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Golduck",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Vaporeon",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Pinsir",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Parasect",
               "level": 47
             }
           ],
-          "listedReward": 2820
+          "listedReward": 2820,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812"
     },
     {
       "id": "npc:johto:route-26:ace-trainer-jamie",
       "name": "Ace Trainer Jamie",
       "team": [
         {
-          "species": null,
+          "species": "Rapidash",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Flaaffy",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Typhlosion",
           "level": 40
         }
       ],
       "listedReward": 2520,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
       "note": "Source rematch field is '?'; no generic timer assumed.",
       "rematchStages": [
@@ -463,55 +498,60 @@
           "stage": "After Johto Elite Four",
           "team": [
             {
-              "species": null,
+              "species": "Poliwrath",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Dragonite",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Tangrowth",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Typhlosion",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Rapidash",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Ampharos",
               "level": 47
             }
           ],
-          "listedReward": 2820
+          "listedReward": 2820,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812"
     },
     {
       "id": "npc:johto:route-26:bird-keeper-boris",
       "name": "Bird Keeper Boris",
       "team": [
         {
-          "species": null,
+          "species": "Dodrio",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Dodrio",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Doduo",
           "level": 40
         }
       ],
       "listedReward": 1280,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
       "note": "Source rematch field is '?'; no generic timer assumed.",
       "rematchStages": [
@@ -519,29 +559,34 @@
           "stage": "After Johto Elite Four",
           "team": [
             {
-              "species": null,
+              "species": "Dodrio",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Togetic",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Dodrio",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Fearow",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Dodrio",
               "level": 47
             }
           ],
-          "listedReward": 1504
+          "listedReward": 1504,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812"
     }
   ],
   "navigationNotes": [

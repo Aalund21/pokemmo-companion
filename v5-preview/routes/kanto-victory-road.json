@@ -149,312 +149,331 @@
       "name": "Cooltrainer Naomi",
       "team": [
         {
-          "species": null,
+          "species": "Persian",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Ponyta",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Rapidash",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Vulpix",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Ninetales",
           "level": 42
         }
       ],
       "listedReward": 1512,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:cooltrainer-rolando-1f",
       "name": "Cooltrainer Rolando",
       "team": [
         {
-          "species": null,
+          "species": "Charizard",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Ivysaur",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Wartortle",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Charmeleon",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 42
         }
       ],
       "listedReward": 1512,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:black-belt-daisuke-2f",
       "name": "Black Belt Daisuke",
       "team": [
         {
-          "species": null,
+          "species": "Machoke",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 43
         }
       ],
       "listedReward": 1032,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:juggler-gregory-2f",
       "name": "Juggler Gregory",
       "team": [
         {
-          "species": null,
+          "species": "Mr. Mime",
           "level": 48
         }
       ],
       "listedReward": 1920,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:tamer-vincent-2f",
       "name": "Tamer Vincent",
       "team": [
         {
-          "species": null,
+          "species": "Persian",
           "level": 44
         },
         {
-          "species": null,
+          "species": "Golduck",
           "level": 44
         }
       ],
       "listedReward": 1760,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:juggler-nelson-2f",
       "name": "Juggler Nelson",
       "team": [
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Hypno",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Drowzee",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 41
         }
       ],
       "listedReward": 1740,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:pokemaniac-dawson-2f",
       "name": "Pokémaniac Dawson",
       "team": [
         {
-          "species": null,
+          "species": "Lickitung",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Charmeleon",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Lapras",
           "level": 40
         }
       ],
       "listedReward": 2240,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:cooltrainer-george-3f",
       "name": "Cooltrainer George",
       "team": [
         {
-          "species": null,
+          "species": "Electrode",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Exeggutor",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Arcanine",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Cloyster",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Sandslash",
           "level": 42
         }
       ],
       "listedReward": 1512,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:cooltrainer-alexa-3f",
       "name": "Cooltrainer Alexa",
       "team": [
         {
-          "species": null,
+          "species": "Jigglypuff",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Chansey",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Persian",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Dewgong",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Clefairy",
           "level": 42
         }
       ],
       "listedReward": 1512,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:cooltrainer-colby-3f",
       "name": "Cooltrainer Colby",
       "team": [
         {
-          "species": null,
+          "species": "Kingler",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Seadra",
+          "level": 42
+        },
+        {
+          "species": "Poliwhirl",
+          "level": 42
+        },
+        {
+          "species": "Blastoise",
           "level": 43
         },
         {
-          "species": null,
-          "level": 42
-        },
-        {
-          "species": null,
-          "level": 42
-        },
-        {
-          "species": null,
+          "species": "Tentacruel",
           "level": 42
         }
       ],
       "listedReward": 1548,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "sourcePriorLevels": [
+        41,
+        43,
+        42,
+        42,
+        42
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:cooltrainer-caroline-3f",
       "name": "Cooltrainer Caroline",
       "team": [
         {
-          "species": null,
+          "species": "Parasect",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Weepinbell",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Bellsprout",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Victreebel",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Venusaur",
           "level": 42
         }
       ],
       "listedReward": 1512,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     },
     {
       "id": "npc:kanto:victory-road:cool-couple-ray-tyra-3f",
       "name": "Cool Couple Ray & Tyra",
       "team": [
         {
-          "species": null,
+          "species": "Nidoking",
           "level": 45
         },
         {
-          "species": null,
+          "species": "Nidoqueen",
           "level": 45
         }
       ],
       "listedReward": 1080,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
-      "rewardStatus": "Source-listed payout; game verification pending",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Kanto)&oldid=65392"
     }
   ],
   "navigationNotes": [

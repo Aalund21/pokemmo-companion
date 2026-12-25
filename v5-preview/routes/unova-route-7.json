@@ -75,36 +75,40 @@
       "name": "Backpacker Terrance",
       "team": [
         {
-          "species": null,
+          "species": "Simisear",
           "level": 31
         }
       ],
       "listedReward": 744,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Simisage",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Simipour",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Simisear",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Mamoswine",
               "level": 50
             }
           ],
-          "listedReward": 1200
+          "listedReward": 1200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "historicalRosterReference": {
@@ -116,47 +120,52 @@
         "stage": "historical-unspecified",
         "ordered": false
       },
-      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Simisear. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Simisear. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109"
     },
     {
       "id": "npc:unova:route-7:youngster-mikey",
       "name": "Youngster Mikey",
       "team": [
         {
-          "species": null,
+          "species": "Dwebble",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Simisage",
           "level": 30
         }
       ],
       "listedReward": 480,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Beedrill",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Whirlipede",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Crustle",
               "level": 46
             },
             {
-              "species": null,
+              "species": "Simisage",
               "level": 46
             }
           ],
-          "listedReward": 736
+          "listedReward": 736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "historicalRosterReference": {
@@ -169,51 +178,56 @@
         "stage": "historical-unspecified",
         "ordered": false
       },
-      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Dwebble, Simisage. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Dwebble, Simisage. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109"
     },
     {
       "id": "npc:unova:route-7:youngster-parker",
       "name": "Youngster Parker",
       "team": [
         {
-          "species": null,
+          "species": "Palpitoad",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Scolipede",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Shelmet",
           "level": 29
         }
       ],
       "listedReward": 464,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Tranquill",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Palpitoad",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Scolipede",
               "level": 46
             },
             {
-              "species": null,
+              "species": "Accelgor",
               "level": 46
             }
           ],
-          "listedReward": 736
+          "listedReward": 736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "historicalRosterReference": {
@@ -227,59 +241,64 @@
         "stage": "historical-unspecified",
         "ordered": false
       },
-      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Palpitoad, Shelmet, Scolipede. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Palpitoad, Shelmet, Scolipede. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109"
     },
     {
       "id": "npc:unova:route-7:ace-trainer-elmer",
       "name": "Ace Trainer Elmer",
       "team": [
         {
-          "species": null,
+          "species": "Liepard",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Watchog",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Swoobat",
           "level": 32
         }
       ],
       "listedReward": 1792,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Excadrill",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Kingdra",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Eelektross",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Honchkrow",
               "level": 50
             },
             {
-              "species": null,
+              "species": "Conkeldurr",
               "level": 50
             },
             {
-              "species": null,
+              "species": "Volcarona",
               "level": 50
             }
           ],
-          "listedReward": 2800
+          "listedReward": 2800,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "historicalRosterReference": {
@@ -293,43 +312,48 @@
         "stage": "historical-unspecified",
         "ordered": false
       },
-      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Liepard, Watchog, Swoobat. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Liepard, Watchog, Swoobat. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109"
     },
     {
       "id": "npc:unova:route-7:backpacker-ruth",
       "name": "Backpacker Ruth",
       "team": [
         {
-          "species": null,
+          "species": "Minccino",
           "level": 31
         }
       ],
       "listedReward": 744,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Cinccino",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Crustle",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Zebstrika",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Rapidash",
               "level": 49
             }
           ],
-          "listedReward": 1176
+          "listedReward": 1176,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "historicalRosterReference": {
@@ -341,55 +365,60 @@
         "stage": "historical-unspecified",
         "ordered": false
       },
-      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Minccino. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Minccino. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109"
     },
     {
       "id": "npc:unova:route-7:pok-mon-ranger-mary",
       "name": "Pokémon Ranger Mary",
       "team": [
         {
-          "species": null,
+          "species": "Swadloon",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Simipour",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Tranquill",
           "level": 30
         }
       ],
       "listedReward": 1680,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Simipour",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Unfezant",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Rapidash",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Mamoswine",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Leavanny",
               "level": 49
             }
           ],
-          "listedReward": 2744
+          "listedReward": 2744,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "historicalRosterReference": {
@@ -403,51 +432,56 @@
         "stage": "historical-unspecified",
         "ordered": false
       },
-      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Swadloon, Tranquill, Simipour. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Swadloon, Tranquill, Simipour. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109"
     },
     {
       "id": "npc:unova:route-7:pok-mon-ranger-pedro",
       "name": "Pokémon Ranger Pedro",
       "team": [
         {
-          "species": null,
+          "species": "Solosis",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Axew",
           "level": 31
         }
       ],
       "listedReward": 1736,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Rapidash",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Zebstrika",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Mamoswine",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Haxorus",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Reuniclus",
               "level": 49
             }
           ],
-          "listedReward": 2744
+          "listedReward": 2744,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "historicalRosterReference": {
@@ -460,51 +494,56 @@
         "stage": "historical-unspecified",
         "ordered": false
       },
-      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Solosis, Axew. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Solosis, Axew. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109"
     },
     {
       "id": "npc:unova:route-7:harlequin-pat",
       "name": "Harlequin Pat",
       "team": [
         {
-          "species": null,
+          "species": "Emolga",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Sigilyph",
           "level": 30
         }
       ],
       "listedReward": 960,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Emolga",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Swadloon",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Whirlipede",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Galvantula",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Sigilyph",
               "level": 48
             }
           ],
-          "listedReward": 1536
+          "listedReward": 1536,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "historicalRosterReference": {
@@ -517,55 +556,60 @@
         "stage": "historical-unspecified",
         "ordered": false
       },
-      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Emolga, Sigilyph. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Emolga, Sigilyph. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109"
     },
     {
       "id": "npc:unova:route-7:harlequin-ian",
       "name": "Harlequin Ian",
       "team": [
         {
-          "species": null,
+          "species": "Tynamo",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Ducklett",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Tranquill",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed; actual payout unverified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Unfezant",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Claydol",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Swadloon",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Swanna",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Eelektross",
               "level": 48
             }
           ],
-          "listedReward": 1536
+          "listedReward": 1536,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "historicalRosterReference": {
@@ -579,7 +623,8 @@
         "stage": "historical-unspecified",
         "ordered": false
       },
-      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Tynamo, Ducklett, Tranquill. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Tynamo, Ducklett, Tranquill. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109"
     }
   ],
   "navigationNotes": [

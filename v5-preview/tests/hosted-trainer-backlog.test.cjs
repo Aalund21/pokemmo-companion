@@ -23,3 +23,42 @@ test('Route 127 source-listed cards recover exact named species without assertin
  a.equal(r.trainers.find(t=>t.id.endsWith('black-belt-koji')).stageUnresolved,true);
  a.match(r.coverage.trainers,/Partial:.*unverified/);
 });
+
+test('ten expanded references retain existing stage and condition boundaries and identify source-listed species',()=>{
+ const expected=[
+ ['hoenn:route-117',0,0],['hoenn:route-111',0,0],['hoenn:route-121',0,0],
+ ['johto:route-26',0,0],['johto:route-34',0,0],['unova:route-7',0,0],
+ ['sinnoh:victory-road',0,0],['kanto:victory-road',0,0],['hoenn:route-123',0,0],['hoenn:route-119',3,0]
+ ];
+ for(const [id,initial,rematch] of expected){
+  const ts=routes.find(r=>r.id===id).trainers;
+  a.equal(ts.flatMap(t=>t.team).filter(p=>!p.species).length,initial,id);
+  a.equal(ts.flatMap(t=>t.rematchStages||[]).flatMap(s=>s.team).filter(p=>!p.species).length,rematch,id);
+ }
+ const ts=routes.find(r=>r.id==='johto:route-26').trainers;
+ a.ok(ts.every(t=>t.rematchListed===null&&t.stageUnresolved&&t.rematchStages[0].stage==='After Johto Elite Four'));
+ const u=routes.find(r=>r.id==='unova:route-7').trainers.find(t=>t.name==='Ace Trainer Elmer');
+ a.equal(u.rematchStages[0].stage,'8 Badges');
+ a.deepEqual(Array.from(u.rematchStages[0].team,p=>p.species),['Excadrill','Kingdra','Eelektross','Honchkrow','Conkeldurr','Volcarona']);
+ const s=routes.find(r=>r.id==='sinnoh:victory-road').trainers.find(t=>t.name==='Ace Trainer Micah');
+ a.match(s.note,/After obtaining Sinnoh National Pokédex/);
+ a.equal(s.rematchListed,false);
+ const k=routes.find(r=>r.id==='kanto:victory-road').trainers.find(t=>t.name==='Juggler Gregory');
+ a.equal(k.floor,'2F');a.equal(k.team[0].species,'Mr. Mime');
+});
+
+test('Hoenn coastal, northern and Mt. Pyre teams preserve access and distinct unresolved anonymous actors',()=>{
+ for(const id of ['hoenn:route-109','hoenn:route-115','hoenn:route-120']){
+  const ts=routes.find(r=>r.id===id).trainers;
+  a.ok(ts.every(t=>t.team.every(p=>p.species)&& (t.rematchStages||[]).every(s=>s.team.every(p=>p.species))),id);
+ }
+ const coast=routes.find(r=>r.id==='hoenn:route-109').trainers;
+ a.equal(coast.find(t=>t.name==='Tuber Simon').floor,'Seashore House');
+ a.equal(coast.find(t=>t.name==='Bird Keeper Elijah').floor,'Southern Island');
+ const m=routes.find(r=>r.id==='hoenn:mt-pyre').trainers;
+ const aqs=m.filter(t=>t.name.startsWith('Team Aqua Grunt'));
+ a.equal(aqs.length,4);a.ok(aqs.every(t=>t.team.every(p=>p.species===null)));
+ const g=m.find(t=>t.name==='Pokémon Breeder Gabrielle');
+ a.equal(g.floor,'3F');a.deepEqual(Array.from(g.team,p=>p.species),['Lotad','Taillow','Skitty','Zigzagoon','Poochyena','Seedot']);
+ a.equal(g.rematchStages[1].stage,'Postgame');
+});

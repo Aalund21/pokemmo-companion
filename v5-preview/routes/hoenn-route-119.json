@@ -176,419 +176,452 @@
       "name": "Bug Catcher Kent",
       "team": [
         {
-          "species": null,
+          "species": "Ninjask",
           "level": 25
         }
       ],
       "listedReward": 400,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:bug-maniac-donald",
       "name": "Bug Maniac Donald",
       "team": [
         {
-          "species": null,
+          "species": "Wurmple",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Silcoon",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Beautifly",
           "level": 24
         }
       ],
       "listedReward": 1344,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:bug-catcher-greg",
       "name": "Bug Catcher Greg",
       "team": [
         {
-          "species": null,
+          "species": "Volbeat",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Illumise",
           "level": 25
         }
       ],
       "listedReward": 400,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:bug-maniac-taylor",
       "name": "Bug Maniac Taylor",
       "team": [
         {
-          "species": null,
+          "species": "Wurmple",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Cascoon",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Dustox",
           "level": 27
         }
       ],
       "listedReward": 1512,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:bug-catcher-doug",
       "name": "Bug Catcher Doug",
       "team": [
         {
-          "species": null,
+          "species": "Nincada",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Ninjask",
           "level": 28
         }
       ],
       "listedReward": 448,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:bug-maniac-brent",
       "name": "Bug Maniac Brent",
       "team": [
         {
-          "species": null,
+          "species": "Surskit",
           "level": 26
         }
       ],
       "listedReward": 1456,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:fisherman-chris",
       "name": "Fisherman Chris",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Feebas",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Carvanha",
           "level": 23
         }
       ],
       "listedReward": 1160,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:pok-mon-ranger-catherine",
       "name": "Pokémon Ranger Catherine",
       "team": [
         {
-          "species": null,
+          "species": "Gloom",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Roselia",
           "level": 26
         }
       ],
       "listedReward": 1248,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Roserade",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Wigglytuff",
               "level": 39
             },
             {
-              "species": null,
+              "species": "Raichu",
               "level": 39
             },
             {
-              "species": null,
+              "species": "Bellossom",
               "level": 40
             }
           ],
-          "listedReward": 1920
+          "listedReward": 1920,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Wigglytuff",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Bellossom",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Raichu",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Excadrill",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Roserade",
               "level": 49
             }
           ],
-          "listedReward": 2352
+          "listedReward": 2352,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
       ],
-      "note": "Before Weather Institute clearance"
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:pok-mon-ranger-jackson",
       "name": "Pokémon Ranger Jackson",
       "team": [
         {
-          "species": null,
+          "species": "Breloom",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Treecko",
           "level": 26
         }
       ],
       "listedReward": 1248,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Kecleon",
               "level": 39
             },
             {
-              "species": null,
+              "species": "Sceptile",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Seviper",
               "level": 39
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 40
             }
           ],
-          "listedReward": 1920
+          "listedReward": 1920,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Unfezant",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Seviper",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Kecleon",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Sceptile",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Slaking",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 48
             }
           ],
-          "listedReward": 2304
+          "listedReward": 2304,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
       ],
-      "note": "Before Weather Institute clearance"
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:parasol-lady-rachel",
       "name": "Parasol Lady Rachel",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 26
         }
       ],
       "listedReward": 1040,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:bird-keeper-phil",
       "name": "Bird Keeper Phil",
       "team": [
         {
-          "species": null,
+          "species": "Swellow",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:ninja-boy-takashi",
       "name": "Ninja Boy Takashi",
       "team": [
         {
-          "species": null,
+          "species": "Ninjask",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         }
       ],
       "listedReward": 300,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:kindler-dayton",
       "name": "Kindler Dayton",
       "team": [
         {
-          "species": null,
+          "species": "Slugma",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Numel",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:bird-keeper-hugh",
       "name": "Bird Keeper Hugh",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Tropius",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Before Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Before Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:guitarist-fabian",
       "name": "Guitarist Fabian",
       "team": [
         {
-          "species": null,
+          "species": "Manectric",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "After Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:ninja-boy-yasu",
       "name": "Ninja Boy Yasu",
       "team": [
         {
-          "species": null,
+          "species": "Ninjask",
           "level": 26
         }
       ],
       "listedReward": 312,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "After Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:ninja-boy-hideo",
       "name": "Ninja Boy Hideo",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         }
       ],
       "listedReward": 300,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "note": "After Weather Institute clearance"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "After Weather Institute clearance",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_119&oldid=69797"
     },
     {
       "id": "npc:hoenn:route-119:rival-brendan-may",

@@ -141,342 +141,371 @@
       "name": "Parasol Lady Clarissa",
       "team": [
         {
-          "species": null,
+          "species": "Roselia",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Wailmer",
           "level": 28
         }
       ],
       "listedReward": 1120,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:bird-keeper-robert",
       "name": "Bird Keeper Robert",
       "team": [
         {
-          "species": null,
+          "species": "Swablu",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Xatu",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Wingull",
               "level": 39
             },
             {
-              "species": null,
+              "species": "Altaria",
               "level": 41
             }
           ],
-          "listedReward": 1312
+          "listedReward": 1312,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Staraptor",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Altaria",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Wingull",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Xatu",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Fearow",
               "level": 48
             }
           ],
-          "listedReward": 1568
+          "listedReward": 1568,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:bird-keeper-colin",
       "name": "Bird Keeper Colin",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Natu",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:cooltrainer-leonel",
       "name": "Cooltrainer Leonel",
       "team": [
         {
-          "species": null,
+          "species": "Manectric",
           "level": 30
         }
       ],
       "listedReward": 1440,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:parasol-lady-angelica",
       "name": "Parasol Lady Angelica",
       "team": [
         {
-          "species": null,
+          "species": "Castform",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Mudkip",
           "level": 28
         }
       ],
       "listedReward": 1120,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:ninja-boy-riley",
       "name": "Ninja Boy Riley",
       "team": [
         {
-          "species": null,
+          "species": "Nincada",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         }
       ],
       "listedReward": 336,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:battle-girl-callie",
       "name": "Battle Girl Callie",
       "team": [
         {
-          "species": null,
+          "species": "Meditite",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 28
         }
       ],
       "listedReward": 672,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:cooltrainer-jennifer",
       "name": "Cooltrainer Jennifer",
       "team": [
         {
-          "species": null,
+          "species": "Sableye",
           "level": 30
         }
       ],
       "listedReward": 1440,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:pok-mon-ranger-jenna",
       "name": "Pokémon Ranger Jenna",
       "team": [
         {
-          "species": null,
+          "species": "Lotad",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Lombre",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Nuzleaf",
           "level": 28
         }
       ],
       "listedReward": 1344,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:pok-mon-ranger-lorenzo",
       "name": "Pokémon Ranger Lorenzo",
       "team": [
         {
-          "species": null,
+          "species": "Seedot",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Nuzleaf",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Lombre",
           "level": 28
         }
       ],
       "listedReward": 1344,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:bug-maniac-jeffrey",
       "name": "Bug Maniac Jeffrey",
       "team": [
         {
-          "species": null,
+          "species": "Surskit",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Surskit",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Surskit",
           "level": 27
         }
       ],
       "listedReward": 1512,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Surskit",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Masquerain",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Dustox",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Beautifly",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Pinsir",
               "level": 38
             }
           ],
-          "listedReward": 2128
+          "listedReward": 2128,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Beautifly",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Masquerain",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Surskit",
               "level": 46
             },
             {
-              "species": null,
+              "species": "Vespiquen",
               "level": 48
             },
             {
-              "species": null,
+              "species": "Dustox",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Pinsir",
               "level": 48
             }
           ],
-          "listedReward": 2688
+          "listedReward": 2688,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:ninja-boy-keigo",
       "name": "Ninja Boy Keigo",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Ninjask",
           "level": 28
         }
       ],
       "listedReward": 336,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     },
     {
       "id": "npc:hoenn:route-120:ruin-maniac-chip",
       "name": "Ruin Maniac Chip",
       "team": [
         {
-          "species": null,
+          "species": "Baltoy",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Sandslash",
           "level": 27
         }
       ],
       "listedReward": 1512,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_120&oldid=69798"
     }
   ],
   "navigationNotes": [

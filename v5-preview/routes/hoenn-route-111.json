@@ -146,626 +146,725 @@
       "name": "Winstrate Victor",
       "team": [
         {
-          "species": null,
+          "species": "Taillow",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 19
         }
       ],
       "listedReward": 760,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Winstrate House"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Winstrate House",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:winstrate-victoria",
       "name": "Winstrate Victoria",
       "team": [
         {
-          "species": null,
+          "species": "Roselia",
           "level": 20
         }
       ],
       "listedReward": 800,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Winstrate House"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Winstrate House",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:winstrate-vivi",
       "name": "Winstrate Vivi",
       "team": [
         {
-          "species": null,
+          "species": "Numel",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Marill",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 18
         }
       ],
       "listedReward": 720,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Winstrate House"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Winstrate House",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:winstrate-vicky",
       "name": "Winstrate Vicky",
       "team": [
         {
-          "species": null,
+          "species": "Meditite",
           "level": 21
         }
       ],
       "listedReward": 840,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Winstrate House"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Winstrate House",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:aroma-lady-celina",
       "name": "Aroma Lady Celina",
       "team": [
         {
-          "species": null,
+          "species": "Roselia",
           "level": 18
         }
       ],
       "listedReward": 720,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:camper-tyron",
       "name": "Camper Tyron",
       "team": [
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 19
         }
       ],
       "listedReward": 304,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:picnicker-bianca",
       "name": "Picnicker Bianca",
       "team": [
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:kindler-hayden",
       "name": "Kindler Hayden",
       "team": [
         {
-          "species": null,
+          "species": "Numel",
           "level": 18
         }
       ],
       "listedReward": 576,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:interviewer-gabby-and-ty",
       "name": "Interviewer Gabby and Ty",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Whismur",
           "level": 17
         }
       ],
       "listedReward": 816,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:picnicker-irene",
       "name": "Picnicker Irene",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 17
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:camper-travis",
       "name": "Camper Travis",
       "team": [
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:picnicker-heidi",
       "name": "Picnicker Heidi",
       "team": [
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Baltoy",
           "level": 22
         }
       ],
       "listedReward": 352,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Desert"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Desert",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:camper-drew",
       "name": "Camper Drew",
       "team": [
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 23
         }
       ],
       "listedReward": 368,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Desert"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Desert",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:camper-beau",
       "name": "Camper Beau",
       "team": [
         {
-          "species": null,
+          "species": "Baltoy",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Baltoy",
           "level": 21
         }
       ],
       "listedReward": 336,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Desert"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Desert",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:picnicker-becky",
       "name": "Picnicker Becky",
       "team": [
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Marill",
           "level": 22
         }
       ],
       "listedReward": 352,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Desert"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Desert",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:ruin-maniac-dusty",
       "name": "Ruin Maniac Dusty",
       "team": [
         {
-          "species": null,
+          "species": "Sandslash",
           "level": 23
         }
       ],
       "listedReward": 1288,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Desert",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Sandslash",
               "level": 29
             },
             {
-              "species": null,
-              "level": 29
-            },
-            {
-              "species": null,
+              "species": "Baltoy",
               "level": 28
+            },
+            {
+              "species": "Corsola",
+              "level": 29
             }
           ],
-          "listedReward": 1288
+          "listedReward": 1288,
+          "sourcePriorLevels": [
+            29,
+            29,
+            28
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Sandslash",
               "level": 37
             },
             {
-              "species": null,
+              "species": "Claydol",
               "level": 37
             },
             {
-              "species": null,
+              "species": "Corsola",
               "level": 37
             },
             {
-              "species": null,
+              "species": "Anorith",
               "level": 37
             }
           ],
-          "listedReward": 2072
+          "listedReward": 2072,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Aerodactyl",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Corsola",
+              "level": 46
+            },
+            {
+              "species": "Claydol",
+              "level": 46
+            },
+            {
+              "species": "Anorith",
               "level": 45
             },
             {
-              "species": null,
-              "level": 46
-            },
-            {
-              "species": null,
-              "level": 46
-            },
-            {
-              "species": null,
+              "species": "Sandslash",
               "level": 46
             }
           ],
-          "listedReward": 2632
+          "listedReward": 2632,
+          "sourcePriorLevels": [
+            47,
+            45,
+            46,
+            46,
+            46
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:picnicker-celia",
       "name": "Picnicker Celia",
       "team": [
         {
-          "species": null,
+          "species": "Lombre",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Marill",
           "level": 22
         }
       ],
       "listedReward": 352,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Desert"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Desert",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:ruin-maniac-bryan",
       "name": "Ruin Maniac Bryan",
       "team": [
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Sandslash",
           "level": 22
         }
       ],
       "listedReward": 1232,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Desert"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Desert",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:camper-branden",
       "name": "Camper Branden",
       "team": [
         {
-          "species": null,
+          "species": "Numel",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Taillow",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Nuzleaf",
           "level": 22
         }
       ],
       "listedReward": 352,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "Desert"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Desert",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:cooltrainer-wilton",
       "name": "Cooltrainer Wilton",
       "team": [
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Wailmer",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Electrike",
           "level": 17
         }
       ],
       "listedReward": 816,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "North",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 27
             },
             {
-              "species": null,
+              "species": "Manectric",
+              "level": 27
+            },
+            {
+              "species": "Bagon",
               "level": 26
             },
             {
-              "species": null,
-              "level": 27
-            },
-            {
-              "species": null,
+              "species": "Wailmer",
               "level": 26
             }
           ],
-          "listedReward": 1296
+          "listedReward": 1296,
+          "sourcePriorLevels": [
+            27,
+            26,
+            27,
+            26
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 35
             },
             {
-              "species": null,
+              "species": "Manectric",
+              "level": 35
+            },
+            {
+              "species": "Shelgon",
+              "level": 35
+            },
+            {
+              "species": "Wailmer",
               "level": 34
             },
             {
-              "species": null,
-              "level": 35
-            },
-            {
-              "species": null,
+              "species": "Sceptile",
               "level": 36
-            },
-            {
-              "species": null,
-              "level": 35
             }
           ],
-          "listedReward": 1728
+          "listedReward": 1728,
+          "sourcePriorLevels": [
+            35,
+            34,
+            35,
+            36,
+            35
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Shelgon",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Wailord",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Haxorus",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Manectric",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Sceptile",
               "level": 44
             }
           ],
-          "listedReward": 2112
+          "listedReward": 2112,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:cooltrainer-brooke",
       "name": "Cooltrainer Brooke",
       "team": [
         {
-          "species": null,
+          "species": "Numel",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Wingull",
           "level": 17
         },
         {
-          "species": null,
-          "level": 17
-        },
-        {
-          "species": null,
+          "species": "Roselia",
           "level": 17
         }
       ],
       "listedReward": 816,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "North",
       "rematchStages": [
         {
           "stage": "After Norman",
           "team": [
             {
-              "species": null,
+              "species": "Roserade",
               "level": 27
             },
             {
-              "species": null,
+              "species": "Numel",
               "level": 26
             },
             {
-              "species": null,
+              "species": "Pikachu",
               "level": 26
             },
             {
-              "species": null,
+              "species": "Pelipper",
               "level": 27
             }
           ],
-          "listedReward": 1296
+          "listedReward": 1296,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Roserade",
               "level": 36
             },
             {
-              "species": null,
-              "level": 36
-            },
-            {
-              "species": null,
+              "species": "Camerupt",
               "level": 26
             },
             {
-              "species": null,
+              "species": "Pikachu",
+              "level": 36
+            },
+            {
+              "species": "Pelipper",
               "level": 36
             }
           ],
-          "listedReward": 1728
+          "listedReward": 1728,
+          "sourcePriorLevels": [
+            36,
+            36,
+            26,
+            36
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Camerupt",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Pelipper",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Roserade",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Purugly",
+              "level": 44
+            },
+            {
+              "species": "Pikachu",
               "level": 45
             },
             {
-              "species": null,
-              "level": 44
-            },
-            {
-              "species": null,
+              "species": "Lapras",
               "level": 44
             }
           ],
-          "listedReward": 2160
+          "listedReward": 2160,
+          "sourcePriorLevels": [
+            43,
+            44,
+            44,
+            45,
+            44,
+            44
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "sourcePriorLevels": [
+        17,
+        17,
+        17,
+        17
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     },
     {
       "id": "npc:hoenn:route-111:black-belt-daisuke",
       "name": "Black Belt Daisuke",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 19
         }
       ],
       "listedReward": 608,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending",
-      "floor": "North"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "North",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699"
     }
   ],
   "navigationNotes": [
