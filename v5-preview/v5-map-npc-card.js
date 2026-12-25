@@ -184,6 +184,24 @@ function trainerSignatureMatch(trainers,id,s){
  const hits=trainers.filter(t=>t&&typeof t.id==='string'&&t.id.includes('grunt')&&(t.floor??null)===(s.floor??null)&&Array.isArray(t.team)&&t.team.length===s.levels.length&&t.team.every((m,i)=>m?.level===s.levels[i])&&t.listedReward===s.reward);
  return hits.length===1&&hits[0].id===id&&hits[0].name===s.name;
 }
+// The same reviewed trainer actor may have a separately source-listed story
+// dialogue. Preserve the trainer card and add only that exact role, not a new
+// NPC marker, reward event, or area-wide context. No fuzzy name joins.
+const trainerStoryAliases=Object.freeze({
+ 'hoenn:mauville-city|0_2:object5':['Hoenn','Mauville City','unresolved','npc:hoenn:mauville-city:wally-first','Wally','https://pokemmo.shoutwiki.com/w/index.php?title=Mauville_City&oldid=65225','interaction:hoenn:mauville-city:wally-gym-dialogue','Wally (Mauville Gym approach)','Story battle','https://www.youtube.com/watch?v=vc60oSpqryw&t=1197s'],
+ 'johto:goldenrod-radio-tower|189:o2':['Johto','Goldenrod Radio Tower',3,'npc:johto:goldenrod-radio-tower:executive-petrel-area','Executive Petrel','https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945','interaction:johto:goldenrod-radio-tower:petrel-basement-key','Petrel (Basement Key)','Story dialogue','https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945'],
+ 'johto:blackthorn-city|141:o0':['Johto','Blackthorn City',1,'npc:johto:blackthorn-city:gym-leader-clair','Gym Leader Clair','https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/','interaction:johto:blackthorn-city:clair-rising-badge-handoff','Clair (Rising Badge handoff)','Story dialogue','https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945']
+});
+function trainerStoryRole(m,ref,link,trainer){
+ const key=ref.routeId+'|'+m.sectionId+':'+m.key;
+ const spec=Object.hasOwn(trainerStoryAliases,key)?trainerStoryAliases[key]:null;
+ if(!spec||m.referenceTrainer!==true||!trainer||link.npcId||link.giftIds.length||link.tradeId||link.shopName||!Array.isArray(ref.npcs))return null;
+ const [region,area,script,trainerId,name,trainerSource,id,roleName,roleKind,roleSource]=spec;
+ if(ref.region!==region||ref.area!==area||m.script!==script||link.trainerId!==trainerId||link.name!==name||link.source!==trainerSource||trainer.id!==trainerId||trainer.name!==name)return null;
+ const rows=ref.npcs.filter(n=>n.id===id);
+ if(rows.length!==1)return null;const n=rows[0];
+ return n.name===roleName&&n.kind===roleKind&&n.source===roleSource&&typeof n.role==='string'&&n.role.trim()&&typeof n.location==='string'&&n.location.trim()&&Array.isArray(n.itemIds)&&n.itemIds.length===0?n:null;
+}
 function regionalInteractionCandidate(m,ref){
  if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||(!Number.isInteger(m.script)&&m.script!=='unresolved'))return null;
  const link=ref?.mapInteractionLinks?.[m.sectionId+':'+m.key];
@@ -214,9 +232,10 @@ function regionalInteractionCandidate(m,ref){
  const trainers=link.trainerId&&Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===link.trainerId):[];
  if(link.trainerId&&trainers.length!==1)return null;
  if(link.trainerSignature&&!trainerSignatureMatch(ref.trainers,link.trainerId,link.trainerSignature))return null;
+ const storyRole=trainerStoryRole(m,ref,link,trainers[0]);
  const {sourceListedStock,...scopedLink}=link;
  const directStock=m.referenceStock===true?serviceStockData({sourceListedStock}):null;
- return gifts.every(g=>g.length===1)?{...scopedLink,gifts:gifts.map(g=>g[0]),trainer:trainers[0],...(npc?{npc}:{}),...(tradeRef?{trade:tradeRef}:{}),...(shops.length?{shops}:{}),...(directStock?{sourceListedStock:directStock}:{})}:null;
+ return gifts.every(g=>g.length===1)?{...scopedLink,gifts:gifts.map(g=>g[0]),trainer:trainers[0],...(storyRole?{storyRole}:{}),...(npc?{npc}:{}),...(tradeRef?{trade:tradeRef}:{}),...(shops.length?{shops}:{}),...(directStock?{sourceListedStock:directStock}:{})}:null;
 }
 // A Guide destination is a canonical objective in one exact area, not a
 // fuzzy trainer name or floor hint. Multiple native candidates fail closed.
@@ -703,6 +722,7 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    if(interaction){
     note(body,'Interaction reference matched to this native marker. Current placement and behavior are unverified.');
     note(body,interaction.evidence);source(body,interaction.source);
+    if(interaction.storyRole){fact(body,'Story interaction',interaction.storyRole.role);note(body,interaction.storyRole.verification);if(interaction.storyRole.source!==interaction.source)source(body,interaction.storyRole.source);}
     if(interaction.trainer)trainer(body,interaction.trainer,ref);
     for(const g of interaction.gifts)gift(body,g,ref);
     serviceStock(body,interaction);

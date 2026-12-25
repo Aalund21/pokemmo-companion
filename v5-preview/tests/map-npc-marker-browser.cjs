@@ -383,6 +383,9 @@ const {chromium}=require('playwright');
     // Story role identity is matched to the original actor, not every resident.
     const storyActors=require('../beta-map-content-links.cjs').regionalActorRecords;
     for(const [code,region,section,name,group,markerKey,bounds,pattern] of [
+     ['BPEE','Hoenn','0_2','Mauville City','Mauville City','object5',[0,0,40,20],/Wally[\s\S]+Story interaction[\s\S]+Wattson/],
+     ['IPKE','Johto','189','Goldenrod Radio Tower · 5F','Goldenrod Radio Tower','o2',[0,0,16,18],/Executive Petrel[\s\S]+Story interaction[\s\S]+Basement Key/],
+     ['IPKE','Johto','141','Blackthorn City · Gym','Blackthorn City','o0',[0,0,22,22],/Gym Leader Clair[\s\S]+Story interaction[\s\S]+Shrine Master/],
      ['BPRE','Kanto','35_0','Four Island · Pokémon Day Care','Four Island','object0',[0,0,12,9],/Day Care attendant[\s\S]+separate from breeding/],
      ['BPRE','Kanto','3_15','Four Island','Four Island','object0',[0,0,48,40],/Pokémon breeder[\s\S]+consumes the parents/],
      ['BPRE','Kanto','4_3','Pallet Town · Professor Oak’s lab','Pallet Town','object3',[0,0,13,14],/Professor Oak[\s\S]+Poké Ball[\s\S]+Pokédex/],
