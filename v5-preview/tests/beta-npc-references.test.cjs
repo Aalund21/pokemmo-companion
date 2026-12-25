@@ -424,3 +424,24 @@ test('exact native cave spellings resolve only in their own regions',()=>{
  assert.equal(regionalAreaName('Hoenn','Altering Cave'),'Altering Cave (Hoenn)');
  assert.equal(regionalAreaName('Kanto','Altering Cave'),'Altering Cave');
 });
+
+
+test('three exact trainer actors combine their own source-listed story roles without opening unrelated town context',()=>{
+ const read=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js');
+ for(const [code,region,area,section,key,roleSuffix,pattern] of [
+  ['BPEE','Hoenn','Mauville City','0_2','object5','wally-gym-dialogue',/Wattson/],
+  ['IPKE','Johto','Goldenrod Radio Tower','189','o2','petrel-basement-key',/Basement Key/],
+  ['IPKE','Johto','Blackthorn City','141','o0','clair-rising-badge-handoff',/Shrine Master/]
+ ]){
+  const rec=R.regionalActorRecords.find(r=>r.code===code&&r.section===section&&r.key===key),ref=read(area,region),m={...R.regionalMarkerAnnotation(code,section,rec),type:'regional',sectionId:section};
+  const valid=Q.regionalInteractionCandidate(m,ref);assert(valid?.trainer);assert.match(valid.storyRole.id,new RegExp(roleSuffix+'$'));assert.match(valid.storyRole.role,pattern);assert.equal(valid.gifts.length,0);assert.equal(valid.npc,undefined);
+  const role=valid.storyRole,others=ref.npcs.filter(n=>n.id!==role.id);
+  for(const stale of [others,[...others,role,role],[...others,{...role,name:'Different NPC'}],[...others,{...role,source:'https://example.invalid/'}],[...others,{...role,itemIds:['fake']}],[...others,{...role,kind:'Shop service'}]]){
+   const other=Q.regionalInteractionCandidate(m,{...ref,npcs:stale});assert(other?.trainer);assert.equal(other.storyRole,undefined);
+  }
+  const link=ref.mapInteractionLinks[section+':'+key];
+  const mismatch=Q.regionalInteractionCandidate(m,{...ref,mapInteractionLinks:{...ref.mapInteractionLinks,[section+':'+key]:{...link,source:'https://example.invalid/'}}});assert(mismatch?.trainer);assert.equal(mismatch.storyRole,undefined);
+  const wrong=Q.regionalInteractionCandidate({...m,key:'wrong'},ref);assert.equal(wrong,null);
+ }
+});
