@@ -448,6 +448,10 @@ const {chromium}=require('playwright');
      ['BPEE','Hoenn','16_0','Ever Grande City · Sidney','Ever Grande City','object0',[0,0,13,14],1,/Elite Four Sidney[\s\S]+Battle[\s\S]+Listed reward/],
      ['IPKE','Johto','86','Ecruteak City · Dance Theater','Ecruteak City','o10',[0,0,1,1],32,/Kimono Girl Zuki[\s\S]+Battle[\s\S]+Clear Bell/],
      ['CPUE','Sinnoh','201','Valley Windworks · Interior','Valley Windworks','o1',[0,0,1,1],32,/Commander Mars[\s\S]+Battle[\s\S]+Listed reward/],
+     ['CPUE','Sinnoh','201','Valley Windworks · Building','Valley Windworks','o3',[0,0,1,1],32,/Galactic Grunt[\s\S]+Battle[\s\S]+¥520/],
+     ['CPUE','Sinnoh','201','Valley Windworks · Building','Valley Windworks','o4',[0,0,1,1],32,/Galactic Grunt[\s\S]+Battle[\s\S]+¥440/],
+     ['BPRE','Kanto','10_14','Celadon City · Game Corner','Celadon City','object10',[0,0,18,15],1,/Team Rocket Grunt[\s\S]+Battle[\s\S]+¥640/],
+
      ['BPRE','Kanto','5_4','Viridian City · Pokémon Center','Viridian City','object0',[0,0,15,10],1,/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/],
      ['BPEE','Hoenn','2_4','Oldale Town · Mart','Oldale Town','object0',[0,0,11,8],1,/Poké Mart clerk[\s\S]+Speak to the clerk to buy or sell items[\s\S]+Source-listed shop reference[\s\S]+Poké Ball[\s\S]+Potion/],
      ['IPKE','Johto','68','Cherrygrove City · Mart','Cherrygrove City','o3',[0,0,1,1],32,/Poké Mart clerk \(original specialty counter\)[\s\S]+Check the current PokeMMO inventory[\s\S]+Second vendor listed: Vanity/],
@@ -586,6 +590,34 @@ const {chromium}=require('playwright');
       assert.equal(await page.locator('[data-guide-objective-pin],[data-guide-reference-path]').count(),0);
       await page.evaluate(()=>rivalSceneView.dispose());
      }
+    }
+    // Actual embedded scene presentation: Devon rewards and alternate home.
+    {
+     const Q=require('../v5-map-npc-card.js'),C=require('../v5-challenge.js'),R=require('../beta-map-content-links.cjs'),ref=readFirst('Rustboro City','Hoenn'),route=require('../routes/hoenn-rustboro-city.json'),key=JSON.stringify([route.id,'items','stone-letter']);
+     const loc=C.guideMapStepLocation(route,{keys:[key],action:{kind:'items',key}}),goal=Q.guideObjectiveDescriptor(ref,loc.goal),section='11_2';
+     const rows=['object0','object2'].map(key=>R.regionalActorRecords.find(r=>r.code==='BPEE'&&r.section===section&&r.key===key)),markers=rows.map(r=>regionalMarkerAnnotation('BPEE',section,r));
+     await page.evaluate(({section,goal,markers})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:goal.label},groups:{'Rustboro City':[section]},unit:1},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'BPEE',sectionId:section,payload:{sectionId:section,region:'BPEE',section:{bounds:[0,0,19,9],complete_terrain:true,cells:[{x:0,z:0,w:19,h:9}],markers},images:{}}}));
+      window.stoneScene=api.mount({host:document.querySelector('main'),regionName:'Hoenn',release,directory,client,guideTargets:{goal,roomRelease:release},onBack:()=>{},onLegacy:()=>{}});return stoneScene.open(section);
+     },{section,goal,markers});
+     await page.getByText(/speak to Mr. Stone on the third floor/).waitFor();
+     assert.equal(await page.locator('[data-guide-objective-pin],[data-guide-reference-path],[data-guide-scene-trigger]').count(),0);
+     await page.evaluate(()=>stoneScene.dispose());
+     const home=readFirst('Littleroot Town','Hoenn'),homeGoal=Q.guideObjectiveDescriptor(home,JSON.stringify([home.routeId,'items','mom-shoes']));
+     const mothers=Object.fromEntries(['1_0','1_2'].map(id=>[id,R.regionalActorRecords.filter(r=>r.code==='BPEE'&&r.section===id&&r.key==='object0').map(r=>regionalMarkerAnnotation('BPEE',id,r))]));
+     await page.evaluate(({homeGoal,mothers})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),names={'1_0':'Littleroot Town · Brendan’s house 1F','1_2':'Littleroot Town · May’s house 1F'},directory={names,groups:{'Littleroot Town':['1_0','1_2']},unit:1},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('?')[0].split('/').at(-1);return json({schema:1,release,region:'BPEE',sectionId:id,payload:{sectionId:id,region:'BPEE',section:{bounds:[0,0,12,10],complete_terrain:true,cells:[{x:0,z:0,w:12,h:10}],markers:mothers[id]},images:{}}});});
+      window.homeVariant=api.mount({host:document.querySelector('main'),regionName:'Hoenn',release,directory,client,guideTargets:{goal:homeGoal},onBack:()=>{},onLegacy:()=>{}});return homeVariant.open('1_0');
+     },{homeGoal,mothers});
+     for(const id of ['1_0','1_2']){
+      await page.getByLabel('Browse sections in this area').selectOption(id);
+      await page.getByRole('heading',{name:(id==='1_0'?'Littleroot Town · Brendan’s house 1F':'Littleroot Town · May’s house 1F')+' · '+id}).waitFor();
+      await page.locator('[data-guide-objective-pin]').waitFor();
+      assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     }
+     await page.evaluate(()=>homeVariant.dispose());
     }
     {
      const Q=require('../v5-map-npc-card.js'),ref=readFirst('Saffron City','Kanto'),section='14_2',goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'rooms','dojo-choice']));
