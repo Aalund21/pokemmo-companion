@@ -167,137 +167,151 @@
       "name": "Youngster Johnson",
       "team": [
         {
-          "species": null,
+          "species": "Ekans",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Ekans",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 34
         }
       ],
       "listedReward": 544,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Mansion&oldid=65864",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:pokemon-mansion:scientist-ted-2",
       "name": "Scientist Ted",
       "team": [
         {
-          "species": null,
+          "species": "Electrode",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Mansion&oldid=65864",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:pokemon-mansion:burglar-arnie-3",
       "name": "Burglar Arnie",
       "team": [
         {
-          "species": null,
+          "species": "Charmander",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Charmeleon",
           "level": 34
         }
       ],
       "listedReward": 1904,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Mansion&oldid=65864",
+      "sourceTableSection": "2F"
     },
     {
       "id": "npc:kanto:pokemon-mansion:burglar-simon-4",
       "name": "Burglar Simon",
       "team": [
         {
-          "species": null,
+          "species": "Ninetales",
           "level": 38
         }
       ],
       "listedReward": 2128,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Mansion&oldid=65864",
+      "sourceTableSection": "3F"
     },
     {
       "id": "npc:kanto:pokemon-mansion:scientist-braydon-5",
       "name": "Scientist Braydon",
       "team": [
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Magneton",
           "level": 33
         }
       ],
       "listedReward": 1584,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Mansion&oldid=65864",
+      "sourceTableSection": "3F"
     },
     {
       "id": "npc:kanto:pokemon-mansion:burglar-lewis-6",
       "name": "Burglar Lewis",
       "team": [
         {
-          "species": null,
+          "species": "Ponyta",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 34
         }
       ],
       "listedReward": 1904,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Mansion&oldid=65864",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:pokemon-mansion:scientist-ivan-7",
       "name": "Scientist Ivan",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Electrode",
           "level": 34
         }
       ],
       "listedReward": 1632,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon_Mansion&oldid=65864",
+      "sourceTableSection": "B1F"
     }
   ],
   "navigationNotes": [

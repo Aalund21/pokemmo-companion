@@ -59,206 +59,226 @@
       "name": "Swimmer Barry",
       "team": [
         {
-          "species": null,
+          "species": "Shellder",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Cloyster",
           "level": 31
         }
       ],
       "listedReward": 124,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "East of Islands"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East of Islands",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+      "sourceTableSection": "East of the Islands"
     },
     {
       "id": "npc:kanto:route-20:swimmer-darrin",
       "name": "Swimmer Darrin",
       "team": [
         {
-          "species": null,
+          "species": "Horsea",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Seadra",
           "level": 28
         }
       ],
       "listedReward": 112,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "East of Islands"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East of Islands",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+      "sourceTableSection": "East of the Islands"
     },
     {
       "id": "npc:kanto:route-20:swimmer-shirley",
       "name": "Swimmer Shirley",
       "team": [
         {
-          "species": null,
+          "species": "Horsea",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Seadra",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Seadra",
           "level": 30
         }
       ],
       "listedReward": 120,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "East of Islands"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East of Islands",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+      "sourceTableSection": "East of the Islands"
     },
     {
       "id": "npc:kanto:route-20:swimmer-tiffany",
       "name": "Swimmer Tiffany",
       "team": [
         {
-          "species": null,
+          "species": "Seaking",
           "level": 35
         }
       ],
       "listedReward": 140,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "East of Islands"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "East of Islands",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+      "sourceTableSection": "East of the Islands"
     },
     {
       "id": "npc:kanto:route-20:picnicker-irene",
       "name": "Picnicker Irene",
       "team": [
         {
-          "species": null,
+          "species": "Horsea",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Seel",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 30
         }
       ],
       "listedReward": 600,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "West of Islands"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "West of Islands",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+      "sourceTableSection": "West of the Islands"
     },
     {
       "id": "npc:kanto:route-20:bird-keeper-roger",
       "name": "Bird Keeper Roger",
       "team": [
         {
-          "species": null,
+          "species": "Noctowl",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Fearow",
           "level": 30
         }
       ],
       "listedReward": 960,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "West of Islands"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "West of Islands",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+      "sourceTableSection": "West of the Islands"
     },
     {
       "id": "npc:kanto:route-20:swimmer-nora",
       "name": "Swimmer Nora",
       "team": [
         {
-          "species": null,
+          "species": "Shellder",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Cloyster",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Corsola",
           "level": 30
         }
       ],
       "listedReward": 120,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "West of Islands"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "West of Islands",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+      "sourceTableSection": "West of the Islands"
     },
     {
       "id": "npc:kanto:route-20:swimmer-dean",
       "name": "Swimmer Dean",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 35
         }
       ],
       "listedReward": 140,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "West of Islands"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "West of Islands",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+      "sourceTableSection": "West of the Islands"
     },
     {
       "id": "npc:kanto:route-20:picnicker-missy",
       "name": "Picnicker Missy",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 31
         }
       ],
       "listedReward": 620,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "West of Islands"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "West of Islands",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+      "sourceTableSection": "West of the Islands"
     },
     {
       "id": "npc:kanto:route-20:swimmer-melissa",
       "name": "Swimmer Melissa",
       "team": [
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 31
         }
       ],
       "listedReward": 124,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "floor": "West of Islands"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "West of Islands",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_20&oldid=66603",
+      "sourceTableSection": "West of the Islands"
     }
   ],
   "navigationNotes": [

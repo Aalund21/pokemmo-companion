@@ -110,126 +110,133 @@
       "name": "Hiker Devin",
       "team": [
         {
-          "species": null,
+          "species": "Dunsparce",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Shuckle",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Dunsparce",
           "level": 31
         }
       ],
       "listedReward": 1400,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_47&oldid=66516"
     },
     {
       "id": "npc:johto:route-47:camper-grant",
       "name": "Camper Grant",
       "team": [
         {
-          "species": null,
+          "species": "Skiploom",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Marill",
           "level": 30
         }
       ],
       "listedReward": 544,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_47&oldid=66516"
     },
     {
       "id": "npc:johto:route-47:bird-keeper-josh",
       "name": "Bird Keeper Josh",
       "team": [
         {
-          "species": null,
+          "species": "Fearow",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Skarmory",
           "level": 36
         }
       ],
       "listedReward": 1152,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_47&oldid=66516"
     },
     {
       "id": "npc:johto:route-47:swimmer-esteban",
       "name": "Swimmer Esteban",
       "team": [
         {
-          "species": null,
+          "species": "Poliwhirl",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Golduck",
           "level": 34
         }
       ],
       "listedReward": 576,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_47&oldid=66516"
     },
     {
       "id": "npc:johto:route-47:double-team-thom-kae",
       "name": "Double Team Thom & Kae",
       "team": [
         {
-          "species": null,
+          "species": "Magmar",
           "level": 36
         },
         {
-          "species": null,
+          "species": "Electabuzz",
           "level": 36
         }
       ],
       "listedReward": 2560,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_47&oldid=66516"
     },
     {
       "id": "npc:johto:route-47:pokefan-trevor",
       "name": "Pokéfan Trevor",
       "team": [
         {
-          "species": null,
+          "species": "Psyduck",
           "level": 33
         }
       ],
       "listedReward": 2112,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_47&oldid=66516"
     },
     {
       "id": "npc:johto:route-47:young-couple-duff-eda",
       "name": "Young Couple Duff & Eda",
       "team": [
         {
-          "species": null,
+          "species": "Cloyster",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Onix",
           "level": 31
         }
       ],
       "listedReward": 1984,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_47&oldid=66516"
     }
   ],
   "navigationNotes": [

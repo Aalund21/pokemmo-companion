@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,535);
- assert.equal(new Set(records.map(r=>r.key)).size,535);
+ assert.equal(records.length,538);
+ assert.equal(new Set(records.map(r=>r.key)).size,538);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -2921,4 +2921,24 @@ test('four original Unova role markers preserve dialogue, minigame and gift scop
   for(const gift of gifts)assert.equal(a.gifts.filter(i=>i.id===gift).length,1);
  }
  assert.match(ref('Village Bridge').npcs.find(n=>n.id.endsWith(':fish-request')).role,/two Dive Balls/);
+});
+
+test('Undella villa two-phase reference is one interaction and Gracidea is a separate Center role',()=>{
+ const R=require('../beta-map-content-links.cjs'),rows=[
+ ['Undella Town','412:actor:0','draco-villa-first-battle','Optional battle'],
+ ['Undella Town','414:actor:1','draco-villa-first-battle','Optional battle'],
+ ['Lacunosa Town','407:actor:7','shaymin-request','Show a Pokémon']
+ ];
+ for(const [area,key,suffix,kind] of rows){
+  const a=ref(area),id='interaction:'+a.routeId+':'+suffix,r=R.records.find(r=>r.area===area&&r.key===key);
+  assert(r);assert.equal(r.id,id);assert.equal(r.referenceMapOnly,true);
+  assert.equal(a.npcs.filter(n=>n.id===id&&n.kind===kind).length,1);
+  const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor},m=R.markerAnnotation(area,key,r.type,native);
+  assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceKind,'interaction');assert.equal(a.mapInteractionLinks[key].id,id);
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,script:r.script+1}),{});
+ }
+ const a=ref('Undella Town');assert.equal(a.mapInteractionLinks['412:actor:0'].id,a.mapInteractionLinks['414:actor:1'].id);
+ assert.notEqual(a.mapInteractionLinks['414:actor:0'].id,a.mapInteractionLinks['414:actor:1'].id);
+ assert.match(ref('Lacunosa Town').npcs.find(n=>n.id.endsWith(':shaymin-request')).role,/does not by itself unlock Sky Forme/);
 });

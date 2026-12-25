@@ -84,180 +84,190 @@
       "name": "Youngster Eddie",
       "team": [
         {
-          "species": null,
+          "species": "Ekans",
           "level": 21
         }
       ],
       "listedReward": 336,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_11&oldid=60712"
     },
     {
       "id": "npc:kanto:route-11:gamer-hugo",
       "name": "Gamer Hugo",
       "team": [
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 18
         }
       ],
       "listedReward": 1008,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_11&oldid=60712"
     },
     {
       "id": "npc:kanto:route-11:youngster-dillon",
       "name": "Youngster Dillon",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 19
         }
       ],
       "listedReward": 304,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_11&oldid=60712"
     },
     {
       "id": "npc:kanto:route-11:youngster-dave",
       "name": "Youngster Dave",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♂",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Nidorino",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_11&oldid=60712"
     },
     {
       "id": "npc:kanto:route-11:engineer-bernie",
       "name": "Engineer Bernie",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Magneton",
           "level": 18
         }
       ],
       "listedReward": 864,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_11&oldid=60712"
     },
     {
       "id": "npc:kanto:route-11:gamer-jasper",
       "name": "Gamer Jasper",
       "team": [
         {
-          "species": null,
+          "species": "Oddish",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Bellsprout",
           "level": 18
         }
       ],
       "listedReward": 1008,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_11&oldid=60712"
     },
     {
       "id": "npc:kanto:route-11:engineer-braxton",
       "name": "Engineer Braxton",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 21
         }
       ],
       "listedReward": 1008,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_11&oldid=60712"
     },
     {
       "id": "npc:kanto:route-11:gamer-darian",
       "name": "Gamer Darian",
       "team": [
         {
-          "species": null,
+          "species": "Vulpix",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 18
         }
       ],
       "listedReward": 1008,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_11&oldid=60712"
     },
     {
       "id": "npc:kanto:route-11:youngster-yasu",
       "name": "Youngster Yasu",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 17
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_11&oldid=60712"
     },
     {
       "id": "npc:kanto:route-11:gamer-dirk",
       "name": "Gamer Dirk",
       "team": [
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 18
         }
       ],
       "listedReward": 1008,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_11&oldid=60712"
     }
   ],
   "navigationNotes": [

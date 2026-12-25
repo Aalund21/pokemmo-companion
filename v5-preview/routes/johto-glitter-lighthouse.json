@@ -98,195 +98,213 @@
       "name": "Gentleman Alfred",
       "team": [
         {
-          "species": null,
+          "species": "Noctowl",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Noctowl",
           "level": 27
         }
       ],
       "listedReward": 2700,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glitter_Lighthouse&oldid=65999",
+      "sourceTableSection": "2F"
     },
     {
       "id": "npc:johto:glitter-lighthouse:sailor-huey",
       "name": "Sailor Huey",
       "team": [
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Poliwhirl",
           "level": 27
         }
       ],
       "listedReward": 864,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "2F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "2F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glitter_Lighthouse&oldid=65999",
+      "sourceTableSection": "2F"
     },
     {
       "id": "npc:johto:glitter-lighthouse:bird-keeper-theo",
       "name": "Bird Keeper Theo",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Pidgeotto",
           "level": 25
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glitter_Lighthouse&oldid=65999",
+      "sourceTableSection": "3F"
     },
     {
       "id": "npc:johto:glitter-lighthouse:sailor-kent",
       "name": "Sailor Kent",
       "team": [
         {
-          "species": null,
+          "species": "Krabby",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Krabby",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Croconaw",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glitter_Lighthouse&oldid=65999",
+      "sourceTableSection": "3F"
     },
     {
       "id": "npc:johto:glitter-lighthouse:bird-keeper-denis",
       "name": "Bird Keeper Denis",
       "team": [
         {
-          "species": null,
+          "species": "Spearow",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Spearow",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Fearow",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "3F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "3F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glitter_Lighthouse&oldid=65999",
+      "sourceTableSection": "3F"
     },
     {
       "id": "npc:johto:glitter-lighthouse:gentleman-preston",
       "name": "Gentleman Preston",
       "team": [
         {
-          "species": null,
+          "species": "Quilava",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 26
         }
       ],
       "listedReward": 3100,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "4F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "4F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glitter_Lighthouse&oldid=65999",
+      "sourceTableSection": "4F"
     },
     {
       "id": "npc:johto:glitter-lighthouse:lass-connie",
       "name": "Lass Connie",
       "team": [
         {
-          "species": null,
+          "species": "Bayleef",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Marill",
           "level": 26
         }
       ],
       "listedReward": 496,
       "rematchListed": false,
-      "teamStatus": "Two level-26 slots confirmed from supplied PDF; species unresolved",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "4F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "4F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glitter_Lighthouse&oldid=65999",
+      "sourceTableSection": "4F"
     },
     {
       "id": "npc:johto:glitter-lighthouse:sailor-terrell",
       "name": "Sailor Terrell",
       "team": [
         {
-          "species": null,
+          "species": "Politoed",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "5F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "5F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glitter_Lighthouse&oldid=65999",
+      "sourceTableSection": "5F"
     },
     {
       "id": "npc:johto:glitter-lighthouse:sailor-ernest",
       "name": "Sailor Ernest",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Poliwhirl",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in rendered source cards",
-      "rewardStatus": "Source-listed reward; actual payout unverified",
-      "floor": "5F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "5F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glitter_Lighthouse&oldid=65999",
+      "sourceTableSection": "5F"
     }
   ],
   "navigationNotes": [

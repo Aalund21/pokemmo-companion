@@ -93,196 +93,206 @@
       "name": "Cue Ball Isaiah",
       "team": [
         {
-          "species": null,
+          "species": "Machamp",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 29
         }
       ],
       "listedReward": 696,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_17&oldid=61321"
     },
     {
       "id": "npc:kanto:route-17:biker-virgil",
       "name": "Biker Virgil",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 28
         }
       ],
       "listedReward": 560,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_17&oldid=61321"
     },
     {
       "id": "npc:kanto:route-17:cue-ball-raul",
       "name": "Cue Ball Raul",
       "team": [
         {
-          "species": null,
+          "species": "Mankey",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Primeape",
           "level": 29
         }
       ],
       "listedReward": 696,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_17&oldid=61321"
     },
     {
       "id": "npc:kanto:route-17:biker-billy",
       "name": "Biker Billy",
       "team": [
         {
-          "species": null,
+          "species": "Muk",
           "level": 33
         }
       ],
       "listedReward": 660,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_17&oldid=61321"
     },
     {
       "id": "npc:kanto:route-17:biker-nikolas",
       "name": "Biker Nikolas",
       "team": [
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 29
         }
       ],
       "listedReward": 580,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_17&oldid=61321"
     },
     {
       "id": "npc:kanto:route-17:cue-ball-jamal",
       "name": "Cue Ball Jamal",
       "team": [
         {
-          "species": null,
+          "species": "Mankey",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Mankey",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Machamp",
           "level": 26
         }
       ],
       "listedReward": 624,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_17&oldid=61321"
     },
     {
       "id": "npc:kanto:route-17:cue-ball-zeek",
       "name": "Cue Ball Zeek",
       "team": [
         {
-          "species": null,
+          "species": "Machoke",
           "level": 33
         }
       ],
       "listedReward": 792,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_17&oldid=61321"
     },
     {
       "id": "npc:kanto:route-17:cue-ball-corey",
       "name": "Cue Ball Corey",
       "team": [
         {
-          "species": null,
+          "species": "Machoke",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Primeape",
           "level": 29
         }
       ],
       "listedReward": 696,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_17&oldid=61321"
     },
     {
       "id": "npc:kanto:route-17:biker-jaxon",
       "name": "Biker Jaxon",
       "team": [
         {
-          "species": null,
+          "species": "Weezing",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Muk",
           "level": 29
         }
       ],
       "listedReward": 580,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_17&oldid=61321"
     },
     {
       "id": "npc:kanto:route-17:biker-william",
       "name": "Biker William",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 25
         }
       ],
       "listedReward": 500,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_17&oldid=61321"
     }
   ],
   "navigationNotes": [

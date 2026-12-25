@@ -82,146 +82,153 @@
       "name": "Fisherman Barni",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Qwilfish",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Krabby",
           "level": 25
         }
       ],
       "listedReward": 900,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_40&oldid=60796"
     },
     {
       "id": "npc:johto:route-40:fisherman-peppe",
       "name": "Fisherman Peppe",
       "team": [
         {
-          "species": null,
+          "species": "Remoraid",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Octillery",
           "level": 27
         }
       ],
       "listedReward": 972,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_40&oldid=60796"
     },
     {
       "id": "npc:johto:route-40:swimmer-simon",
       "name": "Swimmer Simon",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 27
         }
       ],
       "listedReward": 320,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_40&oldid=60796"
     },
     {
       "id": "npc:johto:route-40:swimmer-elaine",
       "name": "Swimmer Elaine",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Mantine",
           "level": 27
         }
       ],
       "listedReward": 336,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_40&oldid=60796"
     },
     {
       "id": "npc:johto:route-40:fisherman-ioel",
       "name": "Fisherman Ioel",
       "team": [
         {
-          "species": null,
+          "species": "Corsola",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Corsola",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Corsola",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Corsola",
           "level": 26
         }
       ],
       "listedReward": 972,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_40&oldid=60796"
     },
     {
       "id": "npc:johto:route-40:swimmer-paula",
       "name": "Swimmer Paula",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Shellder",
           "level": 27
         }
       ],
       "listedReward": 304,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_40&oldid=60796"
     },
     {
       "id": "npc:johto:route-40:swimmer-randall",
       "name": "Swimmer Randall",
       "team": [
         {
-          "species": null,
+          "species": "Shellder",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Shellder",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Croconaw",
           "level": 26
         }
       ],
       "listedReward": 288,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Community-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_40&oldid=60796"
     }
   ],
   "navigationNotes": [

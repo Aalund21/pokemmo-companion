@@ -77,116 +77,122 @@
       "name": "Camper Spencer",
       "team": [
         {
-          "species": null,
+          "species": "Aipom",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Sandslash",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 28
         }
       ],
       "listedReward": 464,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_43&oldid=66559"
     },
     {
       "id": "npc:johto:route-43:picnicker-tiffany",
       "name": "Picnicker Tiffany",
       "team": [
         {
-          "species": null,
+          "species": "Clefairy",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Skiploom",
           "level": 26
         }
       ],
       "listedReward": 336,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_43&oldid=66559"
     },
     {
       "id": "npc:johto:route-43:pok-maniac-brent",
       "name": "Poké Maniac Brent",
       "team": [
         {
-          "species": null,
+          "species": "Nidorina",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Nidorino",
           "level": 24
         }
       ],
       "listedReward": 1536,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_43&oldid=66559"
     },
     {
       "id": "npc:johto:route-43:pok-maniac-beckett",
       "name": "Poké Maniac Beckett",
       "team": [
         {
-          "species": null,
+          "species": "Slowbro",
           "level": 28
         }
       ],
       "listedReward": 1568,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_43&oldid=66559"
     },
     {
       "id": "npc:johto:route-43:pok-maniac-ron",
       "name": "Poké Maniac Ron",
       "team": [
         {
-          "species": null,
+          "species": "Nidoking",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Nidorino",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Nidoran♂",
           "level": 25
         }
       ],
       "listedReward": 1512,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_43&oldid=66559"
     },
     {
       "id": "npc:johto:route-43:fisherman-marvin",
       "name": "Fisherman Marvin",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 26
         }
       ],
       "listedReward": 480,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_43&oldid=66559"
     }
   ],
   "navigationNotes": [

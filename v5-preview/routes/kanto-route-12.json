@@ -109,152 +109,160 @@
       "name": "Fisherman Ned",
       "team": [
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Chinchou",
           "level": 22
         }
       ],
       "listedReward": 792,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_12&oldid=61269"
     },
     {
       "id": "npc:kanto:route-12:fisherman-chip",
       "name": "Fisherman Chip",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 24
         }
       ],
       "listedReward": 864,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_12&oldid=61269"
     },
     {
       "id": "npc:kanto:route-12:fisherman-hank",
       "name": "Fisherman Hank",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 27
         }
       ],
       "listedReward": 972,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_12&oldid=61269"
     },
     {
       "id": "npc:kanto:route-12:fisherman-elliot",
       "name": "Fisherman Elliot",
       "team": [
         {
-          "species": null,
+          "species": "Horsea",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Shellder",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 21
         }
       ],
       "listedReward": 756,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_12&oldid=61269"
     },
     {
       "id": "npc:kanto:route-12:young-couple-gia-jes",
       "name": "Young Couple Gia & Jes",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♀",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Nidoran♂",
           "level": 24
         }
       ],
       "listedReward": 672,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_12&oldid=61269"
     },
     {
       "id": "npc:kanto:route-12:rocker-luca",
       "name": "Rocker Luca",
       "team": [
         {
-          "species": null,
+          "species": "Electrode",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 29
         }
       ],
       "listedReward": 696,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_12&oldid=61269"
     },
     {
       "id": "npc:kanto:route-12:camper-justin",
       "name": "Camper Justin",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♂",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Nidorino",
           "level": 29
         }
       ],
       "listedReward": 580,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_12&oldid=61269"
     },
     {
       "id": "npc:kanto:route-12:fisherman-andrew",
       "name": "Fisherman Andrew",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Qwilfish",
           "level": 24
         }
       ],
       "listedReward": 864,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_12&oldid=61269"
     }
   ],
   "navigationNotes": [
