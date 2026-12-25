@@ -916,3 +916,27 @@ test('Kanto and Sinnoh League map prior uses only a replay-validated current att
   assert.equal(L.guideReferencePrior(h,run,route,ordered.at(-1),now),null);
  }
 });
+
+
+test('Sinnoh first League entry is an explicit active attempt, not a prior loss or guessed current position',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),L=require('../v5-league-attempts.js'),fs=require('node:fs'),path=require('node:path');
+ const route=require('../routes/sinnoh-pokemon-league.json'),d=L.definition(route),run={id:'aaron-entry',startedAt:1000},now=2000,aaron=d.elite[0];
+ assert.equal(L.guideReferenceEntry([],run,route,aaron,now),false);
+ let h=L.apply([],run,route,{kind:'start',eventId:'start',at:1001,note:'started',confirmed:true,rosterConfirmed:true},now);
+ assert.equal(L.guideReferenceEntry(h,run,route,aaron,now),true);assert.equal(L.guideReferenceEntry(h,run,route,d.elite[1],now),false);assert.equal(L.guideReferenceEntry(h,{...run,id:'other'},route,aaron,now),false);
+ const lost=L.apply(h,run,route,{kind:'loss',eventId:'loss',opponent:aaron,at:1002,note:'lost',confirmed:true},now);assert.equal(L.guideReferenceEntry(lost,run,route,aaron,now),false);
+ const restarted=L.apply(lost,run,route,{kind:'start',eventId:'restart',at:1003,note:'restart',confirmed:true,rosterConfirmed:true},now);assert.equal(L.guideReferenceEntry(restarted,run,route,aaron,now),true);
+ h=L.apply(h,run,route,{kind:'victory',eventId:'win',opponent:aaron,at:1002,note:'won',confirmed:true},now);assert.equal(L.guideReferenceEntry(h,run,route,aaron,now),false);
+ const ref=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'))('Pokémon League','Sinnoh');
+ const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([route.id,'trainers',aaron])),row=R.regionalActorRecords.find(x=>x.code==='CPUE'&&x.section==='177'&&x.key===goal.key&&x.trainerId===goal.id);assert(row);
+ const marker=R.regionalMarkerAnnotation('CPUE','177',{...row,nativeFacingMode:'fixed movement type',nativeInitialFacing:'south'});
+ const w=(key,x,z,target,arrival)=>({type:'warp',key,x,z,target,arrival,status:'linked'}),room=markers=>({bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],walkGridUnit:32,walkGrid:Buffer.alloc(1024,3).toString('base64'),markers});
+ const sections={'175':room([w('w0',11,2,'176',[4,15])]),'176':room([w('w1',4,15,'175',[11,2]),w('w0',4,2,'177',[8,11]),{type:'coordinate',key:'c0',x:4,z:11,width:1,length:1,script:3,variable:16384,value:0}]),'177':room([w('w1',8,11,'176',[4,2]),marker])};
+ const directory={unit:32,names:{175:'Pokémon League · North Pokémon Center 1F',176:'Pokémon League · Elevator to Aaron',177:'Pokémon League · Aaron room'},groups:{'Pokémon League':['175','176','177']}},targets={goal,hasPrior:true,leagueEntry:true},opts={client:{async section(_,s){return {section:sections[s]}}},region:'CPUE',release,directory,targets,matcher:Q.guideObjectiveMarker,areaResolver:Q.regionalAreaName};
+ const plan=await V.planGuideEntranceConnection(opts);assert.equal(plan?.leagueEntry,true);assert.equal(plan?.to,'177');assert.equal(plan?.back?.key,'w1');
+ assert.equal(await V.planGuideEntranceConnection({...opts,targets:{goal,hasPrior:true}}),null);
+ assert.equal(await V.planGuideEntranceConnection({...opts,targets:{...targets,prior:goal}}),null);
+ for(const [obj,prop,value] of [[sections['175'].markers[0],'conditional',true],[sections['176'].markers[2],'script',4],[sections['177'].markers[0],'x',9],[sections['177'],'complete_terrain',false]]){const before=obj[prop];obj[prop]=value;assert.equal(await V.planGuideEntranceConnection(opts),null);obj[prop]=before;}
+ sections['176'].markers.push({...sections['176'].markers[2],key:'c9'});assert.equal(await V.planGuideEntranceConnection(opts),null);sections['176'].markers.pop();
+ sections['177'].walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuideEntranceConnection(opts),null);
+});

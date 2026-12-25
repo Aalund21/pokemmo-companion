@@ -162,6 +162,7 @@ async function loadGuideTargets(region,area,signal){
   const destination=card.guideObjectiveDescriptor(ref,goal);
   if(!destination)return null;
   const targets={goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal')),hasPrior:q.get('hasPrior')==='1'||q.has('fromGoal')};
+  if(region==='Sinnoh'&&q.get('leagueEntry')==='1'&&!q.has('fromGoal')&&destination.kind==='trainers'&&destination.id==='npc:sinnoh:pokemon-league:elite-four-aaron')targets.leagueEntry=true;
   const source=q.get('arrivalFrom'),arrivalKey=q.get('arrivalGoal'),parsed=card.parseGuideObjective(arrivalKey);
   if(region!=='Unova'&&!targets.prior&&!q.has('fromGoal')&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&window.V5IncrementalMapViewer?.guideArrivalCandidate(region,source,parsed[2],destination)){
    try{
@@ -196,7 +197,7 @@ async function openSelectiveRegion(name,target=null){
   }else if(guideTargets&&guideTargets.goal.kind!=='exits'&&guideTargets.goal.kind!=='rooms'&&!variantSections){
    const arrivalJourney=guideTargets.arrival?await viewer.planGuideArrivalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal}):null;
    if(arrivalJourney)guideTargets={...guideTargets,arrivalJourney};
-   else if(!guideTargets.hasPrior){
+   else if(!guideTargets.hasPrior||guideTargets.leagueEntry){
     const entranceJourney=await viewer.planGuideEntranceConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
     if(entranceJourney)guideTargets={...guideTargets,entranceJourney};
    }
