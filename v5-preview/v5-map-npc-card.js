@@ -208,6 +208,35 @@ function trainerStoryRole(m,ref,link,trainer){
  if(rows.length!==1)return null;const n=rows[0];
  return n.name===roleName&&n.kind===roleKind&&n.source===roleSource&&typeof n.role==='string'&&n.role.trim()&&typeof n.location==='string'&&n.location.trim()&&Array.isArray(n.itemIds)&&n.itemIds.length===0?n:null;
 }
+// A single actor may start a documented uninterrupted battle sequence.
+// Do not assign separate tile positions or infer a sequence from nearby trainers.
+function reviewedTrainerSequence(m,ref,link){
+ if(link.trainerSequenceId!=='hoenn-winstrate-family'||ref.routeId!=='hoenn:route-111'||ref.region!=='Hoenn'||ref.area!=='Route 111'||m.sectionId!=='0_26'||m.key!=='object0'||m.referenceTrainer!==true||m.script!=='unresolved'||link.name!=='Winstrate Victor'||link.trainerId!=='npc:hoenn:route-111:winstrate-victor'||!Array.isArray(ref.trainers))return null;
+ const src='https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_111&oldid=69699';
+ const names=['Victor','Victoria','Vivi','Vicky'];const rows=[];
+ for(const name of names){
+  const id='npc:hoenn:route-111:winstrate-'+name.toLowerCase(),identity={name:'Winstrate '+name,floor:'Winstrate House'};
+  if(!reviewedTrainerIdentityMatch(ref.trainers,id,identity))return null;
+  const row=ref.trainers.find(t=>t.id===id);
+  if(row.source!==src)return null;
+  rows.push(row);
+ }
+ return rows;
+}
+// Original Route 22 uses the same conditional actor for two distinct visits.
+// The early and late encounters are alternatives in time, never a consecutive battle sequence.
+function reviewedTrainerPhases(m,ref,link){
+ if(link.trainerPhaseId!=='kanto-route22-rival'||ref.routeId!=='kanto:route-22'||ref.region!=='Kanto'||ref.area!=='Route 22'||m.sectionId!=='3_41'||m.key!=='object0'||m.referenceTrainer!==true||m.referenceMapOnly!==true||m.script!=='unresolved'||link.name!=='Rival Gary (Route 22)'||link.trainerId!=='npc:kanto:route-22:gary-early'||!Array.isArray(ref.trainers))return null;
+ const rows=[];
+ for(const [phase,name] of [['early','Rival Gary (optional)'],['late','Rival Gary (required)']]){
+  const id='npc:kanto:route-22:gary-'+phase;
+  if(!reviewedTrainerIdentityMatch(ref.trainers,id,{name,floor:null}))return null;
+  const row=ref.trainers.find(t=>t.id===id);
+  if(row.variantSource!=='https://pokemmo.shoutwiki.com/wiki/Gary'||!Array.isArray(row.teamVariants)||row.teamVariants.length!==3||new Set(row.teamVariants.map(v=>v.starter)).size!==3||!['Squirtle','Bulbasaur','Charmander'].every(starter=>row.teamVariants.some(v=>v.starter===starter)))return null;
+  rows.push(row);
+ }
+ return rows;
+}
 function regionalInteractionCandidate(m,ref){
  if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||(!Number.isInteger(m.script)&&m.script!=='unresolved'))return null;
  const link=ref?.mapInteractionLinks?.[m.sectionId+':'+m.key];
@@ -240,9 +269,11 @@ function regionalInteractionCandidate(m,ref){
  if(link.trainerSignature&&!trainerSignatureMatch(ref.trainers,link.trainerId,link.trainerSignature))return null;
   if(link.reviewedTrainerIdentity&&!reviewedTrainerIdentityMatch(ref.trainers,link.trainerId,link.reviewedTrainerIdentity))return null;
  const storyRole=trainerStoryRole(m,ref,link,trainers[0]);
+ const sequence=reviewedTrainerSequence(m,ref,link);
+ const phases=reviewedTrainerPhases(m,ref,link);
  const {sourceListedStock,...scopedLink}=link;
  const directStock=m.referenceStock===true?serviceStockData({sourceListedStock}):null;
- return gifts.every(g=>g.length===1)?{...scopedLink,gifts:gifts.map(g=>g[0]),trainer:trainers[0],...(storyRole?{storyRole}:{}),...(npc?{npc}:{}),...(tradeRef?{trade:tradeRef}:{}),...(shops.length?{shops}:{}),...(directStock?{sourceListedStock:directStock}:{})}:null;
+ return gifts.every(g=>g.length===1)?{...scopedLink,gifts:gifts.map(g=>g[0]),trainer:trainers[0],...(sequence?{trainerSequence:sequence}:{}),...(phases?{trainerPhases:phases}:{}),...(storyRole?{storyRole}:{}),...(npc?{npc}:{}),...(tradeRef?{trade:tradeRef}:{}),...(shops.length?{shops}:{}),...(directStock?{sourceListedStock:directStock}:{})}:null;
 }
 // A Guide destination is a canonical objective in one exact area, not a
 // fuzzy trainer name or floor hint. Multiple native candidates fail closed.
@@ -688,8 +719,8 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  function source(p,s){const url=typeof s==='string'?s:s?.url;if(typeof url!=='string'||!/^https:\/\/[^\s]+$/i.test(url))return;const a=el('a','Source reference',p);a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
  function roster(p,team){if(!Array.isArray(team)||!team.length){note(p,'Roster not established.');return}const grid=el('div','',p);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px';for(const mon of team){const b=el('div','',grid);b.style.cssText='border:1px solid #334b59;border-radius:7px;padding:7px;min-width:0;overflow-wrap:anywhere';el('strong',mon.species||'Unknown Pokémon',b);note(b,mon.level!=null?'Lv '+mon.level:mon.levelRange?'Lv '+mon.levelRange.min+'–'+mon.levelRange.max:'Level unknown');fact(b,'Moves',mon.moves);fact(b,'Ability',mon.ability);fact(b,'Held item',mon.heldItem);fact(b,'Hidden Power',mon.hiddenPowerType)}}
  function reward(n){return Number.isInteger(n)?'¥'+n.toLocaleString('en-US'):'Unknown'}
- function trainer(p,t,ref){
-  el('h3','Battle',p);fact(p,'Location',t.location||t.floor);fact(p,'Requirements',t.requires);fact(p,'Listed reward',reward(t.listedReward));fact(p,'Rematch',t.rematchListed===true?'Listed':t.rematchListed===false?'Not listed':'Unknown');note(p,t.teamStatus);note(p,t.rewardStatus);note(p,t.note||t.notes);
+ function trainer(p,t,ref,heading='Battle'){
+  el('h3',heading,p);fact(p,'Location',t.location||t.floor);fact(p,'Requirements',t.requires);fact(p,'Listed reward',reward(t.listedReward));fact(p,'Rematch',t.rematchListed===true?'Listed':t.rematchListed===false?'Not listed':'Unknown');note(p,t.teamStatus);note(p,t.rewardStatus);note(p,t.note||t.notes);
   const stages=[{...t,stage:'Initial / listed battle'},...(t.teamVariants||[]).map(v=>({...v,stage:'Starter: '+(v.starter||'unknown')+(v.opponent?' · '+v.opponent:'')})),...(t.conditionalStoryRosters||[]).map(v=>({...v,stage:v.stage||v.condition||v.label||'Conditional story roster'})),...(t.rematchStages||[])];
   const select=el('select','',p);select.setAttribute('aria-label','NPC battle stage');select.style.cssText='font:inherit;width:100%;max-width:100%;padding:7px;margin:4px 0';stages.forEach((st,i)=>{const o=el('option',val(st.stage||'Listed battle '+(i+1)),select);o.value=String(i)});select.hidden=stages.length===1;
   const stageBody=el('div','',p);const render=()=>{const st=stages[Number(select.value)||0];stageBody.replaceChildren();fact(stageBody,'Format',st.format);fact(stageBody,'Scaling',st.scaling||'Exact scaling not established');fact(stageBody,'Condition',st.condition||st.requirements||st.requires);if(st!==stages[0])fact(stageBody,'Listed reward',reward(st.listedReward));fact(stageBody,'Trainer items',st.trainerItems);note(stageBody,st.rotation);roster(stageBody,st.team);source(stageBody,st.source||t.source||ref.source)};select.onchange=render;render();
@@ -749,7 +780,13 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
     note(body,'Interaction reference matched to this native marker. Current placement and behavior are unverified.');
     note(body,interaction.evidence);source(body,interaction.source);
     if(interaction.storyRole){fact(body,'Story interaction',interaction.storyRole.role);note(body,interaction.storyRole.verification);if(interaction.storyRole.source!==interaction.source)source(body,interaction.storyRole.source);}
-    if(interaction.trainer)trainer(body,interaction.trainer,ref);
+    if(interaction.trainerSequence){
+     note(body,'Four consecutive family battles. No healing break between the listed battles.');
+     for(const [i,t] of interaction.trainerSequence.entries())trainer(body,t,ref,(i+1)+'. '+t.name);
+    }else if(interaction.trainerPhases){
+     note(body,'Two separate visits. The first is optional; the second is required after eight badges.');
+     for(const t of interaction.trainerPhases)trainer(body,t,ref,t.name);
+    }else if(interaction.trainer)trainer(body,interaction.trainer,ref);
     for(const g of interaction.gifts)gift(body,g,ref);
     serviceStock(body,interaction);
     if(interaction.trade)trade(body,interaction.trade,interaction.trade.source!==interaction.source);

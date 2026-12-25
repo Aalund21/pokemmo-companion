@@ -1226,7 +1226,15 @@
     el('strong',title,info);
     el('span',' · Tile '+m.x+', '+m.z,info);
    }
+   const displayedActorAliases=new Set();
    for(const m of nativeMarkers){
+    // Conditional original variants of the same reviewed actor can share a tile.
+    // Keep distinct positions and distinct identities; never collapse generic NPCs.
+    if(m.referenceCandidate===true&&m.referenceTrainer===true&&m.referenceMapOnly===true&&m.referenceKind==='interaction'&&typeof m.referenceActorAliasGroup==='string'){
+     const alias=JSON.stringify([m.referenceActorAliasGroup,m.referenceLabel,m.referenceSource,m.x,m.z,m.graphics]);
+     if(displayedActorAliases.has(alias))continue;
+     displayedActorAliases.add(alias);
+    }
     // Hide the reviewed moving actor's off-scene staging tile in Guide;
     // its sprite appears below the map instead. Normal map stays unchanged.
     if(m===sceneActor||m===sceneAlternate||m.referenceInactiveTide===true||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;

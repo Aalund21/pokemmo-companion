@@ -304,9 +304,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,2027);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1486);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1436);
+ assert.equal(regionalActorRecords.length,2036);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1495);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1440);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -545,7 +545,7 @@ test('area-indexed actor links are identical to exact full-registry filtering, i
    const directStock=r.directMartStock===true?sourceListedMartStock(route.region,route.name,'mart'):null;
    const sameId=areaNpcs.filter(n=>r.giftNpcAliasId&&n.id===r.giftNpcAliasId),n=sameId[0];
    const alias=sameId.length===1&&!r.npcId&&!r.trainerId&&!r.shopName&&!r.tradeId&&r.giftIds.length&&n.name===r.name&&n.source===r.giftNpcAliasSource&&Array.isArray(n.itemIds)&&JSON.stringify([...n.itemIds].sort())===JSON.stringify([...r.giftIds].sort())?n:null;
-   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId,...(r.trainerSignature?{trainerSignature:r.trainerSignature}:{}),...(r.reviewedTrainerIdentity?{reviewedTrainerIdentity:r.reviewedTrainerIdentity}:{})}:{}),...(r.npcId?{npcId:r.npcId}:{}),...(alias?{giftNpcAliasId:alias.id,giftNpcAliasSource:alias.source}:{}),...(trade?{tradeId:trade.id,tradeSource:trade.source,tradeInput:trade.input,tradeName:trade.name}:{}),...(shop?{shopName:r.shopName,shopFloor:r.shopFloor||null}:{}),...(directStock?{sourceListedStock:directStock}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
+   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId,...(r.trainerSignature?{trainerSignature:r.trainerSignature}:{}),...(r.reviewedTrainerIdentity?{reviewedTrainerIdentity:r.reviewedTrainerIdentity}:{})}:{}),...(r.trainerSequenceId?{trainerSequenceId:r.trainerSequenceId}:{}),...(r.trainerPhaseId?{trainerPhaseId:r.trainerPhaseId}:{}),...(r.npcId?{npcId:r.npcId}:{}),...(alias?{giftNpcAliasId:alias.id,giftNpcAliasSource:alias.source}:{}),...(trade?{tradeId:trade.id,tradeSource:trade.source,tradeInput:trade.input,tradeName:trade.name}:{}),...(shop?{shopName:r.shopName,shopFloor:r.shopFloor||null}:{}),...(directStock?{sourceListedStock:directStock}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
   }
   return result;
  };
@@ -1220,7 +1220,9 @@ test('remaining named trainer aliases and two adjacent paired actors keep one ca
   assert.equal(ref.trainers.filter(t=>t.id===id).length,1);
   assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',id])),null);
  }
- assert.ok(!regionalActorRecords.some(x=>x.trainerId==='npc:hoenn:route-111:interviewer-gabby-and-ty'));
+ const interviewers=regionalActorRecords.filter(x=>x.trainerId==='npc:hoenn:route-111:interviewer-gabby-and-ty');
+ assert.equal(interviewers.length,6);assert.equal(new Set(interviewers.map(x=>x.x+','+x.z)).size,2);
+ assert.equal(guideObjectiveDescriptor(lookup('Route 111','Hoenn'),JSON.stringify(['hoenn:route-111','trainers','npc:hoenn:route-111:interviewer-gabby-and-ty'])),null);
 });
 
 test('native Clyde roles and story gym battle rewards remain attached only to their exact selected marker',()=>{
@@ -3027,4 +3029,61 @@ test('Pokémon Tower 2F rival card preserves source-listed starter variants and 
  const anno=R.regionalMarkerAnnotation('BPRE','1_89',native),card=Q.regionalInteractionCandidate({...anno,type:'regional',sectionId:'1_89'},a);
  assert.equal(anno.referenceMapOnly,true);assert.equal(card.trainer.id,r.trainerId);assert.equal(card.trainer.teamVariants.length,3);assert.deepEqual(card.gifts,[]);
  assert.equal(require('../v5-incremental-map-viewer.js').guideReferenceWalk({},32,anno,anno),null);
+});
+
+test('Winstrate Victor opens the four consecutive source-listed battles without inventing three additional map positions',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),route=require('../routes/hoenn-route-111.json');
+ const rec=R.regionalActorRecords.find(r=>r.code==='BPEE'&&r.section==='0_26'&&r.key==='object0');
+ const m={...R.regionalMarkerAnnotation('BPEE','0_26',rec),type:'regional',sectionId:'0_26'};
+ const ref=createReferenceIndex('const V5Routes='+JSON.stringify([route])+';')('Route 111','Hoenn'),card=Q.regionalInteractionCandidate(m,ref);
+ assert.equal(card.trainer.name,'Winstrate Victor');
+ assert.deepEqual(card.trainerSequence.map(t=>t.name),['Winstrate Victor','Winstrate Victoria','Winstrate Vivi','Winstrate Vicky']);
+ assert.deepEqual(card.trainerSequence.map(t=>t.team.map(p=>p.species)),[['Taillow','Zigzagoon'],['Roselia'],['Numel','Marill','Shroomish'],['Meditite']]);
+ assert.deepEqual(card.gifts,[]);
+ assert.equal(R.regionalActorRecords.filter(r=>r.area==='Route 111'&&r.trainerSequenceId==='hoenn-winstrate-family').length,1);
+ assert.equal(Q.regionalInteractionCandidate({...m,key:'object99'},ref),null);
+ for(const trainers of [ref.trainers.filter(t=>t.name!=='Winstrate Vivi'),[...ref.trainers,ref.trainers.find(t=>t.name==='Winstrate Vicky')],ref.trainers.map(t=>t.name==='Winstrate Victoria'?{...t,source:'https://example.invalid'}:t),ref.trainers.map(t=>t.name==='Winstrate Vicky'?{...t,floor:'Different floor'}:t)]){
+  const c=Q.regionalInteractionCandidate(m,{...ref,trainers});
+  assert.equal(c.trainer.name,'Winstrate Victor');assert.equal(c.trainerSequence,undefined);
+ }
+ const giftRec=R.regionalActorRecords.find(r=>r.code==='BPEE'&&r.section==='18_0'&&r.key==='object2');
+ const gift=Q.regionalInteractionCandidate({...R.regionalMarkerAnnotation('BPEE','18_0',giftRec),type:'regional',sectionId:'18_0'},ref);
+ assert.equal(gift.trainerSequence,undefined);assert.equal(gift.trainer,undefined);assert.equal(gift.gifts[0].name,'Macho Brace');
+});
+
+test('Route 22 rival opens two independent story phases on the one conditional actor, preserving starter variants',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),route=require('../routes/kanto-route-22.json');
+ const rec=R.regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='3_41'&&r.key==='object0');
+ const m={...R.regionalMarkerAnnotation('BPRE','3_41',rec),type:'regional',sectionId:'3_41'};
+ const ref=createReferenceIndex('const V5Routes='+JSON.stringify([route])+';')('Route 22','Kanto'),card=Q.regionalInteractionCandidate(m,ref);
+ assert.equal(m.referenceMapOnly,true);assert.equal(card.trainer.name,'Rival Gary (optional)');
+ assert.deepEqual(card.trainerPhases.map(t=>t.name),['Rival Gary (optional)','Rival Gary (required)']);
+ assert.ok(card.trainerPhases.every(t=>t.teamVariants.length===3));assert.equal(card.trainerPhases[0].teamVariants[0].team.length,2);assert.equal(card.trainerPhases[1].teamVariants[0].team.length,6);assert.equal(card.trainerSequence,undefined);assert.deepEqual(card.gifts,[]);
+ assert.equal(require('../v5-incremental-map-viewer.js').guideReferenceWalk({},32,m,m),null);
+ assert.equal(Q.regionalInteractionCandidate({...m,sectionId:'28_0'},ref),null);
+ for(const trainers of [ref.trainers.filter(t=>!t.id.endsWith('gary-late')),[...ref.trainers,ref.trainers.find(t=>t.id.endsWith('gary-late'))],ref.trainers.map(t=>t.id.endsWith('gary-late')?{...t,variantSource:'https://example.invalid'}:t)]){
+  const c=Q.regionalInteractionCandidate(m,{...ref,trainers});
+  assert.equal(c.trainer.name,'Rival Gary (optional)');assert.equal(c.trainerPhases,undefined);
+ }
+});
+
+test('Hoenn scripted battle references retain conditional roster variants and collapse only exact interviewer aliases',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js');
+ const find=createReferenceIndex(require('node:fs').readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ const specs=[['24_13','object4','Jagged Pass','Team Magma Grunt'],['0_3','object13','Rustboro City','Rival Brendan / May'],...['object12','object13','object20','object21','object22','object23'].map(key=>['0_26',key,'Route 111','Interviewer Gabby and Ty'])];
+ const tiles=new Set();
+ for(const [section,key,area,name] of specs){
+  const r=R.regionalActorRecords.find(r=>r.code==='BPEE'&&r.section===section&&r.key===key);
+  const native={...r,trainerId:r.originalTrainerId},m=R.regionalMarkerAnnotation('BPEE',section,native),a=find(area,'Hoenn');
+  const card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},a);
+  assert.equal(card.trainer.name,name);assert.equal(m.referenceMapOnly,true);assert.deepEqual(card.gifts,[]);
+  assert.equal(R.regionalMarkerAnnotation('BPEE',section,{...native,x:native.x+1}).referenceCandidate,undefined);
+  if(area==='Rustboro City')assert.deepEqual(card.trainer.teamVariants.map(v=>v.starter),['Treecko','Torchic','Mudkip']);
+  if(area==='Jagged Pass')assert.deepEqual(card.trainer.team.map(t=>t.species),['Numel','Poochyena']);
+  if(area==='Route 111'){assert.equal(m.referenceActorAliasGroup,'hoenn-route-111-interviewers');tiles.add(m.x+','+m.z);assert.deepEqual(card.trainer.team.map(t=>t.species),['Magnemite','Whismur']);}
+  else assert.equal(m.referenceActorAliasGroup,undefined);
+  assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},{...a,trainers:[...a.trainers,card.trainer]}),null);
+  assert.equal(require('../v5-incremental-map-viewer.js').guideReferenceWalk({},1,m,m),null);
+ }
+ assert.equal(tiles.size,2);
 });
