@@ -102,158 +102,167 @@
       "name": "Ace Trainer Blake",
       "team": [
         {
-          "species": null,
+          "species": "Ambipom",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Porygon2",
           "level": 40
         }
       ],
       "listedReward": 2400,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877"
     },
     {
       "id": "npc:sinnoh:route-216:ace-trainer-maria",
       "name": "Ace Trainer Maria",
       "team": [
         {
-          "species": null,
+          "species": "Golduck",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Sudowoodo",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Rapidash",
           "level": 39
         }
       ],
       "listedReward": 2280,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877"
     },
     {
       "id": "npc:sinnoh:route-216:skier-edward",
       "name": "Skier Edward",
       "team": [
         {
-          "species": null,
+          "species": "Sneasel",
           "level": 39
         }
       ],
       "listedReward": 1248,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877"
     },
     {
       "id": "npc:sinnoh:route-216:ace-trainer-laura",
       "name": "Ace Trainer Laura",
       "team": [
         {
-          "species": null,
+          "species": "Tropius",
           "level": 42
         }
       ],
       "listedReward": 2520,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877"
     },
     {
       "id": "npc:sinnoh:route-216:ace-trainer-garrett",
       "name": "Ace Trainer Garrett",
       "team": [
         {
-          "species": null,
+          "species": "Mr. Mime",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Dusclops",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Scyther",
           "level": 39
         }
       ],
       "listedReward": 2340,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877"
     },
     {
       "id": "npc:sinnoh:route-216:black-belt-philip",
       "name": "Black Belt Philip",
       "team": [
         {
-          "species": null,
+          "species": "Machoke",
           "level": 40
         }
       ],
       "listedReward": 960,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877"
     },
     {
       "id": "npc:sinnoh:route-216:skier-bradley",
       "name": "Skier Bradley",
       "team": [
         {
-          "species": null,
+          "species": "Snorunt",
           "level": 36
         },
         {
-          "species": null,
+          "species": "Swinub",
           "level": 36
         },
         {
-          "species": null,
+          "species": "Snover",
           "level": 36
         }
       ],
       "listedReward": 1152,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877"
     },
     {
       "id": "npc:sinnoh:route-216:skier-kaitlyn",
       "name": "Skier Kaitlyn",
       "team": [
         {
-          "species": null,
+          "species": "Swinub",
           "level": 36
         },
         {
-          "species": null,
+          "species": "Snover",
           "level": 38
         }
       ],
       "listedReward": 1216,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877"
     },
     {
       "id": "npc:sinnoh:route-216:skier-andrea",
       "name": "Skier Andrea",
       "team": [
         {
-          "species": null,
+          "species": "Snover",
           "level": 39
         }
       ],
       "listedReward": 1248,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_216&oldid=60877"
     }
   ],
   "navigationNotes": [

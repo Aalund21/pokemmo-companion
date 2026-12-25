@@ -81,131 +81,149 @@
       "name": "Swimmer Jessica",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Goldeen",
+          "level": 30
+        },
+        {
+          "species": "Goldeen",
           "level": 31
         },
         {
-          "species": null,
-          "level": 30
-        },
-        {
-          "species": null,
+          "species": "Seaking",
           "level": 33
         }
       ],
       "listedReward": 528,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        30,
+        31,
+        30,
+        33
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_220&oldid=60881"
     },
     {
       "id": "npc:sinnoh:route-220:swimmer-erica",
       "name": "Swimmer Erica",
       "team": [
         {
-          "species": null,
+          "species": "Finneon",
           "level": 35
         }
       ],
       "listedReward": 560,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_220&oldid=60881"
     },
     {
       "id": "npc:sinnoh:route-220:swimmer-adrian",
       "name": "Swimmer Adrian",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 30
         },
         {
-          "species": null,
-          "level": 34
+          "species": "Remoraid",
+          "level": 32
         },
         {
-          "species": null,
-          "level": 32
+          "species": "Octillery",
+          "level": 34
         }
       ],
       "listedReward": 544,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        30,
+        34,
+        32
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_220&oldid=60881"
     },
     {
       "id": "npc:sinnoh:route-220:swimmer-vincent",
       "name": "Swimmer Vincent",
       "team": [
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Gastrodon",
           "level": 33
         }
       ],
       "listedReward": 528,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_220&oldid=60881"
     },
     {
       "id": "npc:sinnoh:route-220:swimmer-claire",
       "name": "Swimmer Claire",
       "team": [
         {
-          "species": null,
+          "species": "Floatzel",
           "level": 35
         }
       ],
       "listedReward": 560,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_220&oldid=60881"
     },
     {
       "id": "npc:sinnoh:route-220:swimmer-erik",
       "name": "Swimmer Erik",
       "team": [
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 35
         }
       ],
       "listedReward": 560,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_220&oldid=60881"
     },
     {
       "id": "npc:sinnoh:route-220:swimmer-katelyn",
       "name": "Swimmer Katelyn",
       "team": [
         {
-          "species": null,
+          "species": "Buizel",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Medicham",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 32
         }
       ],
       "listedReward": 512,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "Upper water lane"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Upper water lane",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_220&oldid=60881"
     }
   ],
   "navigationNotes": [

@@ -697,6 +697,10 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  function gift(p,g,ref){el('h3',(g.name||'Gift')+(g.quantity!=null?' × '+g.quantity:''),p);fact(p,'How to receive',g.location);fact(p,'Requirements',g.requires?.length?g.requires:g.requirementsUnknown?'Not established':null);fact(p,'Repeat',g.repeat);if(g.choiceGroup)note(p,'Choosing this reward excludes the other alternatives.');note(p,g.note);note(p,g.availabilityNote);source(p,g.source||ref.source)}
  function shop(p,s,showTitle=true){if(showTitle)el('h3',s.name||'Shop',p);fact(p,'Floor',s.floor);fact(p,'Badges required',s.badges);note(p,s.note);const grid=el('div','',p);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:14px';for(const i of s.items||[]){const row=el('div',val(i),grid);row.style.cssText='padding:5px;border-bottom:1px solid #334b59'}if(showTitle)note(p,'Prices are shown only when present in reviewed data.')}
+ function serviceNotes(p,npc){
+  if(typeof npc?.serviceNote!=='string'||!npc.serviceNote.trim())return;
+  note(p,npc.serviceNote);for(const url of Array.isArray(npc.serviceNoteSources)?npc.serviceNoteSources:[])source(p,url);
+ }
  function serviceStock(p,npc){
   const stock=serviceStockData(npc);if(!stock)return;
   el('h3','Source-listed shop reference',p);
@@ -750,7 +754,7 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
     serviceStock(body,interaction);
     if(interaction.trade)trade(body,interaction.trade,interaction.trade.source!==interaction.source);
     (interaction.shops||[]).forEach((s,i)=>shop(body,s,i===0));
-    if(interaction.npc&&!interaction.trade){fact(body,'Interaction',interaction.npc.role);fact(body,'Location',interaction.npc.location);note(body,interaction.npc.verification);if(typeof interaction.npc.serviceNote==='string'&&interaction.npc.serviceNote.trim()){note(body,interaction.npc.serviceNote);for(const url of Array.isArray(interaction.npc.serviceNoteSources)?interaction.npc.serviceNoteSources:[])source(body,url);}serviceStock(body,interaction.npc);}
+    if(interaction.npc&&!interaction.trade){fact(body,'Interaction',interaction.npc.role);fact(body,'Location',interaction.npc.location);note(body,interaction.npc.verification);serviceNotes(body,interaction.npc);serviceStock(body,interaction.npc);}
    }else if(match){
     note(body,'Trainer reference matched by name. Current placement and roster are unverified.');
     trainer(body,match,ref);
@@ -778,7 +782,7 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    if(tr)trade(body,tr);
    if(s)shop(body,s);
    if(interaction){
-    fact(body,'Interaction',interaction.role);fact(body,'Location',interaction.location);source(body,interaction.source||ref.source);serviceStock(body,interaction);
+    fact(body,'Interaction',interaction.role);fact(body,'Location',interaction.location);source(body,interaction.source||ref.source);serviceNotes(body,interaction);serviceStock(body,interaction);
     for(const id of interaction.itemIds||[]){const gifts=ref.gifts.filter(g=>g.id===id);if(gifts.length===1)gift(body,gifts[0],ref)}
    }
   }else note(body,'What happens here hasn’t been verified yet.');

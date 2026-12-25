@@ -149,160 +149,168 @@
       "name": "Ace Trainer Jose",
       "team": [
         {
-          "species": null,
+          "species": "Golduck",
           "level": 56
         },
         {
-          "species": null,
+          "species": "Sandslash",
           "level": 56
         },
         {
-          "species": null,
+          "species": "Manectric",
           "level": 57
         }
       ],
       "listedReward": 3648,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_228&oldid=60889"
     },
     {
       "id": "npc:sinnoh:route-228:black-belt-davon",
       "name": "Black Belt Davon",
       "team": [
         {
-          "species": null,
+          "species": "Tyrogue",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Machamp",
           "level": 57
         }
       ],
       "listedReward": 1368,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_228&oldid=60889"
     },
     {
       "id": "npc:sinnoh:route-228:ace-trainer-moira",
       "name": "Ace Trainer Moira",
       "team": [
         {
-          "species": null,
+          "species": "Sandslash",
           "level": 56
         },
         {
-          "species": null,
+          "species": "Gastrodon",
           "level": 56
         },
         {
-          "species": null,
+          "species": "Claydol",
           "level": 57
         }
       ],
       "listedReward": 3648,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_228&oldid=60889"
     },
     {
       "id": "npc:sinnoh:route-228:dragon-tamer-keegan",
       "name": "Dragon Tamer Keegan",
       "team": [
         {
-          "species": null,
+          "species": "Trapinch",
           "level": 55
         },
         {
-          "species": null,
+          "species": "Vibrava",
           "level": 57
         }
       ],
       "listedReward": 2736,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_228&oldid=60889"
     },
     {
       "id": "npc:sinnoh:route-228:pokemon-ranger-kyler",
       "name": "Pokémon Ranger Kyler",
       "team": [
         {
-          "species": null,
+          "species": "Exeggcute",
           "level": 55
         },
         {
-          "species": null,
+          "species": "Zangoose",
           "level": 55
         },
         {
-          "species": null,
+          "species": "Empoleon",
           "level": 58
         }
       ],
       "listedReward": 3480,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_228&oldid=60889"
     },
     {
       "id": "npc:sinnoh:route-228:pokemon-ranger-krista",
       "name": "Pokémon Ranger Krista",
       "team": [
         {
-          "species": null,
+          "species": "Lairon",
           "level": 57
         },
         {
-          "species": null,
+          "species": "Marowak",
           "level": 57
         }
       ],
       "listedReward": 3420,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_228&oldid=60889"
     },
     {
       "id": "npc:sinnoh:route-228:ace-trainer-meagan",
       "name": "Ace Trainer Meagan",
       "team": [
         {
-          "species": null,
+          "species": "Delcatty",
           "level": 57
         },
         {
-          "species": null,
+          "species": "Abomasnow",
           "level": 58
         }
       ],
       "listedReward": 3712,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_228&oldid=60889"
     },
     {
       "id": "npc:sinnoh:route-228:psychic-corbin",
       "name": "Psychic Corbin",
       "team": [
         {
-          "species": null,
+          "species": "Xatu",
           "level": 56
         },
         {
-          "species": null,
+          "species": "Gallade",
           "level": 56
         }
       ],
       "listedReward": 1792,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_228&oldid=60889"
     }
   ],
   "navigationNotes": [

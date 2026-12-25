@@ -121,158 +121,169 @@
       "name": "Ruin Maniac Calvin",
       "team": [
         {
-          "species": null,
+          "species": "Bronzor",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Shieldon",
           "level": 23
         }
       ],
       "listedReward": 1104,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "identityReviewNote": "Native identity and independent PokeMMO player trainer report agree on Calvin, older source displayed Clavin; stable ID and older battle information preserved.",
-      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_215&oldid=60876",
+      "sourceTrainerName": "Ruin Maniac Clavin"
     },
     {
       "id": "npc:sinnoh:route-215:jogger-craig",
       "name": "Jogger Craig",
       "team": [
         {
-          "species": null,
+          "species": "Luxio",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Luxio",
           "level": 24
         }
       ],
       "listedReward": 768,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Morning only per source; verify."
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Morning only per source; verify.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_215&oldid=60876",
+      "sourceTrainerName": "Jogger Craig Morning"
     },
     {
       "id": "npc:sinnoh:route-215:black-belt-derek",
       "name": "Black Belt Derek",
       "team": [
         {
-          "species": null,
+          "species": "Croagunk",
           "level": 26
         }
       ],
       "listedReward": 624,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_215&oldid=60876"
     },
     {
       "id": "npc:sinnoh:route-215:black-belt-gregory",
       "name": "Black Belt Gregory",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 23
         }
       ],
       "listedReward": 552,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_215&oldid=60876"
     },
     {
       "id": "npc:sinnoh:route-215:black-belt-nathaniel",
       "name": "Black Belt Nathaniel",
       "team": [
         {
-          "species": null,
+          "species": "Croagunk",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Meditite",
           "level": 24
         }
       ],
       "listedReward": 576,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_215&oldid=60876"
     },
     {
       "id": "npc:sinnoh:route-215:jogger-scott",
       "name": "Jogger Scott",
       "team": [
         {
-          "species": null,
+          "species": "Staravia",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Morning only per source; verify."
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Morning only per source; verify.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_215&oldid=60876",
+      "sourceTrainerName": "Jogger Scott Morning"
     },
     {
       "id": "npc:sinnoh:route-215:ace-trainer-dennis",
       "name": "Ace Trainer Dennis",
       "team": [
         {
-          "species": null,
+          "species": "Gligar",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Drifblim",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Buizel",
           "level": 24
         }
       ],
       "listedReward": 1600,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Community post-story rerun guide reports 4,704 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 4,704 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_215&oldid=60876"
     },
     {
       "id": "npc:sinnoh:route-215:ace-trainer-maya",
       "name": "Ace Trainer Maya",
       "team": [
         {
-          "species": null,
+          "species": "Roselia",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Ralts",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Lickitung",
           "level": 25
         }
       ],
       "listedReward": 1600,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Community post-story rerun guide reports 4,704 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 4,704 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_215&oldid=60876"
     }
   ],
   "navigationNotes": [

@@ -143,7 +143,18 @@ const {chromium}=require('playwright');
      ['43:actor:2',/Studio NPC \(berry choice\)[\s\S]+requested Pokémon type/],
      ['412:actor:0',/Draco[\s\S]+repeat chain/],
      ['414:actor:1',/Draco[\s\S]+repeat chain/],
-     ['407:actor:7',/Gracidea giver[\s\S]+does not by itself unlock Sky Forme/]
+     ['407:actor:7',/Gracidea giver[\s\S]+does not by itself unlock Sky Forme/],
+     ['322:actor:0',/Nursery healer[\s\S]+heal your Pokémon/],
+     ['332:actor:2',/Season Research Lab scientist[\s\S]+Leaf Stone or a Moon Stone/],
+     ['344:actor:3',/Healer in the Route 7 house[\s\S]+heal your Pokémon/],
+     ['35:actor:2',/Narrow Street Flash giver[\s\S]+man near the dumpster/],
+     ['53:actor:1',/Café Sonata manager[\s\S]+Lemonade/],
+     ['41:actor:9',/Man in black[\s\S]+50 Master Ball/],
+     ['20:actor:7',/original lower counter[\s\S]+Heal Balls and Net Balls[\s\S]+not independently confirmed as the current clerk/],
+     ['122:actor:5',/original lower counter[\s\S]+Dusk Balls, Quick Balls and Timer Balls/],
+     ['413:actor:5',/original lower counter[\s\S]+Dive Balls, Quick Balls and Timer Balls/],
+     ['109:actor:7',/original lower counter[\s\S]+Sunny Day and Rain Dance/],
+     ['146:actor:3',/original lower counter[\s\S]+Luxury Balls and Repeat Balls/]
 
 
 
@@ -489,6 +500,13 @@ const {chromium}=require('playwright');
      ['BPEE','Hoenn','0_2','Mauville City','Mauville City','object5',[0,0,40,20],/Wally[\s\S]+Story interaction[\s\S]+Wattson/],
      ['IPKE','Johto','189','Goldenrod Radio Tower · 5F','Goldenrod Radio Tower','o2',[0,0,16,18],/Executive Petrel[\s\S]+Story interaction[\s\S]+Basement Key/],
      ['IPKE','Johto','141','Blackthorn City · Gym','Blackthorn City','o0',[0,0,22,22],/Gym Leader Clair[\s\S]+Story interaction[\s\S]+Shrine Master/],
+     ['IPKE','Johto','38','Route 34','Route 34','o5',[11,12,12,15],/Ace Trainer Irene[\s\S]+Goldeen[\s\S]+Seaking/],
+     ['IPKE','Johto','38','Route 34','Route 34','o6',[11,12,12,15],/Ace Trainer Jenn[\s\S]+Staryu[\s\S]+Starmie/],
+     ['IPKE','Johto','75','Cianwood City','Cianwood City','o6',[5,10,6,12],/Eusine[\s\S]+(Unknown|unverified)/],
+     ['IPKE','Johto','226','Olivine City · Pokémon Center 1F','Olivine City','o7',[0,0,1,1],/Beauty Charlotte[\s\S]+16/],
+     ['CPUE','Sinnoh','110','Route 209 · Hearthome gate','Route 209','o1',[0,0,1,1],/Rival Barry[\s\S]+Piplup/],
+     ['CPUE','Sinnoh','175','Pokémon League · North Pokémon Center 1F','Pokémon League','o5',[0,0,1,1],/Rival Barry[\s\S]+Piplup/],
+     ['BPRE','Kanto','1_89','Pokémon Tower · 2F','Pokémon Tower','object0',[0,0,24,18],/Rival Gary[\s\S]+(Bulbasaur|Charmander|Squirtle)/],
      ['BPRE','Kanto','35_0','Four Island · Pokémon Day Care','Four Island','object0',[0,0,12,9],/Day Care attendant[\s\S]+separate from breeding/],
      ['BPRE','Kanto','3_15','Four Island','Four Island','object0',[0,0,48,40],/Pokémon breeder[\s\S]+consumes the parents/],
      ['BPRE','Kanto','4_3','Pallet Town · Professor Oak’s lab','Pallet Town','object3',[0,0,13,14],/Professor Oak[\s\S]+Poké Ball[\s\S]+Pokédex/],
@@ -499,18 +517,20 @@ const {chromium}=require('playwright');
       const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===markerKey);
       const m={key:rec.key,type:rec.type,script:rec.script,x:rec.x,z:rec.z,graphics:rec.graphics,role:rec.role};
       const actor=regionalMarkerAnnotation(code,section,m);
-      const other=regionalMarkerAnnotation(code,section,{...m,key:'object99',x:bounds[2]-2,z:bounds[3]-2});
-      await page.evaluate(({code,region,section,name,group,bounds,actor,other})=>{
+      // These five DS fixtures use actual recovered chunk bounds, not tile bounds.
+      const unit=(code==='IPKE'&&['38','75','226'].includes(section)||code==='CPUE'&&['110','175'].includes(section))?32:1;
+      const other=regionalMarkerAnnotation(code,section,{...m,key:'object99',x:bounds[2]*unit-2,z:bounds[3]*unit-2});
+      await page.evaluate(({code,region,section,name,group,bounds,unit,actor,other})=>{
        document.querySelector('main').replaceChildren();
-       const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:name},groups:{[group]:[section]},unit:1};
+       const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:name},groups:{[group]:[section]},unit};
        const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
        const client=api.createClient(async url=>{
         if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
-        return json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds,cells:[{x:0,z:0,w:bounds[2],h:bounds[3]}],markers:[actor,other]},images:{}}});
+        return json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds,cells:[{x:bounds[0],z:bounds[1],w:bounds[2]-bounds[0],h:bounds[3]-bounds[1]}],markers:[actor,other]},images:{}}});
        });
        window.storyNPCView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,onBack:()=>{},onLegacy:()=>{}});
        return storyNPCView.open(section);
-      },{code,region,section,name,group,bounds,actor,other});
+      },{code,region,section,name,group,bounds,unit,actor,other});
       await page.getByRole('heading',{name:name+' · '+section}).waitFor();
       await page.getByRole('button',{name:'Inspect '+rec.name,exact:true}).click();
       await read(pattern);

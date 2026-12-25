@@ -116,181 +116,191 @@
       "name": "Collector Douglas",
       "team": [
         {
-          "species": null,
+          "species": "Jolteon",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Flareon",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Vaporeon",
           "level": 24
         }
       ],
       "listedReward": 1536,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "note": "Earlier catalog label: Collector Dogulas. Exact PokeMMO source name and native location agree; previously source-listed roster slots and payout are retained as unverified reference only. Rebattle community observation: 2444 Pokéyen without boost, not a current payout guarantee.",
-      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_214&oldid=69755",
+      "sourceTrainerName": "Collector Dogulas"
     },
     {
       "id": "npc:sinnoh:route-214:ruin-maniac-ronald",
       "name": "Ruin Maniac Ronald",
       "team": [
         {
-          "species": null,
+          "species": "Shieldon",
           "level": 27
         }
       ],
       "listedReward": 1296,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_214&oldid=69755"
     },
     {
       "id": "npc:sinnoh:route-214:collector-jamal",
       "name": "Collector Jamal",
       "team": [
         {
-          "species": null,
+          "species": "Porygon",
           "level": 27
         }
       ],
       "listedReward": 1728,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_214&oldid=69755"
     },
     {
       "id": "npc:sinnoh:route-214:ruin-maniac-bryan",
       "name": "Ruin Maniac Bryan",
       "team": [
         {
-          "species": null,
+          "species": "Bronzor",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Cranidos",
           "level": 26
         }
       ],
       "listedReward": 1248,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_214&oldid=69755"
     },
     {
       "id": "npc:sinnoh:route-214:psychic-mitchell",
       "name": "Psychic Mitchell",
       "team": [
         {
-          "species": null,
+          "species": "Duskull",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_214&oldid=69755"
     },
     {
       "id": "npc:sinnoh:route-214:beauty-devon",
       "name": "Beauty Devon",
       "team": [
         {
-          "species": null,
+          "species": "Wormadam",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Wormadam",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Wormadam",
           "level": 24
         }
       ],
       "listedReward": 1344,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_214&oldid=69755"
     },
     {
       "id": "npc:sinnoh:route-214:collector-brady",
       "name": "Collector Brady",
       "team": [
         {
-          "species": null,
+          "species": "Skorupi",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Carnivine",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Tangela",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Tropius",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Croagunk",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Yanma",
           "level": 21
         }
       ],
       "listedReward": 1344,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_214&oldid=69755"
     },
     {
       "id": "npc:sinnoh:route-214:pi-carlos",
       "name": "PI Carlos",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 30
         }
       ],
       "listedReward": 3600,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Community post-story rerun guide reports 9,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 9,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_214&oldid=69755"
     },
     {
       "id": "npc:sinnoh:route-214:psychic-abigail",
       "name": "Psychic Abigail",
       "team": [
         {
-          "species": null,
+          "species": "Chingling",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Drifloon",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Kirlia",
           "level": 27
         }
       ],
       "listedReward": null,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source does not list a reward; payout unknown.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_214&oldid=69755"
     }
   ],
   "navigationNotes": [

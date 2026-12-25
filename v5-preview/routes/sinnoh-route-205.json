@@ -154,205 +154,227 @@
       "name": "Camper Jacob",
       "team": [
         {
-          "species": null,
+          "species": "Ponyta",
           "level": 14
         }
       ],
       "listedReward": 224,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Southern section"
     },
     {
       "id": "npc:sinnoh:route-205:hiker-daniel",
       "name": "Hiker Daniel",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 12
         }
       ],
       "listedReward": 384,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Southern section"
     },
     {
       "id": "npc:sinnoh:route-205:aroma-lady-elizabeth",
       "name": "Aroma Lady Elizabeth",
       "team": [
         {
-          "species": null,
+          "species": "Roselia",
           "level": 14
         }
       ],
       "listedReward": 448,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Southern section"
     },
     {
       "id": "npc:sinnoh:route-205:camper-zackary",
       "name": "Camper Zackary",
       "team": [
         {
-          "species": null,
+          "species": "Aipom",
           "level": 14
         }
       ],
       "listedReward": 224,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Southern section"
     },
     {
       "id": "npc:sinnoh:route-205:picnicker-siena",
       "name": "Picnicker Siena",
       "team": [
         {
-          "species": null,
+          "species": "Bidoof",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Pachirisu",
           "level": 12
         }
       ],
       "listedReward": 192,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Southern section"
     },
     {
       "id": "npc:sinnoh:route-205:hiker-nicholas",
       "name": "Hiker Nicholas",
       "team": [
         {
-          "species": null,
+          "species": "Onix",
           "level": 14
         }
       ],
       "listedReward": 448,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Southern section"
     },
     {
       "id": "npc:sinnoh:route-205:battle-girl-kelsey",
       "name": "Battle Girl Kelsey",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 15
         }
       ],
       "listedReward": 480,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Southern section"
     },
     {
       "id": "npc:sinnoh:route-205:picnicker-karina",
       "name": "Picnicker Karina",
       "team": [
         {
-          "species": null,
+          "species": "Piplup",
           "level": 14
         }
       ],
       "listedReward": 224,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Southern section"
     },
     {
       "id": "npc:sinnoh:route-205:fisherman-joseph",
       "name": "Fisherman Joseph",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 17
         }
       ],
       "listedReward": 544,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "North"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "North",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Northern section"
     },
     {
       "id": "npc:sinnoh:route-205:fisherman-andrew",
       "name": "Fisherman Andrew",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 8
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 16
         }
       ],
       "listedReward": 512,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "North"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "North",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Northern section"
     },
     {
       "id": "npc:sinnoh:route-205:fisherman-zachary",
       "name": "Fisherman Zachary",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 14
         }
       ],
       "listedReward": 512,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "North"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "North",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_205&oldid=67379",
+      "sourceTableSection": "Northern section"
     }
   ],
   "navigationNotes": [
