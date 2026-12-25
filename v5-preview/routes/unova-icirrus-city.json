@@ -121,11 +121,23 @@
       "id": "tiny",
       "name": "TinyMushroom",
       "kind": "hidden",
-      "location": "Trees east of southern windmill",
+      "location": "Western of two photographed winter tree-line pickups east of southern windmill",
       "quantity": 1,
       "requires": null,
       "requirementsUnknown": true,
-      "note": "Winter source listing."
+      "note": "Winter only in the documented walkthrough. A previous table grouped these two TinyMushroom pickups; map position remains a source-based reference.",
+      "source": "https://gyazo.com/bc4320c8003175bb63a6574f4583303f"
+    },
+    {
+      "id": "tiny-east",
+      "name": "TinyMushroom",
+      "kind": "hidden",
+      "location": "Eastern of two photographed winter tree-line pickups east of southern windmill",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "note": "A second TinyMushroom is shown in a separate winter screenshot. Current tile and availability are unverified.",
+      "source": "https://gyazo.com/38c0859ee1895b01ec92517903dd6f10"
     },
     {
       "id": "gym-frost-breath",

@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,495);
- assert.equal(new Set(records.map(r=>r.key)).size,495);
+ assert.equal(records.length,498);
+ assert.equal(new Set(records.map(r=>r.key)).size,498);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -269,7 +269,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1432);
+ assert.equal(regionalRecords.length,1435);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -2662,4 +2662,48 @@ test('28 original faction markers expose only individual roster-free battle role
   assert.equal(R.regionalMarkerAnnotation(code,section,{...native,nativeTrainerClass:'Wrong'}).referenceCandidate,undefined);
   assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'wrong'},ref),null);
  }
+});
+
+test('restored screenshot candidates preserve separate winter picks and uncertain lake duplicate',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const expected=[{"area":"Route 13","key":"370:interactable:5","script":8105,"anchor":[23,8,1,9],"type":"interactable","kind":"hidden","id":"stardust","name":"Stardust","source":"https://gyazo.com/4d339236834dd28be70e16ea6b5c4172","evidence":"Paired PokeMMO gameplay images show Stardust by the large rock on the upper shore and Pearl at the bend west of Benjamin. Compared with the existing Pearl anchor at (741,263), the photographed player positions differ by about six tiles west and two rows south; facing directions support the western original hidden marker at (737,265), not the nearer southeastern marker. Source-backed provisional association, not verified current placement or recurrence.","referenceMapOnly":true},{"area":"Icirrus City","key":"113:interactable:4","script":8124,"anchor":[6,6,2,31],"type":"interactable","kind":"hidden","id":"tiny","name":"TinyMushroom","source":"https://gyazo.com/bc4320c8003175bb63a6574f4583303f","evidence":"The restored winter gameplay image shows a TinyMushroom just east of the windmill cliff along the southern tree line. The paired second screenshot shows the other TinyMushroom about three tile columns farther east. Of the three original tree-line interactions, the western two match that spacing. Original coordinate and current seasonal pickup evidence are provisional; do not infer the third item or year-round access.","referenceMapOnly":true,"guideItemExcluded":true},{"area":"Icirrus City","key":"113:interactable:5","script":8125,"anchor":[6,6,5,31],"type":"interactable","kind":"hidden","id":"tiny-east","name":"TinyMushroom","source":"https://gyazo.com/38c0859ee1895b01ec92517903dd6f10","evidence":"Separate winter gameplay screenshot shows the second TinyMushroom along the same southern tree line, about three tile columns east of the first. Original event spacing matches the western two interactions. No year-round access, third item or exact current interaction claim.","referenceMapOnly":true,"guideItemExcluded":true}];
+ for(const r of expected){
+  const a=R.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,anchor:r.anchor}),ref=lookup(r.area,'Unova');
+  assert.equal(a.itemRefId,r.id);assert.equal(a.referenceMapOnly,true);assert.equal(a.nativeItemName,r.name);
+  assert.equal(ref.collectibles.filter(x=>x.id===r.id).length,1);
+  const desc=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',r.id]));
+  if(r.guideItemExcluded)assert.equal(desc,null);else assert.equal(desc?.key,r.key);
+  assert.deepEqual(R.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,anchor:[...r.anchor.slice(0,3),r.anchor[3]+1]}),{});
+ }
+ const ice=lookup('Icirrus City','Unova');assert.deepEqual(ice.collectibles.filter(x=>x.name==='TinyMushroom').map(x=>x.id),['tiny','tiny-east']);assert.ok(ice.collectibles.filter(x=>x.name==='TinyMushroom').every(x=>x.requirementsUnknown===true&&/winter/i.test(x.note)));
+ const lake=lookup('Lake Verity','Sinnoh'),front=lookup('Verity Lakefront','Sinnoh');
+ assert.equal(lake.collectibles.find(x=>x.id==='tinymushroom-area')?.identityUnknown,true);
+ assert.equal(Q.guideObjectiveDescriptor(lake,JSON.stringify([lake.routeId,'items','tinymushroom-area'])),null);
+ assert.equal(Q.guideObjectiveDescriptor(front,JSON.stringify([front.routeId,'items','tinymushroom-1']))?.key,'b0');
+ const tools=require('../v5-route-tools.js'),lakeRoute=require('../routes/sinnoh-lake-verity.json'),frontRoute=require('../routes/sinnoh-verity-lakefront.json'),key=JSON.stringify([lakeRoute.id,'items','tinymushroom-area']);
+ assert.deepEqual(tools.acquisition([lakeRoute,frontRoute],'TinyMushroom').map(x=>x.route.id),[frontRoute.id]);
+ assert.equal(tools.completion(lakeRoute,'items',lakeRoute.items.find(x=>x.id==='tinymushroom-area'),{[key]:true}).done,true);
+
+ assert.equal(R.records.some(r=>r.key==='113:interactable:6'||r.key==='370:interactable:4'),false);
+});
+
+test('three scoped pickup references preserve separate map rooms and canonical item identities',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const expected=[{"code":"CPUE","section":"379","area":"Route 213","key":"b0","type":"background","script":8174,"x":9,"z":6,"role":"Hidden item interaction","floor":"Hotel Grand Lake","id":"max-revive-bin","name":"Max Revive","kind":"hidden","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalItemSource":"https://github.com/pret/pokeplatinum/blob/main/res/field/maps/grand_lake_route_213_northeast_house/events.json","originalEvent":"FLAG_OBTAINED_HIDDEN_GRAND_LAKE_ROUTE_213_NORTHEAST_HOUSE_MAX_REVIVE","originalEventBlob":"1957e14d1a09ad170270be1c3d04849ecb5fa0e6","evidence":"Exact original bungalow bin hidden item (9,6), with reciprocal door to Route 213. PokeMMO walkthrough explicitly describes this trash-can pickup; distinct from pool umbrella and offshore Max Revive. Rock Climb requirement preserved. Original-map reference only; current placement and access are not independently verified."},{"code":"CPUE","section":"240","area":"Solaceon Ruins","key":"o1","type":"object","script":7096,"x":6,"z":9,"role":"Visible item interaction","graphics":87,"floor":"Deep Room","id":"potion","name":"Potion","kind":"item","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalItemSource":"https://github.com/pret/pokeplatinum/blob/main/res/field/maps/solaceon_ruins_room_7/events.json","originalEvent":"LOCALID_ITEM_ODD_INCENSE","originalEventBlob":"f9bfeb25564e6542ce03e4e9f8d71d94e9d229cd","evidence":"The restored PokeMMO walkthrough explicitly enumerates all four final-room pickups: Defog, Nugget, Potion and Mind Plate. Original exact events match the three other already-linked markers; the remaining southeast original Odd Incense object is the provisional replacement Potion. Original-map reference only; current placement and access are not independently verified."},{"code":"CPUE","section":"433","area":"Solaceon Ruins","key":"o20","type":"object","script":7276,"x":594,"z":653,"role":"Visible item interaction","graphics":87,"id":"rare-candy","name":"Rare Candy","kind":"item","source":"https://pokemmo.shoutwiki.com/wiki/Solaceon_Ruins","originalItemSource":"https://github.com/pret/pokeplatinum/blob/main/res/field/maps/solaceon_town/events.json","originalEvent":"LOCALID_ITEM_RARE_CANDY","originalEventBlob":"b3175e4776ccdd5334e17b994687b8b7e4a0a271","evidence":"The canonical PokeMMO reference lists a Rare Candy accessed through Maniac Tunnel. Exact original exterior Rare Candy is three tiles west of the separate tunnel-room exit at (597,652). Current gate requirements are unknown; no direct stair shortcut or access promise. Original-map reference only; current placement and access are not independently verified."}];
+ for(const r of expected){
+  const m=R.regionalMarkerAnnotation('CPUE',r.section,r),ref=lookup(r.area,'Sinnoh'),desc=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',r.id]));
+  assert.equal(m.referenceCandidate,true);assert.equal(Q.regionalItemCandidate(m,ref)?.id,r.id);
+  assert.equal(desc?.key,r.key);assert.equal(desc?.section,r.section);
+  assert.equal(R.regionalMarkerAnnotation('CPUE',r.section,{...r,x:r.x+1}).referenceCandidate,undefined);
+ }
+ const bin=R.regionalRecords.find(r=>r.code==='CPUE'&&r.section==='379'&&r.key==='b0'),candy=R.regionalRecords.find(r=>r.code==='CPUE'&&r.section==='433'&&r.key==='o20');
+ for(const [r,group,label] of [[bin,'Grand Lake','Grand Lake · section 379'],[candy,'Solaceon Town','Solaceon Town']]){
+  const m=R.regionalMarkerAnnotation('CPUE',r.section,r),g={name:group,ids:[r.section]};
+  assert.equal(V.markerReferenceArea('Sinnoh',r.section,g,label,m),r.area);
+  assert.equal(V.markerReferenceArea('Sinnoh',r.section,g,label,{...m,x:m.x+1}),group);
+  assert.equal(V.markerReferenceArea('Sinnoh',r.section,g,label,{...m,script:m.script+1}),group);
+ }
+ const route=lookup('Route 213','Sinnoh');assert.deepEqual(route.collectibles.find(x=>x.id==='max-revive-bin').requires,['Rock Climb']);
+ const ruin=lookup('Solaceon Ruins','Sinnoh');assert.equal(ruin.collectibles.find(x=>x.id==='rare-candy').requirementsUnknown,true);
+ assert.equal(R.regionalRecords.some(x=>x.section==='379'&&x.key==='o0'&&x.name==='Coin Toss'),false);
 });

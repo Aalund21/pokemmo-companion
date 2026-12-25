@@ -41,7 +41,10 @@
       "kind": "hidden",
       "location": "Main lake near entrance",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "identityUnknown": true,
+      "note": "Possible duplicate of the documented Verity Lakefront pickup. Restored gameplay screenshot shows the raised flower-bed ledge at the lakefront entrance, and the main-lake map states have no matching hidden event. No separate lake pickup is confirmed; keep this old checklist identity for review, not an additional mapped item.",
+      "source": "https://gyazo.com/aadf3caf2a16f2b9231369e0ed4f67b7"
     }
   ],
   "trainers": [

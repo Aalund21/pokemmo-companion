@@ -37,7 +37,8 @@
       "location": "Raised ground one tile north of southernmost flower",
       "quantity": null,
       "requires": null,
-      "note": "Source contradicts itself: no items statement followed by hidden item table; verify in game."
+      "note": "Gameplay screenshot shows TinyMushroom on raised ground by the flower beds and lakefront entrance sign. Original hidden event is in Verity Lakefront; current interaction tile not independently verified.",
+      "source": "https://gyazo.com/aadf3caf2a16f2b9231369e0ed4f67b7"
     }
   ],
   "trainers": [],
