@@ -2358,6 +2358,17 @@ test('Day Care and breeder cards keep distinct roles on nine scoped original act
   assert.match(card.npc.role,kind==='breeder'?/consumes the parents/:/separate from breeding/);
   assert.equal(card.npc.location,kind==='breeder'?'Outside the Pokémon Day Care':'Inside the Pokémon Day Care');
   assert.equal(serviceStockData(card.npc),null);assert.deepEqual(card.gifts,[]);
+  if(code==='IPKE'&&section==='38'&&key==='o10'){
+   assert.match(card.npc.serviceNote,/open the PC.*refills the Sweet Scent Ocarina/);
+   assert.match(card.npc.serviceNote,/not a full-party healing service/);
+   assert.deepEqual(card.npc.serviceNoteSources,[
+    'https://forums.pokemmo.com/index.php?/topic/189893-changelog-shiny-wars-2025/',
+    'https://forums.pokemmo.com/index.php?/topic/192933-changelog-halloween-2025/',
+    'https://forums.pokemmo.com/index.php?/topic/200049-ditto-daycare-fix-at-rt-34/'
+   ]);
+   assert.equal(card.npc.kind,'Breeding service');assert.equal(card.npc.healer,undefined);
+  }else{assert.equal(card.npc.serviceNote,undefined);assert.equal(card.npc.serviceNoteSources,undefined);}
+
   assert.equal(regionalMarkerAnnotation(code,section,{...source,x:x+1}).referenceCandidate,undefined);
   assert.equal(regionalInteractionCandidate({...marker,referenceArea:'Other area'},ref),null);
   assert.equal(regionalInteractionCandidate({...marker,referenceNpc:false},ref),null);
@@ -2386,4 +2397,28 @@ test('reviewed Sinnoh sign cards identify only the exact original sign, not an e
  }
  assert.match(nativeSignReference('Sinnoh','342',{key:'o4',script:7,graphics:94,x:151,z:843,role:'Directional signpost · native object',type:'object'}).action,/not a verified exit/);
  assert.equal(nativeSignReference('Sinnoh','322',{key:'o1',script:1,graphics:93,x:22,z:35,role:'Signboard · native object',type:'object'}),null);
+});
+
+test('GBA source sign backgrounds are identifiable without guessing their current text or exits',()=>{
+ const {nativeSignReference}=require('../v5-map-npc-card.js');
+ const rows=[
+  ['Kanto','1_0','background0',0,39,59,'Trainer tips sign','ViridianForest'],
+  ['Kanto','1_0','background3',0,6,12,'Exit sign','ViridianForest'],
+  ['Kanto','1_47','background0',0,30,1,'Floor sign','SilphCo_1F'],
+  ['Hoenn','0_0','background0',0,17,10,'Petalburg City Gym sign','PetalburgCity'],
+  ['Hoenn','0_0','background1',1,26,12,'Poké Mart sign','PetalburgCity'],
+  ['Hoenn','0_0','background2',1,21,16,'Pokémon Center sign','PetalburgCity'],
+  ['Hoenn','0_0','background6',0,8,9,'Wally’s house sign','PetalburgCity']
+ ];
+ for(const [region,section,key,kind,x,z,name,folder] of rows){
+  const m={type:'background',key,kind,x,z,script:'unresolved',role:'Background interaction — role unverified'};
+  const sign=nativeSignReference(region,section,m);
+  assert.equal(sign.name,name);assert.match(sign.source,new RegExp('/'+folder+'/map.json$'));
+  assert.equal(Object.hasOwn(sign,'target'),false);
+  assert.deepEqual(nativeSignReference(region,section,{...m,type:'regional',nativeMarkerType:'background'}),sign);
+  for(const drift of [{x:x+1},{z:z+1},{kind:kind+1},{script:0},{role:'Hidden item'},{type:'object'},{key:'background999'},{referenceCandidate:true},{referenceNpc:true},{nativeItemName:'Potion'}])assert.equal(nativeSignReference(region,section,{...m,...drift}),null);
+  assert.equal(nativeSignReference('Johto',section,m),null);
+  assert.equal(nativeSignReference(region,'999_999',m),null);
+ }
+ assert.match(nativeSignReference('Kanto','1_0',{type:'background',key:'background3',kind:0,x:6,z:12,script:'unresolved',role:'Background interaction — role unverified'}).action,/not a verified exit/);
 });
