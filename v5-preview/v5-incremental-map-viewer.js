@@ -1184,7 +1184,7 @@
     const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>=w||py>=h)continue;
     const warp=m.type==='warp',hit=warp?warpHitBox(m,s,directory.names,unit):null;
     if(warp&&!hit)continue;
-    const markerTitle=warp?presentLabel(m.target):m.referenceLabel||root.V5MapNpcCard?.fieldObstacleReference?.(regionName,m)?.name||nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
+    const markerTitle=warp?presentLabel(m.target):m.referenceLabel||root.V5MapNpcCard?.fieldObstacleReference?.(regionName,m)?.name||root.V5MapNpcCard?.nativeSignReference?.(regionName,id,m)?.name||nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
     const g=draw('g',{role:'button',tabindex:0,'aria-label':(warp?'Open ':'Inspect ')+markerTitle});g.style.cursor='pointer';
     const sp=spriteFor(m);
     const action=warp?()=>void open(String(m.target),true,null,{from:id,marker:m}):()=>inspect(m,sp,markerTitle);

@@ -303,7 +303,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1958);
+ assert.equal(regionalActorRecords.length,1967);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1456);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1408);
 
@@ -2338,4 +2338,52 @@ test('native field obstacle cards require exact regional role, graphics and scri
   assert.equal(Q.fieldObstacleReference(region,{...card,nativeMarkerType:'background'}),null);
  }
  assert.equal(Q.fieldObstacleReference('Sinnoh',{type:'object',key:'o2',role:'Field move interaction',graphics:86,script:10001,x:3,z:4}),null);
+});
+
+test('Day Care and breeder cards keep distinct roles on nine scoped original actors',()=>{
+ const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate,serviceStockData}=require('../v5-map-npc-card.js');
+ const lookup=createReferenceIndex(require('fs').readFileSync(require('path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const cases=[['BPRE','3_15','object0','Four Island','Kanto','breeder'],['BPRE','35_0','object0','Four Island','Kanto','daycare'],['BPRE','17_0','object0','Route 5','Kanto','daycare'],['BPEE','0_32','object2','Route 117','Hoenn','breeder'],['BPEE','22_0','object0','Route 117','Hoenn','daycare'],['IPKE','38','o10','Route 34','Johto','breeder'],['IPKE','331','o0','Route 34','Johto','daycare'],['CPUE','433','o3','Solaceon Town','Sinnoh','breeder'],['CPUE','437','o0','Solaceon Town','Sinnoh','daycare']];
+ assert.equal(regionalActorRecords.filter(r=>['breeder','daycare'].includes(r.serviceKind)).length,cases.length);
+ for(const [code,section,key,area,region,kind] of cases){
+  const r=regionalActorRecords.find(x=>x.code===code&&x.section===section&&x.key===key);
+  assert.ok(r);assert.equal(r.serviceKind,kind);assert.equal(r.mapOnly,true);
+  const {type,role,script,x,z,graphics}=r;
+  const source={key,type,role,script,x,z,graphics};
+  const marker={...regionalMarkerAnnotation(code,section,source),type:'regional',sectionId:section};
+  const ref=lookup(area,region),card=regionalInteractionCandidate(marker,ref);
+  assert.ok(card,region+'/'+section+'/'+key);
+  assert.equal(card.npc.kind,kind==='breeder'?'Breeding service':'Leveling service');
+  assert.match(card.npc.role,kind==='breeder'?/consumes the parents/:/separate from breeding/);
+  assert.equal(card.npc.location,kind==='breeder'?'Outside the Pokémon Day Care':'Inside the Pokémon Day Care');
+  assert.equal(serviceStockData(card.npc),null);assert.deepEqual(card.gifts,[]);
+  assert.equal(regionalMarkerAnnotation(code,section,{...source,x:x+1}).referenceCandidate,undefined);
+  assert.equal(regionalInteractionCandidate({...marker,referenceArea:'Other area'},ref),null);
+  assert.equal(regionalInteractionCandidate({...marker,referenceNpc:false},ref),null);
+ }
+});
+
+test('reviewed Sinnoh sign cards identify only the exact original sign, not an exit or a resident',()=>{
+ const {nativeSignReference}=require('../v5-map-npc-card.js');
+ const fixtures=[
+  ['342','o4',7,94,151,843,'Directional signpost · native object','Sign to Sandgem Town','route_201'],
+  ['3','o13',24,93,141,755,'Signboard · native object','Pokétch Company sign','jubilife_city'],
+  ['3','o8',22,91,176,744,'Map signpost · native object','Map signpost','jubilife_city'],
+  ['45','o6',16,95,278,756,'Gym signpost · native object','Oreburgh City Gym sign','oreburgh_city'],
+  ['342','o10',8,96,136,851,'Trainer tips signpost · native object','Trainer tips sign','route_201'],
+  ['504','o2',1,93,61,46,'Signboard · native object','Area 1 sign','great_marsh_1']
+ ];
+ for(const [section,key,script,graphics,x,z,role,name,folder] of fixtures){
+  const m={key,script,graphics,x,z,role,type:'object'};
+  const sign=nativeSignReference('Sinnoh',section,m);
+  assert.equal(sign.name,name);assert.match(sign.source,new RegExp('/'+folder+'/events.json$'));
+  assert.deepEqual(nativeSignReference('Sinnoh',section,{...m,type:'regional',nativeMarkerType:'object'}),sign);
+  for(const drift of [{script:script+1},{graphics:graphics+1},{x:x+1},{z:z+1},{role:'Native object — role unverified'},{key:'o999'},{referenceCandidate:true},{referenceNpc:true},{nativeItemName:'Potion'},{type:'warp'}])assert.equal(nativeSignReference('Sinnoh',section,{...m,...drift}),null);
+  assert.equal(nativeSignReference('Johto',section,m),null);
+  assert.equal(nativeSignReference('Sinnoh','9999',m),null);
+  assert.equal(Object.hasOwn(sign,'target'),false);
+ }
+ assert.match(nativeSignReference('Sinnoh','342',{key:'o4',script:7,graphics:94,x:151,z:843,role:'Directional signpost · native object',type:'object'}).action,/not a verified exit/);
+ assert.equal(nativeSignReference('Sinnoh','322',{key:'o1',script:1,graphics:93,x:22,z:35,role:'Signboard · native object',type:'object'}),null);
 });

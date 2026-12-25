@@ -383,6 +383,8 @@ const {chromium}=require('playwright');
     // Story role identity is matched to the original actor, not every resident.
     const storyActors=require('../beta-map-content-links.cjs').regionalActorRecords;
     for(const [code,region,section,name,group,markerKey,bounds,pattern] of [
+     ['BPRE','Kanto','35_0','Four Island · Pokémon Day Care','Four Island','object0',[0,0,12,9],/Day Care attendant[\s\S]+separate from breeding/],
+     ['BPRE','Kanto','3_15','Four Island','Four Island','object0',[0,0,48,40],/Pokémon breeder[\s\S]+consumes the parents/],
      ['BPRE','Kanto','4_3','Pallet Town · Professor Oak’s lab','Pallet Town','object3',[0,0,13,14],/Professor Oak[\s\S]+Poké Ball[\s\S]+Pokédex/],
      ['CPUE','Sinnoh','414','Twinleaf Town · Player’s house 1F','Twinleaf Town','o1',[0,0,12,14],/Barry’s mother[\s\S]+Parcel[\s\S]+returning from Sandgem/],
      ['BPEE','Hoenn','17_0','Route 104 · Mr. Briney’s house','Route 104','object0',[0,0,12,9],/Mr. Briney[\s\S]+Dewford/],
@@ -414,6 +416,20 @@ const {chromium}=require('playwright');
        assert.equal(await card.count(),0);
       }else await read(/What happens here hasn’t been verified yet/);
       await page.evaluate(()=>storyNPCView.dispose());
+    }
+    // A separately named Sinnoh Day Care room still resolves only its
+    // Solaceon Town service card, never an unrelated town interaction.
+    {
+     const section='437',rec=storyActors.find(r=>r.code==='CPUE'&&r.section===section&&r.key==='o0');
+     const actor=regionalMarkerAnnotation('CPUE',section,rec);
+     await page.evaluate(({section,actor})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:'Pokémon Day Care · section 437'},groups:{'Pokémon Day Care':[section]},unit:32},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'CPUE',sectionId:section,payload:{sectionId:section,region:'CPUE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers:[actor]},images:{}}}));
+      window.dayCareView=api.mount({host:document.querySelector('main'),regionName:'Sinnoh',release,directory,client,onBack:()=>{},onLegacy:()=>{}});return dayCareView.open(section);
+     },{section,actor});
+     await page.getByRole('button',{name:'Inspect Day Care attendant',exact:true}).click();
+     await read(/Day Care attendant[\s\S]+separate from breeding/);
+     await page.evaluate(()=>dayCareView.dispose());
     }
     // Exact trade and shop cards use actual scoped actor records, with no
     // unrelated area inventory; nested held items are shown as trade terms.
@@ -632,6 +648,21 @@ const {chromium}=require('playwright');
      assert.equal(await modal.getByText(/current PokeMMO tile, local unlock/).count(),1);
      assert.equal(await modal.getByText(/What happens here|Loading interaction reference|Reference data unavailable/).count(),0);
      await page.keyboard.press('Escape');await page.evaluate(()=>fieldObstacleView.dispose());
+    }
+    // Source-matched sign labels appear on inspection, not as giant map
+    // labels or inferred walking exits. No unrelated town request is needed.
+    {
+     const section='342',marker={key:'o4',type:'object',script:7,graphics:94,x:151,z:843,role:'Directional signpost · native object'};
+     await page.evaluate(({section,marker})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:'Route 201'},groups:{'Route 201':[section]},unit:32},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'CPUE',sectionId:section,payload:{sectionId:section,region:'CPUE',section:{bounds:[4,26,5,27],complete_terrain:true,cells:[{x:4,z:26}],markers:[marker]},images:{}}}));
+      window.nativeSignView=api.mount({host:document.querySelector('main'),regionName:'Sinnoh',release,directory,client,onBack:()=>{},onLegacy:()=>{}});return nativeSignView.open(section);
+     },{section,marker});
+     await page.getByRole('button',{name:'Inspect Sign to Sandgem Town',exact:true}).click();
+     const modal=page.locator('dialog[open]');await modal.getByText('Original sign points toward Sandgem Town. This is not a verified exit or walking path.',{exact:true}).waitFor();
+     assert.equal(await modal.getByText(/current PokeMMO wording/i).count(),1);
+     assert.equal(await modal.getByText(/Loading interaction reference|Reference data unavailable/).count(),0);
+     await page.keyboard.press('Escape');await page.evaluate(()=>nativeSignView.dispose());
     }
     // Shared original scene stays visual without guessing which individual battle tile is active.
     {
