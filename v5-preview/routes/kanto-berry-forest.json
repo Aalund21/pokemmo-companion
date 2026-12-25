@@ -174,11 +174,12 @@
     {
       "id": "iapapa-berry",
       "name": "Iapapa Berry",
-      "kind": "hidden",
-      "location": "From Lostelle after rescue",
+      "kind": "gift",
+      "location": "Lostelle after rescuing her from Hypno",
       "quantity": null,
       "requires": null,
-      "note": "Source lists as hidden despite NPC rescue description; repeatability unconfirmed"
+      "note": "Received from Lostelle after the rescue battle; not a separate ground pickup. Frequency/current exact interaction state unverified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     }
   ],
   "trainers": [],

@@ -269,7 +269,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1435);
+ assert.equal(regionalRecords.length,1437);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -304,7 +304,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1997);
+ assert.equal(regionalActorRecords.length,1999);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1458);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1410);
 
@@ -2706,4 +2706,31 @@ test('three scoped pickup references preserve separate map rooms and canonical i
  const route=lookup('Route 213','Sinnoh');assert.deepEqual(route.collectibles.find(x=>x.id==='max-revive-bin').requires,['Rock Climb']);
  const ruin=lookup('Solaceon Ruins','Sinnoh');assert.equal(ruin.collectibles.find(x=>x.id==='rare-candy').requirementsUnknown,true);
  assert.equal(R.regionalRecords.some(x=>x.section==='379'&&x.key==='o0'&&x.name==='Coin Toss'),false);
+});
+
+
+test('reconciled original pickups and gifts keep canonical IDs and isolate original identity',()=>{
+ const L=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const rows=[{"code":"IPKE","section":"39","area":"Route 35","key":"b2","type":"background","role":"Hidden item interaction","script":8010,"x":357,"z":278,"id":"nugget","name":"Nugget","kind":"hidden","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalItemSource":"https://github.com/pret/pokeheartgold/blob/master/files/fielddata/eventdata/zone_event/036_R35.json","originalEvent":"std_hiddenitem_r35_nugget","originalEventBlob":"8a5657196b6137d9c0ed6532a8e74f35737feaea","evidence":"Unique exact original Nugget interaction northwest of Green Apricorn at (358,293). PokeMMO walkthrough explicitly identifies hidden Nugget north of the same tree. Current tile is not independently verified; preserve Surf requirement."},{"code":"BPRE","section":"1_81","area":"Rock Tunnel","key":"object9","type":"object","role":"Item ball appearance","script":"unresolved","x":22,"z":22,"graphics":92,"id":"hard","name":"Hard Stone","kind":"item","floor":"1F","originalName":"Escape Rope","source":"https://www.pikammo.fr/Pokemmo/en/items/hard-stone","originalItemSource":"https://github.com/pret/pokefirered/blob/master/data/maps/RockTunnel_1F/map.json","originalEvent":"RockTunnel_1F_EventScript_ItemEscapeRope","originalEventBlob":"02fa844fb6799bf2fb84afc1ecdad944918e64e3","evidence":"Only remaining original first-floor item ball (Escape Rope) is southeast of Hiker Lucas (20,17), at the southeast corner of the northwest section. PokeMMO source lists Hard Stone there and walkthrough describes this pickup before the hiker. Provisional replacement, not a verified current tile."},{"code":"BPRE","section":"1_109","area":"Berry Forest","key":"object0","type":"object","role":"Native object — role unverified","script":"unresolved","x":4,"z":8,"graphics":17,"kind":"interaction","name":"Lostelle","giftIds":["iapapa-berry"],"source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalRoleSource":"https://github.com/pret/pokefirered/blob/master/data/maps/ThreeIsland_BerryForest/map.json","originalScriptSource":"https://github.com/pret/pokefirered/blob/master/data/maps/ThreeIsland_BerryForest/scripts.inc","originalEvent":"ThreeIsland_BerryForest_EventScript_Lostelle","originalEventBlob":"f037061a09f43aae1c636e1ec81fae584fe5ff7e","originalScriptBlob":"9aefd0fc1f6e8e3d902177df495a66f48c6c5a0d","evidence":"Original named Lostelle event and script grant Iapapa Berry following rescue; PokeMMO walkthrough explicitly describes talking, defeating Hypno and receiving Iapapa Berry. Current state, availability and exact position unverified."},{"code":"CPUE","section":"448","area":"Celestic Town","key":"o1","type":"object","role":"Native object — role unverified","script":1,"x":7,"z":6,"graphics":51,"kind":"interaction","name":"Black Belt (Analog Watch)","giftIds":["analog-watch"],"source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalRoleSource":"https://github.com/pret/pokeplatinum/blob/main/res/field/maps/celestic_town_southwest_house/events.json","originalScriptSource":"https://github.com/pret/pokeplatinum/blob/main/res/field/maps/celestic_town_southwest_house/scripts.s","originalEvent":"LOCALID_BLACK_BELT","originalEventBlob":"8d0ce696da20dabbe0b880da4cedebe0a356b1fe","originalScriptBlob":"23382d0955e06b65a4c57fb8bcd7d8de3b8acf6d","evidence":"Exact southwest-house Black Belt and companion Happiny original events; original script registers Analog Watch Pokétch application. PokeMMO walkthrough identifies same giver and house. Moving actor; current position and app availability unverified."}];
+ for(const r of rows){
+  const native={...r,...(r.originalName?{nativeItemName:r.originalName}:{})},ref=lookup(r.area,({IPKE:'Johto',BPRE:'Kanto',CPUE:'Sinnoh'})[r.code]);
+  const anno=L.regionalMarkerAnnotation(r.code,r.section,native);assert.equal(anno.referenceCandidate,true);
+  assert.notEqual(anno,L.regionalMarkerAnnotation(r.code,r.section,{...native,x:r.x+1}));
+  if(r.kind==='interaction'){
+   const selected=Q.regionalInteractionCandidate({...anno,type:'regional',sectionId:r.section},ref);
+   assert.deepEqual(selected.gifts.map(x=>x.id),r.giftIds);
+   assert.equal(ref.collectibles.some(x=>r.giftIds.includes(x.id)),false);
+   assert.equal(ref.gifts.filter(x=>r.giftIds.includes(x.id)).length,1);
+   assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',r.giftIds[0]])).key,r.key);
+  }else{
+   const selected=Q.regionalItemCandidate({...anno,section:r.floor||r.area},ref);
+   assert.equal(selected.id,r.id);assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',r.id])).key,r.key);
+  }
+ }
+ assert.deepEqual(lookup('Route 35','Johto').collectibles.find(x=>x.id==='nugget').requires,['Surf']);
+ const old=L.regionalRecords.find(r=>r.id==='hard'&&r.area==='Rock Tunnel');assert.equal(L.regionalMarkerAnnotation('BPRE','1_81',{...old,nativeItemName:'Hard Stone'}).referenceCandidate,undefined);
+ const lost=lookup('Berry Forest','Kanto');assert.equal(lost.gifts.find(x=>x.id==='iapapa-berry').kind,'gift');
+ const checks={ '[\"kanto:berry-forest\",\"items\",\"iapapa-berry\"]':true, '[\"johto:route-35\",\"items\",\"nugget\"]':true };
+ const tools=require('../v5-route-tools.js');
+ for(const [f,id] of [['kanto-berry-forest','iapapa-berry'],['johto-route-35','nugget']])assert.equal(tools.completion(require('../routes/'+f+'.json'),'items',require('../routes/'+f+'.json').items.find(x=>x.id===id),checks).done,true);
 });
