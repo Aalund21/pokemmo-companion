@@ -53,6 +53,21 @@ const {chromium}=require('playwright');
     await read(/Selected Trainer[\s\S]+Lillipup/);
     await open('actor','gift-marker',9);
     await read(/Linked gift NPC[\s\S]+Rare Candy/);
+    // Original-coordinate item references use the PokeMMO name and exact canonical card.
+    const pickupRegistry=require('../beta-map-content-links.cjs');
+    const pickupRows=pickupRegistry.records.filter(r=>["385:actor:2","385:actor:3","335:actor:3","335:actor:4","335:actor:5","335:interactable:0","335:interactable:1","191:actor:6","355:actor:10","355:actor:16","113:interactable:7","154:actor:7"].includes(r.key));
+    assert.equal(pickupRows.length,12);
+    for(const r of pickupRows){
+     const marker={type:r.type,key:r.key,script:r.script,...pickupRegistry.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})};
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});
+     await card.getByText('PokeMMO item reference matches the original map marker. Current tile placement is unverified.',{exact:true}).waitFor();
+     assert.equal(await card.getByRole('heading',{name:r.name,exact:true}).count(),1);
+     assert.match(await card.innerText(),r.kind==='hidden'?/Hidden item/:/Visible pickup/);
+     if(r.area==='Icirrus City')assert.match(await card.innerText(),/Winter source listing/);
+     if(r.area==='Guidance Chamber')assert.match(await card.innerText(),/Guidance Chamber/);
+     const box=await card.boundingBox();assert(box.x>=0&&box.x+box.width<=width);
+     await card.getByRole('button',{name:'Close NPC card'}).click();
+    }
     // Actual source-linked Unova desk markers use their exact native metadata.
     const {records:unovaDeskRecords,markerAnnotation:unovaDeskAnnotation}=require('../beta-map-content-links.cjs');
     for(const [key,pattern] of [
@@ -150,11 +165,33 @@ const {chromium}=require('playwright');
     await page.evaluate(()=>testCard.open("Challenger's Cave",{type:'interactable',key:'354:interactable:3',script:8131,nativeItemName:'Max Ether',role:'Hidden item interaction',referenceCandidate:true,referenceKind:'hidden',itemRefId:'max-ether',referenceFloor:'B2F'}));
     await read(/Max Ether[\s\S]+B2F/);
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Kanto')});
+    const forestPickups=pickupRegistry.regionalRecords.filter(r=>r.code==='BPRE'&&r.area==='Viridian Forest'&&r.originalItemSource?.startsWith('https://theroutepedia.com/'));
+    assert.equal(forestPickups.length,2);
+    for(const r of forestPickups){
+     const marker=pickupRegistry.regionalMarkerAnnotation(r.code,r.section,{...r,nativeItemName:r.originalName});
+     await page.evaluate(m=>testCard.open('Viridian Forest',m),marker);
+     const popup=page.getByRole('dialog',{name:'NPC card'}).filter({hasText:r.name});
+     await popup.getByText('PokeMMO item reference matches the original map marker. Current tile placement is unverified.',{exact:true}).waitFor();
+     assert.equal(await popup.getByRole('heading',{name:r.name,exact:true}).count(),1);
+     await popup.getByRole('button',{name:'Close NPC card'}).click();
+    }
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',label:'Native object',section:'Route 3'}));
     await read(/What happens here hasn’t been verified yet/);
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',nativeTrainerName:'Selected Trainer',section:'Route 3'}));
     await read(/Selected Trainer[\s\S]+Lillipup/);
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Sinnoh')});
+    const recheckedSinnoh=[["345","o7","sea-incense"],["345","o9","parlyz"],["353","b0","candy"],["353","b2","ne-ball"],["367","o12","rose-incense"],["253","o2","tm-round"],["253","o3","tm-tail-slap"],["373","b4","pearl-south"],["373","o26","roar"],["336","o3","dream-eater"],["284","o0","tm-dragonbreath"],["212","b2","4f-1-max-revive-7"],["212","b5","4f-1-stardust-3"],["307","o9","protein"],["307","o8","max-elixir"],["307","o1","tm-quash"],["310","o2","tm-muddy-water"],["310","o5","galactic-key"]];
+    for(const [section,key,id] of recheckedSinnoh){
+     const r=pickupRegistry.regionalRecords.find(x=>x.code==='CPUE'&&x.section===section&&x.key===key&&x.id===id);assert(r);
+     const marker=pickupRegistry.regionalMarkerAnnotation(r.code,r.section,{type:r.type,key,role:r.role,script:r.script,x:r.x,z:r.z,graphics:r.graphics});
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});
+     await card.getByText('PokeMMO item reference matches the original map marker. Current tile placement is unverified.',{exact:true}).waitFor();
+     assert.equal(await card.getByRole('heading',{name:r.name,exact:true}).count(),1);
+     assert.match(await card.innerText(),r.kind==='hidden'?/Hidden item/:/Visible pickup/);
+     const item=readFirst(r.area,'Sinnoh').collectibles.find(x=>x.id===id);
+     if(item.requires?.length)for(const req of item.requires)assert.match(await card.innerText(),new RegExp(req));
+     await card.getByRole('button',{name:'Close NPC card'}).click();
+    }
     await page.evaluate(()=>testCard.open('Route 205',{type:'regional',key:'o14',sectionId:'347',role:'Berry interaction',script:2800,section:'Route 205'}));
     await read(/Berry interaction[\s\S]+Exact current plot, crop and accessibility are unverified[\s\S]+plant in empty soil[\s\S]+Farming tracker/);
     await page.evaluate(()=>testCard.open('Route 205',{type:'regional',key:'o14',sectionId:'347',role:'Berry interaction',script:2801,section:'Route 205'}));
@@ -907,6 +944,8 @@ const {chromium}=require('playwright');
      ['BPEE','Hoenn','19_0','Route 112','Route 112 · section 19_0','Route 112','object0','npcs','interaction:hoenn:route-112:cable-car-attendant',/talk to the attendant to ride to Mt. Chimney/],
      ['CPUE','Sinnoh','494','Galactic HQ','Galactic HQ · Control room','Team Galactic HQ','b3','npcs','interaction:sinnoh:team-galactic-hq:release-switch',/Battle Saturn first[\s\S]+release all three captive lake Pokémon/],
      ['CPUE','Sinnoh','143','Veilstone City','Veilstone City · Galactic warehouse','Galactic Warehouse','o1','items','hm-fly',/HM - Fly[\s\S]+Visible pickup/],
+     ['CPUE','Sinnoh','310','Galactic HQ','Galactic HQ · B2F','Galactic Warehouse','o2','items','tm-muddy-water',/TM - Muddy Water[\s\S]+Visible pickup/],
+     ['CPUE','Sinnoh','310','Galactic HQ','Galactic HQ · B2F','Galactic Warehouse','o5','items','galactic-key',/Galactic Key[\s\S]+Visible pickup/],
      ['IPKE','Johto','182','Goldenrod City','Bike Shop','Goldenrod City','o0','items','bike',/Bike Shop owner[\s\S]+Bicycle/],
      ['CPUE','Sinnoh','358','Route 209','Route 209 · Lost Tower 2F','Lost Tower','o0','items','oval',/Oval Stone[\s\S]+Visible pickup/],
      ['CPUE','Sinnoh','358','Route 209','Route 209 · Lost Tower 2F','Lost Tower','o1','trainers','npc:sinnoh:lost-tower:youngster-oliver',/Youngster Oliver[\s\S]+Battle/],
@@ -1315,6 +1354,17 @@ const {chromium}=require('playwright');
     const homeRaw=Buffer.from('const D='+JSON.stringify(homeSource)+';const $=id=>document.getElementById(id);');
     const generatedHome=await require('../beta-map-catalog.cjs').buildCatalog({viewer:{data:require('node:zlib').deflateRawSync(homeRaw),plainBytes:homeRaw.length},manifest:{'floor.png':0}});
     uCatalog.areas.find(a=>a.name==='Nuvema Town').views.push(...generatedHome.areas[0].views);
+    const route13Ref=readFirst('Route 13'),route13Rows=allUnova.filter(r=>r.area==='Route 13'&&r.kind==='interaction');
+    assert.equal(route13Rows.length,6);
+    const route13View=(zone,label)=>{
+     const outdoor=zone===370,w=outdoor?4:1,h=outdoor?4:1;
+     return {kind:'native',label,zone,...(outdoor?{matrix:'0'}:{}),w,h,cells:Array.from({length:w*h},(_,i)=>({x:i%w,y:Math.floor(i/w),id:0,size:1})),
+      markers:route13Rows.filter(r=>Number(r.key.split(':')[0])===zone).map(r=>({key:r.key,type:'actor',script:r.script,x:r.anchor[0]-(outdoor?20:0)+(r.anchor[2]+.5)/32,y:r.anchor[1]-(outdoor?5:0)+(r.anchor[3]+.5)/32,...markerAnnotation(r.area,r.key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})}))};
+    };
+    uCatalog.areas.push({name:'Route 13',views:[route13View(370,'Outdoor map'),route13View(371,'Veteran house'),route13View(373,'Tutor house')]});
+    const chamberRef=readFirst('Guidance Chamber'),chamberRows=allUnova.filter(r=>r.area==='Guidance Chamber');
+    assert.equal(chamberRows.length,5);
+    uCatalog.areas.push({name:'Guidance Chamber',views:[homeView('Guidance Chamber',335,chamberRows.map(r=>({key:r.key,type:r.type,script:r.script,x:(r.anchor[2]+.5)/32,y:(r.anchor[3]+.5)/32,...markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})})))]});
     const dragonRef=readFirst('Dragonspiral Tower'),dragonPrior=JSON.stringify([dragonRef.routeId,'items','elixir']),dragonGoal=JSON.stringify([dragonRef.routeId,'npcs','interaction:unova:dragonspiral-tower:n-roof-dialogue']);
     const dragonActor=(id,x,y)=>{const r=allUnova.find(r=>r.area==='Dragonspiral Tower'&&r.id===id);return {type:r.type,key:r.key,script:r.script,x:x/32,y:y/32,conditional:true,...markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})}};
     const dragonDoor={type:'warp',key:'212:1',x:4.5/32,y:2.5/32,arrivalKey:'213:0',destination:{name:'Dragonspiral Tower',zone:213,arrival:[.5/32,1.5/32]}};
@@ -1451,7 +1501,7 @@ const {chromium}=require('playwright');
      if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../unova-local-review.html'),'utf8')});
      if(['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js','/v5-raid-reference.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
-     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
+     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Guidance Chamber'?chamberRef:u.searchParams.get('area')==='Route 13'?route13Ref:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
      if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Oreburgh Gate'?gateRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Route 203'?gateSource:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Sandgem Town'?labRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Ilex Forest'?ilexRef:u.searchParams.get('area')==='Azalea Town'?azaleaRef:u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
      if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(100|117)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:ilexSections()[id],images:{}}}});}
@@ -1782,6 +1832,34 @@ const {chromium}=require('playwright');
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     assert.notEqual(await guideFrame.locator('[data-guide-objective-pin]').getAttribute('style'),potionStyle);
     assert.equal(await guideFrame.locator('#guideReferenceCorridor polyline').count(),0);
+    await page.goto(guideHost+'/?'+new URLSearchParams({region:'Unova',area:'Route 13'}));
+    await guideFrame.getByRole('heading',{name:'Route 13',exact:true}).waitFor();
+    for(const [index,zone] of [[0,370],[1,371],[2,373]]){
+     if(index)await guideFrame.getByRole('combobox',{name:'Map section'}).selectOption(String(index));
+     for(const r of route13Rows.filter(r=>Number(r.key.split(':')[0])===zone)){
+      const button=guideFrame.getByRole('button',{name:r.name+' · reference',exact:true});
+      await guideFrame.getByText(/Map landmarks \(/).waitFor();
+      if(!await button.isVisible())await guideFrame.getByText(/Map landmarks \(/).click();
+      await button.click();
+      const card=guideFrame.getByRole('dialog',{name:'NPC card'});
+      await card.getByText(r.name,{exact:true}).waitFor();
+      const role=route13Ref.npcs.find(n=>n.id===r.id);
+      await card.locator('p').filter({hasText:role.role}).waitFor();
+      assert.match(await card.innerText(),/Current placement and behavior are unverified/);
+      assert.doesNotMatch(await card.innerText(),/Other area references/);
+      await card.getByRole('button',{name:'Close NPC card'}).click();
+     }
+    }
+    await page.goto(guideHost+'/?'+new URLSearchParams({region:'Unova',area:'Guidance Chamber'}));
+    await guideFrame.getByRole('heading',{name:'Guidance Chamber',exact:true}).waitFor();
+    await guideFrame.getByText(/Map landmarks \(/).click();
+    for(const r of chamberRows){
+     await guideFrame.getByRole('button',{name:r.name+' · reference',exact:true}).click();
+     const popup=guideFrame.getByRole('dialog',{name:'NPC card'});
+     await popup.getByText('PokeMMO item reference matches the original map marker. Current tile placement is unverified.',{exact:true}).waitFor();
+     assert.equal(await popup.getByRole('heading',{name:r.name,exact:true}).count(),1);
+     await popup.getByRole('button',{name:'Close NPC card'}).click();
+    }
     await page.goto(guideHost+'/?'+new URLSearchParams({region:'Unova',area:'Anville Town'}));
     await guideFrame.getByRole('heading',{name:'Anville Town',exact:true}).waitFor();
     await guideFrame.getByText('Map layers',{exact:true}).click();
