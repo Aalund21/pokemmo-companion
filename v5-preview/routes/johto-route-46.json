@@ -77,76 +77,80 @@
       "name": "Camper Ted",
       "team": [
         {
-          "species": null,
+          "species": "Mankey",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Nidorino",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Aipom",
           "level": 26
         }
       ],
       "listedReward": 416,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_46&oldid=60802"
     },
     {
       "id": "npc:johto:route-46:picnicker-erin",
       "name": "Picnicker Erin",
       "team": [
         {
-          "species": null,
+          "species": "Gloom",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Ponyta",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Sunflora",
           "level": 24
         }
       ],
       "listedReward": 416,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_46&oldid=60802"
     },
     {
       "id": "npc:johto:route-46:hiker-baily",
       "name": "Hiker Bailey",
       "team": [
         {
-          "species": null,
+          "species": "Graveler",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Graveler",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 22
         }
       ],
       "listedReward": 1040,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "identityReviewNote": "Original and independent PokeMMO trainer names agree; older source displayed Hiker Baily. Stable ID and older team/reward evidence retained.",
-      "identitySource": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment"
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_46&oldid=60802",
+      "sourceTrainerName": "Hiker Baily"
     }
   ],
   "navigationNotes": [

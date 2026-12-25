@@ -86,152 +86,160 @@
       "name": "Sailor Harry",
       "team": [
         {
-          "species": null,
+          "species": "Quagsire",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794"
     },
     {
       "id": "npc:johto:route-38:lass-dana",
       "name": "Lass Dana",
       "team": [
         {
-          "species": null,
+          "species": "Flaaffy",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Psyduck",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Weepinbell",
           "level": 23
         }
       ],
       "listedReward": 368,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794"
     },
     {
       "id": "npc:johto:route-38:bird-keeper-gail",
       "name": "Bird Keeper Gail",
       "team": [
         {
-          "species": null,
+          "species": "Spearow",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Fearow",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794"
     },
     {
       "id": "npc:johto:route-38:bird-keeper-toby",
       "name": "Bird Keeper Toby",
       "team": [
         {
-          "species": null,
+          "species": "Doduo",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Doduo",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Doduo",
           "level": 24
         }
       ],
       "listedReward": 768,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794"
     },
     {
       "id": "npc:johto:route-38:school-kid-chad",
       "name": "School Kid Chad",
       "team": [
         {
-          "species": null,
+          "species": "Mr. Mime",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 24
         }
       ],
       "listedReward": 480,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794"
     },
     {
       "id": "npc:johto:route-38:beauty-valerie",
       "name": "Beauty Valerie",
       "team": [
         {
-          "species": null,
+          "species": "Hoppip",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Skiploom",
           "level": 25
         }
       ],
       "listedReward": 1008,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794"
     },
     {
       "id": "npc:johto:route-38:gentleman-coses",
       "name": "Gentleman Coses",
       "team": [
         {
-          "species": null,
+          "species": "Persian",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 25
         }
       ],
       "listedReward": 2500,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794"
     },
     {
       "id": "npc:johto:route-38:picnicker-sharon",
       "name": "Picnicker Sharon",
       "team": [
         {
-          "species": null,
+          "species": "Furret",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Ponyta",
           "level": 24
         }
       ],
       "listedReward": 384,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794"
     }
   ],
   "navigationNotes": [

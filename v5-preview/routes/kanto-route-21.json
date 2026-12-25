@@ -51,186 +51,195 @@
       "name": "Fisherman Wade",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 27
         }
       ],
       "listedReward": 972,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_21&oldid=65881"
     },
     {
       "id": "npc:kanto:route-21:fisherman-ronald",
       "name": "Fisherman Ronald",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 28
         }
       ],
       "listedReward": 1008,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_21&oldid=65881"
     },
     {
       "id": "npc:kanto:route-21:sis-and-bro-lil-ian",
       "name": "Sis and Bro Lil & Ian",
       "team": [
         {
-          "species": null,
+          "species": "Seadra",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Starmie",
           "level": 33
         }
       ],
       "listedReward": 132,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_21&oldid=65881"
     },
     {
       "id": "npc:kanto:route-21:swimmer-spencer",
       "name": "Swimmer Spencer",
       "team": [
         {
-          "species": null,
+          "species": "Seadra",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 33
         }
       ],
       "listedReward": 132,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_21&oldid=65881"
     },
     {
       "id": "npc:kanto:route-21:fisherman-claude",
       "name": "Fisherman Claude",
       "team": [
         {
-          "species": null,
+          "species": "Shellder",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Cloyster",
           "level": 31
         }
       ],
       "listedReward": 1116,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_21&oldid=65881"
     },
     {
       "id": "npc:kanto:route-21:fisherman-nolan",
       "name": "Fisherman Nolan",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 33
         }
       ],
       "listedReward": 1188,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_21&oldid=65881"
     },
     {
       "id": "npc:kanto:route-21:swimmer-jack",
       "name": "Swimmer Jack",
       "team": [
         {
-          "species": null,
+          "species": "Starmie",
           "level": 37
         }
       ],
       "listedReward": 148,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_21&oldid=65881"
     },
     {
       "id": "npc:kanto:route-21:swimmer-roland",
       "name": "Swimmer Roland",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Seadra",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Poliwhirl",
           "level": 32
         }
       ],
       "listedReward": 128,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_21&oldid=65881"
     },
     {
       "id": "npc:kanto:route-21:swimmer-jerome",
       "name": "Swimmer Jerome",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Wartortle",
           "level": 33
         }
       ],
       "listedReward": 132,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_21&oldid=65881"
     }
   ],
   "navigationNotes": [

@@ -140,7 +140,10 @@ const {chromium}=require('playwright');
      ['110:actor:1',/Youngster \(Aerial Ace hint\)[\s\S]+south end of the runway/],
      ['258:actor:0',/Fisherman \(Dive Balls\)[\s\S]+two Dive Balls/],
      ['56:actor:7',/Iris[\s\S]+Yache Berry/],
-     ['43:actor:2',/Studio NPC \(berry choice\)[\s\S]+requested Pokémon type/]
+     ['43:actor:2',/Studio NPC \(berry choice\)[\s\S]+requested Pokémon type/],
+     ['412:actor:0',/Draco[\s\S]+repeat chain/],
+     ['414:actor:1',/Draco[\s\S]+repeat chain/],
+     ['407:actor:7',/Gracidea giver[\s\S]+does not by itself unlock Sky Forme/]
 
 
 

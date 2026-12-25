@@ -147,68 +147,72 @@
       "name": "Camper Tom",
       "team": [
         {
-          "species": null,
+          "species": "Sudowoodo",
           "level": 26
         }
       ],
       "listedReward": 608,
       "rematchListed": true,
-      "teamStatus": "Species not resolved in rendered table",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_42&oldid=66613"
     },
     {
       "id": "npc:johto:route-42:fisherman-tully",
       "name": "Fisherman Tully",
       "team": [
         {
-          "species": null,
+          "species": "Qwilfish",
           "level": 19
         }
       ],
       "listedReward": 608,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered table",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_42&oldid=66613"
     },
     {
       "id": "npc:johto:route-42:pok-maniac-shane",
       "name": "Poké Maniac Shane",
       "team": [
         {
-          "species": null,
+          "species": "Nidorina",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Nidorino",
           "level": 17
         }
       ],
       "listedReward": 1088,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered table",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_42&oldid=66613"
     },
     {
       "id": "npc:johto:route-42:hiker-benjamin",
       "name": "Hiker Benjamin",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Diglett",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Dugtrio",
           "level": 17
         }
       ],
       "listedReward": 544,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered table",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_42&oldid=66613"
     }
   ],
   "navigationNotes": [

@@ -89,166 +89,175 @@
       "name": "Hiker Franklin",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 15
         }
       ],
       "listedReward": 540,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_25&oldid=61233"
     },
     {
       "id": "npc:kanto:route-25:youngster-joey",
       "name": "Youngster Joey",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Spearow",
           "level": 15
         }
       ],
       "listedReward": 240,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_25&oldid=61233"
     },
     {
       "id": "npc:kanto:route-25:hiker-wayne",
       "name": "Hiker Wayne",
       "team": [
         {
-          "species": null,
+          "species": "Onix",
           "level": 17
         }
       ],
       "listedReward": 612,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_25&oldid=61233"
     },
     {
       "id": "npc:kanto:route-25:youngster-dan",
       "name": "Youngster Dan",
       "team": [
         {
-          "species": null,
+          "species": "Slowpoke",
           "level": 17
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_25&oldid=61233"
     },
     {
       "id": "npc:kanto:route-25:picnicker-kelsey",
       "name": "Picnicker Kelsey",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♂",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Nidoran♀",
           "level": 15
         }
       ],
       "listedReward": 300,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_25&oldid=61233"
     },
     {
       "id": "npc:kanto:route-25:hiker-nob",
       "name": "Hiker Nob",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 13
         }
       ],
       "listedReward": 468,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_25&oldid=61233"
     },
     {
       "id": "npc:kanto:route-25:camper-flint",
       "name": "Camper Flint",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Ekans",
           "level": 14
         }
       ],
       "listedReward": 280,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_25&oldid=61233"
     },
     {
       "id": "npc:kanto:route-25:youngster-chad",
       "name": "Youngster Chad",
       "team": [
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Ekans",
           "level": 14
         }
       ],
       "listedReward": 224,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_25&oldid=61233"
     },
     {
       "id": "npc:kanto:route-25:lass-haley",
       "name": "Lass Haley",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Sunkern",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Oddish",
           "level": 13
         }
       ],
       "listedReward": 208,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_25&oldid=61233"
     }
   ],
   "navigationNotes": [
