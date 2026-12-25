@@ -940,3 +940,23 @@ test('Sinnoh first League entry is an explicit active attempt, not a prior loss 
  sections['176'].markers.push({...sections['176'].markers[2],key:'c9'});assert.equal(await V.planGuideEntranceConnection(opts),null);sections['176'].markers.pop();
  sections['177'].walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuideEntranceConnection(opts),null);
 });
+
+test('three documented city handoffs show isolated supported legs without guessing missing walking segments',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),fs=require('node:fs'),path=require('node:path');
+ const read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ for(const [region,code,area,unit,sections,labels,doors,bounds,fromKey,toKey,supported] of [
+  ['Johto','IPKE','Cianwood City',32,['233','75','139'],['Cianwood City · section 233','Cianwood City','Cianwood City · Gym'],[[['w0',5,9],['w2',179,370]],[['w0',172,357],['w0',13,19]]],[[0,0,1,1],[5,10,6,12],[0,0,1,1]],['items','secret'],['trainers','npc:johto:cianwood-city:gym-leader-conditional'],[false,true,false]],
+  ['Hoenn','BPEE','Rustboro City',1,['11_11','0_3','11_3'],['Rustboro City · Cutter’s house','Rustboro City','Rustboro City · Gym'],[[['w0',5,8],['w8',9,38]],[['w0',27,19],['w0',5,19]]],[[0,0,11,9],[0,0,40,60],[0,0,11,20]],['items','cutter-cut'],['trainers','npc:hoenn:rustboro-city:gym-leader-roxanne'],[false,false,true]],
+  ['Hoenn','BPEE','Petalburg City',1,['8_1','0_0','8_0'],['Petalburg City · Gym','Petalburg City','Petalburg City · Wally’s house'],[[['w0',4,111],['w2',15,8]],[['w1',7,5],['w0',3,7]]],[[0,0,9,112],[0,0,30,30],[0,0,11,8]],['items','norman-facade'],['items','wally-surf'],[false,false,true]]
+ ]){
+  const ref=read(area,region),prior=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...fromKey])),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...toKey]));assert(prior&&goal);
+  const directory={unit,names:Object.fromEntries(sections.map((s,i)=>[s,labels[i]])),groups:{[area]:sections}};
+  const marker=d=>{const row=R.regionalActorRecords.find(x=>x.code===code&&x.section===d.section&&x.key===d.key);assert(row);return R.regionalMarkerAnnotation(code,d.section,{...row,nativeFacingMode:'fixed movement type',nativeInitialFacing:d===goal?'south':'north'});};
+  const make=()=>Object.fromEntries(sections.map((id,i)=>{const [x,z,x1,z1]=bounds[i],w=x1-x,h=z1-z,markers=[];if(i){const [key,a,b]=doors[i-1][1],other=doors[i-1][0];markers.push({type:'warp',key,x:a,z:b,target:sections[i-1],arrival:other.slice(1),status:'linked'})}if(i<2){const [key,a,b]=doors[i][0],other=doors[i][1];markers.push({type:'warp',key,x:a,z:b,target:sections[i+1],arrival:other.slice(1),status:'linked'})}if(i===0)markers.push(marker(prior));if(i===2)markers.push(marker(goal));return [id,{bounds:bounds[i],complete_terrain:true,cells:[{x,z,w,h}],walkGridUnit:unit,walkGrid:Buffer.alloc(w*h*unit*unit,supported[i]?3:0).toString('base64'),markers}]}));
+  const rooms=make(),opts={client:{async section(_,id){return {section:rooms[id]}}},region:code,release,directory,targets:{prior,goal},matcher:Q.guideObjectiveMarker,areaResolver:Q.regionalAreaName};
+  const plan=await V.planGuidePortalConnection(opts);assert.equal(plan?.partial,true,area);assert.deepEqual(plan.rooms.map(r=>r.walkSupported),supported);assert.equal(await V.planGuidePortalConnection({...opts,targets:{prior:goal,goal:prior}}),null);
+  const mid=rooms[sections[1]],door=mid.markers[0];door.conditional=true;assert.equal(await V.planGuidePortalConnection(opts),null);delete door.conditional;
+  mid.complete_terrain=false;assert.equal(await V.planGuidePortalConnection(opts),null);mid.complete_terrain=true;
+  const supportedRoom=rooms[sections[supported.indexOf(true)]],old=supportedRoom.walkGrid;supportedRoom.walkGrid=Buffer.alloc(Buffer.from(old,'base64').length).toString('base64');assert.equal(await V.planGuidePortalConnection(opts),null);supportedRoom.walkGrid=old;
+ }
+});

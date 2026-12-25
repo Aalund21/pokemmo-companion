@@ -1086,6 +1086,30 @@ const {chromium}=require('playwright');
       await page.evaluate(()=>aaronEntryView.dispose());
      }
     }
+    // Two documented city transitions: draw only independently supported
+    // local legs, keep incomplete rooms unpainted and show an exact handoff.
+    for(const [region,code,area,unit,sections,labels,doors,bounds,fromKey,toKey,supported] of [
+     ['Johto','IPKE','Cianwood City',32,['233','75','139'],['Cianwood City · section 233','Cianwood City','Cianwood City · Gym'],[[['w0',5,9],['w2',179,370]],[['w0',172,357],['w0',13,19]]],[[0,0,1,1],[5,10,6,12],[0,0,1,1]],['items','secret'],['trainers','npc:johto:cianwood-city:gym-leader-conditional'],[false,true,false]],
+     ['Hoenn','BPEE','Rustboro City',1,['11_11','0_3','11_3'],['Rustboro City · Cutter’s house','Rustboro City','Rustboro City · Gym'],[[['w0',5,8],['w8',9,38]],[['w0',27,19],['w0',5,19]]],[[0,0,11,9],[0,0,40,60],[0,0,11,20]],['items','cutter-cut'],['trainers','npc:hoenn:rustboro-city:gym-leader-roxanne'],[false,false,true]]
+    ]){
+     const Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),ref=readFirst(area,region),prior=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...fromKey])),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...toKey]));
+     const release='a'.repeat(64),directory={unit,names:Object.fromEntries(sections.map((s,i)=>[s,labels[i]])),groups:{[area]:sections}};
+     const marker=d=>{const row=R.regionalActorRecords.find(x=>x.code===code&&x.section===d.section&&x.key===d.key);assert(row);return regionalMarkerAnnotation(code,d.section,{...row,nativeFacingMode:'fixed movement type',nativeInitialFacing:d===goal?'south':'north'});};
+     const rooms=Object.fromEntries(sections.map((id,i)=>{const [x,z,x1,z1]=bounds[i],w=x1-x,h=z1-z,markers=[];if(i){const [key,a,b]=doors[i-1][1],other=doors[i-1][0];markers.push({type:'warp',key,x:a,z:b,target:sections[i-1],arrival:other.slice(1),status:'linked'})}if(i<2){const [key,a,b]=doors[i][0],other=doors[i][1];markers.push({type:'warp',key,x:a,z:b,target:sections[i+1],arrival:other.slice(1),status:'linked'})}if(i===0)markers.push(marker(prior));if(i===2)markers.push(marker(goal));return [id,{bounds:bounds[i],complete_terrain:true,cells:[{x,z,w,h}],walkGridUnit:unit,walkGrid:Buffer.alloc(w*h*unit*unit,supported[i]?3:0).toString('base64'),markers}]}));
+     await page.evaluate(async ({region,code,rooms,release,directory,prior,goal,sections})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+      const targets={prior,goal,hasPrior:true},portalJourney=await api.planGuidePortalConnection({client,region:code,release,directory,targets});
+      window.cityLegView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{...targets,portalJourney},onBack:()=>{},onLegacy:()=>{}});return cityLegView.open(sections[0]);
+     },{region,code,rooms,release,directory,prior,goal,sections});
+     for(let i=0;i<sections.length;i++){
+      if(i)await page.getByLabel('Browse sections in this area').selectOption(sections[i]);
+      await page.getByRole('heading',{name:labels[i]+' · '+sections[i]}).waitFor();await page.locator('[data-guide-objective-pin]').waitFor();
+      if(supported[i]){const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);}else assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+      await page.getByText(/Independent local reference:/).waitFor();
+     }
+     await page.evaluate(()=>cityLegView.dispose());
+    }
     // The last completed Route 32 gift leads first to the reviewed
     // Pokémon Center door, then the actual Union Cave exit, not an empty map.
     {
