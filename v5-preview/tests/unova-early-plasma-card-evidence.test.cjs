@@ -14,7 +14,8 @@ test('early Unova Plasma cards show the required story handoffs without inventin
     ...grunts.map(g=>[dreamyard,g,[10]]),[castelia,cityGrunt,[17,17]]
   ]){
     assert.deepEqual(Array.from(trainer.team,p=>p.level),levels);
-    assert.ok(trainer.team.every(p=>p.species==null));
+    if(area===dreamyard)assert.ok(trainer.team.every(p=>p.species==null));
+    else{assert.deepEqual(Array.from(trainer.team,p=>p.species),['Sandile','Sandile']);assert.match(trainer.source,/oldid=67226$/);assert.match(trainer.teamStatus,/source-listed species and levels.*not independently verified/);}
     assert.ok(!Object.values(area.scriptLinks).includes(trainer.id));
   }
   for(const grunt of grunts){

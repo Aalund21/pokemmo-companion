@@ -19,7 +19,7 @@ test('ambiguous trainer IDs produce no actionable roster row',()=>{const x=build
 test('sparse base roster stays explicitly unresolved',()=>{const x=build([r('a',[t('x',[,])])],ref([]));a.equal(x.rows[0].rosterIssue,'Invalid or empty source roster');});
 test('missing or invalid levels are independent from species gaps',()=>{const x=build([r('a',[t('x',[{species:'Pikachu',level:0},{species:'Patrat',level:101}])])],ref([]));a.equal(x.summary.missingSpeciesSlots,0);a.equal(x.rows[0].slots.filter(s=>s.levelMissing).length,2);});
 
-test('required early Unova Plasma cards show story locations without guessing slot identity',()=>{
+test('required early Unova Plasma cards preserve ambiguous Dreamyard and unique Castelia source',()=>{
  const routes=[require('../routes/unova-dreamyard.json'),require('../routes/unova-castelia-city.json')];
  const targetIds=[
   ['npc:unova:dreamyard:grunt-1','npc:unova:dreamyard:grunt-2'],
@@ -31,8 +31,9 @@ test('required early Unova Plasma cards show story locations without guessing sl
   a.deepEqual(entries.map(t=>t.id),targetIds[i]);
   for(const t of entries){
    a.match(t.location,expected[i]);a.ok(t.source.startsWith('https://'));
-   a.equal(t.rematchListed,false);a.ok(t.team.every(p=>p.species===null));
-   a.match(t.rewardStatus,/not verified|verify in game/);
+   a.equal(t.rematchListed,false);
+   if(i===0){a.ok(t.team.every(p=>p.species===null));a.match(t.rewardStatus,/not verified|verify in game/);}
+   else{a.deepEqual(t.team.map(p=>[p.species,p.level]),[['Sandile',17],['Sandile',17]]);a.match(t.source,/oldid=67226$/);a.match(t.teamStatus,/source-listed species and levels.*not independently verified/);a.match(t.rewardStatus,/current payout and eligibility may differ/);}
   }
  }
 });
