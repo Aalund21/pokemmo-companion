@@ -722,6 +722,26 @@ const {chromium}=require('playwright');
      assert.equal(await modal.getByText(/Loading interaction reference|Reference data unavailable/).count(),0);
      await page.keyboard.press('Escape');await page.evaluate(()=>johtoSignView.dispose());
     }
+    // Shoal Cave original event sites are assigned to their displayed tide
+    // layout. Inspect one site without counting the four-site group four times.
+    {
+     const shell=(key,x,z,index)=>({type:'background',key,x,z,role:'Tidal collectible',script:'unresolved',nativeItemName:'Shoal Shell',referenceCandidate:true,referenceKind:'item',referenceMapOnly:true,itemRefId:'shoal-shell',referenceArea:'Shoal Cave',referenceTideSite:{tide:'High',index,total:4,source:'https://github.com/pret/pokeemerald/blob/master/data/maps/ShoalCave_LowTideInnerRoom/map.json',scriptSource:'https://github.com/pret/pokeemerald/blob/master/data/maps/ShoalCave_LowTideInnerRoom/scripts.inc'},referenceSource:'https://pikammo.fr/Pokemmo/en/locations/shoal-cave',referenceEvidence:'Original event-site reference on its scripted high-tide layout; current placement unverified.'});
+     const high=[shell('background2',41,20,1),shell('background3',41,10,2),shell('background4',6,9,3),shell('background5',16,13,4)],low=[{...high[0],referenceInactiveTide:true},{...shell('background0',31,8,1),nativeItemName:'Shoal Salt',itemRefId:'shoal-salt',referenceTideSite:{...high[0].referenceTideSite,tide:'Low'}}];
+     await page.evaluate(({high,low})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'24_47':'Shoal Cave · Low tide inner room','24_51':'Shoal Cave · High tide inner room'},groups:{'Shoal Cave':['24_47','24_51']},unit:1},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:'BPEE',sectionId:id,payload:{sectionId:id,region:'BPEE',section:{bounds:[0,0,46,38],complete_terrain:true,cells:[{x:0,z:0,w:46,h:38}],markers:id==='24_51'?high:low},images:{}}})});
+      window.tideView=api.mount({host:document.querySelector('main'),regionName:'Hoenn',release,directory,client,onBack:()=>{},onLegacy:()=>{}});return tideView.open('24_51');
+     },{high,low});
+     const shells=page.getByRole('button',{name:'Inspect Shoal Shell',exact:true});assert.equal(await shells.count(),4);
+     await shells.nth(2).focus();await shells.nth(2).press('Enter');
+     const modal=page.locator('dialog[open]');
+     await modal.getByText('3 of 4 (one source-listed group)',{exact:false}).waitFor();
+     assert.equal(await modal.getByText('Quantity',{exact:true}).count(),0);
+     await page.keyboard.press('Escape');await page.evaluate(()=>tideView.open('24_47'));
+     assert.equal(await page.getByRole('button',{name:'Inspect Shoal Shell',exact:true}).count(),0);
+     assert.equal(await page.getByRole('button',{name:'Inspect Shoal Salt',exact:true}).count(),1);
+     await page.evaluate(()=>tideView.dispose());
+    }
     // Shared original scene stays visual without guessing which individual battle tile is active.
     {
      const Q=require('../v5-map-npc-card.js'),C=require('../v5-challenge.js'),route=require('../routes/sinnoh-spear-pillar.json'),ref=readFirst('Spear Pillar','Sinnoh'),section='220';
