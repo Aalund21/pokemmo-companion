@@ -431,6 +431,34 @@ const {chromium}=require('playwright');
      await read(/Day Care attendant[\s\S]+separate from breeding/);
      await page.evaluate(()=>dayCareView.dispose());
     }
+    // The outdoor Route 34 breeder's PC/Ocarina shortcut is specific to
+    // this actor, not the indoor leveling attendant or a full-party healer.
+    for(const [section,key,name,bounds,isOutdoor] of [
+     ['38','o10','Route 34',[11,12,12,15],true],
+     ['331','o0','Route 34 · Pokémon Day Care',[0,0,1,1],false]
+    ]){
+     const rec=storyActors.find(r=>r.code==='IPKE'&&r.section===section&&r.key===key),actor=regionalMarkerAnnotation('IPKE',section,rec);
+     await page.evaluate(({section,actor,name,bounds})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:name},groups:{'Route 34':[section]},unit:32},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'IPKE',sectionId:section,payload:{sectionId:section,region:'IPKE',section:{bounds,complete_terrain:true,cells:[{x:bounds[0],z:bounds[1]}],markers:[actor]},images:{}}}));
+      window.johtoDayCareView=api.mount({host:document.querySelector('main'),regionName:'Johto',release,directory,client,onBack:()=>{},onLegacy:()=>{}});return johtoDayCareView.open(section);
+     },{section,actor,name,bounds});
+     await page.getByRole('button',{name:'Inspect '+rec.name,exact:true}).click();
+     await card.getByText('Loading interaction reference…',{exact:true}).waitFor({state:'hidden'});
+     if(isOutdoor){
+      await card.getByText(/PC access: the Day Care Man can open the PC/).waitFor();
+      assert.match(await card.innerText(),/not a full-party healing service/);
+      assert.equal(await card.locator('a[href*="189893-changelog-shiny-wars-2025"]').count(),1);
+      assert.equal(await card.locator('a[href*="192933-changelog-halloween-2025"]').count(),1);
+      assert.equal(await card.locator('a[href*="200049-ditto-daycare-fix-at-rt-34"]').count(),1);
+      await read(/Pokémon breeder[\s\S]+consumes the parents[\s\S]+Sweet Scent Ocarina/);
+     }else{
+      await card.getByText(/separate from breeding/).waitFor();
+      assert.equal(await card.getByText(/Sweet Scent Ocarina/).count(),0);
+      await read(/Day Care attendant[\s\S]+separate from breeding/);
+     }
+     await page.evaluate(()=>johtoDayCareView.dispose());
+    }
     // Exact trade and shop cards use actual scoped actor records, with no
     // unrelated area inventory; nested held items are shown as trade terms.
     for(const [code,region,section,name,group,key,bounds,unit,pattern] of [
@@ -663,6 +691,21 @@ const {chromium}=require('playwright');
      assert.equal(await modal.getByText(/current PokeMMO wording/i).count(),1);
      assert.equal(await modal.getByText(/Loading interaction reference|Reference data unavailable/).count(),0);
      await page.keyboard.press('Escape');await page.evaluate(()=>nativeSignView.dispose());
+    }
+    // Exact GBA background signs open their own compact inspection cards.
+    for(const [region,code,section,area,marker,title,bounds] of [
+     ['Kanto','BPRE','1_0','Viridian Forest',{key:'background3',type:'background',script:'unresolved',kind:0,x:6,z:12,role:'Background interaction — role unverified'},'Exit sign',[0,0,54,69]],
+     ['Hoenn','BPEE','0_0','Petalburg City',{key:'background1',type:'background',script:'unresolved',kind:1,x:26,z:12,role:'Background interaction — role unverified'},'Poké Mart sign',[0,0,30,30]]
+    ]){
+     await page.evaluate(({region,code,section,area,marker,bounds})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:area},groups:{[area]:[section]},unit:1},json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds,complete_terrain:true,cells:[{x:0,z:0,w:bounds[2],h:bounds[3]}],markers:[marker]},images:{}}}));
+      window.gbaSignView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,onBack:()=>{},onLegacy:()=>{}});return gbaSignView.open(section);
+     },{region,code,section,area,marker,bounds});
+     await page.getByRole('button',{name:'Inspect '+title,exact:true}).click();
+     const modal=page.locator('dialog[open]');await modal.getByText(/current PokeMMO wording/i).waitFor();
+     assert.equal(await modal.getByText(/Loading interaction reference|Reference data unavailable/).count(),0);
+     await page.keyboard.press('Escape');await page.evaluate(()=>gbaSignView.dispose());
     }
     // Shared original scene stays visual without guessing which individual battle tile is active.
     {
