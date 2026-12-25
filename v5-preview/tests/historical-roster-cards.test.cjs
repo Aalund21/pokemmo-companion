@@ -9,7 +9,7 @@ test('historical composition stays separate from independently source-listed tra
  for(const {r,t,q} of refs){
   a.equal(t.historicalRosterReference.ordered,false);a.equal(t.historicalRosterReference.stage,'historical-unspecified');
   a.deepEqual(A.battleStages(t)[0].team,t.team);
-  const reviewedSources={'unova:route-7':'https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109','unova:pinwheel-forest':'https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=70170','unova:chargestone-cave':'https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142'};
+  const reviewedSources={'unova:route-7':'https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109','unova:pinwheel-forest':'https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=70170','unova:chargestone-cave':'https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142','unova:twist-mountain':'https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901'};
   if(Object.hasOwn(reviewedSources,r.id)){
    a.equal(t.source,reviewedSources[r.id]);
    a.ok(t.team.every(p=>p.species));a.match(t.teamStatus,/not independently verified/);

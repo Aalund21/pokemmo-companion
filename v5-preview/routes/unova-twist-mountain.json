@@ -264,18 +264,18 @@
       "name": "Hiker Terrell",
       "team": [
         {
-          "species": null,
+          "species": "Boldore",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Gurdurr",
           "level": 34
         }
       ],
       "listedReward": 1088,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Entrance",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Boldore, Gurdurr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
       "historicalRosterReference": {
@@ -287,52 +287,56 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Entrance"
     },
     {
       "id": "npc:unova:twist-mountain:hiker-darrell",
       "name": "Hiker Darrell",
       "team": [
         {
-          "species": null,
+          "species": "Woobat",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Gurdurr",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Boldore",
           "level": 33
         }
       ],
       "listedReward": 1056,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "Interior"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Interior"
     },
     {
       "id": "npc:unova:twist-mountain:ace-trainer-caroll",
       "name": "Ace Trainer Caroll",
       "team": [
         {
-          "species": null,
+          "species": "Vanillish",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Gothorita",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Duosion",
           "level": 35
         }
       ],
       "listedReward": 2100,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Vanillish, Gothorita, Duosion. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
       "historicalRosterReference": {
@@ -345,21 +349,23 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Interior"
     },
     {
       "id": "npc:unova:twist-mountain:battle-girl-sharon",
       "name": "Battle Girl Sharon",
       "team": [
         {
-          "species": null,
+          "species": "Throh",
           "level": 36
         }
       ],
       "listedReward": 1152,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Throh. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
       "historicalRosterReference": {
@@ -370,25 +376,27 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Interior"
     },
     {
       "id": "npc:unova:twist-mountain:worker-brand",
       "name": "Worker Brand",
       "team": [
         {
-          "species": null,
+          "species": "Boldore",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Excadrill",
           "level": 34
         }
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Boldore, Excadrill. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
       "historicalRosterReference": {
@@ -400,163 +408,185 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Interior"
     },
     {
       "id": "npc:unova:twist-mountain:worker-heath",
       "name": "Worker Heath",
       "team": [
         {
-          "species": null,
+          "species": "Swoobat",
           "level": 35
         }
       ],
       "listedReward": 1400,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "Interior"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Interior"
     },
     {
       "id": "npc:unova:twist-mountain:worker-rob",
       "name": "Worker Rob",
       "team": [
         {
-          "species": null,
+          "species": "Boldore",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Boldore",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Boldore",
           "level": 33
         }
       ],
       "listedReward": 1320,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "Interior"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Interior"
     },
     {
       "id": "npc:unova:twist-mountain:worker-cairn",
       "name": "Worker Cairn",
       "team": [
         {
-          "species": null,
+          "species": "Excadrill",
           "level": 35
         }
       ],
       "listedReward": 1400,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "Interior"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Interior"
     },
     {
       "id": "npc:unova:twist-mountain:doctor-hank",
       "name": "Doctor Hank",
       "team": [
         {
-          "species": null,
+          "species": "Duosion",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Musharna",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Audino",
           "level": 34
         }
       ],
       "listedReward": 2040,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
-      "floor": "Interior"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Interior",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Interior"
     },
     {
       "id": "npc:unova:twist-mountain:hiker-neil",
       "name": "Hiker Neil",
       "team": [
         {
-          "species": null,
+          "species": "Woobat",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Boldore",
           "level": 34
         }
       ],
       "listedReward": 1088,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior",
-      "note": "Reported Non-winter access; verify seasonal availability"
+      "note": "Reported Non-winter access; verify seasonal availability",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Non-Winter Only",
+      "sourceTableTime": "Non-Winter Only"
     },
     {
       "id": "npc:unova:twist-mountain:black-belt-teppei",
       "name": "Black Belt Teppei",
       "team": [
         {
-          "species": null,
+          "species": "Sawk",
           "level": 36
         }
       ],
       "listedReward": 1152,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior",
-      "note": "Reported Non-winter access; verify seasonal availability"
+      "note": "Reported Non-winter access; verify seasonal availability",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Non-Winter Only",
+      "sourceTableTime": "Non-Winter Only"
     },
     {
       "id": "npc:unova:twist-mountain:worker-rich",
       "name": "Worker Rich",
       "team": [
         {
-          "species": null,
+          "species": "Gurdurr",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Gurdurr",
           "level": 34
         }
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior",
-      "note": "Reported Non-winter access; verify seasonal availability"
+      "note": "Reported Non-winter access; verify seasonal availability",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Non-Winter Only",
+      "sourceTableTime": "Non-Winter Only"
     },
     {
       "id": "npc:unova:twist-mountain:ace-trainer-jordan",
       "name": "Ace Trainer Jordan",
       "team": [
         {
-          "species": null,
+          "species": "Krokorok",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Palpitoad",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Klang",
           "level": 35
         }
       ],
       "listedReward": 2100,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed; verify actual payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Interior",
-      "note": "Reported Winter access; verify seasonal availability"
+      "note": "Reported Winter access; verify seasonal availability",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Twist_Mountain&oldid=65901",
+      "sourceTableSection": "Winter Only",
+      "sourceTableTime": "Winter Only"
     },
     {
       "id": "npc:unova:twist-mountain:rival-cheren",
@@ -813,7 +843,7 @@
   "navigationNotes": [
     "Source explicitly warns seasonal item conditions need verification; snow changes available paths. Jet Badge reported entry gate. Daily random fossil gift reported after National Pokédex; identity and prerequisites unverified, not added as fixed item. Incorrect Pewter City infobox link omitted.",
     "The story walkthrough places the western mountain crossing after Skyla. Existing entry-gate reference is retained without assuming the reverse approach, exact seasonal shortcuts, or sufficient access from the badge alone. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945 .",
-    "Historical guide calls Hiker Darrell Darnell; no species assigned. Historical rematch guide reports Hiker Neil, Black Belt Teppei and Worker Rich outside winter only, Ace Trainer Jordan winter only; current seasonal access unverified.",
+    "Historical guide calls Hiker Darrell Darnell; that identity remains unconfirmed. The independently reviewed PokeMMO table lists Darrell with Woobat, Gurdurr and Boldore; exact current roster is unverified. Historical rematch guide reports Hiker Neil, Black Belt Teppei and Worker Rich outside winter only, Ace Trainer Jordan winter only; current seasonal access unverified.",
     "The October 2026 update reports that the open center does not receive the cave-based Dusk Ball bonus; nighttime use and other floors are separate.",
     "The documented winter snow shortcut differs from the longer interior approach outside winter. No exact path or reverse traversal is certified."
   ],

@@ -369,30 +369,33 @@
       "floor": "2F",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Zubat",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Zubat",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Golbat",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "2F"
     },
     {
       "id": "npc:kanto:silph-co:2f-team-rocket-grunt-b",
@@ -400,18 +403,21 @@
       "floor": "2F",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Cubone",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "2F"
     },
     {
       "id": "npc:kanto:silph-co:2f-scientist-jerry",
@@ -419,22 +425,24 @@
       "floor": "2F",
       "team": [
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Magneton",
           "level": 28
         }
       ],
       "listedReward": 1344,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "2F"
     },
     {
       "id": "npc:kanto:silph-co:2f-scientist-connor",
@@ -442,26 +450,28 @@
       "floor": "2F",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 26
         }
       ],
       "listedReward": 1280,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "2F"
     },
     {
       "id": "npc:kanto:silph-co:3f-team-rocket-grunt-a",
@@ -469,22 +479,25 @@
       "floor": "3F",
       "team": [
         {
-          "species": null,
+          "species": "Raticate",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Hypno",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "3F"
     },
     {
       "id": "npc:kanto:silph-co:3f-scientist-jose",
@@ -492,18 +505,20 @@
       "floor": "3F",
       "team": [
         {
-          "species": null,
+          "species": "Electrode",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "3F"
     },
     {
       "id": "npc:kanto:silph-co:4f-team-rocket-grunt-a",
@@ -511,22 +526,25 @@
       "floor": "4F",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Ekans",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Cubone",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "4F"
     },
     {
       "id": "npc:kanto:silph-co:4f-team-rocket-grunt-b",
@@ -534,18 +552,21 @@
       "floor": "4F",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Drowzee",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "4F"
     },
     {
       "id": "npc:kanto:silph-co:4f-scientist-rodney",
@@ -553,14 +574,16 @@
       "floor": "4F",
       "team": [
         {
-          "species": null,
+          "species": "Electrode",
           "level": 33
         }
       ],
       "listedReward": 1584,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "4F"
     },
     {
       "id": "npc:kanto:silph-co:5f-scientist-beau",
@@ -568,26 +591,28 @@
       "floor": "5F",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Magneton",
           "level": 26
         }
       ],
       "listedReward": 1248,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "5F"
     },
     {
       "id": "npc:kanto:silph-co:5f-juggler-dalton",
@@ -595,18 +620,20 @@
       "floor": "5F",
       "team": [
         {
-          "species": null,
+          "species": "Kadabra",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Mr. Mime",
           "level": 29
         }
       ],
       "listedReward": 1160,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "5F"
     },
     {
       "id": "npc:kanto:silph-co:5f-team-rocket-grunt-a",
@@ -644,18 +671,21 @@
       "floor": "6F",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 29
         }
       ],
       "listedReward": 928,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "6F"
     },
     {
       "id": "npc:kanto:silph-co:6f-team-rocket-grunt-b",
@@ -663,22 +693,25 @@
       "floor": "6F",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Golbat",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Houndour",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "6F"
     },
     {
       "id": "npc:kanto:silph-co:6f-scientist-taylor",
@@ -686,30 +719,32 @@
       "floor": "6F",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Magneton",
           "level": 25
         }
       ],
       "listedReward": 1200,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "6F"
     },
     {
       "id": "npc:kanto:silph-co:7f-team-rocket-grunt-a",
@@ -736,26 +771,29 @@
       "floor": "7F",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Raticate",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Zubat",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Houndoom",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "7F"
     },
     {
       "id": "npc:kanto:silph-co:7f-team-rocket-grunt-c",
@@ -782,18 +820,20 @@
       "floor": "7F",
       "team": [
         {
-          "species": null,
+          "species": "Muk",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Electrode",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "7F"
     },
     {
       "id": "npc:kanto:silph-co:8f-scientist-parker",
@@ -801,18 +841,20 @@
       "floor": "8F",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Electrode",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "8F"
     },
     {
       "id": "npc:kanto:silph-co:8f-team-rocket-grunt-a",
@@ -820,22 +862,25 @@
       "floor": "8F",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Golbat",
           "level": 28
         }
       ],
       "listedReward": 896,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "8F"
     },
     {
       "id": "npc:kanto:silph-co:8f-team-rocket-grunt-b",
@@ -843,26 +888,29 @@
       "floor": "8F",
       "team": [
         {
-          "species": null,
+          "species": "Raticate",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Arbok",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Golbat",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 26
         }
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "8F"
     },
     {
       "id": "npc:kanto:silph-co:9f-scientist-ed",
@@ -870,22 +918,24 @@
       "floor": "9F",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Magneton",
           "level": 28
         }
       ],
       "listedReward": 1344,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "9F"
     },
     {
       "id": "npc:kanto:silph-co:9f-team-rocket-grunt-a",
@@ -939,18 +989,20 @@
       "floor": "10F",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 29
         }
       ],
       "listedReward": 1392,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTableSection": "10F"
     },
     {
       "id": "npc:kanto:silph-co:10f-team-rocket-grunt-a",
@@ -958,14 +1010,17 @@
       "floor": "10F",
       "team": [
         {
-          "species": null,
+          "species": "Machoke",
           "level": 33
         }
       ],
       "listedReward": 1056,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "10F"
     },
     {
       "id": "npc:kanto:silph-co:11f-team-rocket-grunt-a",
@@ -973,30 +1028,33 @@
       "floor": "11F",
       "team": [
         {
-          "species": null,
+          "species": "Rattata",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Ekans",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Zubat",
           "level": 25
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "11F"
     },
     {
       "id": "npc:kanto:silph-co:11f-team-rocket-grunt-b",
@@ -1004,22 +1062,25 @@
       "floor": "11F",
       "team": [
         {
-          "species": null,
+          "species": "Drowzee",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Cubone",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Marowak",
           "level": 32
         }
       ],
       "listedReward": 1024,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Silph_Co.&oldid=61332",
+      "sourceTrainerName": "Team Rocket Grunt",
+      "sourceTableSection": "11F"
     },
     {
       "id": "npc:kanto:silph-co:7f-rival-gary",

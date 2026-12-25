@@ -77,274 +77,318 @@
       "name": "Ace Trainer Megan",
       "team": [
         {
-          "species": null,
+          "species": "Meganium",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Leafeon",
+          "level": 40
+        },
+        {
+          "species": "Chikorita",
           "level": 36
         },
         {
-          "species": null,
-          "level": 40
-        },
-        {
-          "species": null,
+          "species": "Bayleef",
           "level": 37
         }
       ],
       "listedReward": 2400,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "sourcePriorLevels": [
+        40,
+        36,
+        40,
+        37
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:swimmer-elmo",
       "name": "Swimmer Elmo",
       "team": [
         {
-          "species": null,
+          "species": "Poliwhirl",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 38
         }
       ],
       "listedReward": 640,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:ace-trainer-blake",
       "name": "Ace Trainer Blake",
       "team": [
         {
-          "species": null,
+          "species": "Smeargle",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Magneton",
+          "level": 37
+        },
+        {
+          "species": "Quagsire",
           "level": 38
         },
         {
-          "species": null,
-          "level": 37
-        },
-        {
-          "species": null,
+          "species": "Jolteon",
           "level": 40
         }
       ],
       "listedReward": 2400,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "sourcePriorLevels": [
+        37,
+        38,
+        37,
+        40
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:fisherman-liam",
       "name": "Fisherman Liam",
       "team": [
         {
-          "species": null,
+          "species": "Horsea",
           "level": 37
         },
         {
-          "species": null,
-          "level": 38
+          "species": "Lanturn",
+          "level": 39
         },
         {
-          "species": null,
-          "level": 39
+          "species": "Seadra",
+          "level": 38
         }
       ],
       "listedReward": 1404,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "sourcePriorLevels": [
+        37,
+        38,
+        39
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:fisherman-arnold",
       "name": "Fisherman Arnold",
       "team": [
         {
-          "species": null,
+          "species": "Cloyster",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 40
         }
       ],
       "listedReward": 1440,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:ace-trainer-brian",
       "name": "Ace Trainer Brian",
       "team": [
         {
-          "species": null,
+          "species": "Glaceon",
           "level": 40
         },
         {
-          "species": null,
-          "level": 39
+          "species": "Ampharos",
+          "level": 38
         },
         {
-          "species": null,
-          "level": 38
+          "species": "Sandslash",
+          "level": 39
         }
       ],
       "listedReward": 2400,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "sourcePriorLevels": [
+        40,
+        39,
+        38
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:bird-keeper-jose",
       "name": "Bird Keeper Jose",
       "team": [
         {
-          "species": null,
+          "species": "Farfetch'd",
           "level": 37
         },
         {
-          "species": null,
-          "level": 39
+          "species": "Farfetch'd",
+          "level": 38
         },
         {
-          "species": null,
-          "level": 38
+          "species": "Farfetch'd",
+          "level": 39
         }
       ],
       "listedReward": 1248,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "sourcePriorLevels": [
+        37,
+        39,
+        38
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:swimmer-chelan",
       "name": "Swimmer Chelan",
       "team": [
         {
-          "species": null,
+          "species": "Azumarill",
           "level": 41
         }
       ],
       "listedReward": 656,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:psychic-fidel",
       "name": "Psychic Fidel",
       "team": [
         {
-          "species": null,
+          "species": "Mr. Mime",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Xatu",
           "level": 39
         }
       ],
       "listedReward": 1248,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:psychic-eli",
       "name": "Psychic Eli",
       "team": [
         {
-          "species": null,
+          "species": "Girafarig",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Starmie",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Exeggcute",
           "level": 38
         }
       ],
       "listedReward": 1216,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:ace-trainer-reena",
       "name": "Ace Trainer Reena",
       "team": [
         {
-          "species": null,
+          "species": "Nidorina",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Starmie",
+          "level": 38
+        },
+        {
+          "species": "Chansey",
           "level": 37
         },
         {
-          "species": null,
-          "level": 38
-        },
-        {
-          "species": null,
+          "species": "Arcanine",
           "level": 39
         }
       ],
       "listedReward": 2340,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
-      "note": "Source rematch field is '?'; no generic timer assumed."
+      "note": "Source rematch field is '?'; no generic timer assumed.",
+      "sourcePriorLevels": [
+        38,
+        37,
+        38,
+        39
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     },
     {
       "id": "npc:johto:route-27:black-belt-manford",
       "name": "Black Belt Manford",
       "team": [
         {
-          "species": null,
+          "species": "Heracross",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Poliwrath",
           "level": 39
         }
       ],
       "listedReward": 1248,
       "rematchListed": null,
-      "teamStatus": "Species unresolved in rendered cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "stageUnresolved": true,
       "note": "Initial card on Route 27; Route 26 page lists later card under its post-Elite Four section. Location/identity cross-check needed; no second completion objective created.",
       "rematchStages": [
@@ -374,7 +418,8 @@
           ],
           "listedReward": 1504
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_27&oldid=66600"
     }
   ],
   "navigationNotes": [

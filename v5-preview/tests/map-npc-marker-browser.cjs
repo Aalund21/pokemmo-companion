@@ -117,7 +117,20 @@ const {chromium}=require('playwright');
      ['107:actor:7',/Cedric Juniper[\s\S]+Skyla[\s\S]+Celestial Tower/],
      ['195:actor:1',/Professor Juniper[\s\S]+small Lucky Egg/],
      ['155:actor:4',/Lenora[\s\S]+Return the Dragon Skull[\s\S]+Moon Stone/],
-     ['90:actor:2',/Professor Juniper[\s\S]+Ultra Balls/]
+     ['90:actor:2',/Professor Juniper[\s\S]+Ultra Balls/],
+     ['404:actor:1',/Upstairs NPC[\s\S]+Poké Ball/],
+     ['327:actor:0',/Route 4 house healer[\s\S]+heal your Pokémon/],
+     ['336:actor:2',/Healer in the Route 6 house[\s\S]+heal your party/],
+     ['326:actor:8',/Worker \(Insect Badge gate\)[\s\S]+Insect Badge from Burgh/],
+     ['198:actor:3',/Worker \(entry gate\)[\s\S]+Jet Badge required/],
+     ['202:actor:9',/Worker \(fossil gift\)[\s\S]+daily reset/],
+     ['200:actor:4',/Clay \(mountain entrance dialogue\)[\s\S]+brief conversation with Clay/],
+     ['413:actor:7',/Prism Scale giver[\s\S]+Prism Scale/],
+     ['414:actor:0',/Relic item buyer[\s\S]+listed as a buyer/],
+     ['124:actor:1',/Linebacker[\s\S]+Float Stone/],
+     ['124:actor:2',/Woman in Drayden’s house[\s\S]+Ring Target/],
+     ['228:actor:0',/Cheren \(post-story battle\)[\s\S]+Current cooldown/]
+
     ]){
      const r=unovaDeskRecords.find(x=>x.key===key);
      const marker={type:'actor',key,script:r.script,...unovaDeskAnnotation(r.area,key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})};

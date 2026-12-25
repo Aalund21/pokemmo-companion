@@ -38,242 +38,253 @@
       "name": "Swimmer Richard",
       "team": [
         {
-          "species": null,
+          "species": "Shellder",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 30
         }
       ],
       "listedReward": 120,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     },
     {
       "id": "npc:kanto:route-19:swimmer-reece",
       "name": "Swimmer Reece",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 29
         }
       ],
       "listedReward": 116,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     },
     {
       "id": "npc:kanto:route-19:swimmer-tony",
       "name": "Swimmer Tony",
       "team": [
         {
-          "species": null,
+          "species": "Horsea",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 30
         }
       ],
       "listedReward": 120,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     },
     {
       "id": "npc:kanto:route-19:swimmer-david",
       "name": "Swimmer David",
       "team": [
         {
-          "species": null,
+          "species": "Shellder",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 29
         }
       ],
       "listedReward": 116,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     },
     {
       "id": "npc:kanto:route-19:swimmer-douglas",
       "name": "Swimmer Douglas",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Quagsire",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 27
         }
       ],
       "listedReward": 108,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     },
     {
       "id": "npc:kanto:route-19:swimmer-matthew",
       "name": "Swimmer Matthew",
       "team": [
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Poliwhirl",
           "level": 30
         }
       ],
       "listedReward": 120,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     },
     {
       "id": "npc:kanto:route-19:sis-and-bro-lia-luc",
       "name": "Sis and Bro Lia & Luc",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 30
         }
       ],
       "listedReward": 120,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     },
     {
       "id": "npc:kanto:route-19:swimmer-axle",
       "name": "Swimmer Axle",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Wooper",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 27
         }
       ],
       "listedReward": 108,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     },
     {
       "id": "npc:kanto:route-19:swimmer-alice",
       "name": "Swimmer Alice",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 30
         }
       ],
       "listedReward": 120,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     },
     {
       "id": "npc:kanto:route-19:swimmer-anya",
       "name": "Swimmer Anya",
       "team": [
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Luvdisc",
           "level": 27
         }
       ],
       "listedReward": 108,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     },
     {
       "id": "npc:kanto:route-19:swimmer-connie",
       "name": "Swimmer Connie",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Staryu",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Staryu",
           "level": 29
         }
       ],
       "listedReward": 116,
       "rematchListed": true,
-      "teamStatus": "Species displayed as sprites; not transcribed",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_19&oldid=66568"
     }
   ],
   "navigationNotes": [
