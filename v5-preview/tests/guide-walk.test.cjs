@@ -161,20 +161,31 @@ test('hosted Nuvema corridor is explicitly reference only and revision/exit scop
  for(const args of [['v123'],['v122','Accumula Town'],['v122','Nuvema Town','Route 2'],['v122','Nuvema Town','Route 1',{...view,label:'Home'}],['v122','Nuvema Town','Route 1',view,{...marker,x:.65}],['v122','Nuvema Town','Route 1',view,{...marker,walkable:false}]])assert.equal(getRoute(...args),null);
 });
 
-test('Nuvema street approaches require a matching reviewed building footprint and exact destination',()=>{
+test('Nuvema street approaches use exact native doors, actual mesh path, and both reviewed facade variants',()=>{
  const fs=require('node:fs'),html=fs.readFileSync(require('node:path').join(__dirname,'../unova-local-review.html'),'utf8');
  const code=html.slice(html.indexOf(' function approachReference('),html.indexOf(' function approachMarks('));
  const get=new Function(code+';return approachReference')();
- const v={kind:'native',label:'Outdoor map',w:1,h:1};
- const bianca={type:'warp',x:9.5/32,y:22.5/32,hitbox:[6,18,13,23].map(n=>n/32),destination:{name:'Nuvema Town',zone:392}};
- const lab={type:'warp',x:9.5/32,y:4.5/32,hitbox:[5,0,14,5].map(n=>n/32),destination:{name:'Nuvema Town',zone:396}};
- const ref=(approach,m,version='v122',area='Nuvema Town',view=v)=>get(version,area,approach,view,m);
- assert.equal(ref('bianca-house',bianca).points,'19.5,23.5 9.5,23.5');
- assert.match(ref('lab',lab).label,/exact walking tiles not verified/);
- for(const item of [{...lab,conditional:true},{...lab,hitbox:null},{...lab,destination:{name:'Nuvema Town',zone:392}},{...lab,x:.9},{...lab,type:'adjacent'}])assert.equal(ref('lab',item),null);
- assert.equal(ref('bianca-house',lab),null);assert.equal(ref('lab',lab,'v123'),null);
- assert.equal(ref('lab',lab,'v122','Accumula Town'),null);
- assert.equal(ref('lab',lab,'v122','Nuvema Town',{...v,label:'Section 396'}),null);
+ const make=(hd=false)=>{
+  const door=(key,zone,x,y,box)=>({key,type:'warp',x:x/32,y:y/32,hitbox:box.map(n=>n/32),destination:{name:'Nuvema Town',zone}});
+  const home=door('389:0',390,14.5,12.5,hd?[12.75,6.75,17.25,13]:[11,9,18,14]);
+  const bianca=door('389:1',392,8.5,21.5,hd?[6.75,15.75,11.25,22]:[6,18,13,23]);
+  const lab=door('389:3',396,9.5,4.5,[5,0,14,5]);
+  return {home,bianca,lab,v:{kind:'native',label:'Outdoor map',zone:389,matrix:'0',w:1,h:1,cells:[{x:0,y:0,size:1,hd}],markers:[home,bianca,lab]}};
+ };
+ for(const hd of [false,true]){
+  const {home,bianca,lab,v}=make(hd),ref=(approach,m,version='v122',area='Nuvema Town',view=v)=>get(version,area,approach,view,m);
+  const path=ref('bianca-house',bianca).points.split(' ').map(p=>p.split(',').map(Number));
+  assert.equal(path.length,18);assert.deepEqual(path[0],[14.5,13.5]);assert.deepEqual(path.at(-1),[8.5,22.5]);
+  assert.ok(path.slice(1).every((p,i)=>Math.abs(p[0]-path[i][0])+Math.abs(p[1]-path[i][1])===1));
+  assert.match(ref('lab',lab).label,/exact walking tiles not verified/);
+  for(const replacement of [{...bianca,conditional:true},{...bianca,oneWay:true},{...bianca,key:'wrong'},{...bianca,footprint:[3,1]},{...bianca,hitbox:make(!hd).bianca.hitbox},{...bianca,destination:{name:'Nuvema Town',zone:396}},{...bianca,x:.9},{...bianca,type:'adjacent'}]){
+   const altered={...v,markers:[home,replacement,lab]};
+   assert.equal(ref('bianca-house',replacement,'v122','Nuvema Town',altered),null);
+  }
+  for(const altered of [{...v,markers:[bianca,lab]},{...v,markers:[home,bianca,bianca,lab]},{...v,zone:392},{...v,matrix:'175'},{...v,label:'Section 396'}])assert.equal(ref('bianca-house',bianca,'v122','Nuvema Town',altered),null);
+  assert.equal(ref('bianca-house',lab),null);assert.equal(ref('lab',lab,'v123'),null);
+  assert.equal(ref('lab',lab,'v122','Accumula Town'),null);
+ }
 });
 
 test('Nuvema home reference uses reciprocal single-tile stairs and fixed downstairs actor only',()=>{
