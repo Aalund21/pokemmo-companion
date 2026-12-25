@@ -948,11 +948,13 @@ const {chromium}=require('playwright');
      assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
      await page.evaluate(()=>sceneRoomView.dispose());
     }
-    // Exact reviewed multi-room routes in two other regions. Build
+    // Exact reviewed multi-room routes and original League lift transfers. Build
     // canonical endpoint cards with synthetic walked terrain, not private art.
-    for(const [code,region,area,unit,ids,labels,bounds,doors,first,last] of [
+    for(const [code,region,area,unit,ids,labels,bounds,doors,first,last,group=area,liftZ=null] of [
      ['CPUE','Sinnoh','Old Chateau',32,['296','295','298','299'],['Old Chateau · Dining area','Old Chateau · section 295','Old Chateau · Corridor','Old Chateau · Back west room'],[[0,0,2,1],[0,0,1,1],[0,0,2,1],[0,0,1,1]],[[['w0',19,11],['w2',9,5]],[['w3',9,2],['w0',19,5]],[['w1',4,2],['w0',4,7]]],['items','rare-candy'],['items','dread-plate']],
-     ['BPEE','Hoenn','Ever Grande City',1,['16_0','16_5','16_1'],['Ever Grande City · section 16_0','Ever Grande City · section 16_5','Ever Grande City · section 16_1'],[[0,0,13,14],[0,0,11,13],[0,0,13,14]],[[['w1',6,2],['w0',5,12]],[['w1',5,2],['w0',6,13]]],['trainers','npc:hoenn:ever-grande-city:elite-four-sidney'],['trainers','npc:hoenn:ever-grande-city:elite-four-phoebe']]
+     ['BPEE','Hoenn','Ever Grande City',1,['16_0','16_5','16_1'],['Ever Grande City · section 16_0','Ever Grande City · section 16_5','Ever Grande City · section 16_1'],[[0,0,13,14],[0,0,11,13],[0,0,13,14]],[[['w1',6,2],['w0',5,12]],[['w1',5,2],['w0',6,13]]],['trainers','npc:hoenn:ever-grande-city:elite-four-sidney'],['trainers','npc:hoenn:ever-grande-city:elite-four-phoebe']],
+     ['BPRE','Kanto','Indigo Plateau',1,['1_77','1_78'],['Pokémon League · Agatha’s room','Pokémon League · Lance’s room'],[[0,0,13,13],[0,0,28,24]],[[['w1',6,2],['w0',23,13]]],['trainers','npc:kanto:indigo-plateau:elite-four-agatha-area'],['trainers','npc:kanto:indigo-plateau:elite-four-lance-area'],'Pokémon League'],
+     ['CPUE','Sinnoh','Pokémon League',32,['177','178','179'],['Pokémon League · Aaron room','Pokémon League · Elevator to Bertha','Pokémon League · Bertha room'],[[0,0,1,1],[0,0,1,1],[0,0,1,1]],[[['w0',8,2],['w1',4,15]],[['w0',4,2],['w1',8,11]]],['trainers','npc:sinnoh:pokemon-league:elite-four-aaron'],['trainers','npc:sinnoh:pokemon-league:elite-four-bertha'],'Pokémon League',11]
     ]){
      const ref=readFirst(area,region),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),V=require('../v5-incremental-map-viewer.js');
      const prior=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...first])),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...last]));
@@ -961,8 +963,9 @@ const {chromium}=require('playwright');
      const annotate=(d,kind,id)=>{const r=(kind==='items'?R.regionalRecords:R.regionalActorRecords).find(x=>x.code===code&&x.section===d.section&&x.key===d.key&&(kind==='items'?x.id:x.trainerId)===id);assert(r);return regionalMarkerAnnotation(code,d.section,{...r,...(kind==='items'?{nativeItemName:r.originalName||r.name}:{nativeFacingMode:'fixed movement type',nativeInitialFacing:'south'})})};
      rooms[ids[0]].markers.push(annotate(prior,...first));rooms[ids.at(-1)].markers.push(annotate(goal,...last));
      for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
-     const directory={names:Object.fromEntries(ids.map((id,i)=>[id,labels[i]])),groups:{[area]:ids},unit},release='a'.repeat(64);
-     const fixturePlan=await V.planGuidePortalConnection({client:{async section(_,id){return {section:rooms[id]}}},region:code,release,directory,targets:{goal,prior},matcher:Q.guideObjectiveMarker});assert.deepEqual(fixturePlan?.rooms.map(r=>r.section),ids);
+     if(liftZ!==null){rooms[ids[1]].markers.push({type:'coordinate',key:'c0',x:4,z:liftZ,width:1,length:1,script:3,variable:16384,value:0});rooms[ids[1]].walkGrid=Buffer.alloc(1024).toString('base64');}
+     const directory={names:Object.fromEntries(ids.map((id,i)=>[id,labels[i]])),groups:{[group]:ids},unit},release='a'.repeat(64);
+     const fixturePlan=await V.planGuidePortalConnection({client:{async section(_,id){return {section:rooms[id]}}},region:code,release,directory,targets:{goal,prior},matcher:Q.guideObjectiveMarker});assert(fixturePlan);assert.deepEqual(fixturePlan.rooms?fixturePlan.rooms.map(r=>r.section):[fixturePlan.from,fixturePlan.to],ids);
      await page.evaluate(async ({code,region,ids,rooms,release,directory,goal,prior})=>{
       document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
       const client=api.createClient(async url=>{
@@ -975,8 +978,13 @@ const {chromium}=require('playwright');
      },{code,region,ids,rooms,release,directory,goal,prior});
      for(let i=0;i<ids.length;i++){
       await page.locator('[data-guide-objective-pin]').waitFor();
-      const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});
-      assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+      if(liftZ!==null&&i===1){
+       assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+       await page.getByText('Original platform lift transfer; current activation and access unverified. No walking line is drawn.',{exact:true}).waitFor();
+      }else{
+       const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});
+       assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+      }
       if(i+1<ids.length)await page.getByRole('button',{name:'Open '+labels[i+1],exact:true}).click();
      }
      assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next objective/);

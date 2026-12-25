@@ -859,3 +859,60 @@ test('Johto and GBA fixed-look source evidence opens five room approaches and th
   rooms[to]=room(bBounds,[{...arrival.reciprocal,conditional:true},marker],32);assert.equal(await V.planGuideArrivalConnection(args),null,id);
  }
 });
+
+test('Kanto and Sinnoh consecutive League paths preserve exact doors and leave scripted lifts unpainted',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),fs=require('node:fs'),path=require('node:path');
+ const lookup=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ for(const [region,code,area,group,unit,sections,labels,opponents,doors,liftZ] of [
+  ['Kanto','BPRE','Indigo Plateau','Pokémon League',1,['1_75','1_76','1_77','1_78','1_79'],['Lorelei’s room','Bruno’s room','Agatha’s room','Lance’s room','Champion’s room'],['elite-four-lorelei-area','elite-four-bruno-area','elite-four-agatha-area','elite-four-lance-area','champion-gary-area'],[[[6,2],[6,12]],[[6,2],[6,12]],[[6,2],[23,13]],[[6,5],[6,19]]],null],
+  ['Sinnoh','CPUE','Pokémon League','Pokémon League',32,['177','178','179','180','181','182','183','184','185'],['Aaron room','Elevator to Bertha','Bertha room','Elevator to Flint','Flint room','Elevator to Lucian','Lucian room','Elevator to Champion','Champion room'],['elite-four-aaron','elite-four-bertha','elite-four-flint','elite-four-lucian','champion-cynthia'],[[[8,2],[4,15]],[[4,2],[8,11]],[[8,2],[4,15]],[[4,2],[8,11]],[[8,2],[4,15]],[[4,2],[8,11]],[[8,2],[4,23]],[[4,2],[8,18]]],[11,11,11,19]]
+ ]){
+  const ref=lookup(area,region),ids=opponents.map(x=>'npc:'+ref.routeId+':'+x),descriptors=ids.map(id=>Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',id])));
+  assert(descriptors.every(Boolean));
+  const directory={unit,names:Object.fromEntries(sections.map((s,i)=>[s,'Pokémon League · '+labels[i]])),groups:{[group]:sections}};
+  const edgeKey=unit===1?'w1':'w0',backKey=unit===1?'w0':'w1',size=unit===1?32:1;
+  const make=()=>Object.fromEntries(sections.map((s,i)=>{
+   const markers=[],prev=doors[i-1],next=doors[i];
+   if(prev)markers.push({type:'warp',status:'linked',key:backKey,x:prev[1][0],z:prev[1][1],target:sections[i-1],arrival:prev[0]});
+   if(next)markers.push({type:'warp',status:'linked',key:edgeKey,x:next[0][0],z:next[0][1],target:sections[i+1],arrival:next[1]});
+   const d=descriptors.find(d=>d.section===s);
+   if(d){const row=R.regionalActorRecords.find(x=>x.code===code&&x.section===s&&x.key===d.key&&x.trainerId===d.id);assert(row);markers.push(R.regionalMarkerAnnotation(code,s,{...row,nativeFacingMode:'fixed movement type',nativeInitialFacing:'south'}))}
+   if(liftZ&&i%2===1)markers.push({type:'coordinate',key:'c0',x:4,z:liftZ[(i-1)/2],width:1,length:1,script:3,variable:16384,value:0});
+   return [s,{bounds:[0,0,size,size],complete_terrain:true,cells:[{x:0,z:0,w:size,h:size}],walkGridUnit:unit,walkGrid:Buffer.alloc(1024,liftZ&&i%2===1?0:3).toString('base64'),markers}];
+  }));
+  for(let i=1;i<descriptors.length;i++){
+   const prior=descriptors[i-1],goal=descriptors[i],rooms=make(),opts={client:{async section(_,s){return{section:rooms[s]}}},region:code,release,directory,targets:{prior,goal},matcher:Q.guideObjectiveMarker,areaResolver:Q.regionalAreaName};
+   const plan=await V.planGuidePortalConnection(opts);assert(plan,prior.id);assert(plan.sourceLeg&&plan.destinationLeg);
+   if(liftZ){assert.equal(plan.partial,true);assert.deepEqual(plan.rooms.map(r=>[r.section,r.walkSupported,!!r.lift]),[[prior.section,true,false],[sections[i*2-1],false,true],[goal.section,true,false]])}
+   else assert.equal(plan.partial,false);
+   assert.equal(await V.planGuidePortalConnection({...opts,targets:{prior:goal,goal:prior}}),null);
+   if(liftZ){const lift=rooms[sections[i*2-1]],trigger=lift.markers.find(m=>m.key==='c0');trigger.script=4;assert.equal(await V.planGuidePortalConnection(opts),null);trigger.script=3;lift.markers.push({...trigger});assert.equal(await V.planGuidePortalConnection(opts),null);lift.markers.pop()}
+   const door=rooms[prior.section].markers.find(m=>m.key===edgeKey);door.conditional=true;assert.equal(await V.planGuidePortalConnection(opts),null);delete door.conditional;
+   const back=rooms[goal.section].markers.find(m=>m.key===backKey);back.x++;assert.equal(await V.planGuidePortalConnection(opts),null);back.x--;
+   rooms[goal.section].walkGrid=Buffer.alloc(1024).toString('base64');
+   const partial=await V.planGuidePortalConnection(opts);
+   if(liftZ)assert.equal(partial,null);else {assert.equal(partial?.partial,true);assert.equal(partial.destinationLeg,false)}
+  }
+ }
+});
+
+test('Kanto and Sinnoh League map prior uses only a replay-validated current attempt, never a previous loss',()=>{
+ const L=require('../v5-league-attempts.js');
+ for(const file of ['kanto-indigo-plateau','sinnoh-pokemon-league']){
+  const route=require('../routes/'+file+'.json'),d=L.definition(route),run={id:'league-reference-test',startedAt:1000},now=2000,key=id=>JSON.stringify([route.id,'trainers',id]);
+  let h=L.apply([],run,route,{kind:'start',eventId:'start',at:1001,note:'started',confirmed:true,rosterConfirmed:true},now);
+  const ordered=[...d.elite,d.champion];assert.equal(L.guideReferencePrior(h,run,route,ordered[0],now),null);
+  h=L.apply(h,run,route,{kind:'victory',eventId:'win',opponent:ordered[0],at:1002,note:'won',confirmed:true},now);
+  assert.equal(L.guideReferencePrior(h,run,route,ordered[1],now),key(ordered[0]));
+  assert.equal(L.guideReferencePrior(h,run,route,ordered[2],now),null);
+  assert.equal(L.guideReferencePrior(h,{...run,id:'other'},route,ordered[1],now),null);
+  h=L.apply(h,run,route,{kind:'loss',eventId:'loss',opponent:ordered[1],at:1003,note:'lost',confirmed:true},now);
+  assert.equal(L.guideReferencePrior(h,run,route,ordered[1],now),null);
+  h=L.apply(h,run,route,{kind:'start',eventId:'restart',at:1004,note:'restarted',confirmed:true,rosterConfirmed:true},now);
+  for(let i=0;i<ordered.length;i++){
+   assert.equal(L.guideReferencePrior(h,run,route,ordered[i],now),i?key(ordered[i-1]):null);
+   h=L.apply(h,run,route,{kind:'victory',eventId:'win-'+i,opponent:ordered[i],at:1005+i,note:'won',confirmed:true},now);
+  }
+  assert.equal(L.guideReferencePrior(h,run,route,ordered.at(-1),now),null);
+ }
+});

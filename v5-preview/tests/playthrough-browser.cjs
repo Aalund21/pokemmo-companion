@@ -946,7 +946,14 @@ async function kantoCorridorWorkflow(page,origin){
  page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),52);
  page.once('dialog',d=>d.accept());await start.click();
- for(const name of [/Lorelei/,/Bruno/,/Agatha/,/Lance/,/Champion Gary/])await mark(name);
+ const leagueNames=[/Lorelei/,/Bruno/,/Agatha/,/Lance/,/Champion Gary/],leagueIds=["elite-four-lorelei-area", "elite-four-bruno-area", "elite-four-agatha-area", "elite-four-lance-area", "champion-gary-area"];
+ for(let i=0;i<leagueNames.length;i++){
+  const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+  const key=n=>JSON.stringify(['kanto:indigo-plateau','trainers','npc:kanto:indigo-plateau:'+leagueIds[n]]);
+  assert.equal(query.get('goal'),key(i));
+  assert.equal(query.get('fromGoal'),i?key(i-1):null);
+  await mark(leagueNames[i]);
+ }
  // The completed attempt appends five victories AND one attempt marker; a failed attempt creates neither.
  const completedEvidence=await page.evaluate(()=>V().drafts.storyEvidenceV5.slice(52));
  assert.equal(completedEvidence.length,6);
@@ -1079,7 +1086,14 @@ async function sinnohStoryWorkflow(page,origin){
  const start=steps.getByRole('button',{name:'Start attempt',exact:true}),mark=async pattern=>{assert.match(await status.innerText(),pattern);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Mark done',exact:true}).click();};
  page.once('dialog',d=>d.accept());await start.click();await mark(/Aaron/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();assert.equal(await count(),n);
  page.once('dialog',d=>d.accept());await start.click();
- for(const name of [/Aaron/,/Bertha/,/Flint/,/Lucian/,/Champion Cynthia/])await mark(name);
+ const leagueNames=[/Aaron/,/Bertha/,/Flint/,/Lucian/,/Champion Cynthia/],leagueIds=["elite-four-aaron", "elite-four-bertha", "elite-four-flint", "elite-four-lucian", "champion-cynthia"];
+ for(let i=0;i<leagueNames.length;i++){
+  const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+  const key=n=>JSON.stringify(['sinnoh:pokemon-league','trainers','npc:sinnoh:pokemon-league:'+leagueIds[n]]);
+  assert.equal(query.get('goal'),key(i));
+  assert.equal(query.get('fromGoal'),i?key(i-1):null);
+  await mark(leagueNames[i]);
+ }
  const completed=await page.evaluate(n=>V().drafts.storyEvidenceV5.slice(n),n);
  assert.equal(completed.length,6);assert.equal(completed[5].kind,'league-attempt');
  assert.equal(await page.evaluate(()=>V5RegionalFinale.status(V().drafts.storyEvidenceV5,V().drafts.leagueAttemptsV5,V().drafts.challengeV5.run,V5Routes,'Sinnoh',V5LeagueAttempts).ready),true);

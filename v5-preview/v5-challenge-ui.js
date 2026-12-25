@@ -501,7 +501,7 @@ function activeGuide(r,run,o,ctx,q,g){
   // as a first arrival through the documented room entrance.
   if(hasPrior)mapQuery.set('hasPrior','1');
   const leaguePrior=target?.leagueEvent?.kind==='victory'?V5LeagueAttempts.guideReferencePrior(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent):null;
-  const mapPrior=target?.leagueEvent?.kind==='victory'&&r.id==='hoenn:ever-grande-city'?leaguePrior:prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
+  const mapPrior=target?.leagueEvent?.kind==='victory'&&['hoenn:ever-grande-city','kanto:indigo-plateau','sinnoh:pokemon-league'].includes(r.id)?leaguePrior:prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
   if(mapPrior&&!mapLocation.crossArea){mapQuery.set('fromGoal',mapPrior);mapQuery.set('hasPrior','1');}
   if(!mapPrior&&!mapLocation.crossArea){
    const arrival=C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],guideArrivalHint);
