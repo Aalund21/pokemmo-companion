@@ -135,14 +135,231 @@
     {
       "id": "npc:hoenn:route-127:black-belt-koji",
       "name": "Black Belt Koji",
-      "team": [],
-      "listedReward": null,
-      "rematchListed": null,
+      "team": [
+        {
+          "species": "Machoke",
+          "level": 34
+        }
+      ],
+      "listedReward": 1088,
+      "rematchListed": true,
       "stageUnresolved": true,
-      "teamStatus": "Historical PokeMMO player report lists Koji on Route 127, matching the original marker. Current team and rematch status unverified.",
-      "rewardStatus": "No current verified payout.",
-      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/",
-      "note": "Later community trainer-run table instead groups Koji under Route 115; do not treat the original Route 127 marker as a current-game verified placement."
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805",
+      "note": "November 2026 Route 127 table lists this team; previous community grouping instead places Koji on Route 115. Current location remains unresolved; retain existing ID and no confirmed Guide objective.",
+      "priorSource": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": "Machamp",
+              "level": 35
+            },
+            {
+              "species": "Machamp",
+              "level": 36
+            }
+          ],
+          "listedReward": 1152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805"
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": "Machamp",
+              "level": 42
+            },
+            {
+              "species": "Machamp",
+              "level": 43
+            },
+            {
+              "species": "Hariyama",
+              "level": 42
+            }
+          ],
+          "listedReward": 1376,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805"
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": "Combusken",
+              "level": 50
+            },
+            {
+              "species": "Breloom",
+              "level": 51
+            },
+            {
+              "species": "Machamp",
+              "level": 51
+            },
+            {
+              "species": "Machamp",
+              "level": 51
+            },
+            {
+              "species": "Hariyama",
+              "level": 50
+            }
+          ],
+          "listedReward": 1632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805"
+        }
+      ]
+    },
+    {
+      "id": "npc:hoenn:route-127:triathlete-camden",
+      "name": "Triathlete Camden",
+      "team": [
+        {
+          "species": "Staryu",
+          "level": 33
+        },
+        {
+          "species": "Staryu",
+          "level": 33
+        }
+      ],
+      "listedReward": 1320,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805",
+      "note": "Exact original named actor and source-listed encounter; current placement, eligibility and walking path unverified."
+    },
+    {
+      "id": "npc:hoenn:route-127:triathlete-donny",
+      "name": "Triathlete Donny",
+      "team": [
+        {
+          "species": "Staryu",
+          "level": 34
+        },
+        {
+          "species": "Wingull",
+          "level": 26
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805",
+      "note": "Exact original named actor and source-listed encounter; current placement, eligibility and walking path unverified."
+    },
+    {
+      "id": "npc:hoenn:route-127:fisherman-jonah",
+      "name": "Fisherman Jonah",
+      "team": [
+        {
+          "species": "Tentacool",
+          "level": 31
+        },
+        {
+          "species": "Sharpedo",
+          "level": 32
+        },
+        {
+          "species": "Wailmer",
+          "level": 30
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805",
+      "note": "Exact original named actor and source-listed encounter; current placement, eligibility and walking path unverified."
+    },
+    {
+      "id": "npc:hoenn:route-127:fisherman-roger",
+      "name": "Fisherman Roger",
+      "team": [
+        {
+          "species": "Gyarados",
+          "level": 35
+        },
+        {
+          "species": "Magikarp",
+          "level": 15
+        },
+        {
+          "species": "Magikarp",
+          "level": 25
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805",
+      "note": "Exact original named actor and source-listed encounter; current placement, eligibility and walking path unverified."
+    },
+    {
+      "id": "npc:hoenn:route-127:fisherman-henry",
+      "name": "Fisherman Henry",
+      "team": [
+        {
+          "species": "Carvanha",
+          "level": 31
+        },
+        {
+          "species": "Tentacruel",
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805",
+      "note": "Exact original named actor and source-listed encounter; current placement, eligibility and walking path unverified."
+    },
+    {
+      "id": "npc:hoenn:route-127:bird-keeper-aidan",
+      "name": "Bird Keeper Aidan",
+      "team": [
+        {
+          "species": "Swellow",
+          "level": 32
+        },
+        {
+          "species": "Skarmory",
+          "level": 32
+        }
+      ],
+      "listedReward": 1024,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805",
+      "note": "Exact original named actor and source-listed encounter; current placement, eligibility and walking path unverified."
+    },
+    {
+      "id": "npc:hoenn:route-127:cooltrainer-athena",
+      "name": "Cooltrainer Athena",
+      "team": [
+        {
+          "species": "Linoone",
+          "level": 32
+        },
+        {
+          "species": "Manectric",
+          "level": 32
+        }
+      ],
+      "listedReward": 1536,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_127&oldid=69805",
+      "note": "Exact original named actor and source-listed encounter; current placement, eligibility and walking path unverified."
     }
   ],
   "navigationNotes": [
@@ -151,6 +368,6 @@
   ],
   "coverage": {
     "items": "Partial: five source-listed pickups including surface and underwater routes",
-    "trainers": "Partial source review; trainer roster unavailable"
+    "trainers": "Eight named trainer cards with public PokeMMO table species/levels and listed rewards; Koji location conflict retained. Original map placements remain provisional."
   }
 }

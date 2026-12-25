@@ -210,187 +210,203 @@
       "name": "Expert Shelby",
       "team": [
         {
-          "species": null,
+          "species": "Makuhita",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Meditite",
           "level": 21
         }
       ],
       "listedReward": 860,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Second visit",
       "rematchStages": [
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Heracross",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Hariyama",
+              "level": 36
+            },
+            {
+              "species": "Machoke",
+              "level": 35
+            },
+            {
+              "species": "Medicham",
               "level": 37
             },
             {
-              "species": null,
+              "species": "Blaziken",
               "level": 36
-            },
-            {
-              "species": null,
-              "level": 36
-            },
-            {
-              "species": null,
-              "level": 35
             }
           ],
-          "listedReward": 1480
+          "listedReward": 1480,
+          "sourcePriorLevels": [
+            36,
+            37,
+            36,
+            36,
+            35
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Chimney&oldid=69817"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Lucario",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Medicham",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Blaziken",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Machamp",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Hariyama",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Heracross",
               "level": 45
             }
           ],
-          "listedReward": 1800
+          "listedReward": 1800,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Chimney&oldid=69817"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Chimney&oldid=69817"
     },
     {
       "id": "npc:hoenn:mt-chimney:beauty-shirley",
       "name": "Beauty Shirley",
       "team": [
         {
-          "species": null,
+          "species": "Numel",
           "level": 21
         }
       ],
       "listedReward": 1176,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending",
-      "floor": "Second visit"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Second visit",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Chimney&oldid=69817"
     },
     {
       "id": "npc:hoenn:mt-chimney:hiker-sawyer",
       "name": "Hiker Sawyer",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 21
         }
       ],
       "listedReward": 840,
       "rematchListed": true,
-      "teamStatus": "Species unresolved in source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Second visit",
       "rematchStages": [
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Golem",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Lairon",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Machoke",
               "level": 36
             },
             {
-              "species": null,
+              "species": "Camerupt",
               "level": 36
             }
           ],
-          "listedReward": 1440
+          "listedReward": 1440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Chimney&oldid=69817"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Torkoal",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Camerupt",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Lairon",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Golem",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Machoke",
               "level": 45
             }
           ],
-          "listedReward": 1800
+          "listedReward": 1800,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Chimney&oldid=69817"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Chimney&oldid=69817"
     },
     {
       "id": "npc:hoenn:mt-chimney:beauty-melissa",
       "name": "Beauty Melissa",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 21
         }
       ],
       "listedReward": 1176,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending",
-      "floor": "Second visit"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Second visit",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Chimney&oldid=69817"
     },
     {
       "id": "npc:hoenn:mt-chimney:beauty-shelia",
       "name": "Beauty Shelia",
       "team": [
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 21
         }
       ],
       "listedReward": 1176,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending",
-      "floor": "Second visit"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Second visit",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Chimney&oldid=69817"
     }
   ],
   "navigationNotes": [

@@ -174,112 +174,265 @@
       "name": "Swimmer Grace",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 34
         }
       ],
-      "listedReward": null,
-      "rematchListed": null,
-      "teamStatus": "Species not resolved in rendered table",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800"
     },
     {
       "id": "npc:hoenn:route-124:swimmer-declan-source",
       "name": "Swimmer Declan",
       "team": [
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 34
         }
       ],
       "listedReward": 272,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
     },
     {
       "id": "npc:hoenn:route-124:swimmer-spencer-source",
       "name": "Swimmer Spencer",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 33
         }
       ],
       "listedReward": 264,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
     },
     {
       "id": "npc:hoenn:route-124:swimmer-jenny-source",
       "name": "Swimmer Jenny",
       "team": [
         {
-          "species": null,
+          "species": "Wailmer",
           "level": 34
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": "Starmie",
+              "level": 34
+            },
+            {
+              "species": "Wailmer",
+              "level": 34
+            },
+            {
+              "species": "Luvdisc",
+              "level": 34
+            }
+          ],
+          "listedReward": 272,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800"
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": "Wailord",
+              "level": 43
+            },
+            {
+              "species": "Starmie",
+              "level": 42
+            },
+            {
+              "species": "Luvdisc",
+              "level": 41
+            }
+          ],
+          "listedReward": 344,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800"
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": "Alomomola",
+              "level": 51
+            },
+            {
+              "species": "Luvdisc",
+              "level": 51
+            },
+            {
+              "species": "Starmie",
+              "level": 51
+            },
+            {
+              "species": "Wailord",
+              "level": 51
+            }
+          ],
+          "listedReward": 408,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800"
+        }
+      ]
     },
     {
       "id": "npc:hoenn:route-124:swimmer-chad-source",
       "name": "Swimmer Chad",
       "team": [
         {
-          "species": null,
+          "species": "Wailmer",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 33
         }
       ],
       "listedReward": 264,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
     },
     {
       "id": "npc:hoenn:route-124:triathlete-isabella-source",
       "name": "Triathlete Isabella",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 34
         }
       ],
       "listedReward": 1360,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
     },
     {
       "id": "npc:hoenn:route-124:swimmer-roland-source",
       "name": "Swimmer Roland",
       "team": [
         {
-          "species": null,
+          "species": "Carvanha",
           "level": 34
         }
       ],
       "listedReward": 272,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+    },
+    {
+      "id": "npc:hoenn:route-124:sis-and-bro-lila-and-roy",
+      "name": "Sis and Bro Lila & Roy",
+      "team": [
+        {
+          "species": "Carvanha",
+          "level": 33
+        },
+        {
+          "species": "Chinchou",
+          "level": 34
+        }
+      ],
+      "listedReward": 408,
+      "rematchListed": true,
+      "note": "Two original participants share one battle reference; current placement, battle format and activation not independently verified.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": "Sharpedo",
+              "level": 34
+            },
+            {
+              "species": "Lanturn",
+              "level": 36
+            }
+          ],
+          "listedReward": 432,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800"
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": "Barboach",
+              "level": 40
+            },
+            {
+              "species": "Pelipper",
+              "level": 42
+            },
+            {
+              "species": "Sharpedo",
+              "level": 40
+            },
+            {
+              "species": "Lanturn",
+              "level": 42
+            }
+          ],
+          "listedReward": 504,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800"
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": 52
+            },
+            {
+              "species": "Sharpedo",
+              "level": 50
+            },
+            {
+              "species": "Whiscash",
+              "level": 50
+            },
+            {
+              "species": "Lanturn",
+              "level": 52
+            }
+          ],
+          "listedReward": 624,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_124&oldid=69800"
+        }
+      ]
     }
   ],
   "navigationNotes": [

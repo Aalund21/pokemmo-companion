@@ -111,248 +111,534 @@
       "name": "Pokéfan Isabel",
       "team": [
         {
-          "species": null,
+          "species": "Plusle",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Minun",
           "level": 14
         }
       ],
       "listedReward": 784,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": "Plusle",
+              "level": 25
+            },
+            {
+              "species": "Minun",
+              "level": 25
+            },
+            {
+              "species": "Plusle",
+              "level": 25
+            }
+          ],
+          "listedReward": 1400,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": "Plusle",
+              "level": 34
+            },
+            {
+              "species": "Minun",
+              "level": 34
+            },
+            {
+              "species": "Plusle",
+              "level": 33
+            },
+            {
+              "species": "Minun",
+              "level": 33
+            }
+          ],
+          "listedReward": 1904,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": "Plusle",
+              "level": 43
+            },
+            {
+              "species": "Plusle",
+              "level": 44
+            },
+            {
+              "species": "Minun",
+              "level": 44
+            },
+            {
+              "species": "Minun",
+              "level": 43
+            }
+          ],
+          "listedReward": 2464,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        }
+      ]
     },
     {
       "id": "npc:hoenn:route-110:caleb",
       "name": "Pokéfan Caleb",
       "team": [
         {
-          "species": null,
+          "species": "Plusle",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Minun",
           "level": 14
         }
       ],
       "listedReward": 784,
       "rematchListed": false,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
     },
     {
       "id": "npc:hoenn:route-110:timmy",
       "name": "Youngster Timmy",
       "team": [
         {
-          "species": null,
+          "species": "Aron",
           "level": 15
         },
         {
-          "species": null,
+          "species": "Electrike",
           "level": 13
         }
       ],
       "listedReward": 240,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
     },
     {
       "id": "npc:hoenn:route-110:joseph",
       "name": "Guitarist Joseph",
       "team": [
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Electrike",
           "level": 14
         }
       ],
       "listedReward": 448,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
     },
     {
       "id": "npc:hoenn:route-110:edwin",
       "name": "Collector Edwin",
       "team": [
         {
-          "species": null,
+          "species": "Lombre",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Nuzleaf",
           "level": 14
         }
       ],
       "listedReward": 784,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": "Lombre",
+              "level": 24
+            },
+            {
+              "species": "Nuzleaf",
+              "level": 24
+            },
+            {
+              "species": "Mawile",
+              "level": 24
+            },
+            {
+              "species": "Sableye",
+              "level": 24
+            }
+          ],
+          "listedReward": 1344,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": "Lombre",
+              "level": 31
+            },
+            {
+              "species": "Nuzleaf",
+              "level": 32
+            },
+            {
+              "species": "Mawile",
+              "level": 32
+            },
+            {
+              "species": "Sableye",
+              "level": 32
+            },
+            {
+              "species": "Teddiursa",
+              "level": 31
+            },
+            {
+              "species": "Phanpy",
+              "level": 31
+            }
+          ],
+          "listedReward": 1792,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": "Donphan",
+              "level": 42
+            },
+            {
+              "species": "Ursaring",
+              "level": 42
+            },
+            {
+              "species": "Nuzleaf",
+              "level": 41
+            },
+            {
+              "species": "Sableye",
+              "level": 42
+            },
+            {
+              "species": "Mawile",
+              "level": 41
+            },
+            {
+              "species": "Lombre",
+              "level": 41
+            }
+          ],
+          "listedReward": 2352,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        }
+      ]
     },
     {
       "id": "npc:hoenn:route-110:alyssa",
       "name": "Triathlete Alyssa",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 15
         }
       ],
       "listedReward": 600,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
     },
     {
       "id": "npc:hoenn:route-110:edward",
       "name": "Psychic Edward",
       "team": [
         {
-          "species": null,
+          "species": "Abra",
           "level": 15
         }
       ],
       "listedReward": 360,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
     },
     {
       "id": "npc:hoenn:route-110:dale",
       "name": "Fisherman Dale",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Wailmer",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 11
         },
         {
-          "species": null,
+          "species": "Wailmer",
           "level": 14
         }
       ],
       "listedReward": 560,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
     },
     {
       "id": "npc:hoenn:route-110:jaclyn",
       "name": "Psychic Jaclyn",
       "team": [
         {
-          "species": null,
+          "species": "Abra",
           "level": 16
         }
       ],
       "listedReward": 360,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
     },
     {
       "id": "npc:hoenn:route-110:abigail",
       "name": "Triathlete Abigail",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 16
         }
       ],
       "listedReward": 640,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": "Magnemite",
+              "level": 26
+            },
+            {
+              "species": "Plusle",
+              "level": 27
+            }
+          ],
+          "listedReward": 1080,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": "Magnezone",
+              "level": 35
+            },
+            {
+              "species": "Plusle",
+              "level": 35
+            },
+            {
+              "species": "Manectric",
+              "level": 35
+            }
+          ],
+          "listedReward": 1400,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": "Plusle",
+              "level": 44
+            },
+            {
+              "species": "Magnezone",
+              "level": 44
+            },
+            {
+              "species": "Electrode",
+              "level": 44
+            },
+            {
+              "species": "Manectric",
+              "level": 44
+            }
+          ],
+          "listedReward": 1760,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        }
+      ]
     },
     {
       "id": "npc:hoenn:route-110:anthony",
       "name": "Triathlete Anthony",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 14
         }
       ],
       "listedReward": 560,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
     },
     {
       "id": "npc:hoenn:route-110:benjamin",
       "name": "Triathlete Benjamin",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 16
         }
       ],
       "listedReward": 640,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": "Magnemite",
+              "level": 27
+            },
+            {
+              "species": "Voltorb",
+              "level": 26
+            }
+          ],
+          "listedReward": 1080,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": "Magneton",
+              "level": 35
+            },
+            {
+              "species": "Electrode",
+              "level": 34
+            },
+            {
+              "species": "Electrode",
+              "level": 36
+            }
+          ],
+          "listedReward": 1080,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": "Klinklang",
+              "level": 44
+            },
+            {
+              "species": "Electrode",
+              "level": 44
+            },
+            {
+              "species": "Electrode",
+              "level": 44
+            },
+            {
+              "species": "Magneton",
+              "level": 44
+            }
+          ],
+          "listedReward": 1760,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
+        }
+      ]
     },
     {
       "id": "npc:hoenn:route-110:jasmine",
       "name": "Triathlete Jasmine",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 13
         }
       ],
       "listedReward": 520,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
     },
     {
       "id": "npc:hoenn:route-110:jacob",
       "name": "Triathlete Jacob",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 14
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 12
         }
       ],
       "listedReward": 560,
       "rematchListed": true,
-      "teamStatus": "Species unavailable in rendered source",
-      "rewardStatus": "Source-listed, verify actual payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_110&oldid=69696"
     }
   ],
   "throughReview": [

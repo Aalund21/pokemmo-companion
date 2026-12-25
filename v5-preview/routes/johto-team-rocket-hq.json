@@ -351,22 +351,23 @@
       "floor": "B1F",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Porygon",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 32
         }
       ],
       "listedReward": 1554,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Team_Rocket_HQ&oldid=65900"
     },
     {
       "id": "npc:johto:team-rocket-hq:b1f-executive-ariana",
@@ -543,14 +544,15 @@
       "floor": "B3F",
       "team": [
         {
-          "species": null,
+          "species": "Ditto",
           "level": 35
         }
       ],
       "listedReward": 1680,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Team_Rocket_HQ&oldid=65900"
     },
     {
       "id": "npc:johto:team-rocket-hq:b3f-scientist-ross",
@@ -558,18 +560,19 @@
       "floor": "B3F",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 33
         }
       ],
       "listedReward": 1554,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed; game verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Team_Rocket_HQ&oldid=65900"
     },
     {
       "id": "npc:johto:team-rocket-hq:b3f-executive-petrel",

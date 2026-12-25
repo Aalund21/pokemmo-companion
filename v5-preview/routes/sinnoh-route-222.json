@@ -180,219 +180,251 @@
       "name": "Rich Boy Trey",
       "team": [
         {
-          "species": null,
+          "species": "Luxray",
           "level": 45
         }
       ],
       "listedReward": 3600,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified",
-      "note": "Community post-story rerun guide reports 6,360 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 6,360 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:beauty-nicola",
       "name": "Beauty Nicola",
       "team": [
         {
-          "species": null,
+          "species": "Lopunny",
           "level": 45
         }
       ],
       "listedReward": 2408,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:officer-thomas-night",
       "name": "Officer Thomas (Night)",
       "team": [
         {
-          "species": null,
+          "species": "Noctowl",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 42
         }
       ],
       "listedReward": 1680,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified",
-      "note": "Night only."
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Night only.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:sailor-marc",
       "name": "Sailor Marc",
       "team": [
         {
-          "species": null,
+          "species": "Mantyke",
           "level": 45
         }
       ],
       "listedReward": 1440,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:tuber-conner",
       "name": "Tuber Conner",
       "team": [
         {
-          "species": null,
+          "species": "Remoraid",
           "level": 44
         }
       ],
       "listedReward": 176,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:sailor-luther",
       "name": "Sailor Luther",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 41
         },
         {
-          "species": null,
-          "level": 43
+          "species": "Machoke",
+          "level": 42
         },
         {
-          "species": null,
-          "level": 42
+          "species": "Gastrodon",
+          "level": 43
         }
       ],
       "listedReward": 1376,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        41,
+        43,
+        42
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:fisherman-alec",
       "name": "Fisherman Alec",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 40
-        },
-        {
-          "species": null,
-          "level": 40
-        },
-        {
-          "species": null,
-          "level": 42
         }
       ],
       "listedReward": 1344,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        40,
+        40,
+        40,
+        42
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:fisherman-george",
       "name": "Fisherman George",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Remoraid",
           "level": 40
+        },
+        {
+          "species": "Finneon",
+          "level": 40
+        },
+        {
+          "species": "Gyarados",
+          "level": 42
         }
       ],
       "listedReward": 1344,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        38,
+        40
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:fisherman-brett",
       "name": "Fisherman Brett",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Feebas",
+          "level": 39
+        },
+        {
+          "species": "Finneon",
           "level": 42
-        },
-        {
-          "species": null,
-          "level": 39
         }
       ],
       "listedReward": 1248,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        39,
+        42,
+        39
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:fisherman-cole",
       "name": "Fisherman Cole",
       "team": [
         {
-          "species": null,
+          "species": "Remoraid",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 41
         }
       ],
       "listedReward": 1312,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:tuber-holly",
       "name": "Tuber Holly",
       "team": [
         {
-          "species": null,
+          "species": "Remoraid",
           "level": 43
         }
       ],
       "listedReward": 172,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     },
     {
       "id": "npc:sinnoh:route-222:poke-kid-janet",
       "name": "Poké Kid Janet",
       "team": [
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 41
         }
       ],
       "listedReward": 328,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "Pikachu Fan Club"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Pikachu Fan Club",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_222&oldid=65893"
     }
   ],
   "navigationNotes": [

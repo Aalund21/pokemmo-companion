@@ -40,82 +40,87 @@
       "name": "Swimmer Reed",
       "team": [
         {
-          "species": null,
+          "species": "Spheal",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Sharpedo",
           "level": 33
         }
       ],
       "listedReward": 264,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_129&oldid=69807"
     },
     {
       "id": "npc:hoenn:route-129:triathlete-chase",
       "name": "Triathlete Chase",
       "team": [
         {
-          "species": null,
+          "species": "Staryu",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Wingull",
           "level": 26
         }
       ],
       "listedReward": 1360,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_129&oldid=69807"
     },
     {
       "id": "npc:hoenn:route-129:triathlete-allison",
       "name": "Triathlete Allison",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 27
         },
         {
-          "species": null,
+          "species": "Staryu",
           "level": 33
         }
       ],
       "listedReward": 1320,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_129&oldid=69807"
     },
     {
       "id": "npc:hoenn:route-129:triathlete-clarence",
       "name": "Triathlete Clarence",
       "team": [
         {
-          "species": null,
+          "species": "Sharpedo",
           "level": 34
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_129&oldid=69807"
     },
     {
       "id": "npc:hoenn:route-129:triathlete-tisha",
       "name": "Triathlete Tisha",
       "team": [
         {
-          "species": null,
+          "species": "Chinchou",
           "level": 34
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_129&oldid=69807"
     }
   ],
   "navigationNotes": [
