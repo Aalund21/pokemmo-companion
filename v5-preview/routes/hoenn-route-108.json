@@ -69,177 +69,192 @@
       "name": "Swimmer Missy",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 26
         }
       ],
       "listedReward": 208,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_108&oldid=69814"
     },
     {
       "id": "npc:hoenn:route-108:swimmer-matthew",
       "name": "Swimmer Matthew",
       "team": [
         {
-          "species": null,
+          "species": "Carvanha",
           "level": 26
         }
       ],
       "listedReward": 208,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_108&oldid=69814"
     },
     {
       "id": "npc:hoenn:route-108:swimmer-tara",
       "name": "Swimmer Tara",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Horsea",
           "level": 25
         }
       ],
       "listedReward": 200,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_108&oldid=69814"
     },
     {
       "id": "npc:hoenn:route-108:swimmer-carolina",
       "name": "Swimmer Carolina",
       "team": [
         {
-          "species": null,
+          "species": "Manectric",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Swellow",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Manectric",
           "level": 24
         }
       ],
       "listedReward": 208,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Item prose calls this trainer Cooltrainer Carolina; card says Swimmer. Verify class."
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Item prose calls this trainer Cooltrainer Carolina; card says Swimmer. Verify class.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_108&oldid=69814"
     },
     {
       "id": "npc:hoenn:route-108:sailor-cory",
       "name": "Sailor Cory",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 24
         }
       ],
       "listedReward": 768,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Unspecified rematch",
           "team": [
             {
-              "species": null,
+              "species": "Machoke",
               "level": 29
             },
             {
-              "species": null,
-              "level": 29
-            },
-            {
-              "species": null,
+              "species": "Wingull",
               "level": 28
             },
             {
-              "species": null,
+              "species": "Gyarados",
+              "level": 29
+            },
+            {
+              "species": "Tentacruel",
               "level": 30
             }
           ],
-          "listedReward": 960
+          "listedReward": 960,
+          "sourcePriorLevels": [
+            29,
+            29,
+            28,
+            30
+          ],
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_108&oldid=69814"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Machoke",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Pelipper",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Gyarados",
               "level": 38
             },
             {
-              "species": null,
+              "species": "Tentacruel",
               "level": 38
             }
           ],
-          "listedReward": 1216
+          "listedReward": 1216,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_108&oldid=69814"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Machoke",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Tentacruel",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Lanturn",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Pelipper",
               "level": 47
             },
             {
-              "species": null,
+              "species": "Gyarados",
               "level": 47
             }
           ],
-          "listedReward": 1504
+          "listedReward": 1504,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_108&oldid=69814"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_108&oldid=69814"
     },
     {
       "id": "npc:hoenn:route-108:swimmer-jerome",
       "name": "Swimmer Jerome",
       "team": [
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 26
         }
       ],
       "listedReward": 208,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_108&oldid=69814"
     }
   ],
   "navigationNotes": [

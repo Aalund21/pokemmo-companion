@@ -65,114 +65,121 @@
       "name": "Swimmer Linda",
       "team": [
         {
-          "species": null,
+          "species": "Horsea",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Seadra",
           "level": 33
         }
       ],
       "listedReward": 264,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_133&oldid=66172"
     },
     {
       "id": "npc:hoenn:route-133:bird-keeper-beck",
       "name": "Bird Keeper Beck",
       "team": [
         {
-          "species": null,
+          "species": "Tropius",
           "level": 34
         }
       ],
       "listedReward": 1088,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_133&oldid=66172"
     },
     {
       "id": "npc:hoenn:route-133:expert-conor",
       "name": "Expert Conor",
       "team": [
         {
-          "species": null,
+          "species": "Chinchou",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Hariyama",
           "level": 33
         }
       ],
       "listedReward": 1320,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_133&oldid=66172"
     },
     {
       "id": "npc:hoenn:route-133:expert-mollie",
       "name": "Expert Mollie",
       "team": [
         {
-          "species": null,
+          "species": "Whiscash",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Meditite",
           "level": 33
         }
       ],
       "listedReward": 1320,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_133&oldid=66172"
     },
     {
       "id": "npc:hoenn:route-133:cooltrainer-warren",
       "name": "Cooltrainer Warren",
       "team": [
         {
-          "species": null,
+          "species": "Graveler",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Ludicolo",
           "level": 33
         }
       ],
       "listedReward": 1584,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_133&oldid=66172"
     },
     {
       "id": "npc:hoenn:route-133:cooltrainer-debra",
       "name": "Cooltrainer Debra",
       "team": [
         {
-          "species": null,
+          "species": "Seaking",
           "level": 33
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_133&oldid=66172"
     },
     {
       "id": "npc:hoenn:route-133:cooltrainer-franklin",
       "name": "Cooltrainer Franklin",
       "team": [
         {
-          "species": null,
+          "species": "Sealeo",
           "level": 34
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_133&oldid=66172"
     }
   ],
   "navigationNotes": [

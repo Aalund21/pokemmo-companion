@@ -118,187 +118,378 @@
     {
       "id": "npc:hoenn:route-114:pokemaniac-steve",
       "name": "Pokémaniac Steve",
-      "team": [],
-      "listedReward": null,
-      "rematchListed": null,
-      "stageUnresolved": true,
-      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
-      "rewardStatus": "2018 player guide reported 3,360 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
-      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+      "team": [
+        {
+          "species": "Aron",
+          "level": 19
+        }
+      ],
+      "listedReward": 1064,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": "Grovyle",
+              "level": 27
+            },
+            {
+              "species": "Rhyhorn",
+              "level": 27
+            },
+            {
+              "species": "Aron",
+              "level": 27
+            }
+          ],
+          "listedReward": 1512,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701"
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": "Grovyle",
+              "level": 35
+            },
+            {
+              "species": "Rhyhorn",
+              "level": 34
+            },
+            {
+              "species": "Lairon",
+              "level": 35
+            },
+            {
+              "species": "Flaaffy",
+              "level": 34
+            },
+            {
+              "species": "Flaaffy",
+              "level": 35
+            }
+          ],
+          "listedReward": 1960,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701"
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": "Aggron",
+              "level": 44
+            },
+            {
+              "species": "Flaaffy",
+              "level": 43
+            },
+            {
+              "species": "Rhyperior",
+              "level": 44
+            },
+            {
+              "species": "Slowbro",
+              "level": 43
+            },
+            {
+              "species": "Ampharos",
+              "level": 44
+            },
+            {
+              "species": "Grovyle",
+              "level": 43
+            }
+          ],
+          "listedReward": 2464,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701"
+        }
+      ],
+      "priorRewardStatus": "2018 player guide reported 3,360 Pokéyen under its historical run conditions; not a base or guaranteed current payout."
     },
     {
       "id": "npc:hoenn:route-114:kindler-bernie",
       "name": "Kindler Bernie",
-      "team": [],
-      "listedReward": null,
-      "rematchListed": null,
-      "stageUnresolved": true,
-      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
-      "rewardStatus": "2018 player guide reported 1,920 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
-      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+      "team": [
+        {
+          "species": "Slugma",
+          "level": 18
+        },
+        {
+          "species": "Wingull",
+          "level": 18
+        }
+      ],
+      "listedReward": 576,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": "Slugma",
+              "level": 27
+            },
+            {
+              "species": "Wingull",
+              "level": 27
+            },
+            {
+              "species": "Torkoal",
+              "level": 27
+            }
+          ],
+          "listedReward": 864,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701"
+        },
+        {
+          "stage": "Eight badges",
+          "team": [
+            {
+              "species": "Slugma",
+              "level": 35
+            },
+            {
+              "species": "Pelipper",
+              "level": 36
+            },
+            {
+              "species": "Torkoal",
+              "level": 36
+            },
+            {
+              "species": "Castform",
+              "level": 35
+            }
+          ],
+          "listedReward": 1152,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701"
+        },
+        {
+          "stage": "Postgame",
+          "team": [
+            {
+              "species": "Castform",
+              "level": 45
+            },
+            {
+              "species": "Pelipper",
+              "level": 46
+            },
+            {
+              "species": "Torkoal",
+              "level": 46
+            },
+            {
+              "species": "Magcargo",
+              "level": 45
+            }
+          ],
+          "listedReward": 1472,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701"
+        }
+      ],
+      "priorRewardStatus": "2018 player guide reported 1,920 Pokéyen under its historical run conditions; not a base or guaranteed current payout."
     },
     {
       "id": "npc:hoenn:route-114:fisherman-nolan-source",
       "name": "Fisherman Nolan",
       "team": [
         {
-          "species": null,
+          "species": "Barboach",
           "level": 19
         }
       ],
       "listedReward": 760,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
     },
     {
       "id": "npc:hoenn:route-114:picnicker-charlotte-source",
       "name": "Picnicker Charlotte",
       "team": [
         {
-          "species": null,
+          "species": "Nuzleaf",
           "level": 19
         }
       ],
       "listedReward": 304,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
     },
     {
       "id": "npc:hoenn:route-114:fisherman-kai-source",
       "name": "Fisherman Kai",
       "team": [
         {
-          "species": null,
+          "species": "Barboach",
           "level": 19
         }
       ],
       "listedReward": 760,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
     },
     {
       "id": "npc:hoenn:route-114:fisherman-claude-source",
       "name": "Fisherman Claude",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 16
         },
         {
-          "species": null,
+          "species": "Barboach",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 17
         }
       ],
       "listedReward": 720,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
     },
     {
       "id": "npc:hoenn:route-114:picnicker-nancy-source",
       "name": "Picnicker Nancy",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Lombre",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
     },
     {
       "id": "npc:hoenn:route-114:camper-shane-source",
       "name": "Camper Shane",
       "team": [
         {
-          "species": null,
+          "species": "Sandshrew",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Nuzleaf",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
     },
     {
       "id": "npc:hoenn:route-114:hiker-lucas-source",
       "name": "Hiker Lucas",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Numel",
           "level": 18
         }
       ],
       "listedReward": 720,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
     },
     {
       "id": "npc:hoenn:route-114:picnicker-angelina-source",
       "name": "Picnicker Angelina",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Lombre",
           "level": 18
         }
       ],
       "listedReward": 288,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
     },
     {
       "id": "npc:hoenn:route-114:hiker-lenny-source",
       "name": "Hiker Lenny",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 18
         }
       ],
       "listedReward": 720,
       "rematchListed": false,
-      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
-      "rewardStatus": "Source-listed payout; current game verification pending",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "priorSource": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+    },
+    {
+      "id": "npc:hoenn:route-114:sr-and-jr-tyra-and-ivy",
+      "name": "Sr and Jr Tyra & Ivy",
+      "team": [
+        {
+          "species": "Graveler",
+          "level": 20
+        },
+        {
+          "species": "Roselia",
+          "level": 18
+        }
+      ],
+      "listedReward": 320,
+      "rematchListed": false,
+      "note": "Two original participants share one battle reference; current placement, battle format and activation not independently verified.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_114&oldid=69701",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ."
     }
   ],
   "navigationNotes": [

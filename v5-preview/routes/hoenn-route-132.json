@@ -54,148 +54,164 @@
       "name": "Swimmer Gilbert",
       "team": [
         {
-          "species": null,
+          "species": "Sharpedo",
           "level": 34
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_132&oldid=69808"
     },
     {
       "id": "npc:hoenn:route-132:swimmer-dana",
       "name": "Swimmer Dana",
       "team": [
         {
-          "species": null,
+          "species": "Azumarill",
           "level": 34
         }
       ],
       "listedReward": 272,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_132&oldid=69808"
     },
     {
       "id": "npc:hoenn:route-132:fisherman-ronald",
       "name": "Fisherman Ronald",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 19
         },
         {
-          "species": null,
-          "level": 26
-        },
-        {
-          "species": null,
+          "species": "Gyarados",
           "level": 21
         },
         {
-          "species": null,
-          "level": 30
-        },
-        {
-          "species": null,
+          "species": "Gyarados",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Gyarados",
+          "level": 26
+        },
+        {
+          "species": "Gyarados",
+          "level": 30
+        },
+        {
+          "species": "Gyarados",
           "level": 35
         }
       ],
       "listedReward": 1400,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        19,
+        26,
+        21,
+        30,
+        23,
+        35
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_132&oldid=69808"
     },
     {
       "id": "npc:hoenn:route-132:black-belt-kiyo",
       "name": "Black Belt Kiyo",
       "team": [
         {
-          "species": null,
+          "species": "Hariyama",
           "level": 34
         }
       ],
       "listedReward": 1088,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_132&oldid=69808"
     },
     {
       "id": "npc:hoenn:route-132:expert-paxton",
       "name": "Expert Paxton",
       "team": [
         {
-          "species": null,
+          "species": "Breloom",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Swellow",
           "level": 33
         }
       ],
       "listedReward": 1320,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_132&oldid=69808"
     },
     {
       "id": "npc:hoenn:route-132:cooltrainer-darcy",
       "name": "Cooltrainer Darcy",
       "team": [
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Camerupt",
           "level": 33
         }
       ],
       "listedReward": 1584,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_132&oldid=69808"
     },
     {
       "id": "npc:hoenn:route-132:expert-makayla",
       "name": "Expert Makayla",
       "team": [
         {
-          "species": null,
+          "species": "Medicham",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Roselia",
           "level": 33
         }
       ],
       "listedReward": 1320,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_132&oldid=69808"
     },
     {
       "id": "npc:hoenn:route-132:expert-jonathan",
       "name": "Expert Jonathan",
       "team": [
         {
-          "species": null,
+          "species": "Kecleon",
           "level": 33
         },
         {
-          "species": null,
+          "species": "Loudred",
           "level": 33
         }
       ],
       "listedReward": 1584,
       "rematchListed": true,
-      "teamStatus": "Species not transcribed from sprite cards",
-      "rewardStatus": "Source-listed payout; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_132&oldid=69808"
     }
   ],
   "navigationNotes": [
