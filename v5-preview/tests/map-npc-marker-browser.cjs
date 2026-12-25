@@ -1056,6 +1056,33 @@ const {chromium}=require('playwright');
       await page.evaluate(()=>namedEntryView.dispose());
      }
     }
+    // A replay-validated fresh Sinnoh attempt has a local Aaron approach
+    // from the exact lift exit even when other League story marks exist.
+    {
+     const area='Pokémon League',region='Sinnoh',code='CPUE',ref=readFirst(area,region),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+     const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers','npc:sinnoh:pokemon-league:elite-four-aaron']));
+     const row=R.regionalActorRecords.find(x=>x.code===code&&x.section==='177'&&x.key===goal.key&&x.trainerId===goal.id);assert(row);
+     const marker=regionalMarkerAnnotation(code,'177',{...row,nativeFacingMode:'fixed movement type',nativeInitialFacing:'south'});
+     const release='a'.repeat(64),directory={unit:32,names:{175:'Pokémon League · North Pokémon Center 1F',176:'Pokémon League · Elevator to Aaron',177:'Pokémon League · Aaron room'},groups:{[area]:['175','176','177']}};
+     const w=(key,x,z,target,arrival)=>({type:'warp',key,x,z,target,arrival,status:'linked'}),room=markers=>({bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],walkGridUnit:32,walkGrid:Buffer.alloc(1024,3).toString('base64'),markers});
+     const rooms={'175':room([w('w0',11,2,'176',[4,15])]),'176':room([w('w1',4,15,'175',[11,2]),w('w0',4,2,'177',[8,11]),{type:'coordinate',key:'c0',x:4,z:11,width:1,length:1,script:3,variable:16384,value:0}]),'177':room([w('w1',8,11,'176',[4,2]),marker])};
+     for(const mode of ['active','no attempt','stale lift']){
+      await page.evaluate(async ({mode,code,region,rooms,release,directory,goal})=>{
+       document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+       if(mode==='stale lift')rooms['176'].markers[2].script=4;
+       const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+       const targets={goal,hasPrior:true,leagueEntry:mode!=='no attempt'},entranceJourney=await api.planGuideEntranceConnection({client,region:code,release,directory,targets});
+       window.aaronEntryView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{...targets,entranceJourney},onBack:()=>{},onLegacy:()=>{}});return aaronEntryView.open('177');
+      },{mode,code,region,rooms,release,directory,goal});
+      await page.locator('[data-guide-objective-pin]').waitFor();
+      if(mode==='active'){
+       const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+       assert.match(await page.locator('[data-guide-reference-path]').getAttribute('aria-label'),/documented entrance/);
+       await page.getByLabel('Browse sections in this area').selectOption('176');await page.getByRole('heading',{name:'Pokémon League · Elevator to Aaron · 176'}).waitFor();assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+      }else assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+      await page.evaluate(()=>aaronEntryView.dispose());
+     }
+    }
     // The last completed Route 32 gift leads first to the reviewed
     // Pokémon Center door, then the actual Union Cave exit, not an empty map.
     {

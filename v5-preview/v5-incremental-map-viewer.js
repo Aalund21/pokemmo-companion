@@ -771,11 +771,34 @@
    return {release,from,to,back:portalIdentity(back),fromArea:arrival.area};
   }catch{return null}
  }
+ // A newly started Sinnoh League attempt can use only the original local
+ // Aaron-room approach. The lift itself is not a walking segment.
+ async function planAaronEntry({client,region,release,directory,targets,signal,matcher}){
+  const goal=targets.goal,group=referenceGroup(directory,'177');
+  if(region!=='CPUE'||directory.unit!==32||goal.region!=='Sinnoh'||goal.area!=='Pokémon League'||goal.section!=='177'||goal.kind!=='trainers'||goal.id!=='npc:sinnoh:pokemon-league:elite-four-aaron'||targets.prior||targets.arrival||!group||group.name!=='Pokémon League'||!['175','176','177'].every(id=>group.ids.includes(id))||directory.names['175']!=='Pokémon League · North Pokémon Center 1F'||directory.names['176']!=='Pokémon League · Elevator to Aaron'||directory.names['177']!=='Pokémon League · Aaron room')return null;
+  try{
+   const [p,q,r]=await Promise.all(['175','176','177'].map(id=>client.section(region,id,release,signal)));
+   if(signal?.aborted||![p,q,r].every(x=>x.section?.complete_terrain===true))return null;
+   const a=p.section,b=q.section,c=r.section;
+   const pair1=reciprocalGuideDoors(a,b,'175','176',directory,32),pair2=reciprocalGuideDoors(b,c,'176','177',directory,32);
+   const exact=(pair,expected)=>pair&&pair.every((m,i)=>m.key===expected[i][0]&&m.x===expected[i][1]&&m.z===expected[i][2]&&m.arrival[0]===expected[1-i][1]&&m.arrival[1]===expected[1-i][2]);
+   if(!exact(pair1,[['w0',11,2],['w1',4,15]])||!exact(pair2,[['w0',4,2],['w1',8,11]]))return null;
+   // Original events and script: https://github.com/pret/pokeplatinum/tree/main/res/field/maps/pokemon_league_elevator_to_aaron_room
+   const triggers=b.markers.filter(m=>m.key==='c0'||m.type==='coordinate'&&m.x===4&&m.z===11);
+   if(triggers.length!==1)return null;const t=triggers[0];
+   if(t.key!=='c0'||t.type!=='coordinate'||t.x!==4||t.z!==11||t.width!==1||t.length!==1||t.script!==3||t.variable!==16384||t.value!==0)return null;
+   const back=pair2[1],last=matcher(goal,'177',c.markers),walk=guideReferenceWalk(c,32,back,last,{portalEndpoints:true});
+   if(!walk||walk.length<2)return null;
+   return {release,to:'177',from:'176',back:portalIdentity(back),leagueEntry:true};
+  }catch{return null}
+ }
  // First objective in a uniquely connected room: show a route from its
  // documented original main-section entrance, not an inferred player tile.
  async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,to=goal?.section;
-  if(!matcher||!to||['exits','rooms'].includes(goal.kind)||targets.prior||targets.hasPrior)return null;
+  if(!matcher||!to||['exits','rooms'].includes(goal.kind)||targets.prior)return null;
+  if(targets.leagueEntry===true)return planAaronEntry({client,region,release,directory,targets,signal,matcher});
+  if(targets.hasPrior)return null;
   const group=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   if(!group||areaResolver(goal.region,group.name)!==goal.area)return null;
   const bases=group.ids.filter(id=>id!==to&&directory.names[id]===group.name);
@@ -1232,7 +1255,7 @@
    const previous=arriving?(portalValid?arrivalPortal:null):guideTargets?.prior?.kind!=='exits'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.prior,id,nativeMarkers):null;
    const entryCandidate=exit&&exitValid&&guideTargets.entryVerified&&!guideTargets.hasPrior&&!guideTargets.prior?root.V5MapNpcCard?.guideWarpMarker?.(guideTargets.goal.entry,nativeMarkers):null;
    const roomEntry=guideTargets?.entranceJourney;
-   const roomCandidate=roomEntry?.release===release&&roomEntry.to===id&&!guideTargets.hasPrior&&!guideTargets.prior?portalMarker(roomEntry.back):null;
+   const roomCandidate=roomEntry?.release===release&&roomEntry.to===id&&(!guideTargets.hasPrior||guideTargets.leagueEntry===true&&roomEntry.leagueEntry===true)&&!guideTargets.prior?portalMarker(roomEntry.back):null;
    const crossEntry=guideTargets?.arrivalJourney;
    const crossCandidate=crossEntry?.release===release&&crossEntry.to===id&&!guideTargets.prior?portalMarker(crossEntry.back):null;
    const entrance=crossCandidate||(entryCandidate&&warpHitBox(entryCandidate,s,directory.names,unit)?entryCandidate:roomCandidate&&warpHitBox(roomCandidate,s,directory.names,unit)?roomCandidate:null);

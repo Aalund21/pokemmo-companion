@@ -86,5 +86,12 @@ function guideReferencePrior(history,run,route,opponent,now=Date.now()){
  const prior=attempt.wins.at(-1);if(index<1||attempt.wins.length!==index||prior?.id!==ordered[index-1])return null;
  return JSON.stringify([route.id,'trainers',prior.id]);
 }
-return {definition,attempts,nextOpponents,apply,completed,overview,reviewedAttempts,guideReferencePrior};
+// Starting/restarting a validated active Sinnoh attempt permits the original
+// entrance reference for Aaron, even if earlier League story marks exist.
+function guideReferenceEntry(history,run,route,opponent,now=Date.now()){
+ if(route?.id!=='sinnoh:pokemon-league'||opponent!=='npc:sinnoh:pokemon-league:elite-four-aaron')return false;
+ const d=definition(route),attempt=reviewedAttempts(history,run,route,now)?.at(-1);
+ return d?.status==='reviewed-roster'&&d.ordered&&attempt?.status==='active'&&attempt.wins.length===0&&nextOpponents(d,attempt).length===1&&nextOpponents(d,attempt)[0]===opponent;
+}
+return {definition,attempts,nextOpponents,apply,completed,overview,reviewedAttempts,guideReferencePrior,guideReferenceEntry};
 });

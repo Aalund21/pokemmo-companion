@@ -1092,6 +1092,7 @@ async function sinnohStoryWorkflow(page,origin){
   const key=n=>JSON.stringify(['sinnoh:pokemon-league','trainers','npc:sinnoh:pokemon-league:'+leagueIds[n]]);
   assert.equal(query.get('goal'),key(i));
   assert.equal(query.get('fromGoal'),i?key(i-1):null);
+  assert.equal(query.get('leagueEntry'),i?null:'1');
   await mark(leagueNames[i]);
  }
  const completed=await page.evaluate(n=>V().drafts.storyEvidenceV5.slice(n),n);
