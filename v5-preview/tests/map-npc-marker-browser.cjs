@@ -997,9 +997,9 @@ const {chromium}=require('playwright');
      ['BPRE','Kanto','1_75','Pokémon League','Pokémon League · Lorelei’s room','Indigo Plateau','object0','trainers','npc:kanto:indigo-plateau:elite-four-lorelei-area',/Elite Four Lorelei[\s\S]+Battle/]
     ]){
      const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),r=[...R.regionalRecords,...R.regionalActorRecords].find(r=>r.code===code&&r.section===section&&r.key===key&&r.area===area);
-     const marker=regionalMarkerAnnotation(code,section,{...r,...(r.originalName?{nativeItemName:r.originalName}:{})}),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,kind,id]));
+     const marker=regionalMarkerAnnotation(code,section,{...r,...(r.originalTrainerId!==undefined?{trainerId:r.originalTrainerId}:{}),...(r.originalName?{nativeItemName:r.originalName}:{})}),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,kind,id]));
      // Oliver's unresolved current roster is a valid clickable reference, not a Guide objective.
-     if(id==='npc:sinnoh:lost-tower:youngster-oliver')assert.equal(goal,null);else assert(goal,id);const unit=code==='BPRE'?1:32;
+     assert.equal(marker.referenceCandidate,true,id+' exact native marker');if(id==='npc:sinnoh:lost-tower:youngster-oliver')assert.equal(goal,null);else assert(goal,id);const unit=code==='BPRE'?1:32;
      await page.evaluate(({code,region,section,group,label,marker,goal,unit})=>{
       document.querySelector('main').replaceChildren();
       const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit};
@@ -1009,6 +1009,7 @@ const {chromium}=require('playwright');
       window.scopeView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});return scopeView.open(section);
      },{code,region,section,group,label,marker,goal,unit});
      if(goal)await page.locator('[data-guide-objective-pin]').waitFor();else assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);
+     if(marker.referenceMapOnly===true)assert.equal(await page.locator('[data-guide-reference-path]').count(),0,id);
      const b=page.getByRole('button',{name:'Inspect '+r.name,exact:true});await b.waitFor();await b.focus();await b.press('Enter');await read(pattern);
      await page.evaluate(()=>scopeView.dispose());
     }
