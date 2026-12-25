@@ -129,7 +129,15 @@ const {chromium}=require('playwright');
      ['414:actor:0',/Relic item buyer[\s\S]+listed as a buyer/],
      ['124:actor:1',/Linebacker[\s\S]+Float Stone/],
      ['124:actor:2',/Woman in Drayden’s house[\s\S]+Ring Target/],
-     ['228:actor:0',/Cheren \(post-story battle\)[\s\S]+Current cooldown/]
+     ['228:actor:0',/Cheren \(post-story battle\)[\s\S]+Current cooldown/],
+     ['92:actor:2',/East gate Macho Brace giver[\s\S]+Macho Brace/],
+     ['62:actor:10',/Day-Care Man \(Bicycle\)[\s\S]+arrival reward/],
+     ['101:actor:0',/NPC \(Shell Bell\)[\s\S]+more than 50 Pokémon/],
+     ['101:actor:1',/Basculin trader[\s\S]+Minccino[\s\S]+red-striped Basculin/],
+     ['102:actor:0',/Move Tutor[\s\S]+later Move Master guide/],
+     ['118:actor:0',/Former Team Rocket member’s wife[\s\S]+winter/],
+     ['377:actor:0',/Harvesting Tool seller[\s\S]+extract seeds from berries/]
+
 
     ]){
      const r=unovaDeskRecords.find(x=>x.key===key);

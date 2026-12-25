@@ -86,214 +86,239 @@
       "name": "Bug Catcher Rick",
       "team": [
         {
-          "species": null,
+          "species": "Caterpie",
           "level": 6
         },
         {
-          "species": null,
+          "species": "Weedle",
           "level": 6
         }
       ],
       "listedReward": 144,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Ledyba",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Butterfree",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Kakuna",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Ariados",
               "level": 45
             }
           ],
-          "listedReward": 540
+          "listedReward": 540,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865"
     },
     {
       "id": "npc:kanto:viridian-forest:doug",
       "name": "Bug Catcher Doug",
       "team": [
         {
-          "species": null,
+          "species": "Ledyba",
           "level": 7
         },
         {
-          "species": null,
+          "species": "Weedle",
           "level": 7
         },
         {
-          "species": null,
+          "species": "Kakuna",
           "level": 7
         }
       ],
       "listedReward": 168,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Ledian",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Beedrill",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Venonat",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Kakuna",
               "level": 44
             }
           ],
-          "listedReward": 528
+          "listedReward": 528,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865"
     },
     {
       "id": "npc:kanto:viridian-forest:anthony",
       "name": "Bug Catcher Anthony",
       "team": [
         {
-          "species": null,
+          "species": "Caterpie",
           "level": 7
         },
         {
-          "species": null,
+          "species": "Spinarak",
           "level": 8
         }
       ],
       "listedReward": 192,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Spinarak",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Beedrill",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Butterfree",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Venonat",
               "level": 44
             }
           ],
-          "listedReward": 528
+          "listedReward": 528,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865"
     },
     {
       "id": "npc:kanto:viridian-forest:charlie",
       "name": "Bug Catcher Charlie",
       "team": [
         {
-          "species": null,
+          "species": "Caterpie",
           "level": 7
         },
         {
-          "species": null,
+          "species": "Metapod",
           "level": 7
         },
         {
-          "species": null,
+          "species": "Metapod",
           "level": 7
         }
       ],
       "listedReward": 168,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Metapod",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Butterfree",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Metapod",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Butterfree",
               "level": 44
             }
           ],
-          "listedReward": 540
+          "listedReward": 540,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865"
     },
     {
       "id": "npc:kanto:viridian-forest:sammy",
       "name": "Bug Catcher Sammy",
       "team": [
         {
-          "species": null,
+          "species": "Weedle",
           "level": 9
         }
       ],
       "listedReward": 216,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Beedrill",
               "level": 44
             },
             {
-              "species": null,
+              "species": "Spinarak",
               "level": 45
             },
             {
-              "species": null,
+              "species": "Metapod",
               "level": 43
             },
             {
-              "species": null,
+              "species": "Ledian",
               "level": 44
             }
           ],
-          "listedReward": 540
+          "listedReward": 540,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Viridian_Forest&oldid=65865"
     }
   ],
   "navigationNotes": [

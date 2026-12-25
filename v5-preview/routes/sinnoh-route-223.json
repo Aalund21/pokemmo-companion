@@ -102,234 +102,247 @@
       "name": "Swimmer Miranda",
       "team": [
         {
-          "species": null,
+          "species": "Lumineon",
           "level": 45
         }
       ],
       "listedReward": 720,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-aubree",
       "name": "Swimmer Aubree",
       "team": [
         {
-          "species": null,
+          "species": "Bibarel",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Azumarill",
           "level": 43
         }
       ],
       "listedReward": 688,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-oscar",
       "name": "Swimmer Oscar",
       "team": [
         {
-          "species": null,
+          "species": "Mantyke",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Remoraid",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Mantine",
           "level": 43
         }
       ],
       "listedReward": 688,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-colton",
       "name": "Swimmer Colton",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Octillery",
           "level": 44
         },
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 44
         }
       ],
       "listedReward": 704,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-paige",
       "name": "Swimmer Paige",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Wingull",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Golduck",
           "level": 43
         }
       ],
       "listedReward": 688,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-ricardo",
       "name": "Swimmer Ricardo",
       "team": [
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 45
         }
       ],
       "listedReward": 720,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-crystal",
       "name": "Swimmer Crystal",
       "team": [
         {
-          "species": null,
+          "species": "Wingull",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 44
         }
       ],
       "listedReward": 704,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-wesley",
       "name": "Swimmer Wesley",
       "team": [
         {
-          "species": null,
+          "species": "Floatzel",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 43
         }
       ],
       "listedReward": 688,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:sailor-zachariah",
       "name": "Sailor Zachariah",
       "team": [
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Gastrodon",
           "level": 44
         }
       ],
       "listedReward": 1408,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-gabrielle",
       "name": "Swimmer Gabrielle",
       "team": [
         {
-          "species": null,
+          "species": "Golduck",
           "level": 45
         }
       ],
       "listedReward": 720,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-cassandra",
       "name": "Swimmer Cassandra",
       "team": [
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 42
         },
         {
-          "species": null,
+          "species": "Lumineon",
           "level": 44
         }
       ],
       "listedReward": 672,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-francisco",
       "name": "Swimmer Francisco",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 41
         },
         {
-          "species": null,
+          "species": "Golduck",
           "level": 45
         }
       ],
       "listedReward": 720,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     },
     {
       "id": "npc:sinnoh:route-223:swimmer-troy",
       "name": "Swimmer Troy",
       "team": [
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 45
         }
       ],
       "listedReward": 720,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_223&oldid=65788"
     }
   ],
   "navigationNotes": [

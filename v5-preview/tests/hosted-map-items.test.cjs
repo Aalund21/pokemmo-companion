@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,524);
- assert.equal(new Set(records.map(r=>r.key)).size,524);
+ assert.equal(records.length,531);
+ assert.equal(new Set(records.map(r=>r.key)).size,531);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -613,7 +613,7 @@ test('Goldenrod Tunnel items bind to the exact tunnel reference, not the contain
  }
 });
 
-test('new gym trainer cards link only exact gym marker and retain source-listed unknown species',()=>{
+test('gym and tunnel trainer cards link exact marker with sourced or unknown species',()=>{
  const {regionalActorRecords,regionalRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
  const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
  const rows=['hoenn-mossdeep-city','hoenn-petalburg-city','sinnoh-canalave-city','johto-goldenrod-tunnel','johto-goldenrod-city'].map(n=>require('../routes/'+n+'.json'));
@@ -631,7 +631,7 @@ test('new gym trainer cards link only exact gym marker and retain source-listed 
   const ref=lookup(area,region),linked=regionalInteractionCandidate(annotated,ref);
   assert.equal(linked.trainer.id,r.trainerId);
   assert.equal(linked.trainer.listedReward,reward);
-  assert.ok(linked.trainer.team.every(p=>p.species===null));
+  if(area==='Goldenrod Tunnel'){assert.deepEqual(linked.trainer.team.map(p=>p.species),['Ponyta','Growlithe','Weezing']);assert.match(linked.trainer.teamStatus,/not independently verified/);}else assert.ok(linked.trainer.team.every(p=>p.species===null));
   assert.equal(regionalInteractionCandidate({...annotated,sectionId:'another-section'},ref),null);
   if(area==='Goldenrod Tunnel')assert.equal(regionalInteractionCandidate(annotated,lookup('Goldenrod City','Johto')),null);
  }
@@ -2872,4 +2872,31 @@ test('twelve exact original Unova services, gifts and story actors retain source
  assert.notEqual(ref('Route 6').mapInteractionLinks['336:actor:1'].id,ref('Route 6').mapInteractionLinks['336:actor:2'].id);
  assert(!Object.values(ref('Route 4').mapInteractionLinks).some(r=>r.id.endsWith(':dig-giver')),'Ambiguous Dig placement remains unpinned');
  assert(!Object.values(ref('Twist Mountain').mapInteractionLinks).some(r=>r.id.endsWith(':doctor-hank-seasonal-fork')),'Missing terrain cannot certify a map role');
+});
+
+test('seven further original-map roles preserve distinct gifts, gate and trade service',()=>{
+ const R=require('../beta-map-content-links.cjs');
+ const rows=[
+ ['Nimbasa Gate','92:actor:2','macho-brace-giver','Gift','macho','Nimbasa City'],
+ ['Nimbasa City','62:actor:10','day-care-man-bike','Story gift','bike'],
+ ['Driftveil City','101:actor:0','shell-bell-npc','Collection reward','shell'],
+ ['Driftveil City','101:actor:1','basculin-trader','Pokémon trade','sitrus'],
+ ['Driftveil City','102:actor:0','pledge-tutor','Move tutor'],
+ ['Icirrus City','118:actor:0','rage-candy-bar-giver','Seasonal gift','rage'],
+ ['Abundant Shrine','377:actor:0','harvesting-tool-seller','Shop']
+ ];
+ for(const [area,key,suffix,kind,gift,alias] of rows){
+  const a=ref(alias||area),id='interaction:'+a.routeId+':'+suffix,r=R.records.find(r=>r.area===area&&r.key===key);
+  assert(r);assert.equal(r.id,id);assert.equal(r.referenceMapOnly,true);
+  assert.equal(a.npcs.filter(n=>n.id===id&&n.kind===kind).length,1);
+  const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor},m=R.markerAnnotation(area,key,r.type,native);
+  assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceKind,'interaction');assert.equal(a.mapInteractionLinks[key].id,id);
+  if(alias)assert.equal(m.referenceArea,alias);
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,script:r.script+1}),{});
+  if(gift){assert.equal(a.gifts.filter(i=>i.id===gift).length,1);assert(a.npcs.find(n=>n.id===id).itemIds.includes(gift));}
+ }
+ assert.notEqual(ref('Driftveil City').mapInteractionLinks['101:actor:0'].id,ref('Driftveil City').mapInteractionLinks['101:actor:1'].id);
+ assert.match(ref('Driftveil City').npcs.find(n=>n.id.endsWith(':pledge-tutor')).role,/later Move Master guide/);
+ assert.match(ref('Icirrus City').npcs.find(n=>n.id.endsWith(':rage-candy-bar-giver')).role,/winter/);
 });
