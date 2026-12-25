@@ -1251,7 +1251,7 @@
     const mapAction=coincident.length>1&&coincident.includes(m)&&npc?.choose&&coincident.every(n=>markerReferenceArea(regionName,id,group,label(id),n,directory)===selectedScope)?()=>npc.choose(selectedScope,coincident.map(n=>cardMarker(n,spriteFor(n),n.referenceLabel||n.nativeItemName))):action;
     g.onclick=mapAction;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapAction()}};
     draw('title',{},g).textContent=markerTitle;
-    if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src},g);
+    if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src,...(m.referenceActorAliasGroup?{'pointer-events':'none'}:{})},g);
     const itemType=root.V5MapNpcCard?.itemKind?.(m);
     if(itemType&&(!sp||!imageUrl(sp.src)||itemType==='hidden'))draw('circle',{cx:px,cy:py,r:.23,fill:itemType==='hidden'?'none':'#f8cb64',stroke:itemType==='hidden'?'#e9e9e9':'#302b23','stroke-width':.10,'pointer-events':'none','data-map-item-kind':itemType},g);
     draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':'all',...(warp?{'data-native-exit':'true'}:{})},g);

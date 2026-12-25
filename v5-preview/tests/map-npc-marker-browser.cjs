@@ -563,7 +563,11 @@ const {chromium}=require('playwright');
      await page.getByRole('heading',{name:'Route 111 · 0_26'}).waitFor();
      const buttons=page.getByRole('button',{name:'Inspect Interviewer Gabby and Ty',exact:true});
      assert.equal(await buttons.count(),2);
-     for(let n=0;n<2;n++){await buttons.nth(n).click();await read(/Interviewer Gabby and Ty[\s\S]+Magnemite[\s\S]+Whismur/);}
+     // Adjacent actors can have overlapping SVG group bounds. Click the actual
+     // distinct native-tile hit rectangles, rather than the group's bounding box.
+     const positions=await buttons.locator('rect[pointer-events="all"]').evaluateAll(nodes=>nodes.map(n=>[Number(n.getAttribute('x')),Number(n.getAttribute('y')),Number(n.getAttribute('width')),Number(n.getAttribute('height'))]).sort((a,b)=>a[0]-b[0]));
+     assert.deepEqual(positions,[[13,86,1,1],[14,86,1,1]]);
+     for(let n=0;n<2;n++){await buttons.nth(n).locator('rect[pointer-events="all"]').click();await read(/Interviewer Gabby and Ty[\s\S]+Magnemite[\s\S]+Whismur/);}
      await page.evaluate(()=>interviewerView.dispose());
     }
     // A separately named Sinnoh Day Care room still resolves only its
