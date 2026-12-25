@@ -303,9 +303,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1955);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1453);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1405);
+ assert.equal(regionalActorRecords.length,1958);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1456);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1408);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -2204,9 +2204,9 @@ test('all 50 source-reviewed mandatory item/trainer objectives now have a map de
  const iron=lookup('Iron Island','Sinnoh');assert.equal(M.guideObjectiveDescriptor(iron,JSON.stringify([iron.routeId,'items','hidden-iron-plate'])),null);
 });
 
-test('35 additional original Rocket and Galactic references require unique exact source roster signatures',()=>{
+test('38 additional original Rocket and Galactic references require unique exact source roster signatures',()=>{
  const fs=require('node:fs'),R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),bundle=fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(bundle),routes=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
- const records=R.regionalActorRecords.filter(r=>r.trainerSignature);assert.equal(records.length,35);assert.equal(new Set(records.map(r=>r.trainerId)).size,35);
+ const records=R.regionalActorRecords.filter(r=>r.trainerSignature);assert.equal(records.length,38);assert.equal(new Set(records.map(r=>r.trainerId)).size,38);
  for(const r of records){const ref=lookup(r.area,{BPRE:'Kanto',IPKE:'Johto',CPUE:'Sinnoh'}[r.code]),route=routes.find(x=>x.id===ref.routeId),m=R.regionalMarkerAnnotation(r.code,r.section,{...r,...(r.originalTrainerId!==undefined?{trainerId:r.originalTrainerId}:{})}),marker={...m,type:'regional',sectionId:r.section},key=r.section+':'+r.key,t=ref.trainers.find(t=>t.id===r.trainerId);
   assert.equal(m.referenceMapOnly,true);assert.equal(Q.regionalInteractionCandidate(marker,ref).trainer.id,r.trainerId);assert.equal(Q.trainerSignatureMatch(ref.trainers,r.trainerId,r.trainerSignature),true);
   if(r.originalTrainerId!==undefined){assert.equal(R.regionalMarkerAnnotation(r.code,r.section,{...r,trainerId:r.originalTrainerId+1}).referenceCandidate,undefined);assert.equal(R.regionalMarkerAnnotation(r.code,r.section,{...r,trainerId:undefined}).referenceCandidate,undefined);}
@@ -2263,4 +2263,38 @@ test('nine repeated story interactions retain exactly one original marker and no
  // A pickup is not a repeat conversation even when the URL repeats it.
  const item={section:'one',key:'item',script:1,expected:'item',kind:'items',id:'potion',area:'Room',region:'Johto'};
  assert.equal(Q.guideSameInteraction(item,item,'one',[{type:'object',key:'item',script:1,referenceCandidate:true,referenceKind:'item',itemRefId:'potion'}]),false);
+});
+
+test('story scene gaps use eleven exact scene-only targets and two alternate home views',()=>{
+ const fs=require('node:fs'),path=require('node:path'),Q=require('../v5-map-npc-card.js'),C=require('../v5-challenge.js'),V=require('../v5-incremental-map-viewer.js'),R=require('../beta-map-content-links.cjs');
+ const all=fs.readdirSync(path.join(__dirname,'../routes')).filter(x=>x.endsWith('.json')).map(x=>require('../routes/'+x)),lookup=createReferenceIndex('const V5Routes='+JSON.stringify(all)+';');
+ const cases=[["kanto:pokemon-tower","trainers","npc:kanto:pokemon-tower:rival-gary-area","Kanto","tower-gary-scene","1_89","Pokémon Tower","Pokémon Tower · 2F",["object0","unresolved",72,16,5],null],["kanto:rocket-game-corner","items","lift-key-14","Kanto","hideout-lift-key-scene","1_45","Rocket Hideout","Rocket Hideout · B4F",["object3","unresolved",92,3,2],null],["hoenn:rustboro-city","items","stone-letter","Hoenn","devon-stone-rewards","11_2","Rustboro City","Rustboro City · Devon Corporation 3F",["object0","unresolved",48,17,5],["object2","unresolved",48,15,5]],["hoenn:rustboro-city","items","stone-pokenav","Hoenn","devon-stone-rewards","11_2","Rustboro City","Rustboro City · Devon Corporation 3F",["object0","unresolved",48,17,5],["object2","unresolved",48,15,5]],["hoenn:route-119","items","fly","Hoenn","route119-fly-reward","0_34","Route 119","Route 119",["object15","unresolved",240,25,32],["object24","unresolved",243,17,33]],["hoenn:lavaridge-town","items","go-goggles","Hoenn","lavaridge-go-goggles","0_12","Lavaridge Town","Lavaridge Town",["object7","unresolved",240,12,15],["object6","unresolved",243,6,16]],["hoenn:sootopolis-city","items","waterfall","Hoenn","wallace-waterfall","0_7","Sootopolis City","Sootopolis City",["object17","unresolved",133,31,18],null],["hoenn:mt-chimney","items","meteorite","Hoenn","chimney-meteorite","24_12","Mt. Chimney","Mt. Chimney · section 24_12",null,null],["hoenn:mt-chimney","trainers","npc:hoenn:mt-chimney:team-magma-grunt-a","Hoenn","chimney-grunts-scene","24_12","Mt. Chimney","Mt. Chimney · section 24_12",["object21","unresolved",119,9,16],["object28","unresolved",120,13,16]],["hoenn:mt-chimney","trainers","npc:hoenn:mt-chimney:team-magma-grunt-b","Hoenn","chimney-grunts-scene","24_12","Mt. Chimney","Mt. Chimney · section 24_12",["object21","unresolved",119,9,16],["object28","unresolved",120,13,16]],["johto:team-rocket-hq","trainers","npc:johto:team-rocket-hq:b1f-executive-ariana","Johto","hq-ariana-scene","248","Team Rocket HQ","Team Rocket HQ · section 248",["o8",0,223,32,30],["o7",0,222,30,30]]];
+ for(const [rid,kind,id,region,room,section,group,label,actor,alternate] of cases){
+  const route=all.find(r=>r.id===rid),ref=lookup(route.name,region),key=JSON.stringify([rid,kind,id]),goal=JSON.stringify([rid,'rooms',room]),target={action:{kind,key},keys:[key]},loc=C.guideMapStepLocation(route,target);
+  assert.equal(loc.goal,goal,id);assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);
+  const g=Q.guideObjectiveDescriptor(ref,goal),directory={names:{[section]:label},groups:{[group]:[section]}};
+  assert.equal(V.guideRoomSection(directory,g,Q.guideRoomMatch),section,id);
+  assert.equal(V.guideRoomSection({...directory,names:{[section]:'Stale room'}},g,Q.guideRoomMatch),null);
+  assert.equal(V.guideRoomSection({...directory,names:{...directory.names,other:label}},g,Q.guideRoomMatch),null);
+  const marker=a=>({key:a[0],type:'object',script:a[1],graphics:a[2],x:a[3],z:a[4]});
+  const markers=[actor,alternate].filter(Boolean).map(marker);
+  if(actor){assert.equal(Q.guideRoomAppearance(g,section,markers),markers[0]);assert.equal(Q.guideRoomAppearance(g,section,[{...markers[0],x:markers[0].x+1}]),null);assert.equal(Q.guideRoomAppearance(g,section,[...markers,markers[0]]),null);}
+  if(alternate)assert.equal(Q.guideRoomAlternateAppearance(g,section,markers),markers[1]);
+  assert.equal(Q.guideObjectiveMarker(g,section,markers),null,id);assert.equal(Q.guideRoomTrigger(g,section,markers),null,id);
+  const mutated={...route,[kind]:route[kind].map(x=>x.id===id?{...x,identityUnknown:true}:x)};
+  assert.equal(C.guideMapStepLocation(mutated,target),null,id);
+ }
+ const home=lookup('Littleroot Town','Hoenn'),homeKey=JSON.stringify([home.routeId,'items','mom-shoes']),goal=Q.guideObjectiveDescriptor(home,homeKey);
+ const names={'1_0':'Littleroot Town · Brendan’s house 1F','1_2':'Littleroot Town · May’s house 1F'},directory={names,groups:{'Littleroot Town':['1_0','1_2']}};
+ assert.deepEqual(V.guideVariantSections(directory,goal,Q.regionalAreaName),['1_0','1_2']);
+ for(const [section,x] of [['1_0',2],['1_2',8]]){
+  const r=R.regionalActorRecords.find(r=>r.code==='BPEE'&&r.section===section&&r.key==='object0'),m=R.regionalMarkerAnnotation('BPEE',section,r);
+  assert.equal(m.x,x);const hit=Q.guideObjectiveMarker(goal,section,[m]);assert.equal(hit.referenceMapOnly,true);assert.equal(hit.guideVariantReference,true);
+  for(const bad of [{...m,graphics:214},{...m,referenceGift:false},{...m,referenceLabel:'Other'},{...m,x:x+1}])assert.equal(Q.guideObjectiveMarker(goal,section,[bad]),null);
+  assert.equal(Q.guideObjectiveMarker(goal,section,[m,m]),null);
+ }
+ const missing={...home,mapInteractionLinks:{...home.mapInteractionLinks}};delete missing.mapInteractionLinks['1_2:object0'];assert.equal(Q.guideObjectiveDescriptor(missing,homeKey),null);
+ const guard=R.regionalActorRecords.find(r=>r.trainerId==='npc:kanto:rocket-game-corner:team-rocket-grunt-1'),marker=R.regionalMarkerAnnotation('BPRE',guard.section,{...guard,trainerId:357}),guardDir={names:{'10_14':'Celadon City · Game Corner'},groups:{'Celadon City':['10_14']}};
+ assert.equal(V.markerReferenceArea('Kanto','10_14',V.referenceGroup(guardDir,'10_14'),guardDir.names['10_14'],marker,guardDir),'Rocket Game Corner');
+ assert.equal(V.markerReferenceArea('Kanto','10_14',V.referenceGroup(guardDir,'10_14'),guardDir.names['10_14'],{...marker,x:12},guardDir),'Celadon City');
 });
