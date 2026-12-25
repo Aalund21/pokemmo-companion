@@ -78,7 +78,7 @@ function seasonal(history){
   // The release day is a date-only reference. Known end times use their recorded UTC stamp.
   const until=Number.isFinite(exact)?exact:+dayFrom(end,1),links=[[forum+e.source,'Official patch notes'],...(e.guide?[[forum+e.guide[0],e.guide[1]]]:[])];
   out.push({kind:'seasonal',name:e.name,at:+start,until,dateOnly:true,phase:'Event window',meta:e,links});
-  if(claim)out.push({kind:'seasonal',name:e.name+' · claim only',at:until,until:Date.parse(e.claimEnd+'T23:59:00Z'),phase:'Claim only',meta:e,links});
+  if(claim)out.push({kind:'seasonal',name:e.name+' · claim only',at:until,until:e.claimDateOnly?+dayFrom(claim,1):Date.parse(e.claimEnd+'T23:59:00Z'),dateOnly:e.claimDateOnly===true,phase:'Claim only',meta:e,links});
  }
  return out;
 }
@@ -87,7 +87,8 @@ function seasonal(history){
 function currentSeasonal(rows,now){
  if(!Number.isFinite(now))return [];
  const year=String(new Date(now).getFullYear());
- return rows.filter(e=>e.meta.start.slice(0,4)===year||e.at<=now&&e.until>now);
+ const active=new Set(rows.filter(e=>e.phase==='Event window'&&e.at<=now&&e.until>now).map(e=>e.meta));
+ return rows.filter(e=>e.meta.start.slice(0,4)===year||e.at<=now&&e.until>now||e.phase==='Claim only'&&e.meta.claimDateOnly===true&&active.has(e.meta));
 }
 return {modes,civil,read,dayFrom,shift,period,position,collect,place,formatScope,seasonal,currentSeasonal};
 });

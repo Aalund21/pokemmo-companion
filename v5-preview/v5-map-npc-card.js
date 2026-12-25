@@ -699,7 +699,7 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  function trade(p,t,showSource=true){el('h3',t.name||'Trade',p);fact(p,'NPC',t.npc);fact(p,'Give',t.input);fact(p,'Required gender',t.gender);fact(p,'Receive',Array.isArray(t.outputs)&&t.outputs.length?t.outputs.map(o=>o.name+(o.quantity!=null?' × '+o.quantity:'')):(t.output||t.name||'Unknown')+(Number.isInteger(t.outputMinimumSourceListed)?' × '+t.outputMinimumSourceListed:''));fact(p,'Held item',t.held);fact(p,'Location',t.location);if(t.repeatable===true)fact(p,'Repeat','Source-listed repeatable');note(p,t.note);note(p,t.verifiedInGame?'Reviewed in game':'Current availability not independently verified.');if(showSource)source(p,t.source)}
  function item(p,i,ref){
-  fact(p,'Location',i.location);fact(p,'Floor',i.floor);fact(p,'Quantity',i.quantity);fact(p,'Requirements',i.requires?.length?i.requires:i.requirementsUnknown?'Not established':null);fact(p,'Repeat',i.repeat);note(p,i.note);source(p,i.source||ref.source);
+  fact(p,'Location',i.location);fact(p,'Floor',i.floor);fact(p,'Quantity',i.quantity);fact(p,'Requirements',i.requires?.length?i.requires:i.requirementsUnknown?'Not established':null);fact(p,'Repeat',i.repeat);if(i.choiceGroup)note(p,'Choosing this pickup excludes the other alternatives in this group.');note(p,i.note);source(p,i.source||ref.source);
  }
  function paint(name,m,ref){
   body.replaceChildren();

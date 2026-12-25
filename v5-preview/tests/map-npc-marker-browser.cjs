@@ -175,6 +175,28 @@ const {chromium}=require('playwright');
      assert.equal(await popup.getByRole('heading',{name:r.name,exact:true}).count(),1);
      await popup.getByRole('button',{name:'Close NPC card'}).click();
     }
+
+    for(const [region,code,area,section,key,id] of [
+     ['Kanto','BPRE','Safari Zone','1_66','object2','super-potion-9'],
+     ['Kanto','BPRE','Mt. Ember','1_102','object0','ruby-6'],
+     ['Hoenn','BPEE','Mirage Tower','24_97','object0','4f-root-fossil'],
+     ['Hoenn','BPEE','Mirage Tower','24_97','object1','4f-claw-fossil'],
+     ['Hoenn','BPEE','New Mauville','24_53','object0','repel-switch-puzzle-room-north-of-entrance']
+    ]){
+     await page.evaluate(region=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,region)},region);
+     const r=pickupRegistry.regionalRecords.find(x=>x.code===code&&x.section===section&&x.key===key&&x.id===id);
+     const marker=pickupRegistry.regionalMarkerAnnotation(code,section,{...r,nativeItemName:r.originalName});
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area,marker});
+     await card.getByText('PokeMMO item reference matches the original map marker. Current tile placement is unverified.',{exact:true}).waitFor();
+     assert.equal(await card.getByRole('heading',{name:r.name,exact:true}).count(),1);
+     if(area==='Mirage Tower')assert.match(await card.innerText(),/Choosing this pickup excludes the other alternatives/);
+     if(area==='Mt. Ember')assert.match(await card.innerText(),/Strength/);
+     await card.getByRole('button',{name:'Close NPC card'}).click();
+    }
+    await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Kanto')});
+    const digActor=pickupRegistry.regionalActorRecords.find(r=>r.trainerId==='npc:kanto:cerulean-city:team-rocket-grunt');
+    await page.evaluate(m=>testCard.open('Cerulean City',m),{...pickupRegistry.regionalMarkerAnnotation('BPRE','3_3',digActor),type:'regional',sectionId:'3_3'});
+    await read(/Team Rocket Grunt[\s\S]+TM - Dig as the post-battle reward[\s\S]+Battle/);
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',label:'Native object',section:'Route 3'}));
     await read(/What happens here hasn’t been verified yet/);
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',nativeTrainerName:'Selected Trainer',section:'Route 3'}));
@@ -550,6 +572,14 @@ const {chromium}=require('playwright');
      ['BPEE','Hoenn','24_9','Granite Cave · B2F','Granite Cave','background0',[0,0,32,26],1,/Everstone[\s\S]+Hidden item[\s\S]+Rock near Rare Candy[\s\S]+B2F/],
      ['BPEE','Hoenn','24_9','Granite Cave · B2F','Granite Cave','background1',[0,0,32,26],1,/Everstone[\s\S]+Hidden item[\s\S]+Rock on central raised platform[\s\S]+B2F/],
      ['BPRE','Kanto','1_64','Safari Zone · East','Safari Zone','object0',[0,0,54,35],1,/Max Potion[\s\S]+Visible pickup[\s\S]+East sector, left side/],
+     ['CPUE','Sinnoh','29','Trainers’ School','Trainers’ School','o8',[0,0,1,1],32,/X Attack[\s\S]+PokeMMO item reference/],
+     ['CPUE','Sinnoh','29','Trainers’ School','Trainers’ School','o6',[0,0,1,1],32,/School Kid Harrison[\s\S]+Battle[\s\S]+Listed reward/],
+     ['CPUE','Sinnoh','29','Trainers’ School','Trainers’ School','o7',[0,0,1,1],32,/School Kid Christine[\s\S]+Battle[\s\S]+Listed reward/],
+     ["IPKE","Johto","177","Slowpoke Well · B1F","Slowpoke Well","o1",[0,0,2,1],32,/Team Rocket Grunt \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
+     ["BPEE","Hoenn","24_28","Seafloor Cavern · Room 1","Seafloor Cavern","object3",[0,0,20,21],1,/Team Aqua Grunt \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
+     ["BPEE","Hoenn","24_87","Magma Hideout · 2F room 1","Magma Hideout","object0",[0,0,33,39],1,/Team Magma Grunt \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
+     ["BPEE","Hoenn","24_23","Aqua Hideout · 1F","Aqua Hideout","object2",[0,0,28,30],1,/Team Aqua Grunt \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
+     ["BPRE","Kanto","1_114","Rocket Warehouse · Rocket Warehouse","Rocket Warehouse","object2",[0,0,29,27],1,/Team Rocket Admin \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
      ['BPRE','Kanto','1_9','S.S. Anne · Deck','S.S. Anne','object0',[0,0,32,20],1,/Sailor Trevor[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPEE','Hoenn','0_22','Route 107','Route 107','object4',[0,0,50,24],1,/Sis and Bro Lisa and Ray[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPEE','Hoenn','0_22','Route 107','Route 107','object5',[0,0,50,24],1,/Sis and Bro Lisa and Ray[\s\S]+Battle[\s\S]+Listed reward/]

@@ -73,7 +73,7 @@ function label(p,fmt){
 }
 function rangeText(e){
  if(e.kind==='seasonal'){
-  if(e.phase==='Claim only')return e.meta.claim||'Claim only; event gameplay has ended.';
+  if(e.phase==='Claim only')return e.meta.claimDateOnly?'Turn-ins only · approximate dates':e.meta.claim||'Claim only; event gameplay has ended.';
   return e.meta.start+' to '+e.meta.end+(e.meta.time?' at '+e.meta.time+' UTC':' · exact times not listed');
  }
  return timeText(e.at)+(e.until>e.at?' to '+timeText(e.until):'');
@@ -208,7 +208,7 @@ function detail(trigger,e){
  }
  const meta=e.meta;
  const head='<p class="calendar-event-kind">'+esc(labels[e.kind]+(e.category||e.phase?' · '+(e.category||e.phase):''))+'</p><p><b>'+esc(rangeText(e))+'</b></p>';
- const summary=e.kind==='seasonal'?(e.phase==='Claim only'?'<p>Event gameplay has ended.</p>':'<p>'+esc(meta.activities)+'</p>'+[meta.note,meta.claim,meta.finish].filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'<p><small>Release date and official end are used where listed. Claim periods do not extend gameplay.</small></p>'):
+ const summary=e.kind==='seasonal'?(e.phase==='Claim only'?'<p>Event gameplay has ended.</p>':'<p>'+esc(meta.activities)+'</p>'+[e.phase==='Claim only'&&meta.claimDateOnly?null:meta.note,meta.claim,meta.finish].filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'<p><small>Release date and official end are used where listed. Claim periods do not extend gameplay.</small></p>'):
   e.kind==='raid'?'<p>Personal estimate. Check eligibility in game.</p>'+(window.v5RaidWikiLink?.(e.boss)||btn('go','Raid guide in Wiki','Adventure|Raid reference')):
   e.kind==='reset'?'<p>Estimated reset'+(e.entries?.length>1?' times':'')+'; confirm in game.</p>'+(e.entries?.length>1?'<ul>'+e.entries.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>':''):'';
  const fmt=C.formatScope();
@@ -247,10 +247,11 @@ function refreshManage(){
 }
 function focusManage(){document.querySelector('[data-cal-tool="manage"]')?.focus({preventScroll:true});}
 function archive(trigger){
- const year=new Date().getFullYear(),S=V5SeasonalCalendar;
- const rows=S.currentHolidays(year,S.history,C.civil(new Date())).map(group=>group.editions.length?group.editions.map(e=>
-  '<div class="calendar-season-row"><div><b>'+esc(group.label)+'</b><small>'+esc(S.dateRange(e))+'</small></div>'+
-  '<button type="button" data-cal-archive="'+esc(e.start)+'" aria-label="'+esc(e.name)+'">View</button></div>').join(''):
+ const year=new Date().getFullYear(),S=V5SeasonalCalendar,today=C.civil(new Date());
+ const inGrace=e=>e.claimDateOnly===true&&today>e.end&&today<=e.claimEnd;
+ const rows=S.currentHolidays(year,S.history,today).map(group=>group.editions.length?group.editions.map(e=>
+  '<div class="calendar-season-row"><div><b>'+esc(group.label)+'</b><small>'+esc(inGrace(e)?'Turn-ins only · approximate through '+e.claimEnd:S.dateRange(e))+'</small></div>'+
+  '<button type="button" data-cal-archive="'+esc(inGrace(e)?today:e.start)+'" aria-label="'+esc(e.name)+'">View</button></div>').join(''):
   '<div class="calendar-season-row"><div><b>'+esc(group.label)+'</b><small>No confirmed date in this reference.</small></div><span class="calendar-season-tba">TBA</span></div>').join('');
  const d=dialog(trigger,'Seasonal dates · '+year,'<div class="calendar-season-this-year">'+rows+'</div>'+
   '<p class="calendar-event-kind">TBA entries are not scheduled.</p>'+btn('go','Past events in Wiki','Adventure|Seasonal event archive'));

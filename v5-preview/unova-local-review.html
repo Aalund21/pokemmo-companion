@@ -1121,8 +1121,16 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   })));
   if(id!==sequence||token!==drawId)return;
   if(canUseDensity){
-   const dense=!failures&&loaded.length===v.cells.length&&loaded.every(({c,img})=>img.naturalWidth===1024*c.size&&img.naturalHeight===1024*c.size);
-   if(dense){px=1024;canvas.setAttribute('data-high-density','');prepareCanvas();}
+   // Match complete, uniform sets only. Keep the whole map within the
+   // existing 4096px canvas budget and use whole pixels per logical tile.
+   const uniform=width=>!failures&&loaded.length===v.cells.length&&loaded.length>0&&
+    loaded.every(({c,img})=>img.naturalWidth===width*c.size&&img.naturalHeight===width*c.size);
+   const highRes=uniform(v.kind==='diagnostic'?2048:4096);
+   if(highRes||uniform(1024)){
+    px=highRes?Math.floor(limit/32)*32:1024;
+    canvas.setAttribute('data-high-density','');prepareCanvas();
+    if(highRes&&Math.max(v.w,v.h)>1){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
+   }
    for(const {c,img} of loaded)ctx.drawImage(img,c.x*px,c.y*px,c.size*px,c.size*px);
    loaded.length=0;
    // When a layer changes density, preserve the displayed map width and
