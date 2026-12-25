@@ -294,240 +294,268 @@
       "name": "Clerk Ingrid",
       "team": [
         {
-          "species": null,
+          "species": "Herdier",
           "level": 19
         }
       ],
       "listedReward": 760,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "47F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "47F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "47F"
     },
     {
       "id": "npc:unova:castelia-city:clerk-clemens",
       "name": "Clerk Clemens",
       "team": [
         {
-          "species": null,
+          "species": "Timburr",
           "level": 19
         }
       ],
       "listedReward": 760,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "47F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "47F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "47F"
     },
     {
       "id": "npc:unova:castelia-city:scientist-randall",
       "name": "Scientist Randall",
       "team": [
         {
-          "species": null,
+          "species": "Roggenrola",
           "level": 19
         }
       ],
       "listedReward": 912,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "47F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "47F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "47F"
     },
     {
       "id": "npc:unova:castelia-city:clerk-warren",
       "name": "Clerk Warren",
       "team": [
         {
-          "species": null,
+          "species": "Basculin",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Basculin",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Basculin",
           "level": 17
         }
       ],
       "listedReward": 680,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "47F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "47F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "47F"
     },
     {
       "id": "npc:unova:castelia-city:clerk-alberta",
       "name": "Clerk Alberta",
       "team": [
         {
-          "species": null,
+          "species": "Petilil",
           "level": 18
         },
         {
-          "species": null,
+          "species": "Cottonee",
           "level": 18
         }
       ],
       "listedReward": 720,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "47F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "47F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "47F"
     },
     {
       "id": "npc:unova:castelia-city:clerk-ivan",
       "name": "Clerk Ivan",
       "team": [
         {
-          "species": null,
+          "species": "Woobat",
           "level": 20
         }
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "55F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "55F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "55F"
     },
     {
       "id": "npc:unova:castelia-city:scientist-samantha",
       "name": "Scientist Samantha",
       "team": [
         {
-          "species": null,
+          "species": "Munna",
           "level": 20
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "55F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "55F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "55F"
     },
     {
       "id": "npc:unova:castelia-city:scientist-steve",
       "name": "Scientist Steve",
       "team": [
         {
-          "species": null,
+          "species": "Sewaddle",
           "level": 19
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "55F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "55F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "55F"
     },
     {
       "id": "npc:unova:castelia-city:clerk-wade",
       "name": "Clerk Wade",
       "team": [
         {
-          "species": null,
+          "species": "Pansear",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Pansage",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Panpour",
           "level": 19
         }
       ],
       "listedReward": 1520,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "55F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "55F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "55F"
     },
     {
       "id": "npc:unova:castelia-city:janitor-geoff",
       "name": "Janitor Geoff",
       "team": [
         {
-          "species": null,
+          "species": "Trubbish",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Trubbish",
           "level": 20
         }
       ],
       "listedReward": 2000,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "55F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "55F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "55F"
     },
     {
       "id": "npc:unova:castelia-city:dancer-mickey",
       "name": "Dancer Mickey",
       "team": [
         {
-          "species": null,
+          "species": "Pansage",
           "level": 21
         }
       ],
       "listedReward": 672,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Central Plaza"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Central Plaza",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "Central Plaza"
     },
     {
       "id": "npc:unova:castelia-city:dancer-edmond",
       "name": "Dancer Edmond",
       "team": [
         {
-          "species": null,
+          "species": "Panpour",
           "level": 21
         }
       ],
       "listedReward": 672,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Narrow Street"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Narrow Street",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "Narrow Street"
     },
     {
       "id": "npc:unova:castelia-city:dancer-raymond",
       "name": "Dancer Raymond",
       "team": [
         {
-          "species": null,
+          "species": "Pansear",
           "level": 21
         }
       ],
       "listedReward": 672,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Unity Pier"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Unity Pier",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "sourceTableSection": "Unity Pier"
     },
     {
       "id": "npc:unova:castelia-city:team-plasma-grunt",
       "name": "Team Plasma Grunt",
       "team": [
         {
-          "species": null,
+          "species": "Sandile",
           "level": 17
         },
         {
-          "species": null,
+          "species": "Sandile",
           "level": 17
         }
       ],
       "listedReward": 680,
       "rematchListed": false,
-      "teamStatus": "Initial Castelia story battle; opponent species and lineup remain unverified.",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Gym Street",
       "location": "On Gym Street before challenging Burgh. Beat the Grunt outside the Team Plasma building, then enter and speak to Ghetsis before returning to the Gym. The Yache Berry comes after the scene, not from the Grunt battle.",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html"
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Castelia_City&oldid=67226",
+      "priorSource": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "sourceTableSection": "Gym Street"
     },
     {
       "id": "npc:unova:castelia-city:rival-bianca",

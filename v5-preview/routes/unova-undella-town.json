@@ -60,156 +60,162 @@
       "name": "The Riches Draco",
       "team": [
         {
-          "species": null,
+          "species": "Buizel",
           "level": 52
         }
       ],
       "listedReward": 5200,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Riches villa",
-      "note": "Source-listed story sequence position 1; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+      "note": "Source-listed story sequence position 1; later stages reportedly unlocked on subsequent days. Not an indefinite rematch.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Undella_Town&oldid=69467"
     },
     {
       "id": "npc:unova:undella-town:lady-susan",
       "name": "Lady Susan",
       "team": [
         {
-          "species": null,
+          "species": "Teddiursa",
           "level": 61
         },
         {
-          "species": null,
+          "species": "Lopunny",
           "level": 61
         }
       ],
       "listedReward": 12200,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Riches villa",
-      "note": "Source-listed story sequence position 2; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+      "note": "Source-listed story sequence position 2; later stages reportedly unlocked on subsequent days. Not an indefinite rematch.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Undella_Town&oldid=69467"
     },
     {
       "id": "npc:unova:undella-town:socialite-clairdonna",
       "name": "Socialite Clairdonna",
       "team": [
         {
-          "species": null,
+          "species": "Bronzor",
           "level": 62
         },
         {
-          "species": null,
+          "species": "Kangaskhan",
           "level": 62
         },
         {
-          "species": null,
+          "species": "Golurk",
           "level": 62
         }
       ],
       "listedReward": 12400,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Riches villa",
-      "note": "Source-listed story sequence position 3; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+      "note": "Source-listed story sequence position 3; later stages reportedly unlocked on subsequent days. Not an indefinite rematch.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Undella_Town&oldid=69467"
     },
     {
       "id": "npc:unova:undella-town:gentleman-zillion",
       "name": "Gentleman Zillion",
       "team": [
         {
-          "species": null,
+          "species": "Shuckle",
           "level": 63
         },
         {
-          "species": null,
+          "species": "Lickilicky",
           "level": 63
         },
         {
-          "species": null,
+          "species": "Krookodile",
           "level": 63
         },
         {
-          "species": null,
+          "species": "Politoed",
           "level": 63
         }
       ],
       "listedReward": 12600,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Riches villa",
-      "note": "Source-listed story sequence position 4; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+      "note": "Source-listed story sequence position 4; later stages reportedly unlocked on subsequent days. Not an indefinite rematch.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Undella_Town&oldid=69467"
     },
     {
       "id": "npc:unova:undella-town:veteran-trish",
       "name": "Veteran Trish",
       "team": [
         {
-          "species": null,
+          "species": "Weavile",
           "level": 64
         },
         {
-          "species": null,
+          "species": "Excadrill",
           "level": 64
         },
         {
-          "species": null,
+          "species": "Heatmor",
           "level": 64
         },
         {
-          "species": null,
+          "species": "Vespiquen",
           "level": 64
         },
         {
-          "species": null,
+          "species": "Kingdra",
           "level": 64
         }
       ],
       "listedReward": 12800,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Riches villa",
-      "note": "Source-listed story sequence position 5; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+      "note": "Source-listed story sequence position 5; later stages reportedly unlocked on subsequent days. Not an indefinite rematch.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Undella_Town&oldid=69467"
     },
     {
       "id": "npc:unova:undella-town:rich-boy-miles",
       "name": "Rich Boy Miles",
       "team": [
         {
-          "species": null,
+          "species": "Donphan",
           "level": 65
         },
         {
-          "species": null,
+          "species": "Bisharp",
           "level": 65
         },
         {
-          "species": null,
+          "species": "Lanturn",
           "level": 65
         },
         {
-          "species": null,
+          "species": "Tangrowth",
           "level": 65
         },
         {
-          "species": null,
+          "species": "Braviary",
           "level": 65
         },
         {
-          "species": null,
+          "species": "Haxorus",
           "level": 65
         }
       ],
       "listedReward": 13000,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Riches villa",
-      "note": "Source-listed story sequence position 6; later stages reportedly unlocked on subsequent days. Not an indefinite rematch."
+      "note": "Source-listed story sequence position 6; later stages reportedly unlocked on subsequent days. Not an indefinite rematch.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Undella_Town&oldid=69467"
     },
     {
       "id": "npc:unova:undella-town:champion-cynthia",

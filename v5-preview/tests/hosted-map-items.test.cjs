@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,531);
- assert.equal(new Set(records.map(r=>r.key)).size,531);
+ assert.equal(records.length,535);
+ assert.equal(new Set(records.map(r=>r.key)).size,535);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -258,7 +258,7 @@ test('remaining Unova post-story references keep duplicate names and uncertain i
  assert.equal(ref('Route 14').mapInteractionLinks['374:actor:5'].id,'interaction:unova:route-14:giallo');
  assert.equal(ref('Undella Town').mapInteractionLinks['412:actor:1'].id,'interaction:unova:undella-town:dive-giver');
  assert.equal(ref('Marvelous Bridge').mapInteractionLinks['263:actor:6'].id,'interaction:unova:marvelous-bridge:patrat-shuffle');
- assert.ok(!records.some(r=>r.area==='Village Bridge')); // rail diagnostic view not addressable as native tile map
+ assert.deepEqual(records.filter(r=>r.area==='Village Bridge').map(r=>r.key),['258:actor:0']); // interior native map only; outdoor rail diagnostic still unaddressable
  assert.equal(records.find(r=>r.area==='Abundant Shrine'&&r.id==='tm-ally-switch-1').key,'376:actor:7'); // exact original position, source TM name conflict remains documented
 });
 
@@ -2899,4 +2899,26 @@ test('seven further original-map roles preserve distinct gifts, gate and trade s
  assert.notEqual(ref('Driftveil City').mapInteractionLinks['101:actor:0'].id,ref('Driftveil City').mapInteractionLinks['101:actor:1'].id);
  assert.match(ref('Driftveil City').npcs.find(n=>n.id.endsWith(':pledge-tutor')).role,/later Move Master guide/);
  assert.match(ref('Icirrus City').npcs.find(n=>n.id.endsWith(':rage-candy-bar-giver')).role,/winter/);
+});
+
+test('four original Unova role markers preserve dialogue, minigame and gift scope',()=>{
+ const R=require('../beta-map-content-links.cjs');
+ const rows=[
+ ['Mistralton City','110:actor:1','aerial-ace-youngster','Treasure hint',[]],
+ ['Village Bridge','258:actor:0','fish-request','Show a Pokémon',['dive-ball']],
+ ['Castelia City','56:actor:7','iris','Story gift',['yache']],
+ ['Castelia City','43:actor:2','studio-npc','Repeatable gift',['studio-cheri','studio-chesto','studio-pecha','studio-rawst','studio-aspear']]
+ ];
+ for(const [area,key,suffix,kind,gifts,trainer] of rows){
+  const a=ref(area),id='interaction:'+a.routeId+':'+suffix,r=R.records.find(r=>r.area===area&&r.key===key);
+  assert(r);assert.equal(r.id,id);assert.equal(r.referenceMapOnly,true);
+  const npc=a.npcs.filter(n=>n.id===id&&n.kind===kind);assert.equal(npc.length,1);assert.deepEqual(npc[0].itemIds,gifts);
+  const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor},m=R.markerAnnotation(area,key,r.type,native);
+  assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceKind,'interaction');assert.equal(a.mapInteractionLinks[key].id,id);
+  if(trainer){assert.equal(a.mapInteractionLinks[key].trainerId,trainer);assert(m.referenceTrainer);assert.equal(a.trainers.filter(t=>t.id===trainer).length,1);}
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,script:r.script+1}),{});
+  for(const gift of gifts)assert.equal(a.gifts.filter(i=>i.id===gift).length,1);
+ }
+ assert.match(ref('Village Bridge').npcs.find(n=>n.id.endsWith(':fish-request')).role,/two Dive Balls/);
 });

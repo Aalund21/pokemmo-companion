@@ -153,19 +153,19 @@
       "name": "Lass Eri",
       "team": [
         {
-          "species": null,
+          "species": "Purrloin",
           "level": 8
         },
         {
-          "species": null,
+          "species": "Purrloin",
           "level": 8
         }
       ],
       "listedReward": 128,
       "rematchListed": true,
       "floor": "Ruins",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Purrloin",
@@ -175,30 +175,32 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "sourceTableSection": "Ruins"
     },
     {
       "id": "npc:unova:dreamyard:joey",
       "name": "Youngster Joey",
       "team": [
         {
-          "species": null,
+          "species": "Lillipup",
           "level": 7
         },
         {
-          "species": null,
+          "species": "Patrat",
           "level": 7
         },
         {
-          "species": null,
+          "species": "Patrat",
           "level": 7
         }
       ],
       "listedReward": 112,
       "rematchListed": true,
       "floor": "Ruins",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Patrat",
@@ -209,7 +211,9 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "sourceTableSection": "Ruins"
     },
     {
       "id": "npc:unova:dreamyard:grunt-1",
@@ -256,153 +260,167 @@
       "name": "Scientist Markus",
       "team": [
         {
-          "species": null,
+          "species": "Drowzee",
           "level": 49
         },
         {
-          "species": null,
+          "species": "Hypno",
           "level": 49
         },
         {
-          "species": null,
+          "species": "Musharna",
           "level": 49
         }
       ],
       "listedReward": 2352,
       "rematchListed": false,
       "floor": "B1F",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:unova:dreamyard:chan",
       "name": "Scientist Chan",
       "team": [
         {
-          "species": null,
+          "species": "Poliwhirl",
           "level": 49
         },
         {
-          "species": null,
+          "species": "Parasect",
           "level": 49
         },
         {
-          "species": null,
+          "species": "Musharna",
           "level": 49
         }
       ],
       "listedReward": 2352,
       "rematchListed": false,
       "floor": "B1F",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:unova:dreamyard:tommy",
       "name": "Psychic Tommy",
       "team": [
         {
-          "species": null,
+          "species": "Beldum",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Metang",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Reuniclus",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Beheeyem",
           "level": 48
         }
       ],
       "listedReward": 1536,
       "rematchListed": false,
       "floor": "B1F",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:unova:dreamyard:kathrine",
       "name": "Scientist Kathrine",
       "team": [
         {
-          "species": null,
+          "species": "Jigglypuff",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Musharna",
           "level": 50
         }
       ],
       "listedReward": 2400,
       "rematchListed": false,
       "floor": "B1F",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:unova:dreamyard:future",
       "name": "Psychic Future",
       "team": [
         {
-          "species": null,
+          "species": "Natu",
           "level": 49
         },
         {
-          "species": null,
+          "species": "Xatu",
           "level": 49
         },
         {
-          "species": null,
+          "species": "Banette",
           "level": 49
         }
       ],
       "listedReward": 1568,
       "rematchListed": false,
       "floor": "B1F",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:unova:dreamyard:luke",
       "name": "Scientist Luke",
       "team": [
         {
-          "species": null,
+          "species": "Stantler",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Musharna",
           "level": 50
         }
       ],
       "listedReward": 2400,
       "rematchListed": false,
       "floor": "B1F",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "sourceTableSection": "Basement"
     },
     {
       "id": "npc:unova:dreamyard:rudolf",
       "name": "Psychic Rudolf",
       "team": [
         {
-          "species": null,
+          "species": "Starmie",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Wobbuffet",
           "level": 50
         }
       ],
       "listedReward": 1600,
       "rematchListed": false,
       "floor": "B1F",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dreamyard&oldid=61105",
+      "sourceTableSection": "Basement"
     }
   ],
   "navigationNotes": [

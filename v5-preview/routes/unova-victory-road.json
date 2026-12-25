@@ -195,164 +195,173 @@
       "name": "Ace Trainer Shanta",
       "team": [
         {
-          "species": null,
+          "species": "Whimsicott",
           "level": 45
         },
         {
-          "species": null,
+          "species": "Zebstrika",
           "level": 45
         }
       ],
       "listedReward": 2520,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Unova)&oldid=67119"
     },
     {
       "id": "npc:unova:victory-road:ace-trainer-dwayne",
       "name": "Ace Trainer Dwayne",
       "team": [
         {
-          "species": null,
+          "species": "Stoutland",
           "level": 45
         },
         {
-          "species": null,
+          "species": "Scolipede",
           "level": 45
         }
       ],
       "listedReward": 2520,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Unova)&oldid=67119"
     },
     {
       "id": "npc:unova:victory-road:veteran-tiffany",
       "name": "Veteran Tiffany",
       "team": [
         {
-          "species": null,
+          "species": "Beheeyem",
           "level": 44
         },
         {
-          "species": null,
+          "species": "Heatmor",
           "level": 44
         },
         {
-          "species": null,
+          "species": "Lilligant",
           "level": 45
         }
       ],
       "listedReward": 2880,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Unova)&oldid=67119"
     },
     {
       "id": "npc:unova:victory-road:ace-trainer-cathy",
       "name": "Ace Trainer Cathy",
       "team": [
         {
-          "species": null,
+          "species": "Simisage",
           "level": 44
         },
         {
-          "species": null,
+          "species": "Simisear",
           "level": 44
         },
         {
-          "species": null,
+          "species": "Simipour",
           "level": 44
         }
       ],
       "listedReward": 2464,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Unova)&oldid=67119"
     },
     {
       "id": "npc:unova:victory-road:black-belt-tyrone",
       "name": "Black Belt Tyrone",
       "team": [
         {
-          "species": null,
+          "species": "Scrafty",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Mienfoo",
           "level": 43
         },
         {
-          "species": null,
+          "species": "Conkeldurr",
           "level": 43
         }
       ],
       "listedReward": 1376,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Unova)&oldid=67119"
     },
     {
       "id": "npc:unova:victory-road:doctor-logan",
       "name": "Doctor Logan",
       "team": [
         {
-          "species": null,
+          "species": "Gothorita",
           "level": 43
         },
         {
-          "species": null,
-          "level": 43
-        },
-        {
-          "species": null,
+          "species": "Leavanny",
           "level": 43
         }
       ],
       "listedReward": 2408,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        43,
+        43,
+        43
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Unova)&oldid=67119"
     },
     {
       "id": "npc:unova:victory-road:ace-trainer-david",
       "name": "Ace Trainer David",
       "team": [
         {
-          "species": null,
+          "species": "Klang",
           "level": 44
         },
         {
-          "species": null,
+          "species": "Darmanitan",
           "level": 44
         },
         {
-          "species": null,
+          "species": "Seismitoad",
           "level": 44
         }
       ],
       "listedReward": 2464,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Unova)&oldid=67119"
     },
     {
       "id": "npc:unova:victory-road:veteran-martell",
       "name": "Veteran Martell",
       "team": [
         {
-          "species": null,
+          "species": "Gigalith",
           "level": 45
         },
         {
-          "species": null,
+          "species": "Eelektross",
           "level": 46
         }
       ],
       "listedReward": 2944,
       "rematchListed": true,
-      "teamStatus": "Source-listed levels; sprite identities unresolved",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Victory_Road_(Unova)&oldid=67119"
     }
   ],
   "navigationNotes": [
