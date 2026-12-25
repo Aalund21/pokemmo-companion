@@ -1305,7 +1305,9 @@ const {chromium}=require('playwright');
     const biancaHome=openingActor('interaction:unova:nuvema-town:bianca-house-dialogue',5.5/32,6.5/32),cherenLab=openingActor('interaction:unova:nuvema-town:cheren-lab-dialogue',9.5/32,5.5/32);
     const homeView=(label,zone,markers)=>({label,kind:'native',zone,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers});
     const door=(key,zone,x,y,box)=>({key,type:'warp',label:'Door',x:x/32,y:y/32,conditional:false,hitbox:box.map(n=>n/32),destination:{name:'Nuvema Town',zone}});
-    uCatalog.areas.push({name:'Nuvema Town',views:[homeView('Outdoor map',389,[door('389:1',392,8.5,21.5,[6,18,13,23]),door('389:3',396,9.5,4.5,[5,0,14,5]),cherenLab]),homeView('Bianca’s house',392,[biancaHome]),homeView('Lab',396,[])]});
+    const playerHomeDoor=door('389:0',390,14.5,12.5,[11,9,18,14]),biancaHomeDoor=door('389:1',392,8.5,21.5,[6,18,13,23]);
+    const townView={...homeView('Outdoor map',389,[playerHomeDoor,biancaHomeDoor,door('389:3',396,9.5,4.5,[5,0,14,5]),cherenLab]),matrix:'0'};
+    uCatalog.areas.push({name:'Nuvema Town',views:[townView,homeView('Bianca’s house',392,[biancaHome]),homeView('Lab',396,[])]});
     // Generate the two home floors through the actual hosted catalog path.
     // This catches a dropped reciprocal arrival key, which a hand-built
     // browser fixture would otherwise conceal.
@@ -1592,6 +1594,20 @@ const {chromium}=require('playwright');
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Nuvema Town',goal:biancaGoal,approach:'bianca-house'}));
     await guideFrame.locator('#guideReferenceCorridor').waitFor();
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'0');
+    await guideFrame.locator('#mapGuideFloor').selectOption('1');
+    await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+    assert.equal(await guideFrame.locator('#guideReferenceCorridor').count(),0);
+    // HD04 preserves door anchors but supplies different facade bounds.
+    // Verify the actual Guide still selects the outdoor path and the full
+    // source-supported polyline, then can enter the room.
+    townView.cells[0].hd=true;
+    playerHomeDoor.hitbox=[12.75,6.75,17.25,13].map(n=>n/32);
+    biancaHomeDoor.hitbox=[6.75,15.75,11.25,22].map(n=>n/32);
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Nuvema Town',goal:biancaGoal,approach:'bianca-house'}));
+    await guideFrame.locator('#guideReferenceCorridor').waitFor();
+    const hdWalk=await guideFrame.locator('#guideReferenceCorridor polyline').first().getAttribute('points');
+    assert.equal(hdWalk.split(' ').length,18);
+    assert.match(hdWalk,/^14\.5,13\.5 .* 8\.5,22\.5$/);
     await guideFrame.locator('#mapGuideFloor').selectOption('1');
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     assert.equal(await guideFrame.locator('#guideReferenceCorridor').count(),0);

@@ -791,21 +791,33 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(!guideEmbed||catalog.version!=='v122'||a.name!=='Nuvema Town'||v.kind!=='native'||v.matrix!=null)return null;
   return v.zone===391?'Player’s room · 2F':v.zone===390?'Home · 1F':v.zone===396?'Juniper’s lab':null;
  }
- // These two streets are visible in the player's Dec 21 screenshot. The
- // building marker must match the existing reviewed footprint and a unique
- // native doorway. They are reference approaches, never interaction tiles.
+ // Preserve the original doorway identity across the legacy and HD
+ // facade hitboxes. For Bianca, the 18-point outdoor leg is supported by the
+ // approved original mesh from the player's house to Bianca's doorway.
+ // Neither that mesh nor the older screenshot-based lab approach certifies
+ // the player's current position, indoor approaches, or PokeMMO collision.
  function approachReference(version,from,approach,v,m){
-  if(version!=='v122'||from!=='Nuvema Town'||v.kind!=='native'||v.label!=='Outdoor map'||v.w!==1||v.h!==1||
-   m.type!=='warp'||m.conditional||m.destination?.name!==from||!Number.isInteger(m.destination.zone)||
-   !Number.isFinite(m.x)||!Number.isFinite(m.y))return null;
-  const refs={
-   'bianca-house':{box:[6,18,13,23],points:'19.5,23.5 9.5,23.5',name:'Bianca’s house',label:'Reference route along the southern road to Bianca’s house; exact walking tiles not verified'},
-   lab:{box:[5,0,14,5],points:'9.5,23.5 14.5,23.5 14.5,15.5 9.5,15.5 9.5,6.5',name:'Juniper’s lab',label:'Reference route from Bianca’s house toward Juniper’s lab; exact walking tiles not verified'}
+  if(version!=='v122'||from!=='Nuvema Town'||v.kind!=='native'||v.label!=='Outdoor map'||v.zone!==389||v.matrix!=='0'||v.w!==1||v.h!==1||
+   !Array.isArray(v.cells)||v.cells.length!==1||v.cells[0].x!==0||v.cells[0].y!==0||v.cells[0].size!==1||!Array.isArray(v.markers))return null;
+  const hd=v.cells[0].hd===true;
+  const uniqueDoor=(key,zone,x,y,box)=>{
+   const hits=v.markers.filter(n=>n.key===key);
+   if(hits.length!==1)return null;
+   const n=hits[0],[l,t,r,b]=box.map(x=>x/32);
+   return n.type==='warp'&&!n.conditional&&!n.oneWay&&n.destination?.name===from&&n.destination.zone===zone&&n.destination.matrix==null&&
+    n.x===x/32&&n.y===y/32&&(!n.footprint||n.footprint[0]===1&&n.footprint[1]===1)&&
+    Array.isArray(n.hitbox)&&n.hitbox.length===4&&n.hitbox.every((x,i)=>x===[l,t,r,b][i])&&n.x>=l&&n.x<=r&&n.y>=t&&n.y<=b?n:null;
   };
-  const ref=refs[approach];if(!ref||approach==='lab'&&m.destination.zone!==396)return null;
-  const [l,t,r,b]=ref.box.map(n=>n/32);
-  if(!Array.isArray(m.hitbox)||m.hitbox.length!==4||m.hitbox.some((n,i)=>n!==[l,t,r,b][i])||m.x<l||m.x>r||m.y<t||m.y>b)return null;
-  return ref;
+  const bianca=uniqueDoor('389:1',392,8.5,21.5,hd?[6.75,15.75,11.25,22]:[6,18,13,23]);
+  if(!bianca)return null;
+  if(approach==='bianca-house'){
+   const home=uniqueDoor('389:0',390,14.5,12.5,hd?[12.75,6.75,17.25,13]:[11,9,18,14]);
+   if(!home||m!==bianca)return null;
+   return {points:'14.5,13.5 13.5,13.5 13.5,14.5 13.5,15.5 13.5,16.5 13.5,17.5 13.5,18.5 13.5,19.5 13.5,20.5 13.5,21.5 13.5,22.5 13.5,23.5 12.5,23.5 11.5,23.5 10.5,23.5 10.5,22.5 9.5,22.5 8.5,22.5',name:'Bianca’s house',label:'Original-map mesh reference walk from the player’s house to Bianca’s house; exact walking tiles not verified'};
+  }
+  const lab=uniqueDoor('389:3',396,9.5,4.5,[5,0,14,5]);
+  if(approach!=='lab'||!lab||m!==lab)return null;
+  return {points:'9.5,23.5 14.5,23.5 14.5,15.5 9.5,15.5 9.5,6.5',name:'Juniper’s lab',label:'Reference route from Bianca’s house toward Juniper’s lab; exact walking tiles not verified'};
  }
  function approachMarks(a,v){
   if(!guideApproach||a?.name!==guideFrom)return [];
