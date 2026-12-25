@@ -78,12 +78,15 @@ test('Christmas 2026 official dates, precise bonus scope, and cross-year window 
  const e=history.find(x=>x.name==='Christmas 2026');assert(e);
  assert.equal(e.source,'202376-changelog-xmas-2026/');
  assert.equal(e.start,'2026-12-25');assert.equal(e.end,'2027-01-08');
- assert.equal(e.time,undefined);assert.equal(e.claimEnd,undefined);
+ assert.equal(e.time,undefined);assert.equal(e.claimEnd,'2027-01-11');assert.equal(e.claimDateOnly,true);
  assert.match(e.activities,/all 12 holiday raids/);assert.match(e.activities,/15% higher/);
  assert.match(e.activities,/eggs and other non-wild methods are excluded/);
  assert.match(e.claim,/Three additional days/);assert.match(e.note,/Holiday Charm timer/);
  assert.equal(forMonth(2027,0).find(x=>x.event===e).phase,'earning');
  assert.deepEqual(reference.currentHolidays(2027,history,'2027-01-02')[2].editions,[e]);
- assert.deepEqual(reference.currentHolidays(2027,history,'2027-01-09')[2].editions,[]);
+ assert.deepEqual(reference.currentHolidays(2027,history,'2027-01-09')[2].editions,[e]);
+ assert.deepEqual(reference.currentHolidays(2027,history,'2027-01-11')[2].editions,[e]);
+ assert.deepEqual(reference.currentHolidays(2027,history,'2027-01-12')[2].editions,[]);
+ assert.match(e.claim,/approximate calendar window/);assert.match(e.claim,/Costumed swarm catches are not eligible/);
  assert.match(visibleMonth(2027,0),/Christmas 2026/);
 });

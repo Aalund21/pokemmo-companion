@@ -86,11 +86,30 @@ test('one calendar draw reuses time and date formatters without sharing locale s
 test('confirmed Christmas window survives the New Year, without false exact UTC cutoff or historical clutter',()=>{
  const rows=C.seasonal(history),x=rows.find(e=>e.name==='Christmas 2026');
  a.equal(x.dateOnly,true);a.equal(x.until,+C.read('2027-01-09'));
- a.ok(!rows.some(e=>e.name==='Christmas 2026 · claim only'));
+ const claim=rows.find(e=>e.name==='Christmas 2026 · claim only');a.ok(claim);
+ a.equal(claim.dateOnly,true);a.equal(claim.at,x.until);a.equal(claim.until,+C.read('2027-01-12'));
  const dec=+C.read('2026-12-25'),jan=+C.read('2027-01-02'),after=+C.read('2027-01-09');
  a.ok(C.currentSeasonal(rows,dec).includes(x));
  a.ok(C.currentSeasonal(rows,jan).includes(x));
  a.ok(!C.currentSeasonal(rows,after).includes(x));
+ a.ok(C.currentSeasonal(rows,jan).includes(claim));
+ a.ok(C.currentSeasonal(rows,after).includes(claim));
  a.ok(!C.currentSeasonal(rows,dec).some(e=>e.name==='Christmas 2025'));
  a.ok(C.collect(C.period('month','2027-01-02'),C.currentSeasonal(rows,jan)).includes(x));
+});
+
+
+test('date-only Christmas grace is separate from earning in Chicago and UTC',()=>{
+ const old=process.env.TZ;
+ try{for(const zone of ['America/Chicago','UTC']){
+  process.env.TZ=zone;
+  const rows=C.seasonal(history),main=rows.find(e=>e.name==='Christmas 2026'),claim=rows.find(e=>e.name==='Christmas 2026 · claim only');
+  a.equal(claim.at,+C.read('2027-01-09'));a.equal(claim.until,+C.read('2027-01-12'));a.equal(main.until,claim.at);
+  for(const date of ['2027-01-09','2027-01-10','2027-01-11']){
+   const p=C.period('day',date),now=p.start+12*3600000,daily=C.collect(p,C.currentSeasonal(rows,now));
+   a.ok(daily.includes(claim));a.ok(!daily.includes(main));
+  }
+  a.ok(!C.currentSeasonal(rows,+C.read('2027-01-12')).includes(claim));
+  a.ok(!C.currentSeasonal(rows,+C.read('2027-01-12')).includes(main));
+ }}finally{if(old===undefined)delete process.env.TZ;else process.env.TZ=old;}
 });

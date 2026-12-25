@@ -286,6 +286,41 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   a.equal(await dialog.getByRole('button',{name:'Christmas 2026',exact:true}).count(),1);
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
 
+
+  const grace=cal.getByRole('button',{name:/^Christmas 2026 · claim only/});
+  await grace.waitFor();
+  for(const date of ['2027-01-09','2027-01-10','2027-01-11']){
+   await page.clock.setFixedTime(new Date(date+'T18:00:00Z'));
+   await page.evaluate(()=>go('Dashboard','Calendar'));
+   await cal.getByRole('button',{name:'Jump to date',exact:true}).click();
+   await dialog.locator('input[type=date]').fill(date);
+   await dialog.getByRole('button',{name:'Go to date',exact:true}).click();
+   await grace.click();
+   a.match(await dialog.innerText(),/Turn-ins only · approximate dates/);
+   a.match(await dialog.innerText(),/Event gameplay has ended/);
+   a.match(await dialog.innerText(),/remaining Lost Presents and eligible Holiday Swarm catches/);
+   a.match(await dialog.innerText(),/Costumed swarm catches are not eligible/);
+   a.doesNotMatch(await dialog.innerText(),/15% higher|finish all 12|Hydro Pump|23:59 UTC/);
+   a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/202376/);
+   await fitsForm(dialog);
+   await dialog.getByRole('button',{name:'Close',exact:true}).click();
+   a.equal(await xmas.count(),0);
+  }
+  await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
+  a.match(await dialog.innerText(),/Turn-ins only · approximate through 2027-01-11/);
+  await dialog.getByRole('button',{name:'Christmas 2026',exact:true}).click();
+  await grace.click();
+  await dialog.getByRole('button',{name:'Full event guide in Wiki',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  const christmasWiki=page.locator('[data-season-edition]').filter({hasText:'Christmas 2026'});
+  await christmasWiki.locator('p').first().waitFor();
+  a.match(await christmasWiki.innerText(),/Three additional days/);
+  await page.clock.setFixedTime(new Date('2027-01-12T18:00:00Z'));
+  await page.evaluate(()=>go('Dashboard','Calendar'));
+  a.equal(await grace.count(),0);
+  await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
+  a.equal(await dialog.getByRole('button',{name:'Christmas 2026',exact:true}).count(),0);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   a.deepEqual(errors,[]);
   await context.close();console.log('Calendar timeline '+engine+' passed '+width+'px');

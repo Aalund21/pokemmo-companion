@@ -269,7 +269,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1426);
+ assert.equal(regionalRecords.length,1432);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -304,9 +304,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1967);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1456);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1408);
+ assert.equal(regionalActorRecords.length,1997);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1458);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1410);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -2605,4 +2605,61 @@ test('original Sinnoh HQ and Coronet events restore seven exact floor references
  assert.equal(h.collectibles.some(i=>i.id==='galactic-key'),false);
  assert.equal(R.regionalRecords.find(r=>r.code==='CPUE'&&r.section==='212'&&r.key==='b2').id,'4f-1-max-revive-7');
  assert.equal(R.regionalRecords.find(r=>r.code==='CPUE'&&r.section==='307'&&r.key==='o9').id,'protein');
+});
+
+
+test('five reviewed GBA pickups preserve special-object identity, choice exclusivity and actual reward reference',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const expected=[{"code":"BPRE","section":"1_66","area":"Safari Zone","key":"object2","type":"object","script":"unresolved","x":16,"z":27,"role":"Item ball appearance","graphics":92,"originalName":"Max Potion","id":"super-potion-9","name":"Super Potion","kind":"item","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalItemSource":"https://github.com/pret/pokefirered/blob/master/data/maps/SafariZone_West/map.json","originalEvent":"SafariZone_West_EventScript_ItemMaxPotion","originalEventBlob":"0933c13fb1a42e21a7d5cfb5c8dadf9e744be99d","evidence":"West-sector grass south of the pond, next to the Max Revive. The PokeMMO walkthrough identifies a Super Potion at the corresponding original Max Potion pickup. Original marker association only; current PokeMMO placement, access and choice state remain unverified."},{"code":"BPRE","section":"1_102","area":"Mt. Ember","key":"object0","type":"object","script":"unresolved","x":7,"z":7,"role":"Native object — role unverified","graphics":99,"id":"ruby-6","name":"Ruby","kind":"item","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalItemSource":"https://github.com/pret/pokefirered/blob/master/data/maps/MtEmber_RubyPath_B5F/map.json","originalEvent":"MtEmber_RubyPath_B5F_EventScript_Ruby","originalEventBlob":"c8878d71b6bf756d0ae862d4146ea3dec6c5c0b4","evidence":"Exact named original Ruby object and the PokeMMO quest walkthrough identify the red stone in the bottom room after Strength puzzles. Not a generic item ball. Original marker association only; current PokeMMO placement, access and choice state remain unverified."},{"code":"BPEE","section":"24_97","area":"Mirage Tower","key":"object0","type":"object","script":"unresolved","x":5,"z":4,"role":"Native object — role unverified","graphics":199,"floor":"4F","id":"4f-root-fossil","name":"Root Fossil","kind":"item","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalItemSource":"https://github.com/pret/pokeemerald/blob/master/data/maps/MirageTower_4F/map.json","originalEvent":"MirageTower_4F_EventScript_RootFossil","originalEventBlob":"a1873a9c5477126a4c81ce406f2010a9d2599932","evidence":"Exact original left-hand Root Fossil object. Choose only one fossil at the summit; the unchosen fossil is a separate later Desert Underpass acquisition. Original marker association only; current PokeMMO placement, access and choice state remain unverified."},{"code":"BPEE","section":"24_97","area":"Mirage Tower","key":"object1","type":"object","script":"unresolved","x":7,"z":4,"role":"Native object — role unverified","graphics":199,"floor":"4F","id":"4f-claw-fossil","name":"Claw Fossil","kind":"item","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalItemSource":"https://github.com/pret/pokeemerald/blob/master/data/maps/MirageTower_4F/map.json","originalEvent":"MirageTower_4F_EventScript_ClawFossil","originalEventBlob":"a1873a9c5477126a4c81ce406f2010a9d2599932","evidence":"Exact original right-hand Claw Fossil object. Choose only one fossil at the summit; the unchosen fossil is a separate later Desert Underpass acquisition. Original marker association only; current PokeMMO placement, access and choice state remain unverified."},{"code":"BPEE","section":"24_53","area":"New Mauville","key":"object0","type":"object","script":"unresolved","x":32,"z":25,"role":"Item ball appearance","graphics":59,"originalName":"Ultra Ball","id":"repel-switch-puzzle-room-north-of-entrance","name":"Repel","kind":"item","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","originalItemSource":"https://github.com/pret/pokeemerald/blob/master/data/maps/NewMauville_Inside/map.json","originalEvent":"NewMauville_Inside_EventScript_ItemUltraBall","originalEventBlob":"8524c25ec093bd7c419ab332c57d22797fc866a6","evidence":"PokeMMO walkthrough identifies Repel beyond the entry switch puzzle, at the original Ultra Ball in the north-of-entrance room; other three item-ball appearances are Voltorb encounters, not pickups. Original marker association only; current PokeMMO placement, access and choice state remain unverified."}];
+ for(const r of expected){
+  assert.deepEqual(R.regionalRecords.filter(q=>q.code===r.code&&q.section===r.section&&q.key===r.key),[r]);
+  const anno=R.regionalMarkerAnnotation(r.code,r.section,{...r,nativeItemName:r.originalName}),ref=lookup(r.area,r.code==='BPRE'?'Kanto':'Hoenn');
+  assert.equal(Q.regionalItemCandidate(anno,ref)?.id,r.id);
+  const desc=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',r.id]));
+  assert.equal(desc?.key,r.key);assert.equal(desc?.section,r.section);assert.equal(Q.guideObjectiveMarker(desc,r.section,[anno])?.key,r.key);
+  assert.equal(R.regionalMarkerAnnotation(r.code,r.section,{...r,nativeItemName:r.originalName,x:r.x+1}).referenceCandidate,undefined);
+ }
+ const mirage=lookup('Mirage Tower','Hoenn'),fossils=mirage.collectibles.filter(i=>i.choiceGroup==='summit-fossil');
+ assert.deepEqual(fossils.map(i=>i.name).sort(),['Claw Fossil','Root Fossil']);
+ assert.ok(fossils.every(i=>i.location.includes('select one')));
+ const w=lookup('Mt. Ember','Kanto');assert.deepEqual(w.collectibles.find(i=>i.id==='ruby-6').requires,['Strength']);
+ const r=R.regionalActorRecords.find(r=>r.trainerId==='npc:kanto:cerulean-city:team-rocket-grunt'),ref=lookup('Cerulean City','Kanto');
+ const m=R.regionalMarkerAnnotation(r.code,r.section,r);
+ const card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:r.section},ref);
+ assert.match(card.evidence,/TM - Dig as the post-battle reward/);assert.ok(card.trainer);assert.equal(card.gifts.length,0);
+ assert.equal(R.regionalRecords.some(r=>r.area==='Cerulean City'&&r.id==='dig'),false);
+ assert.ok(!R.regionalRecords.some(r=>r.area==='New Mauville'&&['object5','object6','object7'].includes(r.key)));
+});
+
+test('Trainers School links the exact loose X Attack and separately named school battles, without double-counting a reward',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const ref=lookup('Trainers’ School','Sinnoh');
+ assert.equal(ref.area,'Jubilife City');
+ for(const [key,id,name] of [['o8','school-x-attack','X Attack'],['o6','npc:sinnoh:jubilife:harrison','School Kid Harrison'],['o7','npc:sinnoh:jubilife:christine','School Kid Christine']]){
+  const r=[...R.regionalRecords,...R.regionalActorRecords].find(x=>x.code==='CPUE'&&x.section==='29'&&x.key===key);
+  assert.equal(r.name,name);
+  const m=R.regionalMarkerAnnotation('CPUE','29',r);
+  assert.equal(m.referenceCandidate,true);
+  const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,key==='o8'?'items':'trainers',id]));
+  assert.equal(goal?.key,key);assert.equal(goal?.section,'29');
+  assert.equal(Q.guideObjectiveMarker(goal,'29',[m])?.key,key);
+  if(key==='o8')assert.equal(Q.regionalItemCandidate(m,ref)?.id,id);
+  else {const card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'29'},ref);assert.equal(card.trainer.id,id);assert.deepEqual(card.gifts,[]);if(key==='o6')assert.match(card.evidence,/Potion reward after both/);}
+  assert.equal(R.regionalMarkerAnnotation('CPUE','29',{...r,x:r.x+1}).referenceCandidate,undefined);
+ }
+ assert.equal(R.regionalRecords.filter(x=>x.section==='29'&&x.code==='CPUE').length,1);
+});
+
+test('28 original faction markers expose only individual roster-free battle roles, not invented PokeMMO identities',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8')),regions={IPKE:'Johto',BPEE:'Hoenn',BPRE:'Kanto'};
+ const expected=[["IPKE","177","o1","Slowpoke Well","Team Rocket Grunt (original battle reference)","map-battle-role:ipke:177:o1"],["IPKE","177","o2","Slowpoke Well","Team Rocket Grunt (original battle reference)","map-battle-role:ipke:177:o2"],["IPKE","177","o3","Slowpoke Well","Team Rocket Grunt (original battle reference)","map-battle-role:ipke:177:o3"],["BPEE","24_28","object3","Seafloor Cavern","Team Aqua Grunt (original battle reference)","map-battle-role:bpee:24_28:object3"],["BPEE","24_28","object4","Seafloor Cavern","Team Aqua Grunt (original battle reference)","map-battle-role:bpee:24_28:object4"],["BPEE","24_30","object8","Seafloor Cavern","Team Aqua Grunt (original battle reference)","map-battle-role:bpee:24_30:object8"],["BPEE","24_31","object0","Seafloor Cavern","Team Aqua Grunt (original battle reference)","map-battle-role:bpee:24_31:object0"],["BPEE","24_31","object1","Seafloor Cavern","Team Aqua Grunt (original battle reference)","map-battle-role:bpee:24_31:object1"],["BPEE","24_87","object0","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_87:object0"],["BPEE","24_87","object1","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_87:object1"],["BPEE","24_87","object2","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_87:object2"],["BPEE","24_87","object3","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_87:object3"],["BPEE","24_88","object0","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_88:object0"],["BPEE","24_88","object1","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_88:object1"],["BPEE","24_88","object3","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_88:object3"],["BPEE","24_88","object4","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_88:object4"],["BPEE","24_89","object0","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_89:object0"],["BPEE","24_89","object1","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_89:object1"],["BPEE","24_90","object0","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_90:object0"],["BPEE","24_91","object1","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_91:object1"],["BPEE","24_91","object2","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_91:object2"],["BPEE","24_91","object3","Magma Hideout","Team Magma Grunt (original battle reference)","map-battle-role:bpee:24_91:object3"],["BPEE","24_23","object2","Aqua Hideout","Team Aqua Grunt (original battle reference)","map-battle-role:bpee:24_23:object2"],["BPEE","24_25","object1","Aqua Hideout","Team Aqua Grunt (original battle reference)","map-battle-role:bpee:24_25:object1"],["BPEE","24_25","object4","Aqua Hideout","Team Aqua Grunt (original battle reference)","map-battle-role:bpee:24_25:object4"],["BPEE","24_25","object5","Aqua Hideout","Team Aqua Grunt (original battle reference)","map-battle-role:bpee:24_25:object5"],["BPRE","1_114","object2","Rocket Warehouse","Team Rocket Admin (original battle reference)","map-battle-role:bpre:1_114:object2"],["BPRE","1_114","object3","Rocket Warehouse","Team Rocket Admin (original battle reference)","map-battle-role:bpre:1_114:object3"]];
+ assert.equal(expected.length,28);
+ for(const [code,section,key,area,name,id] of expected){
+  const r=R.regionalActorRecords.find(q=>q.code===code&&q.section===section&&q.key===key);
+  const native={...r,...(r.originalTrainerId!==undefined?{trainerId:r.originalTrainerId}:{})},m=R.regionalMarkerAnnotation(code,section,native),ref=lookup(area,regions[code]),card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},ref);
+  assert.equal(m.referenceMapOnly,true);assert.equal(card.name,name);assert.equal(card.npc.id,id);assert.equal(card.npc.kind,'Battle reference');assert.match(card.npc.role,/individual PokeMMO trainer card, roster and exact current location have not been matched/);assert.equal(card.trainer,undefined);assert.deepEqual(card.gifts,[]);assert.deepEqual(card.npc.itemIds,[]);
+  assert.equal(r.trainerId,undefined);
+  assert.equal(R.regionalMarkerAnnotation(code,section,{...native,nativeTrainerClass:'Wrong'}).referenceCandidate,undefined);
+  assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'wrong'},ref),null);
+ }
 });
