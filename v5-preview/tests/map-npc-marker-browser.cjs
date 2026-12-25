@@ -55,15 +55,16 @@ const {chromium}=require('playwright');
     await read(/Linked gift NPC[\s\S]+Rare Candy/);
     // Original-coordinate item references use the PokeMMO name and exact canonical card.
     const pickupRegistry=require('../beta-map-content-links.cjs');
-    const pickupRows=pickupRegistry.records.filter(r=>["385:actor:2","385:actor:3","335:actor:3","335:actor:4","335:actor:5","335:interactable:0","335:interactable:1","191:actor:6","355:actor:10","355:actor:16","113:interactable:7","154:actor:7"].includes(r.key));
-    assert.equal(pickupRows.length,12);
+    const pickupRows=pickupRegistry.records.filter(r=>["385:actor:2","385:actor:3","335:actor:3","335:actor:4","335:actor:5","335:interactable:0","335:interactable:1","191:actor:6","355:actor:10","355:actor:16","113:interactable:7","154:actor:7","370:interactable:5","113:interactable:4","113:interactable:5"].includes(r.key));
+    assert.equal(pickupRows.length,15);
     for(const r of pickupRows){
      const marker={type:r.type,key:r.key,script:r.script,...pickupRegistry.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})};
      await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});
      await card.getByText('PokeMMO item reference matches the original map marker. Current tile placement is unverified.',{exact:true}).waitFor();
      assert.equal(await card.getByRole('heading',{name:r.name,exact:true}).count(),1);
      assert.match(await card.innerText(),r.kind==='hidden'?/Hidden item/:/Visible pickup/);
-     if(r.area==='Icirrus City')assert.match(await card.innerText(),/Winter source listing/);
+     if(r.area==='Icirrus City')assert.match(await card.innerText(),r.id==='max'?/Winter source listing/:/winter/i);
+     if(r.key==='370:interactable:5')assert.match(await card.innerText(),/western original hidden marker/);
      if(r.area==='Guidance Chamber')assert.match(await card.innerText(),/Guidance Chamber/);
      const box=await card.boundingBox();assert(box.x>=0&&box.x+box.width<=width);
      await card.getByRole('button',{name:'Close NPC card'}).click();
@@ -572,6 +573,7 @@ const {chromium}=require('playwright');
      ['BPEE','Hoenn','24_9','Granite Cave · B2F','Granite Cave','background0',[0,0,32,26],1,/Everstone[\s\S]+Hidden item[\s\S]+Rock near Rare Candy[\s\S]+B2F/],
      ['BPEE','Hoenn','24_9','Granite Cave · B2F','Granite Cave','background1',[0,0,32,26],1,/Everstone[\s\S]+Hidden item[\s\S]+Rock on central raised platform[\s\S]+B2F/],
      ['BPRE','Kanto','1_64','Safari Zone · East','Safari Zone','object0',[0,0,54,35],1,/Max Potion[\s\S]+Visible pickup[\s\S]+East sector, left side/],
+     ['CPUE','Sinnoh','334','Verity Lakefront','Verity Lakefront','b0',[2,26,3,27],32,/TinyMushroom[\s\S]+Hidden item[\s\S]+Gameplay screenshot shows/],
      ['CPUE','Sinnoh','29','Trainers’ School','Trainers’ School','o8',[0,0,1,1],32,/X Attack[\s\S]+PokeMMO item reference/],
      ['CPUE','Sinnoh','29','Trainers’ School','Trainers’ School','o6',[0,0,1,1],32,/School Kid Harrison[\s\S]+Battle[\s\S]+Listed reward/],
      ['CPUE','Sinnoh','29','Trainers’ School','Trainers’ School','o7',[0,0,1,1],32,/School Kid Christine[\s\S]+Battle[\s\S]+Listed reward/],

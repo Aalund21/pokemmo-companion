@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,495);
- assert.equal(new Set(records.map(r=>r.key)).size,495);
+ assert.equal(records.length,498);
+ assert.equal(new Set(records.map(r=>r.key)).size,498);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -2662,4 +2662,27 @@ test('28 original faction markers expose only individual roster-free battle role
   assert.equal(R.regionalMarkerAnnotation(code,section,{...native,nativeTrainerClass:'Wrong'}).referenceCandidate,undefined);
   assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'wrong'},ref),null);
  }
+});
+
+test('restored screenshot candidates preserve separate winter picks and uncertain lake duplicate',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const expected=[{"area":"Route 13","key":"370:interactable:5","script":8105,"anchor":[23,8,1,9],"type":"interactable","kind":"hidden","id":"stardust","name":"Stardust","source":"https://gyazo.com/4d339236834dd28be70e16ea6b5c4172","evidence":"Paired PokeMMO gameplay images show Stardust by the large rock on the upper shore and Pearl at the bend west of Benjamin. Compared with the existing Pearl anchor at (741,263), the photographed player positions differ by about six tiles west and two rows south; facing directions support the western original hidden marker at (737,265), not the nearer southeastern marker. Source-backed provisional association, not verified current placement or recurrence.","referenceMapOnly":true},{"area":"Icirrus City","key":"113:interactable:4","script":8124,"anchor":[6,6,2,31],"type":"interactable","kind":"hidden","id":"tiny","name":"TinyMushroom","source":"https://gyazo.com/bc4320c8003175bb63a6574f4583303f","evidence":"The restored winter gameplay image shows a TinyMushroom just east of the windmill cliff along the southern tree line. The paired second screenshot shows the other TinyMushroom about three tile columns farther east. Of the three original tree-line interactions, the western two match that spacing. Original coordinate and current seasonal pickup evidence are provisional; do not infer the third item or year-round access.","referenceMapOnly":true,"guideItemExcluded":true},{"area":"Icirrus City","key":"113:interactable:5","script":8125,"anchor":[6,6,5,31],"type":"interactable","kind":"hidden","id":"tiny-east","name":"TinyMushroom","source":"https://gyazo.com/38c0859ee1895b01ec92517903dd6f10","evidence":"Separate winter gameplay screenshot shows the second TinyMushroom along the same southern tree line, about three tile columns east of the first. Original event spacing matches the western two interactions. No year-round access, third item or exact current interaction claim.","referenceMapOnly":true,"guideItemExcluded":true}];
+ for(const r of expected){
+  const a=R.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,anchor:r.anchor}),ref=lookup(r.area,'Unova');
+  assert.equal(a.itemRefId,r.id);assert.equal(a.referenceMapOnly,true);assert.equal(a.nativeItemName,r.name);
+  assert.equal(ref.collectibles.filter(x=>x.id===r.id).length,1);
+  const desc=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',r.id]));
+  if(r.guideItemExcluded)assert.equal(desc,null);else assert.equal(desc?.key,r.key);
+  assert.deepEqual(R.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,anchor:[...r.anchor.slice(0,3),r.anchor[3]+1]}),{});
+ }
+ const ice=lookup('Icirrus City','Unova');assert.deepEqual(ice.collectibles.filter(x=>x.name==='TinyMushroom').map(x=>x.id),['tiny','tiny-east']);assert.ok(ice.collectibles.filter(x=>x.name==='TinyMushroom').every(x=>x.requirementsUnknown===true&&/winter/i.test(x.note)));
+ const lake=lookup('Lake Verity','Sinnoh'),front=lookup('Verity Lakefront','Sinnoh');
+ assert.equal(lake.collectibles.find(x=>x.id==='tinymushroom-area')?.identityUnknown,true);
+ assert.equal(Q.guideObjectiveDescriptor(lake,JSON.stringify([lake.routeId,'items','tinymushroom-area'])),null);
+ assert.equal(Q.guideObjectiveDescriptor(front,JSON.stringify([front.routeId,'items','tinymushroom-1']))?.key,'b0');
+ const tools=require('../v5-route-tools.js'),lakeRoute=require('../routes/sinnoh-lake-verity.json'),frontRoute=require('../routes/sinnoh-verity-lakefront.json'),key=JSON.stringify([lakeRoute.id,'items','tinymushroom-area']);
+ assert.deepEqual(tools.acquisition([lakeRoute,frontRoute],'TinyMushroom').map(x=>x.route.id),[frontRoute.id]);
+ assert.equal(tools.completion(lakeRoute,'items',lakeRoute.items.find(x=>x.id==='tinymushroom-area'),{[key]:true}).done,true);
+
+ assert.equal(R.records.some(r=>r.key==='113:interactable:6'||r.key==='370:interactable:4'),false);
 });
