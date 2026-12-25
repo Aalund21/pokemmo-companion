@@ -1838,7 +1838,10 @@ const {chromium}=require('playwright');
      if(index)await guideFrame.getByRole('combobox',{name:'Map section'}).selectOption(String(index));
      for(const r of route13Rows.filter(r=>Number(r.key.split(':')[0])===zone)){
       const button=guideFrame.getByRole('button',{name:r.name+' · reference',exact:true});
-      await guideFrame.getByText(/Map landmarks \(/).waitFor();
+      // Changing sections asynchronously replaces the landmark list after image
+      // loading. Wait for the exact new record to exist before opening details;
+      // testing visibility on the previous section could toggle an open list shut.
+      await guideFrame.getByText(r.name+' · reference',{exact:true}).waitFor({state:'attached'});
       if(!await button.isVisible())await guideFrame.getByText(/Map landmarks \(/).click();
       await button.click();
       const card=guideFrame.getByRole('dialog',{name:'NPC card'});
