@@ -82,5 +82,12 @@ function seasonal(history){
  }
  return out;
 }
-return {modes,civil,read,dayFrom,shift,period,position,collect,place,formatScope,seasonal};
+// Keep a previous-year edition visible only while its published window overlaps
+// the current date. Date-only bounds are for drawing, not an exact expiry alarm.
+function currentSeasonal(rows,now){
+ if(!Number.isFinite(now))return [];
+ const year=String(new Date(now).getFullYear());
+ return rows.filter(e=>e.meta.start.slice(0,4)===year||e.at<=now&&e.until>now);
+}
+return {modes,civil,read,dayFrom,shift,period,position,collect,place,formatScope,seasonal,currentSeasonal};
 });

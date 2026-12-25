@@ -11,7 +11,7 @@ const link = (url,label) => '<a href="'+esc(url)+'">'+esc(label)+'</a>';
 const helpers = {esc,link};
 const visibleMonth = (year,month) => render(year, month, helpers).split('<details>')[0];
 
-test('all 14 indexed seasonal editions have an official source and coherent windows', () => {
+test('all 15 indexed seasonal editions have an official source and coherent windows', () => {
   const buckets = {};
   for (const e of history) {
     const family = e.name.replace(/ \d{4}$/,'');
@@ -21,9 +21,10 @@ test('all 14 indexed seasonal editions have an official source and coherent wind
     assert.match(e.end,/^\d{4}-\d{2}-\d{2}$/);
     assert.ok(e.start <= e.end);
     if(e.claimEnd) assert.ok(e.claimEnd>e.end);
-    assert.ok(e.guide && e.activities);
+    assert.ok(e.activities);
+    if(e.name!=='Christmas 2026')assert.ok(e.guide);
   }
-  assert.deepEqual(buckets,{Halloween:5,'Lunar New Year':4,Christmas:4,'10th Anniversary':1});
+  assert.deepEqual(buckets,{Halloween:5,'Lunar New Year':4,Christmas:5,'10th Anniversary':1});
   assert.match(visibleMonth(2026,2), /March 6, 2026/);
   assert.match(visibleMonth(2022,6), /July 8, 2022 at 00:00 UTC/);
   assert.match(visibleMonth(2023,1), /Finish only.*February 7, 2023 at 00:00 UTC/);
@@ -51,7 +52,7 @@ test('the unannounced watch is an editorial list, never a scheduled action', () 
 test('current holidays do not reuse prior year dates or assume an anniversary recurs',()=>{
   const rows=reference.currentHolidays(2026);
   assert.deepEqual(rows.map(x=>[x.label,x.editions.map(e=>e.name)]),[
-    ['Lunar New Year',['Lunar New Year 2026']],['Halloween',['Halloween 2026']],['Holiday Special',[]],
+    ['Lunar New Year',['Lunar New Year 2026']],['Halloween',['Halloween 2026']],['Holiday Special',['Christmas 2026']],
   ]);
   assert.ok(reference.currentHolidays(2027).every(r=>r.editions.length===0));
   const announced={name:'Holiday Special 2027',start:'2027-12-23',end:'2028-01-03'};
@@ -70,4 +71,19 @@ test('the browser loader registers the historical Wiki view without appending it
   assert.equal(html.split(loader).length,2);
   assert.ok(html.indexOf(loader)>html.indexOf('const renderers='));
   assert.ok(html.indexOf(loader)<html.indexOf('<script>restoreProfile()'));
+});
+
+
+test('Christmas 2026 official dates, precise bonus scope, and cross-year window remain source-backed',()=>{
+ const e=history.find(x=>x.name==='Christmas 2026');assert(e);
+ assert.equal(e.source,'202376-changelog-xmas-2026/');
+ assert.equal(e.start,'2026-12-25');assert.equal(e.end,'2027-01-08');
+ assert.equal(e.time,undefined);assert.equal(e.claimEnd,undefined);
+ assert.match(e.activities,/all 12 holiday raids/);assert.match(e.activities,/15% higher/);
+ assert.match(e.activities,/eggs and other non-wild methods are excluded/);
+ assert.match(e.claim,/Three additional days/);assert.match(e.note,/Holiday Charm timer/);
+ assert.equal(forMonth(2027,0).find(x=>x.event===e).phase,'earning');
+ assert.deepEqual(reference.currentHolidays(2027,history,'2027-01-02')[2].editions,[e]);
+ assert.deepEqual(reference.currentHolidays(2027,history,'2027-01-09')[2].editions,[]);
+ assert.match(visibleMonth(2027,0),/Christmas 2026/);
 });
