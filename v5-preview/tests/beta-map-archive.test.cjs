@@ -202,3 +202,110 @@ test('Nuvema room 392 uses all three doorway tiles only for its unique native ex
  assert.deepEqual(room.markers.find(m=>m.key==='392:0').hitbox,[5/32,9/32,8/32,10/32]);
  assert.equal(room.markers.find(m=>m.key==='392:1').hitbox,undefined,'Do not widen an unrelated stair or room transition');
 });
+
+test('2x outdoor artwork preserves coordinates and binds only resolved facades',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const name='Accumula Town',path='zz_hd_2x/0_24_20.webp',key='0_24_20';
+ async function area(source=path,target=403,duplicate=false){
+  const warp={zone:397,target_zone:target,anchor:[24,20,9,6]};
+  const d={zoneDirectory:[{name,zone:397,regional:[[0,24,20]]},{name,zone:403}],
+   matrices:{0:[{x:24,y:20,location:name}]},stitchedImages:{[key]:source},
+   interiorArtwork:{zones:{403:{'0_0':{path:'maps/a.png'}}}},
+   nativeWarps:{records:{'397:3':warp,...(duplicate?{'397:7':warp}:{})}}};
+  const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+  const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],[path,'synthetic'],...entries.slice(1)])));
+  assert.ok(!JSON.stringify(c).includes(path));
+  return c.areas[0].views;
+ }
+ const [hd,inside]=await area(),[original]=await area('maps/a.png');
+ assert.equal(hd.cells[0].hd,true);
+ assert.equal(inside.cells[0].hd,undefined);
+ assert.equal(original.cells[0].hd,undefined);
+ assert.deepEqual(hd.markers[0].hitbox,[8/32,.25/32,14/32,7/32]);
+ const {hitbox,...unchanged}=hd.markers[0];
+ assert.deepEqual(unchanged,original.markers[0]);
+ assert.equal((await area(path,999))[0].markers[0].hitbox,undefined);
+ assert.ok((await area(path,403,true))[0].markers.every(m=>!m.hitbox));
+});
+
+test('Striaton HD facades require a complete aligned outdoor view and a unique matching target',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const name='Striaton City',row=[23,24,25],imgs=row.map(x=>'zz_hd_2x/v2_0_'+x+'_18.webp');
+ async function view({partial=false,to=9,repeat=false}={}){
+  const w={zone:6,target_zone:to,anchor:[24,18,21,18]};
+  const d={zoneDirectory:[{name,zone:6,regional:row.map(x=>[0,x,18])},{name,zone:9},{name,zone:11}],
+   matrices:{0:row.map(x=>({x,y:18,location:name}))},
+   stitchedImages:Object.fromEntries(row.map((x,i)=>['0_'+x+'_18',partial&&i===2?'maps/a.png':imgs[i]])),
+   interiorArtwork:{zones:{9:{'0_0':{path:'maps/a.png'}},11:{'0_0':{path:'maps/a.png'}}}},
+   nativeWarps:{records:{'6:1':w,...(repeat?{'6:7':w}:{}),'6:2':{zone:6,target_zone:11,anchor:[24,18,21,23]}}}};
+  const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+  return (await buildCatalog(indexArchive(zip([['unova_overview.html',html],...imgs.map(p=>[p,'synthetic']),...entries.slice(1)])))).areas[0].views[0];
+ }
+ const {markers}=await view();
+ assert.equal(markers[0].x,53.5/32);
+ assert.ok(markers[0].hitbox[3]<markers[1].hitbox[1]);
+ for(const opts of [{partial:true},{to:11},{repeat:true}])assert.equal((await view(opts)).markers[0].hitbox,undefined);
+});
+
+test('only the complete Dreamyard exterior can use standalone HD sections',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const keys=['0_0','1_0','0_1','1_1'],imgs=keys.map(k=>'zz_hd_2x/v2_14_'+k+'.webp');
+ async function view(matrix=14,swap=false,zone=152){
+  const cells=Object.fromEntries(keys.map((k,i)=>[k,{path:imgs[swap?3-i:i]}]));
+  const d={zoneDirectory:[{name:'Dreamyard',zone}],matrices:{},extraNativeMaps:{zones:{[zone]:{matrix,cells}}}};
+  const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+  return (await buildCatalog(indexArchive(zip([['unova_overview.html',html],...imgs.map(p=>[p,'synthetic']),...entries.slice(1)])))).areas[0].views[0];
+ }
+ assert.ok((await view()).cells.every(c=>c.hd));
+ for(const v of [await view(15),await view(14,true),await view(14,false,153)])assert.ok(v.cells.every(c=>!c.hd));
+});
+
+test('Wellspring selects only complete matching floor images and preserves its stair anchor',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const lower=['zz_hd_2x/v3_109_0_0.webp','zz_hd_2x/v3_109_0_1.webp'],upper='zz_hd_2x/v3_108_0_0.webp';
+ async function cave(second=lower[1],name='Wellspring Cave'){
+  const d={zoneDirectory:[{name,zone:324},{name,zone:325}],matrices:{},
+   interiorArtwork:{zones:{324:{'0_0':{path:upper}},325:{'0_0':{path:lower[0]},'0_1':{path:second}}}},
+   nativeWarps:{records:{'325:0':{zone:325,target_zone:324,anchor:[0,1,2,26]}}}};
+  const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+  const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...[upper,...lower].map(p=>[p,'synthetic']),...entries.slice(1)])));
+  return c.areas[0].views;
+ }
+ const [one,two]=await cave();
+ assert.ok(one.cells[0].hd&&two.cells.every(c=>c.hd));
+ assert.deepEqual(two.markers.map(m=>[m.x,m.y,m.destination.zone]),[[2.5/32,58.5/32,324]]);
+ for(const wrong of [upper,'maps/a.png',lower[0]])assert.ok((await cave(wrong))[1].cells.every(c=>!c.hd));
+ assert.ok((await cave(lower[1],'Other cave')).every(v=>v.cells.every(c=>!c.hd)));
+});
+
+test('Nacrene separates a side stair from the adjacent warehouse door',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const name='Nacrene City',row=[19,20],imgs=row.map(x=>'zz_hd_2x/v3_0_'+x+'_18.webp');
+ const d={zoneDirectory:[{name,zone:16,regional:row.map(x=>[0,x,18])},{name,zone:24}],
+  matrices:{0:row.map(x=>({x,y:18,location:name}))},stitchedImages:Object.fromEntries(row.map((x,i)=>['0_'+x+'_18',imgs[i]])),
+  interiorArtwork:{zones:{24:{'0_0':{path:'maps/a.png'}}}},nativeWarps:{records:{
+   '16:3':{zone:16,target_zone:24,anchor:[19,18,18,21]},'16:7':{zone:16,target_zone:24,anchor:[19,18,21,18]}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...imgs.map(p=>[p,'synthetic']),...entries.slice(1)])));
+ const [stairs,door]=c.areas[0].views[0].markers;
+ assert.ok(door.hitbox[2]<stairs.hitbox[0]);
+ assert.equal(door.destination.zone,24);
+ assert.equal(stairs.destination.zone,24);
+});
+
+test('HD rail previews stay diagnostic and require the matching zone and matrix',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ for(const [zone,matrix,name] of [[28,132,'Castelia City'],[249,133,'Skyarrow Bridge']]){
+  const image='zz_hd_2x/v4_'+matrix+'_0_0.webp';
+  for(const m of [matrix,0]){
+   const d={matrices:{},zoneDirectory:[{name,zone}],railTerrainReview:{zones:{[zone]:{matrix:m,image,records:[]}}}};
+   const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+   const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],[image,'synthetic'],...entries.slice(1)])));
+   const v=c.areas[0].views[0];
+   assert.equal(v.kind,'diagnostic');
+   assert.deepEqual([v.w,v.h,v.cells[0].size],[2,2,2]);
+   assert.equal(!!v.cells[0].hd,m===matrix);
+   assert.deepEqual(v.markers,[]);
+  }
+ }
+});

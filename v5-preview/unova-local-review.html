@@ -1083,8 +1083,12 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   // already approved selected image. Only a complete small view may use
   // 32-pixel tiles; never upsample a mixed/missing set or enlarge large maps.
   const limit=Math.floor(4096/Math.max(v.w,v.h)),basePx=Math.min(v.kind==='diagnostic'?256:512,limit);
+  // These reviewed route and forest footprints deliberately omit neighboring areas.
+  const footprint={317:'0,1|0,2|1,0|1,1',319:'0,0|0,1|1,0',321:'0,0|0,1|1,0|1,1|2,0',154:'0,0|0,1|1,1'}[v.zone];
+  const shaped=footprint&&v.matrix==='0'&&v.cells.every(c=>c.hd===true)&&
+   v.cells.map(c=>c.x+','+c.y).sort().join('|')===footprint;
   const candidate=v.kind==='diagnostic'?v.w===2&&v.h===2&&v.cells.length===1&&v.cells[0].size===2:
-   v.kind==='native'&&v.w*v.h<=8&&Math.max(v.w,v.h)<=4&&v.cells.length===v.w*v.h&&new Set(v.cells.map(c=>c.x+','+c.y)).size===v.cells.length&&v.cells.every(c=>c.size===1);
+   v.kind==='native'&&v.w*v.h<=8&&Math.max(v.w,v.h)<=4&&(shaped||v.cells.length===v.w*v.h)&&new Set(v.cells.map(c=>c.x+','+c.y)).size===v.cells.length&&v.cells.every(c=>c.size===1);
   const canUseDensity=candidate&&limit>=1024;
   // Restoring a previous map uses its saved zoom, not the width of
   // the different map currently being replaced. Preserve CSS width only
