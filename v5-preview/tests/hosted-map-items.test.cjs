@@ -2462,3 +2462,49 @@ test('GBA service controls match nine exact original background events without c
  }
  assert.match(nativeServiceReference('Kanto','1_46',{type:'background',key:'background0',x:0,z:2,kind:0,script:'unresolved',role:'Background interaction — role unverified'}).action,/Lift Key/);
 });
+
+test('Jubilife coupon and Pokétch steps show exact appearance references without changing gifts or progression',()=>{
+ const fs=require('node:fs'),path=require('node:path'),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),V=require('../v5-incremental-map-viewer.js');
+ const route=require('../routes/sinnoh-jubilife-city.json'),ref=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'))('Jubilife City','Sinnoh'),before=JSON.stringify(route);
+ const rows=[
+  ['coupon-1','jubilife-coupon-1','o24',14,43,183,769,3,501,'clown-1'],
+  ['coupon-2','jubilife-coupon-2','o25',15,43,143,754,3,501,'clown-2'],
+  ['coupon-3','jubilife-coupon-3','o27',16,43,164,752,9,568,'clown-3'],
+  ['president-poketch','jubilife-poketch-president','o23',18,82,174,771,13,502,'president']
+ ];
+ const directory={names:{3:'Jubilife City'},groups:{'Jubilife City':[3]}};
+ for(const [id,room,key,script,graphics,x,z,movement,flag,npc] of rows){
+  const raw=JSON.stringify([route.id,'items',id]),goal=JSON.stringify([route.id,'rooms',room]),target={action:{kind:'items',key:raw},keys:[raw]};
+  assert.equal(C.guideMapObjectiveKey(route,raw),goal);
+  assert.deepEqual(C.guideMapStepLocation(route,target),{area:'Jubilife City',goal,crossArea:false});
+  assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);
+  assert.equal(C.guideMapStepLocation(route,{...target,keys:[raw,raw]}),null);
+  assert.equal(C.guideMapObjectiveKey({...route,region:'Kanto'},raw),null);
+  for(const changed of [{name:'Other'},{kind:'item'},{identityUnknown:true},{stageUnresolved:true}])assert.equal(C.guideMapObjectiveKey({...route,items:route.items.map(g=>g.id===id?{...g,...changed}:g)},raw),null);
+  const desc=Q.guideObjectiveDescriptor(ref,goal),npcId='interaction:'+route.id+':'+npc,actor={key,type:'object',script,graphics,x,z,movement,flag};
+  assert.equal(desc.appearanceNpcId,npcId);assert.equal(desc.appearanceGiftId,id);assert.equal(desc.roomOnly,true);
+  assert.equal(V.guideRoomSection(directory,desc,Q.guideRoomMatch),'3');
+  assert.equal(V.guideRoomSection({...directory,names:{3:'Other'}},desc,Q.guideRoomMatch),null);
+  assert.equal(Q.guideRoomAppearance(desc,'3',[actor]),actor);
+  assert.equal(Q.guideRoomAppearance(desc,'3',[actor,actor]),null);
+  assert.equal(Q.guideRoomAppearance(desc,'4',[actor]),null);
+  for(const changed of [{x:x+1},{z:z+1},{script:script+1},{graphics:graphics+1},{movement:movement+1},{flag:flag+1}])assert.equal(Q.guideRoomAppearance(desc,'3',[{...actor,...changed}]),null);
+  assert.equal(Q.guideRoomAppearance({...desc,appearanceMovement:0},'3',[actor]),null);
+  assert.equal(Q.guideRoomTrigger(desc,'3',[actor]),null);
+  assert.equal(Q.guideObjectiveMarker(desc,'3',[actor]),null);
+  for(const changed of [
+   {gifts:ref.gifts.filter(g=>g.id!==id)},
+   {gifts:[...ref.gifts,ref.gifts.find(g=>g.id===id)]},
+   {npcs:ref.npcs.filter(n=>n.id!==npcId)},
+   {npcs:[...ref.npcs,ref.npcs.find(n=>n.id===npcId)]},
+   {mapInteractionLinks:{...ref.mapInteractionLinks,['3:'+key]:{...ref.mapInteractionLinks['3:'+key],script:script+1}}}
+  ])assert.equal(Q.guideObjectiveDescriptor({...ref,...changed},goal),null);
+  // The ordinary map retains the exact gift role and card; only Guide's
+  // display changes, so no new pickup or completion record is introduced.
+  const rec=R.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section==='3'&&r.key===key&&r.giftIds?.includes(id));
+  assert(rec);const marker=R.regionalMarkerAnnotation('CPUE','3',{...actor,role:rec.role});
+  const card=Q.regionalInteractionCandidate({...marker,sectionId:'3',type:'regional'},ref);
+  assert.equal(card?.giftNpcAliasId,npcId);assert.deepEqual(card.gifts.map(g=>g.id),[id]);
+ }
+ assert.equal(JSON.stringify(route),before);
+});

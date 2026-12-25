@@ -313,6 +313,12 @@ function parseGuideObjective(raw){
 // HGSS D23R0106 (Director) and D44R0103 (Clair); Platinum Lake Verity
 // section 311 (opening scene, different from the later Galactic attack).
 const guideRoomReferences=Object.freeze({
+ // Jubilife quiz appearance references: original movement_types.txt, original metadata,
+ // https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html
+ "sinnoh:jubilife-city|jubilife-coupon-1":{"region":"Sinnoh","area":"Jubilife City","section":"3","group":"Jubilife City","label":"Jubilife City","roomOnly":true,"appearanceKey":"o24","appearanceScript":14,"appearanceGraphics":43,"appearanceX":183,"appearanceZ":769,"appearanceName":"Clown near Mart and Pokémon Center","appearanceMovement":3,"appearanceFlag":501,"appearanceGiftId":"coupon-1","appearanceGiftName":"Coupon 1","appearanceNpcId":"interaction:sinnoh:jubilife-city:clown-1","message":"Look east of the Poké Mart near the Pokémon Center. Answer the clown’s quiz to receive Coupon 1."},
+ "sinnoh:jubilife-city|jubilife-coupon-2":{"region":"Sinnoh","area":"Jubilife City","section":"3","group":"Jubilife City","label":"Jubilife City","roomOnly":true,"appearanceKey":"o25","appearanceScript":15,"appearanceGraphics":43,"appearanceX":143,"appearanceZ":754,"appearanceName":"Clown at Pokétch headquarters","appearanceMovement":3,"appearanceFlag":501,"appearanceGiftId":"coupon-2","appearanceGiftName":"Coupon 2","appearanceNpcId":"interaction:sinnoh:jubilife-city:clown-2","message":"Find the clown outside Pokétch Company. Answer the quiz to receive Coupon 2."},
+ "sinnoh:jubilife-city|jubilife-coupon-3":{"region":"Sinnoh","area":"Jubilife City","section":"3","group":"Jubilife City","label":"Jubilife City","roomOnly":true,"appearanceKey":"o27","appearanceScript":16,"appearanceGraphics":43,"appearanceX":164,"appearanceZ":752,"appearanceName":"Clown at TV station","appearanceMovement":9,"appearanceFlag":568,"appearanceGiftId":"coupon-3","appearanceGiftName":"Coupon 3","appearanceNpcId":"interaction:sinnoh:jubilife-city:clown-3","message":"Find the clown near the TV station and answer the quiz for Coupon 3."},
+ "sinnoh:jubilife-city|jubilife-poketch-president":{"region":"Sinnoh","area":"Jubilife City","section":"3","group":"Jubilife City","label":"Jubilife City","roomOnly":true,"appearanceKey":"o23","appearanceScript":18,"appearanceGraphics":82,"appearanceX":174,"appearanceZ":771,"appearanceName":"Pokétch company president","appearanceMovement":13,"appearanceFlag":502,"appearanceGiftId":"president-poketch","appearanceGiftName":"Pokétch","appearanceNpcId":"interaction:sinnoh:jubilife-city:president","message":"After obtaining all three coupons, look for the company president southwest of the Poké Mart. Speak to him to receive the Pokétch."},
  // Original factual scene identity: pret/pokefirered data/maps/CeruleanCity/map.json;
  // pret/pokeplatinum res/field/maps/{pokemon_league_north_pokecenter_1f,spear_pillar,veilstone_city}/events.json and scripts.s.
  // PokeMMO storyline corroboration: https://seviichamp.blogspot.com/2019/08/guia-pokemmo-detonado-pokemon-platinum-sinnoh.html
@@ -387,7 +393,7 @@ function guideRoomAppearance(descriptor,section,markers){
  const hits=markers.filter(m=>m?.key===r.appearanceKey);
  if(hits.length!==1)return null;
  const m=hits[0];
- return m.type==='object'&&m.script===r.appearanceScript&&m.graphics===r.appearanceGraphics&&m.x===r.appearanceX&&m.z===r.appearanceZ?m:null;
+ return m.type==='object'&&m.script===r.appearanceScript&&m.graphics===r.appearanceGraphics&&m.x===r.appearanceX&&m.z===r.appearanceZ&&(r.appearanceMovement===undefined||m.movement===r.appearanceMovement)&&(r.appearanceFlag===undefined||m.flag===r.appearanceFlag)?m:null;
 }
 // The original Cherrygrove script starts the first rival battle when the
 // player crosses this event strip. Validate the complete trigger identity;
@@ -485,7 +491,15 @@ function guideObjectiveDescriptor(ref,raw){
  const storyKey=ref.routeId+'|'+id,landmark=unova&&kind==='trainers'&&Object.hasOwn(unovaStoryLandmarks,storyKey)&&unovaStoryLandmarks[storyKey];
  if(landmark){const matches=Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===id):[];return ref.area===landmark.area&&matches.length===1&&matches[0].name===landmark.name&&!matches[0].identityUnknown&&!matches[0].stageUnresolved?{kind,id,region:'Unova',area:ref.area,routeId:ref.routeId,section:String(landmark.view.zone),key:landmark.door?.key??null,expected:'unova-story-landmark'}:null;}
 
- if(kind==='rooms')return guideRoomReference(ref,goal);
+ if(kind==='rooms'){
+  const r=guideRoomReference(ref,goal);
+  if(!r?.appearanceGiftId)return r;
+  // Only select a quiz scene for one exact canonical gift, role and native link.
+  const gifts=Array.isArray(ref.gifts)?ref.gifts.filter(g=>g.id===r.appearanceGiftId):[];
+  const npcs=Array.isArray(ref.npcs)?ref.npcs.filter(n=>n.id===r.appearanceNpcId):[];
+  const role=npcs[0],link=ref.mapInteractionLinks?.[r.section+':'+r.appearanceKey];
+  return gifts.length===1&&gifts[0].name===r.appearanceGiftName&&gifts[0].kind==='gift'&&!gifts[0].identityUnknown&&!gifts[0].stageUnresolved&&npcs.length===1&&role.name===r.appearanceName&&role.kind==='Gift / reward reference'&&role.itemIds?.length===1&&role.itemIds[0]===r.appearanceGiftId&&link?.kind==='interaction'&&link.script===r.appearanceScript&&link.name===r.appearanceName&&link.giftNpcAliasId===r.appearanceNpcId&&link.giftNpcAliasSource===role.source&&link.giftIds?.length===1&&link.giftIds[0]===r.appearanceGiftId?r:null;
+ }
  if(kind==='exits'){
   const exit=guideCrossingRefs[ref.routeId+'|'+id];
   return exit&&exit.area===ref.area&&exit.region===ref.region?{...exit,kind,id,key:exit.goal.key,expected:'warp'}:null;

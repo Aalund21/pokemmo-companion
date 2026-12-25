@@ -951,6 +951,10 @@ const {chromium}=require('playwright');
      ['IPKE','Johto',"Dragon's Den",'johto-rising-badge','288','Dragon’s Den','Dragon’s Den · Shrine'],
      ['CPUE','Sinnoh','Twinleaf Town','sinnoh-parcel','414','Twinleaf Town','Twinleaf Town · Player’s house 1F'],
      ['CPUE','Sinnoh','Lake Verity','sinnoh-lake-intro','311','Lake Verity','Lake Verity · section 311'],
+     ["CPUE","Sinnoh","Jubilife City","jubilife-coupon-1","3","Jubilife City","Jubilife City"],
+     ["CPUE","Sinnoh","Jubilife City","jubilife-coupon-2","3","Jubilife City","Jubilife City"],
+     ["CPUE","Sinnoh","Jubilife City","jubilife-coupon-3","3","Jubilife City","Jubilife City"],
+     ["CPUE","Sinnoh","Jubilife City","jubilife-poketch-president","3","Jubilife City","Jubilife City"],
      ["BPRE","Kanto","Rocket Game Corner","hideout-scope","1_45","Rocket Hideout","Rocket Hideout · B4F"],
      ["CPUE","Sinnoh","Floaroma Meadow","meadow-works-key","256","Floaroma Meadow","Floaroma Meadow · section 256"],
      ["CPUE","Sinnoh","Floaroma Meadow","meadow-grunt-first","256","Floaroma Meadow","Floaroma Meadow · section 256"],
@@ -964,12 +968,12 @@ const {chromium}=require('playwright');
      await page.evaluate(({code,region,section,group,label,goal})=>{
       document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit:['Kanto','Hoenn'].includes(region)?1:32};
       const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
-      const actor={key:goal.appearanceKey,type:'object',script:goal.appearanceScript,graphics:goal.appearanceGraphics,x:goal.appearanceX,z:goal.appearanceZ};
+      const actor={key:goal.appearanceKey,type:'object',script:goal.appearanceScript,graphics:goal.appearanceGraphics,x:goal.appearanceX,z:goal.appearanceZ,...(goal.appearanceMovement===undefined?{}:{movement:goal.appearanceMovement,flag:goal.appearanceFlag})};
       const sprite={src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=',w:16,h:16};
       const alt=goal.alternateKey?{key:goal.alternateKey,type:'object',script:goal.alternateScript,graphics:goal.alternateGraphics,x:goal.alternateX,z:goal.alternateZ}:null;
       const trigger=goal.triggerKey?{type:'coordinate',key:goal.triggerKey,script:goal.triggerScript,variable:goal.triggerVariable,value:goal.triggerValue,x:goal.triggerX,z:goal.triggerZ,width:goal.triggerWidth,length:goal.triggerLength}:null;
       const markers=alt?[actor,alt]:trigger?[actor,trigger]:[actor],sprites={[goal.appearanceGraphics]:sprite,...(alt?{[goal.alternateGraphics]:sprite}:{})};
-      const soup=goal.triggerKey==='c1'?{bounds:[16,12,18,13],cells:[{x:16,z:12},{x:17,z:12}]}:goal.triggerKey==='c0'?{bounds:[0,0,2,2],cells:[{x:0,z:0},{x:1,z:0},{x:0,z:1},{x:1,z:1}]}:directory.unit===1?{bounds:[0,0,30,46],cells:[{x:0,z:0,w:30,h:46}]}:{bounds:[0,0,3,2],cells:[{x:0,z:0}]};
+      const soup=goal.appearanceGiftId?{bounds:[4,23,6,25],cells:[{x:4,z:23},{x:5,z:23},{x:4,z:24},{x:5,z:24}]}:goal.triggerKey==='c1'?{bounds:[16,12,18,13],cells:[{x:16,z:12},{x:17,z:12}]}:goal.triggerKey==='c0'?{bounds:[0,0,2,2],cells:[{x:0,z:0},{x:1,z:0},{x:0,z:1},{x:1,z:1}]}:directory.unit===1?{bounds:[0,0,30,46],cells:[{x:0,z:0,w:30,h:46}]}:{bounds:[0,0,3,2],cells:[{x:0,z:0}]};
       const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{...soup,complete_terrain:true,markers},images:{},sprites:{[code]:sprites}}}));
       window.sceneRoomView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal,roomRelease:release},onBack:()=>{},onLegacy:()=>{}});return sceneRoomView.open(section);
      },{code,region,section,group,label,goal});
