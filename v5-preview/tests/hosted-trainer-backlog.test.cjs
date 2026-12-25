@@ -62,3 +62,16 @@ test('Hoenn coastal, northern and Mt. Pyre teams preserve access and distinct un
  a.equal(g.floor,'3F');a.deepEqual(Array.from(g.team,p=>p.species),['Lotad','Taillow','Skitty','Zigzagoon','Poochyena','Seedot']);
  a.equal(g.rematchStages[1].stage,'Postgame');
 });
+
+test('18 further named area rosters preserve section, access, source identity and unresolved anonymous actors',()=>{
+ const expected=[['hoenn:route-104',0],['hoenn:route-116',0],['johto:union-cave',0],['unova:pinwheel-forest',6],['unova:chargestone-cave',17],['kanto:route-24',1],['johto:route-39',0],['kanto:rock-tunnel',0],['sinnoh:route-210',1],['sinnoh:route-212',0],['johto:route-45',0],['kanto:route-16',0],['unova:route-13',0],['kanto:route-8',0],['hoenn:route-113',0],['sinnoh:stark-mountain',0],['hoenn:victory-road',0],['kanto:s-s-anne',4]];
+ for(const [id,missing] of expected){const t=routes.find(r=>r.id===id).trainers;a.equal(t.flatMap(t=>t.team).filter(p=>!p.species).length,missing,id);a.equal(t.flatMap(t=>t.rematchStages||[]).flatMap(s=>s.team).filter(p=>!p.species).length,0,id);}
+ const get=(id,name)=>routes.find(r=>r.id===id).trainers.find(t=>t.name===name);
+ const c=get('hoenn:route-104','Lady Cindy');a.equal(c.location,'South');a.equal(c.sourceTableSection,'South Section');a.equal(c.rematchStages[0].stage,'Five badges');a.deepEqual(Array.from(c.rematchStages[0].team,p=>p.species),['Ninetales','Linoone']);
+ const j=get('hoenn:route-116','Lass Janice');a.deepEqual(Array.from(j.requires),['Cut']);
+ const a1=get('kanto:s-s-anne','Youngster Tyler'),a2=get('kanto:s-s-anne','Lass Ann');a.equal(a1.team[0].species,'Nidoran♂');a.equal(a2.team[0].species,'Nidoran♀');a.equal(a1.floor,'1F');
+ const bruce=get('sinnoh:route-210','Ninja Boy Bruce'),joel=get('sinnoh:route-210','Ninja Boy Joel');a.ok(bruce.team.every(p=>p.species===null));a.deepEqual(Array.from(joel.team,p=>p.species),['Zubat','Skorupi','Stunky','Golbat']);a.equal(joel.floor,'Fog');
+ const kentaro=get('unova:pinwheel-forest','Kentaro');a.equal(kentaro.sourceTrainerName,'Youngster Kentaro');a.equal(kentaro.team[0].species,'Timburr');a.match(kentaro.note,/canonical class unresolved/);
+ for(const id of ['unova:pinwheel-forest','unova:chargestone-cave'])a.ok(routes.find(r=>r.id===id).trainers.filter(t=>t.name==='Team Plasma Grunt').every(t=>t.team.every(p=>p.species===null)));
+ const danny=get('sinnoh:route-212','Policeman Danny');a.match(danny.note,/Night only/);a.equal(danny.sourceTrainerName,'Officer Danny(Night only)');
+});

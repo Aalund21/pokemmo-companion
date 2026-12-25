@@ -103,7 +103,21 @@ const {chromium}=require('playwright');
      ['165:actor:0',/Ghetsis \(Relic Castle story scene\)[\s\S]+not the later Ryoku quest/],
      ['317:actor:0',/Potion giver \(girl in grass\)[\s\S]+Potion[\s\S]+second grass patch/],
      ['345:actor:12',/Parasol Lady \(weather rocks\)[\s\S]+weather-boosting rocks/],
-     ['106:actor:0',/Move lover \(daily Heart Scale\)[\s\S]+Heart Scale[\s\S]+requested TM move/]
+     ['106:actor:0',/Move lover \(daily Heart Scale\)[\s\S]+Heart Scale[\s\S]+requested TM move/],
+     ['343:actor:0',/Hiker \(Emolga trade\)[\s\S]+Offer Boldore to the Hiker for Emolga/],
+     ['21:actor:0',/Dye[\s\S]+walkthroughs disagree/],
+     ['382:actor:0',/Trailer trader[\s\S]+Klang for Ditto[\s\S]+Rotom/],
+     ['388:actor:0',/Ranger \(Larvesta Egg\)[\s\S]+speak to the Ranger inside for the Larvesta Egg/],
+     ['388:actor:2',/Ace Trainer \(party healing\)[\s\S]+party healer/],
+     ['109:actor:2',/Hidden Power checker[\s\S]+Show your Pokémon to check its Hidden Power type/],
+     ['330:actor:0',/Maid \(gourmet buyer\)[\s\S]+She buys items/],
+     ['336:actor:1',/Child in the healing house[\s\S]+Shiny Stone/],
+     ['392:actor:0',/Bianca's father[\s\S]+Early journey discussion/],
+     ['396:actor:3',/Cedric Juniper[\s\S]+National Pokédex/],
+     ['107:actor:7',/Cedric Juniper[\s\S]+Skyla[\s\S]+Celestial Tower/],
+     ['195:actor:1',/Professor Juniper[\s\S]+small Lucky Egg/],
+     ['155:actor:4',/Lenora[\s\S]+Return the Dragon Skull[\s\S]+Moon Stone/],
+     ['90:actor:2',/Professor Juniper[\s\S]+Ultra Balls/]
     ]){
      const r=unovaDeskRecords.find(x=>x.key===key);
      const marker={type:'actor',key,script:r.script,...unovaDeskAnnotation(r.area,key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})};

@@ -86,313 +86,343 @@
       "name": "PokéManiac Ashton",
       "team": [
         {
-          "species": null,
+          "species": "Cubone",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Slowpoke",
           "level": 23
         }
       ],
       "listedReward": 1288,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:hiker-lenny",
       "name": "Hiker Lenny",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 19
         }
       ],
       "listedReward": 684,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:hiker-oliver",
       "name": "Hiker Oliver",
       "team": [
         {
-          "species": null,
+          "species": "Onix",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Onix",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 20
         }
       ],
       "listedReward": 720,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:hiker-lucas",
       "name": "Hiker Lucas",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Graveler",
           "level": 21
         }
       ],
       "listedReward": 756,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:picnicker-leah",
       "name": "Picnicker Leah",
       "team": [
         {
-          "species": null,
+          "species": "Bellsprout",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Clefairy",
           "level": 21
         }
       ],
       "listedReward": 440,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:picnicker-ariana",
       "name": "Picnicker Ariana",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Snubbull",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Bellsprout",
           "level": 19
         }
       ],
       "listedReward": 380,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:picnicker-dana",
       "name": "Picnicker Dana",
       "team": [
         {
-          "species": null,
+          "species": "Meowth",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Oddish",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 20
         }
       ],
       "listedReward": 400,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:pok-maniac-winston",
       "name": "PokéManiac Winston",
       "team": [
         {
-          "species": null,
+          "species": "Slowpoke",
           "level": 25
         }
       ],
       "listedReward": 1400,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:picnicker-martha",
       "name": "Picnicker Martha",
       "team": [
         {
-          "species": null,
+          "species": "Bulbasaur",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Oddish",
           "level": 22
         }
       ],
       "listedReward": 440,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:pok-maniac-steve",
       "name": "Pokémaniac Steve",
       "team": [
         {
-          "species": null,
+          "species": "Charmander",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Cubone",
           "level": 22
         }
       ],
       "listedReward": 1232,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:hiker-eric",
       "name": "Hiker Eric",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Onix",
           "level": 20
         }
       ],
       "listedReward": 720,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:hiker-allen",
       "name": "Hiker Allen",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 25
         }
       ],
       "listedReward": 900,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:picnicker-sofia",
       "name": "Picnicker Sofia",
       "team": [
         {
-          "species": null,
+          "species": "Meowth",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Jigglypuff",
           "level": 21
         }
       ],
       "listedReward": 420,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:hiker-dudley",
       "name": "Hiker Dudley",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 21
         },
         {
-          "species": null,
+          "species": "Graveler",
           "level": 21
         }
       ],
       "listedReward": 900,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "B1F"
     },
     {
       "id": "npc:kanto:rock-tunnel:pok-maniac-cooper",
       "name": "Pokémaniac Cooper",
       "team": [
         {
-          "species": null,
+          "species": "Slowpoke",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Slowpoke",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Slowpoke",
           "level": 20
         }
       ],
       "listedReward": 1120,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B1F"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rock_Tunnel&oldid=64050",
+      "sourceTableSection": "B1F"
     }
   ],
   "navigationNotes": [

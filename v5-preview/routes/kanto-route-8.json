@@ -74,248 +74,260 @@
       "name": "Lass Julia",
       "team": [
         {
-          "species": null,
+          "species": "Clefairy",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Clefairy",
           "level": 22
         }
       ],
       "listedReward": 352,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:gamer-rich",
       "name": "Gamer Rich",
       "team": [
         {
-          "species": null,
+          "species": "Vulpix",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Growlithe",
           "level": 24
         }
       ],
       "listedReward": 1344,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:super-nerd-glenn",
       "name": "Super Nerd Glenn",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Grimer",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Muk",
           "level": 22
         }
       ],
       "listedReward": 528,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:twins-eli-anne",
       "name": "Twins Eli & Anne",
       "team": [
         {
-          "species": null,
+          "species": "Clefairy",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Jigglypuff",
           "level": 22
         }
       ],
       "listedReward": 352,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:lass-paige",
       "name": "Lass Paige",
       "team": [
         {
-          "species": null,
+          "species": "Nidoran♀",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Nidorina",
           "level": 23
         }
       ],
       "listedReward": 368,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:super-nerd-leslie",
       "name": "Super Nerd Leslie",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 26
         }
       ],
       "listedReward": 624,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:lass-andrea",
       "name": "Lass Andrea",
       "team": [
         {
-          "species": null,
+          "species": "Meowth",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Meowth",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Meowth",
           "level": 24
         }
       ],
       "listedReward": 384,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:lass-megan",
       "name": "Lass Megan",
       "team": [
         {
-          "species": null,
+          "species": "Pidgey",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Meowth",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Rattata",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Nidoran♂",
           "level": 19
         }
       ],
       "listedReward": 304,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:biker-jaren",
       "name": "Biker Jaren",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Grimer",
           "level": 24
         }
       ],
       "listedReward": 480,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:biker-ricardo",
       "name": "Biker Ricardo",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 22
         }
       ],
       "listedReward": 460,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:super-nerd-aidan",
       "name": "Super Nerd Aidan",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Voltorb",
           "level": 20
         }
       ],
       "listedReward": 480,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     },
     {
       "id": "npc:kanto:route-8:gamer-stan",
       "name": "Gamer Stan",
       "team": [
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Poliwag",
           "level": 22
         },
         {
-          "species": null,
+          "species": "Poliwhirl",
           "level": 22
         }
       ],
       "listedReward": 1232,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from sprite cards",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_8&oldid=66604"
     }
   ],
   "navigationNotes": [

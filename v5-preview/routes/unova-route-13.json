@@ -127,258 +127,270 @@
       "name": "Lass Fey",
       "team": [
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Snubbull",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Buneary",
           "level": 48
         }
       ],
       "listedReward": 768,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:youngster-astor",
       "name": "Youngster Astor",
       "team": [
         {
-          "species": null,
+          "species": "Nincada",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Metapod",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Mothim",
           "level": 48
         }
       ],
       "listedReward": 768,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:artist-zach",
       "name": "Artist Zach",
       "team": [
         {
-          "species": null,
+          "species": "Camerupt",
           "level": 52
         }
       ],
       "listedReward": 2496,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:fisherman-jones",
       "name": "Fisherman Jones",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Tentacruel",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Qwilfish",
           "level": 50
         }
       ],
       "listedReward": 1600,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:fisherman-mick",
       "name": "Fisherman Mick",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 48
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 48
         }
       ],
       "listedReward": 1536,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:parasol-lady-laura",
       "name": "Parasol Lady Laura",
       "team": [
         {
-          "species": null,
+          "species": "Goldeen",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Surskit",
           "level": 50
         }
       ],
       "listedReward": 1600,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:fisherman-pete",
       "name": "Fisherman Pete",
       "team": [
         {
-          "species": null,
+          "species": "Feebas",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Remoraid",
           "level": 50
         },
         {
-          "species": null,
+          "species": "Kingler",
           "level": 50
         }
       ],
       "listedReward": 1600,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:fisherman-vince",
       "name": "Fisherman Vince",
       "team": [
         {
-          "species": null,
+          "species": "Krabby",
           "level": 51
         },
         {
-          "species": null,
+          "species": "Octillery",
           "level": 51
         }
       ],
       "listedReward": 1632,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:twins-emy-lin",
       "name": "Twins Emy & Lin",
       "team": [
         {
-          "species": null,
+          "species": "Plusle",
           "level": 47
         },
         {
-          "species": null,
+          "species": "Minun",
           "level": 47
         },
         {
-          "species": null,
+          "species": "Plusle",
           "level": 47
         },
         {
-          "species": null,
+          "species": "Minun",
           "level": 47
         }
       ],
       "listedReward": 752,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:gentleman-yan",
       "name": "Gentleman Yan",
       "team": [
         {
-          "species": null,
+          "species": "Farfetch'd",
           "level": 51
         },
         {
-          "species": null,
+          "species": "Granbull",
           "level": 51
         }
       ],
       "listedReward": 5100,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Community post-story rerun guide reports 8,100 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 8,100 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:socialite-marian",
       "name": "Socialite Marian",
       "team": [
         {
-          "species": null,
+          "species": "Chimecho",
           "level": 51
         },
         {
-          "species": null,
+          "species": "Kricketot",
           "level": 51
         }
       ],
       "listedReward": 5100,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Community post-story rerun guide reports 8,100 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 8,100 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     },
     {
       "id": "npc:unova:route-13:black-belt-benjamin",
       "name": "Black Belt Benjamin",
       "team": [
         {
-          "species": null,
+          "species": "Sawk",
           "level": 51
         },
         {
-          "species": null,
+          "species": "Hitmonlee",
           "level": 51
         }
       ],
       "listedReward": 1632,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_13&oldid=65841"
     }
   ],
   "navigationNotes": [

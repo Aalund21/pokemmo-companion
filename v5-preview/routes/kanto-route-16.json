@@ -69,306 +69,341 @@
       "name": "Young Couple Lea & Jed",
       "team": [
         {
-          "species": null,
+          "species": "Ninetales",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Rapidash",
           "level": 29
         }
       ],
       "listedReward": 812,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Arcanine",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Rapidash",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Ninetales",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Houndoom",
               "level": 51
             }
           ],
-          "listedReward": 1456
+          "listedReward": 1456,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751"
     },
     {
       "id": "npc:kanto:route-16:biker-lao",
       "name": "Biker Lao",
       "team": [
         {
-          "species": null,
+          "species": "Grimer",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 29
         }
       ],
       "listedReward": 580,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Muk",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Steelix",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Weezing",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Electrode",
               "level": 51
             }
           ],
-          "listedReward": 1040
+          "listedReward": 1040,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751"
     },
     {
       "id": "npc:kanto:route-16:cue-ball-koji",
       "name": "Cue Ball Koji",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Machop",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Mankey",
           "level": 28
         }
       ],
       "listedReward": 672,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Rhydon",
               "level": 50
             },
             {
-              "species": null,
+              "species": "Machamp",
               "level": 50
             },
             {
-              "species": null,
+              "species": "Machop",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Raticate",
               "level": 49
             },
             {
-              "species": null,
+              "species": "Primeape",
               "level": 50
             },
             {
-              "species": null,
+              "species": "Weezing",
               "level": 49
             }
           ],
-          "listedReward": 1200
+          "listedReward": 1200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751"
     },
     {
       "id": "npc:kanto:route-16:cue-ball-luke",
       "name": "Cue Ball Luke",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Mankey",
           "level": 29
         }
       ],
       "listedReward": 696,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Primeape",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Machamp",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Flareon",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Arbok",
               "level": 51
             }
           ],
-          "listedReward": 1248
+          "listedReward": 1248,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751"
     },
     {
       "id": "npc:kanto:route-16:biker-hideo",
       "name": "Biker Hideo",
       "team": [
         {
-          "species": null,
+          "species": "Weezing",
           "level": 33
         }
       ],
       "listedReward": 660,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Weezing",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Fearow",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Arbok",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Muk",
               "level": 52
             }
           ],
-          "listedReward": 1949
+          "listedReward": 1949,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751"
     },
     {
       "id": "npc:kanto:route-16:biker-ruben",
       "name": "Biker Ruben",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Weezing",
           "level": 28
         }
       ],
       "listedReward": 560,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Weezing",
               "level": 50
             },
             {
-              "species": null,
+              "species": "Weezing",
               "level": 53
             },
             {
-              "species": null,
+              "species": "Weezing",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Weezing",
               "level": 51
             }
           ],
-          "listedReward": 1060
+          "listedReward": 1060,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751"
     },
     {
       "id": "npc:kanto:route-16:cue-ball-camron",
       "name": "Cue Ball Camron",
       "team": [
         {
-          "species": null,
+          "species": "Machop",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Mankey",
           "level": 29
         }
       ],
       "listedReward": 696,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "rematchStages": [
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Tentacruel",
               "level": 53
             },
             {
-              "species": null,
+              "species": "Primeape",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Machamp",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Magmortar",
               "level": 51
             }
           ],
-          "listedReward": 1272
+          "listedReward": 1272,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Rematch"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_16&oldid=62751"
     }
   ],
   "navigationNotes": [

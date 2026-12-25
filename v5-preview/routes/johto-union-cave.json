@@ -184,258 +184,271 @@
       "name": "Firebreather Ray",
       "team": [
         {
-          "species": null,
+          "species": "Vulpix",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Cyndaquil",
           "level": 13
         }
       ],
       "listedReward": 288,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:daniel",
       "name": "Hiker Daniel",
       "team": [
         {
-          "species": null,
+          "species": "Onix",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Phanpy",
           "level": 13
         }
       ],
       "listedReward": 352,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:russel",
       "name": "Hiker Russel",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Bonsly",
           "level": 11
         }
       ],
       "listedReward": 256,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:bill",
       "name": "Firebreather Bill",
       "team": [
         {
-          "species": null,
+          "species": "Koffing",
           "level": 13
         },
         {
-          "species": null,
+          "species": "Koffing",
           "level": 13
         }
       ],
       "listedReward": 192,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:larry",
       "name": "Poké Maniac Larry",
       "team": [
         {
-          "species": null,
-          "level": 14
-        },
-        {
-          "species": null,
+          "species": "Slowpoke",
           "level": 14
         }
       ],
       "listedReward": 704,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        14,
+        14
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:leonard",
       "name": "Hiker Leonard",
       "team": [
         {
-          "species": null,
+          "species": "Graveler",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 27
         }
       ],
       "listedReward": 1080,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:phillip",
       "name": "Hiker Phillip",
       "team": [
         {
-          "species": null,
+          "species": "Geodude",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Geodude",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Graveler",
           "level": 26
         }
       ],
       "listedReward": 1040,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:andrew",
       "name": "Poké Maniac Andrew",
       "team": [
         {
-          "species": null,
+          "species": "Marowak",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Marowak",
           "level": 24
         }
       ],
       "listedReward": 1536,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:calvin",
       "name": "Poké Maniac Calvin",
       "team": [
         {
-          "species": null,
-          "level": 26
-        },
-        {
-          "species": null,
+          "species": "Kangaskhan",
           "level": 26
         }
       ],
       "listedReward": 1664,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        26,
+        26
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:nick",
       "name": "Ace Trainer Nick",
       "team": [
         {
-          "species": null,
+          "species": "Cyndaquil",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Chikorita",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Totodile",
           "level": 28
         }
       ],
       "listedReward": 1560,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:gwen",
       "name": "Ace Trainer Gwen",
       "team": [
         {
-          "species": null,
+          "species": "Eevee",
           "level": 28
         },
         {
-          "species": null,
+          "species": "Vaporeon",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Flareon",
           "level": 26
         },
         {
-          "species": null,
+          "species": "Jolteon",
           "level": 26
         }
       ],
       "listedReward": 1320,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:emma",
       "name": "Ace Trainer Emma",
       "team": [
         {
-          "species": null,
+          "species": "Poliwhirl",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Gligar",
           "level": 29
         }
       ],
       "listedReward": 1740,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     },
     {
       "id": "npc:johto:union-cave:tyrone",
       "name": "Super Nerd Tyrone",
       "team": [
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 25
         },
         {
-          "species": null,
+          "species": "Magnemite",
           "level": 25
         }
       ],
       "listedReward": 1536,
       "rematchListed": false,
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869"
     }
   ],
   "navigationNotes": [

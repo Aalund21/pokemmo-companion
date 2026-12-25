@@ -32,13 +32,13 @@ test('duplicates, uncertain identities, wrong floors, traps and missing names ne
 test('first Unova map slice links only the matching native actor/script; no Town Map or upstairs gift misplacement',()=>{
  const home=ref('Nuvema Town'),first=ref('Route 1'),town=ref('Accumula Town');
  assert.deepEqual(home.roleLinks,{});
- assert.deepEqual(Object.entries(home.mapInteractionLinks).filter(([key,r])=>!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['390:actor:0',2,'xtransceiver'],['396:actor:0',2,'interaction:unova:nuvema-town:juniper'],['392:actor:2',5,'interaction:unova:nuvema-town:bianca-house-dialogue'],['389:actor:4',3,'interaction:unova:nuvema-town:cheren-lab-dialogue']]);
+ assert.deepEqual(Object.entries(home.mapInteractionLinks).filter(([key,r])=>!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['390:actor:0',2,'xtransceiver'],['396:actor:0',2,'interaction:unova:nuvema-town:juniper'],['392:actor:2',5,'interaction:unova:nuvema-town:bianca-house-dialogue'],['389:actor:4',3,'interaction:unova:nuvema-town:cheren-lab-dialogue'],['392:actor:0',1,'interaction:unova:nuvema-town:bianca-father'],['396:actor:3',4,'interaction:unova:nuvema-town:cedric']]);
  assert.deepEqual(Object.entries(first.mapInteractionLinks).map(([key,r])=>[key,r.script,r.id]),[['317:actor:2',1,'juniper-pokeball'],['317:actor:4',6,'interaction:unova:route-1:bianca-encounter-dialogue'],['317:actor:0',2,'npc-potion']]);
  assert.deepEqual(Object.entries(town.mapInteractionLinks).filter(([key,r])=>!r.id.includes(':center-service-')&&!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['398:actor:2',9,'interaction:unova:accumula-town:juniper-center-intro']]);
  assert.equal(home.npcs.find(n=>n.id.endsWith(':juniper')).itemIds.includes('town-map'),false);
  assert.equal(town.gifts.find(i=>i.id==='gate-pokeball').location.includes('Upstairs'),true);
  const missing=createReferenceIndex('const V5Routes='+JSON.stringify([{...routes[0],items:[],npcReferences:[]}])+';');
- assert.deepEqual(Object.entries(missing('Nuvema Town').mapInteractionLinks).filter(([key,r])=>!r.trainerId).map(([key])=>key),['392:actor:2','389:actor:4']);
+ assert.deepEqual(Object.entries(missing('Nuvema Town').mapInteractionLinks).filter(([key,r])=>!r.trainerId).map(([key])=>key),['392:actor:2','389:actor:4','392:actor:0']);
 });
 test('loader rejects malformed item list while retaining legacy response compatibility',async()=>{
  const base={region:'Kanto',area:'Route 1',requestedArea:'Route 1',trainers:[],npcs:[],gifts:[],shops:[],trades:[],randomRewards:[]};let calls=0;
@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,498);
- assert.equal(new Set(records.map(r=>r.key)).size,498);
+ assert.equal(records.length,512);
+ assert.equal(new Set(records.map(r=>r.key)).size,512);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -2794,4 +2794,50 @@ test('source-listed species and levels remain exact across reviewed trainer card
  }
  // Anonymous same-level faction actors were not assigned species using table order.
  const hq=lookup('Team Rocket HQ','Johto');assert.ok(hq.trainers.filter(t=>t.name.startsWith('Team Rocket Grunt')).some(t=>t.team.some(m=>!m.species)));
+});
+
+test('eight exact original interior actors open only their scoped role and remain map-only',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js');
+ const rows=[
+ ['Route 7','343:actor:0','emolga-trade','Pokémon trade'],
+ ['Nacrene City','21:actor:0','dye','Pokémon trade'],
+ ['Route 15','382:actor:0','trailer-trade','Pokémon trade reference'],
+ ['Route 18','388:actor:0','larvesta-egg-giver','Pokémon gift'],
+ ['Route 18','388:actor:2','house-party-healer','Party healing'],
+ ['Mistralton City','109:actor:2','hidden-power-check','Pokémon appraisal'],
+ ['Route 5','330:actor:0','gourmet-maid','Exchange'],
+ ['Route 6','336:actor:1','shiny-stone-giver','Gift']
+ ];
+ for(const [area,key,suffix,kind] of rows){
+  const a=ref(area),id='interaction:'+a.routeId+':'+suffix,r=R.records.find(r=>r.area===area&&r.key===key);
+  assert(r);assert.equal(r.id,id);assert.equal(r.referenceMapOnly,true);assert.equal(a.npcs.filter(n=>n.id===id&&n.kind===kind).length,1);
+  const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor},m=R.markerAnnotation(area,key,r.type,native);
+  assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceKind,'interaction');assert.equal(a.mapInteractionLinks[key].id,id);
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,script:r.script+1}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,anchor:[0,0,r.anchor[2]+1,r.anchor[3]]}),{});
+ }
+ const river=ref('Route 18');assert.notEqual(river.mapInteractionLinks['388:actor:0'].id,river.mapInteractionLinks['388:actor:2'].id);
+ assert.equal(ref('Route 6').npcs.find(n=>n.id.endsWith(':shiny-stone-giver')).itemIds.includes('shiny'),true);
+});
+
+test('six supervised original storyline actors carry exact map-only role links, not new gifts or live routes',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js');
+ const rows=[
+ ['Nuvema Town','392:actor:0','bianca-father',null],
+ ['Nuvema Town','396:actor:3','cedric','national-dex'],
+ ['Mistralton City','107:actor:7','cedric-skyla-introduction',null],
+ ['Chargestone Cave','195:actor:1','juniper','lucky-egg'],
+ ['Pinwheel Forest','155:actor:4','lenora-moon-stone','moon'],
+ ['Nimbasa Gate','90:actor:2','juniper','ultra','Route 4']
+ ];
+ for(const [area,key,suffix,gift,alias] of rows){
+  const a=ref(alias||area),id='interaction:'+a.routeId+':'+suffix,r=R.records.find(r=>r.area===area&&r.key===key);
+  assert(r);assert.equal(r.id,id);assert.equal(r.referenceMapOnly,true);assert.equal(a.npcs.filter(n=>n.id===id).length,1);
+  const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor},m=R.markerAnnotation(area,key,r.type,native);
+  assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceKind,'interaction');assert.equal(a.mapInteractionLinks[key].id,id);
+  if(alias)assert.equal(m.referenceArea,alias);
+  if(gift){assert.equal(a.gifts.filter(i=>i.id===gift).length,1);assert(a.npcs.find(n=>n.id===id).itemIds.includes(gift));}
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}),{});
+ }
 });

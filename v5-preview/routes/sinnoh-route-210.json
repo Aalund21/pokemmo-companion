@@ -216,145 +216,164 @@
       "name": "Jogger Wyatt",
       "team": [
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 24
         }
       ],
       "listedReward": 768,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTrainerName": "Jogger Wyatt Morning",
+      "sourceTableSection": "South of the Psyduck",
+      "sourceTableTime": "Morning only",
+      "note": "Morning only (source-listed; current activation unverified)."
     },
     {
       "id": "npc:sinnoh:route-210:rancher-marco",
       "name": "Rancher Marco",
       "team": [
         {
-          "species": null,
+          "species": "Ponyta",
           "level": 24
         }
       ],
       "listedReward": 960,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "South of the Psyduck"
     },
     {
       "id": "npc:sinnoh:route-210:belle-pa-ava-matt",
       "name": "Belle & Pa Ava & Matt",
       "team": [
         {
-          "species": null,
+          "species": "Ponyta",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Rapidash",
           "level": 24
         }
       ],
       "listedReward": 2688,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "South",
-      "note": "Community post-story rerun guide reports 7,896 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "note": "Community post-story rerun guide reports 7,896 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "South of the Psyduck"
     },
     {
       "id": "npc:sinnoh:route-210:twins-teri-tia",
       "name": "Twins Teri & Tia",
       "team": [
         {
-          "species": null,
+          "species": "Pikachu",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Clefairy",
           "level": 23
         }
       ],
       "listedReward": 736,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "South of the Psyduck"
     },
     {
       "id": "npc:sinnoh:route-210:pok-mon-breeder-kahlil",
       "name": "Pokémon Breeder Kahlil",
       "team": [
         {
-          "species": null,
+          "species": "Elekid",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Happiny",
           "level": 23
         }
       ],
       "listedReward": 1104,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "South of the Psyduck"
     },
     {
       "id": "npc:sinnoh:route-210:pok-mon-breeder-amber",
       "name": "Pokémon Breeder Amber",
       "team": [
         {
-          "species": null,
+          "species": "Magby",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Togepi",
           "level": 23
         }
       ],
       "listedReward": 828,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "South of the Psyduck"
     },
     {
       "id": "npc:sinnoh:route-210:ninja-boy-fabian",
       "name": "Ninja Boy Fabian",
       "team": [
         {
-          "species": null,
+          "species": "Croagunk",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Croagunk",
           "level": 31
         }
       ],
       "listedReward": 248,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Psyduck to Fog"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Psyduck to Fog",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Psyduck to Fog"
     },
     {
       "id": "npc:sinnoh:route-210:ninja-boy-brennan",
       "name": "Ninja Boy Brennan",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Skorupi",
           "level": 32
         }
       ],
       "listedReward": 256,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Psyduck to Fog"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Psyduck to Fog",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Psyduck to Fog"
     },
     {
       "id": "npc:sinnoh:route-210:joel-north",
@@ -378,204 +397,224 @@
       "name": "Ninja Boy Joel",
       "team": [
         {
-          "species": null,
+          "species": "Zubat",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Skorupi",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Stunky",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Golbat",
           "level": 29
         }
       ],
       "listedReward": 232,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Fog",
       "note": "Source repeats name; identity unresolved. Earlier catalog label: Ninja Boy Joel. Exact PokeMMO source name and native location agree; previously source-listed roster slots and payout are retained as unverified reference only. Rebattle community observation: 600 Pokéyen without boost, not a current payout guarantee.",
-      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Fog"
     },
     {
       "id": "npc:sinnoh:route-210:ace-trainer-alyssa",
       "name": "Ace Trainer Alyssa",
       "team": [
         {
-          "species": null,
+          "species": "Aipom",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Girafarig",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Grotle",
           "level": 33
         }
       ],
       "listedReward": 1980,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Fog",
-      "note": "Community post-story rerun guide reports 4,800 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "note": "Community post-story rerun guide reports 4,800 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Fog"
     },
     {
       "id": "npc:sinnoh:route-210:double-team-zac-jen",
       "name": "Double Team Zac & Jen",
       "team": [
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 36
         },
         {
-          "species": null,
+          "species": "Raichu",
           "level": 36
         }
       ],
       "listedReward": 8640,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Fog",
-      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Fog"
     },
     {
       "id": "npc:sinnoh:route-210:ace-trainer-ernest",
       "name": "Ace Trainer Ernest",
       "team": [
         {
-          "species": null,
+          "species": "Scyther",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Probopass",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Luxio",
           "level": 34
         }
       ],
       "listedReward": 2040,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Fog",
-      "note": "Community post-story rerun guide reports 4,896 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "note": "Community post-story rerun guide reports 4,896 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Fog"
     },
     {
       "id": "npc:sinnoh:route-210:ninja-boy-davido",
       "name": "Ninja Boy Davido",
       "team": [
         {
-          "species": null,
+          "species": "Mothim",
           "level": 33
         }
       ],
       "listedReward": 264,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Fog"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Fog",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Fog"
     },
     {
       "id": "npc:sinnoh:route-210:black-belt-adam",
       "name": "Black Belt Adam",
       "team": [
         {
-          "species": null,
+          "species": "Machoke",
           "level": 34
         }
       ],
       "listedReward": 816,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Fog"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Fog",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Fog"
     },
     {
       "id": "npc:sinnoh:route-210:ninja-boy-nathan",
       "name": "Ninja Boy Nathan",
       "team": [
         {
-          "species": null,
+          "species": "Stunky",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Golbat",
           "level": 31
         }
       ],
       "listedReward": 248,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Fog"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Fog",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Fog"
     },
     {
       "id": "npc:sinnoh:route-210:bird-keeper-brianna",
       "name": "Bird Keeper Brianna",
       "team": [
         {
-          "species": null,
+          "species": "Hoothoot",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Noctowl",
           "level": 33
         }
       ],
       "listedReward": 1056,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Fog"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Fog",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Fog"
     },
     {
       "id": "npc:sinnoh:route-210:veteran-brian",
       "name": "Veteran Brian",
       "team": [
         {
-          "species": null,
+          "species": "Tangela",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Ponyta",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Buizel",
           "level": 32
         }
       ],
       "listedReward": 2560,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Fog",
-      "note": "Community post-story rerun guide reports 6,240 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "note": "Community post-story rerun guide reports 6,240 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Fog"
     },
     {
       "id": "npc:sinnoh:route-210:dragon-tamer-patrick",
       "name": "Dragon Tamer Patrick",
       "team": [
         {
-          "species": null,
+          "species": "Gible",
           "level": 34
         }
       ],
       "listedReward": 1088,
       "rematchListed": true,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Fog"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Fog",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_210&oldid=60668",
+      "sourceTableSection": "Fog"
     },
     {
       "id": "npc:sinnoh:route-210:collector-fernando",

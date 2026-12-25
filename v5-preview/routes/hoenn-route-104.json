@@ -164,297 +164,347 @@
       "name": "Youngster Billy",
       "team": [
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 5
         },
         {
-          "species": null,
+          "species": "Seedot",
           "level": 7
         }
       ],
       "listedReward": 122,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
-      "location": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "location": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "sourceTableSection": "South Section"
     },
     {
       "id": "npc:hoenn:route-104:darian",
       "name": "Fisherman Darian",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 9
         }
       ],
       "listedReward": 360,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
-      "location": "South"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "location": "South",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "sourceTableSection": "South Section"
     },
     {
       "id": "npc:hoenn:route-104:cindy",
       "name": "Lady Cindy",
       "team": [
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 7
         }
       ],
       "listedReward": 476,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "location": "South",
       "rematchStages": [
         {
           "stage": "Five badges",
           "team": [
             {
-              "species": null,
+              "species": "Ninetales",
               "level": 23
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 23
             }
           ],
-          "listedReward": 1564
+          "listedReward": 1564,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Five Badges"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Ninetales",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Manectric",
               "level": 32
             }
           ],
-          "listedReward": 2176
+          "listedReward": 2176,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Ninetales",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Linoone",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Manectric",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Azumarill",
               "level": 41
             }
           ],
-          "listedReward": 2788
+          "listedReward": 2788,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "sourceTableSection": "South Section"
     },
     {
       "id": "npc:hoenn:route-104:winston",
       "name": "Rich Boy Winston",
       "team": [
         {
-          "species": null,
+          "species": "Zigzagoon",
           "level": 9
         }
       ],
       "listedReward": 612,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "location": "North",
       "rematchStages": [
         {
           "stage": "Five badges",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 23
             },
             {
-              "species": null,
+              "species": "Vigoroth",
               "level": 24
             }
           ],
-          "listedReward": 1632
+          "listedReward": 1632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Five Badges"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 33
             },
             {
-              "species": null,
+              "species": "Vigoroth",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Girafarig",
               "level": 32
             }
           ],
-          "listedReward": 2244
+          "listedReward": 2244,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Linoone",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Slaking",
               "level": 42
             },
             {
-              "species": null,
+              "species": "Girafarig",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Ampharos",
               "level": 41
             }
           ],
-          "listedReward": 2856
+          "listedReward": 2856,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "sourceTableSection": "North Section"
     },
     {
       "id": "npc:hoenn:route-104:haley",
       "name": "Lass Haley",
       "team": [
         {
-          "species": null,
+          "species": "Lotad",
           "level": 8
         },
         {
-          "species": null,
+          "species": "Shroomish",
           "level": 8
         }
       ],
       "listedReward": 128,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "location": "North",
       "rematchStages": [
         {
           "stage": "Five badges",
           "team": [
             {
-              "species": null,
+              "species": "Taillow",
               "level": 21
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 23
             },
             {
-              "species": null,
+              "species": "Lombre",
               "level": 21
             }
           ],
-          "listedReward": 368
+          "listedReward": 368,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Five Badges"
         },
         {
           "stage": "Eight badges",
           "team": [
             {
-              "species": null,
+              "species": "Swellow",
               "level": 31
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 32
             },
             {
-              "species": null,
+              "species": "Lombre",
               "level": 31
             }
           ],
-          "listedReward": 512
+          "listedReward": 512,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         },
         {
           "stage": "Postgame",
           "team": [
             {
-              "species": null,
+              "species": "Whimsicott",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Swellow",
               "level": 40
             },
             {
-              "species": null,
+              "species": "Breloom",
               "level": 41
             },
             {
-              "species": null,
+              "species": "Ludicolo",
               "level": 41
             }
           ],
-          "listedReward": 656
+          "listedReward": 656,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Post-Game"
         }
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "sourceTableSection": "North Section"
     },
     {
       "id": "npc:hoenn:route-104:twins",
       "name": "Twins Gina and Mia",
       "team": [
         {
-          "species": null,
+          "species": "Lotad",
           "level": 8
         },
         {
-          "species": null,
+          "species": "Seedot",
           "level": 8
         }
       ],
       "listedReward": 96,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
-      "location": "North"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "location": "North",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "sourceTableSection": "North Section"
     },
     {
       "id": "npc:hoenn:route-104:ivan",
       "name": "Fisherman Ivan",
       "team": [
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 9
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 7
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 8
         }
       ],
       "listedReward": 360,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game",
-      "location": "North"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "location": "North",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "sourceTableSection": "North Section"
     }
   ],
   "navigationNotes": [

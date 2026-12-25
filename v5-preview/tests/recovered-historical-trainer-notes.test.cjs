@@ -11,7 +11,7 @@ test('conflicting trainer identities and seasonal access remain unresolved',()=>
  for(const r of [m,c,t])a.deepEqual(rows.find(x=>x.id===r.id),r);
  a.ok(m.navigationNotes.some(n=>/Harris with Vanillish and Fraxure/.test(n)));a.ok(m.trainers.find(t=>t.name==='Pokémon Ranger Harry').team.every(p=>p.species===null));
  a.ok(m.trainers.find(t=>t.name==='Parasol Lady Mariah').stageUnresolved);
- a.ok(c.navigationNotes.some(n=>/Swadloon for Doctor Wayne/.test(n)));a.ok(c.trainers.find(t=>t.name==='Doctor Wayne').team.every(p=>p.species===null));
+ a.ok(c.navigationNotes.some(n=>/Swadloon for Doctor Wayne/.test(n)));const wayne=c.trainers.find(t=>t.name==='Doctor Wayne');a.deepEqual(wayne.team,[{species:'Swadloon',level:29},{species:'Audino',level:27}]);a.equal(wayne.source,'https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142');a.match(wayne.teamStatus,/not independently verified/);
  a.ok(t.navigationNotes.some(n=>/Darrell Darnell/.test(n)));a.ok(t.trainers.find(t=>t.name==='Hiker Darrell').team.every(p=>p.species===null));
 });
 test('nine Whirl Islands leads become source-backed collection references without duplicating historical entries',()=>{
