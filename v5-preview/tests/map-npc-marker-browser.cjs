@@ -1532,6 +1532,7 @@ const {chromium}=require('playwright');
      if(['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js','/v5-raid-reference.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
      if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Guidance Chamber'?chamberRef:u.searchParams.get('area')==='Route 13'?route13Ref:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
+     if(u.pathname==='/api/unova-map/v122/image/2997')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096"><rect width="4096" height="4096" fill="#709b67"/></svg>'});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
      if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Oreburgh Gate'?gateRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Route 203'?gateSource:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Sandgem Town'?labRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Ilex Forest'?ilexRef:u.searchParams.get('area')==='Azalea Town'?azaleaRef:u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
      if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(100|117)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:ilexSections()[id],images:{}}}});}
@@ -1691,6 +1692,28 @@ const {chromium}=require('playwright');
     await guideFrame.locator('#mapGuideFloor').selectOption('1');
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     assert.equal(await guideFrame.locator('#guideReferenceCorridor').count(),0);
+    // Real 4K source: the same world-coordinate route and map tap must
+    // survive the backing-canvas density change on mobile and desktop.
+    const before4kId=townView.cells[0].id;townView.cells[0].id=2997;
+    for(const viewWidth of [width,1280]){
+     await page.setViewportSize({width:viewWidth,height:844});
+     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Nuvema Town',goal:biancaGoal,approach:'bianca-house'}));
+     await guideFrame.locator('#hostedMapCanvas[data-high-density][width="4096"]').waitFor({state:'attached'});
+     const corridor4k=guideFrame.locator('#guideReferenceCorridor');
+     await corridor4k.waitFor();
+     assert.equal(await corridor4k.getAttribute('viewBox'),'0 0 32 32');
+     assert.equal(await corridor4k.locator('polyline').first().getAttribute('points'),hdWalk);
+     const entrance4k=guideFrame.locator('[data-connection-pin="389:1"]');
+     await entrance4k.waitFor({state:'visible'});
+     const geometry4k=await entrance4k.evaluate(e=>{const b=e.getBoundingClientRect(),c=document.querySelector('#hostedMapCanvas').getBoundingClientRect();return [(b.left-c.left)/c.width,(b.top-c.top)/c.height,b.width/c.width,b.height/c.height]});
+     for(const [i,v] of [6.75/32,15.75/32,4.5/32,6.25/32].entries())assert.ok(Math.abs(geometry4k[i]-v)<.003,JSON.stringify(geometry4k));
+     await entrance4k.click();
+     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
+     assert.equal(await corridor4k.count(),0);
+    }
+    await page.setViewportSize({width,height:844});
+    townView.cells[0].id=before4kId;
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Nuvema Town',goal:cherenGoal,approach:'lab'}));
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     await guideFrame.locator('#guideReferenceCorridor').waitFor();
