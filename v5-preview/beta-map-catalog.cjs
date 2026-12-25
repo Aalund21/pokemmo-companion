@@ -113,7 +113,17 @@ async function buildCatalog(index){
  const d=await readViewer(index);
  const areas=new Map(),idFor=n=>typeof n==='string'&&Object.hasOwn(index.manifest,n)?index.manifest[n]:null;
  const winterByChunk=new Map((d.seasonReview?.records||[]).filter(r=>r.key&&idFor(r.winter)!==null).map(r=>[r.key,idFor(r.winter)]));
- function seasonCell(c,matrix){if(!c)return c;const winterId=winterByChunk.get(matrix+'_'+c.x+'_'+c.y);if(Number.isInteger(winterId))c.winterId=winterId;return c}
+ function isHD(c,key){
+  return c.size===1&&['','v2_','v3_','v4_'].some(prefix=>idFor('zz_hd_2x/'+prefix+key+'.webp')===c.id);
+ }
+ function seasonCell(c,matrix){
+  if(!c)return c;
+  const key=matrix+'_'+c.x+'_'+c.y,winterId=winterByChunk.get(key);
+  if(Number.isInteger(winterId))c.winterId=winterId;
+  // A 2x render still covers one 32-tile cell. Keep private filenames server-side.
+  if(isHD(c,key))c.hd=true;
+  return c;
+ }
 
  function cell(x,y,source,size=1){const id=idFor(source);return id!==null&&Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<256&&y<256?{x,y,id,size}:null}
  // Restore the original native entity layer; coordinates are in 32-tile chunk units.
@@ -157,7 +167,13 @@ async function buildCatalog(index){
  function add(a,label,kind,zone,cells,matrix){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,matrix==null?null:String(matrix),cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind,matrix),origin:[x,y],...(matrix!=null?{matrix:String(matrix)}:{})})}
  for(const z of d.zoneDirectory){if(typeof z.name!=='string'||!z.name.trim()||!Number.isInteger(z.zone))continue;let a=areas.get(z.name);if(!a){a={name:z.name,views:[],keys:new Set()};areas.set(z.name,a)}
   const rail=d.railTerrainReview?.zones?.[z.zone];
-  if(rail&&idFor(rail.image)!==null){add(a,'Outdoor terrain preview','diagnostic',z.zone,[cell(0,0,rail.image,2)]);continue;}
+  if(rail&&idFor(rail.image)!==null){
+   const c=cell(0,0,rail.image,2);
+   // A larger composite does not establish any new connections.
+   const matrix=z.zone===28?132:z.zone===249?133:null;
+   if(matrix!==null&&matrix===rail.matrix&&rail.image==='zz_hd_2x/v4_'+matrix+'_0_0.webp')c.hd=true;
+   add(a,'Outdoor terrain preview','diagnostic',z.zone,[c]);continue;
+  }
   if(z.anville)add(a,'Town map','native',z.zone,[cell(0,0,d.pokemmoOverlay?.areas?.anville?.image,2)]);
   const regional=new Map();for(const [m,x,y] of z.regional||[]){const row=d.matrices[m]?.find(r=>r.x===x&&r.y===y),key=m+'_'+x+'_'+y,base=d.stitchedImages?.[key]||d.propImages?.[row?.propImage]||d.assignedImages?.[row?.nativeImage],candidate=d.candidateRegionalStitch?.images?.[key],c=seasonCell(cell(x,y,base),m);if(c&&idFor(candidate)!==null&&candidate!==base)c.previewId=idFor(candidate);if(c){if(!regional.has(m))regional.set(m,[]);regional.get(m).push(c)}}
   for(const [m,cells] of regional)add(a,'Outdoor map','native',z.zone,cells,m);
@@ -202,6 +218,22 @@ async function buildCatalog(index){
     if(box[0]>=0&&box[1]>=0&&box[2]<=v.w&&box[3]<=v.h)m.hitbox=box;
    }
   }
+  // The Dreamyard exterior is a standalone four-cell section. Require
+  // the native matrix and the exact artwork for each coordinate.
+  if(v.matrix==null&&v.zone===152&&a.name==='Dreamyard'&&v.w===2&&v.h===2&&
+     d.extraNativeMaps?.zones?.[152]?.matrix===14&&v.origin.every(n=>n===0)&&
+     v.cells.length===4&&v.cells.every(c=>isHD(c,'14_'+c.x+'_'+c.y))){
+   for(const c of v.cells)c.hd=true;
+  }
+  // Wellspring uses two independent interior matrices. Only enable each
+  // floor when every coordinate resolves to its own full-resolution image.
+  if(v.matrix==null&&a.name==='Wellspring Cave'&&(v.zone===324||v.zone===325)){
+   const [matrix,height]=v.zone===324?[108,1]:[109,2];
+   if(v.w===1&&v.h===height&&v.origin.every(n=>n===0)&&v.cells.length===height&&
+      v.cells.every(c=>isHD(c,matrix+'_'+c.x+'_'+c.y))){
+    for(const c of v.cells)c.hd=true;
+   }
+  }
   if(v.matrix==null)continue;
   const seen=new Set();
   // Adjacent native map chunks are spatial references, never evidence of a walkable boundary.
@@ -225,11 +257,43 @@ async function buildCatalog(index){
    }
    // The four visible building footprints are registered only to uniquely
    // matched native doorway warps; a roof never creates a new destination.
-   for(const box of [[5,0,14,5],[11,9,18,14],[6,18,13,23],[16,18,24,23]]){
+   const boxes=v.zone===389&&v.matrix==='0'&&v.cells[0]?.hd
+    ?[[5,0,14,5],[12.75,6.75,17.25,13],[6.75,15.75,11.25,22],[17.75,15.75,22.25,22]]
+    :[[5,0,14,5],[11,9,18,14],[6,18,13,23],[16,18,24,23]];
+   for(const box of boxes){
     const bounds=box.map(n=>n/32),[l,t,r,b]=bounds;
     const matches=v.markers.filter(m=>m.type==='warp'&&m.destination?.name===a.name&&m.x>=l&&m.x<=r&&m.y>=t&&m.y<=b);
     if(matches.length===1)matches[0].hitbox=bounds;
    }
+  }
+  // Measured facade bounds in local tiles. Expand only a uniquely matched
+  // native doorway, without changing its anchor or destination.
+  function facades(offset,boxes){
+   for(const [zone,left,t,right,b] of boxes){
+    const l=left+offset,r=right+offset;
+    const matches=v.markers.filter(m=>m.type==='warp'&&m.x>=l/32&&m.x<=r/32&&m.y>=t/32&&m.y<=b/32);
+    if(matches.length===1&&matches[0].destination?.name===a.name&&matches[0].destination.zone===zone)matches[0].hitbox=[l/32,t/32,r/32,b/32];
+   }
+  }
+  if(a.name==='Accumula Town'&&v.zone===397&&v.matrix==='0'&&v.w===1&&v.h===1&&v.cells[0]?.hd){
+   facades(0,[[403,8,.25,14,7],[401,16,.25,22,7],[405,24,3.5,29,9],[399,2,12.25,8,21],[398,25.25,10.25,31.75,18]]);
+  }
+  if(a.name==='Striaton City'&&v.zone===6&&v.matrix==='0'&&v.w===3&&v.h===1&&
+     v.origin[0]===23&&v.origin[1]===18&&v.cells.length===3&&v.cells.every(c=>c.hd)){
+   facades(32,[[15,4,2.75,9,11.25],[8,10.25,4.25,16.75,12],[7,17.5,2.25,23.5,11.25],
+    [13,6,19.5,11.5,24.25],[9,21,15.75,26.5,20.25],[11,21,20.75,26.5,25.25]]);
+  }
+  if(a.name==='Route 3'&&v.zone===321&&v.matrix==='0'&&v.w===3&&v.h===2&&
+     v.origin[0]===21&&v.origin[1]===17&&v.cells.length===5&&v.cells.every(c=>c.hd)){
+   facades(64,[[322,1.5,4,7.5,12],[323,11.5,5.75,15.5,12]]);
+  }
+  if(a.name==='Nacrene City'&&v.zone===16&&v.matrix==='0'&&v.w===2&&v.h===1&&
+     v.origin[0]===19&&v.origin[1]===18&&v.cells.length===2&&v.cells.every(c=>c.hd)){
+   // Three warehouse stairs have separate warp keys. Keep them clear of roofs.
+   facades(0,[[26,13.25,5,17.5,9],[25,11.5,14.75,16,22],[24,16.5,14.5,20.75,22],
+    [24,20.875,16.75,22.375,21],[20,26.25,14.25,32.75,22]]);
+   facades(32,[[17,0,.75,9,6],[22,15.5,2.5,19.75,10],[22,20,4.75,21.25,9],
+    [23,6.5,14.5,10.75,22],[23,11,16.75,12.25,21],[21,16.5,14.5,20.75,22]]);
   }
  }
  // Resolve candidate portal approaches only after both exact view destinations
