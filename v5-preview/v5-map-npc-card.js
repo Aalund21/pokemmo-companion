@@ -184,6 +184,12 @@ function trainerSignatureMatch(trainers,id,s){
  const hits=trainers.filter(t=>t&&typeof t.id==='string'&&t.id.includes('grunt')&&(t.floor??null)===(s.floor??null)&&Array.isArray(t.team)&&t.team.length===s.levels.length&&t.team.every((m,i)=>m?.level===s.levels[i])&&t.listedReward===s.reward);
  return hits.length===1&&hits[0].id===id&&hits[0].name===s.name;
 }
+// Deliberately opt-in name/floor identity for individually reviewed source variants.
+function reviewedTrainerIdentityMatch(trainers,id,identity){
+ if(!Array.isArray(trainers)||typeof id!=='string'||typeof identity?.name!=='string'||!identity.name.trim()||!(identity.floor===null||typeof identity.floor==='string'))return false;
+ const hits=trainers.filter(t=>t?.name===identity.name&&(t.floor??null)===identity.floor);
+ return hits.length===1&&hits[0].id===id&&!hits[0].identityUnknown&&!hits[0].stageUnresolved&&trainers.filter(t=>t?.id===id).length===1;
+}
 // The same reviewed trainer actor may have a separately source-listed story
 // dialogue. Preserve the trainer card and add only that exact role, not a new
 // NPC marker, reward event, or area-wide context. No fuzzy name joins.
@@ -232,6 +238,7 @@ function regionalInteractionCandidate(m,ref){
  const trainers=link.trainerId&&Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===link.trainerId):[];
  if(link.trainerId&&trainers.length!==1)return null;
  if(link.trainerSignature&&!trainerSignatureMatch(ref.trainers,link.trainerId,link.trainerSignature))return null;
+  if(link.reviewedTrainerIdentity&&!reviewedTrainerIdentityMatch(ref.trainers,link.trainerId,link.reviewedTrainerIdentity))return null;
  const storyRole=trainerStoryRole(m,ref,link,trainers[0]);
  const {sourceListedStock,...scopedLink}=link;
  const directStock=m.referenceStock===true?serviceStockData({sourceListedStock}):null;
@@ -521,6 +528,7 @@ function guideObjectiveDescriptor(ref,raw){
    Array.isArray(link.giftIds)&&link.giftIds.includes(id);
   if(!belongs)continue;
   if(link.trainerSignature&&!trainerSignatureMatch(ref.trainers,link.trainerId,link.trainerSignature))return null;
+  if(link.reviewedTrainerIdentity&&!reviewedTrainerIdentityMatch(ref.trainers,link.trainerId,link.reviewedTrainerIdentity))return null;
   const sep=key.indexOf(':');if(sep<=0)continue;
   push(key.slice(0,sep),unova?key:key.slice(sep+1),link.script,unova?link.kind:'interaction',link.sharedGuideTarget,alias);
  }
@@ -831,6 +839,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction};
 else root.V5MapNpcCard={mount,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
 })(globalThis);

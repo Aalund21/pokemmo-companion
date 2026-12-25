@@ -568,6 +568,12 @@ const {chromium}=require('playwright');
      ['CPUE','Sinnoh','212','Mt. Coronet · 4F rooms 1 and 2','Mt. Coronet','o6',[0,0,2,1],32,/Galactic Grunt 4F B[\s\S]+Battle[\s\S]+¥1,600/],
      ['BPRE','Kanto','1_48','Silph Co. · 2F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt A[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPRE','Kanto','1_49','Silph Co. · 3F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt A[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPRE','Kanto','1_81','Rock Tunnel · 1F','Rock Tunnel','object9',[0,0,48,36],1,/Hard Stone[\s\S]+Visible pickup[\s\S]+SE corner of NW section/],
+     ['BPEE','Hoenn','0_23','Route 108','Route 108','object4',[0,0,60,20],1,/Swimmer Carolina[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPEE','Hoenn','0_44','Route 129','Route 129','object2',[0,0,80,40],1,/Triathlete Tisha[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPEE','Hoenn','0_48','Route 133','Route 133','object0',[0,0,80,40],1,/Cooltrainer Franklin[\s\S]+Battle[\s\S]+Listed reward/],
+     ['IPKE','Johto','247','Team Rocket HQ · B1F','Team Rocket HQ','o7',[0,0,2,1],32,/Scientist Greg[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPEE','Hoenn','24_12','Mt. Chimney','Mt. Chimney','object26',[0,0,40,47],1,/Beauty Shelia[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPRE','Kanto','1_50','Silph Co. · 4F','Silph Co.','object6',[0,0,36,22],1,/Full Heal[\s\S]+Visible pickup[\s\S]+West room[\s\S]+4F/],
      ['BPRE','Kanto','1_42','Rocket Hideout · B1F','Rocket Hideout','background0',[0,0,28,34],1,/PP Up[\s\S]+Hidden item[\s\S]+SE plant below entry[\s\S]+B1F/],
      ['BPEE','Hoenn','24_9','Granite Cave · B2F','Granite Cave','background0',[0,0,32,26],1,/Everstone[\s\S]+Hidden item[\s\S]+Rock near Rare Candy[\s\S]+B2F/],
@@ -982,23 +988,28 @@ const {chromium}=require('playwright');
      ['CPUE','Sinnoh','379','Grand Lake','Grand Lake · section 379','Route 213','b0','items','max-revive-bin',/Max Revive[\s\S]+Hidden item[\s\S]+Northeast bungalow bin[\s\S]+Rock Climb/],
      ['CPUE','Sinnoh','433','Solaceon Town','Solaceon Town','Solaceon Ruins','o20','items','rare-candy',/Rare Candy[\s\S]+Visible pickup[\s\S]+Maniac Tunnel/],
      ['IPKE','Johto','182','Goldenrod City','Bike Shop','Goldenrod City','o0','items','bike',/Bike Shop owner[\s\S]+Bicycle/],
+     ['IPKE','Johto','39','Route 35','Route 35','Route 35','b2','items','nugget',/Nugget[\s\S]+Hidden item[\s\S]+Across pond north of tree[\s\S]+Surf/],
+     ['CPUE','Sinnoh','395','Route 222','Route 222','Route 222','o8','trainers','npc:sinnoh:route-222:officer-thomas-night',/Officer Thomas \(Night\)[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPRE','Kanto','1_109','Berry Forest','Berry Forest','Berry Forest','object0','items','iapapa-berry',/Lostelle[\s\S]+Iapapa Berry/],
+     ['CPUE','Sinnoh','448','Celestic Town','Celestic Town · section 448','Celestic Town','o1','items','analog-watch',/Black Belt \(Analog Watch\)[\s\S]+Analog Watch/],
      ['CPUE','Sinnoh','358','Route 209','Route 209 · Lost Tower 2F','Lost Tower','o0','items','oval',/Oval Stone[\s\S]+Visible pickup/],
      ['CPUE','Sinnoh','358','Route 209','Route 209 · Lost Tower 2F','Lost Tower','o1','trainers','npc:sinnoh:lost-tower:youngster-oliver',/Youngster Oliver[\s\S]+Battle/],
      ['BPRE','Kanto','1_75','Pokémon League','Pokémon League · Lorelei’s room','Indigo Plateau','object0','trainers','npc:kanto:indigo-plateau:elite-four-lorelei-area',/Elite Four Lorelei[\s\S]+Battle/]
     ]){
      const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),r=[...R.regionalRecords,...R.regionalActorRecords].find(r=>r.code===code&&r.section===section&&r.key===key&&r.area===area);
-     const marker=regionalMarkerAnnotation(code,section,{...r,...(r.originalName?{nativeItemName:r.originalName}:{})}),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,kind,id]));
+     const marker=regionalMarkerAnnotation(code,section,{...r,...(r.originalTrainerId!==undefined?{trainerId:r.originalTrainerId}:{}),...(r.originalName?{nativeItemName:r.originalName}:{})}),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,kind,id]));
      // Oliver's unresolved current roster is a valid clickable reference, not a Guide objective.
-     if(id==='npc:sinnoh:lost-tower:youngster-oliver')assert.equal(goal,null);else assert(goal,id);const unit=code==='BPRE'?1:32;
+     assert.equal(marker.referenceCandidate,true,id+' exact native marker');if(id==='npc:sinnoh:lost-tower:youngster-oliver')assert.equal(goal,null);else assert(goal,id);const unit=code==='BPRE'?1:32;
      await page.evaluate(({code,region,section,group,label,marker,goal,unit})=>{
       document.querySelector('main').replaceChildren();
       const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit};
       const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
-      const bx=section==='433'?Math.floor(marker.x/32):0,bz=section==='433'?Math.floor(marker.z/32):0;
+      const outside=['433','39','395'].includes(section),bx=outside?Math.floor(marker.x/32):0,bz=outside?Math.floor(marker.z/32):0;
       const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds:unit===1?[0,0,12,12]:[bx,bz,bx+1,bz+1],complete_terrain:true,cells:[{x:bx,z:bz,w:unit===1?12:1,h:unit===1?12:1}],markers:[marker]},images:{}}}));
       window.scopeView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});return scopeView.open(section);
      },{code,region,section,group,label,marker,goal,unit});
      if(goal)await page.locator('[data-guide-objective-pin]').waitFor();else assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);
+     if(marker.referenceMapOnly===true)assert.equal(await page.locator('[data-guide-reference-path]').count(),0,id);
      const b=page.getByRole('button',{name:'Inspect '+r.name,exact:true});await b.waitFor();await b.focus();await b.press('Enter');await read(pattern);
      await page.evaluate(()=>scopeView.dispose());
     }

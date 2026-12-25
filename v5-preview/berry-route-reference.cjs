@@ -30,7 +30,9 @@ function unovaBerryOptions(profile){
 function berryForestChecklist(){
  const berries=forest.items.filter(x=>x.kind==='hidden'&&/Berry$/i.test(x.name));
  const points=berries.filter(x=>/marked grass/i.test(x.location)).map(x=>({id:x.id,name:x.name,location:x.location}));
- const reward=berries.find(x=>x.id==='iapapa-berry');
+ // Lostelle grants this after the rescue battle, not as a marked-grass pickup.
+ const rewards=forest.items.filter(x=>x.id==='iapapa-berry'&&x.kind==='gift'&&x.name==='Iapapa Berry');
+ const reward=rewards.length===1?rewards[0]:null;
  return {areaId:forest.id,sourceUrl:forest.source.url,kind:'manual-collect',points,questReward:reward?{id:reward.id,name:reward.name,location:reward.location}:null,repeatability:'unknown',resetMinutes:null,automaticGameActions:false};
 }
 module.exports={unovaBerryOptions,berryForestChecklist};

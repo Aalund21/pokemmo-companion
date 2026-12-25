@@ -68,12 +68,14 @@
     {
       "id": "nugget",
       "name": "Nugget",
-      "kind": "item",
+      "kind": "hidden",
       "location": "Across pond north of tree",
       "quantity": null,
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "The walkthrough identifies the hidden Nugget north of the Green Apricorn tree. Original interaction is provisional; Surf required."
     },
     {
       "id": "parlyz",

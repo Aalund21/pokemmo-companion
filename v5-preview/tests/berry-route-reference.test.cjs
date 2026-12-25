@@ -34,6 +34,7 @@ test('unavailable sites, unknown origins and a different region do not inherit r
 test('Berry Forest has thirteen existing marked-grass IDs and a separate quest reward',()=>{
  const f=berryForestChecklist();
  assert.equal(f.kind,'manual-collect');assert.equal(f.points.length,13);assert.equal(new Set(f.points.map(x=>x.id)).size,13);
- assert.ok(!f.points.some(x=>x.id==='iapapa-berry'));assert.equal(f.questReward.id,'iapapa-berry');
+ assert.ok(!f.points.some(x=>x.id==='iapapa-berry'));assert.equal(f.questReward.id,'iapapa-berry');assert.equal(f.questReward.name,'Iapapa Berry');assert.match(f.questReward.location,/Lostelle after rescuing her from Hypno/);
+ const source=require('../routes/kanto-berry-forest.json');assert.equal(source.items.find(x=>x.id==='iapapa-berry').kind,'gift');
  assert.equal(f.repeatability,'unknown');assert.equal(f.resetMinutes,null);
 });
