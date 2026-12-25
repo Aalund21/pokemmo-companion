@@ -249,172 +249,182 @@
       "name": "Beauty Cyndy",
       "team": [
         {
-          "species": null,
+          "species": "Glameow",
           "level": 23
         }
       ],
       "listedReward": 1288,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874"
     },
     {
       "id": "npc:sinnoh:route-213:fisherman-kenneth",
       "name": "Fisherman Kenneth",
       "team": [
         {
-          "species": null,
+          "species": "Remoraid",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Magikarp",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 22
         }
       ],
       "listedReward": 704,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874"
     },
     {
       "id": "npc:sinnoh:route-213:tuber-chelsea",
       "name": "Tuber Chelsea",
       "team": [
         {
-          "species": null,
+          "species": "Bibarel",
           "level": 23
         }
       ],
       "listedReward": 92,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874"
     },
     {
       "id": "npc:sinnoh:route-213:tuber-jared",
       "name": "Tuber Jared",
       "team": [
         {
-          "species": null,
+          "species": "Shellos",
           "level": 19
         },
         {
-          "species": null,
+          "species": "Shellos",
           "level": 20
         },
         {
-          "species": null,
+          "species": "Shellos",
           "level": 21
         }
       ],
       "listedReward": 80,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874"
     },
     {
       "id": "npc:sinnoh:route-213:swimmer-haley",
       "name": "Swimmer Haley",
       "team": [
         {
-          "species": null,
+          "species": "Psyduck",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Azumarill",
           "level": 31
         }
       ],
       "listedReward": 496,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874"
     },
     {
       "id": "npc:sinnoh:route-213:swimmer-shelton",
       "name": "Swimmer Sheltin",
       "team": [
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 29
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 31
         }
       ],
       "listedReward": 496,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "note": "Earlier catalog label: Swimmer Shelton. Exact PokeMMO source name and native location agree; previously source-listed roster slots and payout are retained as unverified reference only. Rebattle community observation: 800 Pokéyen without boost, not a current payout guarantee.",
-      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874",
+      "sourceTrainerName": "Swimmer Shelton"
     },
     {
       "id": "npc:sinnoh:route-213:sailor-paul",
       "name": "Sailor Paul",
       "team": [
         {
-          "species": null,
+          "species": "Tentacool",
           "level": 31
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 34
         },
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 31
         }
       ],
       "listedReward": 992,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874"
     },
     {
       "id": "npc:sinnoh:route-213:swimmer-evan",
       "name": "Swimmer Evan",
       "team": [
         {
-          "species": null,
+          "species": "Golduck",
           "level": 30
         },
         {
-          "species": null,
+          "species": "Golduck",
           "level": 32
         }
       ],
       "listedReward": 512,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874"
     },
     {
       "id": "npc:sinnoh:route-213:swimmer-mary",
       "name": "Swimmer Mary",
       "team": [
         {
-          "species": null,
+          "species": "Marill",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Pelipper",
           "level": 30
         }
       ],
       "listedReward": 480,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874"
     }
   ],
   "navigationNotes": [

@@ -143,7 +143,18 @@ const {chromium}=require('playwright');
      ['43:actor:2',/Studio NPC \(berry choice\)[\s\S]+requested Pokémon type/],
      ['412:actor:0',/Draco[\s\S]+repeat chain/],
      ['414:actor:1',/Draco[\s\S]+repeat chain/],
-     ['407:actor:7',/Gracidea giver[\s\S]+does not by itself unlock Sky Forme/]
+     ['407:actor:7',/Gracidea giver[\s\S]+does not by itself unlock Sky Forme/],
+     ['322:actor:0',/Nursery healer[\s\S]+heal your Pokémon/],
+     ['332:actor:2',/Season Research Lab scientist[\s\S]+Leaf Stone or a Moon Stone/],
+     ['344:actor:3',/Healer in the Route 7 house[\s\S]+heal your Pokémon/],
+     ['35:actor:2',/Narrow Street Flash giver[\s\S]+man near the dumpster/],
+     ['53:actor:1',/Café Sonata manager[\s\S]+Lemonade/],
+     ['41:actor:9',/Man in black[\s\S]+50 Master Ball/],
+     ['20:actor:7',/original lower counter[\s\S]+Heal Balls and Net Balls[\s\S]+not independently confirmed as the current clerk/],
+     ['122:actor:5',/original lower counter[\s\S]+Dusk Balls, Quick Balls and Timer Balls/],
+     ['413:actor:5',/original lower counter[\s\S]+Dive Balls, Quick Balls and Timer Balls/],
+     ['109:actor:7',/original lower counter[\s\S]+Sunny Day and Rain Dance/],
+     ['146:actor:3',/original lower counter[\s\S]+Luxury Balls and Repeat Balls/]
 
 
 
@@ -489,6 +500,13 @@ const {chromium}=require('playwright');
      ['BPEE','Hoenn','0_2','Mauville City','Mauville City','object5',[0,0,40,20],/Wally[\s\S]+Story interaction[\s\S]+Wattson/],
      ['IPKE','Johto','189','Goldenrod Radio Tower · 5F','Goldenrod Radio Tower','o2',[0,0,16,18],/Executive Petrel[\s\S]+Story interaction[\s\S]+Basement Key/],
      ['IPKE','Johto','141','Blackthorn City · Gym','Blackthorn City','o0',[0,0,22,22],/Gym Leader Clair[\s\S]+Story interaction[\s\S]+Shrine Master/],
+     ['IPKE','Johto','38','Route 34','Route 34','o5',[0,0,400,500],/Ace Trainer Irene[\s\S]+Goldeen[\s\S]+Seaking/],
+     ['IPKE','Johto','38','Route 34','Route 34','o6',[0,0,400,500],/Ace Trainer Jenn[\s\S]+Staryu[\s\S]+Starmie/],
+     ['IPKE','Johto','75','Cianwood City','Cianwood City','o6',[0,0,200,400],/Eusine[\s\S]+(Unknown|unverified)/],
+     ['IPKE','Johto','226','Olivine City · Pokémon Center 1F','Olivine City','o7',[0,0,16,20],/Beauty Charlotte[\s\S]+16/],
+     ['CPUE','Sinnoh','110','Route 209 · Hearthome gate','Route 209','o1',[0,0,16,16],/Rival Barry[\s\S]+Piplup/],
+     ['CPUE','Sinnoh','175','Pokémon League · North Pokémon Center 1F','Pokémon League','o5',[0,0,20,20],/Rival Barry[\s\S]+Piplup/],
+     ['BPRE','Kanto','1_89','Pokémon Tower · 2F','Pokémon Tower','object0',[0,0,24,18],/Rival Gary[\s\S]+(Bulbasaur|Charmander|Squirtle)/],
      ['BPRE','Kanto','35_0','Four Island · Pokémon Day Care','Four Island','object0',[0,0,12,9],/Day Care attendant[\s\S]+separate from breeding/],
      ['BPRE','Kanto','3_15','Four Island','Four Island','object0',[0,0,48,40],/Pokémon breeder[\s\S]+consumes the parents/],
      ['BPRE','Kanto','4_3','Pallet Town · Professor Oak’s lab','Pallet Town','object3',[0,0,13,14],/Professor Oak[\s\S]+Poké Ball[\s\S]+Pokédex/],

@@ -151,155 +151,168 @@
       "name": "Bird Keeper Audrey",
       "team": [
         {
-          "species": null,
+          "species": "Taillow",
           "level": 51
         },
         {
-          "species": null,
-          "level": 55
+          "species": "Farfetch'd",
+          "level": 53
         },
         {
-          "species": null,
-          "level": 53
+          "species": "Pidgeot",
+          "level": 55
         }
       ],
       "listedReward": 1760,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "sourcePriorLevels": [
+        51,
+        55,
+        53
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_225&oldid=60886"
     },
     {
       "id": "npc:sinnoh:route-225:pokemon-ranger-ashlee",
       "name": "Pokémon Ranger Ashlee",
       "team": [
         {
-          "species": null,
+          "species": "Linoone",
           "level": 55
         },
         {
-          "species": null,
+          "species": "Arbok",
           "level": 55
         }
       ],
       "listedReward": 3300,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_225&oldid=60886"
     },
     {
       "id": "npc:sinnoh:route-225:psychic-daisy",
       "name": "Psychic Daisy",
       "team": [
         {
-          "species": null,
+          "species": "Slowpoke",
           "level": 52
         },
         {
-          "species": null,
+          "species": "Slowbro",
           "level": 56
         }
       ],
       "listedReward": 1792,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_225&oldid=60886"
     },
     {
       "id": "npc:sinnoh:route-225:pokemon-ranger-dwayne",
       "name": "Pokémon Ranger Dwayne",
       "team": [
         {
-          "species": null,
+          "species": "Skarmory",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Donphan",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Golduck",
           "level": 54
         }
       ],
       "listedReward": 3240,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified",
-      "note": "Community post-story rerun guide reports 5,220 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 5,220 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_225&oldid=60886"
     },
     {
       "id": "npc:sinnoh:route-225:ace-trainer-rodolfo",
       "name": "Ace Trainer Rodolfo",
       "team": [
         {
-          "species": null,
+          "species": "Starmie",
           "level": 55
         },
         {
-          "species": null,
+          "species": "Vibrava",
           "level": 56
         }
       ],
       "listedReward": 3584,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified",
-      "note": "Community post-story rerun guide reports 5,472 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 5,472 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_225&oldid=60886"
     },
     {
       "id": "npc:sinnoh:route-225:ace-trainer-quinn",
       "name": "Ace Trainer Quinn",
       "team": [
         {
-          "species": null,
+          "species": "Pinsir",
           "level": 55
         },
         {
-          "species": null,
+          "species": "Lanturn",
           "level": 56
         }
       ],
       "listedReward": 3584,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified",
-      "note": "Community post-story rerun guide reports 5,472 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 5,472 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_225&oldid=60886"
     },
     {
       "id": "npc:sinnoh:route-225:ace-trainer-deanna",
       "name": "Ace Trainer Deanna",
       "team": [
         {
-          "species": null,
+          "species": "Flaaffy",
           "level": 55
         },
         {
-          "species": null,
+          "species": "Tropius",
           "level": 56
         }
       ],
       "listedReward": 3584,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_225&oldid=60886"
     },
     {
       "id": "npc:sinnoh:route-225:dragon-tamer-geoffrey",
       "name": "Dragon Tamer Geoffrey",
       "team": [
         {
-          "species": null,
+          "species": "Gabite",
           "level": 53
         },
         {
-          "species": null,
+          "species": "Altaria",
           "level": 55
         }
       ],
       "listedReward": 1760,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_225&oldid=60886"
     }
   ],
   "navigationNotes": [

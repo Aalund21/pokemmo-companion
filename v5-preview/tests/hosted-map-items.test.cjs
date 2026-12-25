@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,538);
- assert.equal(new Set(records.map(r=>r.key)).size,538);
+ assert.equal(records.length,544);
+ assert.equal(new Set(records.map(r=>r.key)).size,544);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -304,9 +304,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,2020);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1479);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1429);
+ assert.equal(regionalActorRecords.length,2027);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1486);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1436);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -2941,4 +2941,90 @@ test('Undella villa two-phase reference is one interaction and Gracidea is a sep
  const a=ref('Undella Town');assert.equal(a.mapInteractionLinks['412:actor:0'].id,a.mapInteractionLinks['414:actor:1'].id);
  assert.notEqual(a.mapInteractionLinks['414:actor:0'].id,a.mapInteractionLinks['414:actor:1'].id);
  assert.match(ref('Lacunosa Town').npcs.find(n=>n.id.endsWith(':shaymin-request')).role,/does not by itself unlock Sky Forme/);
+});
+
+test('school, house, western researcher and three Castelia services retain distinct reference identities',()=>{
+ const R=require('../beta-map-content-links.cjs'),rows=[
+ ['Route 3','322:actor:0','nursery-healer','Party healing'],
+ ['Route 6','332:actor:2','deerling-researcher','Show a Pokémon'],
+ ['Route 7','344:actor:3','house-healer','Party healing'],
+ ['Castelia City','35:actor:2','flash-npc','Gift'],
+ ['Castelia City','53:actor:1','cafe-sonata-manager','Gift'],
+ ['Castelia City','41:actor:9','outsider-rewards','Pokédex / collection rewards']
+ ];
+ for(const [area,key,suffix,kind] of rows){
+  const a=ref(area),id='interaction:'+a.routeId+':'+suffix,r=R.records.find(r=>r.area===area&&r.key===key);
+  assert(r);assert.equal(r.id,id);assert.equal(r.referenceMapOnly,true);
+  assert.equal(a.npcs.filter(n=>n.id===id&&n.kind===kind).length,1);
+  const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor},m=R.markerAnnotation(area,key,r.type,native);
+  assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceKind,'interaction');assert.equal(a.mapInteractionLinks[key].id,id);
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}),{});
+  assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,script:r.script+1}),{});
+ }
+ assert.match(ref('Route 6').npcs.find(n=>n.id.endsWith(':deerling-researcher')).role,/Leaf Stone or a Moon Stone/);
+ assert(!Object.values(ref('Route 3').mapInteractionLinks).some(r=>r.id.endsWith(':breeder')));
+});
+
+test('five original lower-counter cards show scoped specialty-shop source notes, not current stock or an extra marker',()=>{
+ const rows=[
+ ['Nacrene City','20:actor:7','20:actor:0',/Heal Balls and Net Balls/],
+ ['Opelucid City','122:actor:5','122:actor:4',/Dusk Balls, Quick Balls and Timer Balls/],
+ ['Undella Town','413:actor:5','413:actor:6',/Dive Balls, Quick Balls and Timer Balls/],
+ ['Mistralton City','109:actor:7','109:actor:1',/Sunny Day and Rain Dance/],
+ ['Pokémon League','146:actor:3','146:actor:1',/Luxury Balls and Repeat Balls/]
+ ];
+ for(const [area,lower,upper,stock] of rows){
+  const a=createReferenceIndex(require('node:fs').readFileSync(require.resolve('../v5-route-data.js'),'utf8'))(area,'Unova'),l=a.mapInteractionLinks[lower],u=a.mapInteractionLinks[upper];
+  assert(l);assert(u);assert(l.id.endsWith(':center-service-mart-lower'));assert(u.id.endsWith(':center-service-mart-upper'));
+  const n=a.npcs.find(n=>n.id===l.id);assert.match(n.serviceNote,stock);assert.match(n.serviceNote,/not independently confirmed as the current clerk/);assert.equal(n.serviceNoteSources.length,2);assert.equal(n.sourceListedStock,undefined);assert.equal(a.npcs.find(n=>n.id===u.id).serviceNote,undefined);
+ }
+});
+
+test('Route 34 Surf sisters use unique original script actors and keep Kate gift separately',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),route=require('../routes/johto-route-34.json');
+ const a=createReferenceIndex('const V5Routes='+JSON.stringify([route])+';')('Route 34','Johto');
+ for(const [key,name,team] of [['o5','Ace Trainer Irene',['Goldeen','Seaking']],['o6','Ace Trainer Jenn',['Staryu','Starmie']]]){
+  const r=R.regionalActorRecords.find(r=>r.code==='IPKE'&&r.section==='38'&&r.key===key);
+  const native=Object.fromEntries(['key','type','role','script','x','z','graphics'].map(k=>[k,r[k]]));
+  const anno=R.regionalMarkerAnnotation('IPKE','38',native);
+  assert.equal(anno.referenceMapOnly,true);assert.equal(anno.referenceLabel,name);
+  const m={...anno,type:'regional',sectionId:'38'},card=Q.regionalInteractionCandidate(m,a);
+  assert.equal(card.trainer.name,name);assert.deepEqual(card.trainer.team.map(x=>x.species),team);assert.deepEqual(card.gifts,[]);
+  assert.equal(Q.regionalInteractionCandidate({...m,script:m.script+1},a),null);
+  const goal=Q.guideObjectiveDescriptor(a,JSON.stringify([a.routeId,'trainers',card.trainer.id]));assert.equal(goal.key,key);assert.equal(Q.guideObjectiveMarker(goal,'38',[anno]),anno);assert.equal(require('../v5-incremental-map-viewer.js').guideReferenceWalk({},32,anno,anno),null);
+ }
+ assert.deepEqual(a.mapInteractionLinks['38:o7'].giftIds,['power']);
+});
+
+test('Cianwood and Olivine scripted battle markers retain unknown source teams, not inferred original game rosters',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js');
+ for(const [sec,key,area,file,name] of [['75','o6','Cianwood City','johto-cianwood-city','Eusine'],['226','o7','Olivine City','johto-olivine-city','Beauty Charlotte']]){
+  const a=createReferenceIndex('const V5Routes='+JSON.stringify([require('../routes/'+file+'.json')])+';')(area,'Johto');
+  const r=R.regionalActorRecords.find(r=>r.code==='IPKE'&&r.section===sec&&r.key===key);
+  const native=Object.fromEntries(['key','type','role','script','x','z','graphics'].map(k=>[k,r[k]]));
+  const anno=R.regionalMarkerAnnotation('IPKE',sec,native),card=Q.regionalInteractionCandidate({...anno,type:'regional',sectionId:sec},a);
+  assert.equal(anno.referenceMapOnly,true);assert.equal(card.trainer.name,name);assert.ok(card.trainer.team.every(p=>p.species==null));assert.deepEqual(card.gifts,[]);
+  assert.equal(require('../v5-incremental-map-viewer.js').guideReferenceWalk({},32,anno,anno),null);
+ }
+});
+
+test('two original Sinnoh Barry battle markers preserve three distinct starter variants without implying a certified path',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js');
+ for(const [sec,key,area,file] of [['110','o1','Route 209','sinnoh-route-209'],['175','o5','Pokémon League','sinnoh-pokemon-league']]){
+  const a=createReferenceIndex('const V5Routes='+JSON.stringify([require('../routes/'+file+'.json')])+';')(area,'Sinnoh');
+  const r=R.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section===sec&&r.key===key);
+  const native=Object.fromEntries(['key','type','role','script','x','z','graphics'].map(k=>[k,r[k]]));
+  const anno=R.regionalMarkerAnnotation('CPUE',sec,native),card=Q.regionalInteractionCandidate({...anno,type:'regional',sectionId:sec},a);
+  assert.equal(anno.referenceMapOnly,true);assert.equal(card.trainer.id,r.trainerId);assert.equal(card.trainer.teamVariants.length,3);assert.deepEqual(card.trainer.teamVariants.map(v=>v.starter),['Piplup','Turtwig','Chimchar']);assert.deepEqual(card.gifts,[]);
+  assert.equal(require('../v5-incremental-map-viewer.js').guideReferenceWalk({},32,anno,anno),null);
+ }
+});
+
+test('Pokémon Tower 2F rival card preserves source-listed starter variants and an original scene-only marker',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),r=R.regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='1_89'&&r.key==='object0');
+ const a=createReferenceIndex('const V5Routes='+JSON.stringify([require('../routes/kanto-pokemon-tower.json')])+';')('Pokémon Tower','Kanto');
+ const native=Object.fromEntries(['key','type','role','script','x','z','graphics'].map(k=>[k,r[k]]));
+ const anno=R.regionalMarkerAnnotation('BPRE','1_89',native),card=Q.regionalInteractionCandidate({...anno,type:'regional',sectionId:'1_89'},a);
+ assert.equal(anno.referenceMapOnly,true);assert.equal(card.trainer.id,r.trainerId);assert.equal(card.trainer.teamVariants.length,3);assert.deepEqual(card.gifts,[]);
+ assert.equal(require('../v5-incremental-map-viewer.js').guideReferenceWalk({},32,anno,anno),null);
 });

@@ -152,140 +152,148 @@
       "name": "Ace Trainer Ruben",
       "team": [
         {
-          "species": null,
+          "species": "Nuzleaf",
           "level": 56
         },
         {
-          "species": null,
+          "species": "Gyarados",
           "level": 57
         }
       ],
       "listedReward": 3420,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_224&oldid=60885"
     },
     {
       "id": "npc:sinnoh:route-224:psychic-brittney",
       "name": "Psychic Brittney",
       "team": [
         {
-          "species": null,
+          "species": "Drowzee",
           "level": 55
         },
         {
-          "species": null,
+          "species": "Alakazam",
           "level": 57
         }
       ],
       "listedReward": 1824,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_224&oldid=60885"
     },
     {
       "id": "npc:sinnoh:route-224:psychic-maxwell",
       "name": "Psychic Maxwell",
       "team": [
         {
-          "species": null,
+          "species": "Haunter",
           "level": 54
         },
         {
-          "species": null,
+          "species": "Misdreavus",
           "level": 58
         }
       ],
       "listedReward": 1728,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_224&oldid=60885"
     },
     {
       "id": "npc:sinnoh:route-224:veteran-armando",
       "name": "Veteran Armando",
       "team": [
         {
-          "species": null,
+          "species": "Muk",
           "level": 53
         },
         {
-          "species": null,
+          "species": "Mightyena",
           "level": 53
         },
         {
-          "species": null,
+          "species": "Lickitung",
           "level": 56
         }
       ],
       "listedReward": 4480,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_224&oldid=60885"
     },
     {
       "id": "npc:sinnoh:route-224:black-belt-carl",
       "name": "Black Belt Carl",
       "team": [
         {
-          "species": null,
+          "species": "Tyrogue",
           "level": 55
         },
         {
-          "species": null,
+          "species": "Hitmonlee",
           "level": 59
         }
       ],
       "listedReward": 1416,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_224&oldid=60885"
     },
     {
       "id": "npc:sinnoh:route-224:ruin-maniac-larry",
       "name": "Ruin Maniac Larry",
       "team": [
         {
-          "species": null,
+          "species": "Aerodactyl",
           "level": 57
         }
       ],
       "listedReward": 2736,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_224&oldid=60885"
     },
     {
       "id": "npc:sinnoh:route-224:ace-trainer-jamie",
       "name": "Ace Trainer Jamie",
       "team": [
         {
-          "species": null,
+          "species": "Metagross",
           "level": 60
         }
       ],
       "listedReward": 3600,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_224&oldid=60885"
     },
     {
       "id": "npc:sinnoh:route-224:dragon-tamer-hayden",
       "name": "Dragon Tamer Hayden",
       "team": [
         {
-          "species": null,
+          "species": "Altaria",
           "level": 56
         },
         {
-          "species": null,
+          "species": "Seadra",
           "level": 56
         }
       ],
       "listedReward": 1792,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_224&oldid=60885"
     }
   ],
   "navigationNotes": [

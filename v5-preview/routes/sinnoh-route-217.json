@@ -185,166 +185,175 @@
       "name": "Ace Trainer Dalton",
       "team": [
         {
-          "species": null,
+          "species": "Electabuzz",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Magmar",
           "level": 40
         }
       ],
       "listedReward": 2400,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783"
     },
     {
       "id": "npc:sinnoh:route-217:skier-shawn",
       "name": "Skier Shawn",
       "team": [
         {
-          "species": null,
+          "species": "Snover",
           "level": 35
         },
         {
-          "species": null,
+          "species": "Snover",
           "level": 36
         },
         {
-          "species": null,
+          "species": "Snover",
           "level": 37
         }
       ],
       "listedReward": 1184,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783"
     },
     {
       "id": "npc:sinnoh:route-217:ninja-boy-matthew",
       "name": "Ninja Boy Matthew",
       "team": [
         {
-          "species": null,
+          "species": "Golbat",
           "level": 39
         }
       ],
       "listedReward": 312,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783"
     },
     {
       "id": "npc:sinnoh:route-217:skier-madison",
       "name": "Skier Madison",
       "team": [
         {
-          "species": null,
+          "species": "Snorunt",
           "level": 39
         }
       ],
       "listedReward": 1216,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783"
     },
     {
       "id": "npc:sinnoh:route-217:ninja-boy-ethan",
       "name": "Ninja Boy Ethan",
       "team": [
         {
-          "species": null,
+          "species": "Skorupi",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Golbat",
           "level": 37
         }
       ],
       "listedReward": 296,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783"
     },
     {
       "id": "npc:sinnoh:route-217:skier-bjorn",
       "name": "Skier Bjorn",
       "team": [
         {
-          "species": null,
+          "species": "Swinub",
           "level": 36
         },
         {
-          "species": null,
+          "species": "Sneasel",
           "level": 38
         }
       ],
       "listedReward": 1216,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783"
     },
     {
       "id": "npc:sinnoh:route-217:skier-lexie",
       "name": "Skier Lexie",
       "team": [
         {
-          "species": null,
+          "species": "Piloswine",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Glaceon",
           "level": 37
         }
       ],
       "listedReward": 1184,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783"
     },
     {
       "id": "npc:sinnoh:route-217:black-belt-luke",
       "name": "Black Belt Luke",
       "team": [
         {
-          "species": null,
+          "species": "Croagunk",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Machoke",
           "level": 37
         },
         {
-          "species": null,
+          "species": "Riolu",
           "level": 37
         }
       ],
       "listedReward": 888,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783"
     },
     {
       "id": "npc:sinnoh:route-217:ace-trainer-olivia",
       "name": "Ace Trainer Olivia",
       "team": [
         {
-          "species": null,
+          "species": "Kirlia",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Buneary",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Seaking",
           "level": 39
         }
       ],
       "listedReward": 2280,
       "rematchListed": true,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial payout; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783"
     }
   ],
   "navigationNotes": [
