@@ -133,19 +133,19 @@
       "name": "Nursery Aide Autumn",
       "team": [
         {
-          "species": null,
+          "species": "Lillipup",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Munna",
           "level": 10
         }
       ],
       "listedReward": 400,
       "rematchListed": true,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Lillipup",
@@ -155,22 +155,23 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:preschooler-doyle",
       "name": "Preschooler Doyle",
       "team": [
         {
-          "species": null,
+          "species": "Panpour",
           "level": 10
         }
       ],
       "listedReward": 40,
       "rematchListed": true,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Panpour"
@@ -179,22 +180,23 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:preschooler-wendy",
       "name": "Preschooler Wendy",
       "team": [
         {
-          "species": null,
+          "species": "Pansear",
           "level": 10
         }
       ],
       "listedReward": 40,
       "rematchListed": true,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Pansear"
@@ -203,22 +205,23 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:preschooler-tully",
       "name": "Preschooler Tully",
       "team": [
         {
-          "species": null,
+          "species": "Pansage",
           "level": 10
         }
       ],
       "listedReward": 40,
       "rematchListed": true,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Pansage"
@@ -227,49 +230,51 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:preschooler-kumi-amy",
       "name": "Preschooler Kumi & Amy",
       "team": [
         {
-          "species": null,
+          "species": "Purrloin",
           "level": 10
         },
         {
-          "species": null,
+          "species": "Purrloin",
           "level": 10
         }
       ],
       "listedReward": 160,
       "rematchListed": false,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:pok-mon-breeder-adelaide",
       "name": "Pokémon Breeder Adelaide",
       "team": [
         {
-          "species": null,
+          "species": "Patrat",
           "level": 9
         },
         {
-          "species": null,
+          "species": "Pidove",
           "level": 9
         },
         {
-          "species": null,
+          "species": "Lillipup",
           "level": 9
         }
       ],
       "listedReward": 432,
       "rematchListed": true,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Pidove",
@@ -280,22 +285,23 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:school-kid-al",
       "name": "School Kid Al",
       "team": [
         {
-          "species": null,
+          "species": "Blitzle",
           "level": 13
         }
       ],
       "listedReward": 260,
       "rematchListed": true,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Blitzle"
@@ -304,22 +310,23 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:school-kid-marsha",
       "name": "School Kid Marsha",
       "team": [
         {
-          "species": null,
+          "species": "Woobat",
           "level": 13
         }
       ],
       "listedReward": 260,
       "rematchListed": true,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Woobat"
@@ -328,26 +335,27 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:school-kid-gina",
       "name": "School Kid Gina",
       "team": [
         {
-          "species": null,
+          "species": "Patrat",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Purrloin",
           "level": 12
         }
       ],
       "listedReward": 240,
       "rematchListed": true,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Patrat",
@@ -357,26 +365,27 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:school-kid-edgar",
       "name": "School Kid Edgar",
       "team": [
         {
-          "species": null,
+          "species": "Pidove",
           "level": 12
         },
         {
-          "species": null,
+          "species": "Roggenrola",
           "level": 12
         }
       ],
       "listedReward": 240,
       "rematchListed": true,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Pidove",
@@ -386,30 +395,31 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:pok-mon-breeder-galen",
       "name": "Pokémon Breeder Galen",
       "team": [
         {
-          "species": null,
+          "species": "Simisage",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Simisear",
           "level": 32
         },
         {
-          "species": null,
+          "species": "Simipour",
           "level": 32
         }
       ],
       "listedReward": 1536,
       "rematchListed": true,
       "floor": "",
-      "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "historicalRosterReference": {
         "species": [
           "Simisage",
@@ -420,7 +430,8 @@
         "verification": "2017 PokeMMO storyline guide; named trainer and listed species count match existing record; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_3&oldid=65771"
     },
     {
       "id": "npc:unova:rival-cheren",

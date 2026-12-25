@@ -185,31 +185,35 @@
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Excadrill",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Galvantula",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Seismitoad",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Mismagius",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Vanilluxe",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Druddigon",
               "level": 52
             }
           ],
-          "listedReward": 2912
+          "listedReward": 2912,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "location": "Eastern snowy shore, reached by Surf from entry bridge",
@@ -245,31 +249,35 @@
           "stage": "8 Badges",
           "team": [
             {
-              "species": null,
+              "species": "Gigalith",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Leavanny",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Jellicent",
               "level": 51
             },
             {
-              "species": null,
+              "species": "Darmanitan",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Beartic",
               "level": 52
             },
             {
-              "species": null,
+              "species": "Krookodile",
               "level": 52
             }
           ],
-          "listedReward": 2912
+          "listedReward": 2912,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499",
+          "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+          "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+          "sourceTableStage": "Eight Badges"
         }
       ],
       "location": "Eastern snowy grass path in Entry area"

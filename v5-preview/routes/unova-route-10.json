@@ -95,138 +95,155 @@
       "name": "Battle Girl Amy",
       "team": [
         {
-          "species": null,
+          "species": "Scrafty",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Mienfoo",
           "level": 39
         }
       ],
       "listedReward": 1248,
       "rematchListed": false,
-      "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_10&oldid=65868"
     },
     {
       "id": "npc:unova:route-10:johan",
       "name": "Ace Trainer Johan",
       "team": [
         {
-          "species": null,
+          "species": "Fraxure",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Eelektrik",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Accelgor",
           "level": 39
         }
       ],
       "listedReward": 2184,
       "rematchListed": false,
-      "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Community post-story rerun guide reports 4,452 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 4,452 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_10&oldid=65868"
     },
     {
       "id": "npc:unova:route-10:karla",
       "name": "Veteran Karla",
       "team": [
         {
-          "species": null,
+          "species": "Maractus",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Alomomola",
+          "level": 39
+        },
+        {
+          "species": "Cryogonal",
           "level": 40
-        },
-        {
-          "species": null,
-          "level": 39
         }
       ],
       "listedReward": 2400,
       "rematchListed": false,
-      "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Community post-story rerun guide reports 4,950 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 4,950 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "sourcePriorLevels": [
+        39,
+        40,
+        39
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_10&oldid=65868"
     },
     {
       "id": "npc:unova:route-10:corey",
       "name": "Black Belt Corey",
       "team": [
         {
-          "species": null,
+          "species": "Sawk",
           "level": 40
         }
       ],
       "listedReward": 1280,
       "rematchListed": false,
-      "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_10&oldid=65868"
     },
     {
       "id": "npc:unova:route-10:bret",
       "name": "Hiker Bret",
       "team": [
         {
-          "species": null,
+          "species": "Gurdurr",
           "level": 38
         },
         {
-          "species": null,
+          "species": "Boldore",
           "level": 38
         }
       ],
       "listedReward": 1216,
       "rematchListed": false,
-      "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_10&oldid=65868"
     },
     {
       "id": "npc:unova:route-10:cheyenne",
       "name": "Ace Trainer Cheyenne",
       "team": [
         {
-          "species": null,
+          "species": "Sawsbuck",
           "level": 40
         },
         {
-          "species": null,
+          "species": "Jellicent",
           "level": 40
         }
       ],
       "listedReward": 2240,
       "rematchListed": false,
-      "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Community post-story rerun guide reports 4,452 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 4,452 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_10&oldid=65868"
     },
     {
       "id": "npc:unova:route-10:chester",
       "name": "Veteran Chester",
       "team": [
         {
-          "species": null,
+          "species": "Beartic",
           "level": 39
         },
         {
-          "species": null,
+          "species": "Seismitoad",
+          "level": 39
+        },
+        {
+          "species": "Escavalier",
           "level": 40
-        },
-        {
-          "species": null,
-          "level": 39
         }
       ],
       "listedReward": 2400,
       "rematchListed": false,
-      "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game",
-      "note": "Community post-story rerun guide reports 4,950 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "note": "Community post-story rerun guide reports 4,950 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/",
+      "sourcePriorLevels": [
+        39,
+        40,
+        39
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_10&oldid=65868"
     },
     {
       "id": "npc:unova:route-10:rival-cheren",

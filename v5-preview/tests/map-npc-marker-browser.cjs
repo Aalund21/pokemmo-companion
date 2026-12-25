@@ -136,7 +136,12 @@ const {chromium}=require('playwright');
      ['101:actor:1',/Basculin trader[\s\S]+Minccino[\s\S]+red-striped Basculin/],
      ['102:actor:0',/Move Tutor[\s\S]+later Move Master guide/],
      ['118:actor:0',/Former Team Rocket member’s wife[\s\S]+winter/],
-     ['377:actor:0',/Harvesting Tool seller[\s\S]+extract seeds from berries/]
+     ['377:actor:0',/Harvesting Tool seller[\s\S]+extract seeds from berries/],
+     ['110:actor:1',/Youngster \(Aerial Ace hint\)[\s\S]+south end of the runway/],
+     ['258:actor:0',/Fisherman \(Dive Balls\)[\s\S]+two Dive Balls/],
+     ['56:actor:7',/Iris[\s\S]+Yache Berry/],
+     ['43:actor:2',/Studio NPC \(berry choice\)[\s\S]+requested Pokémon type/]
+
 
 
     ]){

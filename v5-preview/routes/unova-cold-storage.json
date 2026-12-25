@@ -143,18 +143,18 @@
       "name": "Youngster Kenneth",
       "team": [
         {
-          "species": null,
+          "species": "Whirlipede",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Karrablast",
           "level": 24
         }
       ],
       "listedReward": 384,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Exterior",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Whirlipede, Karrablast. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -166,25 +166,27 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cold_Storage&oldid=61109",
+      "sourceTableSection": "Exterior"
     },
     {
       "id": "npc:unova:cold-storage:youngster-albert",
       "name": "Youngster Albert",
       "team": [
         {
-          "species": null,
+          "species": "Joltik",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Dwebble",
           "level": 24
         }
       ],
       "listedReward": 384,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Exterior",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Joltik, Dwebble. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -196,25 +198,27 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cold_Storage&oldid=61109",
+      "sourceTableSection": "Exterior"
     },
     {
       "id": "npc:unova:cold-storage:worker-eddie",
       "name": "Worker Eddie",
       "team": [
         {
-          "species": null,
+          "species": "Pansage",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 24
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Exterior",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Pansage, Timburr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -226,44 +230,48 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cold_Storage&oldid=61109",
+      "sourceTableSection": "Exterior"
     },
     {
       "id": "npc:unova:cold-storage:worker-victor",
       "name": "Worker Victor",
       "team": [
         {
-          "species": null,
+          "species": "Pansear",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 24
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Building"
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
+      "floor": "Storage Building",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cold_Storage&oldid=61109",
+      "sourceTableSection": "Storage Building"
     },
     {
       "id": "npc:unova:cold-storage:worker-glenn",
       "name": "Worker Glenn",
       "team": [
         {
-          "species": null,
+          "species": "Panpour",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 24
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Storage Building",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Panpour, Timburr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -275,21 +283,23 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cold_Storage&oldid=61109",
+      "sourceTableSection": "Storage Building"
     },
     {
       "id": "npc:unova:cold-storage:worker-filipe",
       "name": "Worker Filipe",
       "team": [
         {
-          "species": null,
+          "species": "Gurdurr",
           "level": 25
         }
       ],
       "listedReward": 1000,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Storage Building",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Gurdurr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -300,25 +310,27 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cold_Storage&oldid=61109",
+      "sourceTableSection": "Storage Building"
     },
     {
       "id": "npc:unova:cold-storage:worker-patton",
       "name": "Worker Patton",
       "team": [
         {
-          "species": null,
+          "species": "Vanillite",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 24
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Storage Building",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Vanillite, Timburr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -330,29 +342,31 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cold_Storage&oldid=61109",
+      "sourceTableSection": "Storage Building"
     },
     {
       "id": "npc:unova:cold-storage:worker-ryan",
       "name": "Worker Ryan",
       "team": [
         {
-          "species": null,
+          "species": "Vanillite",
           "level": 24
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 23
         },
         {
-          "species": null,
+          "species": "Timburr",
           "level": 23
         }
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
-      "rewardStatus": "Source-listed payout; verify in game",
+      "teamStatus": "PokeMMO community source-listed species and levels; exact current teams, moves, abilities and held items are not independently verified.",
+      "rewardStatus": "Source-listed reward; current payout and eligibility may differ.",
       "floor": "Storage Building",
       "note": "Historical unordered composition lead (not exact slot pairing or current roster): Timburr, Timburr, Vanillite. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "historicalRosterReference": {
@@ -365,7 +379,9 @@
         "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cold_Storage&oldid=61109",
+      "sourceTableSection": "Storage Building"
     },
     {
       "id": "npc:unova:cold-storage:grunt-1",
