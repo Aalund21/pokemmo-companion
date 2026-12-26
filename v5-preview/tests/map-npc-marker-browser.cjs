@@ -497,6 +497,9 @@ const {chromium}=require('playwright');
     // Story role identity is matched to the original actor, not every resident.
     const storyActors=require('../beta-map-content-links.cjs').regionalActorRecords;
     for(const [code,region,section,name,group,markerKey,bounds,pattern] of [
+     ['BPEE','Hoenn','0_26','Route 111','Route 111','object0',[0,0,64,160],/Winstrate Victor[\s\S]+Four consecutive[\s\S]+1\. Winstrate Victor[\s\S]+2\. Winstrate Victoria[\s\S]+3\. Winstrate Vivi[\s\S]+4\. Winstrate Vicky[\s\S]+Meditite/],
+     ['BPEE','Hoenn','24_13','Jagged Pass','Jagged Pass','object4',[0,0,30,46],/Team Magma Grunt[\s\S]+Numel[\s\S]+Poochyena/],
+     ['BPEE','Hoenn','0_3','Rustboro City','Rustboro City','object13',[0,0,40,60],/Rival Brendan \/ May[\s\S]+Starter: Treecko/],
      ['BPEE','Hoenn','0_2','Mauville City','Mauville City','object5',[0,0,40,20],/Wally[\s\S]+Story interaction[\s\S]+Wattson/],
      ['IPKE','Johto','189','Goldenrod Radio Tower · 5F','Goldenrod Radio Tower','o2',[0,0,16,18],/Executive Petrel[\s\S]+Story interaction[\s\S]+Basement Key/],
      ['IPKE','Johto','141','Blackthorn City · Gym','Blackthorn City','o0',[0,0,22,22],/Gym Leader Clair[\s\S]+Story interaction[\s\S]+Shrine Master/],
@@ -506,6 +509,7 @@ const {chromium}=require('playwright');
      ['IPKE','Johto','226','Olivine City · Pokémon Center 1F','Olivine City','o7',[0,0,1,1],/Beauty Charlotte[\s\S]+16/],
      ['CPUE','Sinnoh','110','Route 209 · Hearthome gate','Route 209','o1',[0,0,1,1],/Rival Barry[\s\S]+Piplup/],
      ['CPUE','Sinnoh','175','Pokémon League · North Pokémon Center 1F','Pokémon League','o5',[0,0,1,1],/Rival Barry[\s\S]+Piplup/],
+     ['BPRE','Kanto','3_41','Route 22','Route 22','object0',[0,0,48,24],/Rival Gary \(Route 22\)[\s\S]+Two separate visits[\s\S]+Rival Gary \(optional\)[\s\S]+Rival Gary \(required\)/],
      ['BPRE','Kanto','1_89','Pokémon Tower · 2F','Pokémon Tower','object0',[0,0,24,18],/Rival Gary[\s\S]+(Bulbasaur|Charmander|Squirtle)/],
      ['BPRE','Kanto','35_0','Four Island · Pokémon Day Care','Four Island','object0',[0,0,12,9],/Day Care attendant[\s\S]+separate from breeding/],
      ['BPRE','Kanto','3_15','Four Island','Four Island','object0',[0,0,48,40],/Pokémon breeder[\s\S]+consumes the parents/],
@@ -542,6 +546,52 @@ const {chromium}=require('playwright');
        assert.equal(await card.count(),0);
       }else await read(/What happens here hasn’t been verified yet/);
       await page.evaluate(()=>storyNPCView.dispose());
+    }
+    // Repeated original interviewer phases stay on two tiles and open the same card.
+    {
+     const section='0_26',rows=storyActors.filter(r=>r.actorAliasGroup==='hoenn-route-111-interviewers');
+     const actors=rows.map(r=>regionalMarkerAnnotation('BPEE',section,{...r,trainerId:r.originalTrainerId}));
+     assert.equal(actors.length,6);
+     await page.evaluate(({section,actors})=>{
+      document.querySelector('main').replaceChildren();
+      const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:'Route 111'},groups:{'Route 111':[section]},unit:1};
+      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'BPEE',sectionId:section,payload:{sectionId:section,region:'BPEE',section:{bounds:[0,0,40,140],cells:[{x:0,z:0,w:40,h:140}],markers:actors},images:{}}}));
+      window.interviewerView=api.mount({host:document.querySelector('main'),regionName:'Hoenn',release,directory,client,onBack:()=>{},onLegacy:()=>{}});
+      return interviewerView.open(section);
+     },{section,actors});
+     await page.getByRole('heading',{name:'Route 111 · 0_26'}).waitFor();
+     const buttons=page.getByRole('button',{name:'Inspect Interviewer Gabby and Ty',exact:true});
+     assert.equal(await buttons.count(),2);
+     // Adjacent actors can have overlapping SVG group bounds. Click the actual
+     // distinct native-tile hit rectangles, rather than the group's bounding box.
+     const positions=await buttons.locator('rect[pointer-events="fill"][stroke-width="0"]').evaluateAll(nodes=>nodes.map(n=>[Number(n.getAttribute('x')),Number(n.getAttribute('y')),Number(n.getAttribute('width')),Number(n.getAttribute('height'))]).sort((a,b)=>a[0]-b[0]));
+     assert.deepEqual(positions,[[13,86,1,1],[14,86,1,1]]);
+     // A tall route is initially fitted at only a few CSS pixels per tile.
+     // Use the actual map zoom before testing adjacent, one-tile touch targets.
+     const viewport=page.getByRole('group',{name:'Map viewport, drag to pan or pinch to zoom'});
+     await viewport.scrollIntoViewIfNeeded();
+     for(let n=0;n<2;n++){
+      const before=await viewport.getAttribute('viewBox');
+      await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+      await page.waitForFunction(old=>document.querySelector('svg[aria-label="Map viewport, drag to pan or pinch to zoom"]').getAttribute('viewBox')!==old,before);
+     }
+     for(let n=0;n<2;n++){
+      const tile=buttons.nth(n).locator('rect[pointer-events="fill"][stroke-width="0"]');
+      // Zoom controls can scroll the top of a tall page back into view.
+      // Scroll the target into the actual browser viewport before hit-testing.
+      await tile.scrollIntoViewIfNeeded();
+      const point=await tile.evaluate(el=>{
+       const box=el.getBoundingClientRect(),x=box.left+box.width/2,y=box.top+box.height/2;
+       const hit=document.elementFromPoint(x,y);
+       const svg=el.ownerSVGElement,view=svg.getBoundingClientRect();
+       return {x,y,correct:hit===el,expected:el.outerHTML,hit:hit?.outerHTML.slice(0,350),box:box.toJSON(),view:view.toJSON(),viewBox:svg.getAttribute('viewBox'),screen:[innerWidth,innerHeight]};
+      });
+      assert.ok(point.correct,'Zoomed tile center must hit the exact adjacent actor: '+JSON.stringify(point));
+      await page.mouse.click(point.x,point.y);
+      await read(/Interviewer Gabby and Ty[\s\S]+Magnemite[\s\S]+Whismur/);
+     }
+     await page.evaluate(()=>interviewerView.dispose());
     }
     // A separately named Sinnoh Day Care room still resolves only its
     // Solaceon Town service card, never an unrelated town interaction.

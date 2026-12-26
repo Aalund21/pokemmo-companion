@@ -1226,7 +1226,15 @@
     el('strong',title,info);
     el('span',' · Tile '+m.x+', '+m.z,info);
    }
+   const displayedActorAliases=new Set();
    for(const m of nativeMarkers){
+    // Conditional original variants of the same reviewed actor can share a tile.
+    // Keep distinct positions and distinct identities; never collapse generic NPCs.
+    if(m.referenceCandidate===true&&m.referenceTrainer===true&&m.referenceMapOnly===true&&m.referenceKind==='interaction'&&typeof m.referenceActorAliasGroup==='string'){
+     const alias=JSON.stringify([m.referenceActorAliasGroup,m.referenceLabel,m.referenceSource,m.x,m.z,m.graphics]);
+     if(displayedActorAliases.has(alias))continue;
+     displayedActorAliases.add(alias);
+    }
     // Hide the reviewed moving actor's off-scene staging tile in Guide;
     // its sprite appears below the map instead. Normal map stays unchanged.
     if(m===sceneActor||m===sceneAlternate||m.referenceInactiveTide===true||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
@@ -1243,10 +1251,10 @@
     const mapAction=coincident.length>1&&coincident.includes(m)&&npc?.choose&&coincident.every(n=>markerReferenceArea(regionName,id,group,label(id),n,directory)===selectedScope)?()=>npc.choose(selectedScope,coincident.map(n=>cardMarker(n,spriteFor(n),n.referenceLabel||n.nativeItemName))):action;
     g.onclick=mapAction;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapAction()}};
     draw('title',{},g).textContent=markerTitle;
-    if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src},g);
+    if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src,...(m.referenceActorAliasGroup?{'pointer-events':'none'}:{})},g);
     const itemType=root.V5MapNpcCard?.itemKind?.(m);
     if(itemType&&(!sp||!imageUrl(sp.src)||itemType==='hidden'))draw('circle',{cx:px,cy:py,r:.23,fill:itemType==='hidden'?'none':'#f8cb64',stroke:itemType==='hidden'?'#e9e9e9':'#302b23','stroke-width':.10,'pointer-events':'none','data-map-item-kind':itemType},g);
-    draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':'all',...(warp?{'data-native-exit':'true'}:{})},g);
+    draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':m.referenceActorAliasGroup?'fill':'all',...(m.referenceActorAliasGroup?{'stroke-width':0}:{}),...(warp?{'data-native-exit':'true'}:{})},g);
    }
    exploreArea(id,group,markers);
    const exit=guideTargets?.goal?.kind==='exits';
