@@ -527,6 +527,9 @@ const {chromium}=require('playwright');
     const storyActors=require('../beta-map-content-links.cjs').regionalActorRecords;
     for(const [code,region,section,name,group,markerKey,bounds,pattern] of [
      ['BPEE','Hoenn','0_26','Route 111','Route 111','object0',[0,0,64,160],/Winstrate Victor[\s\S]+Four consecutive[\s\S]+1\. Winstrate Victor[\s\S]+2\. Winstrate Victoria[\s\S]+3\. Winstrate Vivi[\s\S]+4\. Winstrate Vicky[\s\S]+Meditite/],
+     ['BPRE','Kanto','8_2','Lavender Town · Volunteer Pokémon house','Lavender Town','object0',[0,0,12,9],/(?=[\s\S]*Mr\. Fuji)(?=[\s\S]*Poké Flute)/],
+     ['CPUE','Sinnoh','200','Valley Windworks','Valley Windworks','o0',[7,20,8,21],/(?=[\s\S]*Galactic Grunt)(?=[\s\S]*Exterior)/],
+     ['IPKE','Johto','340','Bell Tower · Roof','Bell Tower','o5',[0,0,1,1],/(?=[\s\S]*Ho-Oh boss encounter)(?=[\s\S]*Ho-Oh)/],
      ['CPUE','Sinnoh','433','Solaceon Town','Solaceon Town','o8',[17, 20, 19, 21],/(?=[\s\S]*Ruin Maniac)(?=[\s\S]*Pokémon History)/],
      ['BPEE','Hoenn','6_0','Verdanturf Town · Battle Tent','Verdanturf Town','object1',[0,0,13,10],/Battle Tent girl \(Charm\)[\s\S]+TM - Charm[\s\S]+Talk to girl/],
      ['CPUE','Sinnoh','379','Grand Lake · Northeast bungalow','Grand Lake','o0',[0,0,1,1],/Bungalow Rich Boy \(Coin Toss\)[\s\S]+Coin Toss[\s\S]+Northeast bungalow[\s\S]+Rock Climb/],
@@ -557,7 +560,7 @@ const {chromium}=require('playwright');
       const m={key:rec.key,type:rec.type,script:rec.script,x:rec.x,z:rec.z,graphics:rec.graphics,role:rec.role};
       const actor=regionalMarkerAnnotation(code,section,m);
       // These DS fixtures use actual recovered chunk bounds, not tile bounds.
-      const unit=(code==='IPKE'&&['38','75','226','248'].includes(section)||code==='CPUE'&&['110','175','379','433'].includes(section))?32:1;
+      const unit=(code==='IPKE'&&['38','75','226','248','340'].includes(section)||code==='CPUE'&&['110','175','379','200','433'].includes(section))?32:1;
       const other=regionalMarkerAnnotation(code,section,{...m,key:'object99',x:bounds[2]*unit-2,z:bounds[3]*unit-2});
       await page.evaluate(({code,region,section,name,group,bounds,unit,actor,other})=>{
        document.querySelector('main').replaceChildren();
@@ -1203,6 +1206,9 @@ const {chromium}=require('playwright');
      ["BPEE","Hoenn","Slateport City","slateport-aqua-first","9_8","Slateport City","Slateport City · Oceanic Museum 2F"],
      ["BPEE","Hoenn","Slateport City","slateport-aqua-second","9_8","Slateport City","Slateport City · Oceanic Museum 2F"],
      ["BPEE","Hoenn","Seafloor Cavern","seafloor-archie-scene","24_36","Seafloor Cavern","Seafloor Cavern · Room 9"],
+     ["BPRE", "Kanto", "Route 22", "late-rival-scene", "3_41", "Route 22", "Route 22"],
+     ["CPUE", "Sinnoh", "Jubilife City", "jubilife-galactic-scene", "3", "Jubilife City", "Jubilife City"],
+     ["IPKE", "Johto", "Bell Tower", "ho-oh-roof-scene", "340", "Bell Tower", "Bell Tower · Roof"],
      ["BPEE", "Hoenn", "Mossdeep City", "npc:hoenn:mossdeep-city:gym-leader-tate-and-liza", "14_0", "Mossdeep City", "Mossdeep City · Gym"],
      ["IPKE", "Johto", "Route 37", "npc:johto:route-37:twins-tori-til", "41", "Route 37", "Route 37"],
      ["CPUE", "Sinnoh", "Route 210", "npc:sinnoh:route-210:double-team-zac-jen", "363", "Route 210", "Route 210"],
@@ -1217,13 +1223,13 @@ const {chromium}=require('playwright');
       const alt=goal.alternateKey?{key:goal.alternateKey,type:'object',script:goal.alternateScript,graphics:goal.alternateGraphics,x:goal.alternateX,z:goal.alternateZ,...(goal.alternateNativeTrainerName?{nativeTrainerName:goal.alternateNativeTrainerName,nativeTrainerClass:goal.alternateNativeTrainerClass}:{})}:null;
       const trigger=goal.triggerKey?{type:'coordinate',key:goal.triggerKey,script:goal.triggerScript,variable:goal.triggerVariable,value:goal.triggerValue,x:goal.triggerX,z:goal.triggerZ,width:goal.triggerWidth,length:goal.triggerLength}:null;
       const markers=alt?[actor,alt]:trigger?[actor,trigger]:[actor],sprites={[goal.appearanceGraphics]:sprite,...(alt?{[goal.alternateGraphics]:sprite}:{})};
-      const soup=goal.appearanceGiftId?{bounds:[4,23,6,25],cells:[{x:4,z:23},{x:5,z:23},{x:4,z:24},{x:5,z:24}]}:goal.triggerKey==='c1'?{bounds:[16,12,18,13],cells:[{x:16,z:12},{x:17,z:12}]}:goal.triggerKey==='c0'?{bounds:[0,0,2,2],cells:[{x:0,z:0},{x:1,z:0},{x:0,z:1},{x:1,z:1}]}:directory.unit===1?{bounds:[0,0,30,46],cells:[{x:0,z:0,w:30,h:46}]}:{bounds:[0,0,3,2],cells:[{x:0,z:0}]};
+      const soup=goal.appearanceGiftId||goal.id==='jubilife-galactic-scene'?{bounds:[4,23,6,25],cells:[{x:4,z:23},{x:5,z:23},{x:4,z:24},{x:5,z:24}]}:goal.triggerKey==='c1'?{bounds:[16,12,18,13],cells:[{x:16,z:12},{x:17,z:12}]}:goal.triggerKey==='c0'?{bounds:[0,0,2,2],cells:[{x:0,z:0},{x:1,z:0},{x:0,z:1},{x:1,z:1}]}:directory.unit===1?{bounds:[0,0,30,46],cells:[{x:0,z:0,w:30,h:46}]}:{bounds:[0,0,3,2],cells:[{x:0,z:0}]};
       const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{...soup,complete_terrain:true,markers},images:{},sprites:{[code]:sprites}}}));
       window.sceneRoomView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal,roomRelease:release},onBack:()=>{},onLegacy:()=>{}});return sceneRoomView.open(section);
      },{code,region,section,group,label,goal});
      await page.getByText(goal.roomOnly?'Reference room; current access and exact walking path unverified.':'Moving story scene; exact position and walk unverified.',{exact:false}).waitFor();
-     await page.getByAltText(goal.appearanceName+' · original map appearance',{exact:true}).waitFor();
-     if(goal.alternateName)await page.getByAltText(goal.alternateName+' · original map appearance',{exact:true}).waitFor();
+     await page.getByAltText(goal.appearanceName+' · original map appearance',{exact:true}).first().waitFor();
+     if(goal.alternateName)await page.getByAltText(goal.alternateName+' · original map appearance',{exact:true}).last().waitFor();
      assert.equal(await page.locator('[data-guide-scene-appearance]').count(),goal.alternateName?2:1);
      if(goal.triggerKey){
       const band=page.locator('[data-guide-scene-trigger]');await band.waitFor();

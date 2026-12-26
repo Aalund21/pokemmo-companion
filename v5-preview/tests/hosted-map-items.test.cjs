@@ -304,9 +304,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,2042);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1497);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1441);
+ assert.equal(regionalActorRecords.length,2045);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1499);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1443);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -534,7 +534,7 @@ test('area-indexed actor links are identical to exact full-registry filtering, i
   const services=regionalServiceReferences(route),areaNpcs=[...(route?.npcs||[]),...services];
   for(const r of regionalActorRecords){
    if(r.serviceKind&&!services.some(n=>n.id===r.npcId))continue;
-   if(r.code!==code||r.area!==route.name||(r.trainerId&&(route.trainers||[]).filter(t=>t.id===r.trainerId).length!==1)||!r.giftIds.every(id=>(route.items||[]).filter(i=>i.kind==='gift'&&i.id===id&&!i.identityUnknown&&!i.stageUnresolved).length===1))continue;
+   if(r.code!==code||r.area!==route.name||(r.trainerId&&(route.trainers||[]).filter(t=>t.id===r.trainerId).length!==1)||!r.giftIds.every(id=>{const rows=(route.items||[]).filter(i=>i.id===id);if(rows.length!==1||rows[0].identityUnknown||rows[0].stageUnresolved||rows[0].reportedUnavailable===true)return false;const item=rows[0];return item.kind==='gift'||r.storyReward===true&&route.id==='kanto:lavender-town'&&id==='poke-flute'&&item.kind==='reward'&&item.name==='Poké Flute'&&item.location==='Mr. Fuji after completing Pokémon Tower';}))continue;
    if(r.trainerSignature){const q=r.trainerSignature,ts=(route.trainers||[]).filter(t=>t.id.includes('grunt')&&(t.floor??null)===(q.floor??null)&&t.listedReward===q.reward&&JSON.stringify(t.team?.map(p=>p.level))===JSON.stringify(q.levels));if(ts.length!==1||ts[0].id!==r.trainerId||ts[0].name!==q.name)continue;}
    if(r.reviewedTrainerIdentity){const q=r.reviewedTrainerIdentity,ts=(route.trainers||[]).filter(t=>t.name===q.name&&(t.floor??null)===q.floor);if(ts.length!==1||ts[0].id!==r.trainerId||ts[0].identityUnknown||ts[0].stageUnresolved)continue;}
    if(r.npcId&&(r.trainerId||r.giftIds.length||r.shopName||areaNpcs.filter(n=>n.id===r.npcId&&n.name===r.name&&typeof n.role==='string'&&n.role.trim()&&typeof n.location==='string'&&n.location.trim()&&typeof n.source==='string'&&n.source===r.source&&Array.isArray(n.itemIds)&&n.itemIds.length===0).length!==1||areaNpcs.filter(n=>n.id===r.npcId).length!==1))continue;
@@ -2212,9 +2212,9 @@ test('all 50 source-reviewed mandatory item/trainer objectives now have a map de
  const iron=lookup('Iron Island','Sinnoh');assert.equal(M.guideObjectiveDescriptor(iron,JSON.stringify([iron.routeId,'items','hidden-iron-plate'])),null);
 });
 
-test('38 additional original Rocket and Galactic references require unique exact source roster signatures',()=>{
+test('39 additional original Rocket and Galactic references require unique exact source roster signatures',()=>{
  const fs=require('node:fs'),R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),bundle=fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(bundle),routes=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
- const records=R.regionalActorRecords.filter(r=>r.trainerSignature);assert.equal(records.length,38);assert.equal(new Set(records.map(r=>r.trainerId)).size,38);
+ const records=R.regionalActorRecords.filter(r=>r.trainerSignature);assert.equal(records.length,39);assert.equal(new Set(records.map(r=>r.trainerId)).size,39);
  for(const r of records){const ref=lookup(r.area,{BPRE:'Kanto',IPKE:'Johto',CPUE:'Sinnoh'}[r.code]),route=routes.find(x=>x.id===ref.routeId),m=R.regionalMarkerAnnotation(r.code,r.section,{...r,...(r.originalTrainerId!==undefined?{trainerId:r.originalTrainerId}:{})}),marker={...m,type:'regional',sectionId:r.section},key=r.section+':'+r.key,t=ref.trainers.find(t=>t.id===r.trainerId);
   assert.equal(m.referenceMapOnly,true);assert.equal(Q.regionalInteractionCandidate(marker,ref).trainer.id,r.trainerId);assert.equal(Q.trainerSignatureMatch(ref.trainers,r.trainerId,r.trainerSignature),true);
   if(r.originalTrainerId!==undefined){assert.equal(R.regionalMarkerAnnotation(r.code,r.section,{...r,trainerId:r.originalTrainerId+1}).referenceCandidate,undefined);assert.equal(R.regionalMarkerAnnotation(r.code,r.section,{...r,trainerId:undefined}).referenceCandidate,undefined);}
@@ -3232,4 +3232,34 @@ test('35 exact paired trainer scenes open one reference room and two appearances
   assert.equal(Q.guideObjectiveDescriptor(missing,key),null,id);assert.equal(Q.guideObjectiveDescriptor(missing,JSON.stringify([rid,'rooms',id])),null,id);
   const stale={...ref,trainers:ref.trainers.map(t=>t.id===id?{...t,identityUnknown:true}:t)};assert.equal(Q.guideObjectiveDescriptor(stale,key),null,id);
  }
+});
+
+test('Fuji preserves the exact existing story reward and guide target without creating a duplicate gift objective',()=>{
+ const fs=require('node:fs'),R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),route=require('../routes/kanto-lavender-town.json'),ref=createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'))('Lavender Town','Kanto');
+ const item=route.items.find(x=>x.id==='poke-flute'),r=R.regionalActorRecords.find(x=>x.storyReward);assert.equal(item.kind,'reward');
+ assert.equal(route.items.filter(x=>x.id===item.id).length,1);assert.equal(ref.gifts.filter(x=>x.id===item.id).length,1);assert.equal(ref.collectibles.some(x=>x.id===item.id),false);
+ const m=R.regionalMarkerAnnotation(r.code,r.section,r),card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:r.section},ref),d=Q.guideObjectiveDescriptor(ref,JSON.stringify([route.id,'items',item.id]));
+ assert.equal(card.gifts[0].kind,'reward');assert.equal(d.key,'object0');assert.equal(d.section,'8_2');assert.equal(Q.guideObjectiveMarker(d,r.section,[m]).referenceMapOnly,true);
+ for(const items of [[],[item,item],[{...item,location:'Unknown'}],[{...item,reportedUnavailable:true}],[{...item,kind:'item'}]])assert.equal(R.regionalInteractionLinks({...route,items})['8_2:object0'],undefined);
+});
+test('Ho-Oh story opens the roof and shows the Kimono Girl appearance rather than pointing at the boss as the trigger',()=>{
+ const fs=require('node:fs'),R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),ref=createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'))('Bell Tower','Johto');
+ const id='npc:johto:bell-tower:roof-ho-oh-boss-encounter',r=R.regionalActorRecords.find(x=>x.trainerId===id),g=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',id])),m=R.regionalMarkerAnnotation(r.code,r.section,r);
+ assert.equal(g.kind,'rooms');assert.equal(g.section,'340');assert.equal(V.guideRoomSection({names:{340:'Bell Tower · Roof'},groups:{'Bell Tower':['340']}},g,Q.guideRoomMatch),'340');assert.equal(Q.guideObjectiveMarker(g,'340',[m]),null);
+ const actor={key:'o0',type:'object',script:2,graphics:232,x:15,z:18,movement:0,flag:580};
+ assert.equal(Q.guideRoomAppearance(g,'340',[actor]),actor);assert.equal(Q.guideRoomAppearance(g,'340',[{...actor,flag:0}]),null);assert.equal(Q.guideRoomAppearance(g,'340',[actor,actor]),null);
+ assert.equal(Q.guideObjectiveDescriptor({...ref,trainers:[]},JSON.stringify([ref.routeId,'trainers',id])),null);
+ const card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:r.section},ref);assert.equal(card.trainer.battlePhases.length,2);assert.equal(card.gifts.length,0);
+});
+
+test('late Route 22 and Jubilife story references resolve exact conditional and grouped actors as scene previews only',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ const k=lookup('Route 22','Kanto'),key=JSON.stringify([k.routeId,'trainers','npc:kanto:route-22:gary-late']),g=Q.guideObjectiveDescriptor(k,key);
+ assert.equal(g.kind,'rooms');assert.equal(g.section,'3_41');const rival={key:'object0',type:'object',script:'unresolved',graphics:72,x:25,z:4,movement:10,flag:79};
+ assert.equal(Q.guideRoomAppearance(g,'3_41',[rival]),rival);assert.equal(Q.guideObjectiveMarker(g,'3_41',[rival]),null);
+ assert.equal(Q.guideObjectiveDescriptor({...k,mapInteractionLinks:{}},key),null);assert.equal(Q.guideObjectiveDescriptor({...k,trainers:k.trainers.slice(0,1)},key),null);
+ const s=lookup('Jubilife City','Sinnoh'),ids=['npc:sinnoh:jubilife:grunt-1','npc:sinnoh:jubilife:grunt-2'],keys=ids.map(id=>JSON.stringify([s.routeId,'trainers',id])),scene=Q.guideObjectiveDescriptor(s,keys[0]);assert.deepEqual(scene,Q.guideObjectiveDescriptor(s,keys[1]));
+ assert.equal(scene.section,'3');const a={key:'o17',type:'object',script:0,graphics:124,x:174,z:739,movement:17,flag:412},b={...a,key:'o18',z:740};
+ assert.equal(Q.guideRoomAppearance(scene,'3',[a,b]),a);assert.equal(Q.guideRoomAlternateAppearance(scene,'3',[a,b]),b);assert.equal(Q.guideObjectiveMarker(scene,'3',[a,b]),null);
+ assert.equal(Q.guideObjectiveDescriptor({...s,trainers:s.trainers.filter(t=>t.id!==ids[1])},keys[0]),null);
 });
