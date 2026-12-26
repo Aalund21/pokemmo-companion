@@ -24,7 +24,7 @@ function npcRouteButton(r,i,target){
  return '<button type="button" data-npc-reward-route="'+esc(JSON.stringify([r.id,i.id,target]))+'">Plan travel</button>';
 }
 function pokemonRewardRequestPanel(r,i){
- return A.pokemonRewardRequests(rs,r.id,i.id).map(q=>'<div><b>Pokémon request</b><p>'+esc(q.condition)+'</p><small>Verify actual eligibility in game; seeing or catching a species does not prove that the requested individual qualifies.</small> '+L(q.source,'Source')+q.species.map(name=>'<p><button type="button" data-pokemon-reward-species="'+esc(JSON.stringify([r.id,i.id,name]))+'">Find '+esc(name)+' in Pokédex</button></p>').join('')+'</div>').join('');
+ return A.pokemonRewardRequests(rs,r.id,i.id).map(q=>'<div><b>Pokémon request</b><p>'+esc(q.condition)+'</p>'+(q.rewardIdentityUnverified===true?'<p><small>Reward identity is disputed; verify the dialogue in game. This request does not confirm a collectible.</small></p>':'')+'<small>Verify actual eligibility in game; seeing or catching a species does not prove that the requested individual qualifies.</small> '+L(q.source,'Source')+q.species.map(name=>'<p><button type="button" data-pokemon-reward-species="'+esc(JSON.stringify([r.id,i.id,name]))+'">Find '+esc(name)+' in Pokédex</button></p>').join('')+'</div>').join('');
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-pokemon-reward-species]');if(!b||sub!=='Route library')return;

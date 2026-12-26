@@ -852,7 +852,7 @@
       "name": "Kirk (Shuckie)",
       "location": "Kirk’s house, Cianwood City",
       "kind": "Pokémon loan",
-      "role": "Talk to Kirk about taking care of his Shuckle, nicknamed Shuckie. This is a reported safekeeping handoff, not a wild encounter. The exact party-space and return conditions have not been verified.",
+      "role": "Talk to Kirk about taking care of his Shuckle, nicknamed Shuckie. This is a reported safekeeping handoff, not a wild encounter. The source lists Berry Juice held by Shuckie, not a separate gift from talking to Kirk. The current held item, party-space and return conditions have not been verified.",
       "itemIds": [],
       "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
       "verification": "Source-listed PokeMMO NPC reference, also documented by the PokeMMO Wiki. Exact actor tile and current handoff conditions not independently verified."

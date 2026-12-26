@@ -81,6 +81,11 @@
       "quantity": null,
       "requires": null,
       "requirementsUnknown": true,
+      "identityUnknown": true,
+      "availabilityDisputed": true,
+      "availabilitySource": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "availabilityReviewed": "2026-12-26",
+      "availabilityNote": "The original Black/White Rotom held this item; the PokeMMO walkthrough instead reports Klang for Ditto. Current held item and trade identity are unverified.",
       "note": "Item table says Rotom; prose says Klang-for-Ditto. Conflicting trade identity; verify before claiming reward."
     }
   ],

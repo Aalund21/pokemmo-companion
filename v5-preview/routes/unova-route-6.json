@@ -67,7 +67,13 @@
       "kind": "gift",
       "location": "Scientist; show all seasonal Deerling forms",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "identityUnknown": true,
+      "availabilityDisputed": true,
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1940726",
+      "availabilityReviewed": "2026-12-26",
+      "availabilityNote": "One PokeMMO walkthrough lists a Moon Stone, another a Leaf Stone. The scientist is mapped; the exact current reward is not confirmed. Do not count both.",
+      "note": "Show the four seasonal Deerling forms; reward identity under review (Leaf Stone versus Moon Stone)."
     },
     {
       "id": "shiny",

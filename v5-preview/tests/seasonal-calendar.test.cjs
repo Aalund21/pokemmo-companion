@@ -22,7 +22,7 @@ test('all 15 indexed seasonal editions have an official source and coherent wind
     assert.ok(e.start <= e.end);
     if(e.claimEnd) assert.ok(e.claimEnd>e.end);
     assert.ok(e.activities);
-    if(e.name!=='Christmas 2026')assert.ok(e.guide);
+    assert.ok(e.guide);
   }
   assert.deepEqual(buckets,{Halloween:5,'Lunar New Year':4,Christmas:5,'10th Anniversary':1});
   assert.match(visibleMonth(2026,2), /March 6, 2026/);
@@ -89,4 +89,17 @@ test('Christmas 2026 official dates, precise bonus scope, and cross-year window 
  assert.deepEqual(reference.currentHolidays(2027,history,'2027-01-12')[2].editions,[]);
  assert.match(e.claim,/approximate calendar window/);assert.match(e.claim,/Costumed swarm catches are not eligible/);
  assert.match(visibleMonth(2027,0),/Christmas 2026/);
+});
+
+
+test('Christmas community walkthrough stays edition-specific and explicitly unverified',()=>{
+ const e=history.find(x=>x.name==='Christmas 2026');
+ assert.deepEqual(e.guide,['202257-xmas-2026-the-ultimate-christmas-event-guide/','Community Christmas guide (work in progress)']);
+ const wiki=reference.wikiArchive(helpers), key=reference.editionKey(e);
+ const body=wiki.split('data-season-edition="'+key+'"')[1].split('</details>')[0];
+ assert.equal(body.split('202257-xmas-2026-the-ultimate-christmas-event-guide/').length,2);
+ assert.ok(body.indexOf('Official patch notes')<body.indexOf('Community Christmas guide (work in progress)'));
+ assert.match(body,/Part 2 and exact den locations are not confirmed/);
+ assert.match(body,/Claim only:/);
+ assert.deepEqual(history.find(x=>x.name==='Christmas 2025').guide,['194733-xmas-2025-the-ultimate-christmas-event-guide/','Community Christmas guide']);
 });
