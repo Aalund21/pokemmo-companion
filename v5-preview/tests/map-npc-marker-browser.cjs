@@ -155,6 +155,11 @@ const {chromium}=require('playwright');
      ['270:actor:0',/Team Plasma scientist \(PC room\)[\s\S]+third-floor PC to change your party/],
      ['270:actor:1',/Team Plasma scientist \(PC room\)[\s\S]+third-floor PC to change your party/],
      ['321:actor:4',/Child \(Heal Ball gift\)[\s\S]+Finish the Wellspring Cave rescue/],
+     ['263:actor:0',/Shadow Triad \(three Orbs\)[\s\S]+Adamant Orb[\s\S]+Lustrous Orb[\s\S]+Griseous Orb/],
+     ['263:actor:1',/Shadow Triad \(three Orbs\)[\s\S]+Adamant Orb[\s\S]+Lustrous Orb[\s\S]+Griseous Orb/],
+     ['263:actor:2',/Shadow Triad \(three Orbs\)[\s\S]+Adamant Orb[\s\S]+Lustrous Orb[\s\S]+Griseous Orb/],
+     ['144:actor:0',/N \(first-clear castle handoff\)[\s\S]+first story clear leads to N’s Castle, not an Alder battle/],
+     ['146:actor:0',/Team Plasma Grunt \(return to N’s Castle\)[\s\S]+lost the Zekrom battle/],
      ['417:actor:0',/Champion Cynthia[\s\S]+initial versus rematch stage is unverified[\s\S]+Garchomp[\s\S]+18-hour cooldown/],
      ['407:actor:7',/Gracidea giver[\s\S]+does not by itself unlock Sky Forme/],
      ['322:actor:0',/Nursery healer[\s\S]+heal your Pokémon/],
@@ -264,7 +269,7 @@ const {chromium}=require('playwright');
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Kanto')});
     const digActor=pickupRegistry.regionalActorRecords.find(r=>r.trainerId==='npc:kanto:cerulean-city:team-rocket-grunt');
     await page.evaluate(m=>testCard.open('Cerulean City',m),{...pickupRegistry.regionalMarkerAnnotation('BPRE','3_3',digActor),type:'regional',sectionId:'3_3'});
-    await read(/Team Rocket Grunt[\s\S]+TM - Dig as the post-battle reward[\s\S]+Battle/);
+    await read(/Team Rocket Grunt[\s\S]+TM - Dig as the post-battle reward[\s\S]+Battle[\s\S]+TM - Dig[\s\S]+Reward after defeating the Team Rocket Grunt/);
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',label:'Native object',section:'Route 3'}));
     await read(/What happens here hasn’t been verified yet/);
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',nativeTrainerName:'Selected Trainer',section:'Route 3'}));
@@ -511,6 +516,9 @@ const {chromium}=require('playwright');
     const storyActors=require('../beta-map-content-links.cjs').regionalActorRecords;
     for(const [code,region,section,name,group,markerKey,bounds,pattern] of [
      ['BPEE','Hoenn','0_26','Route 111','Route 111','object0',[0,0,64,160],/Winstrate Victor[\s\S]+Four consecutive[\s\S]+1\. Winstrate Victor[\s\S]+2\. Winstrate Victoria[\s\S]+3\. Winstrate Vivi[\s\S]+4\. Winstrate Vicky[\s\S]+Meditite/],
+     ['BPEE','Hoenn','6_0','Verdanturf Town · Battle Tent','Verdanturf Town','object1',[0,0,13,10],/Battle Tent girl \(Charm\)[\s\S]+TM - Charm[\s\S]+Talk to girl/],
+     ['CPUE','Sinnoh','379','Grand Lake · Northeast bungalow','Grand Lake','o0',[0,0,1,1],/Bungalow Rich Boy \(Coin Toss\)[\s\S]+Coin Toss[\s\S]+Northeast bungalow[\s\S]+Rock Climb/],
+     ['BPRE','Kanto','3_6','Celadon City','Celadon City','object6',[0,0,60,40],/Man across pond \(Softboiled\)[\s\S]+TM - Softboiled[\s\S]+north side of the pond[\s\S]+Surf/],
      ['IPKE','Johto','248','Team Rocket HQ','Team Rocket HQ','o8',[0,0,2,1],/Executive Ariana[\s\S]+B1F; original map room is B2F[\s\S]+Murkrow[\s\S]+Paired opponent[\s\S]+Grimer[\s\S]+Drowzee/],
      ['IPKE','Johto','248','Team Rocket HQ','Team Rocket HQ','o7',[0,0,2,1],/Rocket partner \(Ariana battle\)[\s\S]+B1F; original map room is B2F[\s\S]+Murkrow[\s\S]+Paired opponent[\s\S]+Grimer[\s\S]+Drowzee/],
      ['BPEE','Hoenn','24_13','Jagged Pass','Jagged Pass','object4',[0,0,30,46],/Team Magma Grunt[\s\S]+Numel[\s\S]+Poochyena/],
@@ -537,7 +545,7 @@ const {chromium}=require('playwright');
       const m={key:rec.key,type:rec.type,script:rec.script,x:rec.x,z:rec.z,graphics:rec.graphics,role:rec.role};
       const actor=regionalMarkerAnnotation(code,section,m);
       // These DS fixtures use actual recovered chunk bounds, not tile bounds.
-      const unit=(code==='IPKE'&&['38','75','226','248'].includes(section)||code==='CPUE'&&['110','175'].includes(section))?32:1;
+      const unit=(code==='IPKE'&&['38','75','226','248'].includes(section)||code==='CPUE'&&['110','175','379'].includes(section))?32:1;
       const other=regionalMarkerAnnotation(code,section,{...m,key:'object99',x:bounds[2]*unit-2,z:bounds[3]*unit-2});
       await page.evaluate(({code,region,section,name,group,bounds,unit,actor,other})=>{
        document.querySelector('main').replaceChildren();
@@ -545,7 +553,7 @@ const {chromium}=require('playwright');
        const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
        const client=api.createClient(async url=>{
         if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
-        return json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds,cells:section==='248'&&unit===32?[{x:0,z:0},{x:1,z:0}]:[{x:bounds[0],z:bounds[1],w:bounds[2]-bounds[0],h:bounds[3]-bounds[1]}],markers:[actor,other]},images:{}}});
+        return json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds,cells:section==='248'&&unit===32?[{x:0,z:0},{x:1,z:0}]:section==='379'&&unit===32?[{x:0,z:0}]:[{x:bounds[0],z:bounds[1],w:bounds[2]-bounds[0],h:bounds[3]-bounds[1]}],markers:[actor,other]},images:{}}});
        });
        window.storyNPCView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,onBack:()=>{},onLegacy:()=>{}});
        return storyNPCView.open(section);

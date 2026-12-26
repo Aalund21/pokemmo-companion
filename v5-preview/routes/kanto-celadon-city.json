@@ -137,6 +137,19 @@
       "requires": [],
       "floor": "Department Store roof",
       "requirementsUnknown": true
+    },
+    {
+      "id": "softboiled",
+      "name": "TM - Softboiled",
+      "kind": "gift",
+      "location": "Man on the north side of the pond; Surf from northeast of the Gym",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "note": "Older PokeMMO walkthroughs identify a TM gift; a 2019 move guide lists a tutor at the same actor. Confirm the current offer. The historical Cerulean entry is excluded, not a separate reward.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     }
   ],
   "trainers": [
