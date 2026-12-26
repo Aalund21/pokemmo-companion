@@ -447,3 +447,21 @@ test('three exact trainer actors combine their own source-listed story roles wit
   const wrong=Q.regionalInteractionCandidate({...m,key:'wrong'},ref);assert.equal(wrong,null);
  }
 });
+
+test('map API exposes only current exact trainer rematch reward leads, never collection pins',()=>{
+ const raw=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),read=createReferenceIndex(raw);
+ const r30=read('Route 30','Johto'),r45=read('Route 45','Johto');
+ const joey='npc:johto:route-30:joey',parry='npc:johto:route-45:hiker-parry',kenji='npc:johto:route-45:black-belt-kenji';
+ assert.deepEqual(Object.keys(r30.trainerRematchRewards),[joey]);
+ assert.deepEqual(new Set(Object.keys(r45.trainerRematchRewards)),new Set([parry,kenji]));
+ for(const [r,id,name] of [[r30,joey,'HP Up'],[r45,parry,'Iron'],[r45,kenji,'PP Up']]){
+  const q=r.trainerRematchRewards[id];assert.equal(q.length,1);assert.equal(q[0].name,name);assert.equal(q[0].stage,'rematch-unverified');
+  const [,type,item]=JSON.parse(q[0].key);assert.equal(type,'items');assert(!Object.values(r.mapInteractionLinks).some(l=>l.giftIds?.includes(item)));assert(!r.collectibles.some(i=>i.id===item));
+ }
+ assert.deepEqual(read('Route 30','Kanto'),null);assert.deepEqual(read('Route 34','Johto').trainerRematchRewards,{});
+ const rows=JSON.parse(raw.trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,'')),route=rows.find(r=>r.id==='johto:route-30');
+ for(const variant of [{...route,trainers:route.trainers.map(t=>t.id===joey?{...t,rematchListed:false}:t)},{...route,items:route.items.map(i=>i.id==='joey-hp-up'?{...i,identityUnknown:true}:i)},{...route,source:{url:'https://example.com/changed'}}]){
+  const x=createReferenceIndex('const V5Routes='+JSON.stringify([variant])+';')('Route 30','Johto');
+  assert.deepEqual(x.trainerRematchRewards,{});
+ }
+});

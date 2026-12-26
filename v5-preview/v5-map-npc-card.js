@@ -277,6 +277,7 @@ function regionalInteractionCandidate(m,ref){
 }
 // Only explicitly reviewed native object groups may share one visual label.
 function referenceObjectGroupKey(m){
+ if(m?.type==='actor'&&m.referenceCandidate===true&&m.referenceTrainer===true&&m.referenceMapOnly===true&&m.referenceKind==='interaction'&&typeof m.referenceActorAliasGroup==='string'&&/^[a-z0-9-]{1,80}$/.test(m.referenceActorAliasGroup)&&Number.isInteger(m.sprite)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&typeof m.label==='string'&&m.label.trim()&&typeof m.referenceSource==='string'&&m.referenceSource.trim())return JSON.stringify([m.referenceActorAliasGroup,m.referenceKind,m.label,m.referenceSource,m.sprite,m.x,m.y]);
  return m?.type==='interactable'&&m.referenceCandidate===true&&m.referenceMapOnly===true&&['gift','interaction'].includes(m.referenceKind)&&typeof m.referenceObjectGroup==='string'&&/^[a-z0-9-]{1,80}$/.test(m.referenceObjectGroup)&&Number.isInteger(m.script)&&typeof m.label==='string'&&m.label.trim()?JSON.stringify([m.referenceObjectGroup,m.referenceKind,m.script,m.label]):null;
 }
 // A Guide destination is a canonical objective in one exact area, not a
@@ -765,6 +766,11 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
   const stages=[{...t,stage:t.stageUnresolved?'Source-listed roster · stage unverified':'Initial / listed battle'},...(t.teamVariants||[]).map(v=>({...v,stage:'Starter: '+(v.starter||'unknown')+(v.opponent?' · '+v.opponent:'')})),...(t.conditionalStoryRosters||[]).map(v=>({...v,stage:v.stage||v.condition||v.label||'Conditional story roster'})),...(t.rematchStages||[])];
   const select=el('select','',p);select.setAttribute('aria-label','NPC battle stage');select.style.cssText='font:inherit;width:100%;max-width:100%;padding:7px;margin:4px 0';stages.forEach((st,i)=>{const o=el('option',val(st.stage||'Listed battle '+(i+1)),select);o.value=String(i)});select.hidden=stages.length===1;
   const stageBody=el('div','',p);const render=()=>{const st=stages[Number(select.value)||0];stageBody.replaceChildren();fact(stageBody,'Format',st.format);fact(stageBody,'Scaling',st.scaling||'Exact scaling not established');fact(stageBody,'Condition',st.condition||st.requirements||st.requires);if(st!==stages[0])fact(stageBody,'Listed reward',reward(st.listedReward));fact(stageBody,'Trainer items',st.trainerItems);note(stageBody,st.rotation);roster(stageBody,st.team);if(Array.isArray(st.partnerTeam)&&st.partnerTeam.length){el('h4','Paired opponent · source-listed team',stageBody);roster(stageBody,st.partnerTeam)}source(stageBody,st.source||t.source||ref.source)};select.onchange=render;render();
+  const leads=ref?.trainerRematchRewards;
+  if(leads&&Object.hasOwn(leads,t.id)&&Array.isArray(leads[t.id])){
+   const rows=leads[t.id].filter(r=>r?.stage==='rematch-unverified'&&typeof r.name==='string'&&r.name.trim()&&typeof r.note==='string'&&r.note.trim()&&typeof r.source==='string'&&r.source.trim());
+   if(rows.length){el('h3','Reported rematch reward',p);for(const r of rows){fact(p,'Item',r.name);note(p,r.note);source(p,r.source)}}
+  }
   if(t.historicalRosterReference){const d=el('details','',p);el('summary','Historical roster evidence',d);fact(d,'Listed species',t.historicalRosterReference.species);note(d,t.historicalRosterReference.verification);source(d,t.historicalRosterReference.source)}
  }
  function gift(p,g,ref){el('h3',(g.name||'Gift')+(g.quantity!=null?' × '+g.quantity:''),p);fact(p,'How to receive',g.location);fact(p,'Requirements',g.requires?.length?g.requires:g.requirementsUnknown?'Not established':null);fact(p,'Repeat',g.repeat);if(g.choiceGroup)note(p,'Choosing this reward excludes the other alternatives.');note(p,g.note);note(p,g.availabilityNote);source(p,g.source||ref.source)}

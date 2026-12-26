@@ -3,7 +3,7 @@
 const {regionalAreaName}=require('./v5-map-npc-card.js');
 const links=require('./beta-npc-native-links.cjs');
 const {collectionGuides}=require('./v5-challenge-reference.js');
-const {npcTradeReferences}=require('./v5-route-tools.js');
+const {npcTradeReferences,trainerRematchRewardLeads}=require('./v5-route-tools.js');
  // Local ROM evidence: native actor key + exact script. Gift/trade item arguments were decoded from
  // script banks 700, 836 and 842, checked against item bank 54 and dialogue banks 382/457/460.
  // Shop counter positions/roles from bank 700 and map 535, corroborated by the original-game
@@ -426,13 +426,19 @@ function createReferenceIndex(source){
   const route=lookup(name,region);if(!route)return null;
   const link=region==='Unova'&&Object.hasOwn(links,name)?links[name]:null;
   const trainers=Array.isArray(route.trainers)?route.trainers:[];
+  // Reuse the existing exact, source-scoped review; reported rematch rewards
+  // remain advisory leads, not map pickups or initial-story rewards.
+  const trainerRematchRewards=Object.fromEntries(trainers.flatMap(t=>{
+   const leads=trainerRematchRewardLeads(route,t.id);
+   return leads.length?[[t.id,leads]]:[];
+  }));
   const matches={};
   for(const [script,id] of Object.entries(link?.trainers||{})){const rows=trainers.filter(t=>t.id===id);if(rows.length===1)matches[script]=id}
   const npcs=[...reviewedAreaInteractions(route),...regionalServiceReferences(route),...unovaServiceReferences(route)];
   const trades=region==='Unova'?(route.exchangeReferences||[]):regionalTradeReferences(route);
   const mapInteractionLinks=region==='Unova'?rolesFor(route.name,route,npcs,provisionalRoles):regionalInteractionLinks(route,trades);
   const ids=new Set([...npcs.flatMap(n=>n.itemIds||[]),...(region==='Unova'?[]:Object.values(mapInteractionLinks).flatMap(r=>r.giftIds||[]))]);
-  return {region:route.region,area:route.name,requestedArea:name,...(region!=='Unova'&&name!==route.name?{mapReferenceAlias:true}:{}),routeId:route.id,source:route.source,trainers,mapObjectiveItemLinks:mapObjectiveItemLinks(route),scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route,npcs):{},mapInteractionLinks,npcs,collectibles:(route.items||[]).filter(i=>i.reportedUnavailable!==true&&['item','hidden'].includes(i.kind)),gifts:(route.items||[]).filter(i=>i.reportedUnavailable!==true&&(ids.has(i.id)||i.kind==='gift')),shops:route.shopReferences||[],trades,randomRewards:route.randomRewardPools||[]};
+  return {region:route.region,area:route.name,requestedArea:name,...(region!=='Unova'&&name!==route.name?{mapReferenceAlias:true}:{}),routeId:route.id,source:route.source,trainers,trainerRematchRewards,mapObjectiveItemLinks:mapObjectiveItemLinks(route),scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route,npcs):{},mapInteractionLinks,npcs,collectibles:(route.items||[]).filter(i=>i.reportedUnavailable!==true&&['item','hidden'].includes(i.kind)),gifts:(route.items||[]).filter(i=>i.reportedUnavailable!==true&&(ids.has(i.id)||i.kind==='gift')),shops:route.shopReferences||[],trades,randomRewards:route.randomRewardPools||[]};
  };
  npcReferences.collectibles=name=>{
   const route=lookup(name);if(!route)return null;
