@@ -139,7 +139,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(read('Marvelous Bridge').npcs.find(n=>n.id.endsWith(':patrat-shuffle')).role.includes('prerequisite is not verified'));
  assert.ok(read('Nacrene City').npcs.some(n=>n.kind==='Fossil restoration'));
  assert.ok(read('Castelia City').npcs.some(n=>n.kind==='Interregional travel'&&n.role.includes('four badges')));
- assert.deepEqual(read('Route 3','Unova').npcs.map(n=>n.kind),['Story battle','Party healing','Story gift','Pokémon breeding','Shop']);
+ assert.deepEqual(read('Route 3','Unova').npcs.map(n=>n.kind),['Story dialogue','Story battle','Party healing','Story gift','Pokémon breeding','Shop']);
  assert.ok(read('Anville Town').npcs.some(n=>n.kind==='Train travel'));
  assert.equal(Object.keys(read('Anville Town').roleLinks).length,4);
  assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Pokémon appraisal'));
