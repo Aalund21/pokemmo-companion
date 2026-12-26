@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,579);
- assert.equal(new Set(records.map(r=>r.key)).size,579);
+ assert.equal(records.length,592);
+ assert.equal(new Set(records.map(r=>r.key)).size,592);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -142,7 +142,7 @@ test('Pinwheel candidates preserve separate native exterior and inner landmarks 
  assert.equal(records.find(x=>x.key==='155:interactable:10').id,'mushroom2');
  assert.equal(records.find(x=>x.key==='155:interactable:9').id,'mushroom3');
  assert.equal(records.find(x=>x.area==='Pinwheel Forest'&&x.id==='ball').key,'154:actor:7');
- assert.equal(records.some(x=>x.area==='Pinwheel Forest'&&['hard','moon'].includes(x.id)),false);
+ assert.equal(records.some(x=>x.area==='Pinwheel Forest'&&x.id==='moon'),false);assert.equal(records.filter(x=>x.area==='Pinwheel Forest'&&x.id==='hard'&&x.kind==='gift'&&x.referenceObjectGroup==='pinwheel-challenge-rock').length,4);
 });
 
 test('forest-side bridge gate can point only to the scoped Skyarrow reference, not other Bridge Gate sections',()=>{
@@ -3262,4 +3262,20 @@ test('late Route 22 and Jubilife story references resolve exact conditional and 
  assert.equal(scene.section,'3');const a={key:'o17',type:'object',script:0,graphics:124,x:174,z:739,movement:17,flag:412},b={...a,key:'o18',z:740};
  assert.equal(Q.guideRoomAppearance(scene,'3',[a,b]),a);assert.equal(Q.guideRoomAlternateAppearance(scene,'3',[a,b]),b);assert.equal(Q.guideObjectiveMarker(scene,'3',[a,b]),null);
  assert.equal(Q.guideObjectiveDescriptor({...s,trainers:s.trainers.filter(t=>t.id!==ids[1])},keys[0]),null);
+});
+
+test('conditional runway treasure, seasonal clerk and multi-tile rocks remain exact source-linked references without duplicate reward credit',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),forest=ref('Pinwheel Forest'),lake=ref('Lacunosa Town'),city=ref('Mistralton City');
+ const clerk=R.records.find(r=>r.key==='411:actor:6');assert.equal(lake.mapInteractionLinks[clerk.key].id,'interaction:unova:lacunosa-town:sunday-night-berry-giver');assert.equal(clerk.referenceMapOnly,true);
+ const ace=R.records.find(r=>r.key==='107:actor:8'),am={type:ace.type,key:ace.key,script:ace.script,...R.markerAnnotation(ace.area,ace.key,ace.type,{kind:ace.type,sprite:ace.sprite,script:ace.script,anchor:ace.anchor})};
+ assert.equal(Q.regionalItemCandidate(am,city).id,'aerial-ace');assert.equal(Q.itemKind(am),'item');assert.equal(am.referenceMapOnly,true);assert.equal(city.collectibles.filter(g=>g.id==='aerial-ace').length,1);
+ assert.equal(forest.gifts.filter(g=>g.id==='hard').length,1);assert.equal(forest.npcs.filter(n=>n.id==='interaction:unova:pinwheel-forest:moss-rock').length,1);
+ for(const [group,count,kind,id] of [['pinwheel-challenge-rock',4,'gift','hard'],['pinwheel-moss-rock',7,'interaction','interaction:unova:pinwheel-forest:moss-rock']]){
+  const rows=R.records.filter(r=>r.referenceObjectGroup===group);assert.equal(rows.length,count);
+  const keys=rows.map(r=>{const m={type:r.type,key:r.key,script:r.script,...R.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,anchor:r.anchor})};assert.equal(forest.mapInteractionLinks[r.key].kind,kind);assert.equal(forest.mapInteractionLinks[r.key].id,id);assert.equal(m.referenceMapOnly,true);assert.equal(Q.referenceObjectGroupKey({...m,referenceCandidate:false}),null);assert.equal(Q.referenceObjectGroupKey({...m,type:'actor'}),null);return Q.referenceObjectGroupKey(m)});
+  assert(keys.every(Boolean));assert.equal(new Set(keys).size,1);
+ }
+ assert.equal(Q.guideObjectiveDescriptor(forest,JSON.stringify([forest.routeId,'items','hard'])),null);
+ assert.equal(Q.guideObjectiveDescriptor(forest,JSON.stringify([forest.routeId,'npcs','interaction:unova:pinwheel-forest:moss-rock'])),null);
+ const maid=ref('Route 5');assert.equal(maid.npcs.filter(n=>n.id==='interaction:unova:route-5:gourmet-maid').length,1);assert.equal(maid.npcs.some(n=>n.id==='interaction:unova:route-5:hungry-maid-buyer'),false);
 });

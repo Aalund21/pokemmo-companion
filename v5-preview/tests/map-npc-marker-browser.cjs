@@ -172,6 +172,8 @@ const {chromium}=require('playwright');
      ['62:actor:12',/Bianca’s father[\s\S]+Elesa intervenes/],
      ['38:actor:3',/Bianca[\s\S]+Prime Pier[\s\S]+Munna rescue/],
      ['417:actor:0',/Champion Cynthia[\s\S]+initial versus rematch stage is unverified[\s\S]+Garchomp[\s\S]+18-hour cooldown/],
+     ['411:actor:6',/Sunday night berry giver[\s\S]+random berry/],
+     ['107:actor:8',/TM - Aerial Ace[\s\S]+Visible pickup[\s\S]+after defeating Skyla/],
      ['407:actor:7',/Gracidea giver[\s\S]+does not by itself unlock Sky Forme/],
      ['322:actor:0',/Nursery healer[\s\S]+heal your Pokémon/],
      ['332:actor:2',/Season Research Lab scientist[\s\S]+Leaf Stone or a Moon Stone/],
@@ -191,6 +193,13 @@ const {chromium}=require('playwright');
      const r=unovaDeskRecords.find(x=>x.key===key);
      const marker={type:'actor',key,script:r.script,...unovaDeskAnnotation(r.area,key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})};
      await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});await read(pattern);
+    }
+    for(const r of unovaDeskRecords.filter(r=>r.referenceObjectGroup)){
+     const marker={type:r.type,key:r.key,script:r.script,...unovaDeskAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,anchor:r.anchor})};
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});
+     await read(r.kind==='gift'?/Challenge Rock[\s\S]+Hard Stone[\s\S]+Fighting-type/:/Moss Rock[\s\S]+Leafeon/);
+     await page.evaluate(({area,marker})=>testCard.open(area,{...marker,referenceCandidate:false}),{area:r.area,marker});
+     await read(/What happens here hasn’t been verified yet/);
     }
     await open('actor','gift-marker',8);
     await read(/What happens here hasn’t been verified yet/);
@@ -1607,6 +1616,9 @@ const {chromium}=require('playwright');
     const pfMesh={interiorNavigation:{zones:{154:{cells:{'0_0':1}}},models:{1:{points:{33:0,34:0,66:0,67:0},edges:[[33,34],[34,66],[66,67]]}}}};
     pfOutside.referenceWalks=require('../beta-map-catalog.cjs').referenceWalks(pfMesh,{...pfOutside,origin:[0,0]});
     assert.equal(pfOutside.referenceWalks.length,1);
+    const rockRows=allUnova.filter(r=>r.referenceObjectGroup==='pinwheel-challenge-rock');
+    pfOutside.markers.push(...rockRows.map(r=>pfMarker(r,r.anchor[2]+.5,r.anchor[3]+.5)));
+    pfInside.markers.push(...allUnova.filter(r=>r.referenceObjectGroup==='pinwheel-moss-rock').map(r=>pfMarker(r,r.anchor[2]+.5,r.anchor[3]+.5)));
     uCatalog.areas.push({name:'Pinwheel Forest',views:[pfInside,pfOutside]});
     const r5Ref=readFirst('Route 5'),r5Potion=JSON.stringify([r5Ref.routeId,'items','hyper']),r5Ball=JSON.stringify([r5Ref.routeId,'items','ball']);
     const r5Rows=['hyper','ball'].map(id=>allUnova.find(r=>r.area==='Route 5'&&r.id===id));
@@ -2087,6 +2099,25 @@ const {chromium}=require('playwright');
       await card.getByRole('button',{name:'Close NPC card'}).click();
      }
     }
+    await page.goto(guideHost+'/?'+new URLSearchParams({region:'Unova',area:'Pinwheel Forest'}));
+    await guideFrame.getByRole('heading',{name:'Pinwheel Forest',exact:true}).waitFor();
+    await guideFrame.getByRole('combobox',{name:'Map section'}).selectOption('1');
+    await guideFrame.getByText(/Map landmarks \(/).click();
+    const rockButton=guideFrame.getByRole('button',{name:'Challenge Rock · reference',exact:true});
+    await rockButton.waitFor();assert.equal(await rockButton.count(),1);await rockButton.click();
+    const rockCard=guideFrame.getByRole('dialog',{name:'NPC card'});
+    await rockCard.getByRole('heading',{name:'Hard Stone',exact:true}).waitFor();
+    await rockCard.getByRole('button',{name:'Close NPC card'}).click();
+    // Every member of the physical rock stays clickable, not merely its one visible label.
+    const rockCanvas=guideFrame.locator('#hostedMapCanvas');const dimensions=await rockCanvas.boundingBox();
+    await rockCanvas.click({position:{x:17.5/32*dimensions.width,y:14.5/32*dimensions.height}});
+    await rockCard.getByRole('heading',{name:'Hard Stone',exact:true}).waitFor();
+    await rockCard.getByRole('button',{name:'Close NPC card'}).click();
+    await guideFrame.getByRole('combobox',{name:'Map section'}).selectOption('0');
+    const mossButton=guideFrame.getByRole('button',{name:'Moss Rock · reference',exact:true});
+    await mossButton.waitFor();assert.equal(await mossButton.count(),1);await mossButton.click();
+    await rockCard.getByText(/Level up Eevee near the Moss Rock/).waitFor();
+    await rockCard.getByRole('button',{name:'Close NPC card'}).click();
     await page.goto(guideHost+'/?'+new URLSearchParams({region:'Unova',area:'Guidance Chamber'}));
     await guideFrame.getByRole('heading',{name:'Guidance Chamber',exact:true}).waitFor();
     await guideFrame.getByText(/Map landmarks \(/).click();

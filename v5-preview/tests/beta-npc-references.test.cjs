@@ -146,11 +146,12 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(read('Dreamyard').npcs.some(n=>n.itemIds.includes('gorm-swords')));
  assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Shop'&&n.role.includes('Rain Dance')));
  assert.ok(read('Undella Town').npcs.some(n=>n.kind==='Sells to NPC'));
- for(const [area,slug,detail] of [['Route 5','hungry-maid-buyer','cooking ingredients'],['Route 6','ranger-cheri-reward','Cheri cures paralysis'],['Route 7','ranger-aspear-reward','Aspear thaws a frozen Pokémon']]){
+ const maid=read('Route 5').npcs.filter(n=>n.id.endsWith(':gourmet-maid'));assert.equal(maid.length,1);assert.match(maid[0].role,/She buys items/);assert.match(maid[0].supportingSource,/comment=2245648$/);assert.deepEqual(maid[0].itemIds,[]);assert.equal(read('Route 5').npcs.some(n=>n.id.endsWith(':hungry-maid-buyer')),false);
+ for(const [area,slug,detail] of [['Route 6','ranger-cheri-reward','Cheri cures paralysis'],['Route 7','ranger-aspear-reward','Aspear thaws a frozen Pokémon']]){
   const cards=read(area,'Unova').npcs.filter(n=>n.id.endsWith(':'+slug));
   assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);
   assert.match(cards[0].source,/comment=2245648$/);
-  if(area!=='Route 5')assert.match(cards[0].role,/Repeat rewards.*not confirmed/);
+  assert.match(cards[0].role,/Repeat rewards.*not confirmed/);
  }
  for(const [area,detail] of [["Nacrene City","before starting the library puzzle for Lenora"],["Nimbasa City","before boarding the first ride car toward Elesa"],["Driftveil City","before taking the elevators toward Clay"],["Mistralton City","before using the first cannon toward Skyla"],["Icirrus City","before stepping onto the ice toward Brycen"],["Opelucid City","before starting the dragon-head switches toward Iris"]]){
   const cards=read(area,'Unova').npcs.filter(n=>n.id.endsWith(':gym-guide-water'));

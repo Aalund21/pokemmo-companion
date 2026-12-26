@@ -66,10 +66,11 @@
     {
       "id": "aerial-ace",
       "name": "TM - Aerial Ace",
-      "kind": "hidden",
-      "location": "Runway south; speak to boy north of Pokémon Center after Skyla",
+      "kind": "item",
+      "location": "Conditional item ball at south end of runway; agree to the Youngster’s treasure hunt in house north of Pokémon Center after defeating Skyla",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "source": "https://www.pikammo.fr/Pokemmo/en/items/tm-aerial-ace"
     }
   ],
   "trainers": [

@@ -1146,7 +1146,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const sprites=new Map();
   await Promise.all([...new Set(markerRows.filter(m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000).map(m=>m.sprite))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>{onImageError();resolve()};im.src=imageUrl(s)})));
   if(id!==sequence||token!==drawId)return;
-  for(const m of markerRows){const x=m.x*px,y=m.y*px,tile=px/32;ctx.save();ctx.globalAlpha=m.conditional?.65:1;let hit=[x-tile*.36,y-tile*.36,x+tile*.36,y+tile*.36];
+  const presentedGroups=new Set(),landmarkRows=[];
+  for(const m of markerRows){const x=m.x*px,y=m.y*px,tile=px/32,group=window.V5MapNpcCard?.referenceObjectGroupKey?.(m);ctx.save();ctx.globalAlpha=m.conditional?.65:1;let hit=[x-tile*.36,y-tile*.36,x+tile*.36,y+tile*.36];
+   if(group){hit=[x-tile*.5,y-tile*.5,x+tile*.5,y+tile*.5];if(presentedGroups.has(group)){ctx.restore();shownMarkers.push({...m,cx:x,cy:y,hit});continue}presentedGroups.add(group)}
+   landmarkRows.push(m);
    const sprite=sprites.get(m.sprite);
    const itemType=itemKind(m);
    if(itemType&&(itemType==='hidden'||!sprite)){ctx.strokeStyle=itemType==='hidden'?'#e9e9e9':'#302b23';ctx.fillStyle='#f8cb64';ctx.lineWidth=Math.max(1,tile*.10);ctx.beginPath();ctx.arc(x,y,Math.max(2,tile*.23),0,Math.PI*2);if(itemType==='item')ctx.fill();ctx.stroke()}
@@ -1158,8 +1161,8 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   exitMarkers=shownMarkers.filter(m=>resolveConnection(m));
   if(Array.isArray(arrival)&&arrival.length===2&&arrival.every(Number.isFinite)&&arrival[0]>=0&&arrival[0]<v.w&&arrival[1]>=0&&arrival[1]<v.h){const [ax,ay]=arrival;if(!preserveCamera&&!interiorFit){viewport.scrollLeft=ax/v.w*canvas.clientWidth-viewport.clientWidth/2;viewport.scrollTop=ay/v.h*canvas.clientHeight-viewport.clientHeight/2}}
   exitLayoutKey='';layoutExits();
-  summary.textContent='Map landmarks ('+markerRows.length+')';
-  for(const m of markerRows){const b=el('button',m.label+(m.referenceCandidate?' · reference':m.conditional?' · conditional':''),records);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{if(openConnection(m))return;if(npcCard&&(m.type==='actor'||m.type==='interactable')){npcCard.open(area.name,shownMarkers.find(x=>x.key===m.key)||m);return}const x=m.x*px/canvas.width*canvas.getBoundingClientRect().width,y=m.y*px/canvas.height*canvas.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);inspectLandmark(m)}};
+  summary.textContent='Map landmarks ('+landmarkRows.length+')';
+  for(const m of landmarkRows){const b=el('button',m.label+(m.referenceCandidate?' · reference':m.conditional?' · conditional':''),records);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{if(openConnection(m))return;if(npcCard&&(m.type==='actor'||m.type==='interactable')){npcCard.open(area.name,shownMarkers.find(x=>x.key===m.key)||m);return}const x=m.x*px/canvas.width*canvas.getBoundingClientRect().width,y=m.y*px/canvas.height*canvas.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);inspectLandmark(m)}};
   info.textContent=(guideNote?guideNote+' ':'')+(v.kind==='diagnostic'?(canvas.hasAttribute('data-high-density')?'Higher-resolution diagnostic terrain preview; materials, objects and access remain unverified.':'Low-resolution diagnostic terrain preview; materials and objects are missing.'):'Original-ROM terrain with restored NPC and landmark references. PokeMMO-specific placement remains unverified.')+' '+canvas.width+' × '+canvas.height+' rendered pixels · '+markerRows.length+' visible records.'+(v.matrix==='175'?' Winter map variant; seasonal traversal unverified.':useWinterArtwork&&v.cells.some(c=>Number.isInteger(c.winterId))?' Estimated winter terrain preview; seasonal traversal unverified.':'')+(failures?' '+failures+' images unavailable.':'');
  }
  search.oninput=names;select.onchange=()=>{areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=null;zoom=0;draw()};minus.onclick=()=>stepZoom(1/1.5);plus.onclick=()=>stepZoom(1.5);reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();

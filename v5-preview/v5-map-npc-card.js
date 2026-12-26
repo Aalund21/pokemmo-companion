@@ -275,6 +275,10 @@ function regionalInteractionCandidate(m,ref){
  const directStock=m.referenceStock===true?serviceStockData({sourceListedStock}):null;
  return gifts.every(g=>g.length===1)?{...scopedLink,gifts:gifts.map(g=>g[0]),trainer:trainers[0],...(sequence?{trainerSequence:sequence}:{}),...(phases?{trainerPhases:phases}:{}),...(storyRole?{storyRole}:{}),...(npc?{npc}:{}),...(tradeRef?{trade:tradeRef}:{}),...(shops.length?{shops}:{}),...(directStock?{sourceListedStock:directStock}:{})}:null;
 }
+// Only explicitly reviewed native object groups may share one visual label.
+function referenceObjectGroupKey(m){
+ return m?.type==='interactable'&&m.referenceCandidate===true&&m.referenceMapOnly===true&&['gift','interaction'].includes(m.referenceKind)&&typeof m.referenceObjectGroup==='string'&&/^[a-z0-9-]{1,80}$/.test(m.referenceObjectGroup)&&Number.isInteger(m.script)&&typeof m.label==='string'&&m.label.trim()?JSON.stringify([m.referenceObjectGroup,m.referenceKind,m.script,m.label]):null;
+}
 // A Guide destination is a canonical objective in one exact area, not a
 // fuzzy trainer name or floor hint. Multiple native candidates fail closed.
 // Exact original crossing endpoints and their inverse doors from approved
@@ -836,12 +840,12 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    return;
   }
   const link=m.type==='actor'&&Number.isInteger(m.script)?ref?.scriptLinks?.[String(m.script)]:null;
-  const explicit=m.type==='actor'&&m.referenceCandidate===true&&ref?.mapInteractionLinks?.[m.key]?.kind===m.referenceKind?ref.mapInteractionLinks[m.key]:null;
-  const candidate=m.type==='actor'?(explicit||ref?.roleLinks?.[m.key]):null,role=candidate&&candidate.script===m.script?candidate:null;
+  const explicit=(m.type==='actor'||m.type==='interactable'&&['gift','interaction'].includes(m.referenceKind))&&m.referenceCandidate===true&&ref?.mapInteractionLinks?.[m.key]?.kind===m.referenceKind?ref.mapInteractionLinks[m.key]:null;
+  const candidate=m.type==='actor'?(explicit||ref?.roleLinks?.[m.key]):m.type==='interactable'?explicit:null,role=candidate&&candidate.script===m.script?candidate:null;
   const roleTrainer=role===explicit&&m.referenceTrainer===true?role?.trainerId:null;
   const trainerId=link&&roleTrainer&&link!==roleTrainer?null:link||roleTrainer;
   const trainerHits=trainerId?(ref?.trainers||[]).filter(t=>t.id===trainerId):[],t=trainerHits.length===1?trainerHits[0]:null;
-  const g=role?.kind==='gift'?ref.gifts.find(g=>g.id===role.id):null;
+  const giftHits=role?.kind==='gift'?ref.gifts.filter(g=>g.id===role.id&&!g.identityUnknown&&!g.stageUnresolved&&g.reportedUnavailable!==true):[],g=giftHits.length===1?giftHits[0]:null;
   const tr=role?.kind==='trade'?ref.trades.find(t=>t.id===role.id):null;
   const interaction=role?.kind==='interaction'?ref.npcs.find(n=>n.id===role.id):null;
   // A floor listing is not a contract with a particular counter.
@@ -917,6 +921,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction};
-else root.V5MapNpcCard={mount,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction};
+else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
 })(globalThis);
