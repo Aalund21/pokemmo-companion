@@ -982,11 +982,16 @@ function derivedNpcInteractions(route){
   return [{id:n.id,name:n.name,kind:environmental?'Environmental reward lead':facility?'Facility reward reference':'Item-derived interaction lead',location:matches.map(i=>i.location).join(' · '),role:environmental?'Source-listed environmental reward; current access and repeat interval require review.':facility?'Contest Hall ribbon reward references; current contest mechanics, eligibility and giver identity unverified. Categories are not distinct NPCs.':historical?.role||'Source-listed item acquisition; exact NPC identity and current access require review.',itemIds:matches.map(i=>i.id),source:historical?.source||n.revision||n.source,verification:'Derived from existing area item reference; no current gameplay or exact tile verification',derived:true}];
  });
 }
-function exactNpcRewardEndpoint(routes,e){
+function exactNpcRewardEndpoint(routes,e,{requestOnly=false}={}){
  const rr=routes.filter(r=>r?.id===e.area);if(rr.length!==1)return null;
  const r=rr[0],ii=(Array.isArray(r.items)?r.items:[]).filter(i=>i?.id===e.id);
- if(ii.length!==1||ii[0].identityUnknown===true||reportedUnavailable(ii[0])||ii[0].name!==e.name||ii[0].location!==e.location||(r.source?.revision||r.source?.url)!==e.source)return null;
- return {r,i:ii[0]};
+ if(ii.length!==1)return null;
+ const i=ii[0];
+ // The Route 6 request itself is documented independently of the disputed
+ // reward. Keep the read-only Pokémon request available, never its payout.
+ const disputedRequest=requestOnly===true&&e.area==='unova:route-6'&&e.id==='leaf-reward'&&e.kind==='forms'&&i.kind==='gift'&&i.availabilityDisputed===true&&i.identityUnknown===true;
+ if(i.identityUnknown===true&&!disputedRequest||reportedUnavailable(i)||i.name!==e.name||i.location!==e.location||(r.source?.revision||r.source?.url)!==e.source)return null;
+ return {r,i};
 }
 // A grouped prerequisite is only exposed when every exact endpoint still matches.
 function npcRewardGroupCurrent(routes,x){
@@ -1012,7 +1017,7 @@ function npcRewardUses(routes,areaId,itemId,checks={}){
 }
 function pokemonRewardRequests(routes,areaId,itemId){
  if(!Array.isArray(routes))return [];
- return pokemonRequestIndex.filter(e=>e.area===areaId&&e.id===itemId).flatMap(e=>exactNpcRewardEndpoint(routes,e)?[{kind:e.kind,condition:e.condition,species:e.species.slice(),source:e.source}]:[]);
+ return pokemonRequestIndex.filter(e=>e.area===areaId&&e.id===itemId).flatMap(e=>{const endpoint=exactNpcRewardEndpoint(routes,e,{requestOnly:true});return endpoint?[{kind:e.kind,condition:e.condition,species:e.species.slice(),source:e.source,...(endpoint.i.identityUnknown===true?{rewardIdentityUnverified:true}:{})}]:[];});
 }
 function npcTradeReferences(routes,areaId){
  if(!Array.isArray(routes))return [];

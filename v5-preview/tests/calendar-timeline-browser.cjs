@@ -282,8 +282,8 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await dialog.waitFor({state:'hidden'});
   const earningWiki=page.locator('[data-season-edition]').filter({hasText:'Christmas 2026'});
   await earningWiki.locator('p').first().waitFor();
-  a.match(await earningWiki.getByRole('link',{name:'Community Christmas guide (work in progress)',exact:true}).getAttribute('href'),/202257-xmas-2026/);
-  a.match(await earningWiki.getByRole('link',{name:'Official patch notes',exact:true}).getAttribute('href'),/202376/);
+  a.match(await earningWiki.getByRole('link',{name:/^Community Christmas guide \(work in progress\) ↗$/}).getAttribute('href'),/202257-xmas-2026/);
+  a.match(await earningWiki.getByRole('link',{name:/^Official patch notes ↗$/}).getAttribute('href'),/202376/);
   await page.clock.setFixedTime(new Date('2027-01-02T18:00:00Z'));
   await page.evaluate(()=>go('Dashboard','Calendar'));
   await xmas.waitFor();
@@ -320,8 +320,8 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   const christmasWiki=page.locator('[data-season-edition]').filter({hasText:'Christmas 2026'});
   await christmasWiki.locator('p').first().waitFor();
   a.match(await christmasWiki.innerText(),/Three additional days/);
-  a.match(await christmasWiki.getByRole('link',{name:'Community Christmas guide (work in progress)',exact:true}).getAttribute('href'),/202257-xmas-2026/);
-  a.match(await christmasWiki.getByRole('link',{name:'Official patch notes',exact:true}).getAttribute('href'),/202376/);
+  a.match(await christmasWiki.getByRole('link',{name:/^Community Christmas guide \(work in progress\) ↗$/}).getAttribute('href'),/202257-xmas-2026/);
+  a.match(await christmasWiki.getByRole('link',{name:/^Official patch notes ↗$/}).getAttribute('href'),/202376/);
   await page.clock.setFixedTime(new Date('2027-01-12T18:00:00Z'));
   await page.evaluate(()=>go('Dashboard','Calendar'));
   a.equal(await grace.count(),0);
