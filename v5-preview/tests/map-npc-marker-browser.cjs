@@ -578,12 +578,16 @@ const {chromium}=require('playwright');
      }
      for(let n=0;n<2;n++){
       const tile=buttons.nth(n).locator('rect[pointer-events="all"]');
+      // Zoom controls can scroll the top of a tall page back into view.
+      // Scroll the target into the actual browser viewport before hit-testing.
+      await tile.scrollIntoViewIfNeeded();
       const point=await tile.evaluate(el=>{
-       const p=new DOMPoint(Number(el.getAttribute('x'))+.5,Number(el.getAttribute('y'))+.5).matrixTransform(el.getScreenCTM());
-       const hit=document.elementFromPoint(p.x,p.y);
-       return {x:p.x,y:p.y,correct:hit===el};
+       const box=el.getBoundingClientRect(),x=box.left+box.width/2,y=box.top+box.height/2;
+       const hit=document.elementFromPoint(x,y);
+       const svg=el.ownerSVGElement,view=svg.getBoundingClientRect();
+       return {x,y,correct:hit===el,expected:el.outerHTML,hit:hit?.outerHTML.slice(0,350),box:box.toJSON(),view:view.toJSON(),viewBox:svg.getAttribute('viewBox'),screen:[innerWidth,innerHeight]};
       });
-      assert.ok(point.correct,'Zoomed tile center must hit the exact adjacent actor');
+      assert.ok(point.correct,'Zoomed tile center must hit the exact adjacent actor: '+JSON.stringify(point));
       await page.mouse.click(point.x,point.y);
       await read(/Interviewer Gabby and Ty[\s\S]+Magnemite[\s\S]+Whismur/);
      }
