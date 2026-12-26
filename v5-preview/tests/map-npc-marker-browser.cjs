@@ -194,6 +194,19 @@ const {chromium}=require('playwright');
      const marker={type:'actor',key,script:r.script,...unovaDeskAnnotation(r.area,key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})};
      await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});await read(pattern);
     }
+    for(const [key,pattern] of [
+     ['125:actor:2',/Ace Trainer Lou[\s\S]+Battle House 1F/],
+     ['126:actor:1',/Ace Trainer Eileen[\s\S]+Battle House 2F/],
+     ['96:actor:28',/Motorcyclist Charles[\s\S]+Original patrol reference/],
+     ['337:actor:14',/Ace Trainer Elmer[\s\S]+One physical marker/],
+     ['337:actor:15',/Ace Trainer Elmer[\s\S]+One physical marker/],
+     ['321:actor:1',/Preschooler Kumi & Amy[\s\S]+Twins Kumi & Amy/],
+     ['321:actor:2',/Preschooler Kumi & Amy[\s\S]+Twins Kumi & Amy/]
+    ]){
+     const r=unovaDeskRecords.find(x=>x.key===key);
+     const marker={type:r.type,key,script:r.script,sprite:r.sprite,...unovaDeskAnnotation(r.area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})};
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});await read(pattern);
+    }
     for(const r of unovaDeskRecords.filter(r=>r.referenceObjectGroup)){
      const marker={type:r.type,key:r.key,script:r.script,...unovaDeskAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,anchor:r.anchor})};
      await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});
@@ -294,6 +307,21 @@ const {chromium}=require('playwright');
     await read(/What happens here hasn’t been verified yet/);
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',nativeTrainerName:'Selected Trainer',section:'Route 3'}));
     await read(/Selected Trainer[\s\S]+Lillipup/);
+    await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Johto')});
+    for(const [id,name,forbidden] of [
+     ['npc:johto:route-30:joey','HP Up',/Iron|PP Up/],
+     ['npc:johto:route-45:hiker-parry','Iron',/PP Up|HP Up/],
+     ['npc:johto:route-45:black-belt-kenji','PP Up',/Iron|HP Up/]
+    ]){
+     const r=pickupRegistry.regionalActorRecords.find(x=>x.trainerId===id);
+     const marker={...pickupRegistry.regionalMarkerAnnotation('IPKE',r.section,r),type:'regional',sectionId:r.section};
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});
+     await card.getByRole('heading',{name:'Reported rematch reward',exact:true}).waitFor();
+     const value=await card.innerText();
+     assert.match(value,new RegExp('Reported rematch reward[\\s\\S]+Item: '+name));
+     assert.doesNotMatch(value.split('Reported rematch reward')[1],forbidden);
+     await card.getByRole('button',{name:'Close NPC card'}).click();
+    }
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Sinnoh')});
     const recheckedSinnoh=[["345","o7","sea-incense"],["345","o9","parlyz"],["353","b0","candy"],["353","b2","ne-ball"],["367","o12","rose-incense"],["253","o2","tm-round"],["253","o3","tm-tail-slap"],["373","b4","pearl-south"],["373","o26","roar"],["336","o3","dream-eater"],["284","o0","tm-dragonbreath"],["212","b2","4f-1-max-revive-7"],["212","b5","4f-1-stardust-3"],["307","o9","protein"],["307","o8","max-elixir"],["307","o1","tm-quash"],["310","o2","tm-muddy-water"],["310","o5","galactic-key"]];
     for(const [section,key,id] of recheckedSinnoh){
@@ -1624,6 +1652,10 @@ const {chromium}=require('playwright');
     const r5Rows=['hyper','ball'].map(id=>allUnova.find(r=>r.area==='Route 5'&&r.id===id));
     const r5View=homeView('Road',329,[pfMarker(r5Rows[0],.5,1.5),pfMarker(r5Rows[1],4.5,2.5)]);
     uCatalog.areas.push({name:'Route 5',views:[r5View]});
+    const r7Ref=readFirst('Route 7'),r7Rows=allUnova.filter(r=>r.actorAliasGroup==='unova-route7-elmer-version-alias');
+    const r7View=homeView('Road',337,r7Rows.map(r=>({...pfMarker(r,23.5,3.5),sprite:0,sw:16,sh:16})));
+    uCatalog.areas.push({name:'Route 7',views:[r7View]});
+
     const storyLandmarkSpecs={"unova:nacrene-city|npc:unova:nacrene-city:n":{"routeId":"unova:nacrene-city","area":"Nacrene City","name":"N","type":"door","view":{"zone":16,"matrix":"0","w":2,"h":1,"kind":"native"},"reverseView":{"zone":17,"matrix":null,"w":1,"h":1,"kind":"native"},"door":{"key":"16:11","x":1.140625,"y":0.171875,"arrivalKey":"17:0","destination":{"name":"Nacrene City","zone":17,"arrival":[0.359375,0.890625]},"footprint":[1,1]},"back":{"key":"17:0","x":0.359375,"y":0.890625,"arrivalKey":"16:11","destination":{"name":"Nacrene City","zone":16,"matrix":"0","arrival":[1.140625,0.171875]},"footprint":[3,1]},"note":"N approaches outside the Museum/Gym entrance. The dot marks the original doorway, not N’s exact battle tile. Defeat N before entering."},"unova:castelia-city|npc:unova:castelia-city:team-plasma-grunt":{"routeId":"unova:castelia-city","area":"Castelia City","name":"Team Plasma Grunt","type":"door","view":{"zone":31,"matrix":null,"w":1,"h":2,"kind":"native"},"reverseView":{"zone":56,"matrix":null,"w":1,"h":1,"kind":"native"},"door":{"key":"31:3","x":0.203125,"y":1.015625,"arrivalKey":"56:0","destination":{"name":"Castelia City","zone":56,"arrival":[0.203125,0.390625]},"footprint":[1,3]},"back":{"key":"56:0","x":0.203125,"y":0.390625,"arrivalKey":"31:3","destination":{"name":"Castelia City","zone":31,"arrival":[0.203125,1.015625]},"footprint":[3,1]},"note":"Approach the building opposite Castelia Gym and battle the Plasma Grunt outside. The dot marks the original doorway, not the grunt’s exact battle tile."},"unova:dreamyard|npc:unova:dreamyard:grunt-1":{"routeId":"unova:dreamyard","area":"Dreamyard","name":"Team Plasma Grunt","type":"group","view":{"zone":152,"matrix":null,"w":2,"h":2,"kind":"native"},"actors":[["152:actor:11",0.671875,0.203125,2000],["152:actor:3",0.703125,0.203125,2000]],"note":"After clearing the Cut tree, approach the two Grunts near Munna. This marks the original rescue scene, not the individual battle tile or battle order."},"unova:dreamyard|npc:unova:dreamyard:grunt-2":{"routeId":"unova:dreamyard","area":"Dreamyard","name":"Team Plasma Grunt","type":"group","view":{"zone":152,"matrix":null,"w":2,"h":2,"kind":"native"},"actors":[["152:actor:11",0.671875,0.203125,2000],["152:actor:3",0.703125,0.203125,2000]],"note":"Defeat the second Plasma Grunt in the same Munna rescue scene. The dot marks the original scene, not a separate walking destination."}};
     const storyFixtureView=(v,label,markers)=>({...v,label,cells:Array.from({length:v.w*v.h},(_,i)=>({x:i%v.w,y:Math.floor(i/v.w),id:0,size:1})),markers});
     const storyFixtureRefs=new Map(),storyFixtureCases=[];
@@ -1724,7 +1756,7 @@ const {chromium}=require('playwright');
      if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../unova-local-review.html'),'utf8')});
      if(['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js','/v5-raid-reference.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
-     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Guidance Chamber'?chamberRef:u.searchParams.get('area')==='Route 13'?route13Ref:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
+     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Guidance Chamber'?chamberRef:u.searchParams.get('area')==='Route 13'?route13Ref:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:u.searchParams.get('area')==='Route 7'?r7Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
      if(u.pathname==='/api/unova-map/v122/image/2997')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096"><rect width="4096" height="4096" fill="#709b67"/></svg>'});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
      if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Oreburgh Gate'?gateRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Route 203'?gateSource:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Sandgem Town'?labRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Ilex Forest'?ilexRef:u.searchParams.get('area')==='Azalea Town'?azaleaRef:u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
@@ -2118,6 +2150,13 @@ const {chromium}=require('playwright');
     await mossButton.waitFor();assert.equal(await mossButton.count(),1);await mossButton.click();
     await rockCard.getByText(/Level up Eevee near the Moss Rock/).waitFor();
     await rockCard.getByRole('button',{name:'Close NPC card'}).click();
+    await page.goto(guideHost+'/?'+new URLSearchParams({region:'Unova',area:'Route 7'}));
+    await guideFrame.getByRole('heading',{name:'Route 7',exact:true}).waitFor();
+    await guideFrame.getByText(/Map landmarks \(/).click();
+    const elmerButton=guideFrame.getByRole('button',{name:'Ace Trainer Elmer · reference',exact:true});
+    await elmerButton.waitFor();assert.equal(await elmerButton.count(),1);await elmerButton.click();
+    await guideFrame.getByRole('dialog',{name:'NPC card'}).getByRole('heading',{name:'Ace Trainer Elmer',exact:true}).waitFor();
+    await guideFrame.getByRole('dialog',{name:'NPC card'}).getByRole('button',{name:'Close NPC card'}).click();
     await page.goto(guideHost+'/?'+new URLSearchParams({region:'Unova',area:'Guidance Chamber'}));
     await guideFrame.getByRole('heading',{name:'Guidance Chamber',exact:true}).waitFor();
     await guideFrame.getByText(/Map landmarks \(/).click();

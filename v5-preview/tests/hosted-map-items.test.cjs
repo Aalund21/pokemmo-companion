@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,592);
- assert.equal(new Set(records.map(r=>r.key)).size,592);
+ assert.equal(records.length,599);
+ assert.equal(new Set(records.map(r=>r.key)).size,599);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -3142,7 +3142,9 @@ test('grouped Tubeline and castle scenes and the rescued child resolve only thei
   const a=ref(area),full='interaction:'+a.routeId+':'+id;
   for(const key of keys){const r=R.records.find(x=>x.key===key);assert(r);assert.equal(r.id,full);const m=R.markerAnnotation(area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor});assert.equal(m.referenceMapOnly,true);assert.equal(a.mapInteractionLinks[key].id,full);assert.equal(m.referenceTrainer,undefined);}
  }
- assert.equal(ref('Route 3').mapInteractionLinks['321:actor:1'],undefined);
+ assert.equal(ref('Route 3').mapInteractionLinks['321:actor:1'].trainerId,'npc:unova:preschooler-kumi-amy');
+ assert.equal(ref('Route 3').mapInteractionLinks['321:actor:2'].trainerId,'npc:unova:preschooler-kumi-amy');
+ assert.notEqual(ref('Route 3').mapInteractionLinks['321:actor:4'].id,ref('Route 3').mapInteractionLinks['321:actor:1'].id);
  assert.equal(ref("N's Castle").mapInteractionLinks['264:actor:7'],undefined);
 });
 
@@ -3291,4 +3293,28 @@ test('Kirk card explains the source-listed held Berry Juice without claiming a d
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify([require('../routes/johto-cianwood-city.json')])+';'),ref=lookup('Cianwood City','Johto');
  const npc=ref.npcs.find(n=>n.id.endsWith(':kirk-shuckie'));assert.match(npc.role,/Berry Juice held by Shuckie, not a separate gift/);
  assert.deepEqual(npc.itemIds,[]);assert.deepEqual(ref.mapInteractionLinks['232:o0'].giftIds,[]);
+});
+
+test('Unova trainer references preserve precise rooms, moving actors and paired/version identities',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js');
+ const groups=[['Opelucid City',['125:actor:2'],'npc:unova:opelucid-city:ace-trainer-lou'],['Opelucid City',['126:actor:1'],'npc:unova:opelucid-city:ace-trainer-eileen'],['Driftveil City',['96:actor:28'],'npc:unova:driftveil-city:motorcyclist-charles'],['Route 7',['337:actor:14','337:actor:15'],'npc:unova:route-7:ace-trainer-elmer'],['Route 3',['321:actor:1','321:actor:2'],'npc:unova:preschooler-kumi-amy']];
+ for(const [area,keys,id] of groups){
+  const a=ref(area);assert.equal(a.trainers.filter(t=>t.id===id).length,1);
+  const markers=keys.map(key=>{
+   const r=R.records.find(r=>r.key===key);assert(r);
+   const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor};
+   const marker={type:r.type,key,script:r.script,sprite:r.sprite,x:r.anchor[0]+(r.anchor[2]+.5)/32,y:r.anchor[1]+(r.anchor[3]+.5)/32,...R.markerAnnotation(area,key,r.type,native)};
+   assert.equal(marker.referenceTrainer,true);assert.equal(marker.referenceMapOnly,true);assert.equal(a.mapInteractionLinks[key].trainerId,id);
+   assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,script:r.script+1}),{});
+   assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}),{});
+   assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,anchor:[...r.anchor.slice(0,3),r.anchor[3]+1]}),{});
+   return marker;
+  });
+  if(area==='Route 7'){
+   const [a,b]=markers,k=Q.referenceObjectGroupKey(a);assert(k);assert.equal(Q.referenceObjectGroupKey(b),k);
+   for(const patch of [{x:a.x+.01},{y:a.y+.01},{sprite:a.sprite+1},{label:'Other'},{referenceSource:'https://example.com'}])assert.notEqual(Q.referenceObjectGroupKey({...a,...patch}),k);
+   for(const patch of [{referenceTrainer:false},{referenceMapOnly:false},{referenceCandidate:false},{type:'interactable'},{referenceActorAliasGroup:undefined}])assert.equal(Q.referenceObjectGroupKey({...a,...patch}),null);
+  }else assert(markers.every(m=>Q.referenceObjectGroupKey(m)===null));
+ }
+ assert(!R.records.some(r=>['125:actor:1','126:actor:0'].includes(r.key)));
 });
