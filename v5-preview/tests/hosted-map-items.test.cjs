@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,569);
- assert.equal(new Set(records.map(r=>r.key)).size,569);
+ assert.equal(records.length,575);
+ assert.equal(new Set(records.map(r=>r.key)).size,575);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -3158,4 +3158,35 @@ test('regional gift roles and source correction preserve exact cards and the his
   const r=R.regionalActorRecords.find(x=>x.code===code&&x.section===section&&x.key===key);assert(r);const m=R.regionalMarkerAnnotation(code,section,r);assert.equal(m.referenceCandidate,true);const a=lookup(area,region);assert(a.mapInteractionLinks[section+':'+key].giftIds.includes(gift));assert(a.gifts.some(g=>g.id===gift));if(gift==='dig')assert.equal(a.mapInteractionLinks[section+':'+key].trainerId,'npc:kanto:cerulean-city:team-rocket-grunt');
  }
  const old=require('../routes/kanto-cerulean-city.json'),current=require('../routes/kanto-celadon-city.json');const bad=old.items.find(i=>i.id==='softboiled');assert.equal(bad.reportedUnavailable,true);assert.match(bad.location,/Celadon City/);assert.deepEqual(A.acquisition([old,current],'TM - Softboiled').map(x=>x.route.id),['kanto:celadon-city']);assert.equal(old.items.find(i=>i.id==='dig').kind,'gift');assert(!lookup('Cerulean City','Kanto').gifts.some(i=>i.id==='softboiled'));
+});
+
+test('Castelia moving Schoolgirl gift and Burgh pier scene use exact native records',()=>{
+ const R=require('../beta-map-content-links.cjs'),a=ref('Castelia City');
+ for(const [key,suffix] of [['61:actor:4','attract-giver'],['38:actor:4','burgh-pier-handoff']]){
+  const id='interaction:unova:castelia-city:'+suffix,r=R.records.find(x=>x.key===key);
+  assert(r);assert.equal(r.id,id);assert.equal(a.mapInteractionLinks[key].id,id);
+  assert.equal(R.markerAnnotation('Castelia City',key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor}).referenceMapOnly,true);
+  assert.deepEqual(R.markerAnnotation('Castelia City',key,r.type,{kind:r.type,script:r.script,sprite:r.sprite+1,anchor:r.anchor}),{});
+ }
+ assert.deepEqual(a.npcs.find(n=>n.id.endsWith(':attract-giver')).itemIds,['attract']);
+});
+
+test('Route 5 Cheren story and post-story dialogue are separate, and Clay arrival is not a Gym battle',()=>{
+ const R=require('../beta-map-content-links.cjs');
+ for(const [area,key,suffix,trainer] of [['Route 5','329:actor:10','cheren-drawbridge-road','npc:unova:route-5:rival-cheren'],['Route 5','329:actor:17','cheren-postgame-dialogue',undefined],['Driftveil City','96:actor:12','clay-cold-storage-lead',undefined]]){
+  const a=ref(area),r=R.records.find(x=>x.key===key),id='interaction:'+a.routeId+':'+suffix;
+  assert(r);assert.equal(r.id,id);assert.equal(a.mapInteractionLinks[key].id,id);assert.equal(a.mapInteractionLinks[key].trainerId,trainer);
+  const m=R.markerAnnotation(area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor});assert.equal(m.referenceMapOnly,true);
+  if(trainer)assert(m.referenceTrainer);else assert.equal(m.referenceTrainer,undefined);
+ }
+});
+
+test('Geoff retains the Exp. Share role and exact listed roster; Rocky Helmet belongs to the alley Worker',()=>{
+ const R=require('../beta-map-content-links.cjs'),castelia=ref('Castelia City'),g=castelia.mapInteractionLinks['46:actor:0'];
+ assert.equal(g.id,'interaction:unova:castelia-city:president-geoff');assert.equal(g.trainerId,'npc:unova:castelia-city:janitor-geoff');
+ assert.deepEqual(castelia.npcs.find(n=>n.id===g.id).itemIds,['exp']);
+ const r=R.records.find(x=>x.key==='46:actor:0');assert(R.markerAnnotation('Castelia City',r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor}).referenceTrainer);
+ const cold=ref('Cold Storage'),h=cold.mapInteractionLinks['191:actor:7'];
+ assert.equal(h.id,'interaction:unova:cold-storage:helmet-worker');assert.deepEqual(cold.npcs.find(n=>n.id===h.id).itemIds,['helmet']);
+ assert.equal(cold.mapInteractionLinks['191:actor:2'],undefined);assert.equal(cold.mapInteractionLinks['191:actor:1'],undefined);
 });
