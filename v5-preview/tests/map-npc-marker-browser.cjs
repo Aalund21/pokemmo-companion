@@ -151,9 +151,9 @@ const {chromium}=require('playwright');
      ['105:actor:1',/Moomoo Milk vendor[\s\S]+Buy Moomoo Milk/],
      ['254:actor:6',/Ghetsis and the Shadow Triad[\s\S]+dialogue scene, not a fight/],
      ['254:actor:7',/Ghetsis and the Shadow Triad[\s\S]+dialogue scene, not a fight/],
-     ['264:actor:0',/Unova Gym Leaders \(Six Sages scene\)[\s\S]+do not need to battle the Sages/],
-     ['270:actor:0',/Team Plasma scientists \(PC access\)[\s\S]+third-floor PC to change your party/],
-     ['270:actor:1',/Team Plasma scientists \(PC access\)[\s\S]+third-floor PC to change your party/],
+     ['264:actor:0',/Six Sages \(entrance scene\)[\s\S]+The Gym Leaders confront the Six Sages[\s\S]+do not need to battle the Sages/],
+     ['270:actor:0',/Team Plasma scientist \(PC room\)[\s\S]+third-floor PC to change your party/],
+     ['270:actor:1',/Team Plasma scientist \(PC room\)[\s\S]+third-floor PC to change your party/],
      ['321:actor:4',/Child \(Heal Ball gift\)[\s\S]+Finish the Wellspring Cave rescue/],
      ['417:actor:0',/Champion Cynthia[\s\S]+initial versus rematch stage is unverified[\s\S]+Garchomp[\s\S]+18-hour cooldown/],
      ['407:actor:7',/Gracidea giver[\s\S]+does not by itself unlock Sky Forme/],
@@ -536,8 +536,8 @@ const {chromium}=require('playwright');
       const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===markerKey);
       const m={key:rec.key,type:rec.type,script:rec.script,x:rec.x,z:rec.z,graphics:rec.graphics,role:rec.role};
       const actor=regionalMarkerAnnotation(code,section,m);
-      // These five DS fixtures use actual recovered chunk bounds, not tile bounds.
-      const unit=(code==='IPKE'&&['38','75','226'].includes(section)||code==='CPUE'&&['110','175'].includes(section))?32:1;
+      // These DS fixtures use actual recovered chunk bounds, not tile bounds.
+      const unit=(code==='IPKE'&&['38','75','226','248'].includes(section)||code==='CPUE'&&['110','175'].includes(section))?32:1;
       const other=regionalMarkerAnnotation(code,section,{...m,key:'object99',x:bounds[2]*unit-2,z:bounds[3]*unit-2});
       await page.evaluate(({code,region,section,name,group,bounds,unit,actor,other})=>{
        document.querySelector('main').replaceChildren();
@@ -545,7 +545,7 @@ const {chromium}=require('playwright');
        const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
        const client=api.createClient(async url=>{
         if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
-        return json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds,cells:[{x:bounds[0],z:bounds[1],w:bounds[2]-bounds[0],h:bounds[3]-bounds[1]}],markers:[actor,other]},images:{}}});
+        return json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds,cells:section==='248'&&unit===32?[{x:0,z:0},{x:1,z:0}]:[{x:bounds[0],z:bounds[1],w:bounds[2]-bounds[0],h:bounds[3]-bounds[1]}],markers:[actor,other]},images:{}}});
        });
        window.storyNPCView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,onBack:()=>{},onLegacy:()=>{}});
        return storyNPCView.open(section);
