@@ -22,13 +22,7 @@ def main():
     p.add_argument('--reader-dir',required=True,help='Trusted checked-out beta v5-preview directory')
     p.add_argument('--apply',action='store_true');p.add_argument('--workers',type=int,default=4,choices=range(1,17))
     args=p.parse_args();client,bucket=client_config(os.environ)
-    def process_four():
-        if args.apply:
-            from gen4_import import stage
-            from incremental_map_uploader import get_verified
-            stage(client,bucket,active,prepare,get_verified,check_conditions)
-        return run_four(client,bucket,read_active=active,prepare=prepare,publish=run_publish,apply=args.apply,workers=args.workers)
-    results=run_all(process_four,
+    results=run_all(lambda:run_four(client,bucket,read_active=active,prepare=prepare,publish=run_publish,apply=args.apply,workers=args.workers),
                     lambda:run_unova(client,bucket,validate=lambda path,pin:validate_archive(path,pin,args.reader_dir),probe=check_conditions,apply=args.apply))
     print(json.dumps(results,indent=2))
     if any(r.get('status')=='error' for r in results.values()):raise SystemExit(1)
