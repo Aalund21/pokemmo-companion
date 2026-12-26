@@ -565,7 +565,7 @@ const {chromium}=require('playwright');
      assert.equal(await buttons.count(),2);
      // Adjacent actors can have overlapping SVG group bounds. Click the actual
      // distinct native-tile hit rectangles, rather than the group's bounding box.
-     const positions=await buttons.locator('rect[pointer-events="all"]').evaluateAll(nodes=>nodes.map(n=>[Number(n.getAttribute('x')),Number(n.getAttribute('y')),Number(n.getAttribute('width')),Number(n.getAttribute('height'))]).sort((a,b)=>a[0]-b[0]));
+     const positions=await buttons.locator('rect[pointer-events="fill"][stroke-width="0"]').evaluateAll(nodes=>nodes.map(n=>[Number(n.getAttribute('x')),Number(n.getAttribute('y')),Number(n.getAttribute('width')),Number(n.getAttribute('height'))]).sort((a,b)=>a[0]-b[0]));
      assert.deepEqual(positions,[[13,86,1,1],[14,86,1,1]]);
      // A tall route is initially fitted at only a few CSS pixels per tile.
      // Use the actual map zoom before testing adjacent, one-tile touch targets.
@@ -577,7 +577,7 @@ const {chromium}=require('playwright');
       await page.waitForFunction(old=>document.querySelector('svg[aria-label="Map viewport, drag to pan or pinch to zoom"]').getAttribute('viewBox')!==old,before);
      }
      for(let n=0;n<2;n++){
-      const tile=buttons.nth(n).locator('rect[pointer-events="all"]');
+      const tile=buttons.nth(n).locator('rect[pointer-events="fill"][stroke-width="0"]');
       // Zoom controls can scroll the top of a tall page back into view.
       // Scroll the target into the actual browser viewport before hit-testing.
       await tile.scrollIntoViewIfNeeded();

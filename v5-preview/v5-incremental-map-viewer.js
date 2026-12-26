@@ -1254,7 +1254,7 @@
     if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src,...(m.referenceActorAliasGroup?{'pointer-events':'none'}:{})},g);
     const itemType=root.V5MapNpcCard?.itemKind?.(m);
     if(itemType&&(!sp||!imageUrl(sp.src)||itemType==='hidden'))draw('circle',{cx:px,cy:py,r:.23,fill:itemType==='hidden'?'none':'#f8cb64',stroke:itemType==='hidden'?'#e9e9e9':'#302b23','stroke-width':.10,'pointer-events':'none','data-map-item-kind':itemType},g);
-    draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':'all',...(warp?{'data-native-exit':'true'}:{})},g);
+    draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':m.referenceActorAliasGroup?'fill':'all',...(m.referenceActorAliasGroup?{'stroke-width':0}:{}),...(warp?{'data-native-exit':'true'}:{})},g);
    }
    exploreArea(id,group,markers);
    const exit=guideTargets?.goal?.kind==='exits';
