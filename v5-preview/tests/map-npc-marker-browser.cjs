@@ -512,7 +512,7 @@ const {chromium}=require('playwright');
     for(const [code,region,section,name,group,markerKey,bounds,pattern] of [
      ['BPEE','Hoenn','0_26','Route 111','Route 111','object0',[0,0,64,160],/Winstrate Victor[\s\S]+Four consecutive[\s\S]+1\. Winstrate Victor[\s\S]+2\. Winstrate Victoria[\s\S]+3\. Winstrate Vivi[\s\S]+4\. Winstrate Vicky[\s\S]+Meditite/],
      ['IPKE','Johto','248','Team Rocket HQ','Team Rocket HQ','o8',[0,0,2,1],/Executive Ariana[\s\S]+B1F; original map room is B2F[\s\S]+Murkrow[\s\S]+Paired opponent[\s\S]+Grimer[\s\S]+Drowzee/],
-     ['IPKE','Johto','248','Team Rocket HQ','Team Rocket HQ','o7',[0,0,2,1],/Executive Ariana[\s\S]+B1F; original map room is B2F[\s\S]+Murkrow[\s\S]+Paired opponent[\s\S]+Grimer[\s\S]+Drowzee/],
+     ['IPKE','Johto','248','Team Rocket HQ','Team Rocket HQ','o7',[0,0,2,1],/Rocket partner \(Ariana battle\)[\s\S]+B1F; original map room is B2F[\s\S]+Murkrow[\s\S]+Paired opponent[\s\S]+Grimer[\s\S]+Drowzee/],
      ['BPEE','Hoenn','24_13','Jagged Pass','Jagged Pass','object4',[0,0,30,46],/Team Magma Grunt[\s\S]+Numel[\s\S]+Poochyena/],
      ['BPEE','Hoenn','0_3','Rustboro City','Rustboro City','object13',[0,0,40,60],/Rival Brendan \/ May[\s\S]+Starter: Treecko/],
      ['BPEE','Hoenn','0_2','Mauville City','Mauville City','object5',[0,0,40,20],/Wally[\s\S]+Story interaction[\s\S]+Wattson/],
