@@ -351,6 +351,15 @@ function parseGuideObjective(raw){
 // HGSS D23R0106 (Director) and D44R0103 (Clair); Platinum Lake Verity
 // section 311 (opening scene, different from the later Galactic attack).
 const guideRoomReferences=Object.freeze({
+ // Source-reviewed original scene appearances; current event tile is not implied.
+ // https://github.com/pret/pokeplatinum/blob/main/res/field/maps/jubilife_city/events.json
+ // https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/
+ "kanto:route-22|late-rival-scene":{"region":"Kanto","area":"Route 22","section":"3_41","group":"Route 22","label":"Route 22","roomOnly":true,"appearanceKey":"object0","appearanceScript":"unresolved","appearanceGraphics":72,"appearanceX":25,"appearanceZ":4,"appearanceName":"Rival Gary","appearanceMovement":10,"appearanceFlag":79,"message":"After the eighth badge, meet Gary in the northwest of Route 22. The earlier optional battle is separate; current trigger and walking tiles are unverified."},
+ "sinnoh:jubilife-city|jubilife-galactic-scene":{"region":"Sinnoh","area":"Jubilife City","section":"3","group":"Jubilife City","label":"Jubilife City","roomOnly":true,"appearanceKey":"o17","appearanceScript":0,"appearanceGraphics":124,"appearanceX":174,"appearanceZ":739,"appearanceMovement":17,"appearanceFlag":412,"appearanceName":"Galactic Grunt","alternateKey":"o18","alternateScript":0,"alternateGraphics":124,"alternateX":174,"alternateZ":740,"alternateName":"Galactic Grunt","message":"After the Coal Badge, go to the north of Jubilife City for the Galactic encounter. The two original actor appearances identify the group, not individual opponents or a current trigger tile."},
+
+ // Ho-Oh's original rooftop actor is not the PokeMMO interaction trigger.
+ "johto:bell-tower|ho-oh-roof-scene":{"region":"Johto","area":"Bell Tower","section":"340","group":"Bell Tower","label":"Bell Tower · Roof","roomOnly":true,"appearanceKey":"o0","appearanceScript":2,"appearanceGraphics":232,"appearanceX":15,"appearanceZ":18,"appearanceMovement":0,"appearanceFlag":580,"appearanceName":"Kimono Girl","message":"On the roof, speak to the Kimono Girls to start the Ho-Oh story boss scene. Exact current activation and walking tiles are not confirmed."},
+
  // Jubilife quiz appearance references: original movement_types.txt, original metadata,
  // https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html
  "sinnoh:jubilife-city|jubilife-coupon-1":{"region":"Sinnoh","area":"Jubilife City","section":"3","group":"Jubilife City","label":"Jubilife City","roomOnly":true,"appearanceKey":"o24","appearanceScript":14,"appearanceGraphics":43,"appearanceX":183,"appearanceZ":769,"appearanceName":"Clown near Mart and Pokémon Center","appearanceMovement":3,"appearanceFlag":501,"appearanceGiftId":"coupon-1","appearanceGiftName":"Coupon 1","appearanceNpcId":"interaction:sinnoh:jubilife-city:clown-1","message":"Look east of the Poké Mart near the Pokémon Center. Answer the clown’s quiz to receive Coupon 1."},
@@ -541,6 +550,20 @@ function guideObjectiveDescriptor(ref,raw){
  const storyKey=ref.routeId+'|'+id,landmark=unova&&kind==='trainers'&&Object.hasOwn(unovaStoryLandmarks,storyKey)&&unovaStoryLandmarks[storyKey];
  if(landmark){const matches=Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===id):[];return ref.area===landmark.area&&matches.length===1&&matches[0].name===landmark.name&&!matches[0].identityUnknown&&!matches[0].stageUnresolved?{kind,id,region:'Unova',area:ref.area,routeId:ref.routeId,section:String(landmark.view.zone),key:landmark.door?.key??null,expected:'unova-story-landmark'}:null;}
 
+ if(kind==='trainers'&&ref.routeId==='kanto:route-22'&&id==='npc:kanto:route-22:gary-late'){
+  const link=ref.mapInteractionLinks?.['3_41:object0'];
+  if(link?.trainerPhaseId!=='kanto-route22-rival'||link.trainerId!=='npc:kanto:route-22:gary-early'||link.script!=='unresolved'||link.name!=='Rival Gary (Route 22)')return null;
+  const rows=['early','late'].map(phase=>{const key='npc:kanto:route-22:gary-'+phase;return reviewedTrainerIdentityMatch(ref.trainers,key,{name:'Rival Gary ('+(phase==='early'?'optional':'required')+')',floor:null})?ref.trainers.find(t=>t.id===key):null;});
+  return rows.every(row=>row?.variantSource==='https://pokemmo.shoutwiki.com/wiki/Gary'&&Array.isArray(row.teamVariants)&&row.teamVariants.length===3&&['Squirtle','Bulbasaur','Charmander'].every(starter=>row.teamVariants.filter(v=>v.starter===starter).length===1))?guideRoomReference(ref,[ref.routeId,'rooms','late-rival-scene']):null;
+ }
+ if(kind==='trainers'&&ref.routeId==='sinnoh:jubilife-city'&&['npc:sinnoh:jubilife:grunt-1','npc:sinnoh:jubilife:grunt-2'].includes(id)){
+  const ids=['npc:sinnoh:jubilife:grunt-1','npc:sinnoh:jubilife:grunt-2'],rows=(ref.trainers||[]).filter(t=>ids.includes(t.id));
+  return rows.length===2&&ids.every(k=>rows.filter(t=>t.id===k).length===1)&&rows.every(t=>t.name==='Galactic Grunt'&&t.location==='North city'&&t.notes==='Coal Badge story event'&&!t.identityUnknown&&!t.stageUnresolved)?guideRoomReference(ref,[ref.routeId,'rooms','jubilife-galactic-scene']):null;
+ }
+ if(kind==='trainers'&&ref.routeId==='johto:bell-tower'&&id==='npc:johto:bell-tower:roof-ho-oh-boss-encounter'){
+  const link=ref.mapInteractionLinks?.['340:o5'];
+  return reviewedTrainerIdentityMatch(ref.trainers,id,{name:'Ho-Oh boss encounter',floor:'Roof'})&&link?.trainerId===id&&link.script===1&&link.name==='Ho-Oh boss encounter'?guideRoomReference(ref,[ref.routeId,'rooms','ho-oh-roof-scene']):null;
+ }
  if(kind==='trainers'&&Object.hasOwn(pairedTrainerRooms,ref.routeId+'|'+id))return pairedTrainerRoom(ref,id,kind);
  if(kind==='rooms'){
   const r=guideRoomReference(ref,goal);

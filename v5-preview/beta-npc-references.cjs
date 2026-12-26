@@ -428,9 +428,10 @@ function createReferenceIndex(source){
   const matches={};
   for(const [script,id] of Object.entries(link?.trainers||{})){const rows=trainers.filter(t=>t.id===id);if(rows.length===1)matches[script]=id}
   const npcs=[...reviewedAreaInteractions(route),...regionalServiceReferences(route),...unovaServiceReferences(route)];
-  const ids=new Set(npcs.flatMap(n=>n.itemIds||[]));
   const trades=region==='Unova'?(route.exchangeReferences||[]):regionalTradeReferences(route);
-  return {region:route.region,area:route.name,requestedArea:name,...(region!=='Unova'&&name!==route.name?{mapReferenceAlias:true}:{}),routeId:route.id,source:route.source,trainers,mapObjectiveItemLinks:mapObjectiveItemLinks(route),scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route,npcs):{},mapInteractionLinks:region==='Unova'?rolesFor(route.name,route,npcs,provisionalRoles):regionalInteractionLinks(route,trades),npcs,collectibles:(route.items||[]).filter(i=>i.reportedUnavailable!==true&&['item','hidden'].includes(i.kind)),gifts:(route.items||[]).filter(i=>i.reportedUnavailable!==true&&(ids.has(i.id)||i.kind==='gift')),shops:route.shopReferences||[],trades,randomRewards:route.randomRewardPools||[]};
+  const mapInteractionLinks=region==='Unova'?rolesFor(route.name,route,npcs,provisionalRoles):regionalInteractionLinks(route,trades);
+  const ids=new Set([...npcs.flatMap(n=>n.itemIds||[]),...(region==='Unova'?[]:Object.values(mapInteractionLinks).flatMap(r=>r.giftIds||[]))]);
+  return {region:route.region,area:route.name,requestedArea:name,...(region!=='Unova'&&name!==route.name?{mapReferenceAlias:true}:{}),routeId:route.id,source:route.source,trainers,mapObjectiveItemLinks:mapObjectiveItemLinks(route),scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route,npcs):{},mapInteractionLinks,npcs,collectibles:(route.items||[]).filter(i=>i.reportedUnavailable!==true&&['item','hidden'].includes(i.kind)),gifts:(route.items||[]).filter(i=>i.reportedUnavailable!==true&&(ids.has(i.id)||i.kind==='gift')),shops:route.shopReferences||[],trades,randomRewards:route.randomRewardPools||[]};
  };
  npcReferences.collectibles=name=>{
   const route=lookup(name);if(!route)return null;
