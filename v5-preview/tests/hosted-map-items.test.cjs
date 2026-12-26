@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,544);
- assert.equal(new Set(records.map(r=>r.key)).size,544);
+ assert.equal(records.length,564);
+ assert.equal(new Set(records.map(r=>r.key)).size,564);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -304,9 +304,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,2036);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1495);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1440);
+ assert.equal(regionalActorRecords.length,2038);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1497);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1441);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -3086,4 +3086,56 @@ test('Hoenn scripted battle references retain conditional roster variants and co
   assert.equal(require('../v5-incremental-map-viewer.js').guideReferenceWalk({},1,m,m),null);
  }
  assert.equal(tiles.size,2);
+});
+
+test('Castelia dancer cards distinguish local battles and the fountain reward, and Draco phases share one trainer',()=>{
+ const R=require('../beta-map-content-links.cjs');
+ for(const [key,name,floor,species] of [['30:actor:0','Dancer Mickey','Central Plaza','Pansage'],['35:actor:3','Dancer Edmond','Narrow Street','Panpour'],['37:actor:1','Dancer Raymond','Unity Pier','Pansear'],['412:actor:0','The Riches Draco','Riches villa','Buizel'],['414:actor:1','The Riches Draco','Riches villa','Buizel']]){
+  const r=R.records.find(r=>r.key===key);assert(r);
+  const a=ref(r.area),link=a.mapInteractionLinks[key];
+  const t=a.trainers.filter(t=>t.id===link.trainerId);assert.equal(t.length,1);assert.equal(t[0].name,name);assert.equal(t[0].floor,floor);assert.deepEqual(t[0].team.map(t=>t.species),[species]);
+  const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor};const m=R.markerAnnotation(r.area,key,r.type,native);
+  assert.equal(m.referenceTrainer,true);assert.equal(m.referenceMapOnly,true);
+  assert.deepEqual(R.markerAnnotation(r.area,key,r.type,{...native,sprite:r.sprite+1}),{});
+  if(key==='30:actor:0')assert.deepEqual(a.npcs.find(n=>n.id===link.id).itemIds,['amulet']);
+  else if(r.area==='Castelia City')assert.equal(a.npcs.find(n=>n.id===link.id),undefined);
+ }
+ const a=ref('Castelia City');assert.equal(a.mapInteractionLinks['30:actor:1'],undefined);assert.equal(a.mapInteractionLinks['30:actor:2'],undefined);
+ const u=ref('Undella Town');assert.equal(u.mapInteractionLinks['412:actor:0'].trainerId,u.mapInteractionLinks['414:actor:1'].trainerId);
+});
+
+test('southeastern building gift, Driftveil market roles and Undella Cynthia remain exactly scoped',()=>{
+ const R=require('../beta-map-content-links.cjs');
+ for(const [area,key,suffix,gifts] of [['Striaton City','11:actor:1','southeast-npc',['great-ball']],['Driftveil City','105:actor:2','expert-belt-npc',['expert']],['Driftveil City','105:actor:1','milk-seller',[]],['Undella Town','417:actor:0','cynthia-seasonal-battle',[]]]){
+  const a=ref(area),r=R.records.find(r=>r.key===key),id='interaction:'+a.routeId+':'+suffix;assert(r);assert.equal(r.id,id);
+  const m=R.markerAnnotation(area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor});
+  assert.equal(m.referenceMapOnly,true);assert.equal(a.mapInteractionLinks[key].id,id);
+  assert.deepEqual(a.npcs.find(n=>n.id===id).itemIds,gifts);
+  if(key==='417:actor:0'){const t=a.trainers.find(t=>t.id===a.mapInteractionLinks[key].trainerId);assert.equal(t.name,'Champion Cynthia');assert.equal(t.stageUnresolved,true);assert.equal(t.floor,"Caitlin's villa");assert.equal(m.referenceTrainer,true);}
+  else assert.equal(m.referenceTrainer,undefined);
+ }
+ const a=ref('Driftveil City');assert.notEqual(a.mapInteractionLinks['105:actor:1'].id,a.mapInteractionLinks['105:actor:2'].id);assert.equal(a.mapInteractionLinks['105:actor:3'],undefined);
+});
+
+test('Ariana and Rocket partner exact original scene share a single paired opponent card with floor conflict noted',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),a=createReferenceIndex(require('node:fs').readFileSync(require.resolve('../v5-route-data.js'),'utf8'))('Team Rocket HQ','Johto');
+ const rows=R.regionalActorRecords.filter(r=>r.code==='IPKE'&&r.section==='248'&&r.trainerId==='npc:johto:team-rocket-hq:b1f-executive-ariana');assert.equal(rows.length,2);
+ for(const r of rows){
+  const m=R.regionalMarkerAnnotation('IPKE','248',r);assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceTrainer,true);
+  assert.deepEqual(R.regionalMarkerAnnotation('IPKE','248',{...r,x:r.x+1}).referenceCandidate,undefined);
+  const c=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'248'},a);assert.equal(c.trainer.name,'Executive Ariana');assert.equal(c.trainer.floor,'B1F');
+  assert.deepEqual(c.trainer.team.map(x=>x.species),['Murkrow','Vileplume','Arbok']);assert.deepEqual(c.trainer.partnerTeam.map(x=>x.species),['Grimer','Drowzee']);assert.match(c.evidence,/B1F; original map room is B2F/);
+  assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'248'},{...a,trainers:[...a.trainers,c.trainer]}),null);
+ }
+ const guide=Q.guideObjectiveDescriptor(a,JSON.stringify([a.routeId,'rooms','hq-ariana-scene']));assert(guide);assert.equal(Q.guideObjectiveMarker(guide,'248',rows),null);
+});
+
+test('grouped Tubeline and castle scenes and the rescued child resolve only their exact native roles',()=>{
+ const R=require('../beta-map-content-links.cjs');
+ for(const [area,keys,id] of [['Tubeline Bridge',[6,7,8,9].map(i=>'254:actor:'+i),'ghetsis-shadow-triad'],["N's Castle",[0,1,2,3,4,5].map(i=>'264:actor:'+i),'gym-leaders-sages'],["N's Castle",['270:actor:0','270:actor:1'],'plasma-scientists-pc'],['Route 3',['321:actor:4'],'heal-ball-giver']]){
+  const a=ref(area),full='interaction:'+a.routeId+':'+id;
+  for(const key of keys){const r=R.records.find(x=>x.key===key);assert(r);assert.equal(r.id,full);const m=R.markerAnnotation(area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor});assert.equal(m.referenceMapOnly,true);assert.equal(a.mapInteractionLinks[key].id,full);assert.equal(m.referenceTrainer,undefined);}
+ }
+ assert.equal(ref('Route 3').mapInteractionLinks['321:actor:1'],undefined);
+ assert.equal(ref("N's Castle").mapInteractionLinks['264:actor:7'],undefined);
 });
