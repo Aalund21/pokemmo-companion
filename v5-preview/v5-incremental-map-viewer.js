@@ -302,7 +302,12 @@
  // A moving scene may open only its exact original directory room.
  // Do not treat it as an NPC position or invoke any walking planner.
  function guideRoomSection(directory,goal,matcher=root.V5MapNpcCard?.guideRoomMatch){
-  const r=matcher?.(goal);if(!r||directory?.names?.[r.section]!==r.label||Object.values(directory.names).filter(n=>n===r.label).length!==1)return null;
+  const r=matcher?.(goal);if(!r||directory?.names?.[r.section]!==r.label)return null;
+  const labelSections=Object.keys(directory.names).filter(id=>directory.names[id]===r.label).sort();
+  // A few exact paired references are on one of two original map sections
+  // with identical display names. Require the complete reviewed section set;
+  // keep the unique-label rule for every other scene.
+  if(r.pairLabelSections!==undefined?labelSections.join('|')!==r.pairLabelSections:labelSections.length!==1)return null;
   const g=referenceGroup(directory,r.section);
   return g?.name===r.group&&g.ids.includes(r.section)&&directory.groups[r.group].filter(id=>String(id)===r.section).length===1?r.section:null;
  }
