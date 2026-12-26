@@ -557,7 +557,7 @@ const {chromium}=require('playwright');
       const m={key:rec.key,type:rec.type,script:rec.script,x:rec.x,z:rec.z,graphics:rec.graphics,role:rec.role};
       const actor=regionalMarkerAnnotation(code,section,m);
       // These DS fixtures use actual recovered chunk bounds, not tile bounds.
-      const unit=(code==='IPKE'&&['38','75','226','248'].includes(section)||code==='CPUE'&&['110','175','379'].includes(section))?32:1;
+      const unit=(code==='IPKE'&&['38','75','226','248'].includes(section)||code==='CPUE'&&['110','175','379','433'].includes(section))?32:1;
       const other=regionalMarkerAnnotation(code,section,{...m,key:'object99',x:bounds[2]*unit-2,z:bounds[3]*unit-2});
       await page.evaluate(({code,region,section,name,group,bounds,unit,actor,other})=>{
        document.querySelector('main').replaceChildren();
