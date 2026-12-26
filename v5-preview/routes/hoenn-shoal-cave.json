@@ -39,7 +39,7 @@
       "id": "never-melt-ice-room",
       "name": "NeverMeltIce",
       "kind": "item",
-      "location": "Raised area reached by backtracking from Snowscape",
+      "location": "Raised area reached by backtracking from the TM pickup ledge",
       "quantity": 1,
       "requires": null,
       "floor": "Ice Room",
@@ -108,7 +108,13 @@
       "requires": null,
       "floor": "Ice Room",
       "requirementsUnknown": true,
-      "note": "Low Tide"
+      "identityUnknown": true,
+      "availabilityDisputed": true,
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/",
+      "availabilityReviewed": "2026-12-26",
+      "availabilityNote": "Older community references call this Snowscape. The October 30, 2026 update restored Hail to TM07 and introduced a separate Snowscape TM in shops; the current cave pickup identity is unverified. Do not count both or assume this ball is Snowscape.",
+      "note": "Low Tide; Hail versus Snowscape identity unresolved after the October 2026 weather update.",
+      "source": "https://pikammo.fr/Pokemmo/en/items/tm-snowscape"
     }
   ],
   "trainers": [],

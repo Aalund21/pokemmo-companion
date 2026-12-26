@@ -11,7 +11,7 @@ for(const [pr,specs] of Object.entries(groups))test('historical gift endpoints f
   const items=r.items.filter(x=>x.id===id),cards=A.npcInteractionCards(r).filter(n=>n.linked.some(i=>i.id===id));
   a.equal(items.length,1,area+'/'+id);a.equal(cards.length,1,area+'/'+id);
   const item=items[0],link=cards[0].linked.find(i=>i.id===id);
-  a.equal(link.note,item.note||'');a.equal(link.floor,item.floor||'');a.equal(link.repeat,item.repeat||'');
+  a.equal(link.note,[item.note,item.availabilityNote].filter(Boolean).join(' '));a.equal(link.floor,item.floor||'');a.equal(link.repeat,item.repeat||'');
   a.equal(A.completion(r,'items',item,{}).done,false);
  }
  a.equal(JSON.stringify(rows),snapshot);

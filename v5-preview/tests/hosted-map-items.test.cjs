@@ -409,6 +409,10 @@ test('cave floor reconciliation preserves saved IDs and distinguishes nearby dup
  assert.equal(h.collectibles.find(i=>i.id==='tm-psychic-b2f-8').floor,'B1F');
  assert.equal(regionalRecords.find(r=>r.code==='BPEE'&&r.section==='24_43'&&r.key==='background0').name,'Revive');
  assert.equal(regionalRecords.some(r=>r.code==='BPEE'&&r.section==='24_83'&&r.key==='object0'),false,'Hail/Snowscape source conflict remains unpinned');
+ const cave=lookup('Shoal Cave','Hoenn'),tm=cave.collectibles.find(i=>i.id==='tm-snowscape');
+ assert.equal(tm.identityUnknown,true);assert.equal(tm.availabilityDisputed,true);assert.match(tm.note,/Hail versus Snowscape/);
+ assert.equal(cave.collectibles.filter(i=>/TM - (Hail|Snowscape)/.test(i.name)).length,1,'Do not duplicate the unresolved pickup');
+ assert.match(cave.collectibles.find(i=>i.id==='never-melt-ice-room').location,/TM pickup ledge/);
 });
 
 test('Sinnoh exact source candidates preserve meadow sequence, separate ruins stairs, and scoped HQ bosses',()=>{
@@ -2964,6 +2968,8 @@ test('school, house, western researcher and three Castelia services retain disti
   assert.deepEqual(R.markerAnnotation(area,key,r.type,{...native,script:r.script+1}),{});
  }
  assert.match(ref('Route 6').npcs.find(n=>n.id.endsWith(':deerling-researcher')).role,/Leaf Stone or a Moon Stone/);
+ assert.equal(ref('Route 6').gifts.find(g=>g.id==='leaf-reward').identityUnknown,true);
+ assert.equal(ref('Route 15').gifts.find(g=>g.id==='max-elixir').identityUnknown,true);
  assert(!Object.values(ref('Route 3').mapInteractionLinks).some(r=>r.id.endsWith(':breeder')));
 });
 
@@ -3278,4 +3284,11 @@ test('conditional runway treasure, seasonal clerk and multi-tile rocks remain ex
  assert.equal(Q.guideObjectiveDescriptor(forest,JSON.stringify([forest.routeId,'items','hard'])),null);
  assert.equal(Q.guideObjectiveDescriptor(forest,JSON.stringify([forest.routeId,'npcs','interaction:unova:pinwheel-forest:moss-rock'])),null);
  const maid=ref('Route 5');assert.equal(maid.npcs.filter(n=>n.id==='interaction:unova:route-5:gourmet-maid').length,1);assert.equal(maid.npcs.some(n=>n.id==='interaction:unova:route-5:hungry-maid-buyer'),false);
+});
+
+
+test('Kirk card explains the source-listed held Berry Juice without claiming a direct item gift',()=>{
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify([require('../routes/johto-cianwood-city.json')])+';'),ref=lookup('Cianwood City','Johto');
+ const npc=ref.npcs.find(n=>n.id.endsWith(':kirk-shuckie'));assert.match(npc.role,/Berry Juice held by Shuckie, not a separate gift/);
+ assert.deepEqual(npc.itemIds,[]);assert.deepEqual(ref.mapInteractionLinks['232:o0'].giftIds,[]);
 });
