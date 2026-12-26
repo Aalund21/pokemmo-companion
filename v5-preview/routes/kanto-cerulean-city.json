@@ -70,21 +70,25 @@
     {
       "id": "dig",
       "name": "TM - Dig",
-      "kind": "item",
-      "location": "Rocket battle behind northern house",
+      "kind": "gift",
+      "location": "Reward after defeating the Team Rocket Grunt behind the burgled house",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     },
     {
       "id": "softboiled",
       "name": "TM - Softboiled",
       "kind": "gift",
-      "location": "Across city water",
+      "location": "Historical location error: the source identifies Celadon City, not Cerulean City.",
       "quantity": 1,
       "requires": [
         "Surf"
-      ]
+      ],
+      "reportedUnavailable": true,
+      "note": "Retained for saved checklist compatibility only. Look for the corrected Celadon City pond interaction; older sources differ on TM gift versus tutor service.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     },
     {
       "id": "water-pulse",

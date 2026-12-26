@@ -2,10 +2,10 @@ const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const route=id=>rs.find(r=>r.id===id),key=(r,k,id)=>JSON.stringify([r.id,k,id]);
-test('31 source-listed rewards and 50 trainer associations across 25 areas round-trip',()=>{
+test('32 source-listed rewards and 51 trainer associations across 26 areas round-trip',()=>{
  let n=0,t=0;const areas=new Set(),before=JSON.stringify(rs);
  for(const r of rs)for(const i of r.items)for(const q of R.battleRewardPrerequisites(r,i.id)){n++;areas.add(r.id);a.ok(q.source.startsWith('https://'));a.equal(q.marked,0);for(const b of q.trainers){t++;a.ok(R.trainerRewardReferences(r,b.id).some(x=>x.key===q.key));}}
- a.equal(n,31);a.equal(t,50);a.equal(areas.size,25);a.equal(JSON.stringify(rs),before);
+ a.equal(n,32);a.equal(t,51);a.equal(areas.size,26);a.equal(JSON.stringify(rs),before);
 });
 test('consecutive Winstrate fights remain separate checklist leads, never eligibility',()=>{
  const r=route('hoenn:route-111'),q=R.battleRewardPrerequisites(r,'macho-brace')[0],checks=Object.fromEntries(q.trainers.map(t=>[t.key,true])),before=JSON.stringify(checks);
@@ -25,4 +25,13 @@ test('Bianca Fly and Elder Li Flash open exact trainer and reward cards; stale c
  const click=v=>listener({target:{closest:s=>s==='[data-battle-reward-link]'?{dataset:{battleRewardLink:JSON.stringify(v)}}:null}});
  click([r.id,'items','fly',b.key]);click([r.id,'trainers',b.id,q.key]);click([r.id,'items','fly','bad']);current='johto:sprout-tower';click([r.id,'items','fly',b.key]);
  const flash=R.battleRewardPrerequisites(route(current),'flash')[0];click([current,'items','flash',flash.trainers[0].key]);a.deepEqual(calls,[b.key,q.key,flash.trainers[0].key]);
+});
+
+test('Cerulean Dig remains an independently collected reward after the Rocket battle',()=>{
+ const r=route('kanto:cerulean-city'),q=R.battleRewardPrerequisites(r,'dig')[0],b=q.trainers[0];
+ a.equal(b.id,'npc:kanto:cerulean-city:team-rocket-grunt');a.equal(q.trainers.length,1);
+ a.ok(R.trainerRewardReferences(r,b.id).some(x=>x.key===q.key));
+ const checks={[b.key]:true};a.equal(R.battleRewardPrerequisites(r,'dig',checks)[0].marked,1);
+ a.equal(checks[q.key],undefined);
+ a.deepEqual(R.battleRewardPrerequisites({...r,trainers:r.trainers.filter(x=>x.id!==b.id)},'dig'),[]);
 });
