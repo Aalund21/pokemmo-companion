@@ -567,7 +567,26 @@ const {chromium}=require('playwright');
      // distinct native-tile hit rectangles, rather than the group's bounding box.
      const positions=await buttons.locator('rect[pointer-events="all"]').evaluateAll(nodes=>nodes.map(n=>[Number(n.getAttribute('x')),Number(n.getAttribute('y')),Number(n.getAttribute('width')),Number(n.getAttribute('height'))]).sort((a,b)=>a[0]-b[0]));
      assert.deepEqual(positions,[[13,86,1,1],[14,86,1,1]]);
-     for(let n=0;n<2;n++){await buttons.nth(n).locator('rect[pointer-events="all"]').click();await read(/Interviewer Gabby and Ty[\s\S]+Magnemite[\s\S]+Whismur/);}
+     // A tall route is initially fitted at only a few CSS pixels per tile.
+     // Use the actual map zoom before testing adjacent, one-tile touch targets.
+     const viewport=page.getByRole('group',{name:'Map viewport, drag to pan or pinch to zoom'});
+     await viewport.scrollIntoViewIfNeeded();
+     for(let n=0;n<2;n++){
+      const before=await viewport.getAttribute('viewBox');
+      await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+      await page.waitForFunction(old=>document.querySelector('svg[aria-label="Map viewport, drag to pan or pinch to zoom"]').getAttribute('viewBox')!==old,before);
+     }
+     for(let n=0;n<2;n++){
+      const tile=buttons.nth(n).locator('rect[pointer-events="all"]');
+      const point=await tile.evaluate(el=>{
+       const p=new DOMPoint(Number(el.getAttribute('x'))+.5,Number(el.getAttribute('y'))+.5).matrixTransform(el.getScreenCTM());
+       const hit=document.elementFromPoint(p.x,p.y);
+       return {x:p.x,y:p.y,correct:hit===el};
+      });
+      assert.ok(point.correct,'Zoomed tile center must hit the exact adjacent actor');
+      await page.mouse.click(point.x,point.y);
+      await read(/Interviewer Gabby and Ty[\s\S]+Magnemite[\s\S]+Whismur/);
+     }
      await page.evaluate(()=>interviewerView.dispose());
     }
     // A separately named Sinnoh Day Care room still resolves only its
