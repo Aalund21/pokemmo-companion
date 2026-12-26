@@ -1202,15 +1202,19 @@ const {chromium}=require('playwright');
      ["IPKE","Johto","Ecruteak City","ecruteak-rocket-scene","86","Ecruteak City","Ecruteak City · section 86"],
      ["BPEE","Hoenn","Slateport City","slateport-aqua-first","9_8","Slateport City","Slateport City · Oceanic Museum 2F"],
      ["BPEE","Hoenn","Slateport City","slateport-aqua-second","9_8","Slateport City","Slateport City · Oceanic Museum 2F"],
-     ["BPEE","Hoenn","Seafloor Cavern","seafloor-archie-scene","24_36","Seafloor Cavern","Seafloor Cavern · Room 9"]
+     ["BPEE","Hoenn","Seafloor Cavern","seafloor-archie-scene","24_36","Seafloor Cavern","Seafloor Cavern · Room 9"],
+     ["BPEE", "Hoenn", "Mossdeep City", "npc:hoenn:mossdeep-city:gym-leader-tate-and-liza", "14_0", "Mossdeep City", "Mossdeep City · Gym"],
+     ["IPKE", "Johto", "Route 37", "npc:johto:route-37:twins-tori-til", "41", "Route 37", "Route 37"],
+     ["CPUE", "Sinnoh", "Route 210", "npc:sinnoh:route-210:double-team-zac-jen", "363", "Route 210", "Route 210"],
+     ["BPRE", "Kanto", "Route 8", "npc:kanto:route-8:twins-eli-anne", "3_26", "Route 8", "Route 8"],
     ]){
      const Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'rooms',id]));assert(goal);
      await page.evaluate(({code,region,section,group,label,goal})=>{
-      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit:['Kanto','Hoenn'].includes(region)?1:32};
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:Object.fromEntries((goal.pairLabelSections?.split('|')||[section]).map(id=>[id,label])),groups:{[group]:goal.pairLabelSections?.split('|')||[section]},unit:['Kanto','Hoenn'].includes(region)?1:32};
       const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
-      const actor={key:goal.appearanceKey,type:'object',script:goal.appearanceScript,graphics:goal.appearanceGraphics,x:goal.appearanceX,z:goal.appearanceZ,...(goal.appearanceMovement===undefined?{}:{movement:goal.appearanceMovement,flag:goal.appearanceFlag})};
+      const actor={key:goal.appearanceKey,type:'object',script:goal.appearanceScript,graphics:goal.appearanceGraphics,x:goal.appearanceX,z:goal.appearanceZ,...(goal.appearanceNativeTrainerName?{nativeTrainerName:goal.appearanceNativeTrainerName,nativeTrainerClass:goal.appearanceNativeTrainerClass}:{}),...(goal.appearanceMovement===undefined?{}:{movement:goal.appearanceMovement,flag:goal.appearanceFlag})};
       const sprite={src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=',w:16,h:16};
-      const alt=goal.alternateKey?{key:goal.alternateKey,type:'object',script:goal.alternateScript,graphics:goal.alternateGraphics,x:goal.alternateX,z:goal.alternateZ}:null;
+      const alt=goal.alternateKey?{key:goal.alternateKey,type:'object',script:goal.alternateScript,graphics:goal.alternateGraphics,x:goal.alternateX,z:goal.alternateZ,...(goal.alternateNativeTrainerName?{nativeTrainerName:goal.alternateNativeTrainerName,nativeTrainerClass:goal.alternateNativeTrainerClass}:{})}:null;
       const trigger=goal.triggerKey?{type:'coordinate',key:goal.triggerKey,script:goal.triggerScript,variable:goal.triggerVariable,value:goal.triggerValue,x:goal.triggerX,z:goal.triggerZ,width:goal.triggerWidth,length:goal.triggerLength}:null;
       const markers=alt?[actor,alt]:trigger?[actor,trigger]:[actor],sprites={[goal.appearanceGraphics]:sprite,...(alt?{[goal.alternateGraphics]:sprite}:{})};
       const soup=goal.appearanceGiftId?{bounds:[4,23,6,25],cells:[{x:4,z:23},{x:5,z:23},{x:4,z:24},{x:5,z:24}]}:goal.triggerKey==='c1'?{bounds:[16,12,18,13],cells:[{x:16,z:12},{x:17,z:12}]}:goal.triggerKey==='c0'?{bounds:[0,0,2,2],cells:[{x:0,z:0},{x:1,z:0},{x:0,z:1},{x:1,z:1}]}:directory.unit===1?{bounds:[0,0,30,46],cells:[{x:0,z:0,w:30,h:46}]}:{bounds:[0,0,3,2],cells:[{x:0,z:0}]};
