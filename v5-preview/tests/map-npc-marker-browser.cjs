@@ -167,6 +167,10 @@ const {chromium}=require('playwright');
      ['96:actor:12',/Clay[\s\S]+Cold Storage/],
      ['46:actor:0',/(?=[\s\S]*Janitor Geoff)(?=[\s\S]*Trubbish)(?=[\s\S]*Exp\. Share)/],
      ['191:actor:7',/Worker[\s\S]+Rocky Helmet/],
+     ['321:actor:22',/Cheren[\s\S]+Wellspring Cave entrance[\s\S]+not another rival battle/],
+     ['62:actor:11',/Bianca[\s\S]+Musical Theater[\s\S]+not a new battle or gift/],
+     ['62:actor:12',/Bianca’s father[\s\S]+Elesa intervenes/],
+     ['38:actor:3',/Bianca[\s\S]+Prime Pier[\s\S]+Munna rescue/],
      ['417:actor:0',/Champion Cynthia[\s\S]+initial versus rematch stage is unverified[\s\S]+Garchomp[\s\S]+18-hour cooldown/],
      ['407:actor:7',/Gracidea giver[\s\S]+does not by itself unlock Sky Forme/],
      ['322:actor:0',/Nursery healer[\s\S]+heal your Pokémon/],
@@ -523,6 +527,7 @@ const {chromium}=require('playwright');
     const storyActors=require('../beta-map-content-links.cjs').regionalActorRecords;
     for(const [code,region,section,name,group,markerKey,bounds,pattern] of [
      ['BPEE','Hoenn','0_26','Route 111','Route 111','object0',[0,0,64,160],/Winstrate Victor[\s\S]+Four consecutive[\s\S]+1\. Winstrate Victor[\s\S]+2\. Winstrate Victoria[\s\S]+3\. Winstrate Vivi[\s\S]+4\. Winstrate Vicky[\s\S]+Meditite/],
+     ['CPUE','Sinnoh','433','Solaceon Town','Solaceon Town','o8',[17, 20, 19, 21],/(?=[\s\S]*Ruin Maniac)(?=[\s\S]*Pokémon History)/],
      ['BPEE','Hoenn','6_0','Verdanturf Town · Battle Tent','Verdanturf Town','object1',[0,0,13,10],/Battle Tent girl \(Charm\)[\s\S]+TM - Charm[\s\S]+Talk to girl/],
      ['CPUE','Sinnoh','379','Grand Lake · Northeast bungalow','Grand Lake','o0',[0,0,1,1],/Bungalow Rich Boy \(Coin Toss\)[\s\S]+Coin Toss[\s\S]+Northeast bungalow[\s\S]+Rock Climb/],
      ['BPRE','Kanto','3_6','Celadon City','Celadon City','object6',[0,0,60,40],/Man across pond \(Softboiled\)[\s\S]+TM - Softboiled[\s\S]+north side of the pond[\s\S]+Surf/],

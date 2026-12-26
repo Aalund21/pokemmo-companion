@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,575);
- assert.equal(new Set(records.map(r=>r.key)).size,575);
+ assert.equal(records.length,579);
+ assert.equal(new Set(records.map(r=>r.key)).size,579);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -304,7 +304,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,2041);
+ assert.equal(regionalActorRecords.length,2042);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1497);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1441);
 
@@ -3189,4 +3189,22 @@ test('Geoff retains the Exp. Share role and exact listed roster; Rocky Helmet be
  const cold=ref('Cold Storage'),h=cold.mapInteractionLinks['191:actor:7'];
  assert.equal(h.id,'interaction:unova:cold-storage:helmet-worker');assert.deepEqual(cold.npcs.find(n=>n.id===h.id).itemIds,['helmet']);
  assert.equal(cold.mapInteractionLinks['191:actor:2'],undefined);assert.equal(cold.mapInteractionLinks['191:actor:1'],undefined);
+});
+
+test('Solaceon History gift links only the original wandering Ruin Maniac',()=>{
+ const R=require('../beta-map-content-links.cjs'),lookup=createReferenceIndex(require('node:fs').readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ const a=lookup('Solaceon Town','Sinnoh'),r=R.regionalActorRecords.find(x=>x.code==='CPUE'&&x.section==='433'&&x.key==='o8');
+ assert(r);assert.equal(R.regionalMarkerAnnotation('CPUE','433',r).referenceCandidate,true);
+ assert.deepEqual(a.mapInteractionLinks['433:o8'].giftIds,['history']);assert.equal(a.mapInteractionLinks['433:o8'].trainerId,undefined);
+ assert(a.gifts.some(g=>g.id==='history'));
+});
+
+test('Source-reviewed early dialogue actors never add a second battle or gift',()=>{
+ const R=require('../beta-map-content-links.cjs');
+ for(const [area,key,suffix] of [['Route 3','321:actor:22','cheren-cave-entrance'],['Nimbasa City','62:actor:11','bianca-theater-entrance'],['Nimbasa City','62:actor:12','bianca-father-theater'],['Castelia City','38:actor:3','bianca-prime-pier']]){
+  const a=ref(area),r=R.records.find(x=>x.key===key),id='interaction:'+a.routeId+':'+suffix;
+  assert(r);assert.equal(r.id,id);assert.equal(a.mapInteractionLinks[key].id,id);assert.equal(a.mapInteractionLinks[key].trainerId,undefined);
+  assert.deepEqual(a.npcs.find(n=>n.id===id).itemIds,[]);
+  const m=R.markerAnnotation(area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor});assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceTrainer,undefined);
+ }
 });
