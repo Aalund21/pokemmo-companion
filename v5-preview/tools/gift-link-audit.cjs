@@ -16,7 +16,7 @@ function auditGiftLinks(rows){
   const cards=A.npcInteractionCards(r),links=new Set(cards.flatMap(n=>n.linked.map(i=>i.key)));
   for(const n of r.npcs||[])for(const id of n.itemIds||[])if(!ids.has(id))invalid.push({kind:'missing-npc-item',area:r.id,itemId:id,npcId:n.id});
   for(const t of r.trainers)for(const q of A.trainerRewardReferences(r,t.id))links.add(q.key);
-  for(const i of r.items)if(i?.kind==='gift'){
+  for(const i of r.items)if(i?.kind==='gift'&&!A.reportedUnavailable(i)){
    gifts++;if(links.has(JSON.stringify([r.id,'items',i.id]))){linked++;continue}
    const category=categories.get(r.id+'/'+i.id)||'unclassified';counts[category]=(counts[category]||0)+1;
    unlinked.push({area:r.id,itemId:i.id,name:i.name,category,location:i.location||null,source:r.source?.revision||r.source?.url||null,requirementsUnknown:i.requirementsUnknown===true||i.requires==null});

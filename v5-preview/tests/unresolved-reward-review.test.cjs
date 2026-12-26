@@ -6,9 +6,9 @@ test('reward review includes unassociated gifts and still-conflicting linked gif
  for(const r of rows){
   const linked=new Set(A.npcInteractionCards(r).flatMap(n=>n.linked.map(i=>i.key)));
   for(const t of r.trainers||[])for(const q of A.trainerRewardReferences(r,t.id))linked.add(q.key);
-  for(const i of r.items)if(i.kind==='gift'&&!linked.has(JSON.stringify([r.id,'items',i.id])))a.ok(ids.has(JSON.stringify([r.id,i.id])),r.id+'/'+i.id);
+  for(const i of r.items)if(i.kind==='gift'&&!A.reportedUnavailable(i)&&!linked.has(JSON.stringify([r.id,'items',i.id])))a.ok(ids.has(JSON.stringify([r.id,i.id])),r.id+'/'+i.id);
  }
- for(const [area,id,reason] of [['unova:driftveil-city','sitrus',/Redeye versus Blueeye/],['sinnoh:route-206','exp',/duplicate/],['sinnoh:route-213','coin-toss',/original-game/],['unova:route-15','max-elixir',/Rotom versus Klang/]]){
+ for(const [area,id,reason] of [['unova:driftveil-city','sitrus',/Redeye versus Blueeye/],['sinnoh:route-206','exp',/duplicate/],['sinnoh:route-213','coin-toss',/original-game/],['unova:route-15','max-elixir',/Rotom versus Klang/],['kanto:celadon-city','softboiled',/TM gift versus move tutor/]]){
   const x=review.find(q=>q.areaId===area&&q.itemId===id);a.ok(x?.linked);a.match(x.reason,reason);a.ok(x.source.startsWith('https://'));
  }
 });
