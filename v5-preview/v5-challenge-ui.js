@@ -171,6 +171,13 @@ function guideSteps(r,run,o,ctx,q,g){
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
+ 'cold-storage-container-door':['cold-storage-plasma'],
+ "dragonspiral-plasma-4f":["dragonspiral-n"],
+ "dragonspiral-plasma-6f":["dragonspiral-n"],
+ "relic-plasma-b1f":["relic-castle-confrontation"],
+ "relic-plasma-b2f":["relic-castle-confrontation"],
+ "relic-plasma-b3f":["relic-castle-confrontation"],
+ "relic-plasma-b4f":["relic-castle-confrontation"],
  'kanto-rock-tunnel-cross':['celadon-tea','hideout-scope','tower-fuji-flute'], 'kanto-hideout-guard':['hideout-lift-key','hideout-scope'], 'kanto-hideout-poster':['hideout-lift-key','hideout-scope'],
  'johto-rage-boss':['rage-lance'],'johto-hq-petrel':['hq-signal','hq-whirlpool'],'johto-hq-ariana':['hq-signal','hq-whirlpool'],
  'elm-starter':['route-30-egg','elm-egg-delivery'],'elm-pokegear':['route-30-egg','elm-egg-delivery'],'cherrygrove-tour':['route-30-egg','elm-egg-delivery'],'cherrygrove-shoes':['route-30-egg','elm-egg-delivery'],'johto-cherrygrove-map':['route-30-egg','elm-egg-delivery'],'johto-route29-rival':['elm-egg-delivery'],

@@ -3572,3 +3572,16 @@ test('Anonymous Unova Plasma opponents open reviewed story rooms without guessin
   assert.equal(JSON.stringify(ref),original);
  }
 });
+
+test('Cold Storage warehouse approach marks only the reciprocal container doorway, not an ice-slide route',()=>{
+ const Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8')),ref=lookup('Cold Storage','Unova'),key=JSON.stringify([ref.routeId,'exits','cold-storage-container-door']),d=Q.guideObjectiveDescriptor(ref,key);
+ assert.equal(d.section,'192');assert.equal(d.key,'192:1');
+ const door={key:'192:1',type:'warp',x:5.5/32,y:7.5/32,conditional:false,arrivalKey:'193:0',destination:{name:'Cold Storage',zone:193,arrival:[3.5/32,17.5/32]}};
+ const back={key:'193:0',type:'warp',x:3.5/32,y:17.5/32,conditional:false,arrivalKey:'192:1',footprint:[3,1],destination:{name:'Cold Storage',zone:192,arrival:[5.5/32,7.5/32]}};
+ const view={zone:192,kind:'native',w:1,h:1},reverse={...view,zone:193};
+ assert(Q.guideStoryLandmarkView(d,view));assert(Q.guideStoryLandmarkView(d,reverse,true));
+ const mark=Q.guideObjectiveMarker(d,'192',[door]);assert(mark.guideStoryLandmarkDoor&&mark.referenceMapOnly);assert.equal(Q.guideStoryLandmarkBack(d,'193',[back]),back);
+ for(const invalid of [{...door,conditional:true},{...door,oneWay:true},{...door,x:6.5/32},{...door,arrivalKey:'wrong'},{...door,destination:{...door.destination,zone:191}},{...door,destination:{...door.destination,arrival:[0,0]}}])assert.equal(Q.guideObjectiveMarker(d,'192',[invalid]),null);
+ assert.equal(Q.guideObjectiveMarker(d,'192',[door,door]),null);assert.equal(Q.guideObjectiveMarker({...d,kind:'trainers'},'192',[door]),null);assert.equal(Q.guideStoryLandmarkBack(d,'193',[{...back,footprint:[1,1]}]),null);
+ assert.equal(Q.guideStoryLandmarkView(d,{...view,w:2}),false);assert.equal(Q.guideObjectiveDescriptor({...ref,trainers:ref.trainers.filter(x=>x.id!=='npc:unova:cold-storage:grunt-4')},key),null);
+});
