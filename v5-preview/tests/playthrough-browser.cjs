@@ -798,8 +798,13 @@ async function simpleGameWorkflow(page,origin){
  await openNext('Icirrus City');
  await markStep(/Freeze Badge/);
  await openNext('Dragonspiral Tower');
+ await markMappedApproach("Climb from the tower entrance","unova:dragonspiral-tower","exits","dragonspiral-entry-stair");
+ await markMappedApproach("Climb toward the fallen pillars","unova:dragonspiral-tower","exits","dragonspiral-pillar-stair");
+ await markMappedApproach("Cross the jumping-platform chamber","unova:dragonspiral-tower","rooms","dragonspiral-jump-room");
  await markMappedApproach('Reach 4F and clear the first Plasma group','unova:dragonspiral-tower','rooms','plasma-4f-room');
+ await markMappedApproach("Cross the ring-shaped chamber","unova:dragonspiral-tower","rooms","dragonspiral-ring-room");
  await markMappedApproach('Reach 6F and clear the upper Plasma group','unova:dragonspiral-tower','rooms','plasma-6f-room');
+ await markMappedApproach("Climb the rooftop staircase","unova:dragonspiral-tower","exits","dragonspiral-summit-stair");
  await markStep(/summit N scene/);
  await openNext('Icirrus City');
  await findPage(()=>nextArea('Nimbasa City').isVisible());
@@ -810,6 +815,7 @@ async function simpleGameWorkflow(page,origin){
  await openNext('Route 4');
  await openNext('Desert Resort');
  await openNext('Relic Castle');
+ await markMappedApproach("Descend the western Relic Castle stair","unova:relic-castle","exits","relic-story-west-stair");
  await markMappedApproach('Reach B1F during the Relic Castle story return','unova:relic-castle','rooms','plasma-b1f-room');
  await markMappedApproach('Reach B2F and descend past Plasma','unova:relic-castle','rooms','plasma-b2f-room');
  await markMappedApproach('Reach B3F and descend past Plasma','unova:relic-castle','rooms','plasma-b3f-room');
@@ -861,6 +867,28 @@ async function simpleGameWorkflow(page,origin){
  await openNext("N's Castle");
  // The story-only capture must not create a permanent Pokédex catch.
  const catches=await page.evaluate(()=>V().drafts.challengeV5.run.catches.length);
+ await markMappedApproach("Enter the castle main hallway","unova:n-s-castle","exits","castle-main-entrance");
+ await markMappedApproach("Climb the first main-hall staircase","unova:n-s-castle","exits","castle-main-stair-1");
+ await markMappedApproach("Climb the second main-hall staircase","unova:n-s-castle","exits","castle-main-stair-2");
+ await markMappedApproach("Climb the final main-hall staircase","unova:n-s-castle","exits","castle-main-stair-3");
+ // The full-completion run is offered the optional sweep before the throne.
+ // Reviewing a later page leaves the map on the actual next incomplete pickup,
+ // and must not mark or collect anything. Then actually complete the synthetic
+ // sweep one item at a time before checking the next active story-map target.
+ assert.match(await status.innerText(),/Hyper Potion/);
+ const castleBeforeSweep=await snapshot();
+ await findPage(async()=>/Enter the throne room/.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+ assert.equal(await snapshot(),castleBeforeSweep);
+ assert.match(await status.innerText(),/Hyper Potion/);
+ await findPage(async()=>/^Hyper Potion/.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+ for(const [title,id] of [['Hyper Potion','hyper-potion-2f'],['Max Revive','max-revive-3f'],['Ultra Ball','ultra-ball-3f'],['Rare Candy','rare-candy-4f'],['Hyper Potion','hyper-potion-4f']]){
+  assert.match(await status.innerText(),new RegExp('Next: '+title));
+  assert.match(await currentStep.innerText(),new RegExp('^'+title));
+  const frame=main.locator('.guide-map-frame iframe');
+  assert.equal(new URL(await frame.getAttribute('src'),origin).searchParams.get('goal'),JSON.stringify(['unova:n-s-castle','items',id]));
+  await mark();
+ }
+ await markMappedApproach("Enter the throne room","unova:n-s-castle","exits","castle-throne-door");
  await markStep(/Catch Zekrom/);
  assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.catches.length),catches);
  await markStep(/(^|\n)N(\n| ·)/);

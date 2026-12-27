@@ -171,6 +171,17 @@ function guideSteps(r,run,o,ctx,q,g){
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
+ "dragonspiral-entry-stair":["dragonspiral-plasma-4f","dragonspiral-plasma-6f","dragonspiral-n"],
+ "dragonspiral-pillar-stair":["dragonspiral-plasma-4f","dragonspiral-plasma-6f","dragonspiral-n"],
+ "dragonspiral-jump-room":["dragonspiral-plasma-4f","dragonspiral-plasma-6f","dragonspiral-n"],
+ "dragonspiral-ring-room":["dragonspiral-plasma-6f","dragonspiral-n"],
+ "dragonspiral-summit-stair":["dragonspiral-n"],
+ "relic-story-west-stair":["relic-plasma-b1f","relic-plasma-b2f","relic-plasma-b3f","relic-plasma-b4f","relic-castle-confrontation"],
+ "castle-main-entrance":["castle-n-battle","castle-ghetsis-battle","nuvema-looker-dialogue"],
+ "castle-main-stair-1":["castle-n-battle","castle-ghetsis-battle","nuvema-looker-dialogue"],
+ "castle-main-stair-2":["castle-n-battle","castle-ghetsis-battle","nuvema-looker-dialogue"],
+ "castle-main-stair-3":["castle-n-battle","castle-ghetsis-battle","nuvema-looker-dialogue"],
+ "castle-throne-door":["castle-n-battle","castle-ghetsis-battle","nuvema-looker-dialogue"],
  "johto-radio-first-up-1":["radio-petrel","johto-basement-key","radio-archer"],
  "johto-radio-first-up-2":["radio-petrel","johto-basement-key","radio-archer"],
  "johto-radio-first-up-3":["radio-petrel","johto-basement-key","radio-archer"],
@@ -320,6 +331,11 @@ function guideSteps(r,run,o,ctx,q,g){
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
   if(superseded(row.id))continue;
+  // Older Castle runs already inside the finale do not gain retroactive hallway marks.
+  if(row.id.startsWith('castle-main-')||row.id==='castle-throne-door'){
+   if(finale?.rows[1]?.state==='done'||finale?.rows[2]?.state==='done'||finale?.rows[3]?.state==='done'||finale?.rows[0]?.state!=='done')continue;
+  }
+  if(!observed.has(row.id)&&((row.id==='dragonspiral-entry-stair'&&!observed.has('icirrus-freeze-badge'))||(row.id==='relic-story-west-stair'&&!observed.has('dragonspiral-n'))))continue;
   if(r.region==='Sinnoh'){
    const prerequisites={
     'sinnoh-running-shoes':['sinnoh-initial-rival'],
@@ -589,17 +605,8 @@ function guideSteps(r,run,o,ctx,q,g){
   }
   if(row.id==='nuvema-looker-dialogue'&&finale?.rows[3]?.state!=='done')continue;
   if(row.id==='n-castle-story-zekrom'){
-   // Before the story capture, show the time-limited optional sweep in
-   // Full Completion mode. Each pickup is still an exact manual mark.
-   if(run.rules.mode==='completion'&&finale?.rows[1]?.state!=='done'){
-    for(const item of r.items||[]){
-     const k=JSON.stringify([r.id,'items',item.id]),entry=objectives.get(k);if(!entry||item.repeat||item.identityUnknown||item.stageUnresolved)continue;
-     used.add(k);const done=entry.state==='done';
-     steps.push({title:item.name,note:[item.floor,item.location,item.note].filter(Boolean).join(' · '),done,action:done||blocked.has(k)?null:{key:k,kind:'items'},keys:[k]});
-    }
-   }
    const done=finale?.rows[1]?.state==='done';
-   steps.push({title:'Catch Zekrom (temporary story capture)',note:row.note+' If you run out of Poké Balls, finish the encounter to return to the Pokémon Center and speak to the Plasma Grunt for the documented return option. Do not assume earlier battle credit survives a reset.',done,action:!done&&finale?.rows[0]?.state==='done'?{key:keys[0],kind:'story-capture'}:null,keys});continue;
+   steps.push({title:'Catch Zekrom (temporary story capture)',note:row.note+' If you run out of Poké Balls, finish the encounter to return to the Pokémon Center and speak to the Plasma Grunt for the documented return option. Do not assume earlier battle credit survives a reset.',done,action:!done&&finale?.rows[0]?.state==='done'&&!localPrerequisiteMissing(row)?{key:keys[0],kind:'story-capture'}:null,keys});continue;
   }
   if(row.id==='castle-n-battle'&&finale?.rows[1]?.state!=='done'||row.id==='castle-ghetsis-battle'&&finale?.rows[2]?.state!=='done')continue;
   // The first Driftveil visit points to Cold Storage, not the return-visit gym.
@@ -617,6 +624,17 @@ function guideSteps(r,run,o,ctx,q,g){
     steps.push({title:row.id==='saffron-dojo-optional-battles'?trainer.name:row.id==='slowpoke-rocket'?(i===keys.length-1?'Proton':'Team Rocket Grunt '+(i+1)):row.id==='tower-rocket-rescue'?'Team Rocket Grunt '+(i+1):row.id==='slateport-aqua'?'Team Aqua Grunt '+(i+1):['jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts'].includes(row.id)?'Galactic Grunt '+(i+1):'Team Plasma Grunt '+(i+1),note:row.id==='saffron-dojo-optional-battles'?'Fight the optional Dojo trainers and defeat Koichi before choosing one reward.':row.id==='slowpoke-rocket'?'Clear the well’s Rocket occupation; confirm each actual battle separately.':row.id==='tower-rocket-rescue'?'Defeat all three Rocket Grunts on the top floor, then speak to Mr. Fuji. His flute is a separate receipt in Lavender.':row.id==='slateport-aqua'?'Defeat both Aqua Grunts on the museum upper floor before delivering the goods to Stern.':['jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts'].includes(row.id)?row.note:'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
    }
    continue;
+  }
+  if(row.id==='castle-throne-door'){
+   // Before entering the throne room, show the time-limited optional sweep in
+   // Full Completion mode. Each pickup is still an exact manual mark.
+   if(run.rules.mode==='completion'&&finale?.rows[1]?.state!=='done'){
+    for(const item of r.items||[]){
+     const k=JSON.stringify([r.id,'items',item.id]),entry=objectives.get(k);if(!entry||item.repeat||item.identityUnknown||item.stageUnresolved)continue;
+     used.add(k);const done=entry.state==='done';
+     steps.push({title:item.name,note:[item.floor,item.location,item.note].filter(Boolean).join(' · '),done,action:done||blocked.has(k)?null:{key:k,kind:'items'},keys:[k]});
+    }
+   }
   }
   const pending=keys.filter(k=>objectives.get(k)?.state!=='done');
   const key=guide?.key??(pending.length===1?pending[0]:null),item=objectives.get(key);
