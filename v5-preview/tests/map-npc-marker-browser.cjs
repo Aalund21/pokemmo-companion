@@ -1409,6 +1409,39 @@ const {chromium}=require('playwright');
      assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next objective/);
      await page.evaluate(()=>solaceonWalk.dispose());
     }
+    // Rock Tunnel revisits both floors. Exact incoming ladders select the
+    // right passage, never the first matching floor or a guessed current tile.
+    {
+     const area='Rock Tunnel',region='Kanto',code='BPRE',ref=readFirst(area,region),Q=require('../v5-map-npc-card.js');
+     const ids=['3_28','1_81','1_82','1_81','1_82','1_81','3_28'],doors=[[['w0',8,19],['w0',17,2]],[['w1',45,2],['w0',38,28]],[['w1',33,3],['w2',4,2]],[['w3',20,13],['w2',27,12]],[['w3',2,3],['w4',45,21]],[['w5',18,37],['w1',8,57]]];
+     const directory={unit:1,names:{'3_28':'Route 10','1_81':'Rock Tunnel · 1F','1_82':'Rock Tunnel · B1F'},groups:{[area]:['1_81','1_82'],'Route 10':['3_28']}},release='a'.repeat(64);
+     const rooms=Object.fromEntries([...new Set(ids)].map(id=>[id,{bounds:[0,0,64,64],complete_terrain:true,cells:[{x:0,z:0,w:64,h:64}],walkGridUnit:1,walkGrid:Buffer.alloc(4096,3).toString('base64'),markers:[]}]));
+     for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+     const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits','kanto-rock-tunnel-cross']));
+     const setup=async ({code,region,rooms,release,directory,goal})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+      const guideTargets=await api.verifyGuideExitTargets({client,region:code,release,directory,targets:{goal,hasPrior:false}});
+      window.rockWalk=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,target:{name:directory.names['1_81'],id:'1_81',release},guideTargets,onBack:()=>{},onLegacy:()=>{}});
+     };
+     await page.evaluate(setup,{code,region,rooms,release,directory,goal});
+     for(let i=1;i<ids.length-1;i++){
+      await page.getByText(new RegExp('Passage '+i+' of 5')).waitFor();
+      const line=page.locator('[data-guide-reference-path] polyline').last();assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+      const next=i===5?'Next guide exit: Route 10':'Next guide stair: '+directory.names[ids[i+1]];
+      assert.equal(await page.getByRole('button',{name:next,exact:true}).count(),1);
+      await page.getByRole('button',{name:next,exact:true}).click();
+     }
+     await page.getByRole('heading',{name:'Route 10 · 3_28'}).waitFor();
+     assert.equal(await page.locator('[data-guide-reference-path], [data-guide-objective-pin]').count(),0);
+     await page.evaluate(()=>rockWalk.dispose());
+     await page.evaluate(setup,{code,region,rooms,release,directory,goal});
+     await page.getByText(/Passage 1 of 5/).waitFor();
+     await page.getByLabel('Browse sections in this area').selectOption('1_82');
+     await page.getByText(/Several passages share this floor/).waitFor();
+     assert.equal(await page.locator('[data-guide-reference-path], [data-guide-objective-pin]').count(),0);
+     await page.evaluate(()=>rockWalk.dispose());
+    }
     // First objective in a named entrance room: use the actual canonical
     // Rare Candy record and the reviewed Old Chateau dining-room reciprocal
     // doorway, without claiming the player already walked to that entrance.

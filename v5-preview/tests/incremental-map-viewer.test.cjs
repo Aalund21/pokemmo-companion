@@ -989,3 +989,27 @@ test('Solaceon entrance corridor uses all six reviewed stairways and never guess
  rooms['229'].markers.push({...rooms['229'].markers[0]});assert.equal(await V.planGuideEntranceConnection(args),null);rooms['229'].markers.pop();
  const ctrl=new AbortController();ctrl.abort();assert.equal(await V.planGuideEntranceConnection({...args,signal:ctrl.signal}),null);
 });
+
+test('Rock Tunnel crossing distinguishes repeated floors by exact clicked reciprocal ladders',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js');
+ const ref=require('../beta-npc-references.cjs').createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'))('Rock Tunnel','Kanto');
+ const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits','kanto-rock-tunnel-cross'])),ids=['3_28','1_81','1_82','1_81','1_82','1_81','3_28'];
+ const doors=[[['w0',8,19],['w0',17,2]],[['w1',45,2],['w0',38,28]],[['w1',33,3],['w2',4,2]],[['w3',20,13],['w2',27,12]],[['w3',2,3],['w4',45,21]],[['w5',18,37],['w1',8,57]]];
+ const directory={unit:1,names:{'3_28':'Route 10','1_81':'Rock Tunnel · 1F','1_82':'Rock Tunnel · B1F'},groups:{'Rock Tunnel':['1_81','1_82'],'Route 10':['3_28']}},release='a'.repeat(64);
+ const rooms=Object.fromEntries([...new Set(ids)].map(id=>[id,{bounds:[0,0,64,64],cells:[{x:0,z:0,w:64,h:64}],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(4096,3).toString('base64'),markers:[]}]));
+ for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+ const client={async section(region,id,sha){assert.equal(region,'BPRE');assert.equal(sha,release);return {section:rooms[id]}}},args={client,region:'BPRE',release,directory,targets:{goal},matcher:Q.guideWarpMarker};
+ const v=await V.verifyGuideExitTargets(args),j=v.portalJourney;assert(j);assert.equal(v.exitRelease,release);assert(j.ordered&&!j.partial);assert.deepEqual(j.rooms.map(r=>r.section),ids.slice(1,-1));assert.deepEqual(j.rooms.map(r=>r.entry.key),['w0','w0','w2','w2','w4']);assert.deepEqual(j.rooms.map(r=>r.exit?.key||goal.goal.key),['w1','w1','w3','w3','w5']);
+ assert.equal(V.guideJourneyRoom(j,'1_81',null,true,Q.guideWarpMarker),j.rooms[0]);assert.equal(V.guideJourneyRoom(j,'1_81',null,false,Q.guideWarpMarker),null);assert.equal(V.guideJourneyRoom(j,'1_82',null,true,Q.guideWarpMarker),null);
+ for(const room of j.rooms){const clicked=Q.guideWarpMarker(room.incomingPortal,rooms[room.incomingSection].markers);assert.equal(V.guideJourneyRoom(j,room.section,{from:room.incomingSection,marker:clicked},false,Q.guideWarpMarker),room);assert.equal(V.guideJourneyRoom(j,room.section,{from:room.incomingSection,marker:{...clicked,arrival:[0,0]}},false,Q.guideWarpMarker),null);}
+ // Clicking a return ladder leads to a different passage than the forward
+ // arrival. It cannot select a route based on a repeated floor ID.
+ assert.equal(V.guideJourneyRoom(j,'1_81',{from:'1_82',marker:rooms['1_82'].markers.find(m=>m.key==='w0')},false,Q.guideWarpMarker),null);
+ for(const patch of [{hasPrior:true},{prior:goal},{arrival:{}}])assert.equal((await V.verifyGuideExitTargets({...args,targets:{goal,...patch}})).portalJourney,undefined);
+ for(const [section,key,patch] of [['3_28','w0',{arrival:[17,3]}],['1_81','w1',{conditional:true}],['1_82','w1',{oneWay:true}],['1_81','w3',{requires:['Surf']}],['1_82','w3',{x:3}]]){
+  const m=rooms[section].markers.find(m=>m.key===key),before={...m};Object.assign(m,patch);
+  assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);Object.assign(m,before);for(const k of Object.keys(patch))if(!(k in before))delete m[k];
+ }
+ const old=rooms['1_82'].walkGrid;rooms['1_82'].walkGrid=Buffer.alloc(4096).toString('base64');assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);rooms['1_82'].walkGrid=old;
+ rooms['1_81'].markers.push({...rooms['1_81'].markers[0]});assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);rooms['1_81'].markers.pop();
+});

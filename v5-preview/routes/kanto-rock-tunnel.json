@@ -10,7 +10,11 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual entries; location summaries independently worded; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&comment=2245648&do=findComment"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -426,7 +430,7 @@
     }
   ],
   "navigationNotes": [
-    "Flash recommended for visibility; not assumed mandatory. Separate ladder branches and Route 10 cave mouths."
+    "Flash helps visibility, but is not required for the reference route. From the north mouth, follow the four successive ladders: down to B1F, up to 1F, down to B1F, then up to 1F. Continue to the south mouth. The five passages revisit only two distinct floor maps; use each matching stair rather than assuming your position from the floor."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
