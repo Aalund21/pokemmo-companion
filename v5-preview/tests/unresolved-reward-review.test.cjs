@@ -32,3 +32,9 @@ test('compact reward review is accessible in full, battle and collect modes with
  a.ok(ui.includes('+rewardReviewPanel()+areaRevisitPanel()'));a.ok(ui.includes('+areaDialogue(r,null)+rewardReviewPanel(r)'));a.ok(ui.includes('+areaMapEntry(area)+rewardReviewPanel(area)'));
  a.ok(block.includes("openArea(b.dataset.rewardReviewArea,{focusMode:'collect'})"));a.ok(!block.includes('setCompletion'));
 });
+
+test('Grass Mail remains a held-item quest lead, not a separate collectible',()=>{
+ const r=rows.find(x=>x.id==='johto:route-35'),x=A.unresolvedGiftReferences([r]).find(q=>q.itemId==='mail');
+ a.match(x.reason,/held by the Spearow supplied by the southern gate guard, not a separate collectible/);
+ a.ok(!A.npcInteractionCards(r).some(n=>n.linked.some(i=>i.id==='mail')));
+});

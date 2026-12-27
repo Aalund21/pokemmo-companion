@@ -269,7 +269,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1437);
+ assert.equal(regionalRecords.length,1438);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -3339,4 +3339,16 @@ test('36 additional original faction actors keep battle roles separate from indi
   assert.equal(V.markerReferenceArea(region,section,g,label,{...m,x:x+1}),group);
   assert.equal(V.markerReferenceArea(region,section,g,label+' wrong',m),group);
  }
+});
+
+test('Mt. Mortar upper Rock Climb Ultra Ball is a distinct hidden pickup, not the visible ball',()=>{
+ const Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),fs=require('node:fs'),path=require('node:path');
+ const ref=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'))('Mt. Mortar','Johto');
+ const row=ref.collectibles.find(x=>x.id==='lower-cave-south-ultra-ball-7');assert.equal(row.kind,'hidden');assert.deepEqual(row.requires,['Strength','Rock Climb']);
+ const native={type:'background',key:'b3',role:'Hidden item interaction',script:8141,x:60,z:37};
+ const m=R.regionalMarkerAnnotation('IPKE','250',native);
+ assert.equal(m.itemRefId,row.id);assert.equal(m.referenceKind,'hidden');
+ const visible=R.regionalMarkerAnnotation('IPKE','250',{type:'object',key:'o7',role:'Visible item interaction',script:7119,x:37,z:52,graphics:87});
+ assert.equal(visible.itemRefId,'lower-cave-south-ultra-ball-2');
+ for(const changed of [{...native,script:8140},{...native,x:61},{...native,type:'object'}])assert.equal(R.regionalMarkerAnnotation('IPKE','250',changed).itemRefId,undefined);
 });

@@ -450,11 +450,14 @@ test('three exact trainer actors combine their own source-listed story roles wit
 
 test('map API exposes only current exact trainer rematch reward leads, never collection pins',()=>{
  const raw=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),read=createReferenceIndex(raw);
- const r30=read('Route 30','Johto'),r45=read('Route 45','Johto');
+ const r30=read('Route 30','Johto'),r45=read('Route 45','Johto'),r46=read('Route 46','Johto');
  const joey='npc:johto:route-30:joey',parry='npc:johto:route-45:hiker-parry',kenji='npc:johto:route-45:black-belt-kenji';
+ const erin='npc:johto:route-46:picnicker-erin';
  assert.deepEqual(Object.keys(r30.trainerRematchRewards),[joey]);
+ assert.deepEqual(Object.keys(r46.trainerRematchRewards),[erin]);
+ assert.deepEqual(read('Route 44','Johto').trainerRematchRewards,{});
  assert.deepEqual(new Set(Object.keys(r45.trainerRematchRewards)),new Set([parry,kenji]));
- for(const [r,id,name] of [[r30,joey,'HP Up'],[r45,parry,'Iron'],[r45,kenji,'PP Up']]){
+ for(const [r,id,name] of [[r30,joey,'HP Up'],[r45,parry,'Iron'],[r45,kenji,'PP Up'],[r46,erin,'Calcium']]){
   const q=r.trainerRematchRewards[id];assert.equal(q.length,1);assert.equal(q[0].name,name);assert.equal(q[0].stage,'rematch-unverified');
   const [,type,item]=JSON.parse(q[0].key);assert.equal(type,'items');assert(!Object.values(r.mapInteractionLinks).some(l=>l.giftIds?.includes(item)));assert(!r.collectibles.some(i=>i.id===item));
  }
