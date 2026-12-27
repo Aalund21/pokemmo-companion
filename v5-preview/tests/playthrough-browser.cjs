@@ -655,6 +655,14 @@ async function simpleGameWorkflow(page,origin){
   await findPage(async()=>text.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
   await mark();
  };
+ const markMappedApproach=async(title,route,kind,id)=>{
+  assert.match(await status.innerText(),new RegExp(title));
+  const iframe=main.locator('.guide-map-frame iframe');
+  assert.equal(await iframe.count(),1);
+  const url=new URL(await iframe.getAttribute('src'),origin);
+  assert.equal(url.searchParams.get('goal'),JSON.stringify([route,kind,id]));
+  await markStep(new RegExp(title));
+ };
  const snapshot=()=>page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().drafts.storyEvidenceV5,V().routeChecksV5]));
  const openNext=async(name)=>{
   const before=await snapshot();
@@ -755,6 +763,7 @@ async function simpleGameWorkflow(page,origin){
  await openNext('Driftveil City');
  assert.equal(await nextArea('Route 6').count(),0);
  await openNext('Cold Storage');
+ await markMappedApproach('Cross the warehouse to the shipping container','unova:cold-storage','exits','cold-storage-container-door');
  await markStep(/Cold Storage Plasma/);
  await openNext('Driftveil City');
  assert.equal(await nextArea('Cold Storage').count(),0);
@@ -779,6 +788,8 @@ async function simpleGameWorkflow(page,origin){
  await openNext('Icirrus City');
  await markStep(/Freeze Badge/);
  await openNext('Dragonspiral Tower');
+ await markMappedApproach('Reach 4F and clear the first Plasma group','unova:dragonspiral-tower','rooms','plasma-4f-room');
+ await markMappedApproach('Reach 6F and clear the upper Plasma group','unova:dragonspiral-tower','rooms','plasma-6f-room');
  await markStep(/summit N scene/);
  await openNext('Icirrus City');
  await findPage(()=>nextArea('Nimbasa City').isVisible());
@@ -789,6 +800,10 @@ async function simpleGameWorkflow(page,origin){
  await openNext('Route 4');
  await openNext('Desert Resort');
  await openNext('Relic Castle');
+ await markMappedApproach('Reach B1F during the Relic Castle story return','unova:relic-castle','rooms','plasma-b1f-room');
+ await markMappedApproach('Reach B2F and descend past Plasma','unova:relic-castle','rooms','plasma-b2f-room');
+ await markMappedApproach('Reach B3F and descend past Plasma','unova:relic-castle','rooms','plasma-b3f-room');
+ await markMappedApproach('Reach B4F and descend to the confrontation','unova:relic-castle','rooms','plasma-b4f-room');
  await markStep(/Relic Castle Alder/);
  await openNext('Desert Resort');
  await openNext('Route 4');
