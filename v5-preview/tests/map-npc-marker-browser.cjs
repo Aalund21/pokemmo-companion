@@ -2634,7 +2634,8 @@ const {chromium}=require('playwright');
     for(const r of chamberRows){
      const goal=JSON.stringify([chamberRef.routeId,'items',r.id]);
      await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Guidance Chamber',goal,hasPrior:'1'}));
-     await guideFrame.getByRole('heading',{name:'Guidance Chamber',exact:true}).waitFor();
+     // Guide deliberately hides the ordinary map heading; verify its actual room identity and visible pin.
+     await guideFrame.getByRole('heading',{name:'Guidance Chamber',exact:true,includeHidden:true}).waitFor({state:'attached'});
      const pin=guideFrame.locator('[data-guide-objective-pin]');await pin.waitFor();
      const coords=await pin.evaluate(p=>[parseFloat(p.style.left),parseFloat(p.style.top)]);
      assert.deepEqual(coords,[(r.anchor[2]+.5)/32*100,(r.anchor[3]+.5)/32*100],r.id);
