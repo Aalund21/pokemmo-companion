@@ -366,7 +366,7 @@
  // Verify the inverse door in the same pinned private release before
  // pointing at an original crossing endpoint. Any drift fails closed, and
  // loss of the optional entrance verification never suppresses a valid exit.
- async function verifyGuideExitTargets({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+ async function verifyGuideExitTargets({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker,objectiveMatcher=root.V5MapNpcCard?.guideObjectiveMarker}){
   const goal=targets?.goal;if(goal?.kind!=='exits')return targets;
   const match=matcher,unit=directory.unit===1?1:32;
   if(!match||!own(directory.names,goal.section)||!own(directory.names,goal.target))return null;
@@ -389,7 +389,7 @@
   const entryVerified=goal.entry&&goal.entryReciprocal?await inverse(goal.entryReciprocal,String(goal.entry.target)):false;
   if(signal?.aborted)return null;
   const verified={...targets,exitRelease:release,entryVerified};
-  const corridor=await planReviewedExitCorridor({client,region,release,directory,targets:verified,signal,matcher:match});
+  const corridor=await planReviewedExitCorridor({client,region,release,directory,targets:verified,signal,matcher:match,objectiveMatcher});
   return signal?.aborted?null:corridor?{...verified,portalJourney:corridor}:verified;
  }
  // The private pack has independent, unregistered native elevator artwork.
@@ -650,17 +650,37 @@
  // A source-reviewed through-route can revisit a floor through distinct
  // reciprocal stairs. Never select a segment from the floor ID alone.
  // PokeMMO four-ladder route: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/
+ // Source: https://pokemmo.shoutwiki.com/wiki/Underground_Route_5-6
+ // https://pokemmo.shoutwiki.com/wiki/Underground_Route_7-8. The two tunnels
+ // share one native directory group. Keep the entrance/exit pairs scoped
+ // to their respective area, direction and exact center doorway.
+ const tunnelSpecs=Object.freeze([
+  {area:'Underground Route 5-6',sections:['3_23','1_30','1_31','1_32','3_24'],outside:['Route 5','Route 6'],
+   labels:{'3_23':'Route 5','3_24':'Route 6','1_30':'Underground Path · North entrance','1_31':'Underground Path · North–south tunnel','1_32':'Underground Path · South entrance'},
+   doors:[[['w0',31,31],['w1',6,8]],[['w3',7,4],['w0',4,3]],[['w1',3,60],['w3',7,4]],[['w1',6,8],['w0',19,13]]],
+   items:{potion:['background0',5,30],antidote:['background1',5,6],'burn-heal':['background2',2,57],awakening:['background3',1,24],'ice-heal':['background4',6,53],'super-potion':['background5',3,15],ether:['background6',3,39]}},
+  {area:'Underground Route 7-8',sections:['3_25','1_33','1_34','1_35','3_26'],outside:['Route 7','Route 8'],
+   labels:{'3_25':'Route 7','3_26':'Route 8','1_33':'Underground Path · West entrance','1_34':'Underground Path · East–west tunnel','1_35':'Underground Path · East entrance'},
+   doors:[[['w0',7,14],['w1',6,8]],[['w3',7,4],['w1',3,4]],[['w0',76,3],['w3',7,4]],[['w1',6,8],['w0',13,4]]],
+   items:{potion:['background0',7,3],'super-potion':['background1',17,5],awakening:['background2',31,4],'burn-heal':['background3',45,3],'fresh-water':['background4',70,3],ether:['background5',55,2],antidote:['background6',62,5]}}
+ ]);
+ const tunnelCorridors=tunnelSpecs.flatMap(t=>[false,true].map(reverse=>{
+  const outside=t.outside[reverse?0:1],entryOutside=t.outside[reverse?1:0];
+  return {...t,region:'BPRE',unit:1,group:'Underground Path',outside,entryOutside,goal:'handoff:kanto:'+outside.toLowerCase().replace(' ','-'),sections:reverse?[...t.sections].reverse():t.sections,doors:reverse?[...t.doors].reverse().map(d=>[d[1],d[0]]):t.doors};
+ }));
  const reviewedExitCorridors=Object.freeze([{
   region:'BPRE',unit:1,area:'Rock Tunnel',goal:'kanto-rock-tunnel-cross',outside:'Route 10',
   sections:['3_28','1_81','1_82','1_81','1_82','1_81','3_28'],
   labels:{'3_28':'Route 10','1_81':'Rock Tunnel · 1F','1_82':'Rock Tunnel · B1F'},
   doors:[[['w0',8,19],['w0',17,2]],[['w1',45,2],['w0',38,28]],[['w1',33,3],['w2',4,2]],[['w3',20,13],['w2',27,12]],[['w3',2,3],['w4',45,21]],[['w5',18,37],['w1',8,57]]]
- }]);
- async function planReviewedExitCorridor({client,region,release,directory,targets,signal,matcher}){
+ },...tunnelCorridors]);
+ async function planReviewedExitCorridor({client,region,release,directory,targets,signal,matcher,objectiveMatcher}){
   const goal=targets?.goal,spec=reviewedExitCorridors.find(r=>r.region===region&&r.area===goal?.area&&r.goal===goal.id&&r.unit===directory.unit);
-  if(!spec||!validRelease(release)||goal.kind!=='exits'||goal.region!=='Kanto'||goal.referenceMapOnly||targets.prior||targets.hasPrior||targets.arrival||targets.exitRelease!==release)return null;
-  const ids=spec.sections,first=ids[1],last=ids.at(-2),outside=ids[0],unique=[...new Set(ids)],group=referenceGroup(directory,first),outGroup=referenceGroup(directory,outside);
-  if(goal.section!==last||goal.target!==outside||goal.exitName!==spec.outside||goal.key!==spec.doors.at(-1)[0][0]||!group||group.name!==spec.area||!outGroup||outGroup.name!==spec.outside||group.ids.includes(outside)||!ids.slice(1,-1).every(id=>group.ids.includes(id)&&!outGroup.ids.includes(id))||!unique.every(id=>directory.names[id]===spec.labels[id]))return null;
+  if(!spec||!validRelease(release)||goal.kind!=='exits'||goal.region!=='Kanto'||goal.referenceMapOnly||targets.arrival||targets.exitRelease!==release)return null;
+  const prior=targets.prior,ids=spec.sections,first=ids[1],last=ids.at(-2),outside=ids.at(-1),startOutside=ids[0],unique=[...new Set(ids)],group=referenceGroup(directory,first),outGroup=referenceGroup(directory,outside),inGroup=referenceGroup(directory,startOutside);
+  const item=prior&&spec.items&&prior.kind==='items'&&prior.area===spec.area&&prior.region==='Kanto'&&prior.section===ids[2]&&prior.expected==='hidden'&&prior.script==='unresolved'&&own(spec.items,prior.id)?spec.items[prior.id]:null;
+  if(prior&&(!item||!objectiveMatcher||prior.key!==item[0])||!prior&&targets.hasPrior)return null;
+  if(goal.section!==last||goal.target!==outside||goal.exitName!==spec.outside||goal.key!==spec.doors.at(-1)[0][0]||!group||group.name!==(spec.group||spec.area)||!outGroup||outGroup.name!==spec.outside||!inGroup||inGroup.name!==(spec.entryOutside||spec.outside)||group.ids.includes(outside)||group.ids.includes(startOutside)||!ids.slice(1,-1).every(id=>group.ids.includes(id)&&!outGroup.ids.includes(id)&&!inGroup.ids.includes(id))||!unique.every(id=>directory.names[id]===spec.labels[id]))return null;
   try{
    const result=await Promise.all(unique.map(id=>client.section(region,id,release,signal)));
    if(signal?.aborted||!result.every(r=>r.section?.complete_terrain===true))return null;
@@ -675,13 +695,61 @@
     doors.push([door,back]);
    }
    if(matcher({...goal.goal,strictReciprocal:true},sections.get(last).markers)!==doors.at(-1)[0]||matcher({...goal.reciprocal,strictReciprocal:true},sections.get(outside).markers)!==doors.at(-1)[1])return null;
-   const rooms=[];
-   for(let i=1;i<ids.length-1;i++){
-    const entry=doors[i-1][1],exit=doors[i][0],s=sections.get(ids[i]),walk=guideReferenceWalk(s,spec.unit,entry,exit,{portalEndpoints:true});
+   const rooms=[],start=prior?2:1;
+   for(let i=start;i<ids.length-1;i++){
+    const sourceObjective=prior&&i===start,s=sections.get(ids[i]),entry=sourceObjective?objectiveMatcher(prior,ids[i],s.markers):doors[i-1][1],exit=doors[i][0];
+    if(sourceObjective&&(!entry||entry.key!==item[0]||entry.x!==item[1]||entry.z!==item[2]||entry.type!=='background'||!pickupApproachMarker(entry)||entry.referenceMapOnly))return null;
+    const walk=guideReferenceWalk(s,spec.unit,entry,exit,{portalEndpoints:true});
     if(!walk||walk.length<2)return null;
-    rooms.push({section:ids[i],incomingSection:ids[i-1],incomingPortal:portalIdentity(doors[i-1][0]),entry:portalIdentity(entry),exit:i===ids.length-2?null:portalIdentity(exit),next:i===ids.length-2?null:ids[i+1],walkSupported:true});
+    rooms.push({section:ids[i],...(sourceObjective?{sourceObjective:true}:{incomingSection:ids[i-1],incomingPortal:portalIdentity(doors[i-1][0]),entry:portalIdentity(entry)}),exit:i===ids.length-2?null:portalIdentity(exit),next:i===ids.length-2?null:ids[i+1],walkSupported:true});
    }
-   return {release,from:first,to:last,sourceLeg:true,destinationLeg:true,partial:false,ordered:true,rooms};
+   return {release,from:ids[start],to:last,sourceLeg:true,destinationLeg:true,partial:false,ordered:true,rooms};
+  }catch{return null}
+ }
+ // Granite Cave's story route goes down twice, up twice, then into Steven's
+ // room. Source: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/
+ // The Hiker and Steven have no verified interaction approach: display only
+ // the exact original actor/first staircase cue there, never a guessed line.
+ const graniteLetterSpec=Object.freeze({
+  ids:['0_21','24_7','24_8','24_9','24_8','24_7','24_10'],
+  labels:{'0_21':'Route 106','24_7':'Granite Cave · 1F','24_8':'Granite Cave · B1F','24_9':'Granite Cave · B2F','24_10':'Granite Cave · Steven’s room'},
+  doors:[[['w0',48,16],['w0',37,12]],[['w2',17,11],['w1',4,21]],[['w3',28,21],['w1',28,21]],[['w0',29,13],['w2',29,13]],[['w0',25,13],['w1',35,3]],[['w3',5,10],['w0',7,3]]],
+  goal:['24_10','object0',7,8,'interaction',134,'Steven'],
+  priors:{flash:['24_7','object0',36,9,'interaction',55,'Hiker near entrance',1],'escape-rope':['24_7','object1',17,7,'item',59,null,1],'poke-ball':['24_8','object0',15,21,'item',59,null,2],'everstone-b1f':['24_9','background1',15,11,'hidden',null,null,3]}
+ });
+ function graniteObjectiveSpec(d,r){
+  return !!d&&!!r&&d.kind==='items'&&d.region==='Hoenn'&&d.area==='Granite Cave'&&d.section===r[0]&&d.key===r[1]&&d.script==='unresolved'&&d.expected===r[4];
+ }
+ function graniteObjectiveMarker(m,r){
+  return !!m&&m.key===r[1]&&m.x===r[2]&&m.z===r[3]&&m.script==='unresolved'&&m.type===(r[4]==='hidden'?'background':'object')&&(r[5]===null||m.graphics===r[5])&&(r[4]==='interaction'?m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceGift===true&&m.referenceLabel===r[6]:pickupApproachMarker(m)&&!m.referenceMapOnly);
+ }
+ async function planGraniteLetter({client,region,release,directory,targets,signal,matcher,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const spec=graniteLetterSpec,goal=targets.goal,prior=targets.prior,p=prior&&own(spec.priors,prior.id)?spec.priors[prior.id]:null;
+  if(region!=='BPEE'||directory.unit!==1||!validRelease(release)||goal.id!=='steel-wing'||!graniteObjectiveSpec(goal,spec.goal)||!warpMatcher||targets.arrival||targets.leagueEntry||prior&&!graniteObjectiveSpec(prior,p)||!prior&&targets.hasPrior)return null;
+  const ids=spec.ids,unique=[...new Set(ids)],group=referenceGroup(directory,'24_7');
+  if(!group||group.name!=='Granite Cave'||referenceGroup(directory,'0_21')?.name!=='Route 106'||group.ids.includes('0_21')||!ids.slice(1).every(id=>group.ids.includes(id))||!unique.every(id=>directory.names[id]===spec.labels[id]))return null;
+  try{
+   const result=await Promise.all(unique.map(id=>client.section(region,id,release,signal)));
+   if(signal?.aborted||!result.every(r=>r.section?.complete_terrain===true))return null;
+   const sections=new Map(unique.map((id,i)=>[id,result[i].section])),doors=[];
+   const exactDoor=(from,to,side,other)=>{
+    const [key,x,z]=side,s=sections.get(from),m=warpMatcher({key,x,z,target:to,arrival:other.slice(1),strictReciprocal:true},s.markers);
+    return m&&unconditionalGuideDoor(m)&&s.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length===1&&warpHitBox(m,s,directory.names,1)?m:null;
+   };
+   for(let i=0;i<ids.length-1;i++){
+    const [a,b]=spec.doors[i],door=exactDoor(ids[i],ids[i+1],a,b),back=exactDoor(ids[i+1],ids[i],b,a);
+    if(!door||!back)return null;doors.push([door,back]);
+   }
+   const start=p?p[7]:1,first=p?matcher(prior,ids[start],sections.get(ids[start]).markers):null,last=matcher(goal,'24_10',sections.get('24_10').markers);
+   if(p&&!graniteObjectiveMarker(first,p)||!graniteObjectiveMarker(last,spec.goal))return null;
+   const rooms=[];
+   for(let i=start;i<ids.length;i++){
+    const sourceObjective=!!p&&i===start,sourceUnverified=sourceObjective&&prior.id==='flash',destinationUnverified=i===ids.length-1,entry=sourceObjective?first:doors[i-1][1],exit=destinationUnverified?null:doors[i][0],section=sections.get(ids[i]);
+    const walk=sourceUnverified||destinationUnverified?null:guideReferenceWalk(section,1,entry,exit,{portalEndpoints:true});
+    if(!sourceUnverified&&!destinationUnverified&&(!walk||walk.length<2))return null;
+    rooms.push({section:ids[i],...(sourceObjective?{sourceObjective:true,sourceMarker:p}:{incomingSection:ids[i-1],incomingPortal:portalIdentity(doors[i-1][0]),entry:portalIdentity(entry)}),exit:exit?portalIdentity(exit):null,next:exit?ids[i+1]:null,walkSupported:!sourceUnverified&&!destinationUnverified,...(sourceUnverified?{sourceUnverified:true}:{}),...(destinationUnverified?{destinationUnverified:true,destinationMarker:spec.goal}:{})});
+   }
+   return {release,from:ids[start],to:'24_10',sourceLeg:rooms[0].walkSupported,destinationLeg:false,partial:true,ordered:true,rooms,...(!prior?{entranceCorridor:true}:{})};
   }catch{return null}
  }
  function guideJourneyRoom(journey,id,entry,initial,matcher=root.V5MapNpcCard?.guideWarpMarker){
@@ -779,10 +847,11 @@
  // reciprocal portal. A supported local segment may be displayed on its own,
  // but a missing segment is never drawn or described as a complete walk.
  // Fetch only the two relevant sections.
- async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
+ async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,prior=targets?.prior;
   if(!matcher||!goal?.section||!prior?.section||goal.section===prior.section||goal.kind==='rooms'||['exits','rooms'].includes(prior.kind)||goal.area!==prior.area||goal.region!==prior.region)return null;
   if(region==='CPUE'&&solaceonSpec(goal)&&solaceonSpec(prior))return planSolaceonJourney({client,region,release,directory,targets,signal,matcher});
+  if(region==='BPEE'&&goal.id==='steel-wing'&&goal.area==='Granite Cave')return planGraniteLetter({client,region,release,directory,targets,signal,matcher,warpMatcher});
   const from=prior.section,to=goal.section,aGroup=referenceGroup(directory,from),bGroup=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   const kantoLeague=region==='BPRE'&&goal.region==='Kanto'&&goal.area==='Indigo Plateau'&&prior.kind==='trainers'&&goal.kind==='trainers'&&aGroup?.name==='Pokémon League'&&bGroup?.name==='Pokémon League';
   const leagueDoor=kantoLeague&&reviewedKantoLeagueDoors.find(r=>r.sections[0]===from&&r.sections[1]===to&&r.labels[0]===directory.names[from]&&r.labels[1]===directory.names[to]&&r.pair[0]===prior.id&&r.pair[1]===goal.id);
@@ -950,12 +1019,13 @@
  }
  // First objective in a uniquely connected room: show a route from its
  // documented original main-section entrance, not an inferred player tile.
- async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
+ async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,to=goal?.section;
   if(!matcher||!to||['exits','rooms'].includes(goal.kind)||targets.prior)return null;
   if(targets.leagueEntry===true)return planAaronEntry({client,region,release,directory,targets,signal,matcher});
   if(targets.hasPrior)return null;
   if(region==='CPUE'&&solaceonSpec(goal)&&goal.id!=='green-shard')return planSolaceonJourney({client,region,release,directory,targets,signal,matcher});
+  if(region==='BPEE'&&goal.id==='steel-wing'&&goal.area==='Granite Cave')return planGraniteLetter({client,region,release,directory,targets,signal,matcher,warpMatcher});
   const group=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   if(!group||areaResolver(goal.region,group.name)!==goal.area)return null;
   const bases=group.ids.filter(id=>id!==to&&directory.names[id]===group.name);
@@ -1361,10 +1431,14 @@
    const chainRoom=guideJourneyRoom(journey,id,entry,selected===null);
    const orderedExpected=journey?.ordered&&chainRoom?(chainRoom.exit||guideTargets.goal?.goal):null;
    const orderedPortal=desc=>desc?root.V5MapNpcCard?.guideWarpMarker?.({...desc,strictReciprocal:true},nativeMarkers):null;
-   const orderedFrom=journey?.ordered&&chainRoom?orderedPortal(chainRoom.entry):null,orderedTo=orderedPortal(orderedExpected);
-   const orderedPoints=orderedFrom&&orderedTo&&warpHitBox(orderedFrom,s,directory.names,unit)&&warpHitBox(orderedTo,s,directory.names,unit)?guideReferenceWalk(s,unit,orderedFrom,orderedTo,{portalEndpoints:true}):null;
-   const orderedReady=orderedPoints?.length>1,orderedSkip=journey?.ordered&&journey.rooms.some(r=>r.section===id)&&!orderedReady;
-   const orderedNext=orderedReady?orderedTo:null;
+   const orderedFrom=journey?.ordered&&chainRoom?(chainRoom.sourceObjective?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.prior,id,nativeMarkers):orderedPortal(chainRoom.entry)):null,orderedTo=orderedPortal(orderedExpected);
+   const orderedSourceValid=orderedFrom&&(chainRoom?.sourceObjective?pickupApproachMarker(orderedFrom)&&!orderedFrom.referenceMapOnly&&(!chainRoom.sourceMarker||graniteObjectiveMarker(orderedFrom,chainRoom.sourceMarker)):warpHitBox(orderedFrom,s,directory.names,unit));
+   const orderedPoints=orderedSourceValid&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)?guideReferenceWalk(s,unit,orderedFrom,orderedTo,{portalEndpoints:true}):null;
+   const orderedReady=orderedPoints?.length>1;
+   const orderedFinal=chainRoom?.destinationUnverified?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.goal,id,nativeMarkers):null;
+   const orderedCue=chainRoom?.sourceUnverified&&graniteObjectiveMarker(orderedFrom,chainRoom.sourceMarker)&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)||chainRoom?.destinationUnverified&&orderedSourceValid&&graniteObjectiveMarker(orderedFinal,chainRoom.destinationMarker);
+   const orderedSkip=journey?.ordered&&journey.rooms.some(r=>r.section===id)&&!orderedReady&&!orderedCue;
+   const orderedNext=orderedReady||orderedCue?orderedTo:null;
 
    const sceneRoom=guideTargets?.goal?.kind==='rooms'&&guideTargets.roomRelease===release&&guideRoomSection(directory,guideTargets.goal)===id&&s.complete_terrain===true;
    const sceneActor=sceneRoom?root.V5MapNpcCard?.guideRoomAppearance?.(guideTargets.goal,id,nativeMarkers):null;
@@ -1419,7 +1493,7 @@
     if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src,...(m.referenceActorAliasGroup?{'pointer-events':'none'}:{})},g);
     const itemType=root.V5MapNpcCard?.itemKind?.(m);
     if(itemType&&(!sp||!imageUrl(sp.src)||itemType==='hidden'))draw('circle',{cx:px,cy:py,r:.23,fill:itemType==='hidden'?'none':'#f8cb64',stroke:itemType==='hidden'?'#e9e9e9':'#302b23','stroke-width':.10,'pointer-events':'none','data-map-item-kind':itemType},g);
-    draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':m.referenceActorAliasGroup?'fill':'all',...(m.referenceActorAliasGroup?{'stroke-width':0}:{}),...(warp?{'data-native-exit':'true'}:{})},g);
+    draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':warp||m.referenceActorAliasGroup?'fill':'all',...(warp||m.referenceActorAliasGroup?{'stroke-width':0}:{}),...(warp?{'data-native-exit':'true'}:{})},g);
    }
    exploreArea(id,group,markers);
    const exit=guideTargets?.goal?.kind==='exits';
@@ -1459,6 +1533,8 @@
      else if(journey?.rooms?.some(r=>r.lift)&&(departing||arriving))info.textContent+=' Original platform lift between rooms; no walking line across lift.';
      else if(journey?.isolatedLegs&&journey.partial&&(departing||arriving))info.textContent+=' Independent local reference: '+(points?'other walking segments unavailable.':'no supported walking segment on this map.');
      else if(chainRoom?.movingLast)info.textContent='Look for the Green Shard giver in this chamber after obtaining Defog; the original actor is a reference, not a current position or walking destination.';
+     else if(chainRoom?.sourceUnverified)info.textContent='The first staircase is marked. The Hiker’s exact interaction approach is unverified; no line is drawn for this segment. Tap the stairs when you reach them.';
+     else if(chainRoom?.destinationUnverified)info.textContent='Steven is the marked original actor. Deliver the letter here; the exact current approach is unverified, so no walking line is drawn.';
      else if(journey?.partial&&(departing||arriving))info.textContent+=' Partial journey: '+(points?'other room’s walking segment unavailable.':'no supported walking segment on this floor.');
     }
    }

@@ -1485,6 +1485,71 @@ const {chromium}=require('playwright');
      assert.equal(await page.locator('[data-guide-reference-path], [data-guide-objective-pin]').count(),0);
      await page.evaluate(()=>rockWalk.dispose());
     }
+    // Both underground bypasses share one directory group; crossing and
+    // pickup-to-exit journeys must select the exact tunnel and center exit.
+    {
+     const region='Kanto',code='BPRE',release='c'.repeat(64),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+     const cases=[
+      ['Underground Route 5-6',['3_23','1_30','1_31','1_32','3_24'],['Route 5','Underground Path · North entrance','Underground Path · North–south tunnel','Underground Path · South entrance','Route 6'],[[['w0',31,31],['w1',6,8]],[['w3',7,4],['w0',4,3]],[['w1',3,60],['w3',7,4]],[['w1',6,8],['w0',19,13]]]],
+      ['Underground Route 7-8',['3_25','1_33','1_34','1_35','3_26'],['Route 7','Underground Path · West entrance','Underground Path · East–west tunnel','Underground Path · East entrance','Route 8'],[[['w0',7,14],['w1',6,8]],[['w3',7,4],['w1',3,4]],[['w0',76,3],['w3',7,4]],[['w1',6,8],['w0',13,4]]]]
+     ];
+     for(const [area,ids,labels,doors] of cases){
+      const ref=readFirst(area,region),directory={unit:1,names:Object.fromEntries(ids.map((id,i)=>[id,labels[i]])),groups:{'Underground Path':ids.slice(1,-1),[labels[0]]:[ids[0]],[labels[4]]:[ids[4]]}};
+      const rooms=Object.fromEntries(ids.map(id=>[id,{bounds:[0,0,96,96],complete_terrain:true,cells:[{x:0,z:0,w:96,h:96}],walkGridUnit:1,walkGrid:Buffer.alloc(9216,3).toString('base64'),markers:[]}]));
+      for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+      for(const i of [1,3])for(const [key,x] of [['w0',5],['w2',7]])rooms[ids[i]].markers.push({...rooms[ids[i]].markers.find(m=>m.key==='w1'),key,x});
+      const potion=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','potion'])),r=R.regionalRecords.find(x=>x.code===code&&x.section===potion.section&&x.key===potion.key&&x.id===potion.id);
+      assert(r);rooms[potion.section].markers.push(regionalMarkerAnnotation(code,potion.section,{...r,nativeItemName:r.originalName}));
+      for(const reverse of [false,true]){
+       const path=reverse?[...ids].reverse():ids,prior=reverse?potion:null,exit=directory.names[path[4]],goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits','handoff:kanto:'+exit.toLowerCase().replace(' ','-')]));
+       await page.evaluate(async ({code,region,rooms,release,directory,goal,prior})=>{
+        document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+        const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+        const guideTargets=await api.verifyGuideExitTargets({client,region:code,release,directory,targets:{goal,prior,hasPrior:!!prior}}),id=guideTargets.portalJourney.from;
+        window.tunnelWalk=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,target:{name:directory.names[id],id,release},guideTargets,onBack:()=>{},onLegacy:()=>{}});
+       },{code,region,rooms,release,directory,goal,prior});
+       const start=prior?2:1;
+       for(let i=start;i<=3;i++){
+        await page.getByText(new RegExp('Passage '+(i-start+1)+' of '+(4-start))).waitFor();
+        const line=page.locator('[data-guide-reference-path] polyline').last();assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+        const next=i===3?'Next guide exit: '+exit:'Next guide stair: '+directory.names[path[i+1]];
+        const control=page.getByRole('button',{name:next,exact:true});assert.equal(await control.count(),1);await control.click();
+       }
+       await page.getByRole('heading',{name:exit+' · '+path[4]}).waitFor();
+       assert.equal(await page.locator('[data-guide-reference-path], [data-guide-objective-pin]').count(),0);
+       await page.evaluate(()=>tunnelWalk.dispose());
+      }
+     }
+    }
+    // Granite Cave follows the documented four ladders before Steven's
+    // room. The Hiker and Steven remain reference cues, not invented walks.
+    {
+     const area='Granite Cave',region='Hoenn',code='BPEE',ref=readFirst(area,region),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+     const ids=['0_21','24_7','24_8','24_9','24_8','24_7','24_10'],doors=[[['w0',48,16],['w0',37,12]],[['w2',17,11],['w1',4,21]],[['w3',28,21],['w1',28,21]],[['w0',29,13],['w2',29,13]],[['w0',25,13],['w1',35,3]],[['w3',5,10],['w0',7,3]]];
+     const directory={unit:1,names:{'0_21':'Route 106','24_7':'Granite Cave · 1F','24_8':'Granite Cave · B1F','24_9':'Granite Cave · B2F','24_10':'Granite Cave · Steven’s room'},groups:{'Route 106':['0_21'],[area]:['24_7','24_8','24_9','24_10']}},release='d'.repeat(64);
+     const rooms=Object.fromEntries([...new Set(ids)].map(id=>[id,{bounds:[0,0,64,64],complete_terrain:true,cells:[{x:0,z:0,w:64,h:64}],walkGridUnit:1,walkGrid:Buffer.alloc(4096,3).toString('base64'),markers:[]}]));
+     for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+     const desc=id=>Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])),goal=desc('steel-wing'),prior=desc('flash');
+     for(const [id,g] of [['flash',prior],['steel-wing',goal]]){const r=R.regionalActorRecords.find(x=>x.code===code&&x.section===g.section&&x.key===g.key&&x.giftIds.includes(id));assert(r);rooms[g.section].markers.push(regionalMarkerAnnotation(code,g.section,r));}
+     await page.evaluate(async ({code,region,rooms,release,directory,goal,prior})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+      const targets={goal,prior,hasPrior:true},portalJourney=await api.planGuidePortalConnection({client,region:code,release,directory,targets}),id=portalJourney.from;
+      window.graniteWalk=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,target:{name:directory.names[id],id,release},guideTargets:{...targets,portalJourney},onBack:()=>{},onLegacy:()=>{}});
+     },{code,region,rooms,release,directory,goal,prior});
+     await page.getByText(/Hiker’s exact interaction approach is unverified/).waitFor();
+     assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     await page.locator('[data-guide-objective-pin]').waitFor();
+     await page.getByRole('button',{name:'Next guide stair: '+directory.names['24_8'],exact:true}).click();
+     for(let i=2;i<=5;i++){
+      await page.getByText(new RegExp('Passage '+i+' of 6')).waitFor();
+      const line=page.locator('[data-guide-reference-path] polyline').last();assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+      const next=page.getByRole('button',{name:'Next guide stair: '+directory.names[ids[i+1]],exact:true});assert.equal(await next.count(),1);await next.click();
+     }
+     await page.getByText(/Steven is the marked original actor/).waitFor();
+     assert.equal(await page.locator('[data-guide-reference-path]').count(),0);await page.locator('[data-guide-objective-pin]').waitFor();
+     await page.evaluate(()=>graniteWalk.dispose());
+    }
     // First objective in a named entrance room: use the actual canonical
     // Rare Candy record and the reviewed Old Chateau dining-room reciprocal
     // doorway, without claiming the player already walked to that entrance.
