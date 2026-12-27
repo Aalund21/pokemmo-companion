@@ -682,6 +682,16 @@ function guideMapStepLocation(route,target){
   const hits=route.trainers?.filter(t=>t.id==='npc:kanto:route-24:rival-gary')||[];
   return hits.length===1&&hits[0].name==='Rival Gary'&&!hits[0].identityUnknown&&!hits[0].stageUnresolved?{area:'Cerulean City',goal:JSON.stringify(['kanto:cerulean-city','rooms','route24-rival-scene']),crossArea:true}:null;
  }
+
+ // The Musical Theater floor is separately named in the original map catalog;
+ // the two exact source-listed gifts retain their Nimbasa completion identity.
+ if(route.id==='unova:nimbasa-city'&&route.region==='Unova'&&route.name==='Nimbasa City'&&target.action?.kind==='items'&&target.action.key===key){
+  const expected={prop:['Prop Case','Musical theater'],echo:['TM - Echoed Voice','Theater employee east of desk']};
+  for(const [id,[name,location]] of Object.entries(expected))if(key===JSON.stringify([route.id,'items',id])){
+   const hits=(route.items||[]).filter(i=>i.id===id),i=hits[0];
+   return hits.length===1&&i.name===name&&i.kind==='gift'&&i.location===location&&!i.repeat&&!i.choiceGroup&&!i.identityUnknown&&!i.stageUnresolved&&i.reportedUnavailable!==true?{area:'Musical Theater',goal:key,crossArea:true}:null;
+  }
+ }
  // All five chamber pickups retain their Mistralton Cave completion keys.
  // Open the separate chamber map only for an exact actionable canonical item.
  if(route.id==='unova:mistralton-cave'&&route.region==='Unova'&&route.name==='Mistralton Cave'&&target.action?.kind==='items'&&target.action.key===key){

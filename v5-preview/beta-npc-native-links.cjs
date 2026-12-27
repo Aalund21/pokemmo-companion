@@ -4,6 +4,8 @@
 module.exports={
  // Exact distinct original room; its collectible references live in the Mistralton Cave entry.
  "Guidance Chamber":{"routeId":"unova:mistralton-cave","trainers":{}},
+ // The two source-listed theater gifts belong to Nimbasa; the separate original map contains no reviewed giver actor.
+ "Musical Theater":{"routeId":"unova:nimbasa-city","trainers":{}},
  "Castelia City": {
   "routeId": "unova:castelia-city",
   "trainers": {

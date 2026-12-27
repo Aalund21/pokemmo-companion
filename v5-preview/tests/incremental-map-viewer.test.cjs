@@ -1541,3 +1541,40 @@ test('Nine late-Unova reciprocal stairs and two exact puzzle rooms are reference
   assert.equal(Q.guideObjectiveMarker(d,d.section,[]),null);
  }
 });
+
+test('Six source-reviewed Unova collection cards select exact rooms without pins, duplicate completion or unrelated theater references',()=>{
+ const fs=require('node:fs'),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ const specs=[{"routeId":"unova:dragonspiral-tower","area":"Dragonspiral Tower","id":"shiny","kind":"item","name":"Shiny Stone","floor":"3F","location":"Raised platform on 3F ledge route","zone":209,"quantity":1,"room":"shiny-stone-3f-room","message":"The Shiny Stone was recorded on 3F. The reviewed original jumping-platform room is shown; exact item tile and current availability are not verified.","source":"https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499","label":"Section 209"},{"routeId":"unova:dragonspiral-tower","area":"Dragonspiral Tower","id":"stardust-5a","kind":"item","name":"Stardust","floor":"5F","location":"Inner route first ring","zone":211,"quantity":1,"room":"stardust-5f-first-room","message":"One of two independent Stardust pickups recorded on 5F. Exact item order, ring identity and tile are unverified; collect this only after finding the actual first pickup.","source":"https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499","label":"Section 211"},{"routeId":"unova:dragonspiral-tower","area":"Dragonspiral Tower","id":"revive","kind":"item","name":"Revive","floor":"5F","location":"Second ring","zone":211,"quantity":1,"room":"revive-5f-room","message":"The Revive was recorded on 5F. The reviewed original ring-shaped room is shown; exact pickup tile and ring identity are unverified.","source":"https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499","label":"Section 211"},{"routeId":"unova:dragonspiral-tower","area":"Dragonspiral Tower","id":"stardust-5b","kind":"item","name":"Stardust","floor":"5F","location":"Third ring","zone":211,"quantity":1,"room":"stardust-5f-second-room","message":"The second independent Stardust pickup was recorded on 5F. Earlier guide sources disagree over its ring or item name; do not mark it until you actually collect a separate Stardust.","source":"https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499","label":"Section 211"},{"routeId":"unova:nimbasa-city","area":"Nimbasa City","mapArea":"Musical Theater","id":"prop","kind":"gift","name":"Prop Case","location":"Musical theater","zone":77,"quantity":null,"room":"theater-prop-case-room","npcId":"interaction:unova:nimbasa-city:prop-case-giver","npcName":"Musical Theater Prop Case giver","npcSource":"https://www.pikammo.fr/Pokemmo/en/locations/nimbasa-city","message":"Enter the main Musical Theater room for the first visit with Bianca. The source-listed Prop Case gift is separate from performances; the exact giver tile is not confirmed.","source":"https://pokemmo.shoutwiki.com/wiki/Nimbasa_City","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074","label":"Section 77"},{"routeId":"unova:nimbasa-city","area":"Nimbasa City","mapArea":"Musical Theater","id":"echo","kind":"gift","name":"TM - Echoed Voice","location":"Theater employee east of desk","zone":77,"quantity":null,"room":"theater-echoed-voice-room","npcId":"interaction:unova:nimbasa-city:echoed-voice-giver","npcName":"Musical Theater employee","npcSource":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","message":"Look for the employee northeast of the desk inside the Musical Theater. The source-listed TM gift is not an exact actor pin.","source":"https://pokemmo.shoutwiki.com/wiki/Nimbasa_City","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074","label":"Section 77"}];
+ const door={key:'77:0',type:'warp',conditional:false,arrivalKey:'62:6',destination:{name:'Nimbasa City',zone:62,matrix:'0'}};
+ const keys=new Set();
+ for(const s of specs){
+  const route=require('../routes/unova-'+s.routeId.split(':')[1]+'.json'),ref=read(s.mapArea||s.area,'Unova'),key=JSON.stringify([s.routeId,'items',s.id]),d=Q.guideObjectiveDescriptor(ref,key);
+  assert(d.roomOnly);assert.equal(d.section,String(s.zone));assert.equal(d.id,s.room);
+  assert.equal(Q.guideObjectiveMarker(d,d.section,[]),null);
+  const v={kind:'native',zone:s.zone,label:s.label,w:1,h:1,cells:[{x:0,y:0,size:1}],markers:s.mapArea?[door]:[]};
+  assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);
+  assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);
+  assert.equal(Q.unovaGuideRoomIndex(d,[{...v,cells:[]}],'v122'),null);
+  assert.equal(Q.guideObjectiveDescriptor({...ref,source:{...ref.source,revision:'stale'}},key),null);
+  const field=s.kind==='gift'?'gifts':'collectibles',stale=structuredClone(ref);stale[field].find(x=>x.id===s.id).location='wrong';
+  assert.equal(Q.guideObjectiveDescriptor(stale,key),null);
+  const duplicate=structuredClone(ref);duplicate[field].push(duplicate[field].find(x=>x.id===s.id));
+  assert.equal(Q.guideObjectiveDescriptor(duplicate,key),null);
+  assert(!keys.has(key));keys.add(key);
+  const location=C.guideMapStepLocation(route,{keys:[key],action:{key,kind:'items'}});
+  assert.equal(location.area,s.mapArea||s.area);assert.equal(location.goal,key);
+  if(s.mapArea){
+   assert.equal(location.crossArea,true);assert.equal(Q.guideObjectiveDescriptor(read(s.area,'Unova'),key),null);
+   assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:[]}],'v122'),null);
+   assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:[{...door,arrivalKey:'wrong'}]}],'v122'),null);
+   assert.deepEqual(Q.guideObjectiveDescriptor(ref,JSON.stringify([s.routeId,'npcs',s.npcId])),d);
+   const bad=structuredClone(ref);bad.npcs.find(n=>n.id===s.npcId).source='wrong';assert.equal(Q.guideObjectiveDescriptor(bad,key),null);
+  }
+ }
+ const theater=read('Musical Theater','Unova');
+ assert.equal(theater.requestedArea,'Musical Theater');assert.equal(theater.routeId,'unova:nimbasa-city');
+ assert.equal(read('Musical Theater','Kanto'),null);
+ assert.equal(Q.guideObjectiveDescriptor(theater,JSON.stringify(['unova:nimbasa-city','items','recorder'])),null);
+ assert.equal(Q.guideObjectiveDescriptor(theater,JSON.stringify(['unova:nimbasa-city','trainers','npc:unova:nimbasa-city:gym-leader-elesa'])),null);
+ assert.equal(keys.size,6);
+});
