@@ -134,14 +134,15 @@
     {
       "id": "lower-cave-south-ultra-ball-7",
       "name": "Ultra Ball",
-      "kind": "item",
-      "location": "Upper Rock Climb path east of Markus",
+      "kind": "hidden",
+      "location": "Upper Rock Climb path east of Markus; hidden in a rock",
       "floor": "Lower Cave south",
       "quantity": null,
       "requires": [
         "Strength",
         "Rock Climb"
-      ]
+      ],
+      "note": "Historical PokeMMO walkthrough and original hidden-item metadata agree on the hidden Ultra Ball; current position and availability unverified."
     },
     {
       "id": "lower-cave-south-protector-8",

@@ -322,7 +322,8 @@ const {chromium}=require('playwright');
     for(const [id,name,forbidden] of [
      ['npc:johto:route-30:joey','HP Up',/Iron|PP Up/],
      ['npc:johto:route-45:hiker-parry','Iron',/PP Up|HP Up/],
-     ['npc:johto:route-45:black-belt-kenji','PP Up',/Iron|HP Up/]
+     ['npc:johto:route-45:black-belt-kenji','PP Up',/Iron|HP Up|Calcium/],
+     ['npc:johto:route-46:picnicker-erin','Calcium',/Iron|HP Up|PP Up/]
     ]){
      const r=pickupRegistry.regionalActorRecords.find(x=>x.trainerId===id);
      const marker={...pickupRegistry.regionalMarkerAnnotation('IPKE',r.section,r),type:'regional',sectionId:r.section};
@@ -331,6 +332,23 @@ const {chromium}=require('playwright');
      const value=await card.innerText();
      assert.match(value,new RegExp('Reported rematch reward[\\s\\S]+Item: '+name));
      assert.doesNotMatch(value.split('Reported rematch reward')[1],forbidden);
+     await card.getByRole('button',{name:'Close NPC card'}).click();
+    }
+    const hiddenUltra=pickupRegistry.regionalRecords.find(x=>x.code==='IPKE'&&x.section==='250'&&x.key==='b3');assert(hiddenUltra);
+    const hiddenMarker=pickupRegistry.regionalMarkerAnnotation('IPKE','250',hiddenUltra);
+    await page.evaluate(marker=>testCard.open('Mt. Mortar',marker),hiddenMarker);
+    await card.getByRole('heading',{name:'Ultra Ball',exact:true}).waitFor();
+    assert.match(await card.innerText(),/Hidden[\s\S]+Rock Climb/);
+    await card.getByRole('button',{name:'Close NPC card'}).click();
+    for(const [section,key,area,expected] of [
+     ['101','o0','Route 35',/Spearow holding Grass Mail[\s\S]+not a separate direct gift[\s\S]+HP Up/],
+     ['35','o2','Route 31',/delivered Pokémon may be surrendered[\s\S]+do not use a valued party member/]
+    ]){
+     const r=pickupRegistry.regionalActorRecords.find(x=>x.code==='IPKE'&&x.section===section&&x.key===key);assert(r);
+     const marker={...pickupRegistry.regionalMarkerAnnotation('IPKE',section,r),type:'regional',sectionId:section};
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area,marker});
+     await card.getByText('Interaction reference matched to this native marker. Current placement and behavior are unverified.',{exact:true}).waitFor();
+     assert.match(await card.innerText(),expected);
      await card.getByRole('button',{name:'Close NPC card'}).click();
     }
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Sinnoh')});
