@@ -115,7 +115,8 @@
       "reportedUnavailable": true,
       "availabilityReviewed": "2026-04",
       "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
-      "availabilityNote": "Hidden winter Stardust on northern main level: the April 2026 player walkthrough's missing-item section lists this original pickup as absent in PokeMMO. Present availability not independently verified; historical reference only."
+      "availabilityNote": "Hidden winter Stardust at the northern main level: the older PokeMMO guide lists this item type among removed/replaced Twist Mountain pickups. The April 2026 review explicitly says this winter pickup was not rechecked. Historical reported-absent reference only; current winter availability not confirmed.",
+      "availabilityCorroboration": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
     },
     {
       "id": "moon",
@@ -255,7 +256,8 @@
       "reportedUnavailable": true,
       "availabilityReviewed": "2026-04",
       "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
-      "availabilityNote": "Hidden winter Rare Candy on eastern main level: the April 2026 player walkthrough's missing-item section lists this original pickup as absent in PokeMMO. Present availability not independently verified; historical reference only."
+      "availabilityNote": "Hidden winter Rare Candy at the eastern main level: the older PokeMMO guide lists this item type among removed/replaced Twist Mountain pickups. The April 2026 review explicitly says this winter pickup was not rechecked. Historical reported-absent reference only; current winter availability not confirmed.",
+      "availabilityCorroboration": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
     }
   ],
   "trainers": [

@@ -361,6 +361,9 @@ function parseGuideObjective(raw){
 // HGSS D23R0106 (Director) and D44R0103 (Clair); Platinum Lake Verity
 // section 311 (opening scene, different from the later Galactic attack).
 const guideRoomReferences=Object.freeze({
+ // Source-listed gifts tied to an exact room, not a guessed current actor or trigger.
+ "sinnoh:oreburgh-city|pal-pad-room":{"region":"Sinnoh","area":"Oreburgh City","section":"476","group":"Oreburgh City","label":"Oreburgh City · Pokémon Center B1F","roomOnly":true,"message":"Enter the Pokémon Center and go downstairs for the Pal Pad. The PokeMMO walkthrough lists the basement gift; its exact activation tile and current availability are unverified."},
+ "kanto:sevault-canyon|lucky-punch-room":{"region":"Kanto","area":"Sevault Canyon","section":"42_0","group":"Sevault Canyon","label":"Sevault Canyon · section 42_0","roomOnly":true,"message":"Enter the small southern house for Lucky Punch. PokeMMO walkthroughs place the item inside; the original item ball and resident are separate, so no exact interaction or walking path is inferred."},
  "kanto:pokemon-tower|official-defog-room":{"region":"Kanto","area":"Pokémon Tower","section":"1_88","group":"Pokémon Tower","label":"Pokémon Tower · 1F","roomOnly":true,"message":"Collect HM Defog in the 1F main hall. The November 19 production update and gameplay demonstration identify this room; the exact pickup tile and walking route are not calibrated."},
  "hoenn:rusturf-tunnel|official-defog-room":{"region":"Hoenn","area":"Rusturf Tunnel","section":"24_4","group":"Rusturf Tunnel","label":"Rusturf Tunnel · section 24_4","roomOnly":true,"message":"The Defog pickup is on the Rustboro-side portion of Rusturf Tunnel. The exact pickup tile and current access requirements are not calibrated."},
  "unova:nuvema-town|looker-downstairs-room":{"region":"Unova","area":"Nuvema Town","section":"390","group":"Nuvema Town","label":"Section 390","roomOnly":true,"message":"After the finale, go downstairs from the bedroom. Looker starts the required dialogue automatically and gives you the Super Rod. His exact trigger tile is unverified; no additional battle is required."},
@@ -574,6 +577,18 @@ function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
  const [,kind,id]=goal,unova=ref.region==='Unova';
+ // The original B1F and southern house are exact source-backed room references.
+ // Only the existing canonical gift may select the room. Never choose a clerk
+ // or turn the original Lucky Punch item-ball appearance into a gift pin.
+ const giftRoom=ref.routeId==='sinnoh:oreburgh-city'&&ref.region==='Sinnoh'&&ref.area==='Oreburgh City'?{
+  id:'center-pal',room:'pal-pad-room',name:'Pal Pad',location:'Pokémon Center basement',revision:'https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987'
+ }:ref.routeId==='kanto:sevault-canyon'&&ref.region==='Kanto'&&ref.area==='Sevault Canyon'?{
+  id:'lucky-punch',room:'lucky-punch-room',name:'Lucky Punch',location:'Speak to resident inside the southern house',source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'
+ }:null;
+ if(giftRoom&&(kind==='items'&&id===giftRoom.id||kind==='rooms'&&id===giftRoom.room)){
+  const gifts=Array.isArray(ref.gifts)?ref.gifts.filter(g=>g?.id===giftRoom.id):[],g=gifts[0];
+  return gifts.length===1&&g.kind==='gift'&&g.name===giftRoom.name&&g.location===giftRoom.location&&g.quantity===1&&!g.identityUnknown&&!g.stageUnresolved&&!g.reportedUnavailable&&(!giftRoom.revision||ref.source?.revision===giftRoom.revision)&&(!giftRoom.source||g.source===giftRoom.source)?guideRoomReference(ref,[ref.routeId,'rooms',giftRoom.room]):null;
+ }
  // The post-finale dialogue takes place downstairs, but no reviewed Looker
  // actor or exact activating tile exists. Select the room, not a fake pin.
  if(ref.routeId==='unova:nuvema-town'&&(kind==='items'&&id==='super-rod'||kind==='npcs'&&id==='interaction:unova:nuvema-town:looker'||kind==='rooms'&&id==='looker-downstairs-room')){
