@@ -3529,3 +3529,17 @@ test('Oreburgh Pal Pad and Sevault Lucky Punch select only their exact source-li
   else assert.equal(M.guideObjectiveDescriptor({...r,gifts:r.gifts.map(x=>x.id===id?{...x,source:'other'}:x)},key),null);
  }
 });
+
+test('All twenty Lilycove contest ribbon awards share one exact room, not twenty pickup pins',()=>{
+ const fs=require('node:fs'),M=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),lookup=createReferenceIndex(fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const ref=lookup('Lilycove City','Hoenn'),room=JSON.stringify([ref.routeId,'rooms','contest-ribbon-room']),d=M.guideObjectiveDescriptor(ref,room),directory={names:{'13_5':'Lilycove City · Contest Hall'},groups:{'Lilycove City':['13_5']}};
+ assert.equal(d.section,'13_5');assert.equal(d.roomOnly,true);assert.equal(V.guideRoomSection(directory,d,M.guideRoomMatch),'13_5');
+ for(const category of ['beauty','cool','cute','smart','tough'])for(const rank of ['normal','super','hyper','master']){
+  const id='ribbon-'+category+'-'+rank,key=JSON.stringify([ref.routeId,'items',id]),gift=ref.gifts.find(g=>g.id===id);assert.deepEqual(M.guideObjectiveDescriptor(ref,key),d);assert.equal(M.guideObjectiveMarker(d,'13_5',[{type:'object',key:'object0',x:7,z:8,nativeItemName:gift.name}]),null);
+  for(const changed of [null,{...gift,source:'other'},{...gift,name:'Other'},{...gift,kind:'item'},{...gift,location:'Elsewhere'},{...gift,reportedUnavailable:true}]){
+   const gifts=ref.gifts.filter(g=>g.id!==id);if(changed)gifts.push(changed);assert.equal(M.guideObjectiveDescriptor({...ref,gifts},key),null);assert.equal(M.guideObjectiveDescriptor({...ref,gifts},room),null);
+  }
+  assert.equal(M.guideObjectiveDescriptor({...ref,gifts:[...ref.gifts,gift]},key),null);
+ }
+ assert.equal(V.guideRoomSection({...directory,names:{'13_5':'Lilycove City · Museum 1F'}},d,M.guideRoomMatch),null);
+});

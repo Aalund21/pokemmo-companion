@@ -1027,6 +1027,16 @@
       "id": "interaction:kanto:celadon-city:game-corner-poster",
       "itemIds": [],
       "verification": "Community PokeMMO source and reviewed original map interaction; current gameplay state and location not certified."
+    },
+    {
+      "id": "interaction:kanto:celadon-city:baron-moray",
+      "name": "Baron Moray (Prismatic Pearl exchange)",
+      "location": "Celadon City Hotel, southern part of the city",
+      "kind": "Shiny exchange service",
+      "role": "Exchanges eligible shiny Pokémon for Prismatic Pearls. You surrender the shiny; this is not a free reward. The amount varies by the shiny. Pearls transfer hidden-ability status within the same evolutionary family; check the current in-game exchange before committing.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/150494-changelog-15102022-pokemmos-10th-anniversary-part-3/#comment-1945694",
+      "verification": "Official October 2022 location and service; contemporary Halloween 2026 notes confirm the NPC still exists, but exact tile, current exchange terms and any additional locations remain unverified."
     }
   ]
 }

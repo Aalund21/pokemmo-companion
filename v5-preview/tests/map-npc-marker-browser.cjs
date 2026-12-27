@@ -1334,7 +1334,7 @@ const {chromium}=require('playwright');
      await page.evaluate(()=>sceneRoomView.dispose());
     }
     // Source-listed pickups and gifts open the documented room without guessing a native tile.
-    for(const [code,region,area,section,label,id='hm-defog'] of [['BPRE','Kanto','Pokémon Tower','1_88','Pokémon Tower · 1F'],['BPEE','Hoenn','Rusturf Tunnel','24_4','Rusturf Tunnel · section 24_4'],['CPUE','Sinnoh','Oreburgh City','476','Oreburgh City · Pokémon Center B1F','center-pal'],['BPRE','Kanto','Sevault Canyon','42_0','Sevault Canyon · section 42_0','lucky-punch']]){
+    for(const [code,region,area,section,label,id='hm-defog'] of [['BPRE','Kanto','Pokémon Tower','1_88','Pokémon Tower · 1F'],['BPEE','Hoenn','Rusturf Tunnel','24_4','Rusturf Tunnel · section 24_4'],['CPUE','Sinnoh','Oreburgh City','476','Oreburgh City · Pokémon Center B1F','center-pal'],['BPRE','Kanto','Sevault Canyon','42_0','Sevault Canyon · section 42_0','lucky-punch'],['BPEE','Hoenn','Lilycove City','13_5','Lilycove City · Contest Hall','ribbon-beauty-master']]){
      const Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id]));assert(goal&&goal.roomOnly);
      await page.evaluate(({code,region,area,section,label,goal})=>{
       document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[area]:[section]},unit:region==='Sinnoh'?32:1},bounds=directory.unit===32?[0,0,1,1]:[0,0,20,20];

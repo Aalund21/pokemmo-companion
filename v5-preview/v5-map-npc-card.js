@@ -362,6 +362,7 @@ function parseGuideObjective(raw){
 // section 311 (opening scene, different from the later Galactic attack).
 const guideRoomReferences=Object.freeze({
  // Source-listed gifts tied to an exact room, not a guessed current actor or trigger.
+ "hoenn:lilycove-city|contest-ribbon-room":{"region":"Hoenn","area":"Lilycove City","section":"13_5","group":"Lilycove City","label":"Lilycove City · Contest Hall","roomOnly":true,"message":"Enter the Contest Hall through its lobby and win the matching category and rank with the Pokémon receiving the ribbon. This is a competition award, not a physical pickup or a separate gift NPC."},
  "sinnoh:oreburgh-city|pal-pad-room":{"region":"Sinnoh","area":"Oreburgh City","section":"476","group":"Oreburgh City","label":"Oreburgh City · Pokémon Center B1F","roomOnly":true,"message":"Enter the Pokémon Center and go downstairs for the Pal Pad. The PokeMMO walkthrough lists the basement gift; its exact activation tile and current availability are unverified."},
  "kanto:sevault-canyon|lucky-punch-room":{"region":"Kanto","area":"Sevault Canyon","section":"42_0","group":"Sevault Canyon","label":"Sevault Canyon · section 42_0","roomOnly":true,"message":"Enter the small southern house for Lucky Punch. PokeMMO walkthroughs place the item inside; the original item ball and resident are separate, so no exact interaction or walking path is inferred."},
  "kanto:pokemon-tower|official-defog-room":{"region":"Kanto","area":"Pokémon Tower","section":"1_88","group":"Pokémon Tower","label":"Pokémon Tower · 1F","roomOnly":true,"message":"Collect HM Defog in the 1F main hall. The November 19 production update and gameplay demonstration identify this room; the exact pickup tile and walking route are not calibrated."},
@@ -577,6 +578,16 @@ function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
  const [,kind,id]=goal,unova=ref.region==='Unova';
+ // PokeMMO's ribbon guide identifies five contest categories and four ranks
+ // in one shared Contest Hall. Validate the exact canonical reward identity;
+ // no per-rank actor or physical pickup location is inferred.
+ if(ref.routeId==='hoenn:lilycove-city'&&ref.area==='Lilycove City'&&ref.region==='Hoenn'&&(kind==='items'||kind==='rooms'&&id==='contest-ribbon-room')){
+  const match=kind==='items'&&/^ribbon-(beauty|cool|cute|smart|tough)-(normal|super|hyper|master)$/.exec(id);
+  const title=x=>x[0].toUpperCase()+x.slice(1),gifts=Array.isArray(ref.gifts)?ref.gifts:[];
+  const valid=(category,rank)=>{const list=gifts.filter(g=>g?.id==='ribbon-'+category+'-'+rank),g=list[0];return list.length===1&&g.name===title(category)+' Ribbon'+(rank==='normal'?'':' '+title(rank))&&g.kind==='gift'&&g.location==='Contest Hall; '+title(rank)+' rank'&&g.quantity===1&&!g.identityUnknown&&!g.stageUnresolved&&!g.reportedUnavailable&&g.source==='https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/';};
+  if(match)return valid(match[1],match[2])?guideRoomReference(ref,[ref.routeId,'rooms','contest-ribbon-room']):null;
+  if(kind==='rooms')return ['beauty','cool','cute','smart','tough'].every(c=>['normal','super','hyper','master'].every(r=>valid(c,r)))?guideRoomReference(ref,[ref.routeId,'rooms','contest-ribbon-room']):null;
+ }
  // The original B1F and southern house are exact source-backed room references.
  // Only the existing canonical gift may select the room. Never choose a clerk
  // or turn the original Lucky Punch item-ball appearance into a gift pin.
