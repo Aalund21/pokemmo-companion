@@ -872,11 +872,22 @@ async function simpleGameWorkflow(page,origin){
  await markMappedApproach("Climb the second main-hall staircase","unova:n-s-castle","exits","castle-main-stair-2");
  await markMappedApproach("Climb the final main-hall staircase","unova:n-s-castle","exits","castle-main-stair-3");
  // The full-completion run is offered the optional sweep before the throne.
- // Browsing past it must not collect items or block the story entrance.
+ // Reviewing a later page leaves the map on the actual next incomplete pickup,
+ // and must not mark or collect anything. Then actually complete the synthetic
+ // sweep one item at a time before checking the next active story-map target.
  assert.match(await status.innerText(),/Hyper Potion/);
  const castleBeforeSweep=await snapshot();
- await findPage(async()=>/Enter the throne room/.test(await status.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+ await findPage(async()=>/Enter the throne room/.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
  assert.equal(await snapshot(),castleBeforeSweep);
+ assert.match(await status.innerText(),/Hyper Potion/);
+ await findPage(async()=>/^Hyper Potion/.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+ for(const [title,id] of [['Hyper Potion','hyper-potion-2f'],['Max Revive','max-revive-3f'],['Ultra Ball','ultra-ball-3f'],['Rare Candy','rare-candy-4f'],['Hyper Potion','hyper-potion-4f']]){
+  assert.match(await status.innerText(),new RegExp('Next: '+title));
+  assert.match(await currentStep.innerText(),new RegExp('^'+title));
+  const frame=main.locator('.guide-map-frame iframe');
+  assert.equal(new URL(await frame.getAttribute('src'),origin).searchParams.get('goal'),JSON.stringify(['unova:n-s-castle','items',id]));
+  await mark();
+ }
  await markMappedApproach("Enter the throne room","unova:n-s-castle","exits","castle-throne-door");
  await markStep(/Catch Zekrom/);
  assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.catches.length),catches);
