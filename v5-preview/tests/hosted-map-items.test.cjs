@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,602);
- assert.equal(new Set(records.map(r=>r.key)).size,602);
+ assert.equal(records.length,618);
+ assert.equal(new Set(records.map(r=>r.key)).size,618);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -1905,7 +1905,7 @@ test('Unova four scene targets and exact original actors keep progress and unver
  const ref=lookup('Cold Storage','Unova'),id='interaction:unova:cold-storage:plasma-container-clear';
  const group=R.records.filter(r=>r.id===id);assert.equal(group.length,8);assert.equal(new Set(group.map(r=>r.key)).size,8);
  for(const r of group){assert.equal(ref.mapInteractionLinks[r.key].id,id);assert.equal(r.referenceMapOnly,true);assert.equal(ref.npcs.find(n=>n.id===id).itemIds.length,0);}
- assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',id])),null);
+ assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',id])).section,'193');
  assert.equal(ref.mapInteractionLinks['193:actor:2'].id,'interaction:unova:cold-storage:zinzolin');
  assert.deepEqual(ref.npcs.find(n=>n.id==='interaction:unova:cold-storage:zinzolin').itemIds,['hone']);
 });
@@ -3542,4 +3542,33 @@ test('All twenty Lilycove contest ribbon awards share one exact room, not twenty
   assert.equal(M.guideObjectiveDescriptor({...ref,gifts:[...ref.gifts,gift]},key),null);
  }
  assert.equal(V.guideRoomSection({...directory,names:{'13_5':'Lilycove City · Museum 1F'}},d,M.guideRoomMatch),null);
+});
+
+test('Anonymous Unova Plasma opponents open reviewed story rooms without guessing an individual actor',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const groups=[
+ ['Dragonspiral Tower','dragonspiral-tower','4F',210,'plasma-4f-story','plasma-4f-room',[1,2,3,4,5],[9,10,11,12,14]],
+ ['Dragonspiral Tower','dragonspiral-tower','6F',212,'plasma-6f-story','plasma-6f-room',[6,7,8,9],[0,2,3,4]],
+ ['Relic Castle','relic-castle','B1F',161,'plasma-b1f-story','plasma-b1f-room',[3],[0]],
+ ['Relic Castle','relic-castle','B2F',162,'plasma-b2f-story','plasma-b2f-room',[4,5],[1,2]],
+ ['Relic Castle','relic-castle','B3F',163,'plasma-b3f-story','plasma-b3f-room',[6,7],[2,3]],
+ ['Relic Castle','relic-castle','B4F',164,'plasma-b4f-story','plasma-b4f-room',[8,9],[1,2]],
+ ['Cold Storage','cold-storage','Storage Container',193,'plasma-container-clear','plasma-container-room',[1,2,3,4],[0,1,5,6,7,8,9,10]]];
+ for(const [area,slug,floor,zone,groupId,roomId,numbers,actors] of groups){
+  const ref=lookup(area,'Unova'),id='interaction:unova:'+slug+':'+groupId,ids=numbers.map(n=>'npc:unova:'+slug+':'+(slug==='relic-castle'?'team-plasma-grunt-':'grunt-')+n);
+  const original=JSON.stringify(ref),rows=R.records.filter(r=>r.id===id);assert.equal(rows.length,actors.length);assert.deepEqual(rows.map(x=>Number(x.key.split(':')[2])).sort((a,b)=>a-b),actors);
+  const markers=rows.map(r=>({key:r.key,type:'actor',script:r.script,...R.markerAnnotation(area,r.key,'actor',{kind:'actor',script:r.script,sprite:r.sprite,anchor:r.anchor})}));
+  assert(markers.every(m=>m.referenceMapOnly&&m.referenceCandidate&&ref.mapInteractionLinks[m.key]?.id===id));
+  const room=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'rooms',roomId]));assert.equal(room.section,String(zone));assert.equal(room.roomOnly,true);
+  const view={kind:'native',zone,label:'Section '+zone,w:1,h:1,cells:[{x:0,y:0,size:1}],markers},other={...view,zone:0,label:'Section 0'};
+  assert.equal(Q.unovaGuideRoomIndex(room,[other,view],'v122'),1);assert.equal(Q.guideObjectiveMarker(room,String(zone),markers),null);assert.equal(Q.guideRoomAppearance(room,String(zone),markers),null);
+  for(const views of [[view,view],[other],[{...view,label:'wrong'}],[{...view,kind:'diagnostic'}],[{...view,cells:[]}],[{...view,w:2}]])assert.equal(Q.unovaGuideRoomIndex(room,views,'v122'),null);
+  assert.equal(Q.unovaGuideRoomIndex(room,[view],'v121'),null);
+  assert.deepEqual(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',id])),room);
+  for(const tid of ids)assert.deepEqual(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',tid])),room);
+  const key=JSON.stringify([ref.routeId,'trainers',ids[0]]),first=ref.trainers.find(t=>t.id===ids[0]);assert.equal(first.floor,floor);
+  for(const trainers of [[...ref.trainers,first],ref.trainers.filter(t=>t.id!==first.id),ref.trainers.map(t=>t.id===first.id?{...t,floor:'wrong'}:t),ref.trainers.map(t=>t.id===first.id?{...t,source:'wrong',additionalSources:[]}:t)])assert.equal(Q.guideObjectiveDescriptor({...ref,trainers},key),null);
+  assert.equal(Q.guideObjectiveDescriptor({...ref,mapInteractionLinks:{...ref.mapInteractionLinks,[rows[0].key]:{...ref.mapInteractionLinks[rows[0].key],source:'wrong'}}},key),null);
+  assert.equal(JSON.stringify(ref),original);
+ }
 });
