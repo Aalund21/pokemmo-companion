@@ -824,6 +824,9 @@ const {chromium}=require('playwright');
      ["BPEE","Hoenn","24_87","Magma Hideout · 2F room 1","Magma Hideout","object0",[0,0,33,39],1,/Team Magma Grunt \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
      ["BPEE","Hoenn","24_23","Aqua Hideout · 1F","Aqua Hideout","object2",[0,0,28,30],1,/Team Aqua Grunt \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
      ["BPRE","Kanto","1_114","Rocket Warehouse · Rocket Warehouse","Rocket Warehouse","object2",[0,0,29,27],1,/Team Rocket Admin \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
+     ["BPRE","Kanto","5_1","Viridian City · Gym","Viridian City","object0",[0,0,20,24],1,/Gym trainer \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
+     ["CPUE","Sinnoh","305","Galactic HQ · 1F","Galactic HQ","o4",[0,0,2,1],32,/Scientist \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
+     ["CPUE","Sinnoh","306","Galactic HQ · 2F","Galactic HQ","o4",[0,0,2,1],32,/Scientist \(original battle reference\)[\s\S]+individual PokeMMO trainer card, roster and exact current location have not been matched/],
      ['BPRE','Kanto','1_9','S.S. Anne · Deck','S.S. Anne','object0',[0,0,32,20],1,/Sailor Trevor[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPEE','Hoenn','0_22','Route 107','Route 107','object4',[0,0,50,24],1,/Sis and Bro Lisa and Ray[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPEE','Hoenn','0_22','Route 107','Route 107','object5',[0,0,50,24],1,/Sis and Bro Lisa and Ray[\s\S]+Battle[\s\S]+Listed reward/]
@@ -1578,6 +1581,9 @@ const {chromium}=require('playwright');
     const uCatalog={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:8.5,y:10.5}]}],areas:[{name:'Route 1',views:[{label:'Other room',kind:'native',zone:999,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]},{label:'Source room',kind:'native',zone:uZone,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[uMarker]}]}]};
     uCatalog.areas.push({name:'Mistralton City',views:[{label:'Outdoor map',kind:'native',zone:111,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]}]});
     const priorMarker={type:up.type,key:up.key,script:up.script,x:.5/32,y:1.5/32,label:up.name,conditional:true,...markerAnnotation(up.area,up.key,up.type,{kind:up.type,script:up.script,sprite:up.sprite,anchor:up.anchor})};
+    const celestialRef=readFirst('Celestial Tower'),celestialGoal=JSON.stringify([celestialRef.routeId,'items','hm-defog']);
+    const celestialRoof={label:'Section 342',kind:'native',zone:342,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]},celestialBase={...celestialRoof,label:'Section 339',zone:339};
+    const celestialArea={name:'Celestial Tower',views:[celestialBase,celestialRoof]};uCatalog.areas.push(celestialArea);
     const uView=uCatalog.areas[0].views[1];uView.markers.push(priorMarker);
     const mesh={interiorNavigation:{zones:{[uZone]:{cells:{'0_0':1}}},models:{1:{points:{33:0,34:0,66:0,67:0},edges:[[33,34],[34,66],[66,67]]}}}};
     uView.referenceWalks=require('../beta-map-catalog.cjs').referenceWalks(mesh,{...uView,origin:[0,0]});
@@ -1812,7 +1818,7 @@ const {chromium}=require('playwright');
      if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../unova-local-review.html'),'utf8')});
      if(['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js','/v5-raid-reference.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
-     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Guidance Chamber'?chamberRef:u.searchParams.get('area')==='Route 13'?route13Ref:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:u.searchParams.get('area')==='Route 7'?r7Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
+     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Celestial Tower'?celestialRef:u.searchParams.get('area')==='Guidance Chamber'?chamberRef:u.searchParams.get('area')==='Route 13'?route13Ref:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:u.searchParams.get('area')==='Route 7'?r7Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
      if(u.pathname==='/api/unova-map/v122/image/2997')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096"><rect width="4096" height="4096" fill="#709b67"/></svg>'});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
      if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Oreburgh Gate'?gateRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Route 203'?gateSource:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Sandgem Town'?labRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Ilex Forest'?ilexRef:u.searchParams.get('area')==='Azalea Town'?azaleaRef:u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
@@ -2091,6 +2097,19 @@ const {chromium}=require('playwright');
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_51');
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+    const celestialUrl=guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Celestial Tower',goal:celestialGoal});
+    await page.goto(celestialUrl);
+    await page.locator('body[data-guide-presentation="room"]').waitFor();
+    assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
+    assert.match(await guideFrame.locator('#mapGuideFloor').innerText(),/Rooftop/);
+    assert.equal(await guideFrame.locator('[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
+    await guideFrame.locator('#mapGuideFloor').selectOption('0');
+    await page.locator('body[data-guide-presentation="unavailable"]').waitFor();
+    celestialArea.views.push({...celestialRoof});
+    await page.goto(celestialUrl);await guideFrame.locator('#mapGuideFloor').waitFor();
+    await page.locator('body[data-guide-presentation="unavailable"]').waitFor();
+    assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'0');
+    celestialArea.views.pop();
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Pinwheel Forest',goal:pfNet,fromGoal:pfEther}));
     await guideFrame.locator('#guideReferenceCorridor[aria-label*="mesh reference walk"]').waitFor();
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
