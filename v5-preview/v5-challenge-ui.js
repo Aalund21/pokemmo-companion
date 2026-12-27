@@ -171,6 +171,24 @@ function guideSteps(r,run,o,ctx,q,g){
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
+ "hoenn-vr-first-ladder":["hoenn-victory-cross","hoenn-first-elite-four"],
+ "hoenn-vr-second-ladder":["hoenn-victory-cross","hoenn-first-elite-four"],
+ "hoenn-vr-waterfall-room":["hoenn-victory-cross","hoenn-first-elite-four"],
+ "hoenn-vr-final-ladder":["hoenn-victory-cross","hoenn-first-elite-four"],
+ "sinnoh-vr-first-stairs":["sinnoh-victory-cross","sinnoh-first-elite-four"],
+ "sinnoh-vr-boulder-stairs":["sinnoh-victory-cross","sinnoh-first-elite-four"],
+ "sinnoh-vr-basement-room":["sinnoh-victory-cross","sinnoh-first-elite-four"],
+ "sinnoh-vr-waterfall-stairs":["sinnoh-victory-cross","sinnoh-first-elite-four"],
+
+ "unova-vr-first-stair":["victory-road-ascent","unova-first-elite-four"],
+ "unova-vr-east-cave-stair":["victory-road-ascent","unova-first-elite-four"],
+ "unova-vr-dwayne-stair":["victory-road-ascent","unova-first-elite-four"],
+ "unova-vr-west-cave-stair":["victory-road-ascent","unova-first-elite-four"],
+ "unova-vr-doctor-stair":["victory-road-ascent","unova-first-elite-four"],
+ "unova-vr-fifth-floor":["victory-road-ascent","unova-first-elite-four"],
+ "unova-vr-sixth-floor":["victory-road-ascent","unova-first-elite-four"],
+ "unova-vr-final-stair":["victory-road-ascent","unova-first-elite-four"],
+
  "mansion-main-stairs":["mansion-secret-key","kanto-blaine-win"],
  "mansion-north-stairs":["mansion-secret-key","kanto-blaine-win"],
  "mansion-west-drop":["mansion-secret-key","kanto-blaine-win"],
@@ -255,6 +273,9 @@ function guideSteps(r,run,o,ctx,q,g){
  'accumula-center':['accumula-n'],'route2-running-shoes':['route2-bianca']};
  const superseded=id=>!observed.has(id)&&(openingSuperseded[id]||[]).some(x=>observed.has(x));
  const localPrerequisiteMissing=row=>row.previous.some(q=>q.areaId===r.id&&q.state!=='observed'&&!superseded(q.id)&&
+  !(row.id==='victory-road-ascent'&&r.id==='unova:victory-road'&&q.id.startsWith('unova-vr-'))&&
+  !(row.id==='hoenn-victory-cross'&&r.id==='hoenn:victory-road'&&q.id.startsWith('hoenn-vr-'))&&
+  !(row.id==='sinnoh-victory-cross'&&r.id==='sinnoh:victory-road'&&q.id.startsWith('sinnoh-vr-'))&&
   !(row.id==='striaton-cut'&&q.id==='unova-gym0'&&visit?.valid&&visit.current.order>=1)&&
   !((row.id==='castelia-bianca'&&q.id==='unova-gym2'&&observed.has('castelia-insect-badge'))||
     (row.id==='driftveil-bianca'&&q.id==='unova-gym4'&&observed.has('driftveil-quake-badge'))||

@@ -75,8 +75,8 @@ test('Hoenn actual Guide complete storyline through Wallace keeps repeated visit
  handoff('sky-pillar','route-131');handoff('route-131','sootopolis-city',true);
  mark('sootopolis-city','sootopolis-resolution');mark('sootopolis-city','hoenn-waterfall');mark('sootopolis-city','hoenn-juan-win');handoff('sootopolis-city','mossdeep-city',true);
  for(const [a,b] of [['mossdeep-city','route-127'],['route-127','route-128'],['route-128','ever-grande-city'],['ever-grande-city','victory-road']])handoff(a,b);
- mark('victory-road','hoenn-victory-wally');mark('victory-road','hoenn-victory-cross');handoff('victory-road','pokemon-league');handoff('pokemon-league','ever-grande-city');
- assert.equal(h.length,97);
+ mark('victory-road','hoenn-victory-wally');for(const id of ["hoenn-vr-first-ladder","hoenn-vr-second-ladder","hoenn-vr-waterfall-room","hoenn-vr-final-ladder"])mark('victory-road',id);mark('victory-road','hoenn-victory-cross');handoff('victory-road','pokemon-league');handoff('pokemon-league','ever-grande-city');
+ assert.equal(h.length,101);
  const league=route('ever-grande-city'),d=L.definition(league);let attempts=[],i=0;
  function event(kind,opponent){attempts=L.apply(attempts,run,league,{kind,opponent,at:++t,eventId:'hoenn-event-'+(++i),note:'Actual attempt event',confirmed:true,rosterConfirmed:true});profile.drafts.leagueAttemptsV5=attempts;}
  assert.equal(first('ever-grande-city').leagueEvent.kind,'start');event('start',null);event('victory',d.elite[0]);event('loss',d.elite[1]);assert.equal(first('ever-grande-city').leagueEvent.kind,'start');assert.equal(F.status(h,attempts,run,routes,'Hoenn',L).ready,false);event('start',null);

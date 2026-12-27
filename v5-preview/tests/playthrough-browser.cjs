@@ -827,6 +827,10 @@ async function simpleGameWorkflow(page,origin){
  await openNext('Route 10');
  await markStep(/Cheren/);
  await openNext('Victory Road');
+ for(const [title,id] of [["Climb the first cave staircase","unova-vr-first-stair"],["Climb the staircase in the eastern cave","unova-vr-east-cave-stair"],["Climb toward Ace Trainer Dwayne","unova-vr-dwayne-stair"],["Climb the far-west cave staircase","unova-vr-west-cave-stair"],["Climb to Doctor Logan’s room","unova-vr-doctor-stair"],["Climb above Doctor Logan","unova-vr-fifth-floor"],["Climb to Ace Trainer David’s room","unova-vr-sixth-floor"],["Climb the last staircase to 7F","unova-vr-final-stair"]]){
+  assert.equal(await nextArea('Pokémon League').count(),0);
+  await markMappedApproach(title,'unova:victory-road','exits',id);
+ }
  await markStep(/upper exit/);
  await openNext('Pokémon League');
  const leagueStart=steps.getByRole('button',{name:'Start attempt',exact:true});
@@ -1083,8 +1087,10 @@ async function hoennOpeningWorkflow(page,origin){
   await mark(new RegExp(title));priorSky=[id,kind];
  }
  await mark(/Sky Pillar Rayquaza scene/);await open('Route 131');await open('Sootopolis City');await mark(/Sootopolis legendary confrontation/);await mark(/Waterfall/);await mark(/Juan/);
- await open('Mossdeep City');await open('Route 127');await open('Route 128');await open('Ever Grande City');await open('Victory Road');await mark(/Wally/);await mark(/Victory Road north exit/);await open('Pokémon League');await open('Ever Grande City');
- const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,97);
+ await open('Mossdeep City');await open('Route 127');await open('Route 128');await open('Ever Grande City');await open('Victory Road');await mark(/Wally/);
+ for(const [title,id,kind] of [["Descend Victory Road’s northwest ladder","hoenn-vr-first-ladder","exits"],["Reach the ladder to B2F","hoenn-vr-second-ladder","exits"],["Cross the underground waterfalls","hoenn-vr-waterfall-room","rooms"],["Climb the final ladder to 1F","hoenn-vr-final-ladder","exits"]]){assert.match(await status.innerText(),new RegExp(title));const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify(['hoenn:victory-road',kind,id]));await mark(new RegExp(title));}
+ await mark(/Victory Road north exit/);await open('Pokémon League');await open('Ever Grande City');
+ const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,101);
  const start=steps.getByRole('button',{name:'Start attempt',exact:true});
  const leagueMap=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
  const leagueTarget=id=>JSON.stringify(['hoenn:ever-grande-city','trainers','npc:hoenn:ever-grande-city:'+id]);
@@ -1128,12 +1134,13 @@ async function sinnohStoryWorkflow(page,origin){
    const x=refs.get(event.id),target=x.targets[event.index],key=target?JSON.stringify([area,...target]):JSON.stringify([area,'guide-action',event.id]),button=steps.getByRole('button',{name:'Mark done',exact:true}),n=await count();
    assert.equal(JSON.parse(await button.getAttribute('data-guide-confirm'))[3],key,event.id);
    if(["warehouse-east-stairs","warehouse-up-b1f","warehouse-west-panel","warehouse-next-panel","warehouse-up-1f","warehouse-2f-west-panel","warehouse-down-2f","warehouse-down-to-key","hq-enter-2f","hq-meeting-panel","hq-hall-west-panel","hq-rest-room-stairs","hq-3f-west-panel","hq-cyrus-stairs","hq-lab-panel","hq-control-room-door"].includes(event.id)){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,'exits',event.id]));const prior={"warehouse-up-b1f":"warehouse-east-stairs","warehouse-west-panel":"warehouse-up-b1f","warehouse-next-panel":"warehouse-west-panel","warehouse-up-1f":"warehouse-next-panel","warehouse-2f-west-panel":"warehouse-up-1f","warehouse-down-2f":"warehouse-2f-west-panel","warehouse-down-to-key":"warehouse-down-2f","hq-rest-room-stairs":"hq-hall-west-panel","hq-cyrus-stairs":"hq-3f-west-panel"}[event.id];if(prior)assert.equal(query.get('fromGoal'),JSON.stringify([area,'exits',prior]));}
+   if(event.id.startsWith('sinnoh-vr-')){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,event.id==='sinnoh-vr-basement-room'?'rooms':'exits',event.id]));}
    if(event.id==='sinnoh-parcel'){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,'rooms','sinnoh-parcel']));assert.match(await main.locator('.guide-step').innerText(),/Barry’s mother/);}
    page.once('dialog',d=>d.accept());await button.click();
    assert.equal(await count(),n+1,event.id);
   }
  }
- const n=await count();assert.equal(n,97);
+ const n=await count();assert.equal(n,101);
  const start=steps.getByRole('button',{name:'Start attempt',exact:true}),mark=async pattern=>{assert.match(await status.innerText(),pattern);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Mark done',exact:true}).click();};
  page.once('dialog',d=>d.accept());await start.click();await mark(/Aaron/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();assert.equal(await count(),n);
  page.once('dialog',d=>d.accept());await start.click();
