@@ -1041,3 +1041,66 @@ test('Solaceon collection corridors use only reviewed branches, with adjacent st
  const edge=rooms['226'].markers.find(m=>m.key==='w3');edge.conditional=true;assert.equal(await V.planGuideEntranceConnection({...args,targets:{goal:goals['fire-stone']}}),null);delete edge.conditional;
  const old=rooms['237'].walkGrid;rooms['237'].walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuidePortalConnection({...args,targets:{prior:goals['hm-defog'],goal:goals['green-shard']}}),null);rooms['237'].walkGrid=old;
 });
+
+test('both Kanto underground tunnels map four crossings and each scoped pickup-to-exit route',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ const index=require('../beta-npc-references.cjs').createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const specs=[
+  ['Underground Route 5-6',['3_23','1_30','1_31','1_32','3_24'],['Route 5','Underground Path · North entrance','Underground Path · North–south tunnel','Underground Path · South entrance','Route 6'],[[['w0',31,31],['w1',6,8]],[['w3',7,4],['w0',4,3]],[['w1',3,60],['w3',7,4]],[['w1',6,8],['w0',19,13]]]],
+  ['Underground Route 7-8',['3_25','1_33','1_34','1_35','3_26'],['Route 7','Underground Path · West entrance','Underground Path · East–west tunnel','Underground Path · East entrance','Route 8'],[[['w0',7,14],['w1',6,8]],[['w3',7,4],['w1',3,4]],[['w0',76,3],['w3',7,4]],[['w1',6,8],['w0',13,4]]]]
+ ];
+ for(const [name,ids,labels,doors] of specs){
+  const ref=index(name,'Kanto'),release='c'.repeat(64),directory={unit:1,names:Object.fromEntries(ids.map((id,i)=>[id,labels[i]])),groups:{'Underground Path':ids.slice(1,-1),[labels[0]]:[ids[0]],[labels[4]]:[ids[4]]}};
+  const rooms=Object.fromEntries(ids.map(id=>[id,{bounds:[0,0,96,96],cells:[{x:0,z:0,w:96,h:96}],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(9216,3).toString('base64'),markers:[]}]));
+  for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+  // The native triple doorway shares a destination but only its center is reciprocal.
+  for(const i of [1,3])for(const [key,x] of [['w0',5],['w2',7]])rooms[ids[i]].markers.push({...rooms[ids[i]].markers.find(m=>m.key==='w1'),key,x});
+  const priors=ref.collectibles.map(x=>Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',x.id])));
+  assert.equal(priors.length,7);
+  for(const g of priors){const r=R.regionalRecords.find(x=>x.code==='BPRE'&&x.section===g.section&&x.key===g.key&&x.id===g.id);assert(r);rooms[g.section].markers.push(R.regionalMarkerAnnotation('BPRE',g.section,{...r,nativeItemName:r.originalName}));}
+  const client={async section(region,id,sha){assert.equal(region,'BPRE');assert.equal(sha,release);return {section:rooms[id]}}};
+  for(const reverse of [false,true]){
+   const path=reverse?[...ids].reverse():ids,exit=reverse?labels[0]:labels[4],goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits','handoff:kanto:'+exit.toLowerCase().replace(' ','-')]));
+   const challenge=require('../v5-challenge.js'),route=require('../routes/'+ref.routeId.replace(':','-')+'.json'),dest=require('../routes/kanto-'+exit.toLowerCase().replace(' ','-')+'.json');
+   assert.equal(challenge.guideMapStepKey(route,{handoff:dest}),JSON.stringify([ref.routeId,'exits',goal.id]));
+   assert.equal(goal.target,path[4]);const args={client,region:'BPRE',release,directory,targets:{goal},matcher:Q.guideWarpMarker,objectiveMatcher:Q.guideObjectiveMarker};
+   const j=(await V.verifyGuideExitTargets(args)).portalJourney;
+   assert(j.ordered&&!j.partial);assert.deepEqual(j.rooms.map(r=>r.section),path.slice(1,-1));
+   for(const prior of priors){
+    const from=(await V.verifyGuideExitTargets({...args,targets:{goal,prior,hasPrior:true}})).portalJourney;
+    assert(from.ordered&&!from.partial);assert.deepEqual(from.rooms.map(r=>r.section),path.slice(2,-1));assert.equal(from.rooms[0].sourceObjective,true);assert.equal(V.guideJourneyRoom(from,from.from,null,true,Q.guideWarpMarker),from.rooms[0]);
+   }
+   for(const patch of [{hasPrior:true},{prior:{...priors[0],area:'Wrong tunnel'}},{prior:{...priors[0],key:'wrong'}},{arrival:{}}])assert.equal((await V.verifyGuideExitTargets({...args,targets:{goal,...patch}})).portalJourney,undefined);
+   const m=rooms[path[2]].markers.find(m=>m.target===path[3]);m.conditional=true;assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);delete m.conditional;
+   const p=rooms[path[2]].markers.find(m=>m.key===priors[0].key);p.x++;assert.equal((await V.verifyGuideExitTargets({...args,targets:{goal,prior:priors[0]}})).portalJourney,undefined);p.x--;
+   const bad={...directory,names:{...directory.names,[path[2]]:'Underground Path · Wrong tunnel'}};
+   assert.equal((await V.verifyGuideExitTargets({...args,directory:bad})).portalJourney,undefined);
+  }
+ }
+});
+
+test('Granite Cave letter journey distinguishes each revisited floor and leaves unverified actors unpainted',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ const ref=require('../beta-npc-references.cjs').createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'))('Granite Cave','Hoenn');
+ const desc=id=>Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])),goal=desc('steel-wing'),ids=['0_21','24_7','24_8','24_9','24_8','24_7','24_10'];
+ const doors=[[['w0',48,16],['w0',37,12]],[['w2',17,11],['w1',4,21]],[['w3',28,21],['w1',28,21]],[['w0',29,13],['w2',29,13]],[['w0',25,13],['w1',35,3]],[['w3',5,10],['w0',7,3]]];
+ const directory={unit:1,names:{'0_21':'Route 106','24_7':'Granite Cave · 1F','24_8':'Granite Cave · B1F','24_9':'Granite Cave · B2F','24_10':'Granite Cave · Steven’s room'},groups:{'Route 106':['0_21'],'Granite Cave':['24_7','24_8','24_9','24_10']}},release='d'.repeat(64);
+ const rooms=Object.fromEntries([...new Set(ids)].map(id=>[id,{bounds:[0,0,64,64],cells:[{x:0,z:0,w:64,h:64}],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(4096,3).toString('base64'),markers:[]}]));
+ for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+ for(const id of ['flash','steel-wing','escape-rope','poke-ball','everstone-b1f']){
+  const g=desc(id),r=(g.expected==='interaction'?R.regionalActorRecords:R.regionalRecords).find(x=>x.code==='BPEE'&&x.section===g.section&&x.key===g.key&&(g.expected==='interaction'?x.giftIds.includes(id):x.id===id));assert(r);
+  rooms[g.section].markers.push(R.regionalMarkerAnnotation('BPEE',g.section,{...r,...(g.expected==='interaction'?{}:{nativeItemName:r.originalName})}));
+ }
+ const client={async section(region,id,sha){assert.equal(region,'BPEE');assert.equal(sha,release);return{section:rooms[id]}}},args={client,region:'BPEE',release,directory,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker};
+ for(const [id,start,firstLine] of [[null,1,true],['flash',1,false],['escape-rope',1,true],['poke-ball',2,true],['everstone-b1f',3,true]]){
+  const prior=id?desc(id):null,targets={goal,prior,hasPrior:!!prior},j=await (prior?V.planGuidePortalConnection({...args,targets}):V.planGuideEntranceConnection({...args,targets}));
+  assert(j.ordered&&j.partial&&!j.destinationLeg);assert.deepEqual(j.rooms.map(r=>r.section),ids.slice(start));assert.equal(j.rooms[0].walkSupported,firstLine);assert(j.rooms.slice(1,-1).every(r=>r.walkSupported));assert.equal(j.rooms.at(-1).destinationUnverified,true);assert.equal(j.rooms.at(-1).walkSupported,false);
+  for(const r of j.rooms.slice(1)){const m=Q.guideWarpMarker(r.incomingPortal,rooms[r.incomingSection].markers);assert.equal(V.guideJourneyRoom(j,r.section,{from:r.incomingSection,marker:m},false,Q.guideWarpMarker),r);}
+  assert.equal(V.guideJourneyRoom(j,'24_8',null,false,Q.guideWarpMarker),null);
+ }
+ const prior=desc('flash'),targets={goal,prior,hasPrior:true};
+ for(const patch of [{arrival:{}},{prior:{...prior,key:'other'}},{goal:{...goal,id:'flash'}},{prior:desc('repel')}])assert.equal(await V.planGuidePortalConnection({...args,targets:{...targets,...patch}}),null);
+ const steven=rooms['24_10'].markers.find(m=>m.key==='object0');steven.x++;assert.equal(await V.planGuidePortalConnection({...args,targets}),null);steven.x--;
+ const up=rooms['24_9'].markers.find(m=>m.key==='w0');up.requires=['Mach Bike'];assert.equal(await V.planGuidePortalConnection({...args,targets}),null);delete up.requires;
+ const old=rooms['24_8'].walkGrid;rooms['24_8'].walkGrid=Buffer.alloc(4096).toString('base64');assert.equal(await V.planGuidePortalConnection({...args,targets}),null);rooms['24_8'].walkGrid=old;
+});
