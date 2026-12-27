@@ -691,3 +691,31 @@ test('Unova Guide pages through seven reviewed story approaches before the exist
  }
  assert.deepEqual(A.checks(h,old),{});
 });
+
+test('Bell Tower Guide navigates twelve exact passages before Ho-Oh and preserves already completed runs',()=>{
+ const fs=require('node:fs'),C=require('../v5-challenge.js'),A=require('../v5-story-evidence.js'),L=require('../v5-league-attempts.js'),F=require('../v5-regional-finale.js'),M=require('../v5-map-npc-card.js');
+ const lookup=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const ui=fs.readFileSync(path.join(__dirname,'../v5-challenge-ui.js'),'utf8'),block=ui.slice(ui.indexOf('let guidePage=null'),ui.indexOf('function activeGuide(')),profile={drafts:{storyEvidenceV5:[],leagueAttemptsV5:[]}};
+ const guideSteps=new Function('C','R','V5LeagueAttempts','V5RegionalFinale','V5StoryEvidence','V5ChallengeReference','V5Routes','V','access',block+'\nreturn guideSteps;')(C,T,L,F,A,R,routes,()=>profile,()=>null);
+ const now=Date.now();let run=C.newRun({id:'bell-steps',name:'Bell Tower',mode:'story',progression:'flexible',at:now-60000});const r=byId.get('johto:bell-tower'),ref=lookup('Bell Tower','Johto'),before=JSON.stringify(r),steps=[
+  ['bell-tower-up-1f','111','332','w1'],['bell-tower-up-2f','332','333','w1'],['bell-tower-up-3f','333','334','w1'],['bell-tower-up-4f','334','335','w1'],['bell-tower-up-5f','335','336','w3'],['bell-tower-up-6f','336','337','w1'],['bell-tower-up-7f','337','338','w1'],['bell-tower-8f-south-panel','338','339','w1'],['bell-tower-9f-west-panel','339','338','w0'],['bell-tower-8f-central-panel','338','339','w2'],['bell-tower-up-9f','339','341','w6'],['bell-tower-up-10f','341','340','w1']];
+ let h=[],t=run.startedAt;const shown=(active=run)=>{const ctx=A.routingContext(h,active,r);return guideSteps(r,active,C.areaObjectives(ctx.run,r,ctx.checks,T,null),ctx,{pokemon:[]},{rows:[]});};
+ const first=active=>shown(active).find(x=>!x.done);
+ assert(!first());
+ const radio=byId.get('johto:goldenrod-radio-tower'),wing=C.guideActionTarget(radio,JSON.stringify([radio.id,'guide-action','johto-rainbow-wing']));
+ h=A.record(h,run,radio,T,C,{objective:wing.key,kind:'story-action',result:wing.result,confirmed:true,actionCompleted:true,evidence:'Received wing',at:++t},now);profile.drafts.storyEvidenceV5=h;assert(!first());
+ const city=byId.get('johto:ecruteak-city'),bell=R.storyReviewCandidates.find(x=>x.id==='ecruteak-clear-bell').targets[0];
+ run=C.recordStoryGuideVisit(run,city,{stage:'kimono-finale',at:++t,confirmed:true,evidence:'Returned for Kimono Girls'},now);
+ h=A.record(h,run,city,T,C,{objective:JSON.stringify([city.id,...bell]),kind:'item-collected',confirmed:true,actionCompleted:true,evidence:'Received bell',at:++t},now);profile.drafts.storyEvidenceV5=h;
+ for(const [id,from,to,door] of steps){const step=first(),key=JSON.stringify([r.id,'guide-action',id]);assert.equal(step?.action?.key,key);
+  const loc=C.guideMapStepLocation(r,step),d=M.guideObjectiveDescriptor(ref,loc.goal);assert.equal(d.section,from);assert.equal(d.target,to);assert.equal(d.key,door);
+  const q=C.guideActionTarget(r,key);assert(q?.result==='sequence-completed');h=A.record(h,run,r,T,C,{objective:key,kind:'story-action',result:q.result,confirmed:true,actionCompleted:true,evidence:'Reached next floor',at:++t},now);profile.drafts.storyEvidenceV5=h;assert.equal(A.checks(h,run)[key],undefined);
+ }
+ const boss=JSON.stringify([r.id,'trainers','npc:johto:bell-tower:roof-ho-oh-boss-encounter']);assert.equal(first().action.key,boss);
+ const finalMark=h.at(-1);h=A.undoMark(h,run,r,finalMark.objective,finalMark.at);profile.drafts.storyEvidenceV5=h;assert.equal(first().action.key,finalMark.objective);
+ let old=C.newRun({id:'old-bell',name:'Old Bell Tower run',mode:'story',progression:'flexible',at:run.startedAt});
+ const oldVisit=run.storyGuideVisits.find(x=>x.areaId===city.id);old=C.recordStoryGuideVisit(old,city,{stage:'kimono-finale',at:oldVisit.at,confirmed:true,evidence:'Previously confirmed return'},now);
+ const originalMarks=h.filter(x=>[radio.id,city.id].includes(x.areaId)).map(x=>({...x,runId:old.id}));
+ h=A.record(originalMarks,old,r,T,C,{objective:boss,kind:'trainer-victory',result:'victory',stage:'story',confirmed:true,actionCompleted:true,evidence:'Observed whole boss victory',at:++t},now);profile.drafts.storyEvidenceV5=h;
+ assert(shown(old).some(x=>x.done&&x.keys.includes(boss)));assert.equal(h.length,3);assert.equal(JSON.stringify(r),before);for(const [id] of steps)assert(!shown(old).some(x=>x.keys.includes(JSON.stringify([r.id,'guide-action',id]))));
+});

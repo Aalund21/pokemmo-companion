@@ -84,6 +84,18 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ "bell-tower-up-1f":['sequence-completed',"Climb from Bell Tower 1F"],
+ "bell-tower-up-2f":['sequence-completed',"Climb from Bell Tower 2F"],
+ "bell-tower-up-3f":['sequence-completed',"Cross the ramps on 3F"],
+ "bell-tower-up-4f":['sequence-completed',"Take the northwest ladder on 4F"],
+ "bell-tower-up-5f":['sequence-completed',"Cross the 5F jumping platforms"],
+ "bell-tower-up-6f":['sequence-completed',"Take the southwest ladder on 6F"],
+ "bell-tower-up-7f":['sequence-completed',"Reach the 8F warp-panel maze"],
+ "bell-tower-8f-south-panel":['sequence-completed',"Enter the southern 8F warp panel"],
+ "bell-tower-9f-west-panel":['sequence-completed',"Use the western warp panel on 9F"],
+ "bell-tower-8f-central-panel":['sequence-completed',"Use the north-central warp panel on 8F"],
+ "bell-tower-up-9f":['sequence-completed',"Take the final 9F ladder"],
+ "bell-tower-up-10f":['sequence-completed',"Cross the last bridge to the roof"],
  'cold-storage-container-door':['sequence-completed','Cross the warehouse to the shipping container'],
  "dragonspiral-plasma-4f":['sequence-completed',"Reach 4F and clear the first Plasma group"],
  "dragonspiral-plasma-6f":['sequence-completed',"Reach 6F and clear the upper Plasma group"],
@@ -217,6 +229,18 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "bell-tower-up-1f":["johto:bell-tower","bell-tower-up-1f","exits"],
+ "bell-tower-up-2f":["johto:bell-tower","bell-tower-up-2f","exits"],
+ "bell-tower-up-3f":["johto:bell-tower","bell-tower-up-3f","exits"],
+ "bell-tower-up-4f":["johto:bell-tower","bell-tower-up-4f","exits"],
+ "bell-tower-up-5f":["johto:bell-tower","bell-tower-up-5f","exits"],
+ "bell-tower-up-6f":["johto:bell-tower","bell-tower-up-6f","exits"],
+ "bell-tower-up-7f":["johto:bell-tower","bell-tower-up-7f","exits"],
+ "bell-tower-8f-south-panel":["johto:bell-tower","bell-tower-8f-south-panel","exits"],
+ "bell-tower-9f-west-panel":["johto:bell-tower","bell-tower-9f-west-panel","exits"],
+ "bell-tower-8f-central-panel":["johto:bell-tower","bell-tower-8f-central-panel","exits"],
+ "bell-tower-up-9f":["johto:bell-tower","bell-tower-up-9f","exits"],
+ "bell-tower-up-10f":["johto:bell-tower","bell-tower-up-10f","exits"],
  "cold-storage-container-door":["unova:cold-storage","cold-storage-container-door","exits"],
  "dragonspiral-plasma-4f":["unova:dragonspiral-tower","plasma-4f-room","rooms"],
  "dragonspiral-plasma-6f":["unova:dragonspiral-tower","plasma-6f-room","rooms"],
