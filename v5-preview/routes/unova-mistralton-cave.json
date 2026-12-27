@@ -110,8 +110,14 @@
       "kind": "item",
       "location": "West of entrance",
       "quantity": null,
-      "requires": null,
-      "floor": "Guidance Chamber"
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Guidance Chamber",
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331",
+      "note": "Reviewed cave approach uses Surf, Strength and Rock Smash; Flash helps visibility. Current access and exact walking tiles remain unverified."
     },
     {
       "id": "great-guidance",
@@ -119,8 +125,14 @@
       "kind": "hidden",
       "location": "NE corner",
       "quantity": null,
-      "requires": null,
-      "floor": "Guidance Chamber"
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Guidance Chamber",
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331",
+      "note": "Reviewed cave approach uses Surf, Strength and Rock Smash; Flash helps visibility. Current access and exact walking tiles remain unverified."
     },
     {
       "id": "dusk",
@@ -128,8 +140,14 @@
       "kind": "item",
       "location": "NE corner",
       "quantity": null,
-      "requires": null,
-      "floor": "Guidance Chamber"
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Guidance Chamber",
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331",
+      "note": "Reviewed cave approach uses Surf, Strength and Rock Smash; Flash helps visibility. Current access and exact walking tiles remain unverified."
     },
     {
       "id": "rare",
@@ -137,8 +155,14 @@
       "kind": "item",
       "location": "North of movable rocks",
       "quantity": null,
-      "requires": null,
-      "floor": "Guidance Chamber"
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Guidance Chamber",
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331",
+      "note": "Reviewed cave approach uses Surf, Strength and Rock Smash; Flash helps visibility. Current access and exact walking tiles remain unverified."
     },
     {
       "id": "carbos",
@@ -146,8 +170,14 @@
       "kind": "hidden",
       "location": "Behind Rare Candy",
       "quantity": null,
-      "requires": null,
-      "floor": "Guidance Chamber"
+      "requires": [
+        "Surf",
+        "Strength",
+        "Rock Smash"
+      ],
+      "floor": "Guidance Chamber",
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331",
+      "note": "Reviewed cave approach uses Surf, Strength and Rock Smash; Flash helps visibility. Current access and exact walking tiles remain unverified."
     }
   ],
   "trainers": [
