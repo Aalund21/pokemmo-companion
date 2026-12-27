@@ -69,11 +69,13 @@
       "id": "hm-defog",
       "name": "HM - Defog",
       "kind": "item",
-      "location": "Item ball inside the tunnel; exact tile and approach not documented.",
+      "location": "Item ball on the Rustboro-side portion of the tunnel; exact tile unverified.",
       "quantity": 1,
       "requires": null,
       "requirementsUnknown": true,
-      "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706"
+      "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
+      "note": "The contemporary walkthrough identifies the Rustboro-side approach as accessible early. Badge and field-move requirements are not established.",
+      "videoSource": "https://www.youtube.com/watch?v=vIynwLNIUoo&t=86s"
     }
   ],
   "trainers": [

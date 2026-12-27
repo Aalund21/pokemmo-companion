@@ -29,12 +29,14 @@
       "id": "hm-defog",
       "name": "HM - Defog",
       "kind": "item",
-      "location": "Item ball on the rooftop; exact tile not documented.",
+      "location": "Item ball on the rooftop level; climb the tower to the bell area. Exact tile unverified.",
       "quantity": 1,
       "requires": null,
       "requirementsUnknown": true,
       "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
-      "floor": "Rooftop"
+      "floor": "Rooftop",
+      "note": "Contemporary walkthrough demonstrates the rooftop pickup around 3:14.",
+      "videoSource": "https://www.youtube.com/watch?v=vIynwLNIUoo&t=135s"
     },
     {
       "id": "will-o-wisp",

@@ -3352,3 +3352,28 @@ test('Mt. Mortar upper Rock Climb Ultra Ball is a distinct hidden pickup, not th
  assert.equal(visible.itemRefId,'lower-cave-south-ultra-ball-2');
  for(const changed of [{...native,script:8140},{...native,x:61},{...native,type:'object'}])assert.equal(R.regionalMarkerAnnotation('IPKE','250',changed).itemRefId,undefined);
 });
+
+test('November 2026 Defog gameplay references select only known rooms, not invented pickup pins',()=>{
+ const fs=require('node:fs'),M=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),A=require('../v5-route-tools.js');
+ const bundle=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),read=createReferenceIndex(bundle),rows=JSON.parse(bundle.trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,''));
+ for(const [region,area,section,label,seconds] of [['Kanto','Pokémon Tower','1_88','Pokémon Tower · 1F',57],['Hoenn','Rusturf Tunnel','24_4','Rusturf Tunnel · section 24_4',86]]){
+  const r=read(area,region),key=JSON.stringify([r.routeId,'items','hm-defog']),d=M.guideObjectiveDescriptor(r,key),directory={names:{[section]:label},groups:{[area]:[section]}};
+  assert.equal(d.kind,'rooms');assert.equal(d.roomOnly,true);assert.equal(V.guideRoomSection(directory,d,M.guideRoomMatch),section);assert.equal(M.guideObjectiveMarker(d,section,[]),null);
+  assert.equal(V.guideRoomSection({...directory,names:{...directory.names,duplicate:label}},d,M.guideRoomMatch),null);
+  assert.equal(V.guideRoomSection({...directory,groups:{[area]:[]}},d,M.guideRoomMatch),null);
+  for(const update of [{source:'https://example.com'},{floor:'2F'},{videoSource:'https://example.com'},{identityUnknown:true},{quantity:2}]){
+   const changed={...r,collectibles:r.collectibles.map(i=>i.id==='hm-defog'?{...i,...update}:i)};
+   assert.equal(M.guideObjectiveDescriptor(changed,key),null);
+  }
+  assert.equal(r.collectibles.find(i=>i.id==='hm-defog').videoSource,'https://www.youtube.com/watch?v=vIynwLNIUoo&t='+seconds+'s');
+ }
+ for(const [region,area,seconds] of [['Johto','Route 28',19],['Unova','Celestial Tower',135],['Sinnoh','Solaceon Ruins',212]]){
+  const r=read(area,region),i=r.collectibles.find(i=>i.id==='hm-defog');assert.equal(i.videoSource,'https://www.youtube.com/watch?v=vIynwLNIUoo&t='+seconds+'s');
+  if(region==='Johto'||region==='Unova')assert(i.requirementsUnknown);
+ }
+ const sinnoh=rows.find(x=>x.id==='sinnoh:solaceon-ruins'),green=sinnoh.items.find(i=>i.id==='green-shard');assert(green.requirementsUnknown);
+ assert.equal(green.videoSource,'https://www.youtube.com/watch?v=vIynwLNIUoo&t=304s');
+ assert(A.npcInteractionCards(sinnoh).some(n=>n.linked.some(x=>x.id==='green-shard')));
+ const ui=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-library-ui.js'),'utf8');
+ assert(ui.includes("pickupVideoLink(i)+z.missing.map"));assert(ui.includes("L(url,'Gameplay reference')"));
+});

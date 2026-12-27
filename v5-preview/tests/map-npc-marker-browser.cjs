@@ -352,6 +352,18 @@ const {chromium}=require('playwright');
      await card.getByRole('button',{name:'Close NPC card'}).click();
     }
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Sinnoh')});
+    const defogR=pickupRegistry.regionalRecords.find(x=>x.code==='CPUE'&&x.section==='240'&&x.id==='hm-defog');
+    const defogM=pickupRegistry.regionalMarkerAnnotation('CPUE','240',defogR);
+    await page.evaluate(m=>testCard.open('Solaceon Ruins',m),defogM);
+    await card.getByRole('heading',{name:'HM - Defog',exact:true}).waitFor();
+    assert.equal(await card.getByRole('link',{name:'Gameplay reference',exact:true}).getAttribute('href'),'https://www.youtube.com/watch?v=vIynwLNIUoo&t=212s');
+    await card.getByRole('button',{name:'Close NPC card'}).click();
+    const shardR=pickupRegistry.regionalActorRecords.find(x=>x.code==='CPUE'&&x.section==='229'&&x.key==='o0');
+    const shardM={...pickupRegistry.regionalMarkerAnnotation('CPUE','229',shardR),type:'regional',sectionId:'229'};
+    await page.evaluate(m=>testCard.open('Solaceon Ruins',m),shardM);
+    await card.getByRole('heading',{name:'Green Shard × 1',exact:true}).waitFor();
+    assert.equal(await card.getByRole('link',{name:'Gameplay reference',exact:true}).getAttribute('href'),'https://www.youtube.com/watch?v=vIynwLNIUoo&t=304s');
+    await card.getByRole('button',{name:'Close NPC card'}).click();
     const recheckedSinnoh=[["345","o7","sea-incense"],["345","o9","parlyz"],["353","b0","candy"],["353","b2","ne-ball"],["367","o12","rose-incense"],["253","o2","tm-round"],["253","o3","tm-tail-slap"],["373","b4","pearl-south"],["373","o26","roar"],["336","o3","dream-eater"],["284","o0","tm-dragonbreath"],["212","b2","4f-1-max-revive-7"],["212","b5","4f-1-stardust-3"],["307","o9","protein"],["307","o8","max-elixir"],["307","o1","tm-quash"],["310","o2","tm-muddy-water"],["310","o5","galactic-key"]];
     for(const [section,key,id] of recheckedSinnoh){
      const r=pickupRegistry.regionalRecords.find(x=>x.code==='CPUE'&&x.section===section&&x.key===key&&x.id===id);assert(r);
@@ -1308,6 +1320,21 @@ const {chromium}=require('playwright');
      assert.equal(await page.getByRole('button',{name:'Inspect '+goal.appearanceKey,exact:true}).count(),0);
      assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
      await page.evaluate(()=>sceneRoomView.dispose());
+    }
+    // Official MMO-added pickups open the documented room without guessing a native tile.
+    for(const [code,region,area,section,label] of [['BPRE','Kanto','Pokémon Tower','1_88','Pokémon Tower · 1F'],['BPEE','Hoenn','Rusturf Tunnel','24_4','Rusturf Tunnel · section 24_4']]){
+     const Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','hm-defog']));assert(goal&&goal.roomOnly);
+     await page.evaluate(({code,region,area,section,label,goal})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[area]:[section]},unit:1};
+      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds:[0,0,20,20],complete_terrain:true,cells:[{x:0,z:0,w:20,h:20}],markers:[]},images:{}}}));
+      window.defogRoomView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal,roomRelease:release},onBack:()=>{},onLegacy:()=>{}});return defogRoomView.open(section);
+     },{code,region,area,section,label,goal});
+     await page.getByText('Reference room; current access and exact walking path unverified.',{exact:false}).waitFor();
+     assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);
+     assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     assert.equal(await page.locator('[data-guide-scene-appearance]').count(),0);
+     await page.evaluate(()=>defogRoomView.dispose());
     }
     // Exact reviewed multi-room routes and original League lift transfers. Build
     // canonical endpoint cards with synthetic walked terrain, not private art.
