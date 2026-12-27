@@ -497,7 +497,8 @@ test('Map reference scope filters derive floor choices from exact records across
   a.ok(options.every(x=>typeof x[1]==='string'&&x[1].length),r.id);a.deepEqual(api.mapReferenceFloorOptions(r,'alpha'),[],r.id);
   if(all.length)areas++;const known=options.filter(x=>x[0]!=='unknown');if(known.length)floorAreas++;if(known.length>1)multi++;records+=all.length;
  }
- a.equal(areas,335);a.equal(floorAreas,134);a.equal(multi,97);a.equal(records,4298); // Corrected Celadon gift retains the historical Cerulean reference.
+ a.equal(areas,335);a.equal(floorAreas,134);a.equal(multi,97);a.equal(records,4299); // Goldenrod Earth Power has a new identity; preserve the historical Sleep Talk record.
+ const warehouse=rows.find(r=>r.id==='johto:goldenrod-tunnel'),warehouseItems=api.mapReferenceRows(warehouse,'items');a.equal(warehouseItems.filter(x=>x.id==='tm-earth-power-warehouse').length,1);a.equal(warehouseItems.filter(x=>x.id==='tm-sleep-talk-7').length,1);
  const ice=rows.find(r=>r.id==='unova:icirrus-city');a.deepEqual(api.mapReferenceRows(ice,'items').filter(x=>x.name==='TinyMushroom').map(x=>x.id),['tiny','tiny-east']);
  const lake=rows.find(r=>r.id==='sinnoh:lake-verity');a.equal(api.mapReferenceRows(lake,'items').find(x=>x.id==='tinymushroom-area').identityUnknown,true);
  const S=api.mapReferenceScopeMatches;
