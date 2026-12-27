@@ -1013,3 +1013,31 @@ test('Rock Tunnel crossing distinguishes repeated floors by exact clicked recipr
  const old=rooms['1_82'].walkGrid;rooms['1_82'].walkGrid=Buffer.alloc(4096).toString('base64');assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);rooms['1_82'].walkGrid=old;
  rooms['1_81'].markers.push({...rooms['1_81'].markers[0]});assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);rooms['1_81'].markers.pop();
 });
+
+test('Solaceon collection corridors use only reviewed branches, with adjacent stones and moving gift endpoint',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ const ref=require('../beta-npc-references.cjs').createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'))('Solaceon Ruins','Sinnoh');
+ const ids=['433','226','229','231','237','239','238','240','228','236','515'],edges=[['433','226',['w8',595,655],['w0',5,11]],['226','229',['w1',6,3],['w0',4,3]],['229','231',['w1',4,10],['w0',6,10]],['231','237',['w1',6,3],['w1',4,10]],['237','239',['w0',4,3],['w1',6,3]],['239','238',['w0',2,3],['w1',6,3]],['238','240',['w2',4,10],['w0',8,3]],['226','228',['w3',4,3],['w0',5,3]],['231','236',['w3',4,10],['w0',5,3]],['239','515',['w3',6,10],['w0',2,3]]];
+ const directory={unit:32,names:Object.fromEntries(ids.map((id,i)=>[id,i?'Solaceon Ruins · section '+id:'Solaceon Town'])),groups:{'Solaceon Town':['433'],'Solaceon Ruins':ids.slice(1)}},release='b'.repeat(64);
+ const rooms=Object.fromEntries(ids.map((id,index)=>{const bounds=index?[0,0,1,1]:[17,20,19,21],[x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return [id,{bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h}],markers:[]}]}));
+ for(const [a,b,[key,x,z],[back,bx,bz]] of edges){rooms[a].markers.push({key,type:'warp',status:'linked',x,z,target:b,arrival:[bx,bz]});rooms[b].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:a,arrival:[x,z]});}
+ const items=['hm-defog','mind-plate','nugget','potion','fire-stone','water-stone','thunder-stone','green-shard'],goals=Object.fromEntries(items.map(id=>[id,Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id]))]));
+ for(const id of items){const g=goals[id],rows=id==='green-shard'?R.regionalActorRecords:R.regionalRecords,r=rows.find(x=>x.code==='CPUE'&&x.section===g.section&&x.key===g.key);assert(r);rooms[g.section].markers.push(R.regionalMarkerAnnotation('CPUE',g.section,r));}
+ const client={async section(region,id,sha){assert.equal(region,'CPUE');assert.equal(sha,release);return {section:rooms[id]}}},args={client,region:'CPUE',release,directory,matcher:Q.guideObjectiveMarker};
+ const fire=await V.planGuideEntranceConnection({...args,targets:{goal:goals['fire-stone']}});
+ assert.deepEqual(fire.rooms.map(r=>r.section),['226','228']);assert(fire.rooms[0].walkSupported);assert.equal(fire.rooms[1].adjacentInteraction,true);assert.equal(fire.rooms[1].walkSupported,false);assert.equal(fire.partial,false);
+ const fromFire=await V.planGuidePortalConnection({...args,targets:{prior:goals['fire-stone'],goal:goals['hm-defog']}});
+ assert.equal(fromFire.rooms[0].adjacentInteraction,true);assert.equal(fromFire.rooms[1].adjacentStairs,true);assert.equal(fromFire.rooms[1].walkSupported,false);assert.deepEqual(fromFire.rooms.map(r=>r.section),['228','226','229','231','237','239','238','240']);assert.equal(fromFire.partial,false);
+ const water=await V.planGuideEntranceConnection({...args,targets:{goal:goals['water-stone']}});assert.equal(water.rooms.find(r=>r.section==='231').adjacentStairs,true);assert.equal(water.partial,false);
+ for(const [prior,goal,path] of [['water-stone','thunder-stone',['236','231','237','239','515']],['hm-defog','water-stone',['240','238','239','237','231','236']]]){
+  const route=await V.planGuidePortalConnection({...args,targets:{prior:goals[prior],goal:goals[goal]}});
+  assert.deepEqual(route.rooms.map(r=>r.section),path);assert.equal(route.rooms.at(-1).adjacentInteraction,true);
+ }
+ const green=await V.planGuidePortalConnection({...args,targets:{prior:goals['hm-defog'],goal:goals['green-shard']}});
+ assert.equal(green.partial,true);assert.equal(green.destinationLeg,false);assert.deepEqual(green.rooms.map(r=>r.section),['240','238','239','237','231','229']);assert(green.rooms.slice(0,-1).every(r=>r.walkSupported));assert.equal(green.rooms.at(-1).movingLast,true);assert.equal(green.rooms.at(-1).walkSupported,false);
+ assert.equal(await V.planGuideEntranceConnection({...args,targets:{goal:goals['green-shard']}}),null);
+ assert.equal(await V.planGuidePortalConnection({...args,targets:{prior:goals['fire-stone'],goal:goals['green-shard']}}),null);
+ const giver=rooms['229'].markers.find(m=>m.key==='o0'&&m.type==='object');giver.referenceMapOnly=false;assert.equal(await V.planGuidePortalConnection({...args,targets:{prior:goals['hm-defog'],goal:goals['green-shard']}}),null);giver.referenceMapOnly=true;
+ const edge=rooms['226'].markers.find(m=>m.key==='w3');edge.conditional=true;assert.equal(await V.planGuideEntranceConnection({...args,targets:{goal:goals['fire-stone']}}),null);delete edge.conditional;
+ const old=rooms['237'].walkGrid;rooms['237'].walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuidePortalConnection({...args,targets:{prior:goals['hm-defog'],goal:goals['green-shard']}}),null);rooms['237'].walkGrid=old;
+});

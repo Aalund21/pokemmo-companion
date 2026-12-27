@@ -3434,3 +3434,13 @@ test('Looker finale selects the exact downstairs room without implying an intera
  assert.equal(Q.guideObjectiveDescriptor(bad,goal),null);
  assert.equal(Q.guideObjectiveDescriptor(bad,JSON.stringify([ref.routeId,'rooms','looker-downstairs-room'])),null);
 });
+
+test('Solaceon Green Shard retains one moving actor reference and current-game video link',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),ref=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'))('Solaceon Ruins','Sinnoh');
+ const records=R.regionalActorRecords.filter(x=>x.code==='CPUE'&&x.section==='229'&&x.key==='o0');assert.equal(records.length,1);
+ const r=records[0],m=R.regionalMarkerAnnotation('CPUE','229',r);assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceGift,true);
+ const card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'229'},ref);assert.equal(card.gifts.length,1);assert.equal(card.gifts[0].id,'green-shard');assert.match(card.gifts[0].location,/first chamber beyond the entrance/);assert.equal(card.gifts[0].videoSource,'https://www.youtube.com/watch?v=vIynwLNIUoo&t=304s');
+ const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','green-shard']));assert.equal(goal.key,'o0');assert.equal(Q.guideObjectiveMarker(goal,'229',[m]),m);
+ assert.equal(R.regionalMarkerAnnotation('CPUE','229',{...r,graphics:21}).referenceCandidate,undefined);
+ assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'226'},ref),null);
+});
