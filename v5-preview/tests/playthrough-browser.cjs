@@ -949,8 +949,13 @@ async function kantoCorridorWorkflow(page,origin){
  await open('Route 12');await mark(/Clear Route 12 Snorlax/);await open('Route 13');await open('Route 14');await open('Route 15');await open('Fuchsia City');
  await mark(/Koga/);await open('Safari Zone');await mark(/Gold Teeth/);await mark(/Surf/);await open('Fuchsia City');await mark(/Strength/);
  await open('Route 15');await open('Route 14');await open('Route 13');await open('Route 12');await open('Lavender Town');await open('Route 8');await mark(/Give Tea to Saffron guard/);
- await open('Saffron City');await open('Silph Co.');await mark(/Card Key/);await mark(/Rival Gary/);await mark(/Giovanni/);await mark(/Master Ball/);await open('Saffron City');await mark(/Sabrina/);
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),46);
+ await open('Saffron City');await open('Silph Co.');
+ const silphGoal=id=>JSON.stringify(['kanto:silph-co','exits',id]),silphMap=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ for(const [title,id,prior] of [['Reach the southern 5F warp panel','silph-card-panel-out',null],['Return to the Card Key corridor','silph-card-panel-back','silph-card-panel-out']]){const q=await silphMap();assert.equal(q.get('goal'),silphGoal(id));assert.equal(q.get('fromGoal'),prior?silphGoal(prior):null);await mark(new RegExp(title));}
+ const cardKey=JSON.stringify(['kanto:silph-co','items','5f-card-key']),cardMap=await silphMap();assert.equal(cardMap.get('goal'),cardKey);assert.equal(cardMap.get('fromGoal'),silphGoal('silph-card-panel-back'));await mark(/Card Key/);
+ for(const [title,id,prior] of [['Return to the southern panel with the Card Key','silph-card-exit-panel',cardKey],['Return to 5F and use the elevator','silph-card-return-panel',silphGoal('silph-card-exit-panel')],['Use the 3F central-room panel','silph-rival-panel',silphGoal('silph-card-return-panel')]]){const q=await silphMap();assert.equal(q.get('goal'),silphGoal(id));assert.equal(q.get('fromGoal'),prior);await mark(new RegExp(title));}
+ await mark(/Rival Gary/);const boardroom=await silphMap();assert.equal(boardroom.get('goal'),silphGoal('silph-boardroom-panel'));await mark(/Use the second 7F panel/);await mark(/Giovanni/);await mark(/Master Ball/);await open('Saffron City');await mark(/Sabrina/);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),52);
  await open('Route 8');await open('Lavender Town');await open('Route 12');await open('Route 13');await open('Route 14');await open('Route 15');await open('Fuchsia City');
  await open('Route 19');await open('Route 20');await open('Seafoam Islands');await mark(/Reach Seafoam Cinnabar-side exit/);
  await open('Route 20');await open('Cinnabar Island');await open('Pokémon Mansion');await mark(/Secret Key/);await open('Cinnabar Island');await mark(/Blaine/);
@@ -959,7 +964,7 @@ async function kantoCorridorWorkflow(page,origin){
  const start=steps.getByRole('button',{name:'Start attempt',exact:true});
  page.once('dialog',d=>d.accept());await start.click();await mark(/Lorelei/);
  page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),52);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),58);
  page.once('dialog',d=>d.accept());await start.click();
  const leagueNames=[/Lorelei/,/Bruno/,/Agatha/,/Lance/,/Champion Gary/],leagueIds=["elite-four-lorelei-area", "elite-four-bruno-area", "elite-four-agatha-area", "elite-four-lance-area", "champion-gary-area"];
  for(let i=0;i<leagueNames.length;i++){
@@ -970,7 +975,7 @@ async function kantoCorridorWorkflow(page,origin){
   await mark(leagueNames[i]);
  }
  // The completed attempt appends five victories AND one attempt marker; a failed attempt creates neither.
- const completedEvidence=await page.evaluate(()=>V().drafts.storyEvidenceV5.slice(52));
+ const completedEvidence=await page.evaluate(()=>V().drafts.storyEvidenceV5.slice(58));
  assert.equal(completedEvidence.length,6);
  assert.deepEqual(completedEvidence.slice(0,5).map(x=>[x.kind,x.name,x.source]),[
   ['trainer-victory','Elite Four Lorelei','reviewed-league-attempt'],
