@@ -7261,6 +7261,118 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "warehouse-east-stairs",
+      "areaId": "sinnoh:galactic-warehouse",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "From the warehouse entrance, descend to B2F. Clear the eastward Grunt corridor and take the far eastern stairs.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "warehouse-up-b1f",
+      "areaId": "sinnoh:galactic-warehouse",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Continue upstairs at the northeast staircase.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "warehouse-west-panel",
+      "areaId": "sinnoh:galactic-warehouse",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Clear the corridor and take the left of the two panels toward the north.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "warehouse-next-panel",
+      "areaId": "sinnoh:galactic-warehouse",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Walk to the next panel in this enclosed section.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "warehouse-up-1f",
+      "areaId": "sinnoh:galactic-warehouse",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Take the nearby stairs up to 2F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "warehouse-2f-west-panel",
+      "areaId": "sinnoh:galactic-warehouse",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Take the western panel rather than the optional stairs to the upper-floor item area.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "warehouse-down-2f",
+      "areaId": "sinnoh:galactic-warehouse",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Head to the nearby staircase back down to 1F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "warehouse-down-to-key",
+      "areaId": "sinnoh:galactic-warehouse",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Head west to the stairs down to the basement. Continue past the Grunt to reach the Galactic Key.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "sinnoh-galactic-key",
       "areaId": "sinnoh:galactic-warehouse",
       "classification": "unknown",
@@ -7281,6 +7393,34 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "hq-enter-2f",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Enter from Veilstone and unlock the security gate using the Galactic Key. Take the stairs up.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hq-meeting-panel",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Defeat the Grunts in the eastern corridor and use the panel in the television room to reach Looker.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "sinnoh-hq-looker",
       "areaId": "sinnoh:team-galactic-hq",
       "classification": "unknown",
@@ -7296,6 +7436,62 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "hq-hall-west-panel",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "After the Looker scene, follow the westward exit panel toward the rest room.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hq-rest-room-stairs",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "From the rest room, climb the nearby north stairs.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hq-3f-west-panel",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Clear the Grunts on 3F and use the western of the three clustered panels. The other panels lead to optional items.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hq-cyrus-stairs",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Climb the nearby stairs and use your Galactic Key on the office gate before approaching Cyrus.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "sinnoh-hq-cyrus",
       "areaId": "sinnoh:team-galactic-hq",
       "classification": "unknown",
@@ -7307,6 +7503,34 @@
         "sinnoh-multi-region-guide"
       ],
       "note": "Follow the teleporters and stairs to Cyrus, defeat him and receive the Master Ball before continuing.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hq-lab-panel",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "After defeating Cyrus, take the northeast warp panel toward the laboratory.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hq-control-room-door",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Follow the laboratory passage east to the control-room entrance. Defeat Saturn and then operate the release switch.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -12739,47 +12963,203 @@
     },
     {
       "before": "sinnoh-hq-storage-key",
-      "after": "sinnoh-galactic-key",
+      "after": "warehouse-east-stairs",
       "sourceIds": [
-        "sinnoh-farm-walkthrough-2022",
-        "sinnoh-walkthrough",
-        "sinnoh-multi-region-guide"
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
       ],
       "status": "guide-order",
-      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "warehouse-east-stairs",
+      "after": "warehouse-up-b1f",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "warehouse-up-b1f",
+      "after": "warehouse-west-panel",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "warehouse-west-panel",
+      "after": "warehouse-next-panel",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "warehouse-next-panel",
+      "after": "warehouse-up-1f",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "warehouse-up-1f",
+      "after": "warehouse-2f-west-panel",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "warehouse-2f-west-panel",
+      "after": "warehouse-down-2f",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "warehouse-down-2f",
+      "after": "warehouse-down-to-key",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "warehouse-down-to-key",
+      "after": "sinnoh-galactic-key",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
     },
     {
       "before": "sinnoh-galactic-key",
-      "after": "sinnoh-hq-looker",
+      "after": "hq-enter-2f",
       "sourceIds": [
-        "sinnoh-farm-walkthrough-2022",
-        "sinnoh-walkthrough",
-        "sinnoh-multi-region-guide"
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
       ],
       "status": "guide-order",
-      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "hq-enter-2f",
+      "after": "hq-meeting-panel",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "hq-meeting-panel",
+      "after": "sinnoh-hq-looker",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
     },
     {
       "before": "sinnoh-hq-looker",
-      "after": "sinnoh-hq-cyrus",
+      "after": "hq-hall-west-panel",
       "sourceIds": [
-        "sinnoh-farm-walkthrough-2022",
-        "sinnoh-walkthrough",
-        "sinnoh-multi-region-guide"
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
       ],
       "status": "guide-order",
-      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "hq-hall-west-panel",
+      "after": "hq-rest-room-stairs",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "hq-rest-room-stairs",
+      "after": "hq-3f-west-panel",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "hq-3f-west-panel",
+      "after": "hq-cyrus-stairs",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "hq-cyrus-stairs",
+      "after": "sinnoh-hq-cyrus",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
     },
     {
       "before": "sinnoh-hq-cyrus",
-      "after": "sinnoh-hq-saturn",
+      "after": "hq-lab-panel",
       "sourceIds": [
-        "sinnoh-farm-walkthrough-2022",
-        "sinnoh-walkthrough",
-        "sinnoh-multi-region-guide"
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
       ],
       "status": "guide-order",
-      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "hq-lab-panel",
+      "after": "hq-control-room-door",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "hq-control-room-door",
+      "after": "sinnoh-hq-saturn",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate headquarters passage; manual observation, not access or battle credit."
     },
     {
       "before": "sinnoh-hq-saturn",
