@@ -2692,7 +2692,7 @@ const {chromium}=require('playwright');
      else{await guideFrame.locator('[data-guide-objective-pin]').waitFor();assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),walk?1:0,id);}
     }
 
-    for(const spec of groupedRocketSpecs){for(const id of spec.trainerIds){await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:spec.region,area:spec.area,goal:JSON.stringify([groupedRocketRefs[spec.area].routeId,'trainers',id])}));await guideFrame.locator('[data-guide-room-reference]').waitFor();assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),spec.region==='Kanto'?'1_3':'177');assert.equal(await guideFrame.locator('[data-guide-objective-pin],[data-guide-reference-path]').count(),0);}}
+    for(const spec of groupedRocketSpecs){for(const id of spec.trainerIds){await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:spec.region,area:spec.area,goal:JSON.stringify([groupedRocketRefs[spec.area].routeId,'trainers',id])}));await guideFrame.locator('[data-guide-room-reference]').waitFor();const expectedSection=spec.region==='Kanto'?'1_3':'177';await guideFrame.getByRole('heading',{name:new RegExp(' · '+expectedSection+'$')}).waitFor();const browse=guideFrame.getByLabel('Browse sections in this area');if(await browse.isVisible())assert.equal(await browse.inputValue(),expectedSection);assert.equal(await guideFrame.locator('[data-guide-objective-pin],[data-guide-reference-path]').count(),0);}}
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Sinnoh',area:'Distortion World',goal:distortionGoal}));
     await guideFrame.locator('[data-guide-room-reference]').waitFor();
     await page.locator('body[data-guide-presentation="room"]').waitFor();

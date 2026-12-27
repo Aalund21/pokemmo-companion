@@ -2003,7 +2003,11 @@ test('Unova gift and Plasma scene references retain their exact actors and no ex
   const a=ref(area),n=a.npcs.find(n=>n.id==='interaction:'+a.routeId+':'+id);
   assert(n);assert.deepEqual(n.itemIds,[]);
   for(const key of keys){const r=R.records.find(r=>r.key===key);assert(r.referenceMapOnly);assert.equal(a.mapInteractionLinks[key].id,n.id);assert.equal(a.mapInteractionLinks[key].trainerId,undefined);}
-  if(keys.length>1)assert.equal(Q.guideObjectiveDescriptor(a,JSON.stringify([a.routeId,'npcs',n.id])),null);
+  if(keys.length>1){
+   const d=Q.guideObjectiveDescriptor(a,JSON.stringify([a.routeId,'npcs',n.id])),section=area==='Wellspring Cave'?'324':area==='Pinwheel Forest'?'155':null;
+   if(section){assert.equal(d?.kind,'rooms');assert.equal(d.section,section);assert.equal(d.roomOnly,true);assert.equal(Q.guideObjectiveMarker(d,section,[]),null);}
+   else assert.equal(d,null);
+  }
  }
 });
 
