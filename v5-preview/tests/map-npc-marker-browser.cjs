@@ -312,7 +312,8 @@ const {chromium}=require('playwright');
      ['Kanto','BPRE','Mt. Ember','1_102','object0','ruby-6'],
      ['Hoenn','BPEE','Mirage Tower','24_97','object0','4f-root-fossil'],
      ['Hoenn','BPEE','Mirage Tower','24_97','object1','4f-claw-fossil'],
-     ['Hoenn','BPEE','New Mauville','24_53','object0','repel-switch-puzzle-room-north-of-entrance']
+     ['Hoenn','BPEE','New Mauville','24_53','object0','repel-switch-puzzle-room-north-of-entrance'],
+     ['Johto','IPKE','Goldenrod Tunnel','202','o4','tm-earth-power-warehouse']
     ]){
      await page.evaluate(region=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,region)},region);
      const r=pickupRegistry.regionalRecords.find(x=>x.code===code&&x.section===section&&x.key===key&&x.id===id);
@@ -333,19 +334,16 @@ const {chromium}=require('playwright');
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',nativeTrainerName:'Selected Trainer',section:'Route 3'}));
     await read(/Selected Trainer[\s\S]+Lillipup/);
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Johto')});
-    for(const [id,name,forbidden] of [
-     ['npc:johto:route-30:joey','HP Up',/Iron|PP Up/],
-     ['npc:johto:route-45:hiker-parry','Iron',/PP Up|HP Up/],
-     ['npc:johto:route-45:black-belt-kenji','PP Up',/Iron|HP Up|Calcium/],
-     ['npc:johto:route-46:picnicker-erin','Calcium',/Iron|HP Up|PP Up/]
+    for(const id of [
+     'npc:johto:route-30:joey','npc:johto:route-45:hiker-parry',
+     'npc:johto:route-45:black-belt-kenji','npc:johto:route-46:picnicker-erin'
     ]){
-     const r=pickupRegistry.regionalActorRecords.find(x=>x.trainerId===id);
+     const r=pickupRegistry.regionalActorRecords.find(x=>x.trainerId===id);assert(r);
      const marker={...pickupRegistry.regionalMarkerAnnotation('IPKE',r.section,r),type:'regional',sectionId:r.section};
      await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});
-     await card.getByRole('heading',{name:'Reported rematch reward',exact:true}).waitFor();
-     const value=await card.innerText();
-     assert.match(value,new RegExp('Reported rematch reward[\\s\\S]+Item: '+name));
-     assert.doesNotMatch(value.split('Reported rematch reward')[1],forbidden);
+     await card.getByRole('heading',{name:'Battle',exact:true}).waitFor();
+     assert.equal(await card.getByRole('heading',{name:r.name,exact:true}).count(),1);
+     assert.equal(await card.getByRole('heading',{name:'Reported rematch reward',exact:true}).count(),0);
      await card.getByRole('button',{name:'Close NPC card'}).click();
     }
     const hiddenUltra=pickupRegistry.regionalRecords.find(x=>x.code==='IPKE'&&x.section==='250'&&x.key==='b3');assert(hiddenUltra);

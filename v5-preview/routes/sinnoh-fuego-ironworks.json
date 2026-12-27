@@ -41,7 +41,11 @@
       "location": "Berry patch south of building",
       "quantity": null,
       "requires": null,
-      "floor": "Exterior"
+      "floor": "Exterior",
+      "reportedUnavailable": true,
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648",
+      "availabilityCorroboration": "https://forums.pokemmo.com/index.php?%2Fprofile%2F444282-farbarbalu%2F=&%2Fprofile%2F444282-farbarbalu%2Fcontent%2F=&type=forums_topic_post",
+      "availabilityNote": "The PokeMMO walkthrough explicitly lists this original pre-planted berry pickup in its Sinnoh missing-items section. Historical reference only; the berry plot remains a farming location, not a guaranteed one-time pickup. Current availability can be corrected through ordinary gameplay reports."
     },
     {
       "id": "wepear-berry",
@@ -50,7 +54,11 @@
       "location": "Berry patch south of building",
       "quantity": 4,
       "requires": null,
-      "floor": "Exterior"
+      "floor": "Exterior",
+      "reportedUnavailable": true,
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648",
+      "availabilityCorroboration": "https://forums.pokemmo.com/index.php?%2Fprofile%2F444282-farbarbalu%2F=&%2Fprofile%2F444282-farbarbalu%2Fcontent%2F=&type=forums_topic_post",
+      "availabilityNote": "The PokeMMO walkthrough explicitly lists this original pre-planted berry pickup in its Sinnoh missing-items section. Historical reference only; the berry plot remains a farming location, not a guaranteed one-time pickup. Current availability can be corrected through ordinary gameplay reports."
     },
     {
       "id": "kelpsy-berry",
@@ -59,7 +67,11 @@
       "location": "Berry patch south of building",
       "quantity": null,
       "requires": null,
-      "floor": "Exterior"
+      "floor": "Exterior",
+      "reportedUnavailable": true,
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648",
+      "availabilityCorroboration": "https://forums.pokemmo.com/index.php?%2Fprofile%2F444282-farbarbalu%2F=&%2Fprofile%2F444282-farbarbalu%2Fcontent%2F=&type=forums_topic_post",
+      "availabilityNote": "The PokeMMO walkthrough explicitly lists this original pre-planted berry pickup in its Sinnoh missing-items section. Historical reference only; the berry plot remains a farming location, not a guaranteed one-time pickup. Current availability can be corrected through ordinary gameplay reports."
     },
     {
       "id": "ultra-ball",

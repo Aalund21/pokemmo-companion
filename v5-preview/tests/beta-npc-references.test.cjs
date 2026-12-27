@@ -453,9 +453,19 @@ test('three exact trainer actors combine their own source-listed story roles wit
 
 test('map API exposes only current exact trainer rematch reward leads, never collection pins',()=>{
  const raw=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),read=createReferenceIndex(raw);
- const r30=read('Route 30','Johto'),r45=read('Route 45','Johto'),r46=read('Route 46','Johto');
  const joey='npc:johto:route-30:joey',parry='npc:johto:route-45:hiker-parry',kenji='npc:johto:route-45:black-belt-kenji';
  const erin='npc:johto:route-46:picnicker-erin';
+ const restoredIds=new Set(['joey-hp-up','pp-up-kenji','iron-parry','calcium']);
+ // Actual source review reports the original bonuses absent. Keep the exact
+ // matcher regression using a synthetic restoration, not active beta data.
+ for(const [area,ids] of [['Route 30',[joey]],['Route 45',[parry,kenji]],['Route 46',[erin]]]){
+  const actual=read(area,'Johto');assert.deepEqual(actual.trainerRematchRewards,{});
+  for(const id of ids)assert(actual.trainers.some(t=>t.id===id));
+ }
+ const rows=JSON.parse(raw.trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,''));
+ const hypothetical=rows.map(r=>r.region==='Johto'?{...r,items:(r.items||[]).map(i=>restoredIds.has(i.id)?{...i,reportedUnavailable:false}:i)}:r);
+ const restored=createReferenceIndex('const V5Routes='+JSON.stringify(hypothetical)+';');
+ const r30=restored('Route 30','Johto'),r45=restored('Route 45','Johto'),r46=restored('Route 46','Johto');
  assert.deepEqual(Object.keys(r30.trainerRematchRewards),[joey]);
  assert.match(r30.trainerRematchRewards[joey][0].note,/Johto missing items/);assert.match(r30.trainerRematchRewards[joey][0].note,/Disputed historical/);
  assert.deepEqual(Object.keys(r46.trainerRematchRewards),[erin]);
@@ -466,7 +476,7 @@ test('map API exposes only current exact trainer rematch reward leads, never col
   const [,type,item]=JSON.parse(q[0].key);assert.equal(type,'items');assert(!Object.values(r.mapInteractionLinks).some(l=>l.giftIds?.includes(item)));assert(!r.collectibles.some(i=>i.id===item));
  }
  assert.deepEqual(read('Route 30','Kanto'),null);assert.deepEqual(read('Route 34','Johto').trainerRematchRewards,{});
- const rows=JSON.parse(raw.trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,'')),route=rows.find(r=>r.id==='johto:route-30');
+ const route=hypothetical.find(r=>r.id==='johto:route-30');
  for(const variant of [{...route,trainers:route.trainers.map(t=>t.id===joey?{...t,rematchListed:false}:t)},{...route,items:route.items.map(i=>i.id==='joey-hp-up'?{...i,identityUnknown:true}:i)},{...route,source:{url:'https://example.com/changed'}}]){
   const x=createReferenceIndex('const V5Routes='+JSON.stringify([variant])+';')('Route 30','Johto');
   assert.deepEqual(x.trainerRematchRewards,{});
