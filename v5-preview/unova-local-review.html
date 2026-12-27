@@ -1191,8 +1191,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  return {selection(){const v=!section.hidden&&area?.views[Number(select.value)];return {mode:stage.mode(),area:v?{name:area.name,zone:v.zone,matrix:v.matrix??null}:null}},dispose(){drawId++;closeCollection();npcCard?.close();stage.dispose();areaObserver?.disconnect()}};
 }
 // Proxies and HTTP compression may omit Content-Length. Bound decoded bytes, not headers.
-async function readHostedCatalog(response){
- const limit=1024*1024;
+async function readHostedCatalog(response,limit=1024*1024){
  if(!/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type')||''))throw Error('Unexpected map catalog response type');
  if(!response.body)throw Error('Missing map catalog response');
  const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
@@ -1203,6 +1202,10 @@ async function readHostedCatalog(response){
   return JSON.parse(parts.join(''));
  }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
 }
+// Unova's expanded marker and walking-reference catalog exceeds 1 MiB.
+// Keep the decoded upper bound aligned with the active map server; ordinary
+// NPC/reference and regional responses retain their stricter default.
+function readUnovaHostedCatalog(response){return readHostedCatalog(response,4*1024*1024)}
 function mountHostedCatalog(catalog,id,client,restore=null,guideTargets=null){
  hostedView=renderHostedCatalog(catalog,id,restore,guideTargets);
  if(catalog.release&&client&&window.V5UnovaMapRefresh){
@@ -1228,7 +1231,7 @@ async function openHosted(){
  const list=el('div','',form);list.style.cssText='display:grid;gap:4px;max-height:30dvh;overflow:auto;overscroll-behavior:contain';
  const feedback=el('p','',form);feedback.className='muted';feedback.setAttribute('role','status');
  const api=window.V5IncrementalMapViewer;
- const client=window.V5UnovaMapRefresh?.createClient(fetch,readHostedCatalog);
+ const client=window.V5UnovaMapRefresh?.createClient(fetch,readUnovaHostedCatalog);
  let unova=null,unovaRows=[],otherRows=[],other=null,failures=new Set(),pending=0,disposed=false;
  const searchController=new AbortController();
  const alive=()=>id===sequence&&!disposed;
@@ -1238,7 +1241,7 @@ async function openHosted(){
    if(client)return client.initial(signal());
    const res=await fetch('/api/unova-map/v122/catalog',{credentials:'same-origin',redirect:'error',signal:signal()});
    if(!res.ok)throw Error('Map unavailable');
-   return readHostedCatalog(res);
+   return readUnovaHostedCatalog(res);
   })().catch(err=>{unova=null;throw err});
   return unova;
  }

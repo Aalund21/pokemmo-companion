@@ -3,8 +3,8 @@ const test=require('node:test'),assert=require('node:assert/strict'),zlib=requir
 const {parsePointer,archiveKey,createActiveUnova}=require('../beta-unova-map-active.cjs');
 const {signGet}=require('../beta-map-storage.cjs'),{createServer}=require('../beta-server.cjs');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
-function fixture(name,image){
- const d={zoneDirectory:[{name,zone:1,regional:[[0,2,3]]}],matrices:{0:[{x:2,y:3,location:name}]},stitchedImages:{'0_2_3':'terrain.png'}},html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+function fixture(name,image,source=null){
+ const d=source||{zoneDirectory:[{name,zone:1,regional:[[0,2,3]]}],matrices:{0:[{x:2,y:3,location:name}]},stitchedImages:{'0_2_3':'terrain.png'}},html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
  const local=[],central=[];let offset=0;
  for(const [name,value] of [['unova_overview.html',html],['terrain.png',image]]){
   const n=Buffer.from(name),b=Buffer.from(value),c=zlib.deflateRawSync(b),h=Buffer.alloc(30),q=Buffer.alloc(46);
@@ -120,4 +120,68 @@ test('pinned fallback catalog revalidates rendered JSON, not the immutable archi
  assert.equal(JSON.parse(bytes).areas[0].name,'Synthetic town');
  assert.equal((await fetch(url+'/catalog',{headers:{Authorization,'If-None-Match':tag}})).status,304);
  assert.equal((await fetch(url+'/image/0',{headers:{Authorization,'If-None-Match':img.headers.get('etag')}})).status,304);
+});
+
+
+function wideCatalogFixture(zones,actorsPerZone){
+ const source={zoneDirectory:[],matrices:{},interiorArtwork:{zones:{}},nativeEntities:{zones:{},records:{}}};
+ for(let i=0;i<zones;i++){
+  const zone=1000+i,name='Synthetic area '+i;
+  source.zoneDirectory.push({zone,name});source.interiorArtwork.zones[zone]={'0_0':{path:'terrain.png'}};
+  source.nativeEntities.zones[zone]=[];
+  for(let j=0;j<actorsPerZone;j++){
+   const key=zone+':actor:'+j;source.nativeEntities.zones[zone].push(key);
+   source.nativeEntities.records[key]={kind:'actor',id:j,sprite:12,anchor:[0,0,j%32,Math.floor(j/32)],script:1};
+  }
+ }
+ return fixture('Synthetic area 0','synthetic',source);
+}
+
+test('grown active and fallback catalogs remain available while oversized decoded catalogs fail closed',async()=>{
+ const grown=wideCatalogFixture(110,90),huge=wideCatalogFixture(400,120);
+ const build=require('../beta-map-catalog.cjs').buildCatalog,index=require('../beta-map-archive.cjs').indexArchive;
+ const grownBytes=Buffer.byteLength(JSON.stringify({...await build(index(grown.buffer)),release:grown.pin.sha256}));
+ const hugeBytes=Buffer.byteLength(JSON.stringify({...await build(index(huge.buffer)),release:huge.pin.sha256}));
+ assert(grownBytes>1048576&&grownBytes<4*1048576,'fixture must reproduce production size regression: '+grownBytes);
+ assert(hugeBytes>4*1048576,'oversize fixture: '+hugeBytes);
+ const events=[];let now=0,current=grown;
+ const read=createActiveUnova({readPointer:async()=>current.raw,readArchive:async()=>current.buffer,readFallback:async()=>grown.buffer,fallbackPin:grown.pin,now:()=>now,refreshMs:1000,report:x=>events.push(x)});
+ const initial=await read();assert(initial,'grown catalog should activate');assert.equal(initial.release,grown.pin.sha256);assert.equal(initial.catalog.length,grownBytes);
+ assert.equal((await initial.index.image(0)).data.toString(),'synthetic');
+ current=huge;now=1001;assert.equal(await read(),initial);assert(events.includes('unova-active-release-unavailable'));
+ const fallback=createActiveUnova({readPointer:async()=>null,readArchive:async()=>null,readFallback:async()=>grown.buffer,fallbackPin:grown.pin});
+ assert.equal((await fallback()).release,grown.pin.sha256);
+ const rejected=createActiveUnova({readPointer:async()=>huge.raw,readArchive:async()=>huge.buffer,readFallback:async()=>huge.buffer,fallbackPin:huge.pin});
+ assert.equal(await rejected(),null);
+});
+
+test('browser streaming reader accepts the grown map catalog without relaxing ordinary reference limits',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(require.resolve('../unova-local-review.html'),'utf8');
+ const start=html.indexOf('async function readHostedCatalog('),end=html.indexOf('function mountHostedCatalog(',start);
+ assert(start>=0&&end>start,'reader must remain isolated and independently testable');
+ const context=vm.createContext({TextDecoder});vm.runInContext(html.slice(start,end),context);
+ const response=n=>new Response(JSON.stringify({padding:'x'.repeat(n)}),{headers:{'Content-Type':'application/json'}});
+ const read=context.readUnovaHostedCatalog||context.readHostedCatalog;
+ assert.equal((await read(response(1109315))).padding.length,1109315);
+ await assert.rejects(context.readHostedCatalog(response(1109315)),/size limit/);
+ await assert.rejects(context.readUnovaHostedCatalog(response(4*1048576)),/size limit/);
+ await assert.rejects(context.readUnovaHostedCatalog(new Response('not json',{headers:{'Content-Type':'text/html'}})),/Unexpected/);
+});
+
+test('authenticated HTTP catalog and image endpoints serve the expanded Unova reference',async t=>{
+ const grown=wideCatalogFixture(110,90),archive=require('../beta-map-archive.cjs'),read=archive.createArchiveReader;
+ t.mock.method(archive,'createArchiveReader',()=>read(async()=>grown.buffer));
+ const password='synthetic-test-password-123',Authorization='Basic '+Buffer.from('beta:'+password).toString('base64');
+ const server=createServer({password,unovaAutoActivate:true,unovaPointerRead:async()=>grown.raw,unovaReleaseRead:async()=>grown.buffer});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r))});
+ const base='http://127.0.0.1:'+server.address().port+'/api/unova-map';
+ assert.equal((await fetch(base+'/current/catalog')).status,401);
+ for(const version of ['current','v122']){
+  const result=await fetch(base+'/'+version+'/catalog',{headers:{Authorization}});
+  assert.equal(result.status,200);const data=await result.text();assert(Buffer.byteLength(data)>1048576&&Buffer.byteLength(data)<4*1048576);
+  const catalog=JSON.parse(data);assert.equal(catalog.areas.length,110);
+  assert.equal(catalog.release,version==='current'?grown.pin.sha256:undefined);
+  const img=await fetch(base+'/'+version+'/image/0'+(version==='current'?'?release='+grown.pin.sha256:''),{headers:{Authorization}});
+  assert.equal(img.status,200);assert.equal(await img.text(),'synthetic');
+ }
 });
