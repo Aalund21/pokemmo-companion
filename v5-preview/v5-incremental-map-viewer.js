@@ -454,22 +454,29 @@
   if(goal.directHandoff){
    const a=referenceGroup(directory,goal.section),b=referenceGroup(directory,goal.target);
    const name=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name);
-   if(!a||!b||a.name===b.name||name(goal.region,a.name)!==goal.area||name(goal.region,b.name)!==goal.exitName||a.ids.includes(goal.target)||b.ids.includes(goal.section))return null;
+   if(!a||!b||a.name===b.name||a.ids.includes(goal.target)||b.ids.includes(goal.section))return null;
+   if(goal.advisoryStoryDoor===true){if(a.name!==goal.sourceGroup||b.name!==goal.targetGroup)return null;}
+   else if(name(goal.region,a.name)!==goal.area||name(goal.region,b.name)!==goal.exitName)return null;
   }
   const reviewedPassage=goal.bellTowerPassage===true?{region:'IPKE',unit:32,regionName:'Johto',routeId:'johto:bell-tower',group:'Bell Tower'}:goal.seafloorPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:seafloor-cavern',group:'Seafloor Cavern'}:goal.skyPillarPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:sky-pillar',group:'Sky Pillar'}:goal.aquaHideoutPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:aqua-hideout',group:'Aqua Hideout'}:goal.galacticHqPassage===true?{region:'CPUE',unit:32,regionName:'Sinnoh',routeId:goal.routeId==='sinnoh:galactic-warehouse'?'sinnoh:galactic-warehouse':'sinnoh:team-galactic-hq',area:goal.routeId==='sinnoh:galactic-warehouse'?'Galactic Warehouse':'Team Galactic HQ',group:'Galactic HQ'}:goal.silphPassage===true?{region:'BPRE',unit:1,regionName:'Kanto',routeId:'kanto:silph-co',group:'Silph Co.'}:goal.magmaHideoutPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:magma-hideout',group:'Magma Hideout'}:goal.mansionPassage===true?{region:'BPRE',unit:1,regionName:'Kanto',routeId:'kanto:pokemon-mansion',group:'Pokémon Mansion'}:goal.kantoVictoryPassage===true?{region:'BPRE',unit:1,regionName:'Kanto',routeId:'kanto:victory-road',group:'Victory Road',...(goal.id==='kanto-victory-road-cross'?{targetGroup:'Route 23'}:{})}:goal.johtoIcePassage===true?{region:'IPKE',unit:32,regionName:'Johto',routeId:'johto:ice-path',group:'Ice Path'}:goal.johtoRadioPassage===true?{region:'IPKE',unit:32,regionName:'Johto',routeId:'johto:goldenrod-radio-tower',area:'Goldenrod Radio Tower',group:'Radio Tower'}:goal.johtoTunnelPassage===true?{region:'IPKE',unit:32,regionName:'Johto',routeId:'johto:goldenrod-tunnel',area:'Goldenrod Tunnel',group:goal.id==='johto-tunnel-basement-stairs'?'Goldenrod Tunnel':'Goldenrod City',targetGroup:'Goldenrod City'}:goal.hoennVictoryPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:victory-road',group:'Victory Road'}:goal.sinnohVictoryPassage===true?{region:'CPUE',unit:32,regionName:'Sinnoh',routeId:'sinnoh:victory-road',group:'Victory Road'}:null;
   if(reviewedPassage&&(region!==reviewedPassage.region||directory.unit!==reviewedPassage.unit||goal.region!==reviewedPassage.regionName||goal.routeId!==reviewedPassage.routeId||goal.area!==(reviewedPassage.area||reviewedPassage.group)||referenceGroup(directory,goal.section)?.name!==reviewedPassage.group||referenceGroup(directory,goal.target)?.name!==(reviewedPassage.targetGroup||reviewedPassage.group)||directory.names[goal.section]!==goal.sourceName||directory.names[goal.target]!==goal.exitName))return null;
   const targetName=directory.names[goal.target];
-  if(typeof targetName!=='string'||targetName!==goal.exitName&&!targetName.startsWith(goal.exitName+' · '))return null;
+  // Advisory door targets are exact cross-group references, including the
+  // native Radio Tower label. Both source and destination must still agree.
+  if(goal.advisoryStoryDoor===true){
+   if(!goal.directHandoff||goal.referenceMapOnly!==true||directory.names[goal.section]!==goal.sourceName||targetName!==goal.targetLabel)return null;
+  }else if(typeof targetName!=='string'||targetName!==goal.exitName&&!targetName.startsWith(goal.exitName+' · '))return null;
   async function inverse(expected,sectionId){
    if(!expected||!own(directory.names,sectionId))return false;
    try{
     const p=await client.section(region,sectionId,release,signal),s=p.section;
+    if(goal.advisoryStoryDoor===true&&s?.complete_terrain!==true)return false;
     const marker=match(expected,s.markers);
     return !!marker&&!!warpHitBox(marker,s,directory.names,unit);
    }catch{return false}
   }
   if(!await inverse(goal.reciprocal,goal.target)||signal?.aborted)return null;
-  if(reviewedPassage&&(!await inverse(goal.goal,goal.section)||signal?.aborted))return null;
+  if((reviewedPassage||goal.advisoryStoryDoor===true)&&(!await inverse(goal.goal,goal.section)||signal?.aborted))return null;
   const entryVerified=goal.entry&&goal.entryReciprocal?await inverse(goal.entryReciprocal,String(goal.entry.target)):false;
   if(signal?.aborted)return null;
   // An immediately preceding reviewed dungeon passage establishes an original
