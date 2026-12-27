@@ -2561,8 +2561,11 @@ test('original-coordinate pickups use canonical PokeMMO identities, with exact G
   assert.equal(Q.regionalItemCandidate({...marker,...ann},ref('Route 1')),null);
   assert.equal(ann.referenceMapOnly,row.referenceMapOnly);
   assert.deepEqual(R.markerAnnotation(row.area,row.key,row.type,{...marker,script:row.script+1}),{});
-  if(row.guideItemExcluded)assert.equal(Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'items',row.id])),null);
-  else assert.equal(Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'items',row.id]))?.key,row.key);
+  const goal=JSON.stringify([r.routeId,'items',row.id]);
+  if(row.area==='Guidance Chamber'){
+   const d=Q.guideObjectiveDescriptor(r,goal);assert.equal(d?.key,row.key);assert.equal(d.section,'335');assert.equal(Q.guideObjectiveDescriptor(cave,goal),null);
+  }else if(row.guideItemExcluded)assert.equal(Q.guideObjectiveDescriptor(r,goal),null);
+  else assert.equal(Q.guideObjectiveDescriptor(r,goal)?.key,row.key);
   if(row.refArea)assert.equal(Q.regionalItemCandidate({...marker,...ann,referenceArea:row.area},r),null);
  }
  assert.match(ref('Icirrus City').collectibles.find(i=>i.id==='max').note,/Winter/);

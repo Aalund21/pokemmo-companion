@@ -1322,3 +1322,102 @@ test('Original Rocket group floors retain distinct completion IDs and reject mis
   const bad=structuredClone(ref);bad.mapInteractionLinks[spec.roleKeys[0]].npcId='wrong';assert.equal(Q.guideObjectiveDescriptor(bad,goal(spec.trainerIds[0])),null);
  }
 });
+
+test('Guidance Chamber exact completion targets open only the separate original chamber map',()=>{
+ const fs=require('node:fs'),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js');
+ const route=require('../routes/unova-mistralton-cave.json'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8')),ref=read('Guidance Chamber'),parent=read('Mistralton Cave');
+ const records=require('../beta-map-content-links.cjs').records.filter(r=>r.area==='Guidance Chamber'),ids=records.map(r=>r.id);
+ assert.equal(records.length,5);
+ assert.deepEqual(ref.mapObjectiveItemLinks.map(r=>r.id),ids);
+ assert.ok(parent.mapObjectiveItemLinks.every(r=>!ids.includes(r.id)));
+ for(const r of records){
+  const key=JSON.stringify([route.id,'items',r.id]),target={keys:[key],action:{kind:'items',key}};
+  assert.deepEqual(C.guideMapStepLocation(route,target),{area:'Guidance Chamber',goal:key,crossArea:true});
+  assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);
+  assert.notEqual(C.guideMapStepLocation(route,{keys:[key],action:null})?.area,'Guidance Chamber');
+  for(const patch of [{floor:'1F'},{identityUnknown:true},{stageUnresolved:true},{reportedUnavailable:true},{name:'Wrong item'}]){
+   assert.equal(C.guideMapStepLocation({...route,items:route.items.map(i=>i.id===r.id?{...i,...patch}:i)},target),null);
+  }
+  assert.equal(C.guideMapStepLocation({...route,items:[...route.items,route.items.find(i=>i.id===r.id)]},target),null);
+  const d=Q.guideObjectiveDescriptor(ref,key);
+  assert.equal(d.key,r.key);assert.equal(d.section,'335');assert.equal(d.script,r.script);
+  assert.equal(Q.guideObjectiveDescriptor(parent,key),null);
+  assert.equal(Q.guideObjectiveDescriptor({...ref,requestedArea:'Mistralton Cave'},key),null);
+  assert.equal(Q.guideObjectiveDescriptor({...ref,mapObjectiveItemLinks:[...ref.mapObjectiveItemLinks,ref.mapObjectiveItemLinks.find(x=>x.id===r.id)]},key),null);
+  assert.equal(Q.guideObjectiveDescriptor({...ref,mapObjectiveItemLinks:ref.mapObjectiveItemLinks.map(x=>x.id===r.id?{...x,script:0}:x)},key),null);
+  const marker={key:r.key,type:r.type,script:r.script,x:(r.anchor[2]+.5)/32,y:(r.anchor[3]+.5)/32,...require('../beta-map-content-links.cjs').markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})};
+  assert.equal(Q.guideObjectiveMarker(d,335,[marker]),marker);
+  assert.equal(Q.guideObjectiveMarker(d,334,[marker]),null);
+  assert.equal(Q.guideObjectiveMarker(d,335,[marker,marker]),null);
+ }
+ assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([route.id,'items','repel'])),null);
+});
+
+test('Held trade and loan rewards show exact original houses without separate pickup or inferred access',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ for(const [area,item,section,label,actor] of [['Violet City','trade-persim','162','Violet City · Bellsprout–Onix trade house','162:o1'],['Olivine City','cheri','228','Olivine City · North house','228:o0'],['Blackthorn City','smoke-ball','290','Blackthorn City · East house','290:o0'],['Cianwood City','berry-juice','232','Cianwood City · Kirk’s house','232:o0']]){
+  const ref=read(area,'Johto'),key=JSON.stringify([ref.routeId,'items',item]),d=Q.guideObjectiveDescriptor(ref,key),directory={names:{[section]:label},groups:{[area]:[section]},unit:32};
+  assert.equal(d.kind,'rooms');assert.equal(d.section,section);assert.equal(V.guideRoomSection(directory,d,Q.guideRoomMatch),section);assert.equal(Q.guideObjectiveMarker(d,section,[]),null);
+  assert.equal(V.guideRoomSection({...directory,names:{[section]:'Unreviewed house'}},d,Q.guideRoomMatch),null);
+  const bad=structuredClone(ref);bad.mapInteractionLinks[actor].giftIds=[item];assert.equal(Q.guideObjectiveDescriptor(bad,key),null);
+  const wrong=structuredClone(ref);
+  if(item==='berry-juice')wrong.npcs.find(n=>n.id===wrong.mapInteractionLinks[actor].npcId).kind='Gift / reward reference';else wrong.trades.find(t=>t.itemKey===key).gender='male';
+  assert.equal(Q.guideObjectiveDescriptor(wrong,key),null);
+ }
+});
+test('Three canonical Shadow Triad rewards select the same reviewed original bridge scene only',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),L=require('../beta-map-content-links.cjs'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8')),ref=read('Marvelous Bridge');
+ const records=L.records.filter(r=>r.area==='Marvelous Bridge'&&r.id==='interaction:unova:marvelous-bridge:shadow-triad');
+ const cells=Array.from({length:12},(_,i)=>({x:i%6,y:Math.floor(i/6),size:1}));
+ const v={kind:'native',zone:263,label:'Section 263',w:6,h:2,cells,markers:records.map(r=>({key:r.key,type:r.type,script:r.script,conditional:true,...L.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})}))};
+ const wrong={...v,zone:303,label:'Section 303',markers:[]};
+ assert.equal(records.length,3);
+ for(const id of ['adamant-orb','lustrous-orb','griseous-orb']){
+  const key=JSON.stringify([ref.routeId,'items',id]),d=Q.guideObjectiveDescriptor(ref,key);assert.equal(d.kind,'rooms');assert.equal(d.section,'263');
+  assert.equal(Q.unovaGuideRoomIndex(d,[wrong,v],'v122'),1);assert.equal(Q.guideObjectiveMarker(d,'263',v.markers),null);
+  assert.equal(Q.unovaGuideRoomIndex(d,[{...v,cells:cells.slice(1)}],'v122'),null);
+  assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:v.markers.slice(1)}],'v122'),null);
+  assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);
+  assert.equal(Q.unovaGuideRoomIndex(d,[v],'v121'),null);
+  const bad=structuredClone(ref);delete bad.mapInteractionLinks['263:actor:0'];assert.equal(Q.guideObjectiveDescriptor(bad,key),null);
+ }
+});
+
+test('Chamber pickup pages use confirmed field access and independent run-scoped completion',()=>{
+ const C=require('../v5-challenge.js'),R=require('../v5-route-tools.js'),A=require('../v5-story-evidence.js'),r=require('../routes/unova-mistralton-cave.json');
+ const ids=['revive','great-guidance','dusk','rare','carbos'],keys=ids.map(id=>JSON.stringify([r.id,'items',id]));
+ const run=C.newRun({id:'chamber-completion',name:'Chamber completion',at:Date.now()-10000,mode:'completion'}),access=['Surf','Strength','Rock Smash'];
+ const steps=(h,abilities=access,mode=run)=>C.guideCompletionSteps(mode,r,C.areaObjectives(mode,r,A.checks(h,mode),R,abilities),R).filter(x=>keys.includes(x.keys[0]));
+ assert.equal(steps([],[]).length,0);assert.equal(steps([],['Surf','Strength']).length,0);
+ assert.equal(steps([],access,{...run,rules:C.rules({mode:'story'})}).length,0);
+ assert.deepEqual(steps([]).map(x=>x.keys[0]),keys);
+ let h=[];
+ for(const key of keys){
+  const step=steps(h).find(s=>s.keys[0]===key);assert.deepEqual(step.action,{kind:'items',key});assert.deepEqual(C.guideMapStepLocation(r,step),{area:'Guidance Chamber',goal:key,crossArea:true});
+  h=A.record(h,run,r,R,C,{objective:key,at:run.startedAt+h.length+1,confirmed:true,evidence:'Synthetic reviewed collection',kind:'item-collected',actionCompleted:true});
+  assert.equal(steps(h).find(s=>s.keys[0]===key).done,true);
+ }
+ assert.equal(h.length,5);assert.ok(steps(h).every(s=>s.done&&!s.action));
+ const another={...run,id:'different-run'};assert.ok(steps(h,access,another).every(s=>!s.done&&s.action));
+});
+
+
+test('57 unresolved story battle cards retain independent identities and open 22 source-reviewed floors',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ const specs=[["Kanto","Silph Co.","1_51","Silph Co.","Silph Co. · 5F",["npc:kanto:silph-co:5f-team-rocket-grunt-a","npc:kanto:silph-co:5f-team-rocket-grunt-b"],["1_51:object0","1_51:object4"],[]],["Kanto","Silph Co.","1_53","Silph Co.","Silph Co. · 7F",["npc:kanto:silph-co:7f-team-rocket-grunt-a","npc:kanto:silph-co:7f-team-rocket-grunt-c"],["1_53:object2","1_53:object3"],[]],["Kanto","Silph Co.","1_55","Silph Co.","Silph Co. · 9F",["npc:kanto:silph-co:9f-team-rocket-grunt-a","npc:kanto:silph-co:9f-team-rocket-grunt-b"],["1_55:object1","1_55:object3"],[]],["Kanto","Rocket Game Corner","1_42","Rocket Hideout","Rocket Hideout · B1F",["npc:kanto:rocket-game-corner:team-rocket-grunt-2","npc:kanto:rocket-game-corner:team-rocket-grunt-3"],["1_42:object0","1_42:object1"],[]],["Kanto","Rocket Game Corner","1_45","Rocket Hideout","Rocket Hideout · B4F",["npc:kanto:rocket-game-corner:team-rocket-grunt-12","npc:kanto:rocket-game-corner:team-rocket-grunt-13"],["1_45:object4","1_45:object5"],[]],["Johto","Goldenrod Radio Tower","186","Radio Tower","Radio Tower · 2F",["npc:johto:goldenrod-radio-tower:team-rocket-grunt-3-2f","npc:johto:goldenrod-radio-tower:team-rocket-grunt-4-2f"],["186:o5","186:o7"],[]],["Johto","Goldenrod Radio Tower","187","Radio Tower","Radio Tower · 3F",["npc:johto:goldenrod-radio-tower:team-rocket-grunt-2-3f"],["187:o1"],[]],["Johto","Goldenrod Radio Tower","188","Radio Tower","Radio Tower · 4F",["npc:johto:goldenrod-radio-tower:team-rocket-grunt-1-4f","npc:johto:goldenrod-radio-tower:team-rocket-grunt-2-4f"],["188:o1"],[]],["Sinnoh","Mt. Coronet","209","Mt. Coronet","Mt. Coronet · 3F",["npc:sinnoh:mt-coronet:galactic-grunt-3f-a","npc:sinnoh:mt-coronet:galactic-grunt-3f-b"],["209:o0","209:o1"],[]],["Sinnoh","Mt. Coronet","216","Mt. Coronet","Mt. Coronet · 1F tunnel room",["npc:sinnoh:mt-coronet:galactic-grunt-1f-summit-tunnel-a","npc:sinnoh:mt-coronet:galactic-grunt-1f-summit-tunnel-b","npc:sinnoh:mt-coronet:galactic-grunt-1f-summit-tunnel-c"],["216:o13","216:o14","216:o15"],[]],["Johto","Team Rocket HQ","247","Team Rocket HQ","Team Rocket HQ · section 247",["npc:johto:team-rocket-hq:b1f-team-rocket-grunt-a","npc:johto:team-rocket-hq:b1f-team-rocket-grunt-b","npc:johto:team-rocket-hq:b1f-team-rocket-grunt-c","npc:johto:team-rocket-hq:b1f-team-rocket-grunt-d","npc:johto:team-rocket-hq:b1f-team-rocket-grunt-e","npc:johto:team-rocket-hq:b1f-team-rocket-grunt-f","npc:johto:team-rocket-hq:b1f-team-rocket-grunt-g","npc:johto:team-rocket-hq:b1f-team-rocket-grunt-h","npc:johto:team-rocket-hq:b1f-team-rocket-grunt-i","npc:johto:team-rocket-hq:b1f-team-rocket-grunt-j"],["247:o6"],["b1f-up-grade","b1f-nugget"]],["Johto","Team Rocket HQ","248","Team Rocket HQ","Team Rocket HQ · section 248",["npc:johto:team-rocket-hq:b2f-team-rocket-grunt-a","npc:johto:team-rocket-hq:b2f-team-rocket-grunt-b","npc:johto:team-rocket-hq:b2f-team-rocket-grunt-c"],["248:o2","248:o3","248:o4"],["b2f-full-heal","b2f-tm-gunk-shot"]],["Johto","Team Rocket HQ","249","Team Rocket HQ","Team Rocket HQ · section 249",["npc:johto:team-rocket-hq:b3f-team-rocket-grunt-a","npc:johto:team-rocket-hq:b3f-team-rocket-grunt-b"],["249:o3","249:o4"],["b3f-x-special","b3f-full-heal"]],["Hoenn","Aqua Hideout","24_23","Aqua Hideout","Aqua Hideout · 1F",["npc:hoenn:aqua-hideout:team-aqua-grunt-1"],["24_23:object2"],[]],["Hoenn","Aqua Hideout","24_24","Aqua Hideout","Aqua Hideout · B1F",["npc:hoenn:aqua-hideout:team-aqua-grunt-2","npc:hoenn:aqua-hideout:team-aqua-grunt-3","npc:hoenn:aqua-hideout:team-aqua-grunt-4","npc:hoenn:aqua-hideout:team-aqua-grunt-6"],["24_24:object0","24_24:object1","24_24:object3","24_24:object8"],["master-ball-1","muscle-band-2"]],["Hoenn","Aqua Hideout","24_25","Aqua Hideout","Aqua Hideout · B2F",["npc:hoenn:aqua-hideout:team-aqua-grunt-5","npc:hoenn:aqua-hideout:team-aqua-grunt-7","npc:hoenn:aqua-hideout:team-aqua-grunt-8"],["24_25:object1","24_25:object4","24_25:object5"],["nest-ball-3"]],["Hoenn","Magma Hideout","24_86","Magma Hideout","Magma Hideout · 1F",["npc:hoenn:magma-hideout:team-magma-grunt-1","npc:hoenn:magma-hideout:team-magma-grunt-6"],["24_86:object0","24_86:object2"],["rare-candy-6"]],["Hoenn","Magma Hideout","24_88","Magma Hideout","Magma Hideout · 2F room 2",["npc:hoenn:magma-hideout:team-magma-grunt-7","npc:hoenn:magma-hideout:team-magma-grunt-8","npc:hoenn:magma-hideout:team-magma-grunt-9","npc:hoenn:magma-hideout:team-magma-grunt-10"],["24_88:object0","24_88:object1","24_88:object3","24_88:object4"],["elixir-1","full-restore-3"]],["Hoenn","Magma Hideout","24_89","Magma Hideout","Magma Hideout · 3F room 1",["npc:hoenn:magma-hideout:team-magma-grunt-11","npc:hoenn:magma-hideout:team-magma-grunt-12"],["24_89:object0","24_89:object1"],["nugget-4"]],["Hoenn","Magma Hideout","24_90","Magma Hideout","Magma Hideout · 3F room 2",["npc:hoenn:magma-hideout:team-magma-grunt-13"],["24_90:object0"],["pp-max-5"]],["Hoenn","Magma Hideout","24_91","Magma Hideout","Magma Hideout · 4F",["npc:hoenn:magma-hideout:team-magma-grunt-14","npc:hoenn:magma-hideout:team-magma-grunt-15","npc:hoenn:magma-hideout:team-magma-grunt-16"],["24_91:object1","24_91:object2","24_91:object3"],["revive-7"]],["Hoenn","Seafloor Cavern","24_28","Seafloor Cavern","Seafloor Cavern · Room 1",["npc:hoenn:seafloor-cavern:team-aqua-grunt-1","npc:hoenn:seafloor-cavern:team-aqua-grunt-2"],["24_28:object3","24_28:object4"],[]]];
+ assert.equal(specs.length,22);assert.equal(new Set(specs.flatMap(s=>s[5])).size,57);
+ for(const [region,area,section,group,label,ids,roles,anchors] of specs){
+  const ref=read(area,region),directory={names:{[section]:label},groups:{[group]:[section]},unit:['Kanto','Hoenn'].includes(region)?1:32};
+  for(const id of ids){
+   const key=JSON.stringify([ref.routeId,'trainers',id]),d=Q.guideObjectiveDescriptor(ref,key);
+   assert.equal(d?.kind,'rooms',id);assert.equal(d.section,section,id);assert.equal(d.roomOnly,true);assert.equal(V.guideRoomSection(directory,d,Q.guideRoomMatch),section);
+   assert.equal(Q.guideObjectiveMarker(d,section,[]),null);
+   assert.equal(V.guideRoomSection({...directory,names:{[section]:'Unreviewed floor'}},d,Q.guideRoomMatch),null);
+   assert.equal(Q.guideObjectiveDescriptor({...ref,source:{...ref.source,url:'wrong'}},key),null);
+   const bad=structuredClone(ref);bad.trainers.find(t=>t.id===id).floor='wrong';assert.equal(Q.guideObjectiveDescriptor(bad,key),null);
+   const duplicate=structuredClone(ref);duplicate.trainers.push(duplicate.trainers.find(t=>t.id===id));assert.equal(Q.guideObjectiveDescriptor(duplicate,key),null);
+   const link=structuredClone(ref);delete link.mapInteractionLinks[roles[0]];assert.equal(Q.guideObjectiveDescriptor(link,key),null);
+   if(anchors.length){const a=structuredClone(ref),item=[...a.collectibles,...a.gifts].find(i=>i.id===anchors[0]);item.floor='wrong';assert.equal(Q.guideObjectiveDescriptor(a,key),null);}
+  }
+ }
+});

@@ -4349,11 +4349,17 @@ for(const r of [...records.filter(r=>['item','hidden'].includes(r.kind)&&r.guide
  const key=JSON.stringify([r.code,r.refArea||r.area]);let bucket=objectiveItemsByArea.get(key);
  if(!bucket){bucket=[];objectiveItemsByArea.set(key,bucket)}bucket.push(r);
 }
-function mapObjectiveItemLinks(route){
+// Guidance Chamber is a separately named map but its five canonical pickups
+// belong to Mistralton Cave. Scope these links to that exact requested map;
+// keep them excluded from the parent cave and all other aliases.
+const guidanceChamberItems=records.filter(r=>r.area==='Guidance Chamber'&&r.refArea==='Mistralton Cave'&&r.floor==='Guidance Chamber'&&r.guideItemExcluded===true&&['item','hidden'].includes(r.kind)).map(r=>({...r,section:r.key.split(':')[0]}));
+function mapObjectiveItemLinks(route,requestedArea=route?.name){
  const code={Unova:'Unova',Johto:'IPKE',Sinnoh:'CPUE',Hoenn:'BPEE',Kanto:'BPRE'}[route?.region];
  if(!code||!Array.isArray(route.items))return [];
- return (objectiveItemsByArea.get(JSON.stringify([code,route.name]))||[]).filter(r=>
-  route.items.filter(i=>i.id===r.id).length===1&&route.items.some(i=>i.id===r.id&&i.kind===r.kind&&!i.identityUnknown&&!i.stageUnresolved&&i.reportedUnavailable!==true)
+ const chamber=code==='Unova'&&requestedArea==='Guidance Chamber'&&route.id==='unova:mistralton-cave'&&route.name==='Mistralton Cave';
+ const candidates=chamber?guidanceChamberItems:objectiveItemsByArea.get(JSON.stringify([code,route.name]))||[];
+ return candidates.filter(r=>
+  route.items.filter(i=>i.id===r.id).length===1&&route.items.some(i=>i.id===r.id&&i.kind===r.kind&&!i.identityUnknown&&!i.stageUnresolved&&i.reportedUnavailable!==true&&(!chamber||i.floor===r.floor&&i.name===r.name))
  ).map(r=>({id:r.id,section:String(r.section),key:r.key,script:r.script,kind:r.kind}));
 }
 module.exports={records,candidate,markerAnnotation,provisionalRoles,regionalRecords,regionalActorRecords,regionalMarkerAnnotation,regionalInteractionLinks,regionalServiceReferences,unovaServiceReferences,sourceListedMartStock,mapObjectiveItemLinks};

@@ -594,6 +594,14 @@ function guideMapStepLocation(route,target){
   const hits=route.trainers?.filter(t=>t.id==='npc:kanto:route-24:rival-gary')||[];
   return hits.length===1&&hits[0].name==='Rival Gary'&&!hits[0].identityUnknown&&!hits[0].stageUnresolved?{area:'Cerulean City',goal:JSON.stringify(['kanto:cerulean-city','rooms','route24-rival-scene']),crossArea:true}:null;
  }
+ // All five chamber pickups retain their Mistralton Cave completion keys.
+ // Open the separate chamber map only for an exact actionable canonical item.
+ if(route.id==='unova:mistralton-cave'&&route.region==='Unova'&&route.name==='Mistralton Cave'&&target.action?.kind==='items'&&target.action.key===key){
+  const entries=(route.items||[]).filter(i=>JSON.stringify([route.id,'items',i.id])===key);
+  const item=entries[0],expected={revive:['Revive','item'],dusk:['Dusk Stone','item'],rare:['Rare Candy','item'],carbos:['Carbos','hidden'],'great-guidance':['Great Ball','hidden']};
+  const spec=item&&Object.hasOwn(expected,item.id)&&expected[item.id];
+  if(spec)return entries.length===1&&item.name===spec[0]&&item.kind===spec[1]&&item.floor==='Guidance Chamber'&&!item.repeat&&!item.choiceGroup&&!item.identityUnknown&&!item.stageUnresolved&&item.reportedUnavailable!==true?{area:'Guidance Chamber',goal:key,crossArea:true}:null;
+ }
  const action=target.action?.kind==='guide'&&target.action.key===key?guideActionTarget(route,key):null;
  const cross=action&&guideCrossAreaScenes[route.id+'|'+action.id];
  if(cross&&cross.region===route.region)return {area:cross.area,goal:JSON.stringify(cross.item?[cross.route,'items',cross.item]:cross.room?[cross.route,'rooms',cross.room]:[cross.route,'npcs',cross.npc]),crossArea:true};
