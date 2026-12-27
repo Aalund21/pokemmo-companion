@@ -65,9 +65,9 @@ test('indexed player endpoints remain private, read-only, exact-path and fail cl
 
 test('catalog loader accepts missing Content-Length but bounds actual decoded bytes',async()=>{
  const html=await fs.readFile(path.join(__dirname,'../unova-local-review.html'),'utf8');
- const start=html.indexOf('async function readHostedCatalog(response){'),end=html.indexOf('async function openHosted(){',start);
+ const start=html.indexOf('async function readHostedCatalog(response,limit=1024*1024){'),end=html.indexOf('async function openHosted(){',start);
  assert.ok(start>=0&&end>start);
- const read=new Function(html.slice(start,end)+';return readHostedCatalog;')();
+ const [read,readUnova]=new Function(html.slice(start,end)+';return [readHostedCatalog,readUnovaHostedCatalog];')();
  const payload=JSON.stringify({version:'v122',areas:[{name:'Café'}]});
  const headers={'content-type':'application/json; charset=utf-8'};
  const response=new Response(payload,{headers});
@@ -78,6 +78,9 @@ test('catalog loader accepts missing Content-Length but bounds actual decoded by
  assert.deepEqual(await read(new Response(stream,{headers})),JSON.parse(payload));
  assert.deepEqual(await read(new Response(payload,{headers:{...headers,'content-length':'9','content-encoding':'gzip'}})),JSON.parse(payload));
  await assert.rejects(read(new Response('x'.repeat(1024*1024+1),{headers})),/size limit/);
+ const expanded={version:'v122',padding:'x'.repeat(1024*1024+1)};
+ assert.deepEqual(await readUnova(new Response(JSON.stringify(expanded),{headers})),expanded);
+ await assert.rejects(readUnova(new Response('x'.repeat(4*1024*1024+1),{headers})),/size limit/);
  await assert.rejects(read(new Response('',{headers})),/Empty map catalog/);
  await assert.rejects(read(new Response('<html>proxy error</html>',{headers:{'content-type':'text/html'}})),/response type/);
  await assert.rejects(read(new Response('{broken',{headers})),SyntaxError);
