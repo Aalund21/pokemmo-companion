@@ -1213,3 +1213,40 @@ test('Seafloor Cavern ordered portals keep five puzzle sections pin-only and all
   const back=rooms[b].markers.find(m=>m.key===rev);back.x++;assert.equal(await V.verifyGuideExitTargets(args),null);back.x--;prior=goal;
  }
 });
+
+test('Sky Pillar independently verifies eight stair/door pairs and one room-only drop, then resumes reviewed original corridors',async()=>{
+ const Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),fs=require('node:fs'),ref=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'))('Sky Pillar','Hoenn');
+ const region='BPEE',names={'24_77':'Sky Pillar · Entrance','24_78':'Sky Pillar · Outside','24_79':'Sky Pillar · 1F','24_80':'Sky Pillar · 2F','24_81':'Sky Pillar · 3F','24_82':'Sky Pillar · 4F','24_84':'Sky Pillar · 5F','24_85':'Sky Pillar · Top'},directory={unit:1,names,groups:{'Sky Pillar':Object.keys(names)}};
+ const rows=[['sky-pillar-exit-cave','24_77','w1',14,4,'24_78','w0',17,13,false],['sky-pillar-enter-tower','24_78','w1',14,5,'24_79','w0',6,13,true],['sky-pillar-up-1f','24_79','w2',10,1,'24_80','w0',10,1,true],['sky-pillar-up-2f','24_80','w1',3,1,'24_81','w0',3,1,false],['sky-pillar-first-up-3f','24_81','w1',11,1,'24_82','w0',11,1,true],['sky-pillar-drop-4f'],['sky-pillar-second-up-3f','24_81','w2',7,1,'24_82','w1',7,1,false],['sky-pillar-up-4f','24_82','w2',3,1,'24_84','w0',3,1,true],['sky-pillar-up-5f','24_84','w1',10,1,'24_85','w0',16,14,true]];
+ const rooms=Object.fromEntries(Object.keys(names).map(id=>[id,{bounds:[0,0,30,30],cells:[{x:0,z:0,w:30,h:30}],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(900,3).toString('base64'),markers:[]}]));
+ const door=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,reciprocal:true});
+ for(const [id,a,key,x,z,b,rev,xx,zz] of rows){if(!a)continue;rooms[a].markers.push(door(key,x,z,b,[xx,zz]));rooms[b].markers.push(door(rev,xx,zz,a,[x,z]));}
+ const client={async section(code,id,sha){assert.equal(code,region);assert.equal(sha,release);return {section:rooms[id]}}};let prior=null;
+ for(const [id,a,key,x,z,b,rev,xx,zz,walk] of rows){
+  const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,a?'exits':'rooms',id]));assert(goal);
+  if(!a){assert.equal(goal.section,'24_82');assert(Q.guideRoomMatch(goal));assert.equal(Q.guideObjectiveMarker(goal,goal.section,rooms[goal.section].markers),null);prior=goal;continue;}
+  assert.equal(goal.section,a);assert.equal(goal.target,b);assert.equal(goal.key,key);assert.equal(goal.referenceMapOnly,!walk);
+  const args={client,region,release,directory,targets:{goal,prior,hasPrior:!!prior},matcher:Q.guideWarpMarker,objectiveMatcher:Q.guideObjectiveMarker},result=await V.verifyGuideExitTargets(args);assert.equal(result.exitRelease,release);assert.equal(!!result.priorExitEntry,walk);
+  assert.equal(await V.verifyGuideExitTargets({...args,directory:{...directory,names:{...names,[a]:'wrong'}}}),null);
+  const end=Q.guideObjectiveMarker(goal,a,rooms[a].markers);assert(end);
+  if(walk){for(const targets of [{goal,hasPrior:true},{goal,prior,hasPrior:false},{goal,prior,hasPrior:true,arrival:{}},{goal,prior:{...prior,id:'wrong'},hasPrior:true}])assert.equal((await V.verifyGuideExitTargets({...args,targets})).priorExitEntry,undefined);}
+  const back=rooms[b].markers.find(m=>m.key===rev);back.x++;assert.equal(await V.verifyGuideExitTargets(args),null);back.x--;prior=goal;
+ }
+});
+
+test('Aqua Hideout verifies the real ordered panel/stair pairs including same-floor teleports, never the optional Master Ball detour',async()=>{
+ const Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),fs=require('node:fs'),ref=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'))('Aqua Hideout','Hoenn');
+ const region='BPEE',names={'24_23':'Aqua Hideout · 1F','24_24':'Aqua Hideout · B1F','24_25':'Aqua Hideout · B2F'},directory={unit:1,names,groups:{'Aqua Hideout':Object.keys(names)}};
+ const rows=[['aqua-hideout-down-1f','24_23','w2',22,1,'24_24','w0',29,1],['aqua-hideout-left-panel','24_24','w5',27,4,'24_24','w8',3,15],['aqua-hideout-southeast-panel','24_24','w10',32,19,'24_24','w6',20,4],['aqua-hideout-down-central','24_24','w1',18,1,'24_25','w0',18,1],['aqua-hideout-northeast-panel','24_25','w3',31,8,'24_25','w5',5,8],['aqua-hideout-up-west','24_25','w2',3,3,'24_24','w3',3,3],['aqua-hideout-down-west','24_24','w2',12,1,'24_25','w1',12,1],['aqua-hideout-dock-panel','24_25','w4',8,8,'24_25','w8',31,17]];
+ const rooms=Object.fromEntries(Object.keys(names).map(id=>[id,{bounds:[0,0,51,30],cells:[{x:0,z:0,w:51,h:30}],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(1530,3).toString('base64'),markers:[]}]));
+ const door=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,reciprocal:true});
+ for(const [id,a,key,x,z,b,rev,xx,zz] of rows){rooms[a].markers.push(door(key,x,z,b,[xx,zz]));rooms[b].markers.push(door(rev,xx,zz,a,[x,z]));}
+ rooms['24_24'].markers.push(door('w9',3,20,'24_24',[45,3]),door('w12',45,3,'24_24',[3,20]));
+ const client={async section(code,id,sha){assert.equal(code,region);assert.equal(sha,release);return {section:rooms[id]}}};let prior=null;
+ for(const [id,a,key,x,z,b,rev,xx,zz] of rows){
+  const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits',id])),walk=!!prior;assert(goal);assert.equal(goal.section,a);assert.equal(goal.target,b);assert.equal(goal.key,key);assert.equal(goal.referenceMapOnly,!walk);
+  const args={client,region,release,directory,targets:{goal,prior,hasPrior:!!prior},matcher:Q.guideWarpMarker,objectiveMatcher:Q.guideObjectiveMarker},result=await V.verifyGuideExitTargets(args);assert.equal(result.exitRelease,release);assert.equal(!!result.priorExitEntry,walk);
+  if(walk){for(const targets of [{goal,hasPrior:true},{goal,prior,hasPrior:false},{goal,prior,hasPrior:true,arrival:{}},{goal,prior:{...prior,id:'wrong'},hasPrior:true},{goal,prior:{...prior,goal:{...prior.goal,key:'w9'}},hasPrior:true}])assert.equal((await V.verifyGuideExitTargets({...args,targets})).priorExitEntry,undefined);}
+  const back=rooms[b].markers.find(m=>m.key===rev);back.x++;assert.equal(await V.verifyGuideExitTargets(args),null);back.x--;prior=goal;
+ }
+});

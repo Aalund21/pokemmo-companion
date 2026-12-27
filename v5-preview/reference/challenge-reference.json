@@ -2427,6 +2427,132 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "sky-pillar-exit-cave",
+      "areaId": "hoenn:sky-pillar",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "From Route 131, surf through the northern gap and enter the cave. Follow its upper exit onto the island outside the tower.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sky-pillar-enter-tower",
+      "areaId": "hoenn:sky-pillar",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Continue uphill to the tower door after Wallace has unlocked the story entrance. Enter the first floor.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sky-pillar-up-1f",
+      "areaId": "hoenn:sky-pillar",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Follow the passage to the northeast staircase and climb to 2F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sky-pillar-up-2f",
+      "areaId": "hoenn:sky-pillar",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Cross the second floor to the stairway on the west side, taking care around unstable flooring if present.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sky-pillar-first-up-3f",
+      "areaId": "hoenn:sky-pillar",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Follow the accessible third-floor corridor to the eastern staircase and climb to 4F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sky-pillar-drop-4f",
+      "areaId": "hoenn:sky-pillar",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "On your first 4F visit, use a connecting cracked tile in the northern section to drop into the isolated part of 3F. The drop location is not calibrated, so this page shows the correct floor rather than an exact marker.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sky-pillar-second-up-3f",
+      "areaId": "hoenn:sky-pillar",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "After landing in the separated third-floor section, take its middle staircase back to 4F. Do not return through the original eastern passage.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sky-pillar-up-4f",
+      "areaId": "hoenn:sky-pillar",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "From the isolated staircase arrival, take the northwest stairs up to 5F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sky-pillar-up-5f",
+      "areaId": "hoenn:sky-pillar",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Follow the fifth-floor corridor to the final stairs and emerge on the roof before approaching Rayquaza.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "sky-pillar-rayquaza",
       "areaId": "hoenn:sky-pillar",
       "classification": "unknown",
@@ -6149,6 +6275,118 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "aqua-hideout-down-1f",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Surf inside the entrance and pass the patrolling Aqua Grunt. Take the northeast staircase down to B1F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "aqua-hideout-left-panel",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Take the western of the two nearby warp panels to the southern room.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "aqua-hideout-southeast-panel",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Continue through the southern room, resolving Aqua battles along the way, and take its southeast panel to the north-central room. The southwest panel instead leads toward the separate Master Ball detour.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "aqua-hideout-down-central",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "After warping into the north-central room, take the nearby stairs to the submarine floor.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "aqua-hideout-northeast-panel",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Follow the passage toward the northeastern panel, passing the patrolling Aqua Grunt. Use that panel to reach the northwest area.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "aqua-hideout-up-west",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "From the northwest warp arrival, climb the staircase back up to B1F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "aqua-hideout-down-west",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Continue east past the Aqua Grunt to the next staircase and descend to the submarine floor again.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "aqua-hideout-dock-panel",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "note": "Battle the grunts on the route and take the southwestern warp panel to the southeast dock. Matt is farther west at the water’s edge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "hoenn-aqua-approach",
       "areaId": "hoenn:aqua-hideout",
       "kind": "story-action",
@@ -8126,12 +8364,103 @@
     },
     {
       "before": "origin-wallace",
-      "after": "sky-pillar-rayquaza",
+      "after": "sky-pillar-exit-cave",
       "sourceIds": [
+        "hoenn-multi-region-guide",
         "playthrough"
       ],
       "status": "guide-order",
-      "note": "Documented guide order; not independent proof of a universal access restriction."
+      "note": "Reviewed intermediate tower passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "sky-pillar-exit-cave",
+      "after": "sky-pillar-enter-tower",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate tower passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "sky-pillar-enter-tower",
+      "after": "sky-pillar-up-1f",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate tower passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "sky-pillar-up-1f",
+      "after": "sky-pillar-up-2f",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate tower passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "sky-pillar-up-2f",
+      "after": "sky-pillar-first-up-3f",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate tower passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "sky-pillar-first-up-3f",
+      "after": "sky-pillar-drop-4f",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate tower passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "sky-pillar-drop-4f",
+      "after": "sky-pillar-second-up-3f",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate tower passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "sky-pillar-second-up-3f",
+      "after": "sky-pillar-up-4f",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate tower passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "sky-pillar-up-4f",
+      "after": "sky-pillar-up-5f",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate tower passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "sky-pillar-up-5f",
+      "after": "sky-pillar-rayquaza",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate tower passage; manual observation, not access or battle credit."
     },
     {
       "before": "sky-pillar-rayquaza",
@@ -11575,13 +11904,93 @@
     },
     {
       "before": "hoenn-slateport-theft",
-      "after": "hoenn-aqua-approach",
+      "after": "aqua-hideout-down-1f",
       "sourceIds": [
-        "hoenn-guide-2018",
-        "hoenn-multi-region-guide"
+        "hoenn-multi-region-guide",
+        "playthrough"
       ],
       "status": "guide-order",
-      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+      "note": "Reviewed intermediate hideout passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "aqua-hideout-down-1f",
+      "after": "aqua-hideout-left-panel",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "aqua-hideout-left-panel",
+      "after": "aqua-hideout-southeast-panel",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "aqua-hideout-southeast-panel",
+      "after": "aqua-hideout-down-central",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "aqua-hideout-down-central",
+      "after": "aqua-hideout-northeast-panel",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "aqua-hideout-northeast-panel",
+      "after": "aqua-hideout-up-west",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "aqua-hideout-up-west",
+      "after": "aqua-hideout-down-west",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "aqua-hideout-down-west",
+      "after": "aqua-hideout-dock-panel",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "aqua-hideout-dock-panel",
+      "after": "hoenn-aqua-approach",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not access or battle credit."
     },
     {
       "before": "hoenn-aqua-approach",
