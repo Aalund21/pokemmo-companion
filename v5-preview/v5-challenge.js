@@ -604,8 +604,26 @@ function guideMapObjectiveKey(route,key,visit=null){
 // A live League attempt exposes its actual next opponent with a map-only
 // target. Starting/restarting the attempt never selects a trainer or marks
 // a win, and a stale opponent cannot override the step's exact key.
+// Exact story-selected advisory door cues; never turn an unknown or gated
+// connection into an unconditional travel/arrival record.
+const guideAdvisoryDoorRules=Object.freeze([{"sourceId":"johto:violet-city","destId":"johto:sprout-tower","fromName":"Violet City","toName":"Sprout Tower","region":"Johto","edge":null,"reverse":{"name":"Violet City","direction":"entrance","requires":[]},"missingNote":"Sprout Tower"},{"sourceId":"johto:ecruteak-city","destId":"johto:burned-tower","fromName":"Ecruteak City","toName":"Burned Tower","region":"Johto","edge":{"name":"Burned Tower","direction":"NW entrance","requires":null},"reverse":null,"missingNote":null},{"sourceId":"johto:goldenrod-city","destId":"johto:goldenrod-radio-tower","fromName":"Goldenrod City","toName":"Goldenrod Radio Tower","region":"Johto","edge":null,"reverse":{"name":"Goldenrod City","direction":"entrance near Magnet Train","requires":null},"missingNote":"Radio Tower"},{"sourceId":"hoenn:route-106","destId":"hoenn:granite-cave","fromName":"Route 106","toName":"Granite Cave","region":"Hoenn","edge":{"name":"Granite Cave","direction":"west","requires":null},"reverse":null,"missingNote":null},{"sourceId":"hoenn:sootopolis-city","destId":"hoenn:cave-of-origin","fromName":"Sootopolis City","toName":"Cave of Origin","region":"Hoenn","edge":{"name":"Cave of Origin","direction":"north","requires":null},"reverse":null,"missingNote":null},{"sourceId":"hoenn:cave-of-origin","destId":"hoenn:sootopolis-city","fromName":"Cave of Origin","toName":"Sootopolis City","region":"Hoenn","edge":{"name":"Sootopolis City","direction":"north","requires":null},"reverse":null,"missingNote":null},{"sourceId":"hoenn:lilycove-city","destId":"hoenn:aqua-hideout","fromName":"Lilycove City","toName":"Aqua Hideout","region":"Hoenn","edge":{"name":"Aqua Hideout","direction":"coastal approach","requires":["Surf","Slateport submarine theft witnessed"]},"reverse":null,"missingNote":null},{"sourceId":"hoenn:aqua-hideout","destId":"hoenn:lilycove-city","fromName":"Aqua Hideout","toName":"Lilycove City","region":"Hoenn","edge":{"name":"Lilycove City","direction":"harbor cave","requires":["Surf"]},"reverse":null,"missingNote":null}]);
+function guideAdvisoryDoorKey(route,target){
+ const dest=target?.handoff;
+ if(!route||!dest||target.done||target.action||target.travelHandoff||target.advisoryHandoff!==true||route.region!==dest.region)return null;
+ const s=guideAdvisoryDoorRules.find(x=>x.sourceId===route.id&&x.destId===dest.id&&x.region===route.region&&x.fromName===route.name&&x.toName===dest.name);
+ if(!s)return null;
+ const edges=(route.connections||[]).filter(e=>e.name===dest.name&&(e.region||route.region)===route.region);
+ const same=(a,b)=>a?.name===b?.name&&a?.direction===b?.direction&&JSON.stringify(a?.requires)===JSON.stringify(b?.requires)&&!a?.oneWay&&!a?.conditional;
+ if(s.edge){if(edges.length!==1||!same(edges[0],s.edge))return null;}
+ else{
+  const reverse=(dest.connections||[]).filter(e=>e.name===route.name&&(e.region||dest.region)===dest.region);
+  if(edges.length||reverse.length!==1||!same(reverse[0],s.reverse)||!(route.navigationNotes||[]).some(n=>typeof n==='string'&&n.includes(s.missingNote)))return null;
+ }
+ return JSON.stringify([route.id,'exits','handoff:'+dest.id]);
+}
 function guideMapStepKey(route,target){
  if(!target||target.done)return null;
+ const advisoryDoor=guideAdvisoryDoorKey(route,target);if(advisoryDoor)return advisoryDoor;
  // Both alternatives are legitimate original reward balls; before the player
  // chooses, open their shared room rather than guessing which one to mark.
  if(route?.id==='kanto:saffron-city'&&route.region==='Kanto'&&Array.isArray(target.keys)&&target.keys.length===2&&Array.isArray(target.choiceActions)&&target.choiceActions.length){
