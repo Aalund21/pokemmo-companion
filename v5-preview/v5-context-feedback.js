@@ -6,6 +6,7 @@ const kinds=Object.freeze(['page','section','control','timer']);
  // Fixed application-owned identifiers only; never capture arbitrary attribute values.
 const features=Object.freeze([
  ['playthrough-clock','[data-playthrough-clock-strip]','Playthrough timer'],
+ ['guide-map','[data-v5-report-guide]','Guide map'],
  ['playthrough-session','[data-playthrough-timing="login"],[data-playthrough-timing="logout"]','Character session controls'],
  ['playthrough-completion','[data-playthrough-timing="record"]','Completion record'],
  ['playthrough-rules','[data-challenge="rules"],[data-challenge="new"]','Playthrough settings'],
@@ -30,7 +31,14 @@ function context(input){
  if(!Array.isArray(path)||path.length>32||path.some(x=>!Number.isSafeInteger(x)||x<0||x>100000)||(input.kind==='page'?path.length!==0:path.length===0))throw Error('Invalid component position');
  const feature=input.feature??null;
  if(feature!==null&&(!featureIds.has(feature)||input.kind==='page'||(feature==='playthrough-clock')!==(input.kind==='timer')))throw Error('Invalid stable feature identifier');
- return {module:input.module.trim(),page:input.page.trim(),kind:input.kind,path:path.slice(),...(feature===null?{}:{feature})};
+ const guide=feature==='guide-map'&&input.guide!==undefined?guideContext(input.guide):null;
+ if(guide&&(input.module!=='Adventure'||input.page!=='Playthrough'||input.kind!=='control'))throw Error('Guide context belongs only to a current Adventure map');
+ return {module:input.module.trim(),page:input.page.trim(),kind:input.kind,path:path.slice(),...(feature===null?{}:{feature}),...(guide?{guide}:{})};
+}
+const guideStatuses=Object.freeze({walk:'Original-map reference line',partial:'Partial reference line',pin:'Destination pin only','same-interaction':'Same interaction reference',landmark:'Story landmark only',scene:'NPC appearance only',room:'Room reference only',trigger:'Original trigger only',unavailable:'No line or marker',unconfirmed:'Map presentation not confirmed','local-reference':'Local reviewed map reference'});
+function guideContext(input){
+ if(!input||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(input.region)||!label(input.area,100)||!label(input.mapArea,100)||!label(input.step,200)||!Object.hasOwn(guideStatuses,input.status))throw Error('Choose the current Guide map step');
+ return {region:input.region,area:input.area.trim(),mapArea:input.mapArea.trim(),step:input.step.trim(),status:input.status};
 }
 function revision(value){return typeof value==='string'&&/^[a-f0-9]{40}$/.test(value)?value:null}
 function create(input,history=[],now=Date.now()){
@@ -60,6 +68,7 @@ function githubDraft(row,{title,summary}={}){
   '- Target: '+t.kind,
   ...(t.feature?['- Feature: '+t.feature]:[]),
   ...(t.path.length?['- Position: '+t.path.join(' / ')]:[]),
+  ...(t.guide?['- Region: '+t.guide.region,'- Area: '+quote(t.guide.area),'- Map area: '+quote(t.guide.mapArea),'- Guide objective: '+quote(t.guide.step),'- Map presentation: '+guideStatuses[t.guide.status]]:[]),
   '- Category: '+report.category,
   '', '### What happened and what should happen instead?', '',
   ...summary.trim().split(/\r?\n/).map(x=>'> '+quote(x))
@@ -69,5 +78,5 @@ function githubDraft(row,{title,summary}={}){
  // Do not silently truncate longer (especially multilingual) reports.
  return {title:cleanTitle,body,url:draft.length<=3800?draft:null};
 }
-return {categories,kinds,features,context,revision,create,exportReport,githubIssues,githubDraft};
+return {categories,kinds,features,context,guideContext,guideStatuses,revision,create,exportReport,githubIssues,githubDraft};
 });
