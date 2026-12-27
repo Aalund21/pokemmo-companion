@@ -904,6 +904,54 @@
   {
     "action": "mark",
     "area": "galactic-warehouse",
+    "id": "warehouse-east-stairs",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "galactic-warehouse",
+    "id": "warehouse-up-b1f",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "galactic-warehouse",
+    "id": "warehouse-west-panel",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "galactic-warehouse",
+    "id": "warehouse-next-panel",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "galactic-warehouse",
+    "id": "warehouse-up-1f",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "galactic-warehouse",
+    "id": "warehouse-2f-west-panel",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "galactic-warehouse",
+    "id": "warehouse-down-2f",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "galactic-warehouse",
+    "id": "warehouse-down-to-key",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "galactic-warehouse",
     "id": "sinnoh-galactic-key",
     "index": 0
   },
@@ -922,13 +970,61 @@
   {
     "action": "mark",
     "area": "team-galactic-hq",
+    "id": "hq-enter-2f",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
+    "id": "hq-meeting-panel",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
     "id": "sinnoh-hq-looker",
     "index": 0
   },
   {
     "action": "mark",
     "area": "team-galactic-hq",
+    "id": "hq-hall-west-panel",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
+    "id": "hq-rest-room-stairs",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
+    "id": "hq-3f-west-panel",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
+    "id": "hq-cyrus-stairs",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
     "id": "sinnoh-hq-cyrus",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
+    "id": "hq-lab-panel",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
+    "id": "hq-control-room-door",
     "index": 0
   },
   {

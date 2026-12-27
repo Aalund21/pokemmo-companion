@@ -21,7 +21,11 @@ test('Sinnoh Guide through Cynthia follows the full storyline with explicit retu
   else if(event.action==='visit')visit(event.area,event.id);
   else assert.fail('Unknown scenario action');
  }
- assert.equal(h.length,81);
+ assert.equal(h.length,97);
+ const fullHqHistory=h,hqKeys=new Set(["warehouse-east-stairs", "warehouse-up-b1f", "warehouse-west-panel", "warehouse-next-panel", "warehouse-up-1f", "warehouse-2f-west-panel", "warehouse-down-2f", "warehouse-down-to-key", "hq-enter-2f", "hq-meeting-panel", "hq-hall-west-panel", "hq-rest-room-stairs", "hq-3f-west-panel", "hq-cyrus-stairs", "hq-lab-panel", "hq-control-room-door"].map(id=>JSON.stringify([refs.get(id).areaId,'guide-action',id])));
+ h=h.filter(x=>!hqKeys.has(x.objective));profile.drafts.storyEvidenceV5=h;assert.equal(h.length,81);
+ handoff('galactic-warehouse','veilstone-city');handoff('team-galactic-hq','veilstone-city');
+ h=fullHqHistory;profile.drafts.storyEvidenceV5=h;
  const league=route('pokemon-league'),d=L.definition(league);let attempts=[],i=0;
  function event(kind,opponent){attempts=L.apply(attempts,run,league,{kind,opponent,at:++t,eventId:'sinnoh-event-'+(++i),note:'Actual attempt event',confirmed:true,rosterConfirmed:true});profile.drafts.leagueAttemptsV5=attempts;}
  assert.equal(first('pokemon-league').leagueEvent.kind,'start');event('start',null);event('victory',d.elite[0]);event('loss',d.elite[1]);assert.equal(first('pokemon-league').leagueEvent.kind,'start');assert.equal(F.status(h,attempts,run,routes,'Sinnoh',L).ready,false);event('start',null);

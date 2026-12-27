@@ -1250,3 +1250,21 @@ test('Aqua Hideout verifies the real ordered panel/stair pairs including same-fl
   const back=rooms[b].markers.find(m=>m.key===rev);back.x++;assert.equal(await V.verifyGuideExitTargets(args),null);back.x--;prior=goal;
  }
 });
+
+test('Galactic warehouse and HQ distinct Guide routes validate all sixteen exact portal transitions and nine preceding-room approaches',async()=>{
+ const Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),fs=require('node:fs'),lookup=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const region='CPUE',names={"310":"Galactic HQ · B2F","309":"Galactic HQ · B1F","305":"Galactic HQ · 1F","306":"Galactic HQ · 2F","569":"Galactic HQ · Hall","307":"Galactic HQ · 3F","308":"Galactic HQ · 4F","497":"Galactic HQ · laboratory","494":"Galactic HQ · Control room"},directory={unit:32,names,groups:{'Galactic HQ':Object.keys(names)}};
+ const rows=[["warehouse-east-stairs","Galactic Warehouse","310","w1",81,3,"309","w1",3,7,false],["warehouse-up-b1f","Galactic Warehouse","309","w0",11,3,"305","w7",46,3,true],["warehouse-west-panel","Galactic Warehouse","305","w10",39,3,"305","w11",32,3,true],["warehouse-next-panel","Galactic Warehouse","305","w12",36,8,"305","w13",1,8,true],["warehouse-up-1f","Galactic Warehouse","305","w3",4,3,"306","w0",7,3,true],["warehouse-2f-west-panel","Galactic Warehouse","306","w5",1,3,"306","w6",17,5,true],["warehouse-down-2f","Galactic Warehouse","306","w1",24,3,"305","w5",27,3,true],["warehouse-down-to-key","Galactic Warehouse","305","w6",11,3,"310","w0",50,3,true],["hq-enter-2f","Team Galactic HQ","305","w4",19,14,"306","w2",10,11,false],["hq-meeting-panel","Team Galactic HQ","306","w10",29,13,"569","w0",24,6,false],["hq-hall-west-panel","Team Galactic HQ","569","w1",1,12,"306","w9",52,6,false],["hq-rest-room-stairs","Team Galactic HQ","306","w4",50,3,"307","w1",47,3,true],["hq-3f-west-panel","Team Galactic HQ","307","w4",15,13,"307","w3",6,14,false],["hq-cyrus-stairs","Team Galactic HQ","307","w2",10,11,"308","w0",3,15,true],["hq-lab-panel","Team Galactic HQ","308","w1",22,3,"497","w0",1,11,false],["hq-control-room-door","Team Galactic HQ","497","w1",36,2,"494","w0",8,13,false]];
+ const rooms=Object.fromEntries(Object.keys(names).map(id=>[id,{bounds:[0,0,3,1],cells:[{x:0,z:0},{x:1,z:0},{x:2,z:0}],complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(3072,3).toString('base64'),markers:[]}]));
+ const door=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,reciprocal:true});
+ const add=(id,m)=>{const old=rooms[id].markers.find(x=>x.key===m.key);if(old)assert.deepEqual(old,m);else rooms[id].markers.push(m)};
+ for(const [id,area,a,key,x,z,b,rev,xx,zz] of rows){add(a,door(key,x,z,b,[xx,zz]));add(b,door(rev,xx,zz,a,[x,z]));}
+ const client={async section(code,id,sha){assert.equal(code,region);assert.equal(sha,release);return {section:rooms[id]}}};let prior=null;
+ for(const [id,area,a,key,x,z,b,rev,xx,zz,walk] of rows){
+  const ref=lookup(area,'Sinnoh'),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits',id]));assert(goal);assert.equal(goal.section,a);assert.equal(goal.target,b);assert.equal(goal.key,key);assert.equal(goal.referenceMapOnly,!walk);
+  const args={client,region,release,directory,targets:{goal,prior,hasPrior:!!prior},matcher:Q.guideWarpMarker,objectiveMatcher:Q.guideObjectiveMarker},result=await V.verifyGuideExitTargets(args);assert.equal(result.exitRelease,release);assert.equal(!!result.priorExitEntry,walk,id);
+  if(walk){for(const targets of [{goal,hasPrior:true},{goal,prior,hasPrior:false},{goal,prior,hasPrior:true,arrival:{}},{goal,prior:{...prior,id:'wrong'},hasPrior:true},{goal,prior:{...prior,area:'Wrong room'},hasPrior:true}])assert.equal((await V.verifyGuideExitTargets({...args,targets})).priorExitEntry,undefined);}
+  assert.equal(await V.verifyGuideExitTargets({...args,targets:{goal:{...goal,area:'Wrong area'}}}),null);
+  const back=rooms[b].markers.find(m=>m.key===rev);back.x++;assert.equal(await V.verifyGuideExitTargets(args),null);back.x--;prior=goal;
+ }
+});

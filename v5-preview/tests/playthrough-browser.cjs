@@ -1117,12 +1117,13 @@ async function sinnohStoryWorkflow(page,origin){
   }else{
    const x=refs.get(event.id),target=x.targets[event.index],key=target?JSON.stringify([area,...target]):JSON.stringify([area,'guide-action',event.id]),button=steps.getByRole('button',{name:'Mark done',exact:true}),n=await count();
    assert.equal(JSON.parse(await button.getAttribute('data-guide-confirm'))[3],key,event.id);
+   if(["warehouse-east-stairs","warehouse-up-b1f","warehouse-west-panel","warehouse-next-panel","warehouse-up-1f","warehouse-2f-west-panel","warehouse-down-2f","warehouse-down-to-key","hq-enter-2f","hq-meeting-panel","hq-hall-west-panel","hq-rest-room-stairs","hq-3f-west-panel","hq-cyrus-stairs","hq-lab-panel","hq-control-room-door"].includes(event.id)){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,'exits',event.id]));const prior={"warehouse-up-b1f":"warehouse-east-stairs","warehouse-west-panel":"warehouse-up-b1f","warehouse-next-panel":"warehouse-west-panel","warehouse-up-1f":"warehouse-next-panel","warehouse-2f-west-panel":"warehouse-up-1f","warehouse-down-2f":"warehouse-2f-west-panel","warehouse-down-to-key":"warehouse-down-2f","hq-rest-room-stairs":"hq-hall-west-panel","hq-cyrus-stairs":"hq-3f-west-panel"}[event.id];if(prior)assert.equal(query.get('fromGoal'),JSON.stringify([area,'exits',prior]));}
    if(event.id==='sinnoh-parcel'){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,'rooms','sinnoh-parcel']));assert.match(await main.locator('.guide-step').innerText(),/Barry’s mother/);}
    page.once('dialog',d=>d.accept());await button.click();
    assert.equal(await count(),n+1,event.id);
   }
  }
- const n=await count();assert.equal(n,81);
+ const n=await count();assert.equal(n,97);
  const start=steps.getByRole('button',{name:'Start attempt',exact:true}),mark=async pattern=>{assert.match(await status.innerText(),pattern);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Mark done',exact:true}).click();};
  page.once('dialog',d=>d.accept());await start.click();await mark(/Aaron/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();assert.equal(await count(),n);
  page.once('dialog',d=>d.accept());await start.click();
