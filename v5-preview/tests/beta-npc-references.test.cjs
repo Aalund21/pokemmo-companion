@@ -133,9 +133,10 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.deepEqual(read("N's Castle").npcs.map(n=>[n.kind,n.itemIds]),[['Story dialogue',[]],['Story directions',[]],['Storage service',[]],['Story battle',[]],['Story capture requirement',[]],['Story travel',[]],['Story dialogue',[]],['Party healing',[]],['Gift',['ultra-ball-3f']]]);
  assert.deepEqual(read('Marvelous Bridge').npcs.flatMap(n=>n.itemIds),['adamant-orb','lustrous-orb','griseous-orb','big-mushroom']);
  assert.ok(read('Dragonspiral Tower').npcs.some(n=>n.itemIds.includes('gateau')));
+ for(const [area,id] of [['Route 6','ranger-cheri-reward'],['Route 7','ranger-aspear-reward']]){const role=read(area,'Unova').npcs.find(n=>n.id.endsWith(':'+id));assert.match(role.role,/items removed from PokeMMO[\s\S]+Current availability is unverified/);assert.deepEqual(role.itemIds,[]);}
  const storyStone=nacrene.npcs.find(n=>n.id==='interaction:unova:nacrene-city:lenora-story-stone');
- assert.equal(storyStone.name,'Lenora (story stone)');assert.deepEqual(storyStone.itemIds,[]);
- assert.ok(storyStone.role.includes('Sources disagree'));assert.ok(nacrene.gifts.some(g=>g.id==='light'));
+ assert.equal(storyStone.name,'Lenora (story stone)');assert.deepEqual(storyStone.itemIds,['light']);
+ assert.match(storyStone.role,/Dark Stone[\s\S]+Light Stone[\s\S]+one story gift/);assert.equal(nacrene.gifts.filter(g=>g.id==='light'&&g.name==='Dark Stone').length,1);assert(!nacrene.gifts.some(g=>g.name==='Light Stone'));
  assert.ok(read('Marvelous Bridge').npcs.find(n=>n.id.endsWith(':patrat-shuffle')).role.includes('prerequisite is not verified'));
  assert.ok(read('Nacrene City').npcs.some(n=>n.kind==='Fossil restoration'));
  assert.ok(read('Castelia City').npcs.some(n=>n.kind==='Interregional travel'&&n.role.includes('four badges')));

@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,603);
- assert.equal(new Set(records.map(r=>r.key)).size,603);
+ assert.equal(records.length,605);
+ assert.equal(new Set(records.map(r=>r.key)).size,605);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -3462,4 +3462,20 @@ test('Nimbasa rescue is one grouped story landmark and Twist Mountain Cheren is 
  assert.equal(Q.guideObjectiveMarker(goal,'202',[annotate(cheren)]),null);
  assert.equal(twist.mapInteractionLinks['198:actor:1'].id,'interaction:unova:twist-mountain:alder');assert.equal(twist.mapInteractionLinks['202:actor:2'].id,'interaction:unova:twist-mountain:cheren-icirrus-exit');
  assert.equal(twist.gifts.filter(g=>g.id==='surf').length,1);
+});
+
+test('Opelucid Destiny Knot, Driftveil Repeat Ball and Nacrene Dark Stone gifts match exact original actors, not nearby NPCs',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('fs').readFileSync(require('path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ for(const [area,key,item] of [['Opelucid City','134:actor:1','knot'],['Driftveil City','99:actor:3','repeat'],['Nacrene City','16:actor:13','light']]){
+  const r=R.records.find(x=>x.area===area&&x.key===key);assert(r);
+  const ref=lookup(area,'Unova'),link=ref.mapInteractionLinks[key];assert.equal(link.id,r.id);
+  assert.deepEqual(ref.npcs.find(n=>n.id===r.id).itemIds,[item]);assert.equal(ref.gifts.filter(g=>g.id===item).length,1);
+  const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor},m={key,type:r.type,script:r.script,...R.markerAnnotation(area,key,r.type,native)};
+  assert.equal(m.referenceMapOnly,true);assert.equal(m.referenceCandidate,true);
+  for(const [kind,id] of [['items',item],['npcs',r.id]]){
+   const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,kind,id]));assert.equal(goal.key,key);assert.equal(Q.guideObjectiveMarker(goal,goal.section,[m]).referenceMapOnly,true);
+   assert.equal(Q.guideObjectiveMarker(goal,goal.section,[{...m,key:key.replace(/:\d+$/,':0')}]),null);
+  }
+  assert.equal(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}).referenceCandidate,undefined);
+ }
 });
