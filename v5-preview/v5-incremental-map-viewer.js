@@ -375,7 +375,7 @@
    const name=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name);
    if(!a||!b||a.name===b.name||name(goal.region,a.name)!==goal.area||name(goal.region,b.name)!==goal.exitName||a.ids.includes(goal.target)||b.ids.includes(goal.section))return null;
   }
-  const reviewedPassage=goal.bellTowerPassage===true?{region:'IPKE',unit:32,regionName:'Johto',routeId:'johto:bell-tower',group:'Bell Tower'}:goal.seafloorPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:seafloor-cavern',group:'Seafloor Cavern'}:null;
+  const reviewedPassage=goal.bellTowerPassage===true?{region:'IPKE',unit:32,regionName:'Johto',routeId:'johto:bell-tower',group:'Bell Tower'}:goal.seafloorPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:seafloor-cavern',group:'Seafloor Cavern'}:goal.skyPillarPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:sky-pillar',group:'Sky Pillar'}:goal.aquaHideoutPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:aqua-hideout',group:'Aqua Hideout'}:null;
   if(reviewedPassage&&(region!==reviewedPassage.region||directory.unit!==reviewedPassage.unit||goal.region!==reviewedPassage.regionName||goal.routeId!==reviewedPassage.routeId||goal.area!==reviewedPassage.group||referenceGroup(directory,goal.section)?.name!==reviewedPassage.group||referenceGroup(directory,goal.target)?.name!==reviewedPassage.group||directory.names[goal.section]!==goal.sourceName||directory.names[goal.target]!==goal.exitName))return null;
   const targetName=directory.names[goal.target];
   if(typeof targetName!=='string'||targetName!==goal.exitName&&!targetName.startsWith(goal.exitName+' · '))return null;

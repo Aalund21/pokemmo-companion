@@ -1042,7 +1042,15 @@ async function hoennOpeningWorkflow(page,origin){
  console.log('Hoenn Guide through Winona passed at '+page.viewportSize().width+' px');
  await open('Route 120');await open('Route 121');await open('Lilycove City');await mark(/Register Lilycove/);await open('Route 121');await open('Route 122');await open('Mt. Pyre');await mark(/Clear the Mt. Pyre summit approach/);await mark(/Magma Emblem/);
  await open('Route 122');await open('Lavaridge Town');await open('Route 112');await open('Mt. Chimney');await open('Jagged Pass');await open('Magma Hideout');await mark(/Reach Maxie/);await mark(/Maxie/);
- await open('Jagged Pass');await open('Slateport City');await mark(/submarine theft/);await open('Lilycove City');await open('Aqua Hideout');await mark(/Reach Matt/);await mark(/Aqua Admin Matt/);
+ await open('Jagged Pass');await open('Slateport City');await mark(/submarine theft/);await open('Lilycove City');await open('Aqua Hideout');
+ const aquaSteps=[["Reach Aqua Hideout B1F", "aqua-hideout-down-1f"], ["Use the left warp panel", "aqua-hideout-left-panel"], ["Take the southeast warp panel", "aqua-hideout-southeast-panel"], ["Descend at the north-central stairs", "aqua-hideout-down-central"], ["Warp across the submarine floor", "aqua-hideout-northeast-panel"], ["Climb the northwest staircase", "aqua-hideout-up-west"], ["Take the next staircase down", "aqua-hideout-down-west"], ["Warp to the submarine dock", "aqua-hideout-dock-panel"]];
+ let priorAqua=null;
+ for(const [title,id] of aquaSteps){assert.match(await status.innerText(),new RegExp(title));const url=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin);
+  assert.equal(url.searchParams.get('goal'),JSON.stringify(['hoenn:aqua-hideout','exits',id]));
+  if(priorAqua)assert.equal(url.searchParams.get('fromGoal'),JSON.stringify(['hoenn:aqua-hideout','exits',priorAqua]));
+  await mark(new RegExp(title));priorAqua=id;
+ }
+ await mark(/Reach Matt/);await mark(/Aqua Admin Matt/);
  await open('Lilycove City');await open('Route 124');await open('Mossdeep City');await mark(/Tate and Liza/);await open('Mossdeep Space Center');await mark(/Space Center battle/);await open('Mossdeep City');
  assert.match(await status.innerText(),/Return to Mossdeep/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();await mark(/Dive/);
  await open('Route 127');await open('Route 128');await open('Seafloor Cavern');
@@ -1056,9 +1064,17 @@ async function hoennOpeningWorkflow(page,origin){
  }
  await mark(/Archie/);
  await open('Route 128');await open('Route 129');await open('Route 130');await open('Route 131');await open('Pacifidlog Town');await mark(/Register Pacifidlog/);await open('Mossdeep City');await open('Route 127');await open('Route 126');await open('Sootopolis City');
- await mark(/Meet Steven/);await open('Cave of Origin');await mark(/Wallace about Sky Pillar/);await open('Sootopolis City');await open('Pacifidlog Town');await open('Route 131');await open('Sky Pillar');await mark(/Sky Pillar Rayquaza scene/);await open('Route 131');await open('Sootopolis City');await mark(/Sootopolis legendary confrontation/);await mark(/Waterfall/);await mark(/Juan/);
+ await mark(/Meet Steven/);await open('Cave of Origin');await mark(/Wallace about Sky Pillar/);await open('Sootopolis City');await open('Pacifidlog Town');await open('Route 131');await open('Sky Pillar');
+ const skySteps=[["Follow the entrance cave to the island", "sky-pillar-exit-cave", "exits"], ["Enter the tower after Wallace opens it", "sky-pillar-enter-tower", "exits"], ["Climb Sky Pillar 1F", "sky-pillar-up-1f", "exits"], ["Reach the west staircase on 2F", "sky-pillar-up-2f", "exits"], ["Climb from the main 3F corridor", "sky-pillar-first-up-3f", "exits"], ["Drop through the connecting cracked floor", "sky-pillar-drop-4f", "rooms"], ["Climb the isolated staircase on 3F", "sky-pillar-second-up-3f", "exits"], ["Climb the final staircase on 4F", "sky-pillar-up-4f", "exits"], ["Reach the Sky Pillar rooftop", "sky-pillar-up-5f", "exits"]];
+ let priorSky=null;
+ for(const [title,id,kind] of skySteps){assert.match(await status.innerText(),new RegExp(title));const url=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin);
+  assert.equal(url.searchParams.get('goal'),JSON.stringify(['hoenn:sky-pillar',kind,id]));
+  if(priorSky)assert.equal(url.searchParams.get('fromGoal'),JSON.stringify(['hoenn:sky-pillar',priorSky[1],priorSky[0]]));
+  await mark(new RegExp(title));priorSky=[id,kind];
+ }
+ await mark(/Sky Pillar Rayquaza scene/);await open('Route 131');await open('Sootopolis City');await mark(/Sootopolis legendary confrontation/);await mark(/Waterfall/);await mark(/Juan/);
  await open('Mossdeep City');await open('Route 127');await open('Route 128');await open('Ever Grande City');await open('Victory Road');await mark(/Wally/);await mark(/Victory Road north exit/);await open('Pokémon League');await open('Ever Grande City');
- const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,77);
+ const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,94);
  const start=steps.getByRole('button',{name:'Start attempt',exact:true});
  const leagueMap=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
  const leagueTarget=id=>JSON.stringify(['hoenn:ever-grande-city','trainers','npc:hoenn:ever-grande-city:'+id]);
