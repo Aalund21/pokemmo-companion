@@ -6196,6 +6196,76 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "seafloor-enter-room1",
+      "areaId": "hoenn:seafloor-cavern",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "After Surf and Dive to the underwater entrance on Route 128, surface inside the cavern. Go through the northern doorway into the first puzzle room.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "seafloor-rock-smash-room1",
+      "areaId": "hoenn:seafloor-cavern",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Break the first blocking rock, then push the next boulder south. Follow the passage, move the remaining blocking boulder, and go through the northern door into Room 2.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "seafloor-strength-room2",
+      "areaId": "hoenn:seafloor-cavern",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Smash the rock on the west-side passage, shift the blocking boulder north, and leave by the northwest doorway into the water-current room.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "seafloor-current-room6",
+      "areaId": "hoenn:seafloor-cavern",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Surf into the currents, choosing the eastward channel twice, then the westward channel. Leave through the northwest doorway.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "seafloor-north-room3",
+      "areaId": "hoenn:seafloor-cavern",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "From the northwest current-room exit, follow the northbound corridor into Room 8. Resolve required Aqua battles if encountered.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "hoenn-seafloor-approach",
       "areaId": "hoenn:seafloor-cavern",
       "kind": "story-action",
@@ -6205,7 +6275,7 @@
         "hoenn-guide-2018",
         "hoenn-multi-region-guide"
       ],
-      "note": "Use Strength, Rock Smash, Surf and the chamber passages to reach Archie. Clear any required Aqua battles and currents. This is not an exact walking route.",
+      "note": "Push both outer boulders north and move the center boulder sideways. Push the next center boulder north once. Move the side boulders outward one tile each, then push the outer pair north and move the middle boulder sideways to open the final doorway.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -11555,13 +11625,63 @@
     },
     {
       "before": "mossdeep-dive",
+      "after": "seafloor-enter-room1",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate cavern passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "seafloor-enter-room1",
+      "after": "seafloor-rock-smash-room1",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate cavern passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "seafloor-rock-smash-room1",
+      "after": "seafloor-strength-room2",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate cavern passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "seafloor-strength-room2",
+      "after": "seafloor-current-room6",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate cavern passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "seafloor-current-room6",
+      "after": "seafloor-north-room3",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate cavern passage; manual observation, not access or battle credit."
+    },
+    {
+      "before": "seafloor-north-room3",
       "after": "hoenn-seafloor-approach",
       "sourceIds": [
         "hoenn-guide-2018",
         "hoenn-multi-region-guide"
       ],
       "status": "guide-order",
-      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+      "note": "Reviewed intermediate cavern passage; manual observation, not access or battle credit."
     },
     {
       "before": "hoenn-seafloor-approach",

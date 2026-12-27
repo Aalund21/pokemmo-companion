@@ -375,7 +375,8 @@
    const name=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name);
    if(!a||!b||a.name===b.name||name(goal.region,a.name)!==goal.area||name(goal.region,b.name)!==goal.exitName||a.ids.includes(goal.target)||b.ids.includes(goal.section))return null;
   }
-  if(goal.bellTowerPassage===true&&(region!=='IPKE'||directory.unit!==32||goal.routeId!=='johto:bell-tower'||referenceGroup(directory,goal.section)?.name!=='Bell Tower'||referenceGroup(directory,goal.target)?.name!=='Bell Tower'||directory.names[goal.section]!==goal.sourceName||directory.names[goal.target]!==goal.exitName))return null;
+  const reviewedPassage=goal.bellTowerPassage===true?{region:'IPKE',unit:32,regionName:'Johto',routeId:'johto:bell-tower',group:'Bell Tower'}:goal.seafloorPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:seafloor-cavern',group:'Seafloor Cavern'}:null;
+  if(reviewedPassage&&(region!==reviewedPassage.region||directory.unit!==reviewedPassage.unit||goal.region!==reviewedPassage.regionName||goal.routeId!==reviewedPassage.routeId||goal.area!==reviewedPassage.group||referenceGroup(directory,goal.section)?.name!==reviewedPassage.group||referenceGroup(directory,goal.target)?.name!==reviewedPassage.group||directory.names[goal.section]!==goal.sourceName||directory.names[goal.target]!==goal.exitName))return null;
   const targetName=directory.names[goal.target];
   if(typeof targetName!=='string'||targetName!==goal.exitName&&!targetName.startsWith(goal.exitName+' · '))return null;
   async function inverse(expected,sectionId){
@@ -387,16 +388,16 @@
    }catch{return false}
   }
   if(!await inverse(goal.reciprocal,goal.target)||signal?.aborted)return null;
-  if(goal.bellTowerPassage===true&&(!await inverse(goal.goal,goal.section)||signal?.aborted))return null;
+  if(reviewedPassage&&(!await inverse(goal.goal,goal.section)||signal?.aborted))return null;
   const entryVerified=goal.entry&&goal.entryReciprocal?await inverse(goal.entryReciprocal,String(goal.entry.target)):false;
   if(signal?.aborted)return null;
-  // An immediately preceding Bell Tower passage establishes an original
+  // An immediately preceding reviewed dungeon passage establishes an original
   // arrival doorway only after both exact indexed portal records match the
   // same release. No arrival is inferred for an absent, stale or unrelated
   // prior mark, and no route is drawn across unreviewed ramp jumps.
   let priorExitEntry=null;
   const prior=targets.prior,expected=goal.priorExit;
-  if(goal.bellTowerPassage===true&&region==='IPKE'&&directory.unit===32&&goal.region==='Johto'&&goal.area==='Bell Tower'&&!goal.referenceMapOnly&&targets.hasPrior===true&&!targets.arrival&&!targets.leagueEntry&&goal.priorExitId&&expected&&prior?.kind==='exits'&&prior.id===goal.priorExitId&&prior.region===goal.region&&prior.area===goal.area&&prior.routeId===goal.routeId&&prior.section===expected.section&&prior.target===expected.target&&prior.target===goal.section&&prior.exitName===expected.exitName&&prior.sourceName===expected.sourceName&&directory.names[prior.section]===expected.sourceName&&directory.names[goal.section]===expected.exitName&&prior.key===expected.goal.key&&JSON.stringify(prior.goal)===JSON.stringify(expected.goal)&&JSON.stringify(prior.reciprocal)===JSON.stringify(expected.reciprocal)&&referenceGroup(directory,prior.section)?.name==='Bell Tower'&&referenceGroup(directory,goal.section)?.name==='Bell Tower'&&referenceGroup(directory,goal.target)?.name==='Bell Tower'&&await inverse(expected.goal,expected.section)&&await inverse(expected.reciprocal,goal.section)&&!signal?.aborted){
+  if(reviewedPassage&&!goal.referenceMapOnly&&targets.hasPrior===true&&!targets.arrival&&!targets.leagueEntry&&goal.priorExitId&&expected&&prior?.kind==='exits'&&prior.id===goal.priorExitId&&prior.region===goal.region&&prior.area===goal.area&&prior.routeId===goal.routeId&&prior.section===expected.section&&prior.target===expected.target&&prior.target===goal.section&&prior.exitName===expected.exitName&&prior.sourceName===expected.sourceName&&directory.names[prior.section]===expected.sourceName&&directory.names[goal.section]===expected.exitName&&prior.key===expected.goal.key&&JSON.stringify(prior.goal)===JSON.stringify(expected.goal)&&JSON.stringify(prior.reciprocal)===JSON.stringify(expected.reciprocal)&&referenceGroup(directory,prior.section)?.name===reviewedPassage.group&&referenceGroup(directory,goal.section)?.name===reviewedPassage.group&&referenceGroup(directory,goal.target)?.name===reviewedPassage.group&&await inverse(expected.goal,expected.section)&&await inverse(expected.reciprocal,goal.section)&&!signal?.aborted){
    priorExitEntry={release,section:goal.section,entry:expected.reciprocal};
   }
   const verified={...targets,exitRelease:release,entryVerified,...(priorExitEntry?{priorExitEntry}:{})};

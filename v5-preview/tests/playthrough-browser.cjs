@@ -1045,11 +1045,20 @@ async function hoennOpeningWorkflow(page,origin){
  await open('Jagged Pass');await open('Slateport City');await mark(/submarine theft/);await open('Lilycove City');await open('Aqua Hideout');await mark(/Reach Matt/);await mark(/Aqua Admin Matt/);
  await open('Lilycove City');await open('Route 124');await open('Mossdeep City');await mark(/Tate and Liza/);await open('Mossdeep Space Center');await mark(/Space Center battle/);await open('Mossdeep City');
  assert.match(await status.innerText(),/Return to Mossdeep/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();await mark(/Dive/);
- await open('Route 127');await open('Route 128');await open('Seafloor Cavern');await mark(/Reach Archie/);await mark(/Archie/);
+ await open('Route 127');await open('Route 128');await open('Seafloor Cavern');
+ const seafloorSteps=[["Enter the first Seafloor Cavern chamber", "seafloor-enter-room1"], ["Clear the first rock and boulder puzzle", "seafloor-rock-smash-room1"], ["Take the northwest passage from Room 2", "seafloor-strength-room2"], ["Navigate the water currents in Room 6", "seafloor-current-room6"], ["Reach the final boulder chamber", "seafloor-north-room3"], ["Reach Archie in Seafloor Cavern", "hoenn-seafloor-approach"]];
+ let priorSea=null;
+ for(const [title,id] of seafloorSteps){
+  assert.match(await status.innerText(),new RegExp(title));const url=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin);
+  assert.equal(url.searchParams.get('goal'),JSON.stringify(['hoenn:seafloor-cavern','exits',id]));
+  if(priorSea)assert.equal(url.searchParams.get('fromGoal'),JSON.stringify(['hoenn:seafloor-cavern','exits',priorSea]));
+  await mark(new RegExp(title));priorSea=id;
+ }
+ await mark(/Archie/);
  await open('Route 128');await open('Route 129');await open('Route 130');await open('Route 131');await open('Pacifidlog Town');await mark(/Register Pacifidlog/);await open('Mossdeep City');await open('Route 127');await open('Route 126');await open('Sootopolis City');
  await mark(/Meet Steven/);await open('Cave of Origin');await mark(/Wallace about Sky Pillar/);await open('Sootopolis City');await open('Pacifidlog Town');await open('Route 131');await open('Sky Pillar');await mark(/Sky Pillar Rayquaza scene/);await open('Route 131');await open('Sootopolis City');await mark(/Sootopolis legendary confrontation/);await mark(/Waterfall/);await mark(/Juan/);
  await open('Mossdeep City');await open('Route 127');await open('Route 128');await open('Ever Grande City');await open('Victory Road');await mark(/Wally/);await mark(/Victory Road north exit/);await open('Pokémon League');await open('Ever Grande City');
- const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,72);
+ const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,77);
  const start=steps.getByRole('button',{name:'Start attempt',exact:true});
  const leagueMap=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
  const leagueTarget=id=>JSON.stringify(['hoenn:ever-grande-city','trainers','npc:hoenn:ever-grande-city:'+id]);

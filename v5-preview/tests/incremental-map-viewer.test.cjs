@@ -1191,3 +1191,25 @@ test('Bell Tower verifies twelve specific source-facing portals and only four im
   prior=goal;
  }
 });
+
+test('Seafloor Cavern ordered portals keep five puzzle sections pin-only and allow only the reviewed Room 3 corridor',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),fs=require('node:fs'),ref=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'))('Seafloor Cavern','Hoenn');
+ const region='BPEE',names={'24_27':'Seafloor Cavern · Entrance','24_28':'Seafloor Cavern · Room 1','24_29':'Seafloor Cavern · Room 2','24_33':'Seafloor Cavern · Room 6','24_30':'Seafloor Cavern · Room 3','24_35':'Seafloor Cavern · Room 8','24_36':'Seafloor Cavern · Room 9'},directory={unit:1,names,groups:{'Seafloor Cavern':Object.keys(names)}};
+ const rows=[['seafloor-enter-room1','24_27','w1',10,1,'24_28','w0',5,18],['seafloor-rock-smash-room1','24_28','w2',6,2,'24_29','w0',10,7],['seafloor-strength-room2','24_29','w2',6,1,'24_33','w0',11,21],['seafloor-current-room6','24_33','w1',4,1,'24_30','w2',4,15],['seafloor-north-room3','24_30','w0',8,1,'24_35','w1',5,12],['hoenn-seafloor-approach','24_35','w0',5,2,'24_36','w0',5,4]];
+ const rooms=Object.fromEntries(Object.keys(names).map(id=>[id,{bounds:[0,0,30,30],cells:[{x:0,z:0,w:30,h:30}],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(900,3).toString('base64'),markers:[]}]));
+ const door=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,reciprocal:true});
+ for(const [id,a,key,x,z,b,rev,xx,zz] of rows){rooms[a].markers.push(door(key,x,z,b,[xx,zz]));rooms[b].markers.push(door(rev,xx,zz,a,[x,z]));}
+ const client={async section(code,id,sha){assert.equal(code,region);assert.equal(sha,release);return {section:rooms[id]}}};let prior=null;
+ for(const [id,a,key,x,z,b,rev,xx,zz] of rows){
+  const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits',id])),walk=id==='seafloor-north-room3';
+  assert.equal(goal.section,a);assert.equal(goal.target,b);assert.equal(goal.key,key);assert.equal(goal.referenceMapOnly,!walk);
+  const args={client,region,release,directory,targets:{goal,prior,hasPrior:!!prior},matcher:Q.guideWarpMarker,objectiveMatcher:Q.guideObjectiveMarker},result=await V.verifyGuideExitTargets(args);assert.equal(result.exitRelease,release);assert.equal(!!result.priorExitEntry,walk);
+  assert.equal(await V.verifyGuideExitTargets({...args,directory:{...directory,names:{...names,[a]:'wrong'}}}),null);
+  const end=Q.guideObjectiveMarker(goal,a,rooms[a].markers);assert(end);
+  if(walk){
+   for(const targets of [{goal,hasPrior:true},{goal,prior,hasPrior:false},{goal,prior,hasPrior:true,arrival:{}},{goal,prior:{...prior,id:'wrong'},hasPrior:true}])assert.equal((await V.verifyGuideExitTargets({...args,targets})).priorExitEntry,undefined);
+   const entry=Q.guideWarpMarker(result.priorExitEntry.entry,rooms[a].markers);assert(entry);entry.conditional=true;assert.equal((await V.verifyGuideExitTargets(args)).priorExitEntry,undefined);delete entry.conditional;
+  }
+  const back=rooms[b].markers.find(m=>m.key===rev);back.x++;assert.equal(await V.verifyGuideExitTargets(args),null);back.x--;prior=goal;
+ }
+});
