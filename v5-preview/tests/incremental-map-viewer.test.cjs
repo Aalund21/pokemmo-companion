@@ -1649,3 +1649,36 @@ test('Source-reviewed landmark, League and gate interior names preserve exact re
   assert.equal(searchPlaces(placeRows(region,names),display)[0].id,id);
  }
 });
+
+
+test('Shoal Cave collection targets select high-tide rooms only, without false pickup coordinates',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ const specs=[{"region":"Hoenn","area":"Shoal Cave","routeId":"hoenn:shoal-cave","section":"24_51","group":"Shoal Cave","label":"Shoal Cave · High tide inner room","room":"high-tide-rare-candy","message":"At high tide, enter the inner room and look for the Rare Candy on the dry eastern ledge beyond the left staircase. Exact item tile is not reviewed.","source":"https://pokemmo.shoutwiki.com/wiki/Shoal_Cave","code":"BPEE","id":"rare-candy","name":"Rare Candy","kind":"item","location":"Beyond left stair on east side","quantity":1,"note":"High Tide"},{"region":"Hoenn","area":"Shoal Cave","routeId":"hoenn:shoal-cave","section":"24_51","group":"Shoal Cave","label":"Shoal Cave · High tide inner room","room":"high-tide-shells","message":"At high tide, enter the inner room. The four documented shell pickups are in this room; collect each separately before confirming all four. Exact sites and reset behavior are unverified.","source":"https://pokemmo.shoutwiki.com/wiki/Shoal_Cave","code":"BPEE","id":"shoal-shell","name":"Shoal Shell","kind":"item","location":"Four distinct sites","quantity":4,"note":"High Tide; exact individual positions and reset unverified"},{"region":"Hoenn","area":"Shoal Cave","routeId":"hoenn:shoal-cave","section":"24_50","group":"Shoal Cave","label":"Shoal Cave · High tide entrance","room":"high-tide-stardust","message":"At high tide, return from the inner room to the entrance-room ledge for Stardust. The original high-tide entrance is shown, not a verified item tile or route.","source":"https://pokemmo.shoutwiki.com/wiki/Shoal_Cave","code":"BPEE","id":"stardust","name":"Stardust","kind":"item","location":"First room above ledge, via second room","quantity":1,"note":"High Tide"}];
+ const ref=read('Shoal Cave','Hoenn'),dir={names:{'24_50':'Shoal Cave · High tide entrance','24_51':'Shoal Cave · High tide inner room','24_47':'Shoal Cave · Low tide inner room'},groups:{'Shoal Cave':['24_50','24_51','24_47']}};
+ for(const s of specs){
+  const key=JSON.stringify([s.routeId,'items',s.id]),d=Q.guideObjectiveDescriptor(ref,key);
+  assert(d.roomOnly);assert.equal(d.section,s.section);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  assert.equal(V.guideRoomSection({...dir,names:{...dir.names,[s.section]:'Shoal Cave · Low tide entrance'}},d,Q.guideRoomMatch),null);
+  assert.equal(Q.guideObjectiveDescriptor({...ref,region:'Kanto'},key),null);assert.equal(Q.guideObjectiveDescriptor({...ref,source:{url:'wrong'}},key),null);
+  for(const patch of [{note:'Low Tide'},{location:'wrong'},{quantity:99},{reportedUnavailable:true},{availabilityDisputed:true},{repeat:'Repeatable'}]){
+   const bad=structuredClone(ref);Object.assign(bad.collectibles.find(i=>i.id===s.id),patch);assert.equal(Q.guideObjectiveDescriptor(bad,key),null);
+  }
+  const dupe=structuredClone(ref);dupe.collectibles.push(dupe.collectibles.find(i=>i.id===s.id));assert.equal(Q.guideObjectiveDescriptor(dupe,key),null);
+ }
+ assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','shoal-salt'])),null);
+});
+
+
+test('Source-listed Rock Tunnel, Rocket HQ and Whirl Islands items open the exact reviewed floor without fake markers',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ for(const s of [{"region":"Kanto","code":"BPRE","area":"Rock Tunnel","routeId":"kanto:rock-tunnel","section":"1_82","group":"Rock Tunnel","label":"Rock Tunnel · B1F","room":"rock-slide-b1f-room","message":"Look for the source-listed Rock Slide TM on the path south of Sofia on B1F. The original basement is shown; the exact PokeMMO pickup tile and method are not verified.","source":"https://pokemmo.shoutwiki.com/wiki/Rock_Tunnel","id":"slide","name":"TM - Rock Slide","kind":"item","location":"Path south of Sofia","quantity":null,"note":null,"floor":"B1F"},{"region":"Johto","code":"IPKE","area":"Team Rocket HQ","routeId":"johto:team-rocket-hq","section":"249","group":"Team Rocket HQ","label":"Team Rocket HQ · section 249","room":"rocket-hq-protein-room","message":"On B3F, search west of the X Special. The original room and X Special reference are reviewed; the Protein is hidden and its exact tile is not located.","source":"https://pokemmo.shoutwiki.com/wiki/Team_Rocket_HQ","id":"b3f-protein","name":"Protein","kind":"hidden","location":"West of X Special","quantity":null,"note":null,"floor":"B3F"},{"region":"Johto","code":"IPKE","area":"Whirl Islands","routeId":"johto:whirl-islands","section":"242","group":"Whirl Islands","label":"Whirl Islands · B1F","room":"whirl-islands-kings-rock-room","message":"On B1F, take the western branch and look southwest of the ladder. Surf and Whirlpool are needed to reach the island; exact item tile and route are unverified.","source":"https://pokemmo.shoutwiki.com/wiki/Whirl_Islands","id":"king-s-rock-west","name":"King’s Rock","kind":"item","location":"Westward branch southwest of ladder","quantity":1,"note":null,"floor":"B1F"}]){
+  const ref=read(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.id]),d=Q.guideObjectiveDescriptor(ref,key);
+  assert(d.roomOnly);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  const dir={names:{[s.section]:s.label},groups:{[s.group]:[s.section]}};
+  assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);
+  assert.equal(V.guideRoomSection({...dir,names:{[s.section]:'wrong'}},d,Q.guideRoomMatch),null);
+  for(const patch of [{floor:'wrong'},{kind:'gift'},{location:'wrong'},{reportedUnavailable:true},{availabilityDisputed:true}]){
+   const bad=structuredClone(ref);Object.assign(bad.collectibles.find(i=>i.id===s.id),patch);assert.equal(Q.guideObjectiveDescriptor(bad,key),null);
+  }
+ }
+});
