@@ -2121,6 +2121,51 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "silph-card-exit-panel",
+      "areaId": "kanto:silph-co",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "note": "After collecting the access card, retrace the corridor west and use the panel again.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "silph-card-return-panel",
+      "areaId": "kanto:silph-co",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "note": "Step on the same panel again. Return to the elevator and choose 3F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "silph-rival-panel",
+      "areaId": "kanto:silph-co",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "note": "On 3F head south, defeat the blocking Grunt and unlock the central room using the Card Key. Its warp panel leads to the rival on 7F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "silph-gary",
       "areaId": "kanto:silph-co",
       "classification": "unknown",
@@ -6247,6 +6292,48 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "magma-hideout-first-door",
+      "areaId": "hoenn:magma-hideout",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018"
+      ],
+      "note": "Enter from Jagged Pass with the Magma Emblem. Use Strength where required and take the southeast doorway.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "magma-hideout-second-door",
+      "areaId": "hoenn:magma-hideout",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018"
+      ],
+      "note": "Follow the lower passage through the cave and take the southern doorway.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "magma-hideout-maxie-door",
+      "areaId": "hoenn:magma-hideout",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018"
+      ],
+      "note": "Follow the southwest route down toward the deepest chamber; approach Maxie after clearing the remaining story opposition.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "hoenn-magma-approach",
       "areaId": "hoenn:magma-hideout",
       "kind": "story-action",
@@ -7910,6 +7997,51 @@
       "note": "Follow the final walkway and climb the rooftop ladder. Speak to the Kimono Girls for the story encounter; Ho-Oh is the following battle step.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "silph-card-panel-out",
+      "areaId": "kanto:silph-co",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "note": "Take the elevator to 5F, then follow the corridor south to the Rocket guarding the warp panel. Use the panel to move to 9F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "silph-card-panel-back",
+      "areaId": "kanto:silph-co",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "note": "Immediately use the same warp panel again to land on the other side of the 5F corridor. The next marker is the Card Key to the east.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "silph-boardroom-panel",
+      "areaId": "kanto:silph-co",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "note": "After defeating the rival, you can receive Lapras from the employee if desired. Step on the second panel to reach 11F, defeat the guarding Rocket and unlock the boardroom.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -8398,21 +8530,69 @@
     },
     {
       "before": "silph-card-key",
-      "after": "silph-gary",
+      "after": "silph-card-exit-panel",
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
       ],
       "status": "guide-order",
-      "note": "Documented guide order; not independent proof of a universal access restriction."
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
+    },
+    {
+      "before": "silph-card-exit-panel",
+      "after": "silph-card-return-panel",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
+    },
+    {
+      "before": "silph-card-return-panel",
+      "after": "silph-rival-panel",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
+    },
+    {
+      "before": "silph-rival-panel",
+      "after": "silph-gary",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
     },
     {
       "before": "silph-gary",
-      "after": "silph-giovanni",
+      "after": "silph-boardroom-panel",
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
       ],
       "status": "guide-order",
-      "note": "Documented guide order; not independent proof of a universal access restriction."
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
+    },
+    {
+      "before": "silph-boardroom-panel",
+      "after": "silph-giovanni",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
     },
     {
       "before": "route-30-egg",
@@ -11068,13 +11248,36 @@
     },
     {
       "before": "kanto-route8-tea",
+      "after": "silph-card-panel-out",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
+    },
+    {
+      "before": "silph-card-panel-out",
+      "after": "silph-card-panel-back",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
+    },
+    {
+      "before": "silph-card-panel-back",
       "after": "silph-card-key",
       "sourceIds": [
         "playthrough",
-        "kanto-bill-walkthrough"
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
       ],
       "status": "guide-order",
-      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
     },
     {
       "before": "silph-giovanni",
@@ -12098,13 +12301,43 @@
     },
     {
       "before": "pyre-magma-emblem",
-      "after": "hoenn-magma-approach",
+      "after": "magma-hideout-first-door",
       "sourceIds": [
-        "hoenn-guide-2018",
-        "hoenn-multi-region-guide"
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018"
       ],
       "status": "guide-order",
-      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
+    },
+    {
+      "before": "magma-hideout-first-door",
+      "after": "magma-hideout-second-door",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
+    },
+    {
+      "before": "magma-hideout-second-door",
+      "after": "magma-hideout-maxie-door",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
+    },
+    {
+      "before": "magma-hideout-maxie-door",
+      "after": "hoenn-magma-approach",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate hideout passage; manual observation, not battle, item or access credit."
     },
     {
       "before": "hoenn-magma-approach",

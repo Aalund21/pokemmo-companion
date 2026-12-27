@@ -1041,7 +1041,7 @@ async function hoennOpeningWorkflow(page,origin){
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),50);
  console.log('Hoenn Guide through Winona passed at '+page.viewportSize().width+' px');
  await open('Route 120');await open('Route 121');await open('Lilycove City');await mark(/Register Lilycove/);await open('Route 121');await open('Route 122');await open('Mt. Pyre');await mark(/Clear the Mt. Pyre summit approach/);await mark(/Magma Emblem/);
- await open('Route 122');await open('Lavaridge Town');await open('Route 112');await open('Mt. Chimney');await open('Jagged Pass');await open('Magma Hideout');await mark(/Reach Maxie/);await mark(/Maxie/);
+ await open('Route 122');await open('Lavaridge Town');await open('Route 112');await open('Mt. Chimney');await open('Jagged Pass');await open('Magma Hideout');for(const [title,id] of [["Reach the first lower chamber", "magma-hideout-first-door"], ["Continue to the next southern chamber", "magma-hideout-second-door"], ["Take the door toward Maxie", "magma-hideout-maxie-door"]]){const q=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(q.get('goal'),JSON.stringify(['hoenn:magma-hideout','exits',id]));await mark(new RegExp(title));}await mark(/Reach Maxie/);await mark(/Maxie/);
  await open('Jagged Pass');await open('Slateport City');await mark(/submarine theft/);await open('Lilycove City');await open('Aqua Hideout');
  const aquaSteps=[["Reach Aqua Hideout B1F", "aqua-hideout-down-1f"], ["Use the left warp panel", "aqua-hideout-left-panel"], ["Take the southeast warp panel", "aqua-hideout-southeast-panel"], ["Descend at the north-central stairs", "aqua-hideout-down-central"], ["Warp across the submarine floor", "aqua-hideout-northeast-panel"], ["Climb the northwest staircase", "aqua-hideout-up-west"], ["Take the next staircase down", "aqua-hideout-down-west"], ["Warp to the submarine dock", "aqua-hideout-dock-panel"]];
  let priorAqua=null;
@@ -1074,7 +1074,7 @@ async function hoennOpeningWorkflow(page,origin){
  }
  await mark(/Sky Pillar Rayquaza scene/);await open('Route 131');await open('Sootopolis City');await mark(/Sootopolis legendary confrontation/);await mark(/Waterfall/);await mark(/Juan/);
  await open('Mossdeep City');await open('Route 127');await open('Route 128');await open('Ever Grande City');await open('Victory Road');await mark(/Wally/);await mark(/Victory Road north exit/);await open('Pokémon League');await open('Ever Grande City');
- const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,94);
+ const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,97);
  const start=steps.getByRole('button',{name:'Start attempt',exact:true});
  const leagueMap=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
  const leagueTarget=id=>JSON.stringify(['hoenn:ever-grande-city','trainers','npc:hoenn:ever-grande-city:'+id]);

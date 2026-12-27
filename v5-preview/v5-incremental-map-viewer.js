@@ -375,7 +375,7 @@
    const name=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name);
    if(!a||!b||a.name===b.name||name(goal.region,a.name)!==goal.area||name(goal.region,b.name)!==goal.exitName||a.ids.includes(goal.target)||b.ids.includes(goal.section))return null;
   }
-  const reviewedPassage=goal.bellTowerPassage===true?{region:'IPKE',unit:32,regionName:'Johto',routeId:'johto:bell-tower',group:'Bell Tower'}:goal.seafloorPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:seafloor-cavern',group:'Seafloor Cavern'}:goal.skyPillarPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:sky-pillar',group:'Sky Pillar'}:goal.aquaHideoutPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:aqua-hideout',group:'Aqua Hideout'}:goal.galacticHqPassage===true?{region:'CPUE',unit:32,regionName:'Sinnoh',routeId:goal.routeId==='sinnoh:galactic-warehouse'?'sinnoh:galactic-warehouse':'sinnoh:team-galactic-hq',area:goal.routeId==='sinnoh:galactic-warehouse'?'Galactic Warehouse':'Team Galactic HQ',group:'Galactic HQ'}:null;
+  const reviewedPassage=goal.bellTowerPassage===true?{region:'IPKE',unit:32,regionName:'Johto',routeId:'johto:bell-tower',group:'Bell Tower'}:goal.seafloorPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:seafloor-cavern',group:'Seafloor Cavern'}:goal.skyPillarPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:sky-pillar',group:'Sky Pillar'}:goal.aquaHideoutPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:aqua-hideout',group:'Aqua Hideout'}:goal.galacticHqPassage===true?{region:'CPUE',unit:32,regionName:'Sinnoh',routeId:goal.routeId==='sinnoh:galactic-warehouse'?'sinnoh:galactic-warehouse':'sinnoh:team-galactic-hq',area:goal.routeId==='sinnoh:galactic-warehouse'?'Galactic Warehouse':'Team Galactic HQ',group:'Galactic HQ'}:goal.silphPassage===true?{region:'BPRE',unit:1,regionName:'Kanto',routeId:'kanto:silph-co',group:'Silph Co.'}:goal.magmaHideoutPassage===true?{region:'BPEE',unit:1,regionName:'Hoenn',routeId:'hoenn:magma-hideout',group:'Magma Hideout'}:null;
   if(reviewedPassage&&(region!==reviewedPassage.region||directory.unit!==reviewedPassage.unit||goal.region!==reviewedPassage.regionName||goal.routeId!==reviewedPassage.routeId||goal.area!==(reviewedPassage.area||reviewedPassage.group)||referenceGroup(directory,goal.section)?.name!==reviewedPassage.group||referenceGroup(directory,goal.target)?.name!==reviewedPassage.group||directory.names[goal.section]!==goal.sourceName||directory.names[goal.target]!==goal.exitName))return null;
   const targetName=directory.names[goal.target];
   if(typeof targetName!=='string'||targetName!==goal.exitName&&!targetName.startsWith(goal.exitName+' · '))return null;
@@ -984,6 +984,20 @@
  // Fetch only the two relevant sections.
  async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,prior=targets?.prior;
+  // 5F Card Key: the documented return through the southern 9F panel
+  // establishes an original-map approach, never a measured player position.
+  // PokeMMO walkthrough topic 187806 and the original Silph room layout.
+  if(region==='BPRE'&&goal?.region==='Kanto'&&goal.area==='Silph Co.'&&goal.kind==='items'&&goal.id==='5f-card-key'&&goal.section==='1_51'&&prior?.kind==='exits'){
+   if(!matcher||!warpMatcher||targets.hasPrior!==true||targets.arrival||targets.leagueEntry||prior.id!=='silph-card-panel-back'||prior.routeId!=='kanto:silph-co'||prior.area!==goal.area||prior.region!==goal.region||prior.silphPassage!==true||prior.section!=='1_55'||prior.target!=='1_51'||directory.unit!==1||directory.names['1_55']!=='Silph Co. · 9F'||directory.names['1_51']!=='Silph Co. · 5F'||referenceGroup(directory,'1_55')?.name!=='Silph Co.'||referenceGroup(directory,'1_51')?.name!=='Silph Co.')return null;
+   try{
+    const [p,q]=await Promise.all([client.section(region,'1_55',release,signal),client.section(region,'1_51',release,signal)]);
+    if(signal?.aborted||p.section?.complete_terrain!==true||q.section?.complete_terrain!==true)return null;
+    const a=p.section,b=q.section,door=warpMatcher({key:'w1',x:22,z:18,target:'1_51',arrival:[10,20],strictReciprocal:true},a.markers),back=warpMatcher({key:'w3',x:10,z:20,target:'1_55',arrival:[22,18],strictReciprocal:true},b.markers),last=matcher(goal,'1_51',b.markers);
+    if(!door||!back||warpMatcher(prior.goal,a.markers)!==door||warpMatcher(prior.reciprocal,b.markers)!==back||!warpHitBox(door,a,directory.names,1)||!warpHitBox(back,b,directory.names,1)||!last||last.key!=='object7'||last.x!==22||last.z!==21||last.nativeItemName!=='Card Key'||last.referenceMapOnly||!pickupApproachMarker(last))return null;
+    const path=guideReferenceWalk(b,1,back,last,{portalEndpoints:true});
+    return path?.length>1?{release,from:'1_51',to:'1_51',sourceLeg:false,destinationLeg:true,partial:false,back:portalIdentity(back),priorPassageArrival:true}:null;
+   }catch{return null;}
+  }
   if(!matcher||!goal?.section||!prior?.section||goal.section===prior.section||goal.kind==='rooms'||['exits','rooms'].includes(prior.kind)||goal.area!==prior.area||goal.region!==prior.region)return null;
   if(region==='CPUE'&&solaceonSpec(goal)&&solaceonSpec(prior))return planSolaceonJourney({client,region,release,directory,targets,signal,matcher});
   if(region==='BPEE'&&goal.id==='steel-wing'&&goal.area==='Granite Cave')return planGraniteLetter({client,region,release,directory,targets,signal,matcher,warpMatcher});
