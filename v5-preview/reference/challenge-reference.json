@@ -633,6 +633,14 @@
     "sinnoh-victory-structure": {
       "type": "community-reference",
       "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Platinum/Part_19"
+    },
+    "johto-ice-radio-2018": {
+      "type": "community-guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    "johto-ice-radio-structure": {
+      "type": "community-reference",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_HeartGold_and_SoulSilver/Part_12"
     }
   },
   "objectives": [
@@ -2699,6 +2707,66 @@
         "label": "Seven-badge Rocket takeover",
         "order": 1
       },
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-radio-first-up-1",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "After entering in disguise, speak to the guard and defeat the blocking Rocket Grunt when challenged. Climb the eastern staircase to 2F. Confirm the actual floor change; the guard battle state is not inferred.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-radio-first-up-2",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "Battle past the Rocket Grunts as needed, then reach the western stairs to 3F. The original corridor is a reference, not a current-game safe route through trainers.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-radio-first-up-3",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "Stay on the open side of the third floor, before the Card Key shutter. Take the west-side staircase to 4F; do not cross the locked east-side passage.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-radio-first-up-4",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "Pass the western 4F encounters, then reach the west staircase to the Director’s office on 5F. Defeat Petrel in the next Guide step.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -5685,6 +5753,21 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "johto-tunnel-basement-stairs",
+      "areaId": "johto:goldenrod-tunnel",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "From the Goldenrod underground, use the Basement Key on the story door and take the stairs into the lower switch-maze level. Confirm entry before facing Silver. The key’s receipt and the door’s actual state remain separate.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "johto-tunnel-rival",
       "areaId": "johto:goldenrod-tunnel",
       "classification": "unknown",
@@ -5700,6 +5783,21 @@
         "johto-walkthrough"
       ],
       "note": "Enter the underground basement with the Basement Key. Defeat the rival before the switch maze.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-tunnel-warehouse-door",
+      "areaId": "johto:goldenrod-tunnel",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "After the rival encounter, operate the blue, green, red and then purple switches as documented. Clear the guards and go through the door into the warehouse. Exact switch state and puzzle movement are not plotted.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -5723,6 +5821,51 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "johto-radio-return-up-1",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "After receiving the Card Key, re-enter the Radio Tower and climb to 2F. This is the return visit, not the earlier disguise approach.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-radio-return-up-2",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "Use the western stairs from 2F to reach 3F again. The original corridor is a reference only.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-radio-return-east",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "Open the shutter with the Card Key and clear the guard before taking the eastern staircase to 4F. Confirm actual access; the locked-door approach cannot be inferred.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "johto-radio-proton",
       "areaId": "johto:goldenrod-radio-tower",
       "classification": "unknown",
@@ -5738,6 +5881,21 @@
         "johto-walkthrough"
       ],
       "note": "After recovering the Card Key, open the locked tower door. Defeat Proton on the upper floors.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-radio-east-up-5",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "After defeating Proton, continue via the eastern staircase to the fifth floor. Ariana’s battle is a separate confirmation.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -5790,6 +5948,96 @@
         "johto-walkthrough"
       ],
       "note": "Collect Waterfall beyond the first ice puzzle. Solve the remaining Strength boulder puzzles; exact tile sequence is not measured.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-ice-first-ladder",
+      "areaId": "johto:ice-path",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "After collecting Waterfall, speak to the traveler if prompted and take the northeastern ladder to B1F. Neither the initial slide nor the actor state is inferred.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-ice-boulder-ladder",
+      "areaId": "johto:ice-path",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "Use Strength to put the four boulders through their floor holes. When the lower ice puzzle is ready, take the northeast ladder to B2F. Do not infer that the puzzle or field move is already available.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-ice-center-ladder",
+      "areaId": "johto:ice-path",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "Use the fallen boulders as stopping points to reach the center platform, then descend to B3F. Full Heal and the other nearby pickups are separate; exact slide movement is not plotted.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-ice-east-ladder",
+      "areaId": "johto:ice-path",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "Cross the ordinary rocky ridge to the eastern ladder. The NeverMeltIce detour and breakable rock are optional. The original collision metadata supports the ridge approach, not a current-game walking guarantee.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-ice-return-b1",
+      "areaId": "johto:ice-path",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "Follow the eastern ridge and ice patch to the ladder back up toward the southern section of B1F. The TM detour is separate; no exact ice route is plotted.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-ice-final-ladder",
+      "areaId": "johto:ice-path",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "note": "Head west toward the final ladder; the optional Iron and hidden Revive use a separate boulder detour. Reach the southeast part of 1F before helping the Kimono Girl. The ice slide is not plotted.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -14443,6 +14691,248 @@
       ],
       "status": "guide-order",
       "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
+    },
+    {
+      "before": "radio-disguise",
+      "after": "johto-radio-first-up-1",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-radio-first-up-1",
+      "after": "johto-radio-first-up-2",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-radio-first-up-2",
+      "after": "johto-radio-first-up-3",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-radio-first-up-3",
+      "after": "johto-radio-first-up-4",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-basement-key",
+      "after": "johto-tunnel-basement-stairs",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-tunnel-rival",
+      "after": "johto-tunnel-warehouse-door",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-tunnel-card",
+      "after": "johto-radio-return-up-1",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-radio-return-up-1",
+      "after": "johto-radio-return-up-2",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-radio-return-up-2",
+      "after": "johto-radio-return-east",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-radio-proton",
+      "after": "johto-radio-east-up-5",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-waterfall",
+      "after": "johto-ice-first-ladder",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-ice-first-ladder",
+      "after": "johto-ice-boulder-ladder",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-ice-boulder-ladder",
+      "after": "johto-ice-center-ladder",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-ice-center-ladder",
+      "after": "johto-ice-east-ladder",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-ice-east-ladder",
+      "after": "johto-ice-return-b1",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-ice-return-b1",
+      "after": "johto-ice-final-ladder",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-radio-first-up-4",
+      "after": "radio-petrel",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-tunnel-basement-stairs",
+      "after": "johto-tunnel-rival",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-tunnel-warehouse-door",
+      "after": "johto-tunnel-card",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-radio-return-east",
+      "after": "johto-radio-proton",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-radio-east-up-5",
+      "after": "johto-radio-ariana",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "johto-ice-final-ladder",
+      "after": "johto-ice-kimono",
+      "sourceIds": [
+        "playthrough",
+        "johto-ice-radio-2018",
+        "johto-ice-radio-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
     }
   ],
   "storyRequirements": [
