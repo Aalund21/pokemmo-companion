@@ -1152,3 +1152,42 @@ test('reviewed story stairs reach Sprout Tower, Cave of Origin and Canalave Libr
   const m=rooms[ids.at(-2)].markers.find(x=>String(x.target)===ids.at(-1));m.conditional=true;assert.equal(await V.planGuideEntranceConnection({...args,targets}),null);delete m.conditional;
  }
 });
+
+test('Bell Tower verifies twelve specific source-facing portals and only four immediate-prior walking legs',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),fs=require('node:fs'),ref=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'))('Bell Tower','Johto');
+ const region='IPKE',directory={unit:32,names:{111:'Bell Tower · 1F',332:'Bell Tower · 2F',333:'Bell Tower · 3F',334:'Bell Tower · 4F',335:'Bell Tower · 5F',336:'Bell Tower · 6F',337:'Bell Tower · 7F',338:'Bell Tower · 8F',339:'Bell Tower · 9F',341:'Bell Tower · 10F',340:'Bell Tower · Roof'},groups:{'Bell Tower':['111','332','333','334','335','336','337','338','339','341','340']}};
+ const rows=[
+ ['bell-tower-up-1f','111','w1',9,8,'332','w0',9,8,false],
+ ['bell-tower-up-2f','332','w1',15,25,'333','w0',15,25,true],
+ ['bell-tower-up-3f','333','w1',24,8,'334','w0',24,8,false],
+ ['bell-tower-up-4f','334','w1',6,8,'335','w0',6,8,false],
+ ['bell-tower-up-5f','335','w3',13,25,'336','w0',13,25,false],
+ ['bell-tower-up-6f','336','w1',6,19,'337','w0',6,19,false],
+ ['bell-tower-up-7f','337','w1',15,26,'338','w0',7,12,false],
+ ['bell-tower-8f-south-panel','338','w1',7,20,'339','w1',20,7,false],
+ ['bell-tower-9f-west-panel','339','w0',6,12,'338','w4',23,17,true],
+ ['bell-tower-8f-central-panel','338','w2',16,9,'339','w2',18,15,false],
+ ['bell-tower-up-9f','339','w6',12,17,'341','w0',11,17,true],
+ ['bell-tower-up-10f','341','w1',15,25,'340','w0',15,24,true]];
+ const rooms=Object.fromEntries(Object.keys(directory.names).map(id=>[id,{bounds:[0,0,1,1],cells:[{x:0,z:0}],complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(1024,3).toString('base64'),markers:[]}]));
+ const door=(key,x,z,target,arrival,rev)=>({key,type:'warp',status:'linked',x,z,target:Number(target),arrival,target_warp:Number(rev.slice(1)),reciprocal:true});
+ for(const [id,from,key,x,z,to,rev,xx,zz] of rows){rooms[from].markers.push(door(key,x,z,to,[xx,zz],rev));rooms[to].markers.push(door(rev,xx,zz,from,[x,z],key));}
+ const client={async section(code,id,sha){assert.equal(code,region);assert.equal(sha,release);return {section:rooms[id]}}};
+ let prior=null;
+ for(const [id,from,key,x,z,to,rev,xx,zz,walk] of rows){
+  const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits',id]));
+  assert.equal(goal.section,from);assert.equal(goal.target,to);assert.equal(goal.key,key);assert.equal(goal.routeId,ref.routeId);
+  const args={client,region,release,directory,targets:{goal,prior,hasPrior:!!prior},matcher:Q.guideWarpMarker,objectiveMatcher:Q.guideObjectiveMarker},result=await V.verifyGuideExitTargets(args);assert.equal(result.exitRelease,release);assert.equal(!!result.priorExitEntry,walk);
+  const end=Q.guideObjectiveMarker(goal,from,rooms[from].markers);assert.equal(end.x,x);assert.equal(end.z,z);
+  assert.equal(!!end.referenceMapOnly,!walk);
+  if(walk){
+   const start=Q.guideWarpMarker(result.priorExitEntry.entry,rooms[from].markers);assert(start);assert(V.guideReferenceWalk(rooms[from],32,start,end,{portalEndpoints:true})?.length>1);
+   const unchanged=rooms[from].walkGrid;rooms[from].walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(V.guideReferenceWalk(rooms[from],32,start,end,{portalEndpoints:true}),null);rooms[from].walkGrid=unchanged;
+   for(const targets of [{goal,hasPrior:true},{goal,prior,hasPrior:false},{goal,prior,hasPrior:true,arrival:{}},{goal,prior:{...prior,id:'wrong'},hasPrior:true},{goal,prior:{...prior,goal:{...prior.goal,target_warp:999}},hasPrior:true}])assert.equal((await V.verifyGuideExitTargets({...args,targets})).priorExitEntry,undefined);
+   const source=rooms[prior.section].markers.find(m=>m.key===prior.key);source.target_warp++;assert.equal((await V.verifyGuideExitTargets(args)).priorExitEntry,undefined);source.target_warp--;
+   start.conditional=true;assert.equal((await V.verifyGuideExitTargets(args)).priorExitEntry,undefined);delete start.conditional;
+  }
+  const stale=rooms[to].markers.find(m=>m.key===rev);stale.target_warp++;assert.equal(await V.verifyGuideExitTargets(args),null);stale.target_warp--;
+  prior=goal;
+ }
+});

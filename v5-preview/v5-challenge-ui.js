@@ -171,6 +171,18 @@ function guideSteps(r,run,o,ctx,q,g){
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
+ "bell-tower-up-1f":["bell-tower-ho-oh"],
+ "bell-tower-up-2f":["bell-tower-ho-oh"],
+ "bell-tower-up-3f":["bell-tower-ho-oh"],
+ "bell-tower-up-4f":["bell-tower-ho-oh"],
+ "bell-tower-up-5f":["bell-tower-ho-oh"],
+ "bell-tower-up-6f":["bell-tower-ho-oh"],
+ "bell-tower-up-7f":["bell-tower-ho-oh"],
+ "bell-tower-8f-south-panel":["bell-tower-ho-oh"],
+ "bell-tower-9f-west-panel":["bell-tower-ho-oh"],
+ "bell-tower-8f-central-panel":["bell-tower-ho-oh"],
+ "bell-tower-up-9f":["bell-tower-ho-oh"],
+ "bell-tower-up-10f":["bell-tower-ho-oh"],
  'cold-storage-container-door':['cold-storage-plasma'],
  "dragonspiral-plasma-4f":["dragonspiral-n"],
  "dragonspiral-plasma-6f":["dragonspiral-n"],
@@ -387,6 +399,18 @@ function guideSteps(r,run,o,ctx,q,g){
     'johto-rising-badge':['dragon-den-trial'],
     'johto-elm-master':['johto-rising-badge'],
     'johto-kimono-sequence':['johto-elm-master','johto-rainbow-wing'],
+    "bell-tower-up-1f":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-up-2f":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-up-3f":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-up-4f":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-up-5f":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-up-6f":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-up-7f":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-8f-south-panel":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-9f-west-panel":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-8f-central-panel":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-up-9f":['ecruteak-clear-bell','johto-rainbow-wing'],
+    "bell-tower-up-10f":['ecruteak-clear-bell','johto-rainbow-wing'],
     'bell-tower-ho-oh':['ecruteak-clear-bell','johto-rainbow-wing'],
     'johto-tohjo-cross':['bell-tower-ho-oh']};
    if(!observed.has(row.id)&&(prerequisites[row.id]||[]).some(x=>!observed.has(x)))continue;

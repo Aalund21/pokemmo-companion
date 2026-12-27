@@ -1168,10 +1168,22 @@ async function johtoOpeningWorkflow(page,origin){
  await open('Blackthorn City');await mark(/Clair/);await open("Dragon's Den");await mark(/shrine trial/);await mark(/Rising Badge/);await open('Blackthorn City');await open('Route 45');await open('Route 46');await open('Route 29');await open('New Bark Town');await mark(/Master Ball/);
  await open('Route 29');await open('Cherrygrove City');await open('Route 30');await open('Route 31');await open('Violet City');await open('Route 36');await open('Route 37');await open('Ecruteak City');
  assert.match(await status.innerText(),/Kimono Girl challenge/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
- await mark(/complete Kimono Girl challenge/);await mark(/Clear Bell/);await open('Bellchime Trail');await open('Bell Tower');await mark(/Ho-Oh boss encounter/);
+ await mark(/complete Kimono Girl challenge/);await mark(/Clear Bell/);await open('Bellchime Trail');await open('Bell Tower');
+ const bellSteps=[
+  ['Climb from Bell Tower 1F','bell-tower-up-1f'],['Climb from Bell Tower 2F','bell-tower-up-2f'],['Cross the ramps on 3F','bell-tower-up-3f'],['Take the northwest ladder on 4F','bell-tower-up-4f'],['Cross the 5F jumping platforms','bell-tower-up-5f'],['Take the southwest ladder on 6F','bell-tower-up-6f'],['Reach the 8F warp-panel maze','bell-tower-up-7f'],['Enter the southern 8F warp panel','bell-tower-8f-south-panel'],['Use the western warp panel on 9F','bell-tower-9f-west-panel'],['Use the north-central warp panel on 8F','bell-tower-8f-central-panel'],['Take the final 9F ladder','bell-tower-up-9f'],['Cross the last bridge to the roof','bell-tower-up-10f']
+ ];
+ let priorBell=null;
+ for(const [title,id] of bellSteps){
+  assert.match(await status.innerText(),new RegExp(title));
+  const frame=main.locator('.guide-map-frame iframe'),url=new URL(await frame.getAttribute('src'),origin);
+  assert.equal(url.searchParams.get('goal'),JSON.stringify(['johto:bell-tower','exits',id]));
+  if(priorBell)assert.equal(url.searchParams.get('fromGoal'),JSON.stringify(['johto:bell-tower','exits',priorBell]));
+  await mark(new RegExp(title));priorBell=id;
+ }
+ await mark(/Ho-Oh boss encounter/);
  await open('Bellchime Trail');await open('Ecruteak City');await open('Route 37');await open('Route 36');await open('Violet City');await open('Route 31');await open('Route 30');await open('Cherrygrove City');await open('Route 29');await open('New Bark Town');await open('Route 27');await open('Tohjo Falls');await mark(/Reach Tohjo Falls east exit/);await open('Route 27');await open('Route 26');await open('Pokémon League Reception Gate');await open('Victory Road');await mark(/Rock Climb/);await mark(/Rival Silver/);await open('Indigo Plateau');
  const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);
- assert.equal(count,66);
+ assert.equal(count,78);
  const start=steps.getByRole('button',{name:'Start attempt',exact:true});
  page.once('dialog',d=>d.accept());await start.click();await mark(/Elite Four Will/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),count);

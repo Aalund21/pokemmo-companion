@@ -616,6 +616,11 @@
       "type": "community-reference",
       "url": "https://www.pikammo.fr/Pokemmo/en/locations/twinleaf-town",
       "label": "PikaMMO Twinleaf Town item location"
+    },
+    "bell-tower-walkthrough": {
+      "type": "community-guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "label": "PokeMMO Bell Tower walkthrough"
     }
   },
   "objectives": [
@@ -7205,6 +7210,174 @@
       "note": "Enter the warehouse at the southwest of Cold Storage. Start from the far west side of the ice, sliding north then east. If collecting Scald, detour south and back north. Next slide west, north, east; continue east past the workers. On the second ice patch go east, north, west, then south. Follow the corridor north, then turn west at the Super Potion to enter the shipping container. Use the marked original doorway; the slide path is reference text, not verified tile navigation.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-up-1f",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "After receiving the Clear Bell, enter Bell Tower and take the northwest ladder. Confirm reaching 2F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-up-2f",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "Move along the walkway toward the southern ladder from the arrival point and ascend to 3F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-up-3f",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "Use the raised platforms and ramps to reach the northeast ladder leading to 4F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-up-4f",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "Cross the westward ramps to the northwest ladder. The other ladders are optional item detours; this one continues toward the roof.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-up-5f",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "Use the eastern ramps, turn south, then west once when the path permits. Continue south along the eastern line of ramps toward the south-central ladder.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-up-6f",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "Follow the walkway around the perimeter to the southwest ladder and ascend to 7F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-up-7f",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "Cross the ramps eastward and take the southward path to the ladder. The other panels can lead to optional item platforms.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-8f-south-panel",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "From the ladder arrival, go south to the marked glowing panel, which leads to the northern 9F platform.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-9f-west-panel",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "Follow the platform westward, passing the HP Up area, and enter the marked western glowing panel to return to a different part of 8F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-8f-central-panel",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "Follow this platform toward the next glowing panel in the north-central part of the floor. It leads to the central 9F ladder platform.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-up-9f",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "From the central 9F arrival platform, follow it to the ladder leading up to 10F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "bell-tower-up-10f",
+      "areaId": "johto:bell-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "note": "Follow the final walkway and climb the rooftop ladder. Speak to the Kimono Girls for the story encounter; Ho-Oh is the following battle step.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -12321,6 +12494,136 @@
       ],
       "status": "guide-order",
       "note": "Reviewed warehouse approach before the original container battle. Observation does not award battle credit or access."
+    },
+    {
+      "before": "ecruteak-clear-bell",
+      "after": "bell-tower-up-1f",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-up-1f",
+      "after": "bell-tower-up-2f",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-up-2f",
+      "after": "bell-tower-up-3f",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-up-3f",
+      "after": "bell-tower-up-4f",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-up-4f",
+      "after": "bell-tower-up-5f",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-up-5f",
+      "after": "bell-tower-up-6f",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-up-6f",
+      "after": "bell-tower-up-7f",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-up-7f",
+      "after": "bell-tower-8f-south-panel",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-8f-south-panel",
+      "after": "bell-tower-9f-west-panel",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-9f-west-panel",
+      "after": "bell-tower-8f-central-panel",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-8f-central-panel",
+      "after": "bell-tower-up-9f",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-up-9f",
+      "after": "bell-tower-up-10f",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "bell-tower-up-10f",
+      "after": "bell-tower-ho-oh",
+      "sourceIds": [
+        "playthrough",
+        "bell-tower-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
     }
   ],
   "storyRequirements": [
