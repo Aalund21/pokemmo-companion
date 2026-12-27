@@ -419,7 +419,7 @@ test('reviewed regional corridors include exact Sinnoh pickup rooms and forward 
    rooms[ids[i]].section.markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});
    rooms[ids[i+1]].section.markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});
   }
-  const descriptor=(spec,section)=>({id:spec.id,key:spec.key,script:spec.script,section,kind:spec.kind,expected:spec.expected,area,region:region==='CPUE'?'Sinnoh':'Hoenn'});
+  const descriptor=(spec,section)=>({id:spec.id,key:spec.key,script:spec.script,section,kind:spec.kind,expected:spec.expected,area,region:region==='CPUE'?'Sinnoh':region==='BPRE'?'Kanto':'Hoenn'});
   rooms[ids[0]].section.markers.push(first.marker);rooms[ids.at(-1)].section.markers.push(last.marker);
   const client={async section(code,id,sha){assert.equal(code,region);assert.equal(sha,release);return rooms[id]}};
   return {rooms,opts:{client,region,release,directory,targets:{prior:descriptor(first,ids[0]),goal:descriptor(last,ids.at(-1))},matcher:Q.guideObjectiveMarker}};
@@ -434,7 +434,13 @@ test('reviewed regional corridors include exact Sinnoh pickup rooms and forward 
  rooms['295'].section.markers=orig;rooms['295'].section.walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuidePortalConnection(opts),null);
  rooms['295'].section.walkGrid=grid;assert.equal(await V.planGuidePortalConnection({...opts,directory:{...opts.directory,names:{...opts.directory.names,'295':'Wrong room'}}}),null);
  assert.equal(await V.planGuidePortalConnection({...opts,targets:{...opts.targets,prior:{...opts.targets.prior,id:'not-reviewed'}}}),null);
- const trainer=(id,x,z)=>({id:'npc:hoenn:ever-grande-city:'+id,key:'object0',script:'unresolved',kind:'trainers',expected:'interaction',marker:{type:'object',key:'object0',script:'unresolved',x,z,referenceCandidate:true,referenceArea:'Ever Grande City',referenceKind:'interaction',referenceTrainer:true,nativeFacingMode:'fixed movement type',nativeInitialFacing:'south'}});
+ const shipItem=(id,key,x,z)=>{const r=item(id,key,x,z);r.marker.referenceArea='S.S. Anne';return r;};
+ const ship=fixture('BPRE',1,'S.S. Anne',['1_13','1_5','1_6','1_19'],['S.S. Anne · 1F room 2','S.S. Anne · 1F corridor','S.S. Anne · 2F corridor','S.S. Anne · 2F room 2'],[[['w0',2,1],['w7',8,10]],[['w0',3,8],['w0',2,2]],[['w4',10,10],['w0',4,7]]],shipItem('tm-submission-1','object3',5,7),shipItem('stardust-10','object2',3,3));
+ const shipRoute=await V.planGuidePortalConnection(ship.opts);assert(shipRoute&&!shipRoute.partial);assert.deepEqual(shipRoute.rooms.map(x=>x.section),['1_13','1_5','1_6','1_19']);
+ const reverseShip=await V.planGuidePortalConnection({...ship.opts,targets:{prior:ship.opts.targets.goal,goal:ship.opts.targets.prior}});assert(reverseShip&&!reverseShip.partial);assert.deepEqual(reverseShip.rooms.map(x=>x.section),['1_19','1_6','1_5','1_13']);
+ const shipDoor=ship.rooms['1_5'].section.markers.find(m=>m.key==='w0');shipDoor.conditional=true;assert.equal(await V.planGuidePortalConnection(ship.opts),null);delete shipDoor.conditional;
+ ship.rooms['1_6'].section.walkGrid=Buffer.alloc(24*24).toString('base64');assert.equal(await V.planGuidePortalConnection(ship.opts),null);
+  const trainer=(id,x,z)=>({id:'npc:hoenn:ever-grande-city:'+id,key:'object0',script:'unresolved',kind:'trainers',expected:'interaction',marker:{type:'object',key:'object0',script:'unresolved',x,z,referenceCandidate:true,referenceArea:'Ever Grande City',referenceKind:'interaction',referenceTrainer:true,nativeFacingMode:'fixed movement type',nativeInitialFacing:'south'}});
  const hoenn=fixture('BPEE',1,'Ever Grande City',['16_0','16_5','16_1'],['Ever Grande City · section 16_0','Ever Grande City · section 16_5','Ever Grande City · section 16_1'],[[['w1',6,2],['w0',5,12]],[['w1',5,2],['w0',6,13]]],trainer('elite-four-sidney',8,8),trainer('elite-four-phoebe',8,8));
  q=await V.planGuidePortalConnection(hoenn.opts);assert.deepEqual(q?.rooms.map(x=>x.section),['16_0','16_5','16_1']);
  assert.equal(await V.planGuidePortalConnection({...hoenn.opts,targets:{goal:hoenn.opts.targets.prior,prior:hoenn.opts.targets.goal}}),null);
@@ -1109,6 +1115,8 @@ test('reviewed story stairs reach Sprout Tower, Cave of Origin and Canalave Libr
  const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
  const lookup=require('../beta-npc-references.cjs').createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
  const specs=[
+  {name:'Slowpoke Well',region:'Johto',code:'IPKE',unit:32,ids:['74','114','177'],labels:{'74':'Azalea Town','114':'Slowpoke Well · Entrance','177':'Slowpoke Well · B1F'},groups:{'Azalea Town':['74'],'Slowpoke Well':['114','177']},doors:[[['w7',433,454],['w0',17,5]],[['w1',11,6],['w0',42,27]]],goal:['trainers','npc:johto:slowpoke-well:proton'],priors:[['items','ball']],arrival:true},
+  {name:'S.S. Anne',region:'Kanto',code:'BPRE',unit:1,ids:['1_4','1_5','1_6'],labels:{'1_4':'S.S. Anne · Exterior','1_5':'S.S. Anne · 1F corridor','1_6':'S.S. Anne · 2F corridor'},groups:{'S.S. Anne':['1_4','1_5','1_6']},doors:[[['w2',32,14],['w2',19,1]],[['w0',3,8],['w0',2,2]]],goal:['trainers','npc:kanto:s-s-anne:rival-gary-17'],priors:[]},
   {name:'Sprout Tower',region:'Johto',code:'IPKE',unit:32,ids:['73','110','155','110','155','156'],labels:{'73':'Violet City','110':'Sprout Tower · 1F','155':'Sprout Tower · 2F','156':'Sprout Tower · 3F'},groups:{'Violet City':['73'],'Sprout Tower':['110','155','156']},doors:[[['w5',487,228],['w0',15,28]],[['w1',10,15],['w0',11,14]],[['w1',24,9],['w2',24,9]],[['w3',6,16],['w2',6,16]],[['w3',15,27],['w0',15,27]]],goal:['trainers','npc:johto:sprout-tower:elder-li'],priors:[['items','parlyz-heal'],['items','x-accuracy']]},
   {name:'Cave of Origin',region:'Hoenn',code:'BPEE',unit:1,ids:['0_7','24_37','24_38','24_42'],labels:{'0_7':'Sootopolis City','24_37':'Cave of Origin · Entrance','24_38':'Cave of Origin · 1F','24_42':'Cave of Origin · B1F'},groups:{'Sootopolis City':['0_7'],'Cave of Origin':['24_37','24_38','24_42']},doors:[[['w3',31,16],['w0',9,20]],[['w1',9,5],['w0',11,17]],[['w1',14,5],['w0',9,3]]],goal:['npcs','interaction:hoenn:cave-of-origin:wallace-sky-pillar'],priors:[]},
   {name:'Canalave City',region:'Sinnoh',code:'CPUE',unit:32,ids:['35','33','38','39','40'],labels:{'35':'Canalave City · Gym','33':'Canalave City','38':'Canalave Library · 1F','39':'Canalave Library · 2F','40':'Canalave Library · 3F'},groups:{'Canalave City':['33','35'],'Canalave Library':['38','39','40']},doors:[[['w0',16,27],['w0',39,731]],[['w3',37,718],['w0',11,11]],[['w1',11,4],['w0',4,4]],[['w1',11,4],['w0',4,3]]],goal:['npcs','interaction:sinnoh:canalave-city:rowan'],priors:[['trainers','npc:sinnoh:canalave-city:gym-leader-byron']]}
@@ -1133,6 +1141,11 @@ test('reviewed story stairs reach Sprout Tower, Cave of Origin and Canalave Libr
    if(prior?.kind==='trainers'){assert(j.rooms[0].storySourceCue&&j.rooms[1].storyPortalCue);assert.equal(j.rooms[0].walkSupported,false);assert.equal(j.rooms[1].walkSupported,false);assert(j.rooms.slice(2,-1).every(r=>r.walkSupported));}
    else assert(j.rooms.slice(0,-1).every(r=>r.walkSupported));
    for(const r of j.rooms.slice(1)){const m=Q.guideWarpMarker(r.incomingPortal,rooms[r.incomingSection].markers);assert.equal(V.guideJourneyRoom(j,r.section,{from:r.incomingSection,marker:m},false,Q.guideWarpMarker),r);}
+  }
+  if(q.arrival){
+   const arrival=Q.guideObjectiveDescriptor(lookup('Azalea Town','Johto'),JSON.stringify(['johto:azalea-town','exits','handoff:johto:slowpoke-well']));
+   assert((await V.planGuideEntranceConnection({...args,targets:{goal,arrival}}))?.rooms[0].walkSupported);
+   for(const invalid of [{...arrival,id:'bogus'},{...arrival,region:'Sinnoh'},{...arrival,target:'181'},{...arrival,goal:{...arrival.goal,x:432}}])assert.equal(await V.planGuideEntranceConnection({...args,targets:{goal,arrival:invalid}}),null);
   }
   const targets={goal};assert.equal(await V.planGuideEntranceConnection({...args,targets:{goal,hasPrior:true}}),null);
   const target=rooms[goal.section].markers.find(m=>m.key===goal.key);target.x++;assert.equal(await V.planGuideEntranceConnection({...args,targets}),null);target.x--;
