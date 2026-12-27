@@ -171,6 +171,15 @@ function guideSteps(r,run,o,ctx,q,g){
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
+ "mansion-main-stairs":["mansion-secret-key","kanto-blaine-win"],
+ "mansion-north-stairs":["mansion-secret-key","kanto-blaine-win"],
+ "mansion-west-drop":["mansion-secret-key","kanto-blaine-win"],
+ "mansion-basement-stairs":["mansion-secret-key","kanto-blaine-win"],
+ "victory-road-first-ladder":["kanto-victory-road-cross","kanto-first-elite-four"],
+ "victory-road-second-ladder":["kanto-victory-road-cross","kanto-first-elite-four"],
+ "victory-road-boulder-drop":["kanto-victory-road-cross","kanto-first-elite-four"],
+ "victory-road-return-ladder":["kanto-victory-road-cross","kanto-first-elite-four"],
+ "victory-road-final-ladder":["kanto-victory-road-cross","kanto-first-elite-four"],
  "silph-card-panel-out":["silph-card-key","silph-gary","silph-giovanni"],
  "silph-card-panel-back":["silph-card-key","silph-gary","silph-giovanni"],
  "silph-card-exit-panel":["silph-gary","silph-giovanni"],
