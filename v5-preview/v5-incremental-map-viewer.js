@@ -647,6 +647,25 @@
   if(a.markers.filter(m=>m.key===door.key).length!==1||b.markers.filter(m=>m.key===back.key).length!==1||!unconditionalGuideDoor(door)||!unconditionalGuideDoor(back))return null;
   return [door,back];
  }
+ // Shared exact portal loader for source-reviewed ordered corridors.
+ // Different story specifications retain their own scope and endpoint
+ // checks. The loader only validates release-bound room geometry and the
+ // precisely named reciprocal portals; it never chooses a route.
+ async function loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher,ids,expectedDoors,unit}){
+  if(!Array.isArray(ids)||ids.length<2||!Array.isArray(expectedDoors)||expectedDoors.length!==ids.length-1||![1,32].includes(unit)||!warpMatcher||signal?.aborted)return null;
+  const unique=[...new Set(ids)],result=await Promise.all(unique.map(id=>client.section(region,id,release,signal)));
+  if(signal?.aborted||!result.every(r=>r.section?.complete_terrain===true))return null;
+  const sections=new Map(unique.map((id,i)=>[id,result[i].section])),doors=[];
+  const exact=(from,to,side,other)=>{
+   const [key,x,z]=side,s=sections.get(from),m=warpMatcher({key,x,z,target:to,arrival:other.slice(1),strictReciprocal:true},s.markers);
+   return m&&unconditionalGuideDoor(m)&&s.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length===1&&warpHitBox(m,s,directory.names,unit)?m:null;
+  };
+  for(let i=0;i<ids.length-1;i++){
+   const [a,b]=expectedDoors[i],door=exact(ids[i],ids[i+1],a,b),back=exact(ids[i+1],ids[i],b,a);
+   if(!door||!back)return null;doors.push([door,back]);
+  }
+  return {sections,doors};
+ }
  // A source-reviewed through-route can revisit a floor through distinct
  // reciprocal stairs. Never select a segment from the floor ID alone.
  // PokeMMO four-ladder route: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/
@@ -682,18 +701,8 @@
   if(prior&&(!item||!objectiveMatcher||prior.key!==item[0])||!prior&&targets.hasPrior)return null;
   if(goal.section!==last||goal.target!==outside||goal.exitName!==spec.outside||goal.key!==spec.doors.at(-1)[0][0]||!group||group.name!==(spec.group||spec.area)||!outGroup||outGroup.name!==spec.outside||!inGroup||inGroup.name!==(spec.entryOutside||spec.outside)||group.ids.includes(outside)||group.ids.includes(startOutside)||!ids.slice(1,-1).every(id=>group.ids.includes(id)&&!outGroup.ids.includes(id)&&!inGroup.ids.includes(id))||!unique.every(id=>directory.names[id]===spec.labels[id]))return null;
   try{
-   const result=await Promise.all(unique.map(id=>client.section(region,id,release,signal)));
-   if(signal?.aborted||!result.every(r=>r.section?.complete_terrain===true))return null;
-   const sections=new Map(unique.map((id,i)=>[id,result[i].section])),doors=[];
-   function exactDoor(from,to,side,other){
-    const [key,x,z]=side,s=sections.get(from),m=matcher({key,x,z,target:to,arrival:other.slice(1),strictReciprocal:true},s.markers);
-    return m&&unconditionalGuideDoor(m)&&s.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length===1&&warpHitBox(m,s,directory.names,spec.unit)?m:null;
-   }
-   for(let i=0;i<ids.length-1;i++){
-    const [a,b]=spec.doors[i],door=exactDoor(ids[i],ids[i+1],a,b),back=exactDoor(ids[i+1],ids[i],b,a);
-    if(!door||!back)return null;
-    doors.push([door,back]);
-   }
+   const sequence=await loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher:matcher,ids,expectedDoors:spec.doors,unit:spec.unit});
+   if(!sequence)return null;const {sections,doors}=sequence;
    if(matcher({...goal.goal,strictReciprocal:true},sections.get(last).markers)!==doors.at(-1)[0]||matcher({...goal.reciprocal,strictReciprocal:true},sections.get(outside).markers)!==doors.at(-1)[1])return null;
    const rooms=[],start=prior?2:1;
    for(let i=start;i<ids.length-1;i++){
@@ -729,17 +738,8 @@
   const ids=spec.ids,unique=[...new Set(ids)],group=referenceGroup(directory,'24_7');
   if(!group||group.name!=='Granite Cave'||referenceGroup(directory,'0_21')?.name!=='Route 106'||group.ids.includes('0_21')||!ids.slice(1).every(id=>group.ids.includes(id))||!unique.every(id=>directory.names[id]===spec.labels[id]))return null;
   try{
-   const result=await Promise.all(unique.map(id=>client.section(region,id,release,signal)));
-   if(signal?.aborted||!result.every(r=>r.section?.complete_terrain===true))return null;
-   const sections=new Map(unique.map((id,i)=>[id,result[i].section])),doors=[];
-   const exactDoor=(from,to,side,other)=>{
-    const [key,x,z]=side,s=sections.get(from),m=warpMatcher({key,x,z,target:to,arrival:other.slice(1),strictReciprocal:true},s.markers);
-    return m&&unconditionalGuideDoor(m)&&s.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length===1&&warpHitBox(m,s,directory.names,1)?m:null;
-   };
-   for(let i=0;i<ids.length-1;i++){
-    const [a,b]=spec.doors[i],door=exactDoor(ids[i],ids[i+1],a,b),back=exactDoor(ids[i+1],ids[i],b,a);
-    if(!door||!back)return null;doors.push([door,back]);
-   }
+   const sequence=await loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher,ids,expectedDoors:spec.doors,unit:1});
+   if(!sequence)return null;const {sections,doors}=sequence;
    const start=p?p[7]:1,first=p?matcher(prior,ids[start],sections.get(ids[start]).markers):null,last=matcher(goal,'24_10',sections.get('24_10').markers);
    if(p&&!graniteObjectiveMarker(first,p)||!graniteObjectiveMarker(last,spec.goal))return null;
    const rooms=[];
@@ -783,21 +783,12 @@
   const goal=targets.goal,prior=targets.prior,spec=storyEntrySpec(region,goal),p=spec?.priorItems&&prior&&own(spec.priorItems,prior.id)?spec.priorItems[prior.id]:null;
   const city=spec?.cityPrior&&prior?.id===spec.cityPrior.id?spec.cityPrior:null,expectedPrior=p||city;
   if(!spec||!validRelease(release)||directory.unit!==spec.unit||!warpMatcher||targets.arrival||targets.leagueEntry||!prior&&targets.hasPrior||prior&&(!expectedPrior||prior.kind!==(city?'trainers':'items')||prior.region!==goal.region||prior.area!==goal.area||prior.section!==expectedPrior.section||prior.key!==expectedPrior.key||prior.script!==expectedPrior.script||prior.expected!==(city?'interaction':'item')))return null;
-  const ids=city?[city.section,...spec.ids]:spec.ids,unique=[...new Set(ids)],group=referenceGroup(directory,spec.ids[1]),outside=referenceGroup(directory,spec.ids[0]);
+  const ids=city?[city.section,...spec.ids]:spec.ids,group=referenceGroup(directory,spec.ids[1]),outside=referenceGroup(directory,spec.ids[0]);
   if(!group||group.name!==spec.group||outside?.name!==spec.outside||group.ids.includes(spec.ids[0])||!spec.ids.slice(1).every(id=>group.ids.includes(id)&&!outside.ids.includes(id))||!spec.ids.every(id=>directory.names[id]===spec.labels[id])||city&&(directory.names[city.section]!==city.labelRoom||referenceGroup(directory,city.section)?.name!==spec.outside||group.ids.includes(city.section)))return null;
   try{
-   const result=await Promise.all(unique.map(id=>client.section(region,id,release,signal)));
-   if(signal?.aborted||!result.every(r=>r.section?.complete_terrain===true))return null;
-   const sections=new Map(unique.map((id,i)=>[id,result[i].section])),doors=[];
-   const exact=(from,to,side,other)=>{
-    const [key,x,z]=side,s=sections.get(from),m=warpMatcher({key,x,z,target:to,arrival:other.slice(1),strictReciprocal:true},s.markers);
-    return m&&unconditionalGuideDoor(m)&&s.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length===1&&warpHitBox(m,s,directory.names,spec.unit)?m:null;
-   };
    const expectedDoors=city?[city.door,...spec.doors]:spec.doors;
-   for(let i=0;i<ids.length-1;i++){
-    const [a,b]=expectedDoors[i],door=exact(ids[i],ids[i+1],a,b),back=exact(ids[i+1],ids[i],b,a);
-    if(!door||!back)return null;doors.push([door,back]);
-   }
+   const sequence=await loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher,ids,expectedDoors,unit:spec.unit});
+   if(!sequence)return null;const {sections,doors}=sequence;
    const start=city?0:p?p.index:1,first=expectedPrior?matcher(prior,ids[start],sections.get(ids[start]).markers):null,last=matcher(goal,ids.at(-1),sections.get(ids.at(-1)).markers);
    if(expectedPrior&&!storyEntryMarker(first,expectedPrior,!city)||!storyEntryMarker(last,spec.end))return null;
    const rooms=[];
