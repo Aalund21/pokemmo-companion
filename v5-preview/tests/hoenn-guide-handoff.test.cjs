@@ -46,7 +46,9 @@ test('Hoenn actual Guide complete storyline through Wallace keeps repeated visit
  mark('lilycove-city','hoenn-lilycove-center');handoff('lilycove-city','route-121');handoff('route-121','route-122');handoff('route-122','mt-pyre');
  mark('mt-pyre','hoenn-pyre-aqua');mark('mt-pyre','pyre-magma-emblem');handoff('mt-pyre','route-122');handoff('route-122','lavaridge-town',true);
  for(const [a,b] of [['lavaridge-town','route-112'],['route-112','mt-chimney'],['mt-chimney','jagged-pass'],['jagged-pass','magma-hideout']])handoff(a,b);
- mark('magma-hideout','hoenn-magma-approach');mark('magma-hideout','magma-maxie');handoff('magma-hideout','jagged-pass');handoff('jagged-pass','slateport-city',true);
+ for(const id of ["magma-hideout-first-door","magma-hideout-second-door","magma-hideout-maxie-door"])mark('magma-hideout',id);mark('magma-hideout','hoenn-magma-approach');
+ const magmaHistory=h,magmaKeys=new Set(["magma-hideout-first-door","magma-hideout-second-door","magma-hideout-maxie-door"].map(id=>JSON.stringify(['hoenn:magma-hideout','guide-action',id])));h=h.filter(x=>!magmaKeys.has(x.objective));profile.drafts.storyEvidenceV5=h;assert.equal(first('magma-hideout').action.key,JSON.stringify(['hoenn:magma-hideout','trainers','npc:hoenn:magma-hideout:maxie-18']));h=magmaHistory;profile.drafts.storyEvidenceV5=h;
+ mark('magma-hideout','magma-maxie');handoff('magma-hideout','jagged-pass');handoff('jagged-pass','slateport-city',true);
  mark('slateport-city','hoenn-slateport-theft');handoff('slateport-city','lilycove-city',true);handoff('lilycove-city','aqua-hideout');
  for(const id of ["aqua-hideout-down-1f","aqua-hideout-left-panel","aqua-hideout-southeast-panel","aqua-hideout-down-central","aqua-hideout-northeast-panel","aqua-hideout-up-west","aqua-hideout-down-west","aqua-hideout-dock-panel"])mark('aqua-hideout',id);mark('aqua-hideout','hoenn-aqua-approach');const aquaHistory=h,aquaKeys=new Set(["aqua-hideout-down-1f", "aqua-hideout-left-panel", "aqua-hideout-southeast-panel", "aqua-hideout-down-central", "aqua-hideout-northeast-panel", "aqua-hideout-up-west", "aqua-hideout-down-west", "aqua-hideout-dock-panel"].map(id=>JSON.stringify(['hoenn:aqua-hideout','guide-action',id])));
  h=h.filter(x=>!aquaKeys.has(x.objective));profile.drafts.storyEvidenceV5=h;assert.equal(h.length,aquaHistory.length-8);
@@ -74,7 +76,7 @@ test('Hoenn actual Guide complete storyline through Wallace keeps repeated visit
  mark('sootopolis-city','sootopolis-resolution');mark('sootopolis-city','hoenn-waterfall');mark('sootopolis-city','hoenn-juan-win');handoff('sootopolis-city','mossdeep-city',true);
  for(const [a,b] of [['mossdeep-city','route-127'],['route-127','route-128'],['route-128','ever-grande-city'],['ever-grande-city','victory-road']])handoff(a,b);
  mark('victory-road','hoenn-victory-wally');mark('victory-road','hoenn-victory-cross');handoff('victory-road','pokemon-league');handoff('pokemon-league','ever-grande-city');
- assert.equal(h.length,94);
+ assert.equal(h.length,97);
  const league=route('ever-grande-city'),d=L.definition(league);let attempts=[],i=0;
  function event(kind,opponent){attempts=L.apply(attempts,run,league,{kind,opponent,at:++t,eventId:'hoenn-event-'+(++i),note:'Actual attempt event',confirmed:true,rosterConfirmed:true});profile.drafts.leagueAttemptsV5=attempts;}
  assert.equal(first('ever-grande-city').leagueEvent.kind,'start');event('start',null);event('victory',d.elite[0]);event('loss',d.elite[1]);assert.equal(first('ever-grande-city').leagueEvent.kind,'start');assert.equal(F.status(h,attempts,run,routes,'Hoenn',L).ready,false);event('start',null);

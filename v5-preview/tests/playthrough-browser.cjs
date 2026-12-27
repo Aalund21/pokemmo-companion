@@ -949,8 +949,13 @@ async function kantoCorridorWorkflow(page,origin){
  await open('Route 12');await mark(/Clear Route 12 Snorlax/);await open('Route 13');await open('Route 14');await open('Route 15');await open('Fuchsia City');
  await mark(/Koga/);await open('Safari Zone');await mark(/Gold Teeth/);await mark(/Surf/);await open('Fuchsia City');await mark(/Strength/);
  await open('Route 15');await open('Route 14');await open('Route 13');await open('Route 12');await open('Lavender Town');await open('Route 8');await mark(/Give Tea to Saffron guard/);
- await open('Saffron City');await open('Silph Co.');await mark(/Card Key/);await mark(/Rival Gary/);await mark(/Giovanni/);await mark(/Master Ball/);await open('Saffron City');await mark(/Sabrina/);
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),46);
+ await open('Saffron City');await open('Silph Co.');
+ const silphGoal=id=>JSON.stringify(['kanto:silph-co','exits',id]),silphMap=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ for(const [title,id,prior] of [['Reach the southern 5F warp panel','silph-card-panel-out',null],['Return to the Card Key corridor','silph-card-panel-back','silph-card-panel-out']]){const q=await silphMap();assert.equal(q.get('goal'),silphGoal(id));assert.equal(q.get('fromGoal'),prior?silphGoal(prior):null);await mark(new RegExp(title));}
+ const cardKey=JSON.stringify(['kanto:silph-co','items','5f-card-key']),cardMap=await silphMap();assert.equal(cardMap.get('goal'),cardKey);assert.equal(cardMap.get('fromGoal'),silphGoal('silph-card-panel-back'));await mark(/Card Key/);
+ for(const [title,id,prior] of [['Return to the southern panel with the Card Key','silph-card-exit-panel',cardKey],['Return to 5F and use the elevator','silph-card-return-panel',silphGoal('silph-card-exit-panel')],['Use the 3F central-room panel','silph-rival-panel',silphGoal('silph-card-return-panel')]]){const q=await silphMap();assert.equal(q.get('goal'),silphGoal(id));assert.equal(q.get('fromGoal'),prior);await mark(new RegExp(title));}
+ await mark(/Rival Gary/);const boardroom=await silphMap();assert.equal(boardroom.get('goal'),silphGoal('silph-boardroom-panel'));await mark(/Use the second 7F panel/);await mark(/Giovanni/);await mark(/Master Ball/);await open('Saffron City');await mark(/Sabrina/);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),52);
  await open('Route 8');await open('Lavender Town');await open('Route 12');await open('Route 13');await open('Route 14');await open('Route 15');await open('Fuchsia City');
  await open('Route 19');await open('Route 20');await open('Seafoam Islands');await mark(/Reach Seafoam Cinnabar-side exit/);
  await open('Route 20');await open('Cinnabar Island');await open('Pokémon Mansion');await mark(/Secret Key/);await open('Cinnabar Island');await mark(/Blaine/);
@@ -959,7 +964,7 @@ async function kantoCorridorWorkflow(page,origin){
  const start=steps.getByRole('button',{name:'Start attempt',exact:true});
  page.once('dialog',d=>d.accept());await start.click();await mark(/Lorelei/);
  page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),52);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),58);
  page.once('dialog',d=>d.accept());await start.click();
  const leagueNames=[/Lorelei/,/Bruno/,/Agatha/,/Lance/,/Champion Gary/],leagueIds=["elite-four-lorelei-area", "elite-four-bruno-area", "elite-four-agatha-area", "elite-four-lance-area", "champion-gary-area"];
  for(let i=0;i<leagueNames.length;i++){
@@ -970,7 +975,7 @@ async function kantoCorridorWorkflow(page,origin){
   await mark(leagueNames[i]);
  }
  // The completed attempt appends five victories AND one attempt marker; a failed attempt creates neither.
- const completedEvidence=await page.evaluate(()=>V().drafts.storyEvidenceV5.slice(52));
+ const completedEvidence=await page.evaluate(()=>V().drafts.storyEvidenceV5.slice(58));
  assert.equal(completedEvidence.length,6);
  assert.deepEqual(completedEvidence.slice(0,5).map(x=>[x.kind,x.name,x.source]),[
   ['trainer-victory','Elite Four Lorelei','reviewed-league-attempt'],
@@ -985,7 +990,7 @@ async function kantoCorridorWorkflow(page,origin){
  assert.equal(attemptMarker.source,'reviewed-league-attempt');
  assert.ok(completedEvidence.slice(0,5).every(x=>x.runId===attemptMarker.runId&&x.areaId===attemptMarker.areaId&&x.evidence===attemptMarker.evidence));
  assert.deepEqual(JSON.parse(attemptMarker.objective).slice(0,2),['kanto:indigo-plateau','league-attempt']);
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),58);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),64);
  assert.equal(await page.evaluate(()=>V5RegionalFinale.status(V().drafts.storyEvidenceV5,V().drafts.leagueAttemptsV5,V().drafts.challengeV5.run,V5Routes,'Kanto',V5LeagueAttempts).ready),true);
  assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
 }
@@ -1041,7 +1046,7 @@ async function hoennOpeningWorkflow(page,origin){
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),50);
  console.log('Hoenn Guide through Winona passed at '+page.viewportSize().width+' px');
  await open('Route 120');await open('Route 121');await open('Lilycove City');await mark(/Register Lilycove/);await open('Route 121');await open('Route 122');await open('Mt. Pyre');await mark(/Clear the Mt. Pyre summit approach/);await mark(/Magma Emblem/);
- await open('Route 122');await open('Lavaridge Town');await open('Route 112');await open('Mt. Chimney');await open('Jagged Pass');await open('Magma Hideout');await mark(/Reach Maxie/);await mark(/Maxie/);
+ await open('Route 122');await open('Lavaridge Town');await open('Route 112');await open('Mt. Chimney');await open('Jagged Pass');await open('Magma Hideout');for(const [title,id] of [["Reach the first lower chamber", "magma-hideout-first-door"], ["Continue to the next southern chamber", "magma-hideout-second-door"], ["Take the door toward Maxie", "magma-hideout-maxie-door"]]){const q=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(q.get('goal'),JSON.stringify(['hoenn:magma-hideout','exits',id]));await mark(new RegExp(title));}await mark(/Reach Maxie/);await mark(/Maxie/);
  await open('Jagged Pass');await open('Slateport City');await mark(/submarine theft/);await open('Lilycove City');await open('Aqua Hideout');
  const aquaSteps=[["Reach Aqua Hideout B1F", "aqua-hideout-down-1f"], ["Use the left warp panel", "aqua-hideout-left-panel"], ["Take the southeast warp panel", "aqua-hideout-southeast-panel"], ["Descend at the north-central stairs", "aqua-hideout-down-central"], ["Warp across the submarine floor", "aqua-hideout-northeast-panel"], ["Climb the northwest staircase", "aqua-hideout-up-west"], ["Take the next staircase down", "aqua-hideout-down-west"], ["Warp to the submarine dock", "aqua-hideout-dock-panel"]];
  let priorAqua=null;
@@ -1074,7 +1079,7 @@ async function hoennOpeningWorkflow(page,origin){
  }
  await mark(/Sky Pillar Rayquaza scene/);await open('Route 131');await open('Sootopolis City');await mark(/Sootopolis legendary confrontation/);await mark(/Waterfall/);await mark(/Juan/);
  await open('Mossdeep City');await open('Route 127');await open('Route 128');await open('Ever Grande City');await open('Victory Road');await mark(/Wally/);await mark(/Victory Road north exit/);await open('Pokémon League');await open('Ever Grande City');
- const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,94);
+ const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,97);
  const start=steps.getByRole('button',{name:'Start attempt',exact:true});
  const leagueMap=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
  const leagueTarget=id=>JSON.stringify(['hoenn:ever-grande-city','trainers','npc:hoenn:ever-grande-city:'+id]);

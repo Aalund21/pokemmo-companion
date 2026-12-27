@@ -171,6 +171,15 @@ function guideSteps(r,run,o,ctx,q,g){
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
+ "silph-card-panel-out":["silph-card-key","silph-gary","silph-giovanni"],
+ "silph-card-panel-back":["silph-card-key","silph-gary","silph-giovanni"],
+ "silph-card-exit-panel":["silph-gary","silph-giovanni"],
+ "silph-card-return-panel":["silph-gary","silph-giovanni"],
+ "silph-rival-panel":["silph-gary","silph-giovanni"],
+ "silph-boardroom-panel":["silph-giovanni"],
+ "magma-hideout-first-door":["hoenn-magma-approach","magma-maxie"],
+ "magma-hideout-second-door":["hoenn-magma-approach","magma-maxie"],
+ "magma-hideout-maxie-door":["hoenn-magma-approach","magma-maxie"],
  "warehouse-east-stairs":["sinnoh-galactic-key","sinnoh-hq-looker","sinnoh-hq-cyrus","sinnoh-hq-saturn"],
  "warehouse-up-b1f":["sinnoh-galactic-key","sinnoh-hq-looker","sinnoh-hq-cyrus","sinnoh-hq-saturn"],
  "warehouse-west-panel":["sinnoh-galactic-key","sinnoh-hq-looker","sinnoh-hq-cyrus","sinnoh-hq-saturn"],
@@ -394,6 +403,9 @@ function guideSteps(r,run,o,ctx,q,g){
     'hoenn-lilycove-center':['hoenn-winona-win'],
     'hoenn-pyre-aqua':['hoenn-lilycove-center'],
     'pyre-magma-emblem':['hoenn-pyre-aqua'],
+    "magma-hideout-first-door":["pyre-magma-emblem"],
+    "magma-hideout-second-door":["pyre-magma-emblem"],
+    "magma-hideout-maxie-door":["pyre-magma-emblem"],
     'hoenn-magma-approach':['pyre-magma-emblem'],
     'magma-maxie':['hoenn-magma-approach'],
     'hoenn-slateport-theft':['magma-maxie'],

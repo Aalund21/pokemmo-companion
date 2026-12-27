@@ -129,7 +129,9 @@ test('Fuji to Sabrina: exact independent Snorlax, Safari admission, two gifts, T
  markFirst('fuchsia-city','fuchsia-strength');
  for(const [a,b] of [['fuchsia-city','route-15'],['route-15','route-14'],['route-14','route-13'],['route-13','route-12'],['route-12','lavender-town'],['lavender-town','route-8']])handoff(a,b);
  assert.equal(next(run,'route-8',h),null);markFirst('route-8','kanto-route8-tea');handoff('route-8','saffron-city');handoff('saffron-city','silph-co');
- markFirst('silph-co','silph-card-key');markFirst('silph-co','silph-gary');markFirst('silph-co','silph-giovanni');markFirst('silph-co','kanto-silph-master-ball');
+ for(const id of ["silph-card-panel-out","silph-card-panel-back"])markFirst('silph-co',id);markFirst('silph-co','silph-card-key');
+ for(const id of ["silph-card-exit-panel","silph-card-return-panel","silph-rival-panel"])markFirst('silph-co',id);markFirst('silph-co','silph-gary');markFirst('silph-co','silph-boardroom-panel');markFirst('silph-co','silph-giovanni');markFirst('silph-co','kanto-silph-master-ball');
+ const completeSilph=h,silphKeys=new Set(["silph-card-panel-out", "silph-card-panel-back", "silph-card-exit-panel", "silph-card-return-panel", "silph-rival-panel", "silph-boardroom-panel"].map(id=>JSON.stringify(['kanto:silph-co','guide-action',id])));h=h.filter(x=>!silphKeys.has(x.objective));profile.drafts.storyEvidenceV5=h;assert.equal(h.length,completeSilph.length-6);handoff('silph-co','saffron-city');h=completeSilph;profile.drafts.storyEvidenceV5=h;
  handoff('silph-co','saffron-city');markFirst('saffron-city','kanto-sabrina-win');handoff('saffron-city','route-8');
 });
 test('Sabrina through Champion: sea and cave exits observed, Secret Key and last badges separate, single winning attempt',()=>{
