@@ -7106,6 +7106,105 @@
       "note": "Traverse Victory Road using Rock Climb, Strength, Rock Smash, Surf and Waterfall where needed; confirm when you reach the north exit toward the League.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "dragonspiral-plasma-4f",
+      "areaId": "unova:dragonspiral-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "note": "From the tower entrance, climb the pillars (or use Strength), cross the jumping platforms and reach the floor with Cheren and Brycen. Clear the available Plasma battles on 4F before entering the ring-shaped passage. Confirm reaching the next passage after clearing the story scene; individual enemy positions and exact walking tiles remain unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "dragonspiral-plasma-6f",
+      "areaId": "unova:dragonspiral-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "note": "Continue across the ring-shaped walkways toward the inner ring, jump the platform gap and take the stairs to 6F. Clear the upper Plasma story group and proceed toward the summit stairs. Confirm the actual passage; N’s rooftop dialogue is the following step.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "relic-plasma-b1f",
+      "areaId": "unova:relic-castle",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "note": "Return to Relic Castle from Desert Resort after the Dragonspiral summit. Use the main entrance and follow the edges of the quicksand to the stairs leading down to B1F. Clear the story Grunt if present, then descend through the quicksand. Do not confuse this return with the earlier fossil choice.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "relic-plasma-b2f",
+      "areaId": "unova:relic-castle",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "note": "On B2F of the story return, clear the available Plasma battles before taking the southern quicksand toward B3F. Confirm passing through this floor rather than guessing a particular opponent or tile.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "relic-plasma-b3f",
+      "areaId": "unova:relic-castle",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "note": "On B3F, continue past the available Plasma battles and use the western quicksand toward B4F. Confirm the actual passage; the exact trigger tiles are unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "relic-plasma-b4f",
+      "areaId": "unova:relic-castle",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "note": "On B4F, clear the available Plasma battles and descend through the quicksand to the lower story room. Confirm reaching the final passage; Alder and Ghetsis’s scene is the following step.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "cold-storage-container-door",
+      "areaId": "unova:cold-storage",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "unova-farm-walkthrough-2022",
+        "playthrough"
+      ],
+      "note": "Enter the warehouse at the southwest of Cold Storage. Start from the far west side of the ice, sliding north then east. If collecting Scald, detour south and back north. Next slide west, north, east; continue east past the workers. On the second ice patch go east, north, west, then south. Follow the corridor north, then turn west at the Super Potion to enter the shipping container. Use the marked original doorway; the slide path is reference text, not verified tile navigation.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -12122,6 +12221,106 @@
       ],
       "status": "guide-order",
       "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "icirrus-freeze-badge",
+      "after": "dragonspiral-plasma-4f",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed intermediate story floor; a manual walkthrough observation only, not battle, badge or access credit."
+    },
+    {
+      "before": "dragonspiral-plasma-4f",
+      "after": "dragonspiral-plasma-6f",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed intermediate story floor; a manual walkthrough observation only, not battle, badge or access credit."
+    },
+    {
+      "before": "dragonspiral-plasma-6f",
+      "after": "dragonspiral-n",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed intermediate story floor; a manual walkthrough observation only, not battle, badge or access credit."
+    },
+    {
+      "before": "dragonspiral-n",
+      "after": "relic-plasma-b1f",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed intermediate story floor; a manual walkthrough observation only, not battle, badge or access credit."
+    },
+    {
+      "before": "relic-plasma-b1f",
+      "after": "relic-plasma-b2f",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed intermediate story floor; a manual walkthrough observation only, not battle, badge or access credit."
+    },
+    {
+      "before": "relic-plasma-b2f",
+      "after": "relic-plasma-b3f",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed intermediate story floor; a manual walkthrough observation only, not battle, badge or access credit."
+    },
+    {
+      "before": "relic-plasma-b3f",
+      "after": "relic-plasma-b4f",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed intermediate story floor; a manual walkthrough observation only, not battle, badge or access credit."
+    },
+    {
+      "before": "relic-plasma-b4f",
+      "after": "relic-castle-confrontation",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed intermediate story floor; a manual walkthrough observation only, not battle, badge or access credit."
+    },
+    {
+      "before": "route5-drawbridge-open",
+      "after": "cold-storage-container-door",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed warehouse approach before the original container battle. Observation does not award battle credit or access."
+    },
+    {
+      "before": "cold-storage-container-door",
+      "after": "cold-storage-plasma",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed warehouse approach before the original container battle. Observation does not award battle credit or access."
     }
   ],
   "storyRequirements": [

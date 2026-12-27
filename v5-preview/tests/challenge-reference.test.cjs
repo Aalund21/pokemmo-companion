@@ -646,3 +646,48 @@ test('Unova early Guide names each reported opening stop without inventing acces
   assert.ok(!R.objectives.some(x=>x.id===i));
  }
 });
+
+test('Unova Guide pages through seven reviewed story approaches before the existing scenes without changing saved completion',()=>{
+ const fs=require('node:fs'),C=require('../v5-challenge.js'),A=require('../v5-story-evidence.js'),L=require('../v5-league-attempts.js'),F=require('../v5-regional-finale.js'),M=require('../v5-map-npc-card.js');
+ const lookup=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const ui=fs.readFileSync(path.join(__dirname,'../v5-challenge-ui.js'),'utf8'),block=ui.slice(ui.indexOf('let guidePage=null'),ui.indexOf('function activeGuide(')),profile={drafts:{storyEvidenceV5:[],leagueAttemptsV5:[]}};
+ const guideSteps=new Function('C','R','V5LeagueAttempts','V5RegionalFinale','V5StoryEvidence','V5ChallengeReference','V5Routes','V','access',block+'\nreturn guideSteps;')(C,T,L,F,A,R,routes,()=>profile,()=>null);
+ const now=Date.now(),run=C.newRun({id:'unova-floors',name:'Unova storyline',mode:'story',progression:'flexible',at:now-60000});
+ let h=[],t=run.startedAt;
+ const steps=(r,active=run)=>{const ctx=A.routingContext(h,active,r);return guideSteps(r,active,C.areaObjectives(ctx.run,r,ctx.checks,T,null),ctx,{pokemon:[]},{rows:[]});};
+ const mark=(r,id,active=run)=>{const key=JSON.stringify([r.id,'guide-action',id]),q=C.guideActionTarget(r,key);const input={objective:key,at:++t,confirmed:true,evidence:'Actual passage or scene',kind:'story-action',result:q.result,actionCompleted:true};h=A.record(h,active,r,T,C,input,now);profile.drafts.storyEvidenceV5=h;return key;};
+ const chains=[
+  ['cold-storage',[['cold-storage-container-door','192'],['cold-storage-plasma','193']],'driftveil-city'],
+  ['dragonspiral-tower',[['dragonspiral-plasma-4f','210'],['dragonspiral-plasma-6f','212'],['dragonspiral-n','213']],'icirrus-city'],
+  ['relic-castle',[['relic-plasma-b1f','161'],['relic-plasma-b2f','162'],['relic-plasma-b3f','163'],['relic-plasma-b4f','164'],['relic-castle-confrontation','165']],'desert-resort']
+ ];
+ mark(byId.get('unova:icirrus-city'),'icirrus-freeze-badge');
+ for(const [slug,chain,next] of chains){
+  const r=byId.get('unova:'+slug),ref=lookup(r.name,r.region),before=JSON.stringify(r),keys=chain.map(([id])=>JSON.stringify([r.id,'guide-action',id]));
+  for(const [i,[id,section]] of chain.entries()){
+   const shown=steps(r),first=shown.find(s=>!s.done),key=keys[i];assert.equal(first?.action?.key,key);
+   for(const later of keys.slice(i+1))assert.equal(shown.find(s=>s.keys.includes(later))?.action,null);
+   const location=C.guideMapStepLocation(r,first),d=M.guideObjectiveDescriptor(ref,location.goal);assert.equal(d.section,section);
+   if(i<chain.length-1){if(id==='cold-storage-container-door'){assert.equal(d.kind,'exits');assert.equal(d.key,'192:1');assert.equal(d.expected,'unova-story-landmark');}else{assert.equal(d.kind,'rooms');assert.equal(d.roomOnly,true);}assert.equal(M.guideObjectiveMarker(d,section,[]),null);const q=C.guideActionTarget(r,key);assert.equal(q.result,'sequence-completed');}
+   assert.equal(mark(r,id),key);
+   assert.equal(A.checks(h,run)[key],undefined);
+  }
+  assert.equal(steps(r).find(s=>!s.done)?.handoff?.id,'unova:'+next);assert.equal(JSON.stringify(r),before);
+  // Undoing one exact floor observation returns to it while the final scene
+  // has not yet been confirmed; no individual trainer victory is inferred.
+  const final=h.find(x=>x.objective===keys.at(-1)),firstMark=h.find(x=>x.objective===keys[0]);
+  const completed=h;h=A.undoMark(h,run,r,final.objective,final.at);h=A.undoMark(h,run,r,firstMark.objective,firstMark.at);profile.drafts.storyEvidenceV5=h;
+  assert.equal(steps(r).find(s=>!s.done)?.action?.key,keys[0]);h=completed;profile.drafts.storyEvidenceV5=h;
+ }
+ // A pre-existing run with only the two final scene marks must not acquire
+ // six retroactive steps, fabricated battle credit, or a blocked handoff.
+ const old=C.newRun({id:'old-run',name:'Existing run',mode:'story',progression:'flexible',at:run.startedAt});
+ h=[];profile.drafts.storyEvidenceV5=h;
+ mark(byId.get('unova:icirrus-city'),'icirrus-freeze-badge',old);
+ for(const [slug,chain,next] of chains){
+  const r=byId.get('unova:'+slug);mark(r,chain.at(-1)[0],old);
+  const shown=steps(r,old);assert.equal(shown.find(s=>!s.done)?.handoff?.id,'unova:'+next);
+  for(const [id] of chain.slice(0,-1)){assert(!shown.some(s=>s.keys.includes(JSON.stringify([r.id,'guide-action',id]))));assert(!h.some(x=>x.objective===JSON.stringify([r.id,'guide-action',id])));}
+ }
+ assert.deepEqual(A.checks(h,old),{});
+});

@@ -84,6 +84,13 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'cold-storage-container-door':['sequence-completed','Cross the warehouse to the shipping container'],
+ "dragonspiral-plasma-4f":['sequence-completed',"Reach 4F and clear the first Plasma group"],
+ "dragonspiral-plasma-6f":['sequence-completed',"Reach 6F and clear the upper Plasma group"],
+ "relic-plasma-b1f":['sequence-completed',"Reach B1F during the Relic Castle story return"],
+ "relic-plasma-b2f":['sequence-completed',"Reach B2F and descend past Plasma"],
+ "relic-plasma-b3f":['sequence-completed',"Reach B3F and descend past Plasma"],
+ "relic-plasma-b4f":['sequence-completed',"Reach B4F and descend to the confrontation"],
  'sinnoh-grunt-chase':['sequence-completed','Follow the fleeing Galactic Grunt'],
  'sinnoh-psyduck-clear':['obstruction-cleared','Clear the Psyduck obstruction'],
  'sinnoh-canalave-barry':['guide-battle-won','Defeat Barry at Canalave bridge'],
@@ -210,6 +217,13 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "cold-storage-container-door":["unova:cold-storage","cold-storage-container-door","exits"],
+ "dragonspiral-plasma-4f":["unova:dragonspiral-tower","plasma-4f-room","rooms"],
+ "dragonspiral-plasma-6f":["unova:dragonspiral-tower","plasma-6f-room","rooms"],
+ "relic-plasma-b1f":["unova:relic-castle","plasma-b1f-room","rooms"],
+ "relic-plasma-b2f":["unova:relic-castle","plasma-b2f-room","rooms"],
+ "relic-plasma-b3f":["unova:relic-castle","plasma-b3f-room","rooms"],
+ "relic-plasma-b4f":["unova:relic-castle","plasma-b4f-room","rooms"],
  "sinnoh-coronet-summit":["sinnoh:mt-coronet","sinnoh-coronet-summit","rooms"],
  "sinnoh-distortion-puzzle":["sinnoh:distortion-world","sinnoh-distortion-puzzle","rooms"],
  "distortion-cyrus":["sinnoh:distortion-world","distortion-cyrus","rooms"],
