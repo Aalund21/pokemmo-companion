@@ -71,3 +71,15 @@ test('exact revision distinguishes reports at same display version and legacy ro
  assert.match(draft(one),new RegExp('Revision: '+sha));assert.match(draft(two),new RegExp('Revision: '+other));assert.match(draft(old),/Unknown \(not recorded\)/);
  assert.doesNotMatch(draft(one),/Timer continued after logout|report-1/);
 });
+
+test('Guide report retains only reviewed public map context and distinguishes room, line, and unconfirmed states',()=>{
+ const guide={region:'Hoenn',area:'Victory Road',mapArea:'Victory Road',step:'Cross the underground waterfalls',status:'room'},target={module:'Adventure',page:'Playthrough',kind:'control',path:[4,0],feature:'guide-map',guide};
+ const row=A.create({...base,target:{...target,guide:{...guide,viewerUrl:'secret url',player:'secret person',runId:'secret run',tile:[1,2]}}},[],now)[0];
+ assert.deepEqual(row.target,target);assert.deepEqual(A.exportReport(row).report.target.guide,guide);
+ for(const status of ['walk','partial','pin','same-interaction','scene','room','landmark','trigger','unavailable','unconfirmed','local-reference'])assert.equal(A.guideContext({...guide,status}).status,status);
+ for(const bad of [{region:'Private'},{area:''},{step:'x'.repeat(201)},{status:'wrong'}])assert.throws(()=>A.context({...target,guide:{...guide,...bad}}));
+ assert.throws(()=>A.context({...target,module:'Settings'}));
+ assert.equal(A.context({...base.target,guide}).guide,undefined);
+ const draft=A.githubDraft(row,{title:'Waterfall reference',summary:'The ladder is near the pool'});assert.match(draft.body,/Guide objective: Cross the underground waterfalls/);assert.match(draft.body,/Map presentation: Room reference only/);assert.match(draft.body,/Region: Hoenn/);assert.doesNotMatch(draft.body,/secret|Timer continued/);
+ const old=A.create(base,[],now)[0];assert.equal(A.exportReport(old).report.target.guide,undefined);
+});

@@ -603,6 +603,16 @@ async function simpleGameWorkflow(page,origin){
  assert.equal(await corridor.locator('polyline').first().getAttribute('points'),'9.5,6.5 20.5,6.5 20.5,0.5');
  await status.locator('[data-map-presentation="walk"]').waitFor();
  assert.match(await status.innerText(),/Dashed line: original-map reference walk.*Current walking tiles unverified/s);
+ const reportBar=main.locator('[data-v5-report-toolbar]');if(!(await reportBar.evaluate(e=>e.open)))await reportBar.locator('summary').click();
+ await page.evaluate(()=>{window.guideReportFrame=document.querySelector('.guide-map-frame iframe')});
+ const reportBefore=await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5,V().drafts.storyEvidenceV5,V().drafts.contextFeedbackV5]));
+ await reportBar.getByRole('button',{name:'Report map problem',exact:true}).click();
+ const walkReport=page.locator('dialog[open] [data-v5-context-feedback]');await walkReport.waitFor();
+ assert.match(await walkReport.locator('[data-v5-guide-report-preview]').innerText(),/Unova · Nuvema Town[\s\S]+Original-map reference line/);
+ await walkReport.getByRole('button',{name:'Cancel',exact:true}).click();
+ assert.equal(await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5,V().drafts.storyEvidenceV5,V().drafts.contextFeedbackV5])),reportBefore);
+ assert(await page.evaluate(()=>window.guideReportFrame===document.querySelector('.guide-map-frame iframe')));
+
  // A top-level imitation and stale query from the current iframe are ignored.
  const rejected=await page.evaluate(()=>{
   const f=document.querySelector('.guide-map-frame iframe'),note=document.querySelector('[data-guide-map-note]');
@@ -1088,7 +1098,32 @@ async function hoennOpeningWorkflow(page,origin){
  }
  await mark(/Sky Pillar Rayquaza scene/);await open('Route 131');await open('Sootopolis City');await mark(/Sootopolis legendary confrontation/);await mark(/Waterfall/);await mark(/Juan/);
  await open('Mossdeep City');await open('Route 127');await open('Route 128');await open('Ever Grande City');await open('Victory Road');await mark(/Wally/);
- for(const [title,id,kind] of [["Descend Victory Road’s northwest ladder","hoenn-vr-first-ladder","exits"],["Reach the ladder to B2F","hoenn-vr-second-ladder","exits"],["Cross the underground waterfalls","hoenn-vr-waterfall-room","rooms"],["Climb the final ladder to 1F","hoenn-vr-final-ladder","exits"]]){assert.match(await status.innerText(),new RegExp(title));const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify(['hoenn:victory-road',kind,id]));await mark(new RegExp(title));}
+ for(const [title,id,kind] of [["Descend Victory Road’s northwest ladder","hoenn-vr-first-ladder","exits"],["Reach the ladder to B2F","hoenn-vr-second-ladder","exits"],["Cross the underground waterfalls","hoenn-vr-waterfall-room","rooms"],["Climb the final ladder to 1F","hoenn-vr-final-ladder","exits"]]){assert.match(await status.innerText(),new RegExp(title));const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify(['hoenn:victory-road',kind,id]));
+  if(['hoenn-vr-waterfall-room','hoenn-vr-final-ladder'].includes(id)){
+   const bar=main.locator('[data-v5-report-toolbar]');if(!(await bar.evaluate(e=>e.open)))await bar.locator('summary').click();
+   const snapshot=()=>page.evaluate(()=>JSON.stringify([V().drafts.challengeV5,V().drafts.storyEvidenceV5]));
+   const before=await snapshot(),n=await page.evaluate(()=>V().drafts.contextFeedbackV5?.length||0);
+   // Send a synthetic, correctly scoped viewer message from the active iframe
+   // and immediately exercise the parent-side report. No private viewer URL is saved.
+   await page.evaluate(state=>{
+    const f=document.querySelector('.guide-map-frame iframe');window.guideReportFrame=f;
+    const note=document.querySelector('[data-guide-map-note]');
+    if(state==='unconfirmed'){delete note.dataset.mapReportStatus;delete note.dataset.mapPresentation;}
+    else window.dispatchEvent(new MessageEvent('message',{source:f.contentWindow,origin:location.origin,data:{type:'pokemmo:guide-map-presentation-v1',query:new URL(f.src).search,state}}));
+    document.querySelector('[data-v5-report-guide]').click();
+   },id==='hoenn-vr-waterfall-room'?'room':'unconfirmed');
+   const form=page.locator('dialog[open] [data-v5-context-feedback]');await form.waitFor();
+   const preview=await form.locator('[data-v5-guide-report-preview]').innerText();
+   assert.match(preview,/Hoenn · Victory Road/);assert.match(preview,new RegExp(title));assert.match(preview,id==='hoenn-vr-waterfall-room'?/Room reference only/:/Map presentation not confirmed/);
+   if(id==='hoenn-vr-waterfall-room'){
+    await form.locator('textarea[name="description"]').fill('The ladder is beside the pool.');
+    await form.locator('input[name="confirmed"]').check();await form.getByRole('button',{name:'Save report',exact:true}).click();
+    await form.waitFor({state:'detached'});
+    const result=await page.evaluate(()=>V().drafts.contextFeedbackV5.at(-1));assert.equal(result.target.feature,'guide-map');assert.deepEqual(result.target.guide,{region:'Hoenn',area:'Victory Road',mapArea:'Victory Road',step:title,status:'room'});assert.equal(result.description,'The ladder is beside the pool.');assert.equal(await page.evaluate(()=>V().drafts.contextFeedbackV5.length),n+1);
+   }else{await form.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(await page.evaluate(()=>V().drafts.contextFeedbackV5.length),n);}
+   assert.equal(await snapshot(),before);assert(await page.evaluate(()=>window.guideReportFrame===document.querySelector('.guide-map-frame iframe')));
+  }
+  await mark(new RegExp(title));}
  await mark(/Victory Road north exit/);await open('Pokémon League');await open('Ever Grande City');
  const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,101);
  const start=steps.getByRole('button',{name:'Start attempt',exact:true});
