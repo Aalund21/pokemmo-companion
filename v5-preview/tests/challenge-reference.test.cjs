@@ -434,7 +434,7 @@ test('the castle guide warns about the optional floor sweep before story Zekrom'
  const plan=C.storyReferencePlan('Unova',routes);
  const step=plan.find(x=>x.id==='n-castle-story-zekrom');
  assert.equal(step.classification,'mandatory');
- assert.deepEqual(step.previous.map(x=>x.id),['unova-first-elite-four']);
+ assert.deepEqual(step.previous.map(x=>x.id),['unova-first-elite-four','castle-throne-door']);
  assert.deepEqual(castle.items.map(x=>[x.floor,x.name]),[
   ['2F','Hyper Potion'],['3F','Max Revive'],['3F','Ultra Ball'],['4F','Rare Candy'],['4F','Hyper Potion']
  ]);
@@ -664,8 +664,8 @@ test('Unova Guide pages through seven reviewed story approaches before the exist
  const mark=(r,id,active=run)=>{const key=JSON.stringify([r.id,'guide-action',id]),q=C.guideActionTarget(r,key);const input={objective:key,at:++t,confirmed:true,evidence:'Actual passage or scene',kind:'story-action',result:q.result,actionCompleted:true};h=A.record(h,active,r,T,C,input,now);profile.drafts.storyEvidenceV5=h;return key;};
  const chains=[
   ['cold-storage',[['cold-storage-container-door','192'],['cold-storage-plasma','193']],'driftveil-city'],
-  ['dragonspiral-tower',[['dragonspiral-plasma-4f','210'],['dragonspiral-plasma-6f','212'],['dragonspiral-n','213']],'icirrus-city'],
-  ['relic-castle',[['relic-plasma-b1f','161'],['relic-plasma-b2f','162'],['relic-plasma-b3f','163'],['relic-plasma-b4f','164'],['relic-castle-confrontation','165']],'desert-resort']
+  ['dragonspiral-tower',[["dragonspiral-entry-stair","206"],["dragonspiral-pillar-stair","207"],["dragonspiral-jump-room","209"],['dragonspiral-plasma-4f','210'],["dragonspiral-ring-room","211"],['dragonspiral-plasma-6f','212'],["dragonspiral-summit-stair","212"],['dragonspiral-n','213']],'icirrus-city'],
+  ['relic-castle',[["relic-story-west-stair","160"],['relic-plasma-b1f','161'],['relic-plasma-b2f','162'],['relic-plasma-b3f','163'],['relic-plasma-b4f','164'],['relic-castle-confrontation','165']],'desert-resort']
  ];
  mark(byId.get('unova:icirrus-city'),'icirrus-freeze-badge');
  for(const [slug,chain,next] of chains){
@@ -674,7 +674,7 @@ test('Unova Guide pages through seven reviewed story approaches before the exist
    const shown=steps(r),first=shown.find(s=>!s.done),key=keys[i];assert.equal(first?.action?.key,key);
    for(const later of keys.slice(i+1))assert.equal(shown.find(s=>s.keys.includes(later))?.action,null);
    const location=C.guideMapStepLocation(r,first),d=M.guideObjectiveDescriptor(ref,location.goal);assert.equal(d.section,section);
-   if(i<chain.length-1){if(id==='cold-storage-container-door'){assert.equal(d.kind,'exits');assert.equal(d.key,'192:1');assert.equal(d.expected,'unova-story-landmark');}else{assert.equal(d.kind,'rooms');assert.equal(d.roomOnly,true);}assert.equal(M.guideObjectiveMarker(d,section,[]),null);const q=C.guideActionTarget(r,key);assert.equal(q.result,'sequence-completed');}
+   if(i<chain.length-1){if(id==='cold-storage-container-door'){assert.equal(d.kind,'exits');assert.equal(d.key,'192:1');assert.equal(d.expected,'unova-story-landmark');}else if(["dragonspiral-entry-stair","dragonspiral-pillar-stair","dragonspiral-summit-stair","relic-story-west-stair","castle-main-entrance","castle-main-stair-1","castle-main-stair-2","castle-main-stair-3","castle-throne-door"].includes(id)){assert.equal(d.kind,'exits');assert.equal(d.expected,'unova-story-landmark');}else{assert.equal(d.kind,'rooms');assert.equal(d.roomOnly,true);}assert.equal(M.guideObjectiveMarker(d,section,[]),null);const q=C.guideActionTarget(r,key);assert.equal(q.result,'sequence-completed');}
    assert.equal(mark(r,id),key);
    assert.equal(A.checks(h,run)[key],undefined);
   }
@@ -682,7 +682,10 @@ test('Unova Guide pages through seven reviewed story approaches before the exist
   // Undoing one exact floor observation returns to it while the final scene
   // has not yet been confirmed; no individual trainer victory is inferred.
   const final=h.find(x=>x.objective===keys.at(-1)),firstMark=h.find(x=>x.objective===keys[0]);
-  const completed=h;h=A.undoMark(h,run,r,final.objective,final.at);h=A.undoMark(h,run,r,firstMark.objective,firstMark.at);profile.drafts.storyEvidenceV5=h;
+  const completed=h;h=A.undoMark(h,run,r,final.objective,final.at);h=A.undoMark(h,run,r,firstMark.objective,firstMark.at);
+  // Later confirmed floor visits supersede the newly inserted approaches. Undo their observations as well.
+  if(chain.length>2)for(const mark of h.filter(x=>keys.slice(1,-1).includes(x.objective)))h=A.undoMark(h,run,r,mark.objective,mark.at);
+  profile.drafts.storyEvidenceV5=h;
   assert.equal(steps(r).find(s=>!s.done)?.action?.key,keys[0]);h=completed;profile.drafts.storyEvidenceV5=h;
  }
  // A pre-existing run with only the two final scene marks must not acquire
@@ -724,4 +727,31 @@ test('Bell Tower Guide navigates twelve exact passages before Ho-Oh and preserve
  const originalMarks=h.filter(x=>[radio.id,city.id].includes(x.areaId)).map(x=>({...x,runId:old.id}));
  h=A.record(originalMarks,old,r,T,C,{objective:boss,kind:'trainer-victory',result:'victory',stage:'story',confirmed:true,actionCompleted:true,evidence:'Observed whole boss victory',at:++t},now);profile.drafts.storyEvidenceV5=h;
  assert(shown(old).some(x=>x.done&&x.keys.includes(boss)));assert.equal(h.length,3);assert.equal(JSON.stringify(r),before);for(const [id] of steps)assert(!shown(old).some(x=>x.keys.includes(JSON.stringify([r.id,'guide-action',id]))));
+});
+
+test('Castle hallway stages are gated by the initial League, preserve the pending capture, and do not reopen a completed finale',()=>{
+ const fs=require('node:fs'),C=require('../v5-challenge.js'),A=require('../v5-story-evidence.js'),L=require('../v5-league-attempts.js'),M=require('../v5-map-npc-card.js');
+ const ui=fs.readFileSync(path.join(__dirname,'../v5-challenge-ui.js'),'utf8'),block=ui.slice(ui.indexOf('let guidePage=null'),ui.indexOf('function activeGuide(')),profile={drafts:{storyEvidenceV5:[],leagueAttemptsV5:[]}};
+ let finale={rows:[{state:'pending'},{state:'pending'},{state:'pending'},{state:'pending'}]};
+ const guideSteps=new Function('C','R','V5LeagueAttempts','V5RegionalFinale','V5StoryEvidence','V5ChallengeReference','V5Routes','V','access',block+'\nreturn guideSteps;')(C,T,L,{status:()=>finale},A,R,routes,()=>profile,()=>null);
+ const r=byId.get('unova:n-s-castle'),now=Date.now(),run=C.newRun({id:'castle-stairs',name:'Castle',mode:'story',progression:'flexible',at:now-60000});
+ const ids=['castle-main-entrance','castle-main-stair-1','castle-main-stair-2','castle-main-stair-3','castle-throne-door'],key=id=>JSON.stringify([r.id,'guide-action',id]),keys=ids.map(key),capture='Catch Zekrom (temporary story capture)';
+ let h=[];const shown=(active=run)=>{const ctx=A.routingContext(h,active,r);return guideSteps(r,active,C.areaObjectives(ctx.run,r,ctx.checks,T,null),ctx,{pokemon:[]},{rows:[]});};
+ assert(!shown().some(s=>s.keys.some(k=>keys.includes(k))));
+ assert.equal(shown().find(s=>s.title===capture).action,null);
+ finale.rows[0].state='done';
+ for(const [i,id] of ids.entries()){
+  const rows=shown(),first=rows.find(x=>!x.done);
+  assert.equal(first.action.key,key(id));
+  assert.equal(rows.find(s=>s.title===capture).action,null);
+  for(const later of keys.slice(i+1))assert.equal(rows.find(s=>s.keys.includes(later))?.action,null);
+  h=A.record(h,run,r,T,C,{objective:key(id),at:run.startedAt+i+1,confirmed:true,evidence:'Synthetic hallway arrival',kind:'story-action',result:'sequence-completed',actionCompleted:true},now);profile.drafts.storyEvidenceV5=h;
+ }
+ assert.equal(shown().find(x=>!x.done).title,capture);
+ assert.equal(shown().find(x=>x.title===capture).action.kind,'story-capture');
+ assert.deepEqual(A.checks(h,run),{});
+ const old=C.newRun({id:'castle-old',name:'Old completed castle',mode:'story',progression:'flexible',at:run.startedAt});
+ finale.rows[1].state='done';
+ assert(!shown(old).some(s=>s.keys.some(k=>keys.includes(k))));
+ assert.equal(shown(old).find(s=>s.title===capture).done,true);
 });

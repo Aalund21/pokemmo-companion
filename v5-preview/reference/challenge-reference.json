@@ -641,6 +641,18 @@
     "johto-ice-radio-structure": {
       "type": "community-reference",
       "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_HeartGold_and_SoulSilver/Part_12"
+    },
+    "unova-castle-2018": {
+      "type": "community-guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    "unova-castle-structure": {
+      "type": "community-reference",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_and_White/Part_12"
+    },
+    "unova-dragonspiral-structure": {
+      "type": "community-reference",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_and_White/Part_9"
     }
   },
   "objectives": [
@@ -2911,6 +2923,22 @@
         "unova-farm-walkthrough-2022"
       ],
       "note": "Leave Mistralton northeast onto Route 7 and follow it north to Celestial Tower. Take the stairs floor by floor to the roof, speak with Skyla, and ring the bell. Return to Mistralton Gym for badge 6. Fly back if usable, or retrace Route 7. Optional collection while climbing: on Route 7, check the grass east of the upper trainers for Ether. On 2F, check the pickup by Lass Kara and the TM Will-O-Wisp near Psychic Doreen. Guides disagree whether the first pickup is a Super Potion or Hyper Potion; count it once. On 3F, look for Spell Tag near Psychic Bryce. On 4F, check toward the west by Ace Trainer Kassandra for TM Shadow Claw and near Ace Trainer Beckett for Revive. The rooftop also has a separate HM Defog item ball. None of these pickups is required to ring the bell. These are floor and landmark references, not verified map pins.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "dragonspiral-summit-stair",
+      "areaId": "unova:dragonspiral-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "note": "After clearing the upper Plasma group, climb the staircase to the summit for N’s scene. Confirm after reaching the rooftop. Original-map reference only; exact walking tiles and current access unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -8302,6 +8330,54 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "dragonspiral-entry-stair",
+      "areaId": "unova:dragonspiral-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "note": "Use the first inner staircase to enter the tower. Confirm after reaching the next chamber. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "dragonspiral-pillar-stair",
+      "areaId": "unova:dragonspiral-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "note": "Take the next staircase into the pillar chamber. Use the fallen pillars if Strength is unavailable. Confirm after entering the room. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "dragonspiral-jump-room",
+      "areaId": "unova:dragonspiral-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "note": "Use the southern jumping platforms to reach the staircase toward the first Plasma group. Confirm after clearing the chamber; exact platform sequence and portal endpoints are not mapped. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "dragonspiral-plasma-4f",
       "areaId": "unova:dragonspiral-tower",
       "classification": "unknown",
@@ -8316,6 +8392,22 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "dragonspiral-ring-room",
+      "areaId": "unova:dragonspiral-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "note": "After the first Plasma group, follow the connected ring walkways inward toward the next stair. Confirm after clearing this room; no jumping trajectory is inferred. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "dragonspiral-plasma-6f",
       "areaId": "unova:dragonspiral-tower",
       "classification": "unknown",
@@ -8326,6 +8418,22 @@
         "playthrough"
       ],
       "note": "Continue across the ring-shaped walkways toward the inner ring, jump the platform gap and take the stairs to 6F. Clear the upper Plasma story group and proceed toward the summit stairs. Confirm the actual passage; N’s rooftop dialogue is the following step.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "relic-story-west-stair",
+      "areaId": "unova:relic-castle",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "note": "On the story return after Dragonspiral Tower, follow the edges of the sand pits to the western staircase near the fossil backpacker. Confirm after arriving on B1F. The later quicksand drops are separate. Original-map reference only; exact walking tiles and current access unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -8666,6 +8774,86 @@
         "kanto-bill-walkthrough"
       ],
       "note": "After the western balcony drop, follow the isolated passage and take the basement stairs. Operate the statue switches as required to reach the Secret Key.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "castle-main-entrance",
+      "areaId": "unova:n-s-castle",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "note": "After winning the initial Elite Four segment, proceed inside the castle from the entrance landing. Confirm after entering the main hallway. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "castle-main-stair-1",
+      "areaId": "unova:n-s-castle",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "note": "Follow the main hallway to the next staircase. Optional healing and item rooms are separate. Confirm after reaching the next hallway. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "castle-main-stair-2",
+      "areaId": "unova:n-s-castle",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "note": "Continue along the main hallway to the opposite end and climb the stairs. Confirm after arriving upstairs. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "castle-main-stair-3",
+      "areaId": "unova:n-s-castle",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "note": "Continue along the next hallway to its staircase toward the throne room. Confirm after reaching the upper landing. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "castle-throne-door",
+      "areaId": "unova:n-s-castle",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "note": "Enter the throne-room door to meet N. Confirm after entering; the temporary Zekrom capture and subsequent battles are separate observations. Original-map reference only; exact walking tiles and current access unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     }
@@ -14933,6 +15121,198 @@
       ],
       "status": "guide-order",
       "note": "Source-reviewed conventional story passage; not proof of current-game access, battle outcome or puzzle state."
+    },
+    {
+      "before": "icirrus-freeze-badge",
+      "after": "dragonspiral-entry-stair",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "dragonspiral-entry-stair",
+      "after": "dragonspiral-pillar-stair",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "dragonspiral-pillar-stair",
+      "after": "dragonspiral-jump-room",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "dragonspiral-plasma-4f",
+      "after": "dragonspiral-ring-room",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "dragonspiral-plasma-6f",
+      "after": "dragonspiral-summit-stair",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "dragonspiral-n",
+      "after": "relic-story-west-stair",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "unova-first-elite-four",
+      "after": "castle-main-entrance",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "castle-main-entrance",
+      "after": "castle-main-stair-1",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "castle-main-stair-1",
+      "after": "castle-main-stair-2",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "castle-main-stair-2",
+      "after": "castle-main-stair-3",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "castle-main-stair-3",
+      "after": "castle-throne-door",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "dragonspiral-jump-room",
+      "after": "dragonspiral-plasma-4f",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "dragonspiral-ring-room",
+      "after": "dragonspiral-plasma-6f",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "dragonspiral-summit-stair",
+      "after": "dragonspiral-n",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "relic-story-west-stair",
+      "after": "relic-plasma-b1f",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-dragonspiral-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
+    },
+    {
+      "before": "castle-throne-door",
+      "after": "n-castle-story-zekrom",
+      "sourceIds": [
+        "unova-guide",
+        "playthrough",
+        "unova-castle-2018",
+        "unova-castle-structure"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed original-map passage, not proof of current-game access, puzzle state, or battle result."
     }
   ],
   "storyRequirements": [
