@@ -155,7 +155,26 @@
   ["Sinnoh","Spear Pillar","220","Spear Pillar","Spear Pillar · section 220","Spear Pillar · Story reference"],
   ["Sinnoh","Spear Pillar Distorted","221","Spear Pillar","Spear Pillar · section 221","Spear Pillar · Distorted reference"],
   ["Sinnoh","Pal Park","393","Pal Park","Pal Park · section 393","Pal Park · Reception lobby"],
-  ["Sinnoh","Pal Park Field","251","Pal Park","Pal Park · section 251","Pal Park · Outdoor field"]
+  ["Sinnoh","Pal Park Field","251","Pal Park","Pal Park · section 251","Pal Park · Outdoor field"],
+  // Source-defined building rooms; exact native group and section only, no access or NPC position claim.
+  // https://github.com/pret/pokeemerald/blob/master/data/maps/map_groups.json
+  // https://github.com/pret/pokefirered/blob/master/data/maps/map_groups.json
+  ["Hoenn","Cove Lily Motel","13_0","Lilycove City","Lilycove City · section 13_0","Lilycove City · Cove Lily Motel 1F"],
+  ["Hoenn","Cove Lily Motel 2F","13_1","Lilycove City","Lilycove City · section 13_1","Lilycove City · Cove Lily Motel 2F"],
+  ["Hoenn","Lilycove Contest Lobby","13_4","Lilycove City","Lilycove City · section 13_4","Lilycove City · Contest Lobby"],
+  ["Hoenn","Lilycove Pokémon Trainer Fan Club","13_9","Lilycove City","Lilycove City · section 13_9","Lilycove City · Pokémon Trainer Fan Club"],
+  ["Hoenn","Lilycove Harbor","13_10","Lilycove City","Lilycove City · section 13_10","Lilycove City · Harbor"],
+  ["Hoenn","Slateport Battle Tent","9_2","Slateport City","Slateport City · section 9_2","Slateport City · Battle Tent lobby"],
+  ["Hoenn","Slateport Pokémon Fan Club","9_6","Slateport City","Slateport City · section 9_6","Slateport City · Pokémon Fan Club"],
+  ["Hoenn","Slateport Harbor","9_9","Slateport City","Slateport City · section 9_9","Slateport City · Harbor"],
+  ["Hoenn","Fallarbor Battle Tent","5_1","Fallarbor Town","Fallarbor Town · section 5_1","Fallarbor Town · Battle Tent lobby"],
+  ["Kanto","Celadon Condominiums","10_7","Celadon City","Celadon City · section 10_7","Celadon City · Condominiums 1F"],
+  ["Kanto","Celadon Condominiums 2F","10_8","Celadon City","Celadon City · section 10_8","Celadon City · Condominiums 2F"],
+  ["Kanto","Celadon Condominiums 3F","10_9","Celadon City","Celadon City · section 10_9","Celadon City · Condominiums 3F"],
+  ["Kanto","Celadon Condominiums Roof","10_10","Celadon City","Celadon City · section 10_10","Celadon City · Condominiums roof"],
+  ["Kanto","Celadon Condominiums Roof Room","10_11","Celadon City","Celadon City · section 10_11","Celadon City · Condominiums roof room"],
+  ["Kanto","Celadon Restaurant","10_17","Celadon City","Celadon City · section 10_17","Celadon City · Restaurant"],
+  ["Kanto","Celadon Hotel","10_19","Celadon City","Celadon City · section 10_19","Celadon City · Hotel"]
  ].map(([region,name,id,group,section,display])=>Object.freeze({region,name,key:normalize(name),id,group,section,display})));
  const reviewedViewByName=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.key,r]));
  const reviewedViewBySection=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.id,r]));
