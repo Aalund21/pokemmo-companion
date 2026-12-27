@@ -1408,6 +1408,49 @@ const {chromium}=require('playwright');
      }
      assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next objective/);
      await page.evaluate(()=>solaceonWalk.dispose());
+     // The same reviewed route tree returns from Defog toward the moving
+     // shard giver. Show the five supported local lines, then only his
+     // original reference in the final chamber.
+     const green=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','green-shard']));
+     const giver=R.regionalActorRecords.find(x=>x.code===code&&x.section==='229'&&x.key==='o0');
+     rooms['229'].markers.push(regionalMarkerAnnotation(code,'229',giver));
+     await page.evaluate(async ({code,region,rooms,release,directory,goal,prior})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+      const targets={goal,prior,hasPrior:true},portalJourney=await api.planGuidePortalConnection({client,region:code,release,directory,targets});
+      window.solaceonReturn=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,target:{name:directory.names[portalJourney.from],id:portalJourney.from,release},guideTargets:{...targets,portalJourney},onBack:()=>{},onLegacy:()=>{}});
+     },{code,region,rooms,release,directory,goal:green,prior:goal});
+     for(let i=7;i>2;i--){
+      await page.getByRole('heading',{name:area+' · '+(i===7?'Deep chamber':'Main chamber '+(i-1))+' · '+ids[i]}).waitFor();
+      assert.equal(await page.getByLabel('Browse sections in this area').inputValue(),ids[i]);
+      const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+      await page.getByRole('button',{name:'Open '+area+' · Main chamber '+(i-2),exact:true}).click();
+     }
+     await page.getByText(/Look for the Green Shard giver in this chamber/).waitFor();
+     assert.equal(await page.getByLabel('Browse sections in this area').inputValue(),'229');
+     assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     await page.locator('[data-guide-objective-pin]').waitFor();
+     await page.getByRole('button',{name:'Inspect Solaceon Ruins shard giver',exact:true}).click();
+     await read(/Solaceon Ruins shard giver[\s\S]+Green Shard/);
+     await page.evaluate(()=>solaceonReturn.dispose());
+     // The Fire Stone is adjacent to the stair in its tiny dead-end room.
+     // The first chamber has a walk; the stone has a pin but no fake line.
+     const fire=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','fire-stone'])),stone=R.regionalRecords.find(x=>x.code===code&&x.section==='228'&&x.id==='fire-stone');
+     directory.names['228']=area+' · section 228';directory.groups[area].push('228');
+     rooms['226'].markers.push({key:'w3',type:'warp',status:'linked',x:4,z:3,target:'228',arrival:[5,3]});
+     rooms['228']={bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0,w:1,h:1}],walkGridUnit:32,walkGrid:Buffer.alloc(1024,3).toString('base64'),markers:[{key:'w0',type:'warp',status:'linked',x:5,z:3,target:'226',arrival:[4,3]},regionalMarkerAnnotation(code,'228',stone)]};
+     await page.evaluate(async ({code,region,rooms,release,directory,goal})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+      const targets={goal},entranceJourney=await api.planGuideEntranceConnection({client,region:code,release,directory,targets});
+      window.solaceonStone=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,target:{name:directory.names['228'],id:'228',release},guideTargets:{...targets,entranceJourney},onBack:()=>{},onLegacy:()=>{}});
+     },{code,region,rooms,release,directory,goal:fire});
+     await page.locator('[data-guide-reference-path] polyline').last().waitFor({state:'attached'});
+     await page.getByRole('button',{name:'Open '+area+' · section 228',exact:true}).click();
+     await page.getByText(/hidden stone is beside the staircase/).waitFor();
+     assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     await page.locator('[data-guide-objective-pin]').waitFor();
+     await page.evaluate(()=>solaceonStone.dispose());
     }
     // Rock Tunnel revisits both floors. Exact incoming ladders select the
     // right passage, never the first matching floor or a guessed current tile.

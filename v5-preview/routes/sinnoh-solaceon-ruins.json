@@ -48,7 +48,7 @@
       "id": "green-shard",
       "name": "Green Shard",
       "kind": "gift",
-      "location": "Speak to the man in the linked side room after obtaining HM Defog",
+      "location": "Speak to the man in the first chamber beyond the entrance (second room) after obtaining HM Defog; original-map reference.",
       "quantity": 1,
       "requires": [],
       "requirementsUnknown": true,

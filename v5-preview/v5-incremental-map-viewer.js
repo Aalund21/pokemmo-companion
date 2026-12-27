@@ -782,6 +782,7 @@
  async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,prior=targets?.prior;
   if(!matcher||!goal?.section||!prior?.section||goal.section===prior.section||goal.kind==='rooms'||['exits','rooms'].includes(prior.kind)||goal.area!==prior.area||goal.region!==prior.region)return null;
+  if(region==='CPUE'&&solaceonSpec(goal)&&solaceonSpec(prior))return planSolaceonJourney({client,region,release,directory,targets,signal,matcher});
   const from=prior.section,to=goal.section,aGroup=referenceGroup(directory,from),bGroup=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   const kantoLeague=region==='BPRE'&&goal.region==='Kanto'&&goal.area==='Indigo Plateau'&&prior.kind==='trainers'&&goal.kind==='trainers'&&aGroup?.name==='Pokémon League'&&bGroup?.name==='Pokémon League';
   const leagueDoor=kantoLeague&&reviewedKantoLeagueDoors.find(r=>r.sections[0]===from&&r.sections[1]===to&&r.labels[0]===directory.names[from]&&r.labels[1]===directory.names[to]&&r.pair[0]===prior.id&&r.pair[1]===goal.id);
@@ -865,14 +866,57 @@
  // https://forums.pokemmo.com/index.php?/topic/188874-all-pokemmo-plates-and-where-to-find-them/
  const solaceonEntrance=Object.freeze({
   sections:['433','226','229','231','237','239','238','240'],
-  doors:[[['w8',595,655],['w0',5,11]],[['w1',6,3],['w0',4,3]],[['w1',4,10],['w0',6,10]],[['w1',6,3],['w1',4,10]],[['w0',4,3],['w1',6,3]],[['w0',2,3],['w1',6,3]],[['w2',4,10],['w0',8,3]]],
-  items:{'hm-defog':['o3',7098,6,7],'mind-plate':['o0',7095,4,9],nugget:['o2',7097,4,7],potion:['o1',7096,6,9]}
+  doors:[[['w8',595,655],['w0',5,11]],[['w1',6,3],['w0',4,3]],[['w1',4,10],['w0',6,10]],[['w1',6,3],['w1',4,10]],[['w0',4,3],['w1',6,3]],[['w0',2,3],['w1',6,3]],[['w2',4,10],['w0',8,3]]]
  });
- async function planSolaceonEntrance({client,region,release,directory,targets,signal,matcher}){
-  const goal=targets.goal,spec=solaceonEntrance,ids=spec.sections,group=referenceGroup(directory,'226'),outside=referenceGroup(directory,'433');
-  if(!validRelease(release)||region!=='CPUE'||directory.unit!==32||goal.region!=='Sinnoh'||goal.area!=='Solaceon Ruins'||goal.section!=='240'||goal.kind!=='items'||!own(spec.items,goal.id)||targets.prior||targets.hasPrior||targets.arrival||targets.leagueEntry||!group||group.name!=='Solaceon Ruins'||!outside||outside.name!=='Solaceon Town'||outside.ids.includes('226')||group.ids.includes('433')||directory.names['433']!=='Solaceon Town'||!ids.slice(1).every(id=>group.ids.includes(id)&&directory.names[id]==='Solaceon Ruins · section '+id))return null;
-  const expectedItem=spec.items[goal.id];
-  if(goal.key!==expectedItem[0]||goal.script!==expectedItem[1]||goal.expected!=='item')return null;
+ // Only the three documented one-stair dead ends join this reviewed tree;
+ // unknown rooms, the Maniac Tunnel reward, and roaming trainer paths do not.
+ const solaceonEdges=Object.freeze([...solaceonEntrance.doors.map((doors,i)=>({from:solaceonEntrance.sections[i],to:solaceonEntrance.sections[i+1],doors})),
+  {from:'226',to:'228',doors:[['w3',4,3],['w0',5,3]]},
+  {from:'231',to:'236',doors:[['w3',4,10],['w0',5,3]]},
+  {from:'239',to:'515',doors:[['w3',6,10],['w0',2,3]]}
+ ]);
+ const solaceonTargets=Object.freeze({
+  'hm-defog':['240','o3',7098,6,7,'item',87],
+  'mind-plate':['240','o0',7095,4,9,'item',87],
+  nugget:['240','o2',7097,4,7,'item',87],
+  potion:['240','o1',7096,6,9,'item',87],
+  'fire-stone':['228','b0',8036,3,3,'hidden',null],
+  'water-stone':['236','b0',8037,3,3,'hidden',null],
+  'thunder-stone':['515','b0',8038,4,3,'hidden',null],
+  'green-shard':['229','o0',1,4,6,'interaction',20]
+ });
+ function solaceonSpec(d){
+  const r=d?.kind==='items'&&d.area==='Solaceon Ruins'&&d.region==='Sinnoh'&&own(solaceonTargets,d.id)?solaceonTargets[d.id]:null;
+  return r&&d.section===r[0]&&d.key===r[1]&&d.script===r[2]&&d.expected===r[5]?r:null;
+ }
+ function solaceonRoute(from,to){
+  function walk(id,seen){
+   if(id===to)return [[]];
+   const hits=[];
+   for(const e of solaceonEdges){
+    const forward=e.from===id?true:e.to===id?false:null;
+    if(forward===null)continue;const next=forward?e.to:e.from;
+    if(seen.has(next))continue;
+    const edge={from:id,to:next,doors:forward?e.doors:[e.doors[1],e.doors[0]]};
+    for(const tail of walk(next,new Set([...seen,next])))hits.push([edge,...tail]);
+   }
+   return hits;
+  }
+  const paths=walk(from,new Set([from]));return paths.length===1?paths[0]:null;
+ }
+ async function planSolaceonJourney({client,region,release,directory,targets,signal,matcher}){
+  const goal=targets.goal,prior=targets.prior,firstVisit=!prior,gSpec=solaceonSpec(goal),pSpec=prior?solaceonSpec(prior):null;
+  if(!validRelease(release)||region!=='CPUE'||directory.unit!==32||!gSpec||prior&&!pSpec||targets.arrival||targets.leagueEntry||firstVisit&&targets.hasPrior||goal.id==='green-shard'&&(firstVisit||pSpec?.[0]!=='240')||prior?.id==='green-shard')return null;
+  const path=solaceonRoute(firstVisit?'433':pSpec[0],gSpec[0]);if(!path?.length)return null;
+  const ids=[path[0].from,...path.map(x=>x.to)];
+  if(!ids.every(id=>{const g=referenceGroup(directory,id);return id==='433'?g?.name==='Solaceon Town'&&directory.names[id]==='Solaceon Town':g?.name==='Solaceon Ruins'&&directory.names[id]==='Solaceon Ruins · section '+id;}))return null;
+  function exact(d,r,s){
+   const m=matcher(d,r[0],s.markers);
+   if(!m||m.key!==r[1]||m.script!==r[2]||m.x!==r[3]||m.z!==r[4]||m.type!==(r[5]==='hidden'?'background':'object')||r[6]!==null&&m.graphics!==r[6])return null;
+   // The moving gift actor is an original reference only. Never infer its
+   // interaction point. Physical pickup records must not be map-only.
+   return r[5]==='interaction'?m.referenceMapOnly===true&&m.referenceGift===true?m:null:m.referenceMapOnly?null:m;
+  }
   try{
    const sections=[];
    for(let i=0;i<ids.length;i+=3){
@@ -881,21 +925,27 @@
     sections.push(...p.map(x=>x.section));
    }
    const doors=[];
-   for(let i=0;i<ids.length-1;i++){
-    const pair=reciprocalGuideDoors(sections[i],sections[i+1],ids[i],ids[i+1],directory,32),expected=spec.doors[i];
+   for(let i=0;i<path.length;i++){
+    const pair=reciprocalGuideDoors(sections[i],sections[i+1],ids[i],ids[i+1],directory,32),expected=path[i].doors;
     if(!pair||pair.some((m,j)=>m.key!==expected[j][0]||m.x!==expected[j][1]||m.z!==expected[j][2]||m.arrival[0]!==expected[1-j][1]||m.arrival[1]!==expected[1-j][2]))return null;
     doors.push(pair);
    }
-   const last=matcher(goal,'240',sections.at(-1).markers);
-   if(!last||last.referenceMapOnly||last.type!=='object'||last.key!==expectedItem[0]||last.script!==expectedItem[1]||last.x!==expectedItem[2]||last.z!==expectedItem[3]||last.graphics!==87)return null;
+   const first=prior?exact(prior,pSpec,sections[0]):null,last=exact(goal,gSpec,sections.at(-1));
+   if(prior&&!first||!last)return null;
    const rooms=[];
-   for(let i=1;i<ids.length;i++){
-    const entry=doors[i-1][1],exit=i<ids.length-1?doors[i][0]:null;
-    const walk=guideReferenceWalk(sections[i],32,entry,exit||last,{portalEndpoints:true});
-    if(!walk||walk.length<2)return null;
-    rooms.push({section:ids[i],entry:portalIdentity(entry),exit:exit?portalIdentity(exit):null,next:exit?ids[i+1]:null,walkSupported:true});
+   for(let i=firstVisit?1:0;i<ids.length;i++){
+    const entry=i?doors[i-1][1]:null,exit=i<ids.length-1?doors[i][0]:null,movingLast=!exit&&goal.id==='green-shard';
+    const walk=movingLast?null:guideReferenceWalk(sections[i],32,entry||first,exit||last,{portalEndpoints:true});
+    // A stone in a tiny dead end shares the same adjacent original approach
+    // tile as its stair. Show the exact pin but never invent a nonzero line.
+    const adjacent=walk?.length===1&&(!entry&&pSpec?.[5]==='hidden'||!exit&&gSpec[5]==='hidden');
+    // The adjacent stairs in precisely these two rooms also share a single
+    // original approach point. A one-point path is a portal cue, not a line.
+    const adjacentStairs=walk?.length===1&&entry&&exit&&((ids[i]==='226'&&[entry.key,exit.key].sort().join('|')==='w1|w3')||(ids[i]==='231'&&[entry.key,exit.key].sort().join('|')==='w0|w3'));
+    if(!movingLast&&!adjacent&&!adjacentStairs&&(!walk||walk.length<2))return null;
+    rooms.push({section:ids[i],entry:entry?portalIdentity(entry):null,exit:exit?portalIdentity(exit):null,next:exit?ids[i+1]:null,walkSupported:!movingLast&&!adjacent&&!adjacentStairs,...(adjacent?{adjacentInteraction:true}:{}),...(adjacentStairs?{adjacentStairs:true}:{}),...(movingLast?{movingLast:true}:{})});
    }
-   return {release,from:'226',to:'240',sourceLeg:true,destinationLeg:true,partial:false,entranceCorridor:true,rooms};
+   return {release,from:rooms[0].section,to:gSpec[0],sourceLeg:true,destinationLeg:goal.id!=='green-shard',partial:goal.id==='green-shard',...(firstVisit?{entranceCorridor:true}:{}),rooms};
   }catch{return null}
  }
  // First objective in a uniquely connected room: show a route from its
@@ -905,7 +955,7 @@
   if(!matcher||!to||['exits','rooms'].includes(goal.kind)||targets.prior)return null;
   if(targets.leagueEntry===true)return planAaronEntry({client,region,release,directory,targets,signal,matcher});
   if(targets.hasPrior)return null;
-  if(region==='CPUE'&&goal.area==='Solaceon Ruins'&&to==='240'&&goal.kind==='items'&&own(solaceonEntrance.items,goal.id))return planSolaceonEntrance({client,region,release,directory,targets,signal,matcher});
+  if(region==='CPUE'&&solaceonSpec(goal)&&goal.id!=='green-shard')return planSolaceonJourney({client,region,release,directory,targets,signal,matcher});
   const group=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   if(!group||areaResolver(goal.region,group.name)!==goal.area)return null;
   const bases=group.ids.filter(id=>id!==to&&directory.names[id]===group.name);
@@ -1402,10 +1452,13 @@
      const sameInteraction=!journey&&!exit&&!entrance&&s.complete_terrain===true&&root.V5MapNpcCard?.guideSameInteraction?.(guideTargets?.prior,guideTargets?.goal,id,nativeMarkers);
      draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':departing?'Next room · '+label(nextRoom)+' · original-map portal, current access unverified':exit?'Next exit · '+guideTargets.goal.exitName+' · original-map reference, current access unverified':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':'',...(sameInteraction?{'data-guide-same-interaction':''}: {})});
      info.textContent=departing?'Next room: '+label(nextRoom)+'. Tap its doorway. Original map only; actual access unverified.':points?'Original-map reference walk; current position, facing, access and traversal unverified.':sameInteraction?'Same original interaction reference as the preceding objective; no separate walking segment is mapped. Current position unverified.':goal.guideVariantReference?'Objective marker on an alternate original reference view; active map state, access and exact path unverified.':'Next objective marker · original-map position; exact walking path unverified.';
+     if(chainRoom?.adjacentStairs)info.textContent='These two stairs share an adjacent original approach. Tap the marked next staircase; no separate walking segment is needed.';
+     if(chainRoom?.adjacentInteraction)info.textContent=departing?'The hidden stone and staircase share the same adjacent original approach. Tap the staircase; no separate walking segment is needed.':'The hidden stone is beside the staircase on the original map; no separate walking segment is needed.';
      if(journey?.ordered&&chainRoom)info.textContent='Passage '+(journey.rooms.indexOf(chainRoom)+1)+' of '+journey.rooms.length+'. '+info.textContent;
      if(chainRoom?.lift)info.textContent='Original platform lift transfer; current activation and access unverified. No walking line is drawn.';
      else if(journey?.rooms?.some(r=>r.lift)&&(departing||arriving))info.textContent+=' Original platform lift between rooms; no walking line across lift.';
      else if(journey?.isolatedLegs&&journey.partial&&(departing||arriving))info.textContent+=' Independent local reference: '+(points?'other walking segments unavailable.':'no supported walking segment on this map.');
+     else if(chainRoom?.movingLast)info.textContent='Look for the Green Shard giver in this chamber after obtaining Defog; the original actor is a reference, not a current position or walking destination.';
      else if(journey?.partial&&(departing||arriving))info.textContent+=' Partial journey: '+(points?'other room’s walking segment unavailable.':'no supported walking segment on this floor.');
     }
    }
