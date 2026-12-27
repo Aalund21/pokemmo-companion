@@ -356,6 +356,9 @@ function parseGuideObjective(raw){
 // HGSS D23R0106 (Director) and D44R0103 (Clair); Platinum Lake Verity
 // section 311 (opening scene, different from the later Galactic attack).
 const guideRoomReferences=Object.freeze({
+ "kanto:pokemon-tower|official-defog-room":{"region":"Kanto","area":"Pokémon Tower","section":"1_88","group":"Pokémon Tower","label":"Pokémon Tower · 1F","roomOnly":true,"message":"Collect HM Defog in the 1F main hall. The November 19 production update and gameplay demonstration identify this room; the exact pickup tile and walking route are not calibrated."},
+ "hoenn:rusturf-tunnel|official-defog-room":{"region":"Hoenn","area":"Rusturf Tunnel","section":"24_4","group":"Rusturf Tunnel","label":"Rusturf Tunnel · section 24_4","roomOnly":true,"message":"The Defog pickup is on the Rustboro-side portion of Rusturf Tunnel. The exact pickup tile and current access requirements are not calibrated."},
+
  // Source-reviewed original scene appearances; current event tile is not implied.
  // https://github.com/pret/pokeplatinum/blob/main/res/field/maps/jubilife_city/events.json
  // https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/
@@ -552,6 +555,13 @@ function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
  const [,kind,id]=goal,unova=ref.region==='Unova';
+ if(kind==='items'&&id==='hm-defog'&&['kanto:pokemon-tower','hoenn:rusturf-tunnel'].includes(ref.routeId)){
+  const rows=Array.isArray(ref.collectibles)?ref.collectibles.filter(i=>i.id===id):[];
+  const r=rows[0],kanto=ref.routeId==='kanto:pokemon-tower';
+  if(rows.length!==1||r.name!=='HM - Defog'||r.kind!=='item'||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable||r.quantity!==1||(r.floor||null)!==(kanto?'1F':null)||r.source!=='https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706'||r.videoSource!=='https://www.youtube.com/watch?v=vIynwLNIUoo&t='+(kanto?'57':'86')+'s')return null;
+  return guideRoomReference(ref,[ref.routeId,'rooms','official-defog-room']);
+ }
+
  const storyKey=ref.routeId+'|'+id,landmark=unova&&kind==='trainers'&&Object.hasOwn(unovaStoryLandmarks,storyKey)&&unovaStoryLandmarks[storyKey];
  if(landmark){const matches=Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===id):[];return ref.area===landmark.area&&matches.length===1&&matches[0].name===landmark.name&&!matches[0].identityUnknown&&!matches[0].stageUnresolved?{kind,id,region:'Unova',area:ref.area,routeId:ref.routeId,section:String(landmark.view.zone),key:landmark.door?.key??null,expected:'unova-story-landmark'}:null;}
 
@@ -759,6 +769,8 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  function note(p,t){if(t){const n=el('p',val(t),p);n.className='muted';return n}}
  function fact(p,k,v){if(v==null||v===''||Array.isArray(v)&&!v.length)return;const n=el('p','',p);el('strong',k+': ',n);n.append(val(v))}
  function source(p,s){const url=typeof s==='string'?s:s?.url;if(typeof url!=='string'||!/^https:\/\/[^\s]+$/i.test(url))return;const a=el('a','Source reference',p);a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+ function pickupVideo(p,i){const url=i?.videoSource;if(typeof url!=='string'||!/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}&t=[0-9]{1,5}s$/.test(url))return;const a=el('a','Gameplay reference',p);a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+
  function roster(p,team){if(!Array.isArray(team)||!team.length){note(p,'Roster not established.');return}const grid=el('div','',p);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px';for(const mon of team){const b=el('div','',grid);b.style.cssText='border:1px solid #334b59;border-radius:7px;padding:7px;min-width:0;overflow-wrap:anywhere';el('strong',mon.species||'Unknown Pokémon',b);note(b,mon.level!=null?'Lv '+mon.level:mon.levelRange?'Lv '+mon.levelRange.min+'–'+mon.levelRange.max:'Level unknown');fact(b,'Moves',mon.moves);fact(b,'Ability',mon.ability);fact(b,'Held item',mon.heldItem);fact(b,'Hidden Power',mon.hiddenPowerType)}}
  function reward(n){return Number.isInteger(n)?'¥'+n.toLocaleString('en-US'):'Unknown'}
  function trainer(p,t,ref,heading='Battle'){
@@ -773,7 +785,7 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
   }
   if(t.historicalRosterReference){const d=el('details','',p);el('summary','Historical roster evidence',d);fact(d,'Listed species',t.historicalRosterReference.species);note(d,t.historicalRosterReference.verification);source(d,t.historicalRosterReference.source)}
  }
- function gift(p,g,ref){el('h3',(g.name||'Gift')+(g.quantity!=null?' × '+g.quantity:''),p);fact(p,'How to receive',g.location);fact(p,'Requirements',g.requires?.length?g.requires:g.requirementsUnknown?'Not established':null);fact(p,'Repeat',g.repeat);if(g.choiceGroup)note(p,'Choosing this reward excludes the other alternatives.');note(p,g.note);note(p,g.availabilityNote);source(p,g.source||ref.source)}
+ function gift(p,g,ref){el('h3',(g.name||'Gift')+(g.quantity!=null?' × '+g.quantity:''),p);fact(p,'How to receive',g.location);fact(p,'Requirements',g.requires?.length?g.requires:g.requirementsUnknown?'Not established':null);fact(p,'Repeat',g.repeat);if(g.choiceGroup)note(p,'Choosing this reward excludes the other alternatives.');note(p,g.note);note(p,g.availabilityNote);source(p,g.source||ref.source);pickupVideo(p,g)}
  function shop(p,s,showTitle=true){if(showTitle)el('h3',s.name||'Shop',p);fact(p,'Floor',s.floor);fact(p,'Badges required',s.badges);note(p,s.note);const grid=el('div','',p);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:14px';for(const i of s.items||[]){const row=el('div',val(i),grid);row.style.cssText='padding:5px;border-bottom:1px solid #334b59'}if(showTitle)note(p,'Prices are shown only when present in reviewed data.')}
  function serviceNotes(p,npc){
   if(typeof npc?.serviceNote!=='string'||!npc.serviceNote.trim())return;
@@ -789,7 +801,7 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  function trade(p,t,showSource=true){el('h3',t.name||'Trade',p);fact(p,'NPC',t.npc);fact(p,'Give',t.input);fact(p,'Required gender',t.gender);fact(p,'Receive',Array.isArray(t.outputs)&&t.outputs.length?t.outputs.map(o=>o.name+(o.quantity!=null?' × '+o.quantity:'')):(t.output||t.name||'Unknown')+(Number.isInteger(t.outputMinimumSourceListed)?' × '+t.outputMinimumSourceListed:''));fact(p,'Held item',t.held);fact(p,'Location',t.location);if(t.repeatable===true)fact(p,'Repeat','Source-listed repeatable');note(p,t.note);note(p,t.verifiedInGame?'Reviewed in game':'Current availability not independently verified.');if(showSource)source(p,t.source)}
  function item(p,i,ref){
-  fact(p,'Location',i.location);fact(p,'Floor',i.floor);fact(p,'Quantity',i.quantity);fact(p,'Requirements',i.requires?.length?i.requires:i.requirementsUnknown?'Not established':null);fact(p,'Repeat',i.repeat);if(i.choiceGroup)note(p,'Choosing this pickup excludes the other alternatives in this group.');note(p,i.note);source(p,i.source||ref.source);
+  fact(p,'Location',i.location);fact(p,'Floor',i.floor);fact(p,'Quantity',i.quantity);fact(p,'Requirements',i.requires?.length?i.requires:i.requirementsUnknown?'Not established':null);fact(p,'Repeat',i.repeat);if(i.choiceGroup)note(p,'Choosing this pickup excludes the other alternatives in this group.');note(p,i.note);source(p,i.source||ref.source);pickupVideo(p,i);
  }
  function paint(name,m,ref){
   body.replaceChildren();

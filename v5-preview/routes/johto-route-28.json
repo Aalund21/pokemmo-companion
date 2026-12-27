@@ -35,11 +35,13 @@
       "id": "hm-defog",
       "name": "HM - Defog",
       "kind": "item",
-      "location": "Item ball on Route 28; exact tile and approach not documented.",
+      "location": "Item ball near the house off Route 28, approached from Mt. Silver; exact tile unverified.",
       "quantity": 1,
       "requires": null,
       "requirementsUnknown": true,
-      "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706"
+      "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
+      "note": "The video uses Defog to improve visibility; that does not establish it as a requirement to collect this HM.",
+      "videoSource": "https://www.youtube.com/watch?v=vIynwLNIUoo&t=19s"
     },
     {
       "id": "rare-candy",

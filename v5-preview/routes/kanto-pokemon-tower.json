@@ -121,12 +121,14 @@
       "id": "hm-defog",
       "name": "HM - Defog",
       "kind": "item",
-      "location": "Item ball on the first floor; exact tile not documented.",
+      "location": "Item ball in the main hall on 1F; exact tile unverified.",
       "quantity": 1,
       "requires": null,
       "requirementsUnknown": true,
       "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
-      "floor": "1F"
+      "floor": "1F",
+      "note": "November 19 production update adds Defog here. A contemporary walkthrough shows the first-floor pickup; the precise marker has not been calibrated.",
+      "videoSource": "https://www.youtube.com/watch?v=vIynwLNIUoo&t=57s"
     }
   ],
   "trainers": [

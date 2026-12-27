@@ -44,19 +44,23 @@
       "id": "green-shard",
       "name": "Green Shard",
       "kind": "gift",
-      "location": "NPC associated with Unown event",
+      "location": "Speak to the man in the linked side room after obtaining HM Defog",
       "quantity": 1,
       "requires": [],
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "note": "The November 2026 gameplay demonstration shows the Green Shard after Defog is in the Bag. Verify the current dialogue; merely opening this card does not establish collection.",
+      "videoSource": "https://www.youtube.com/watch?v=vIynwLNIUoo&t=304s"
     },
     {
       "id": "hm-defog",
       "name": "HM - Defog",
       "kind": "item",
-      "location": "Deep chamber floor",
+      "location": "Deep chamber among the item balls.",
       "quantity": 1,
       "requires": [],
-      "floor": "Deep Room"
+      "floor": "Deep Room",
+      "note": "Contemporary walkthrough demonstrates the deep-room pickup around 4:36 and the separate Green Shard dialogue afterward.",
+      "videoSource": "https://www.youtube.com/watch?v=vIynwLNIUoo&t=212s"
     },
     {
       "id": "mind-plate",
