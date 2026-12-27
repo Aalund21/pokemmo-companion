@@ -111,6 +111,12 @@ const {chromium}=require('playwright');
      ['194:actor:1',/Clay \(entrance web\)[\s\S]+clears the web/],
      ['193:actor:3',/Cheren \(container scene\)[\s\S]+Defeat the required Plasma Grunts/],
      ['193:actor:0',/Team Plasma \(Cold Storage container\)[\s\S]+first story visit/],
+     ['210:actor:9',/Team Plasma \(4F story encounter\)[\s\S]+first group/],
+     ['212:actor:0',/Team Plasma \(6F story encounter\)[\s\S]+upper group/],
+     ['161:actor:0',/Team Plasma \(B1F story encounter\)[\s\S]+story return/],
+     ['162:actor:1',/Team Plasma \(B2F story encounter\)[\s\S]+southern quicksand/],
+     ['163:actor:2',/Team Plasma \(B3F story encounter\)[\s\S]+B4F/],
+     ['164:actor:1',/Team Plasma \(B4F story encounter\)[\s\S]+Ghetsis scene/],
      ['165:actor:0',/Ghetsis \(Relic Castle story scene\)[\s\S]+not the later Ryoku quest/],
      ['317:actor:0',/Potion giver \(girl in grass\)[\s\S]+Potion[\s\S]+second grass patch/],
      ['345:actor:12',/Parasol Lady \(weather rocks\)[\s\S]+weather-boosting rocks/],
@@ -1900,11 +1906,14 @@ const {chromium}=require('playwright');
     const dragonActor=(id,x,y)=>{const r=allUnova.find(r=>r.area==='Dragonspiral Tower'&&r.id===id);return {type:r.type,key:r.key,script:r.script,x:x/32,y:y/32,conditional:true,...markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})}};
     const dragonDoor={type:'warp',key:'212:1',x:4.5/32,y:2.5/32,arrivalKey:'213:0',destination:{name:'Dragonspiral Tower',zone:213,arrival:[.5/32,1.5/32]}};
     const dragonBack={type:'warp',key:'213:0',x:.5/32,y:1.5/32,arrivalKey:'212:1',destination:{name:'Dragonspiral Tower',zone:212,arrival:[4.5/32,2.5/32]}};
-    const dragonLower=homeView('Spiral floor',212,[dragonActor('elixir',.5,1.5),dragonDoor]),dragonUpper=homeView('Summit',213,[dragonBack,dragonActor('interaction:unova:dragonspiral-tower:n-roof-dialogue',4.5,2.5)]);
+    const dragonLower=homeView('Section 212',212,[dragonActor('elixir',.5,1.5),dragonDoor]),dragonUpper=homeView('Summit',213,[dragonBack,dragonActor('interaction:unova:dragonspiral-tower:n-roof-dialogue',4.5,2.5)]);
     const dragonMesh={interiorNavigation:{zones:{212:{cells:{'0_0':1}}},models:{1:{points:{33:0,34:0,66:0,67:0},edges:[[33,34],[34,66],[66,67]]}}}};
     dragonLower.referenceWalks=require('../beta-map-catalog.cjs').referenceWalks(dragonMesh,{...dragonLower,origin:[0,0]},new Set(['212:1']));
     assert.equal(dragonLower.referenceWalks.length,1);
-    uCatalog.areas.push({name:'Dragonspiral Tower',views:[dragonLower,dragonUpper]});
+    const plasmaView=(area,zone)=>homeView('Section '+zone,zone,allUnova.filter(r=>r.area===area&&r.key.startsWith(zone+':')&&r.id?.includes('plasma-')).map(r=>({key:r.key,type:r.type,script:r.script,sprite:r.sprite,x:(r.anchor[2]+.5)/32,y:(r.anchor[3]+.5)/32,conditional:true,...markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})})));
+    uCatalog.areas.push({name:'Dragonspiral Tower',views:[dragonLower,dragonUpper,plasmaView('Dragonspiral Tower',210)]});
+    const relicRef=readFirst('Relic Castle'),coldRef=readFirst('Cold Storage');
+    uCatalog.areas.push({name:'Relic Castle',views:[homeView('Section 160',160,[]),...([161,162,163,164].map(z=>plasmaView('Relic Castle',z)))]},{name:'Cold Storage',views:[homeView('Section 192',192,[]),plasmaView('Cold Storage',193)]});
     let dragonBroken=false;
     const denRecord={id:'meloetta',area:'Anville Town',feature:'Meloetta legendary raid',kind:'Raid den',note:'Exact den tile and current activation unverified.',placement:'area only',historical:false,zoneCandidates:[418],sources:['https://forums.pokemmo.com/index.php?/topic/194932-changelog-xmas-2025/']};
     const denFixture={zoneDirectory:[{zone:418,name:'Anville Town',anville:true,regional:[]}],matrices:{},pokemmoOverlay:{areas:{anville:{image:'town.png'}}},pokemmoOverlayReview:{schema:'pokemmo-overlay-review-v1',records:[denRecord,{...denRecord,id:'old-event',feature:'Past event fixture',historical:true}]},overlayChunkRecovery:{review:{zones:{418:{cells:{'0_0':{chunk:[0,0],markers:[{id:'anville-den-stair-bottom',kind:'footage-registration',label:'Raid den staircase bottom',tile:[44,16],note:'Registered approach; interaction tile unverified.'}]}}}}}}};
@@ -2043,7 +2052,7 @@ const {chromium}=require('playwright');
      if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../unova-local-review.html'),'utf8')});
      if(['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js','/v5-raid-reference.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
-     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Celestial Tower'?celestialRef:u.searchParams.get('area')==='Guidance Chamber'?chamberRef:u.searchParams.get('area')==='Route 13'?route13Ref:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:u.searchParams.get('area')==='Route 7'?r7Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
+     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Celestial Tower'?celestialRef:u.searchParams.get('area')==='Guidance Chamber'?chamberRef:u.searchParams.get('area')==='Route 13'?route13Ref:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Relic Castle'?relicRef:u.searchParams.get('area')==='Cold Storage'?coldRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:u.searchParams.get('area')==='Route 7'?r7Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
      if(u.pathname==='/api/unova-map/v122/image/2997')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096"><rect width="4096" height="4096" fill="#709b67"/></svg>'});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
      if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Oreburgh Gate'?gateRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Route 203'?gateSource:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Sandgem Town'?labRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Ilex Forest'?ilexRef:u.searchParams.get('area')==='Azalea Town'?azaleaRef:u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
@@ -2250,6 +2259,20 @@ const {chromium}=require('playwright');
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
     assert.equal(await guideFrame.locator('#guideReferenceCorridor').count(),0);
     dragonBroken=false;
+    for(const [area,ref,id,index] of [
+      ['Dragonspiral Tower',dragonRef,'npc:unova:dragonspiral-tower:grunt-1','2'],
+      ['Dragonspiral Tower',dragonRef,'npc:unova:dragonspiral-tower:grunt-6','0'],
+      ['Relic Castle',relicRef,'npc:unova:relic-castle:team-plasma-grunt-3','1'],
+      ['Relic Castle',relicRef,'npc:unova:relic-castle:team-plasma-grunt-4','2'],
+      ['Relic Castle',relicRef,'npc:unova:relic-castle:team-plasma-grunt-6','3'],
+      ['Relic Castle',relicRef,'npc:unova:relic-castle:team-plasma-grunt-8','4'],
+      ['Cold Storage',coldRef,'npc:unova:cold-storage:grunt-4','1']
+    ]){
+      await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area,goal:JSON.stringify([ref.routeId,'trainers',id])}));
+      await guideFrame.locator('[data-guide-room-reference]').waitFor();
+      assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),index);
+      assert.equal(await guideFrame.locator('[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
+    }
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Giant Chasm',goal:giantGoal}));
     await guideFrame.locator('#guideReferenceCorridor[aria-label*="documented room entrance"]').waitFor();
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
