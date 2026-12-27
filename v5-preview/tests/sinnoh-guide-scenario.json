@@ -1192,6 +1192,30 @@
   {
     "action": "mark",
     "area": "victory-road",
+    "id": "sinnoh-vr-first-stairs",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "victory-road",
+    "id": "sinnoh-vr-boulder-stairs",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "victory-road",
+    "id": "sinnoh-vr-basement-room",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "victory-road",
+    "id": "sinnoh-vr-waterfall-stairs",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "victory-road",
     "id": "sinnoh-victory-cross",
     "index": 0
   },

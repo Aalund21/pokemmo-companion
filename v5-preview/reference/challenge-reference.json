@@ -621,6 +621,18 @@
       "type": "community-guide",
       "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
       "label": "PokeMMO Bell Tower walkthrough"
+    },
+    "unova-victory-structure": {
+      "type": "community-reference",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_and_White/Part_11"
+    },
+    "hoenn-victory-structure": {
+      "type": "community-reference",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Emerald/Part_18"
+    },
+    "sinnoh-victory-structure": {
+      "type": "community-reference",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Platinum/Part_19"
     }
   },
   "objectives": [
@@ -4551,6 +4563,126 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "unova-vr-first-stair",
+      "areaId": "unova:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "note": "After passing the eight badge gates, enter the first cave and walk around the pool to the east-side stairs. Confirm after arriving in the room with Ace Trainer Shanta. The Surf pickup is separate. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "unova-vr-east-cave-stair",
+      "areaId": "unova:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "note": "Pass Shanta and exit south. Slide through the first fence gap, stay on the right at the bottom and enter the eastern cave; walk around its pool to the western staircase. The outdoor slide and re-entry are text references only; confirm the staircase after arriving upstairs. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "unova-vr-dwayne-stair",
+      "areaId": "unova:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "note": "From the upstairs eastern-side chamber, take the north staircase toward Ace Trainer Dwayne. The hidden Ultra Ball is optional. Confirm after reaching his room. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "unova-vr-west-cave-stair",
+      "areaId": "unova:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "note": "Leave Dwayne’s chamber to the south, then use the far-left cave at the higher ledge. Take the staircase to Black Belt Tyrone. The cliffside entrance is written guidance only; the marked original indoor staircase is the reference. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "unova-vr-doctor-stair",
+      "areaId": "unova:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "note": "Pass Tyrone and take the staircase toward Doctor Logan. His battle and healing stop are separate optional interactions. Confirm after reaching the doctor’s room. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "unova-vr-fifth-floor",
+      "areaId": "unova:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "note": "Follow the upper path around the doctor’s room to the staircase to 5F; the Strength shortcut and Calcium detour are optional. Confirm after reaching 5F. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "unova-vr-sixth-floor",
+      "areaId": "unova:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "note": "Stay inside on 5F rather than dropping for optional items. Climb the next staircase to David’s room on 6F. Confirm after reaching 6F. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "unova-vr-final-stair",
+      "areaId": "unova:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "note": "Use the eastern exit from David’s room and slide through the right-hand fence gap. Enter the cave and proceed north past Veteran Martell to the final upstairs passage. The outdoor slide is not pinned. Confirm after reaching 7F. Original-map reference only; exact walking tiles and current access unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "victory-road-ascent",
       "areaId": "unova:victory-road",
       "classification": "unknown",
@@ -6760,6 +6892,66 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "hoenn-vr-first-ladder",
+      "areaId": "hoenn:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018",
+        "hoenn-victory-structure"
+      ],
+      "note": "After the first-story Wally encounter, proceed toward Cooltrainer Hope in the northwest and descend to B1F. The original stair reference is marked; the actual local approach remains unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-vr-second-ladder",
+      "areaId": "hoenn:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018",
+        "hoenn-victory-structure"
+      ],
+      "note": "Use Strength to move the first boulder west and the next east. Follow the northern obstacle corridor, clear the Rock Smash and Strength puzzle, then return to the southeast ledge and go west to the ladder down near Julie’s room. The PP Up and Full Restore detours are separate; exact puzzle movement is not plotted.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-vr-waterfall-room",
+      "areaId": "hoenn:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018",
+        "hoenn-victory-structure"
+      ],
+      "note": "On B2F, Surf through the pool, follow the route north to the waterfall, travel west and down the western waterfall, then turn east to the return ladder to B1F. Confirm after reaching B1F. Exact water route and return ladder coordinates remain unverified; the original B2F room is shown.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-vr-final-ladder",
+      "areaId": "hoenn:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018",
+        "hoenn-victory-structure"
+      ],
+      "note": "After returning from B2F, head toward the southeast rock and boulder obstacles, clear them using Rock Smash and Strength, then climb the last ladder to 1F. The original final ladder is marked.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "hoenn-victory-cross",
       "areaId": "hoenn:victory-road",
       "kind": "story-action",
@@ -7783,6 +7975,66 @@
         "sinnoh-multi-region-guide"
       ],
       "note": "Return from the Vista Lighthouse, enter the Gym and defeat Volkner for the Beacon Badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-vr-first-stairs",
+      "areaId": "sinnoh:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough",
+        "sinnoh-victory-structure"
+      ],
+      "note": "From the southern entrance, cross the bridges, descend the Rock Climb wall, then head west and north toward Ace Trainer Mariah and climb the western staircase to 2F. Original staircase only; exact approach is unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-vr-boulder-stairs",
+      "areaId": "sinnoh:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough",
+        "sinnoh-victory-structure"
+      ],
+      "note": "Clear the Rock Smash and Strength obstacles along 2F. Follow the opened route north to Veteran Clayton and descend to the first floor via the staircase beside him. Optional bike ramps and item detours are separate; exact puzzle state is not plotted.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-vr-basement-room",
+      "areaId": "sinnoh:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough",
+        "sinnoh-victory-structure"
+      ],
+      "note": "After returning to 1F, cross the bridge, go down using Rock Climb, follow the course north and east toward the stairs to B1F. Confirm after entering the water level. The two nearby original descent stairs cannot yet be distinguished from current evidence; room reference only.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-vr-waterfall-stairs",
+      "areaId": "sinnoh:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough",
+        "sinnoh-victory-structure"
+      ],
+      "note": "Surf north through the water, climb the waterfall, travel west past the trainer, then south to the staircase to 1F. Confirm after returning to 1F. The route through the water and waterfall is not plotted.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -13982,6 +14234,215 @@
       ],
       "status": "guide-order",
       "note": "Source-backed Bell Tower passage, not inferred current access or battle victory."
+    },
+    {
+      "before": "route10-cheren",
+      "after": "unova-vr-first-stair",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed interior staircase order for the documented route; optional alternate paths and actual access remain separate."
+    },
+    {
+      "before": "unova-vr-first-stair",
+      "after": "unova-vr-east-cave-stair",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed interior staircase order for the documented route; optional alternate paths and actual access remain separate."
+    },
+    {
+      "before": "unova-vr-east-cave-stair",
+      "after": "unova-vr-dwayne-stair",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed interior staircase order for the documented route; optional alternate paths and actual access remain separate."
+    },
+    {
+      "before": "unova-vr-dwayne-stair",
+      "after": "unova-vr-west-cave-stair",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed interior staircase order for the documented route; optional alternate paths and actual access remain separate."
+    },
+    {
+      "before": "unova-vr-west-cave-stair",
+      "after": "unova-vr-doctor-stair",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed interior staircase order for the documented route; optional alternate paths and actual access remain separate."
+    },
+    {
+      "before": "unova-vr-doctor-stair",
+      "after": "unova-vr-fifth-floor",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed interior staircase order for the documented route; optional alternate paths and actual access remain separate."
+    },
+    {
+      "before": "unova-vr-fifth-floor",
+      "after": "unova-vr-sixth-floor",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed interior staircase order for the documented route; optional alternate paths and actual access remain separate."
+    },
+    {
+      "before": "unova-vr-sixth-floor",
+      "after": "unova-vr-final-stair",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed interior staircase order for the documented route; optional alternate paths and actual access remain separate."
+    },
+    {
+      "before": "unova-vr-final-stair",
+      "after": "victory-road-ascent",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "unova-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed interior staircase order for the documented route; optional alternate paths and actual access remain separate."
+    },
+    {
+      "before": "hoenn-victory-wally",
+      "after": "hoenn-vr-first-ladder",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018",
+        "hoenn-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
+    },
+    {
+      "before": "hoenn-vr-first-ladder",
+      "after": "hoenn-vr-second-ladder",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018",
+        "hoenn-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
+    },
+    {
+      "before": "hoenn-vr-second-ladder",
+      "after": "hoenn-vr-waterfall-room",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018",
+        "hoenn-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
+    },
+    {
+      "before": "hoenn-vr-waterfall-room",
+      "after": "hoenn-vr-final-ladder",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018",
+        "hoenn-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
+    },
+    {
+      "before": "hoenn-vr-final-ladder",
+      "after": "hoenn-victory-cross",
+      "sourceIds": [
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018",
+        "hoenn-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
+    },
+    {
+      "before": "sunyshore-waterfall",
+      "after": "sinnoh-vr-first-stairs",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough",
+        "sinnoh-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
+    },
+    {
+      "before": "sinnoh-vr-first-stairs",
+      "after": "sinnoh-vr-boulder-stairs",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough",
+        "sinnoh-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
+    },
+    {
+      "before": "sinnoh-vr-boulder-stairs",
+      "after": "sinnoh-vr-basement-room",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough",
+        "sinnoh-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
+    },
+    {
+      "before": "sinnoh-vr-basement-room",
+      "after": "sinnoh-vr-waterfall-stairs",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough",
+        "sinnoh-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
+    },
+    {
+      "before": "sinnoh-vr-waterfall-stairs",
+      "after": "sinnoh-victory-cross",
+      "sourceIds": [
+        "sinnoh-multi-region-guide",
+        "sinnoh-walkthrough",
+        "sinnoh-victory-structure"
+      ],
+      "status": "guide-order",
+      "note": "Source-reviewed conventional Victory Road passage; not a battle, field-move grant, or verified walking line."
     }
   ],
   "storyRequirements": [

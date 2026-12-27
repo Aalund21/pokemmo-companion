@@ -363,7 +363,13 @@ test('Unova guide bridges the badge gates and Victory Road without adding League
  assert.deepEqual(league.previous.map(row=>row.id),['route10-cheren','victory-road-ascent']);
  const ascent=plan.get('victory-road-ascent');
  assert.equal(ascent.areaId,'unova:victory-road');
- assert.deepEqual(ascent.previous.map(row=>row.id),['route10-cheren']);
+ const stairs=['unova-vr-first-stair','unova-vr-east-cave-stair','unova-vr-dwayne-stair','unova-vr-west-cave-stair','unova-vr-doctor-stair','unova-vr-fifth-floor','unova-vr-sixth-floor','unova-vr-final-stair'];
+ for(let i=0;i<stairs.length;i++){
+  const step=plan.get(stairs[i]);assert.equal(step.areaId,'unova:victory-road');
+  assert.deepEqual(step.previous.map(row=>row.id),[i?stairs[i-1]:'route10-cheren']);
+  assert.match(step.note,/Original-map reference only; exact walking tiles and current access unverified/);
+ }
+ assert.deepEqual(ascent.previous.map(row=>row.id),['route10-cheren',stairs.at(-1)]);
  assert.match(ascent.note,/far-west cave.*east exit.*head north to the League/);
  assert.deepEqual(R.storyReviewCandidates.find(row=>row.id===ascent.id).targets,[]);
  assert.match(league.note,/entrance to the east.*far-west cave.*east exit.*head north to the League/);
