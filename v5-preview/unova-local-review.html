@@ -44,7 +44,7 @@ if(guideEmbed){
    window.parent.postMessage({type:'pokemmo:guide-map-presentation-v1',query:location.search,state},location.origin);
   };
   const queue=()=>{if(!frame)frame=requestAnimationFrame(check)};
-  new MutationObserver(queue).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-label']});
+  new MutationObserver(queue).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-label','data-guide-room-reference']});
   queue();
  }
 }
@@ -788,7 +788,11 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  }
  // v122 has the outside door on 390. The bedroom is the other end of its stairs.
  function guideRoom(a,v){
-  if(!guideEmbed||catalog.version!=='v122'||a.name!=='Nuvema Town'||v.kind!=='native'||v.matrix!=null)return null;
+  if(!guideEmbed||catalog.version!=='v122'||v.kind!=='native'||v.matrix!=null)return null;
+  if(a.name==='Celestial Tower'&&v.label==='Section '+v.zone&&a.views.filter(x=>x.zone===v.zone).length===1){
+   return ({338:'1F',339:'2F',340:'3F',341:'4F',342:'Rooftop'})[v.zone]||null;
+  }
+  if(a.name!=='Nuvema Town')return null;
   return v.zone===391?'Player’s room · 2F':v.zone===390?'Home · 1F':v.zone===396?'Juniper’s lab':null;
  }
  // Preserve the original doorway identity across the legacy and HD
@@ -873,6 +877,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    if(seasonal.length===1)return seasonal[0];
   }
   if(!guideApproach&&!guideTo){
+   if(a.name===guideFrom){const room=window.V5MapNpcCard?.unovaGuideRoomIndex?.(guideTargets?.goal,a.views,catalog.version);if(Number.isInteger(room))return room;}
    const journey=meshJourney(a);if(journey)return journey.from.i;
    const goals=guideGoalHits(a);
    if(goals.length===1)return goals[0].i;
@@ -956,8 +961,12 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  }
  function drawGuideExit(v,failures){
   if(!guideLayer)return;
-  guideLayer.replaceChildren();
+  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-room-reference');
   if(failures)return;
+  if(!guideTo&&!guideApproach&&area?.name===guideFrom){
+   const room=window.V5MapNpcCard?.unovaGuideRoomIndex?.(guideTargets?.goal,area.views,catalog.version);
+   if(Number.isInteger(room)&&area.views[room]===v){guideLayer.dataset.guideRoomReference='';return guideTargets.goal.message;}
+  }
   if(guideApproach==='mom'){
    if(area?.name!==guideFrom)return;
    const ref=homeReference(catalog.version,guideFrom,guideApproach,v,area.views);

@@ -304,7 +304,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,2081);
+ assert.equal(regionalActorRecords.length,2091);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1499);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1443);
 
@@ -3376,4 +3376,32 @@ test('November 2026 Defog gameplay references select only known rooms, not inven
  assert(A.npcInteractionCards(sinnoh).some(n=>n.linked.some(x=>x.id==='green-shard')));
  const ui=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-library-ui.js'),'utf8');
  assert(ui.includes("pickupVideoLink(i)+z.missing.map"));assert(ui.includes("L(url,'Gameplay reference')"));
+});
+
+test('Viridian Gym and Galactic HQ fighters have exact original role cards but no invented current trainer',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const expected=[["BPRE","5_1","object0","Viridian City","Gym trainer (original battle reference)","map-battle-role:bpre:5_1:object0"],["BPRE","5_1","object1","Viridian City","Gym trainer (original battle reference)","map-battle-role:bpre:5_1:object1"],["BPRE","5_1","object2","Viridian City","Gym trainer (original battle reference)","map-battle-role:bpre:5_1:object2"],["BPRE","5_1","object3","Viridian City","Gym trainer (original battle reference)","map-battle-role:bpre:5_1:object3"],["BPRE","5_1","object4","Viridian City","Gym trainer (original battle reference)","map-battle-role:bpre:5_1:object4"],["BPRE","5_1","object5","Viridian City","Gym trainer (original battle reference)","map-battle-role:bpre:5_1:object5"],["BPRE","5_1","object6","Viridian City","Gym trainer (original battle reference)","map-battle-role:bpre:5_1:object6"],["BPRE","5_1","object8","Viridian City","Gym trainer (original battle reference)","map-battle-role:bpre:5_1:object8"],["CPUE","305","o4","Team Galactic HQ","Scientist (original battle reference)","map-battle-role:cpue:305:o4"],["CPUE","306","o4","Team Galactic HQ","Scientist (original battle reference)","map-battle-role:cpue:306:o4"]];
+ assert.equal(expected.length,10);
+ for(const [code,section,key,area,name,id] of expected){
+  const r=R.regionalActorRecords.find(q=>q.code===code&&q.section===section&&q.key===key),native={...r,trainerId:r.originalTrainerId};
+  assert.equal(r.trainerId,undefined);assert.equal(r.mapOnly,true);
+  const m=R.regionalMarkerAnnotation(code,section,native),ref=lookup(area,code==='BPRE'?'Kanto':'Sinnoh'),card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},ref);
+  assert.equal(m.referenceMapOnly,true);assert.equal(card.name,name);assert.equal(card.npc.id,id);assert.equal(card.npc.kind,'Battle reference');assert.match(card.npc.role,/individual PokeMMO trainer card, roster and exact current location have not been matched/);assert.equal(card.trainer,undefined);assert.deepEqual(card.gifts,[]);
+  const descriptor=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',id]));assert(descriptor);assert.equal(Q.guideObjectiveMarker(descriptor,section,[m])?.referenceMapOnly,true);
+  for(const changed of [{...native,trainerId:r.originalTrainerId+1},{...native,x:r.x+1},{...native,nativeTrainerClass:'different'}])assert.equal(R.regionalMarkerAnnotation(code,section,changed).referenceCandidate,undefined);
+  assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'wrong'},ref),null);
+ }
+});
+
+
+test('Unova Defog opens only the unique approved native rooftop, not a fake pickup marker',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8')),ref=lookup('Celestial Tower','Unova'),goal=JSON.stringify([ref.routeId,'items','hm-defog']);
+ const desc=Q.guideObjectiveDescriptor(ref,goal);assert.equal(desc.kind,'rooms');assert.equal(desc.section,'342');assert.equal(desc.roomOnly,true);assert.equal(Q.guideRoomMatch(desc).id,'official-defog-room');
+ const roof={kind:'native',zone:342,label:'Section 342',w:1,h:1,cells:[{x:0,y:0,id:5,size:1}],markers:[]},base={...roof,zone:339,label:'Section 339'};
+ assert.equal(Q.unovaGuideRoomIndex(desc,[base,roof],'v122'),1);assert.equal(Q.unovaGuideRoomIndex(desc,[roof,base],'v122'),0);
+ assert.equal(Q.guideObjectiveMarker(desc,'342',[]),null);
+ for(const views of [[roof,roof],[base],[{...roof,matrix:'0'}],[{...roof,w:2}],[{...roof,kind:'diagnostic'}],[{...roof,cells:[]}],[{...roof,label:'wrong'}]])assert.equal(Q.unovaGuideRoomIndex(desc,views,'v122'),null);
+ assert.equal(Q.unovaGuideRoomIndex(desc,[roof],'v121'),null);assert.equal(Q.unovaGuideRoomIndex({...desc,section:'341'},[roof],'v122'),null);
+ const old={...ref,collectibles:ref.collectibles.map(i=>i.id==='hm-defog'?{...i,videoSource:''}:i)};
+ for(const k of ['items','rooms'])assert.equal(Q.guideObjectiveDescriptor(old,JSON.stringify([ref.routeId,k,k==='items'?'hm-defog':'official-defog-room'])),null);
 });
