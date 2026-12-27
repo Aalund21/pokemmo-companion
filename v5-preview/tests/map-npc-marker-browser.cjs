@@ -1550,6 +1550,46 @@ const {chromium}=require('playwright');
      assert.equal(await page.locator('[data-guide-reference-path]').count(),0);await page.locator('[data-guide-objective-pin]').waitFor();
      await page.evaluate(()=>graniteWalk.dispose());
     }
+    // Three story destinations now guide the actual stair sequence without
+    // drawing a line to an unverified actor. Canalave starts after Byron.
+    {
+     const Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),release='e'.repeat(64);
+     const cases=[
+      {name:'Sprout Tower',region:'Johto',code:'IPKE',unit:32,ids:['73','110','155','110','155','156'],labels:{'73':'Violet City','110':'Sprout Tower · 1F','155':'Sprout Tower · 2F','156':'Sprout Tower · 3F'},groups:{'Violet City':['73'],'Sprout Tower':['110','155','156']},doors:[[['w5',487,228],['w0',15,28]],[['w1',10,15],['w0',11,14]],[['w1',24,9],['w2',24,9]],[['w3',6,16],['w2',6,16]],[['w3',15,27],['w0',15,27]]],goal:['trainers','npc:johto:sprout-tower:elder-li'],start:1,last:/Elder Li is on 3F/},
+      {name:'Cave of Origin',region:'Hoenn',code:'BPEE',unit:1,ids:['0_7','24_37','24_38','24_42'],labels:{'0_7':'Sootopolis City','24_37':'Cave of Origin · Entrance','24_38':'Cave of Origin · 1F','24_42':'Cave of Origin · B1F'},groups:{'Sootopolis City':['0_7'],'Cave of Origin':['24_37','24_38','24_42']},doors:[[['w3',31,16],['w0',9,20]],[['w1',9,5],['w0',11,17]],[['w1',14,5],['w0',9,3]]],goal:['npcs','interaction:hoenn:cave-of-origin:wallace-sky-pillar'],start:1,last:/Speak to Wallace and choose Sky Pillar/},
+      {name:'Canalave City',region:'Sinnoh',code:'CPUE',unit:32,ids:['35','33','38','39','40'],labels:{'35':'Canalave City · Gym','33':'Canalave City','38':'Canalave Library · 1F','39':'Canalave Library · 2F','40':'Canalave Library · 3F'},groups:{'Canalave City':['33','35'],'Canalave Library':['38','39','40']},doors:[[['w0',16,27],['w0',39,731]],[['w3',37,718],['w0',11,11]],[['w1',11,4],['w0',4,4]],[['w1',11,4],['w0',4,3]]],goal:['npcs','interaction:sinnoh:canalave-city:rowan'],prior:['trainers','npc:sinnoh:canalave-city:gym-leader-byron'],start:0,last:/Attend the library meeting on 3F/}
+     ];
+     for(const q of cases){
+      const {name,region,code,unit,ids,labels,groups,doors,start,last}=q,ref=readFirst(name,region),desc=pair=>Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,...pair])),goal=desc(q.goal),prior=q.prior?desc(q.prior):null,directory={unit,names:labels,groups};
+      const rooms=Object.fromEntries([...new Set(ids)].map(id=>[id,{markers:[]}]));
+      for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+      for(const g of [goal,...(prior?[prior]:[])]){
+       const r=R.regionalActorRecords.find(x=>x.code===code&&x.section===g.section&&x.key===g.key&&(x.trainerId===g.id||x.npcId===g.id));assert(r,g.id);rooms[g.section].markers.push(regionalMarkerAnnotation(code,g.section,r));
+      }
+      for(const r of Object.values(rooms)){
+       const xs=r.markers.map(m=>m.x),zs=r.markers.map(m=>m.z),x=Math.max(0,Math.floor(Math.min(...xs)/unit)-1),z=Math.max(0,Math.floor(Math.min(...zs)/unit)-1),w=Math.max(1,Math.ceil((Math.max(...xs)+2)/unit)+1-x),h=Math.max(1,Math.ceil((Math.max(...zs)+2)/unit)+1-z);
+       Object.assign(r,{bounds:[x,z,x+w,z+h],cells:[{x,z,w,h}],complete_terrain:true,walkGridUnit:unit,walkGrid:Buffer.alloc(w*h*unit*unit,3).toString('base64')});
+      }
+      await page.evaluate(async ({code,region,rooms,release,directory,goal,prior})=>{
+       document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+       const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+       const targets={goal,prior,hasPrior:!!prior},journey=await (prior?api.planGuidePortalConnection({client,region:code,release,directory,targets}):api.planGuideEntranceConnection({client,region:code,release,directory,targets})),id=journey.from;
+       window.storyEntryView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,target:{name:directory.names[id],id,release},guideTargets:{...targets,portalJourney:journey},onBack:()=>{},onLegacy:()=>{}});
+      },{code,region,rooms,release,directory,goal,prior});
+      for(let i=start;i<ids.length-1;i++){
+       if(prior&&i<2){
+        await page.getByText(i===0?/Leave the Gym by the marked door/:/Head north, speak to Barry/).waitFor();
+        assert.equal(await page.locator('[data-guide-reference-path]').count(),0);await page.locator('[data-guide-objective-pin]').waitFor();
+       }else{
+        await page.getByText(new RegExp('Passage '+(i-start+1)+' of '+(ids.length-start))).waitFor();
+        const line=page.locator('[data-guide-reference-path] polyline').last();assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+       }
+       const next=page.getByRole('button',{name:'Next guide stair: '+directory.names[ids[i+1]],exact:true});assert.equal(await next.count(),1);await next.click();
+      }
+      await page.getByText(last).waitFor();assert.equal(await page.locator('[data-guide-reference-path]').count(),0);await page.locator('[data-guide-objective-pin]').waitFor();
+      await page.evaluate(()=>storyEntryView.dispose());
+     }
+    }
     // First objective in a named entrance room: use the actual canonical
     // Rare Candy record and the reviewed Old Chateau dining-room reciprocal
     // doorway, without claiming the player already walked to that entrance.
