@@ -348,5 +348,17 @@
       "title": "PokeMMO community collection walkthrough",
       "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:undella-town:baron-moray",
+      "name": "Baron Moray (Prismatic Pearl exchange)",
+      "location": "West side of town by the beach",
+      "kind": "Shiny exchange service",
+      "role": "Exchanges eligible shiny Pokémon for Prismatic Pearls. You surrender the shiny; this is not a free reward. The amount varies by the shiny. Pearls transfer hidden-ability status within the same evolutionary family; check the current in-game exchange before committing.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/150494-changelog-15102022-pokemmos-10th-anniversary-part-3/#comment-1945694",
+      "verification": "Official October 2022 location and service; contemporary Halloween 2026 notes confirm the NPC still exists, but exact tile, current exchange terms and any additional locations remain unverified."
+    }
   ]
 }

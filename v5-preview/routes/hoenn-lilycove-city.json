@@ -48,7 +48,9 @@
       "location": "Contest Hall; Normal rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Beauty contest at Normal rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-beauty-hyper",
@@ -57,7 +59,9 @@
       "location": "Contest Hall; Hyper rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Beauty contest at Hyper rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-beauty-super",
@@ -66,7 +70,9 @@
       "location": "Contest Hall; Super rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Beauty contest at Super rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-beauty-master",
@@ -75,7 +81,9 @@
       "location": "Contest Hall; Master rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Beauty contest at Master rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-cool-normal",
@@ -84,7 +92,9 @@
       "location": "Contest Hall; Normal rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Cool contest at Normal rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-cool-hyper",
@@ -93,7 +103,9 @@
       "location": "Contest Hall; Hyper rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Cool contest at Hyper rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-cool-super",
@@ -102,7 +114,9 @@
       "location": "Contest Hall; Super rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Cool contest at Super rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-cool-master",
@@ -111,7 +125,9 @@
       "location": "Contest Hall; Master rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Cool contest at Master rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-cute-normal",
@@ -120,7 +136,9 @@
       "location": "Contest Hall; Normal rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Cute contest at Normal rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-cute-hyper",
@@ -129,7 +147,9 @@
       "location": "Contest Hall; Hyper rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Cute contest at Hyper rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-cute-super",
@@ -138,7 +158,9 @@
       "location": "Contest Hall; Super rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Cute contest at Super rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-cute-master",
@@ -147,7 +169,9 @@
       "location": "Contest Hall; Master rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Cute contest at Master rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-smart-normal",
@@ -156,7 +180,9 @@
       "location": "Contest Hall; Normal rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Smart contest at Normal rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-smart-hyper",
@@ -165,7 +191,9 @@
       "location": "Contest Hall; Hyper rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Smart contest at Hyper rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-smart-super",
@@ -174,7 +202,9 @@
       "location": "Contest Hall; Super rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Smart contest at Super rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-smart-master",
@@ -183,7 +213,9 @@
       "location": "Contest Hall; Master rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Smart contest at Master rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-tough-normal",
@@ -192,7 +224,9 @@
       "location": "Contest Hall; Normal rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Tough contest at Normal rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-tough-hyper",
@@ -201,7 +235,9 @@
       "location": "Contest Hall; Hyper rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Tough contest at Hyper rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-tough-super",
@@ -210,7 +246,9 @@
       "location": "Contest Hall; Super rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Tough contest at Super rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "ribbon-tough-master",
@@ -219,7 +257,9 @@
       "location": "Contest Hall; Master rank",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/131739-ribbon-guide-and-how-to-access-the-ribbon-syndicate/",
+      "note": "Win the Tough contest at Master rank with the Pokémon receiving the ribbon. This is a Pokémon-specific contest award, not a map pickup or a free NPC gift."
     },
     {
       "id": "heart",
@@ -372,5 +412,19 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:lilycove-city:baron-moray",
+      "name": "Baron Moray (Prismatic Pearl exchange)",
+      "location": "Cove Lily Motel, southeast Lilycove City",
+      "kind": "Shiny exchange service",
+      "role": "Exchanges eligible shiny Pokémon for Prismatic Pearls. You surrender the shiny; this is not a free reward. The amount varies by the shiny. Pearls transfer hidden-ability status within the same evolutionary family; check the current in-game exchange before committing.",
+      "itemIds": [
+        "pearl"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/150494-changelog-15102022-pokemmos-10th-anniversary-part-3/#comment-1945694",
+      "verification": "Official October 2022 location and service; contemporary Halloween 2026 notes confirm the NPC still exists, but exact tile, current exchange terms and any additional locations remain unverified."
+    }
+  ]
 }

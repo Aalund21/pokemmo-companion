@@ -455,6 +455,7 @@ test('map API exposes only current exact trainer rematch reward leads, never col
  const joey='npc:johto:route-30:joey',parry='npc:johto:route-45:hiker-parry',kenji='npc:johto:route-45:black-belt-kenji';
  const erin='npc:johto:route-46:picnicker-erin';
  assert.deepEqual(Object.keys(r30.trainerRematchRewards),[joey]);
+ assert.match(r30.trainerRematchRewards[joey][0].note,/Johto missing items/);assert.match(r30.trainerRematchRewards[joey][0].note,/Disputed historical/);
  assert.deepEqual(Object.keys(r46.trainerRematchRewards),[erin]);
  assert.deepEqual(read('Route 44','Johto').trainerRematchRewards,{});
  assert.deepEqual(new Set(Object.keys(r45.trainerRematchRewards)),new Set([parry,kenji]));
@@ -467,5 +468,15 @@ test('map API exposes only current exact trainer rematch reward leads, never col
  for(const variant of [{...route,trainers:route.trainers.map(t=>t.id===joey?{...t,rematchListed:false}:t)},{...route,items:route.items.map(i=>i.id==='joey-hp-up'?{...i,identityUnknown:true}:i)},{...route,source:{url:'https://example.com/changed'}}]){
   const x=createReferenceIndex('const V5Routes='+JSON.stringify([variant])+';')('Route 30','Johto');
   assert.deepEqual(x.trainerRematchRewards,{});
+ }
+});
+
+test('Official Baron Moray location cards are PokeMMO services, not original-map actors or free pickups',()=>{
+ const raw=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'),read=createReferenceIndex(raw),rows=JSON.parse(raw.trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,'')),routeTools=require('../v5-route-tools.js');
+ for(const [region,area,location] of [['Kanto','Celadon City','Celadon City Hotel'],['Hoenn','Lilycove City','Cove Lily Motel'],['Sinnoh','Valor Lakefront','Seven Stars Restaurant'],['Unova','Undella Town','by the beach']]){
+  const r=read(area,region),cards=r.npcs.filter(n=>n.name.startsWith('Baron Moray'));assert.equal(cards.length,1);
+  const n=cards[0];assert(n.location.includes(location));assert.equal(n.kind,'Shiny exchange service');assert.match(n.role,/surrender the shiny/);assert.match(n.source,/150494-changelog/);
+  assert.deepEqual(n.itemIds,region==='Hoenn'?['pearl']:[]);assert(!r.collectibles.some(g=>g.name==='Prismatic Pearl'));assert(!Object.values(r.mapInteractionLinks).some(m=>m.name?.includes('Moray')||m.npcId===n.id));
+  const wiki=routeTools.npcInteractionCards(rows.find(x=>x.id===r.routeId));assert.equal(wiki.filter(c=>c.name.startsWith('Baron Moray')).length,1);assert.equal(wiki.filter(c=>c.linked.some(i=>i.id==='pearl')).length,region==='Hoenn'?1:0);
  }
 });
