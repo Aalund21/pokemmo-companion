@@ -233,6 +233,8 @@ const {chromium}=require('playwright');
     await read(/Linked shop[\s\S]+Potion/);
     await page.evaluate(()=>testCard.open('Nuvema Town',{type:'actor',key:'390:actor:0',referenceCandidate:true,referenceKind:'gift',script:2}));
     let value=await card.innerText();assert.match(value,/Mom[\s\S]+Xtransceiver/);assert.doesNotMatch(value,/Town Map|Professor Juniper|Super Rod/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    await page.evaluate(()=>testCard.open('Nuvema Town',{type:'actor',key:'389:actor:5',referenceCandidate:true,referenceKind:'gift',referenceMapOnly:true,script:2000}));
+    value=await card.innerText();assert.match(value,/Mom \(Town Map scene\)[\s\S]+Town Map/);assert.doesNotMatch(value,/Xtransceiver|Super Rod/);await card.getByRole('button',{name:'Close NPC card'}).click();
     await page.evaluate(()=>testCard.open('Nuvema Town',{type:'actor',key:'396:actor:0',referenceCandidate:true,referenceKind:'interaction',script:2}));
     value=await card.innerText();assert.match(value,/Professor Juniper[\s\S]+Pokédex[\s\S]+False Swipe/);assert.doesNotMatch(value,/Town Map|Super Rod|National Pokédex/);await card.getByRole('button',{name:'Close NPC card'}).click();
     await page.evaluate(()=>testCard.open('Route 1',{type:'actor',key:'317:actor:2',referenceCandidate:true,referenceKind:'gift',script:1}));
@@ -1381,6 +1383,31 @@ const {chromium}=require('playwright');
      assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next objective/);
      await page.evaluate(()=>reviewedCorridorView.dispose());
     }
+    // A new Solaceon Defog objective starts at the actual entrance and can
+    // follow all six reciprocal stairs. The next line is a local reference,
+    // not a claimed player position or a line across a portal.
+    {
+     const area='Solaceon Ruins',region='Sinnoh',code='CPUE',ref=readFirst(area,region),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+     const ids=['433','226','229','231','237','239','238','240'],labels=ids.map((id,i)=>i?area+' · section '+id:'Solaceon Town'),doors=[[['w8',595,655],['w0',5,11]],[['w1',6,3],['w0',4,3]],[['w1',4,10],['w0',6,10]],[['w1',6,3],['w1',4,10]],[['w0',4,3],['w1',6,3]],[['w0',2,3],['w1',6,3]],[['w2',4,10],['w0',8,3]]];
+     const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','hm-defog'])),release='a'.repeat(64),directory={unit:32,names:Object.fromEntries(ids.map((id,i)=>[id,labels[i]])),groups:{[area]:ids.slice(1),'Solaceon Town':['433']}};
+     const rooms=Object.fromEntries(ids.map((id,i)=>{const bounds=i?[0,0,1,1]:[17,20,19,21],[x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return [id,{bounds,complete_terrain:true,cells:[{x,z,w,h}],walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),markers:[]}]}));
+     for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+     const row=R.regionalRecords.find(x=>x.code===code&&x.section==='240'&&x.id==='hm-defog');rooms['240'].markers.push(regionalMarkerAnnotation(code,'240',row));
+     await page.evaluate(async ({code,region,rooms,release,directory,goal})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const id=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:rooms[id],images:{}}});});
+      const targets={goal,hasPrior:false},entranceJourney=await api.planGuideEntranceConnection({client,region:code,release,directory,targets});
+      window.solaceonWalk=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,target:{name:directory.names['240'],id:'240',release},guideTargets:{...targets,entranceJourney},onBack:()=>{},onLegacy:()=>{}});
+     },{code,region,rooms,release,directory,goal});
+     for(let i=1;i<ids.length;i++){
+      await page.locator('[data-guide-objective-pin]').waitFor();
+      assert.equal(await page.getByLabel('Browse sections in this area').inputValue(),ids[i]);
+      const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
+      if(i+1<ids.length)await page.getByRole('button',{name:'Open '+labels[i+1],exact:true}).click();
+     }
+     assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next objective/);
+     await page.evaluate(()=>solaceonWalk.dispose());
+    }
     // First objective in a named entrance room: use the actual canonical
     // Rare Candy record and the reviewed Old Chateau dining-room reciprocal
     // doorway, without claiming the player already walked to that entrance.
@@ -2110,6 +2137,14 @@ const {chromium}=require('playwright');
     await page.locator('body[data-guide-presentation="unavailable"]').waitFor();
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'0');
     celestialArea.views.pop();
+    const lookerGoal=JSON.stringify([homeRef.routeId,'items','super-rod']);
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Nuvema Town',goal:lookerGoal}));
+    await page.locator('body[data-guide-presentation="room"]').waitFor();
+    const homeFloors=uCatalog.areas.find(a=>a.name==='Nuvema Town').views;
+    assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),String(homeFloors.findIndex(v=>v.zone===390)));
+    assert.equal(await guideFrame.locator('[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
+    await guideFrame.locator('#mapGuideFloor').selectOption(String(homeFloors.findIndex(v=>v.zone===391)));
+    await page.locator('body[data-guide-presentation="unavailable"]').waitFor();
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Pinwheel Forest',goal:pfNet,fromGoal:pfEther}));
     await guideFrame.locator('#guideReferenceCorridor[aria-label*="mesh reference walk"]').waitFor();
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');

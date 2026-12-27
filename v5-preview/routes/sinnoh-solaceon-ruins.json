@@ -10,7 +10,11 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Factual reference data, independently worded; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&comment=2243945&do=findComment",
+      "https://forums.pokemmo.com/index.php?/topic/188874-all-pokemmo-plates-and-where-to-find-them/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -55,11 +59,11 @@
       "id": "hm-defog",
       "name": "HM - Defog",
       "kind": "item",
-      "location": "Deep chamber among the item balls.",
+      "location": "Northeast item ball in the deep chamber.",
       "quantity": 1,
       "requires": [],
       "floor": "Deep Room",
-      "note": "Contemporary walkthrough demonstrates the deep-room pickup around 4:36 and the separate Green Shard dialogue afterward.",
+      "note": "The PokeMMO single-team guide identifies the northeast item ball and the six stairways. Contemporary gameplay shows the pickup around 4:36 and a separate Green Shard dialogue afterward. The exact current tile remains unverified.",
       "videoSource": "https://www.youtube.com/watch?v=vIynwLNIUoo&t=212s"
     },
     {

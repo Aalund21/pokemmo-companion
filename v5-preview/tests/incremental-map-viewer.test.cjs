@@ -960,3 +960,32 @@ test('three documented city handoffs show isolated supported legs without guessi
   const supportedRoom=rooms[sections[supported.indexOf(true)]],old=supportedRoom.walkGrid;supportedRoom.walkGrid=Buffer.alloc(Buffer.from(old,'base64').length).toString('base64');assert.equal(await V.planGuidePortalConnection(opts),null);supportedRoom.walkGrid=old;
  }
 });
+
+test('Solaceon entrance corridor uses all six reviewed stairways and never guesses a player position',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ const ref=require('../beta-npc-references.cjs').createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'))('Solaceon Ruins','Sinnoh');
+ const ids=['433','226','229','231','237','239','238','240'],doors=[[['w8',595,655],['w0',5,11]],[['w1',6,3],['w0',4,3]],[['w1',4,10],['w0',6,10]],[['w1',6,3],['w1',4,10]],[['w0',4,3],['w1',6,3]],[['w0',2,3],['w1',6,3]],[['w2',4,10],['w0',8,3]]];
+ const directory={unit:32,names:Object.fromEntries(ids.map((id,i)=>[id,i?'Solaceon Ruins · section '+id:'Solaceon Town'])),groups:{'Solaceon Town':['433'],'Solaceon Ruins':ids.slice(1)}},release='a'.repeat(64);
+ const room=(id,index)=>{const bounds=index?[0,0,1,1]:[17,20,19,21],[x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h}],markers:[]}};
+ const rooms=Object.fromEntries(ids.map((id,i)=>[id,room(id,i)]));
+ for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+ for(const id of ['hm-defog','mind-plate','nugget','potion']){const r=R.regionalRecords.find(x=>x.code==='CPUE'&&x.section==='240'&&x.id===id);rooms['240'].markers.push(R.regionalMarkerAnnotation('CPUE','240',r));}
+ let calls=[];const client={async section(region,id,sha){assert.equal(region,'CPUE');assert.equal(sha,release);calls.push(id);return {section:rooms[id]}}};
+ const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','hm-defog'])),args={client,region:'CPUE',release,directory,targets:{goal},matcher:Q.guideObjectiveMarker};
+ for(const id of ['hm-defog','mind-plate','nugget','potion']){
+  calls=[];const g=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id])),plan=await V.planGuideEntranceConnection({...args,targets:{goal:g}});
+  assert(plan);assert.equal(plan.entranceCorridor,true);assert.equal(plan.partial,false);assert.equal(plan.from,'226');assert.equal(plan.to,'240');
+  assert.deepEqual(plan.rooms.map(x=>x.section),ids.slice(1));assert.deepEqual(calls,ids);assert(plan.rooms.every(x=>x.walkSupported));
+  assert.equal(plan.rooms[0].entry.key,'w0');assert.equal(plan.rooms[0].exit.key,'w1');assert.equal(plan.rooms.at(-1).entry.key,'w0');assert.equal(plan.rooms.at(-1).exit,null);
+ }
+ for(const patch of [{hasPrior:true},{prior:goal},{arrival:{}},{leagueEntry:true},{goal:{...goal,script:7097}},{goal:{...goal,id:'rare-candy'}}])assert.equal(await V.planGuideEntranceConnection({...args,targets:{goal,...patch}}),null);
+ const wrong={...directory,names:{...directory.names,'237':'Incorrect room'}};
+ assert.equal(await V.planGuideEntranceConnection({...args,directory:wrong}),null);
+ for(const [section,key,change] of [['433','w8',{arrival:[5,10]}],['229','w1',{conditional:true}],['231','w1',{oneWay:true}],['237','w0',{requires:['Surf']}],['238','w2',{x:5}],['240','o3',{graphics:88}]]){
+  const m=rooms[section].markers.find(m=>m.key===key),before={...m};Object.assign(m,change);
+  assert.equal(await V.planGuideEntranceConnection(args),null);Object.assign(m,before);for(const k of Object.keys(change))if(!(k in before))delete m[k];
+ }
+ const old=rooms['237'].walkGrid;rooms['237'].walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuideEntranceConnection(args),null);rooms['237'].walkGrid=old;
+ rooms['229'].markers.push({...rooms['229'].markers[0]});assert.equal(await V.planGuideEntranceConnection(args),null);rooms['229'].markers.pop();
+ const ctrl=new AbortController();ctrl.abort();assert.equal(await V.planGuideEntranceConnection({...args,signal:ctrl.signal}),null);
+});

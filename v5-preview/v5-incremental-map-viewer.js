@@ -124,6 +124,12 @@
   ["Johto","Battle Frontier","272","Battle Frontier","Battle Frontier · section 272","Battle Frontier · Outdoor plaza"],
   ["Sinnoh","Battle Frontier","559","Battle Frontier","Battle Frontier · section 559","Battle Frontier · Outdoor plaza"],
   ["Sinnoh","Solaceon Ruins","226","Solaceon Ruins","Solaceon Ruins · section 226","Solaceon Ruins · Main entrance"],
+  ["Sinnoh","Solaceon Ruins · Main chamber 1","229","Solaceon Ruins","Solaceon Ruins · section 229","Solaceon Ruins · Main chamber 1"],
+  ["Sinnoh","Solaceon Ruins · Main chamber 2","231","Solaceon Ruins","Solaceon Ruins · section 231","Solaceon Ruins · Main chamber 2"],
+  ["Sinnoh","Solaceon Ruins · Main chamber 3","237","Solaceon Ruins","Solaceon Ruins · section 237","Solaceon Ruins · Main chamber 3"],
+  ["Sinnoh","Solaceon Ruins · Main chamber 4","239","Solaceon Ruins","Solaceon Ruins · section 239","Solaceon Ruins · Main chamber 4"],
+  ["Sinnoh","Solaceon Ruins · Main chamber 5","238","Solaceon Ruins","Solaceon Ruins · section 238","Solaceon Ruins · Main chamber 5"],
+  ["Sinnoh","Solaceon Ruins · Deep chamber","240","Solaceon Ruins","Solaceon Ruins · section 240","Solaceon Ruins · Deep chamber"],
   // Named original variants are display-only; the active story phase and access
   // are not inferred. Specific Guide objectives still take priority.
   // https://github.com/pret/pokeemerald/blob/master/data/maps/map_groups.json
@@ -805,6 +811,46 @@
    return {release,to:'177',from:'176',back:portalIdentity(back),leagueEntry:true};
   }catch{return null}
  }
+ // The PokeMMO walkthrough describes the six correct stairways and the
+ // northeast Defog ball; the exact original event endpoints and each local
+ // walking segment must also agree. No current spawn or path outside is inferred.
+ // https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/
+ // https://forums.pokemmo.com/index.php?/topic/188874-all-pokemmo-plates-and-where-to-find-them/
+ const solaceonEntrance=Object.freeze({
+  sections:['433','226','229','231','237','239','238','240'],
+  doors:[[['w8',595,655],['w0',5,11]],[['w1',6,3],['w0',4,3]],[['w1',4,10],['w0',6,10]],[['w1',6,3],['w1',4,10]],[['w0',4,3],['w1',6,3]],[['w0',2,3],['w1',6,3]],[['w2',4,10],['w0',8,3]]],
+  items:{'hm-defog':['o3',7098,6,7],'mind-plate':['o0',7095,4,9],nugget:['o2',7097,4,7],potion:['o1',7096,6,9]}
+ });
+ async function planSolaceonEntrance({client,region,release,directory,targets,signal,matcher}){
+  const goal=targets.goal,spec=solaceonEntrance,ids=spec.sections,group=referenceGroup(directory,'226'),outside=referenceGroup(directory,'433');
+  if(!validRelease(release)||region!=='CPUE'||directory.unit!==32||goal.region!=='Sinnoh'||goal.area!=='Solaceon Ruins'||goal.section!=='240'||goal.kind!=='items'||!own(spec.items,goal.id)||targets.prior||targets.hasPrior||targets.arrival||targets.leagueEntry||!group||group.name!=='Solaceon Ruins'||!outside||outside.name!=='Solaceon Town'||outside.ids.includes('226')||group.ids.includes('433')||directory.names['433']!=='Solaceon Town'||!ids.slice(1).every(id=>group.ids.includes(id)&&directory.names[id]==='Solaceon Ruins · section '+id))return null;
+  const expectedItem=spec.items[goal.id];
+  if(goal.key!==expectedItem[0]||goal.script!==expectedItem[1]||goal.expected!=='item')return null;
+  try{
+   const sections=[];
+   for(let i=0;i<ids.length;i+=3){
+    const p=await Promise.all(ids.slice(i,i+3).map(id=>client.section(region,id,release,signal)));
+    if(signal?.aborted||!p.every(x=>x.section?.complete_terrain===true))return null;
+    sections.push(...p.map(x=>x.section));
+   }
+   const doors=[];
+   for(let i=0;i<ids.length-1;i++){
+    const pair=reciprocalGuideDoors(sections[i],sections[i+1],ids[i],ids[i+1],directory,32),expected=spec.doors[i];
+    if(!pair||pair.some((m,j)=>m.key!==expected[j][0]||m.x!==expected[j][1]||m.z!==expected[j][2]||m.arrival[0]!==expected[1-j][1]||m.arrival[1]!==expected[1-j][2]))return null;
+    doors.push(pair);
+   }
+   const last=matcher(goal,'240',sections.at(-1).markers);
+   if(!last||last.referenceMapOnly||last.type!=='object'||last.key!==expectedItem[0]||last.script!==expectedItem[1]||last.x!==expectedItem[2]||last.z!==expectedItem[3]||last.graphics!==87)return null;
+   const rooms=[];
+   for(let i=1;i<ids.length;i++){
+    const entry=doors[i-1][1],exit=i<ids.length-1?doors[i][0]:null;
+    const walk=guideReferenceWalk(sections[i],32,entry,exit||last,{portalEndpoints:true});
+    if(!walk||walk.length<2)return null;
+    rooms.push({section:ids[i],entry:portalIdentity(entry),exit:exit?portalIdentity(exit):null,next:exit?ids[i+1]:null,walkSupported:true});
+   }
+   return {release,from:'226',to:'240',sourceLeg:true,destinationLeg:true,partial:false,entranceCorridor:true,rooms};
+  }catch{return null}
+ }
  // First objective in a uniquely connected room: show a route from its
  // documented original main-section entrance, not an inferred player tile.
  async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
@@ -812,6 +858,7 @@
   if(!matcher||!to||['exits','rooms'].includes(goal.kind)||targets.prior)return null;
   if(targets.leagueEntry===true)return planAaronEntry({client,region,release,directory,targets,signal,matcher});
   if(targets.hasPrior)return null;
+  if(region==='CPUE'&&goal.area==='Solaceon Ruins'&&to==='240'&&goal.kind==='items'&&own(solaceonEntrance.items,goal.id))return planSolaceonEntrance({client,region,release,directory,targets,signal,matcher});
   const group=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   if(!group||areaResolver(goal.region,group.name)!==goal.area)return null;
   const bases=group.ids.filter(id=>id!==to&&directory.names[id]===group.name);
@@ -844,6 +891,13 @@
   function show(next,nextDirectory,initial){
    active?.dispose();
    active=mountSnapshot({...options,release:next,directory:nextDirectory,initial,onBack:()=>{dispose();onBack()},onLegacy:()=>{dispose();onLegacy()},onStale:()=>void watcher?.refresh()});
+  }
+  // A reviewed entrance corridor starts in the first interior chamber, not
+  // at the final item. Later manual navigation keeps the same release-bound
+  // chain. A refreshed release cannot reuse its old walking evidence.
+  const entrance=options.guideTargets?.entranceJourney;
+  if(entrance?.entranceCorridor===true&&entrance.release===release&&entrance.to===options.guideTargets.goal?.section&&Array.isArray(entrance.rooms)&&entrance.rooms[0]?.section===entrance.from&&own(directory.names,entrance.from)){
+   options={...options,target:{name:directory.names[entrance.from],id:entrance.from,release},guideTargets:{...options.guideTargets,portalJourney:entrance}};
   }
   const target=options.target,area=resolvePlace(directory.names,target,release,regionName,directory.groups);
   show(release,directory,target?{area,search:area?'':target.name,unresolved:!area}:null);
