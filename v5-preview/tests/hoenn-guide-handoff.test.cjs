@@ -53,7 +53,11 @@ test('Hoenn actual Guide complete storyline through Wallace keeps repeated visit
  assert.equal(first('mossdeep-city').hoennVisit,'after-space-center');run=C.recordStoryGuideVisit(run,route('mossdeep-city'),{stage:'after-space-center',at:++t,confirmed:true,evidence:'Actual return'});
  mark('mossdeep-city','mossdeep-dive');
  for(const [a,b] of [['mossdeep-city','route-127'],['route-127','route-128'],['route-128','seafloor-cavern']])handoff(a,b);
- mark('seafloor-cavern','hoenn-seafloor-approach');mark('seafloor-cavern','seafloor-archie');
+ for(const id of ["seafloor-enter-room1","seafloor-rock-smash-room1","seafloor-strength-room2","seafloor-current-room6","seafloor-north-room3","hoenn-seafloor-approach"])mark('seafloor-cavern',id);const liveMarks=h;
+ const oldMarks=h.filter(x=>!['seafloor-enter-room1','seafloor-rock-smash-room1','seafloor-strength-room2','seafloor-current-room6','seafloor-north-room3'].some(id=>x.objective===JSON.stringify(['hoenn:seafloor-cavern','guide-action',id])));
+ h=oldMarks;profile.drafts.storyEvidenceV5=h;assert.equal(first('seafloor-cavern').action.key,JSON.stringify(['hoenn:seafloor-cavern','trainers','npc:hoenn:seafloor-cavern:aqua-admin-archie-deepest-room']));assert.equal(h.length,liveMarks.length-5);
+ h=liveMarks;profile.drafts.storyEvidenceV5=h;
+ mark('seafloor-cavern','seafloor-archie');
  for(const [a,b] of [['seafloor-cavern','route-128'],['route-128','route-129'],['route-129','route-130'],['route-130','route-131'],['route-131','pacifidlog-town']])handoff(a,b);
  mark('pacifidlog-town','hoenn-pacifidlog-center');handoff('pacifidlog-town','mossdeep-city',true);
  for(const [a,b] of [['mossdeep-city','route-127'],['route-127','route-126'],['route-126','sootopolis-city']])handoff(a,b);
@@ -62,7 +66,7 @@ test('Hoenn actual Guide complete storyline through Wallace keeps repeated visit
  mark('sootopolis-city','sootopolis-resolution');mark('sootopolis-city','hoenn-waterfall');mark('sootopolis-city','hoenn-juan-win');handoff('sootopolis-city','mossdeep-city',true);
  for(const [a,b] of [['mossdeep-city','route-127'],['route-127','route-128'],['route-128','ever-grande-city'],['ever-grande-city','victory-road']])handoff(a,b);
  mark('victory-road','hoenn-victory-wally');mark('victory-road','hoenn-victory-cross');handoff('victory-road','pokemon-league');handoff('pokemon-league','ever-grande-city');
- assert.equal(h.length,72);
+ assert.equal(h.length,77);
  const league=route('ever-grande-city'),d=L.definition(league);let attempts=[],i=0;
  function event(kind,opponent){attempts=L.apply(attempts,run,league,{kind,opponent,at:++t,eventId:'hoenn-event-'+(++i),note:'Actual attempt event',confirmed:true,rosterConfirmed:true});profile.drafts.leagueAttemptsV5=attempts;}
  assert.equal(first('ever-grande-city').leagueEvent.kind,'start');event('start',null);event('victory',d.elite[0]);event('loss',d.elite[1]);assert.equal(first('ever-grande-city').leagueEvent.kind,'start');assert.equal(F.status(h,attempts,run,routes,'Hoenn',L).ready,false);event('start',null);

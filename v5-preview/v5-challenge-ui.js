@@ -171,6 +171,11 @@ function guideSteps(r,run,o,ctx,q,g){
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
+ "seafloor-enter-room1":["hoenn-seafloor-approach","seafloor-archie"],
+ "seafloor-rock-smash-room1":["hoenn-seafloor-approach","seafloor-archie"],
+ "seafloor-strength-room2":["hoenn-seafloor-approach","seafloor-archie"],
+ "seafloor-current-room6":["hoenn-seafloor-approach","seafloor-archie"],
+ "seafloor-north-room3":["hoenn-seafloor-approach","seafloor-archie"],
  "bell-tower-up-1f":["bell-tower-ho-oh"],
  "bell-tower-up-2f":["bell-tower-ho-oh"],
  "bell-tower-up-3f":["bell-tower-ho-oh"],
@@ -348,6 +353,11 @@ function guideSteps(r,run,o,ctx,q,g){
     'hoenn-tate-liza':['aqua-matt'],
     'hoenn-space-center':['hoenn-tate-liza'],
     'mossdeep-dive':['hoenn-space-center'],
+    "seafloor-enter-room1":["mossdeep-dive"],
+    "seafloor-rock-smash-room1":["mossdeep-dive"],
+    "seafloor-strength-room2":["mossdeep-dive"],
+    "seafloor-current-room6":["mossdeep-dive"],
+    "seafloor-north-room3":["mossdeep-dive"],
     'hoenn-seafloor-approach':['mossdeep-dive'],
     'seafloor-archie':['hoenn-seafloor-approach'],
     'hoenn-pacifidlog-center':['seafloor-archie'],
