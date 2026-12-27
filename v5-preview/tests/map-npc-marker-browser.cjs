@@ -1403,7 +1403,7 @@ const {chromium}=require('playwright');
       await page.locator('[data-guide-objective-pin]').waitFor();
       assert.equal(await page.getByLabel('Browse sections in this area').inputValue(),ids[i]);
       const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
-      if(i+1<ids.length)await page.getByRole('button',{name:'Open '+labels[i+1],exact:true}).click();
+      if(i+1<ids.length)await page.getByRole('button',{name:'Open '+area+' · '+(i===6?'Deep chamber':'Main chamber '+i),exact:true}).click();
      }
      assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next objective/);
      await page.evaluate(()=>solaceonWalk.dispose());
