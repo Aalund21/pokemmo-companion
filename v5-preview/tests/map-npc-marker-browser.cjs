@@ -215,7 +215,10 @@ const {chromium}=require('playwright');
      ['321:actor:2',/Preschooler Kumi & Amy[\s\S]+Twins Kumi & Amy/],
      ['62:actor:8',/Team Plasma \(Day-Care rescue\)[\s\S]+one story rescue/],
      ['62:actor:9',/Team Plasma \(Day-Care rescue\)[\s\S]+one story rescue/],
-     ['198:actor:2',/Rival Cheren[\s\S]+Twist Mountain/]
+     ['198:actor:2',/Rival Cheren[\s\S]+Twist Mountain/],
+     ['134:actor:1',/Destiny Knot giver[\s\S]+Destiny Knot/],
+     ['99:actor:3',/Pokémon Center Repeat Ball giver[\s\S]+Repeat Ball/],
+     ['16:actor:13',/Lenora \(story stone\)[\s\S]+Dark Stone/]
     ]){
      const r=unovaDeskRecords.find(x=>x.key===key);
      const marker={type:r.type,key,script:r.script,sprite:r.sprite,...unovaDeskAnnotation(r.area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})};
