@@ -958,13 +958,18 @@ async function kantoCorridorWorkflow(page,origin){
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),52);
  await open('Route 8');await open('Lavender Town');await open('Route 12');await open('Route 13');await open('Route 14');await open('Route 15');await open('Fuchsia City');
  await open('Route 19');await open('Route 20');await open('Seafoam Islands');await mark(/Reach Seafoam Cinnabar-side exit/);
- await open('Route 20');await open('Cinnabar Island');await open('Pokémon Mansion');await mark(/Secret Key/);await open('Cinnabar Island');await mark(/Blaine/);
+ await open('Route 20');await open('Cinnabar Island');await open('Pokémon Mansion');
+ const mansionGoal=(kind,id)=>JSON.stringify(['kanto:pokemon-mansion',kind,id]),kantoMap=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ for(const [title,id,kind,prior] of [['Climb the mansion entrance staircase','mansion-main-stairs','exits',null],['Climb the northern staircase','mansion-north-stairs','exits',mansionGoal('exits','mansion-main-stairs')],['Use the western balcony drop','mansion-west-drop','rooms',mansionGoal('exits','mansion-north-stairs')],['Descend to the basement','mansion-basement-stairs','exits',mansionGoal('rooms','mansion-west-drop')]]){const q=await kantoMap();assert.equal(q.get('goal'),mansionGoal(kind,id));assert.equal(q.get('fromGoal'),prior);await mark(new RegExp(title));}
+ await mark(/Secret Key/);await open('Cinnabar Island');await mark(/Blaine/);
  await open('Route 21');await open('Pallet Town');await open('Route 1');await open('Viridian City');await mark(/Giovanni/);await open('Route 22');await mark(/Rival Gary/);
- await open('Route 23');await open('Victory Road');await mark(/Reach Victory Road north exit/);await open('Route 23');await open('Indigo Plateau');
+ await open('Route 23');await open('Victory Road');
+ const victoryGoal=(kind,id)=>JSON.stringify(['kanto:victory-road',kind,id]);
+ let previousVictory=null;for(const [title,id,kind] of [['Clear the first boulder switch','victory-road-first-ladder','exits'],['Clear the southern switch on 2F','victory-road-second-ladder','exits'],['Open the 3F barrier and drop the boulder','victory-road-boulder-drop','rooms'],['Clear the lower switch and climb back up','victory-road-return-ladder','exits'],['Descend the final ladder','victory-road-final-ladder','exits'],['Reach Victory Road north exit','kanto-victory-road-cross','exits']]){const q=await kantoMap();assert.equal(q.get('goal'),victoryGoal(kind,id));assert.equal(q.get('fromGoal'),previousVictory);await mark(new RegExp(title));previousVictory=victoryGoal(kind,id);}await open('Route 23');await open('Indigo Plateau');
  const start=steps.getByRole('button',{name:'Start attempt',exact:true});
  page.once('dialog',d=>d.accept());await start.click();await mark(/Lorelei/);
  page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),58);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),67);
  page.once('dialog',d=>d.accept());await start.click();
  const leagueNames=[/Lorelei/,/Bruno/,/Agatha/,/Lance/,/Champion Gary/],leagueIds=["elite-four-lorelei-area", "elite-four-bruno-area", "elite-four-agatha-area", "elite-four-lance-area", "champion-gary-area"];
  for(let i=0;i<leagueNames.length;i++){
@@ -975,7 +980,7 @@ async function kantoCorridorWorkflow(page,origin){
   await mark(leagueNames[i]);
  }
  // The completed attempt appends five victories AND one attempt marker; a failed attempt creates neither.
- const completedEvidence=await page.evaluate(()=>V().drafts.storyEvidenceV5.slice(58));
+ const completedEvidence=await page.evaluate(()=>V().drafts.storyEvidenceV5.slice(67));
  assert.equal(completedEvidence.length,6);
  assert.deepEqual(completedEvidence.slice(0,5).map(x=>[x.kind,x.name,x.source]),[
   ['trainer-victory','Elite Four Lorelei','reviewed-league-attempt'],
@@ -990,7 +995,7 @@ async function kantoCorridorWorkflow(page,origin){
  assert.equal(attemptMarker.source,'reviewed-league-attempt');
  assert.ok(completedEvidence.slice(0,5).every(x=>x.runId===attemptMarker.runId&&x.areaId===attemptMarker.areaId&&x.evidence===attemptMarker.evidence));
  assert.deepEqual(JSON.parse(attemptMarker.objective).slice(0,2),['kanto:indigo-plateau','league-attempt']);
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),64);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),73);
  assert.equal(await page.evaluate(()=>V5RegionalFinale.status(V().drafts.storyEvidenceV5,V().drafts.leagueAttemptsV5,V().drafts.challengeV5.run,V5Routes,'Kanto',V5LeagueAttempts).ready),true);
  assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
 }

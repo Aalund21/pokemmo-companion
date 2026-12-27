@@ -5163,6 +5163,76 @@
       "reviewStatus": "reference-review"
     },
     {
+      "id": "victory-road-first-ladder",
+      "areaId": "kanto:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Use Strength on the boulder and move it onto the floor switch to open the northern path. Follow the path northwest and climb the ladder.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "victory-road-second-ladder",
+      "areaId": "kanto:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Move the southern boulder onto its white switch, follow the opened path, and climb the northwestern ladder to 3F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "victory-road-boulder-drop",
+      "areaId": "kanto:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Push the boulder west onto its switch. Follow the newly opened route to the eastern boulder, push it through the floor opening, then drop through the same opening yourself.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "victory-road-return-ladder",
+      "areaId": "kanto:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Push the dropped boulder west onto the floor switch. Return east along the opened passage and climb the ladder to 3F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "victory-road-final-ladder",
+      "areaId": "kanto:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Take the nearby ladder down to the northeastern 2F corridor, then continue toward the northern exit.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
       "id": "kanto-victory-road-cross",
       "areaId": "kanto:victory-road",
       "classification": "unknown",
@@ -8040,6 +8110,62 @@
         "kanto-silph-rescue"
       ],
       "note": "After defeating the rival, you can receive Lapras from the employee if desired. Step on the second panel to reach 11F, defeat the guarding Rocket and unlock the boardroom.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "mansion-main-stairs",
+      "areaId": "kanto:pokemon-mansion",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "From the main entrance, head north and climb the first staircase to 2F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "mansion-north-stairs",
+      "areaId": "kanto:pokemon-mansion",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Head north on 2F to the staircase leading to 3F.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "mansion-west-drop",
+      "areaId": "kanto:pokemon-mansion",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "On 3F, operate the statue switch to open the route. Use the western opening to reach the separate 1F passage toward the basement; the eastern drop leads to 2F instead.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "mansion-basement-stairs",
+      "areaId": "kanto:pokemon-mansion",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "After the western balcony drop, follow the isolated passage and take the basement stairs. Operate the statue switches as required to reach the Secret Key.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     }
@@ -11311,13 +11437,53 @@
     },
     {
       "before": "kanto-seafoam-cross",
+      "after": "mansion-main-stairs",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
+    },
+    {
+      "before": "mansion-main-stairs",
+      "after": "mansion-north-stairs",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
+    },
+    {
+      "before": "mansion-north-stairs",
+      "after": "mansion-west-drop",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
+    },
+    {
+      "before": "mansion-west-drop",
+      "after": "mansion-basement-stairs",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
+    },
+    {
+      "before": "mansion-basement-stairs",
       "after": "mansion-secret-key",
       "sourceIds": [
         "playthrough",
         "kanto-bill-walkthrough"
       ],
       "status": "guide-order",
-      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
     },
     {
       "before": "mansion-secret-key",
@@ -11351,13 +11517,63 @@
     },
     {
       "before": "kanto-route22-rival",
+      "after": "victory-road-first-ladder",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
+    },
+    {
+      "before": "victory-road-first-ladder",
+      "after": "victory-road-second-ladder",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
+    },
+    {
+      "before": "victory-road-second-ladder",
+      "after": "victory-road-boulder-drop",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
+    },
+    {
+      "before": "victory-road-boulder-drop",
+      "after": "victory-road-return-ladder",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
+    },
+    {
+      "before": "victory-road-return-ladder",
+      "after": "victory-road-final-ladder",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
+    },
+    {
+      "before": "victory-road-final-ladder",
       "after": "kanto-victory-road-cross",
       "sourceIds": [
         "playthrough",
         "kanto-bill-walkthrough"
       ],
       "status": "guide-order",
-      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+      "note": "Reviewed intermediate dungeon passage; manual observation, not a battle, item, field-move or access credit."
     },
     {
       "before": "kanto-victory-road-cross",
