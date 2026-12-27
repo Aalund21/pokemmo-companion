@@ -69,6 +69,17 @@ const {chromium}=require('playwright');
      const box=await card.boundingBox();assert(box.x>=0&&box.x+box.width<=width);
      await card.getByRole('button',{name:'Close NPC card'}).click();
     }
+    for(const [code,section,key,region] of [['IPKE','201','o0','Johto'],['IPKE','202','o2','Johto'],['IPKE','248','o3','Johto'],['CPUE','72','o2','Sinnoh'],['CPUE','216','o13','Sinnoh'],['CPUE','307','o7','Sinnoh'],['CPUE','310','o4','Sinnoh'],['BPEE','14_9','object5','Hoenn'],['BPEE','32_0','object0','Hoenn'],['BPEE','32_1','object7','Hoenn'],['BPEE','24_12','object28','Hoenn']]){
+     const r=pickupRegistry.regionalActorRecords.find(q=>q.code===code&&q.section===section&&q.key===key);
+     const marker={...pickupRegistry.regionalMarkerAnnotation(code,section,{...r,trainerId:r.originalTrainerId}),type:'regional',sectionId:section};
+     await page.evaluate(region=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,region)},region);
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});
+     await card.getByText('Interaction reference matched to this native marker. Current placement and behavior are unverified.',{exact:true}).waitFor();
+     assert.equal(await card.getByRole('heading',{name:r.name,exact:true}).count(),1);
+     const body=await card.innerText();assert.match(body,/individual PokeMMO trainer card, roster and exact current location have not been matched/);assert.doesNotMatch(body,/Listed reward|Other area references/);
+     const box=await card.boundingBox();assert(box.x>=0&&box.x+box.width<=width);await card.getByRole('button',{name:'Close NPC card'}).click();
+    }
+    await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json())});
     // Actual source-linked Unova desk markers use their exact native metadata.
     const {records:unovaDeskRecords,markerAnnotation:unovaDeskAnnotation}=require('../beta-map-content-links.cjs');
     for(const [key,pattern] of [
