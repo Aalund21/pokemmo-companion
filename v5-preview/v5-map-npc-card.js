@@ -513,6 +513,12 @@ function reviewedFloorGroup(ref,s){
  return s.itemAnchors.every(a=>{const key=JSON.stringify([s.routeId,'items',a.id]),d=guideObjectiveDescriptor(ref,key),rows=[...(ref.collectibles||[]),...(ref.gifts||[])].filter(i=>i.id===a.id);return rows.length===1&&rows[0].name===a.name&&(rows[0].floor||null)===a.floor&&d?.section===a.section&&d.key===a.key;});
 }
 const guideRoomReferences=Object.freeze({
+ "unova:dragonspiral-tower|shiny-stone-3f-room":{"region":"Unova","area":"Dragonspiral Tower","section":"209","group":"Dragonspiral Tower","label":"Section 209","roomOnly":true,"message":"The Shiny Stone was recorded on 3F. The reviewed original jumping-platform room is shown; exact item tile and current availability are not verified."},
+ "unova:dragonspiral-tower|stardust-5f-first-room":{"region":"Unova","area":"Dragonspiral Tower","section":"211","group":"Dragonspiral Tower","label":"Section 211","roomOnly":true,"message":"One of two independent Stardust pickups recorded on 5F. Exact item order, ring identity and tile are unverified; collect this only after finding the actual first pickup."},
+ "unova:dragonspiral-tower|revive-5f-room":{"region":"Unova","area":"Dragonspiral Tower","section":"211","group":"Dragonspiral Tower","label":"Section 211","roomOnly":true,"message":"The Revive was recorded on 5F. The reviewed original ring-shaped room is shown; exact pickup tile and ring identity are unverified."},
+ "unova:dragonspiral-tower|stardust-5f-second-room":{"region":"Unova","area":"Dragonspiral Tower","section":"211","group":"Dragonspiral Tower","label":"Section 211","roomOnly":true,"message":"The second independent Stardust pickup was recorded on 5F. Earlier guide sources disagree over its ring or item name; do not mark it until you actually collect a separate Stardust."},
+ "unova:nimbasa-city|theater-prop-case-room":{"region":"Unova","area":"Nimbasa City","section":"77","group":"Musical Theater","label":"Section 77","roomOnly":true,"message":"Enter the main Musical Theater room for the first visit with Bianca. The source-listed Prop Case gift is separate from performances; the exact giver tile is not confirmed."},
+ "unova:nimbasa-city|theater-echoed-voice-room":{"region":"Unova","area":"Nimbasa City","section":"77","group":"Musical Theater","label":"Section 77","roomOnly":true,"message":"Look for the employee northeast of the desk inside the Musical Theater. The source-listed TM gift is not an exact actor pin."},
  "unova:dragonspiral-tower|dragonspiral-jump-room":{"region":"Unova","area":"Dragonspiral Tower","section":"209","group":"Dragonspiral Tower","label":"Section 209","roomOnly":true,"message":"Use the southern jumping platforms to reach the staircase toward the first Plasma group. Confirm after clearing the chamber; exact platform sequence and portal endpoints are not mapped. Original-map reference only; exact walking tiles and current access unverified.","source":"https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower"},
  "unova:dragonspiral-tower|dragonspiral-ring-room":{"region":"Unova","area":"Dragonspiral Tower","section":"211","group":"Dragonspiral Tower","label":"Section 211","roomOnly":true,"message":"After the first Plasma group, follow the connected ring walkways inward toward the next stair. Confirm after clearing this room; no jumping trajectory is inferred. Original-map reference only; exact walking tiles and current access unverified.","source":"https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower"},
  "hoenn:victory-road|hoenn-vr-waterfall-room":{"region":"Hoenn","area":"Victory Road","section":"24_45","group":"Victory Road","label":"Victory Road · B2F","roomOnly":true,"message":"On B2F, Surf through the pool, follow the route north to the waterfall, travel west and down the western waterfall, then turn east to the return ladder to B1F. Confirm after reaching B1F. Exact water route and return ladder coordinates remain unverified; the original B2F room is shown."},
@@ -641,17 +647,24 @@ function guideRoomMatch(d){
 }
 // The approved original rooms each have one native, non-regional cell.
 // This is solely a floor selection; no coordinate or destination pin is implied.
+const unovaCollectionRooms=Object.freeze([{"routeId":"unova:dragonspiral-tower","area":"Dragonspiral Tower","id":"shiny","kind":"item","name":"Shiny Stone","floor":"3F","location":"Raised platform on 3F ledge route","zone":209,"quantity":1,"room":"shiny-stone-3f-room","message":"The Shiny Stone was recorded on 3F. The reviewed original jumping-platform room is shown; exact item tile and current availability are not verified.","source":"https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499","label":"Section 209"},{"routeId":"unova:dragonspiral-tower","area":"Dragonspiral Tower","id":"stardust-5a","kind":"item","name":"Stardust","floor":"5F","location":"Inner route first ring","zone":211,"quantity":1,"room":"stardust-5f-first-room","message":"One of two independent Stardust pickups recorded on 5F. Exact item order, ring identity and tile are unverified; collect this only after finding the actual first pickup.","source":"https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499","label":"Section 211"},{"routeId":"unova:dragonspiral-tower","area":"Dragonspiral Tower","id":"revive","kind":"item","name":"Revive","floor":"5F","location":"Second ring","zone":211,"quantity":1,"room":"revive-5f-room","message":"The Revive was recorded on 5F. The reviewed original ring-shaped room is shown; exact pickup tile and ring identity are unverified.","source":"https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499","label":"Section 211"},{"routeId":"unova:dragonspiral-tower","area":"Dragonspiral Tower","id":"stardust-5b","kind":"item","name":"Stardust","floor":"5F","location":"Third ring","zone":211,"quantity":1,"room":"stardust-5f-second-room","message":"The second independent Stardust pickup was recorded on 5F. Earlier guide sources disagree over its ring or item name; do not mark it until you actually collect a separate Stardust.","source":"https://pokemmo.shoutwiki.com/wiki/Dragonspiral_Tower","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Dragonspiral_Tower&oldid=66499","label":"Section 211"},{"routeId":"unova:nimbasa-city","area":"Nimbasa City","mapArea":"Musical Theater","id":"prop","kind":"gift","name":"Prop Case","location":"Musical theater","zone":77,"quantity":null,"room":"theater-prop-case-room","npcId":"interaction:unova:nimbasa-city:prop-case-giver","npcName":"Musical Theater Prop Case giver","npcSource":"https://www.pikammo.fr/Pokemmo/en/locations/nimbasa-city","message":"Enter the main Musical Theater room for the first visit with Bianca. The source-listed Prop Case gift is separate from performances; the exact giver tile is not confirmed.","source":"https://pokemmo.shoutwiki.com/wiki/Nimbasa_City","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074","label":"Section 77"},{"routeId":"unova:nimbasa-city","area":"Nimbasa City","mapArea":"Musical Theater","id":"echo","kind":"gift","name":"TM - Echoed Voice","location":"Theater employee east of desk","zone":77,"quantity":null,"room":"theater-echoed-voice-room","npcId":"interaction:unova:nimbasa-city:echoed-voice-giver","npcName":"Musical Theater employee","npcSource":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","message":"Look for the employee northeast of the desk inside the Musical Theater. The source-listed TM gift is not an exact actor pin.","source":"https://pokemmo.shoutwiki.com/wiki/Nimbasa_City","revision":"https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074","label":"Section 77"}]);
 function unovaGuideRoomIndex(d,views,version){
  const r=guideRoomMatch(d);
  if(version!=='v122'||r?.region!=='Unova'||!r.roomOnly||!Array.isArray(views))return null;
  const scoped=Object.hasOwn(plasmaTrainerRooms,r.routeId)?plasmaTrainerRooms[r.routeId].filter(x=>x.room===r.id):[];
  const orbs=r.routeId==='unova:marvelous-bridge'&&r.id==='shadow-triad-orbs';
- const zone=r.routeId==='unova:dragonspiral-tower'&&r.id==='dragonspiral-jump-room'?209:r.routeId==='unova:dragonspiral-tower'&&r.id==='dragonspiral-ring-room'?211:orbs?263:r.routeId==='unova:celestial-tower'&&r.id==='official-defog-room'?342:r.routeId==='unova:nuvema-town'&&r.id==='looker-downstairs-room'?390:scoped.length===1?scoped[0].zone:null;
+ const collection=unovaCollectionRooms.filter(s=>s.routeId===r.routeId&&s.room===r.id);
+ const zone=collection.length===1?collection[0].zone:r.routeId==='unova:dragonspiral-tower'&&r.id==='dragonspiral-jump-room'?209:r.routeId==='unova:dragonspiral-tower'&&r.id==='dragonspiral-ring-room'?211:orbs?263:r.routeId==='unova:celestial-tower'&&r.id==='official-defog-room'?342:r.routeId==='unova:nuvema-town'&&r.id==='looker-downstairs-room'?390:scoped.length===1?scoped[0].zone:null;
  if(zone===null||r.section!==String(zone))return null;
  const matches=views.flatMap((v,i)=>v?.zone===zone?[{v,i}]:[]);
  if(matches.length!==1)return null;
  const {v,i}=matches[0],c=v.cells?.[0];
  const spec=scoped.length===1?scoped[0]:null;
+ if(collection.length===1&&collection[0].mapArea==='Musical Theater'){
+  const exits=(v.markers||[]).filter(m=>m?.key==='77:0'),m=exits[0];
+  if(exits.length!==1||m.type!=='warp'||m.conditional!==false||m.oneWay||m.arrivalKey!=='62:6'||m.destination?.name!=='Nimbasa City'||m.destination.zone!==62||m.destination.matrix!=='0')return null;
+ }
+
  if(orbs){
   const cells=v.cells,w=6,h=2;
   return v.kind==='native'&&v.matrix==null&&v.label===r.label&&v.w===w&&v.h===h&&Array.isArray(cells)&&cells.length===w*h&&cells.every(c=>Number.isSafeInteger(c.x)&&Number.isSafeInteger(c.y)&&c.x>=0&&c.x<w&&c.y>=0&&c.y<h&&c.size===1)&&new Set(cells.map(c=>c.x+','+c.y)).size===w*h&&Array.isArray(v.markers)&&orbScene.keys.every(k=>{const hits=v.markers.filter(m=>m.key===k);return hits.length===1&&hits[0].type==='actor'&&hits[0].script===2000&&hits[0].conditional===true&&hits[0].referenceMapOnly===true&&hits[0].referenceKind==='interaction'&&hits[0].referenceSource===orbScene.source})?i:null;
@@ -781,6 +794,20 @@ function guideObjectiveDescriptor(ref,raw){
   }
   if(ref.requestedArea==='Guidance Chamber')return null;
  }
+ const collection=unova&&unovaCollectionRooms.filter(s=>s.routeId===ref.routeId&&(kind==='items'&&s.id===id||kind==='rooms'&&s.room===id||kind==='npcs'&&s.npcId===id));
+ if(collection&&collection.length===1){
+  const s=collection[0];
+  if(ref.area!==s.area||ref.source?.url!==s.source||ref.source?.revision!==s.revision||s.mapArea&&(ref.requestedArea!==s.mapArea))return null;
+  const items=(s.kind==='gift'?ref.gifts:ref.collectibles)||[],hits=items.filter(x=>x.id===s.id),a=hits[0];
+  if(hits.length!==1||a.name!==s.name||a.kind!==s.kind||a.location!==s.location||a.floor!==s.floor||a.quantity!==s.quantity||a.identityUnknown||a.stageUnresolved||a.repeat||a.reportedUnavailable||a.choiceGroup)return null;
+  if(s.npcId){
+   const roles=(ref.npcs||[]).filter(n=>n.id===s.npcId),n=roles[0];
+   if(roles.length!==1||n.name!==s.npcName||n.source!==s.npcSource||n.itemIds?.length!==1||n.itemIds[0]!==s.id||n.identityUnknown||n.stageUnresolved||n.reportedUnavailable)return null;
+  }
+  return guideRoomReference(ref,[s.routeId,'rooms',s.room]);
+ }
+ if(ref.requestedArea==='Musical Theater')return null;
+
  if(unova&&ref.routeId==='unova:cold-storage'&&kind==='exits'&&id==='cold-storage-container-door'){
   // A separate landmark for crossing the ice, not a path through the puzzle.
   // Require the existing source-scoped group and validate both reciprocal
