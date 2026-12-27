@@ -91,7 +91,22 @@
       "location": "Radio Director",
       "quantity": null,
       "requires": null,
-      "floor": "Warehouse"
+      "floor": "Warehouse",
+      "reportedUnavailable": true,
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648",
+      "availabilityCorroboration": "https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/",
+      "availabilityNote": "Two PokeMMO walkthrough sources identify TM Earth Power as the warehouse pickup beside the Radio Director. Sleep Talk as a separate gift is a conflicting historical table entry, not a verified additional reward. Preserve this original record; do not require a second TM or transfer saved completion to the new item."
+    },
+    {
+      "id": "tm-earth-power-warehouse",
+      "name": "TM - Earth Power",
+      "kind": "item",
+      "location": "Item ball beside Radio Director",
+      "quantity": 1,
+      "requires": [],
+      "floor": "Warehouse",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648",
+      "note": "PokeMMO sources report this pickup beside the Director, before collecting the separate Card Key. The original item ball is a provisional map reference; exact current placement and availability unverified."
     },
     {
       "id": "card-key-8",

@@ -269,7 +269,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1438);
+ assert.equal(regionalRecords.length,1439);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -607,7 +607,7 @@ test('Goldenrod Tunnel items bind to the exact tunnel reference, not the contain
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
  const tunnel=lookup('Goldenrod Tunnel','Johto'),city=lookup('Goldenrod City','Johto');
  const scoped=regionalRecords.filter(r=>r.code==='IPKE'&&r.area==='Goldenrod Tunnel');
- assert.equal(scoped.length,6);
+ assert.equal(scoped.length,7);
  for(const r of scoped){
   const {key,type,script,role,x,z,graphics}=r;
   const anno=regionalMarkerAnnotation(r.code,r.section,{key,type,script,role,x,z,graphics});
@@ -1836,9 +1836,9 @@ test('opening story references and Johto groups use exact markers, alternate roo
 });
 
 
-test('100 exact reviewed room markers open the correct canonical area rather than the physical directory group',()=>{
+test('101 exact reviewed room markers open the correct canonical area rather than the physical directory group',()=>{
  const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(raw),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),R=require('../beta-map-content-links.cjs'),regions={CPUE:'Sinnoh',IPKE:'Johto',BPRE:'Kanto',BPEE:'Hoenn'};
- const sections=[["CPUE","358","Route 209","Lost Tower","Route 209 · Lost Tower 2F",3],["CPUE","359","Route 209","Lost Tower","Route 209 · Lost Tower 3F",3],["CPUE","360","Route 209","Lost Tower","Route 209 · Lost Tower 4F",7],["BPRE","1_31","Underground Path","Underground Route 5-6","Underground Path · North–south tunnel",7],["BPRE","1_34","Underground Path","Underground Route 7-8","Underground Path · East–west tunnel",7],["BPEE","0_50","Underwater 124","Route 124","Underwater 124",6],["BPEE","0_51","Underwater 125","Route 126","Underwater 125",7],["BPEE","0_52","Underwater 126","Route 127","Underwater 126",4],["BPEE","0_53","Underwater 127","Route 128","Underwater 127",2],["CPUE","143","Veilstone City","Galactic Warehouse","Veilstone City · Galactic warehouse",2],["CPUE","310","Galactic HQ","Galactic Warehouse","Galactic HQ · B2F",5],["IPKE","201","Goldenrod City","Goldenrod Tunnel","Goldenrod City · section 201",9],["IPKE","202","Goldenrod City","Goldenrod Tunnel","Goldenrod City · Tunnel warehouse",8],["IPKE","182","Goldenrod City","Goldenrod City","Bike Shop",1],["CPUE","361","Route 209","Lost Tower","Route 209 · Lost Tower 5F",2],["CPUE","492","Café","Route 210","Café · section 492",2],["CPUE","24","Jubilife City","Jubilife City","Condominiums 1F",1],["CPUE","389","Route 218","Jubilife City","Route 218 gate",1],["CPUE","40","Canalave Library","Canalave City","Canalave Library · 3F",3],["IPKE","112","Radio Tower","Goldenrod City","Radio Tower · 1F",1],["IPKE","184","Goldenrod City","Goldenrod City","Flower Shop",2],["IPKE","101","Route 35","Route 35","Route 35 gatehouse",1],["CPUE","71","Cycle Shop","Eterna City","Cycle Shop · section 71",1],["CPUE","430","Flower Shop","Floaroma Town","Flower Shop · section 430",1],["CPUE","375","Footstep House","Route 213","Footstep House · Footstep House",1],["CPUE","378","Grand Lake","Route 213","Grand Lake · section 378",1],["BPEE","32_1","Route 119","Weather Institute","Route 119 · Weather Institute 2F",5],["IPKE","118","Goldenrod Tunnel","Goldenrod City","Goldenrod Tunnel 1F",1],["BPRE","1_75","Pokémon League","Indigo Plateau","Pokémon League · Lorelei’s room",1],["BPRE","1_76","Pokémon League","Indigo Plateau","Pokémon League · Bruno’s room",1],["BPRE","1_77","Pokémon League","Indigo Plateau","Pokémon League · Agatha’s room",1],["BPRE","1_78","Pokémon League","Indigo Plateau","Pokémon League · Lance’s room",1],["BPRE","1_79","Pokémon League","Indigo Plateau","Pokémon League · Champion’s room",1],["CPUE","316","Valor Cavern","Lake Valor","Valor Cavern · section 316",1]];
+ const sections=[["CPUE","358","Route 209","Lost Tower","Route 209 · Lost Tower 2F",3],["CPUE","359","Route 209","Lost Tower","Route 209 · Lost Tower 3F",3],["CPUE","360","Route 209","Lost Tower","Route 209 · Lost Tower 4F",7],["BPRE","1_31","Underground Path","Underground Route 5-6","Underground Path · North–south tunnel",7],["BPRE","1_34","Underground Path","Underground Route 7-8","Underground Path · East–west tunnel",7],["BPEE","0_50","Underwater 124","Route 124","Underwater 124",6],["BPEE","0_51","Underwater 125","Route 126","Underwater 125",7],["BPEE","0_52","Underwater 126","Route 127","Underwater 126",4],["BPEE","0_53","Underwater 127","Route 128","Underwater 127",2],["CPUE","143","Veilstone City","Galactic Warehouse","Veilstone City · Galactic warehouse",2],["CPUE","310","Galactic HQ","Galactic Warehouse","Galactic HQ · B2F",5],["IPKE","201","Goldenrod City","Goldenrod Tunnel","Goldenrod City · section 201",9],["IPKE","202","Goldenrod City","Goldenrod Tunnel","Goldenrod City · Tunnel warehouse",9],["IPKE","182","Goldenrod City","Goldenrod City","Bike Shop",1],["CPUE","361","Route 209","Lost Tower","Route 209 · Lost Tower 5F",2],["CPUE","492","Café","Route 210","Café · section 492",2],["CPUE","24","Jubilife City","Jubilife City","Condominiums 1F",1],["CPUE","389","Route 218","Jubilife City","Route 218 gate",1],["CPUE","40","Canalave Library","Canalave City","Canalave Library · 3F",3],["IPKE","112","Radio Tower","Goldenrod City","Radio Tower · 1F",1],["IPKE","184","Goldenrod City","Goldenrod City","Flower Shop",2],["IPKE","101","Route 35","Route 35","Route 35 gatehouse",1],["CPUE","71","Cycle Shop","Eterna City","Cycle Shop · section 71",1],["CPUE","430","Flower Shop","Floaroma Town","Flower Shop · section 430",1],["CPUE","375","Footstep House","Route 213","Footstep House · Footstep House",1],["CPUE","378","Grand Lake","Route 213","Grand Lake · section 378",1],["BPEE","32_1","Route 119","Weather Institute","Route 119 · Weather Institute 2F",5],["IPKE","118","Goldenrod Tunnel","Goldenrod City","Goldenrod Tunnel 1F",1],["BPRE","1_75","Pokémon League","Indigo Plateau","Pokémon League · Lorelei’s room",1],["BPRE","1_76","Pokémon League","Indigo Plateau","Pokémon League · Bruno’s room",1],["BPRE","1_77","Pokémon League","Indigo Plateau","Pokémon League · Agatha’s room",1],["BPRE","1_78","Pokémon League","Indigo Plateau","Pokémon League · Lance’s room",1],["BPRE","1_79","Pokémon League","Indigo Plateau","Pokémon League · Champion’s room",1],["CPUE","316","Valor Cavern","Lake Valor","Valor Cavern · section 316",1]];
  let count=0;
  for(const [code,sec,group,area,label,n] of sections){
   const rows=[...R.regionalRecords,...R.regionalActorRecords].filter(r=>r.code===code&&r.section===sec&&r.area===area),region=regions[code],directory={names:{[sec]:label},groups:{[group]:[sec]}},g=V.referenceGroup(directory,sec),ref=lookup(area,region),fallback=g?.name||label;
@@ -1858,7 +1858,7 @@ test('100 exact reviewed room markers open the correct canonical area rather tha
    assert(candidate,sec+' '+r.key);
    count++;
   }
- } assert.equal(count,100);
+ } assert.equal(count,101);
 });
 test('new Sinnoh chase, bridge and partner, Johto starter machine and story-handoff references preserve canonical actions',()=>{
  const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
@@ -3591,4 +3591,61 @@ test('Cold Storage warehouse approach marks only the reciprocal container doorwa
  for(const invalid of [{...door,conditional:true},{...door,oneWay:true},{...door,x:6.5/32},{...door,arrivalKey:'wrong'},{...door,destination:{...door.destination,zone:191}},{...door,destination:{...door.destination,arrival:[0,0]}}])assert.equal(Q.guideObjectiveMarker(d,'192',[invalid]),null);
  assert.equal(Q.guideObjectiveMarker(d,'192',[door,door]),null);assert.equal(Q.guideObjectiveMarker({...d,kind:'trainers'},'192',[door]),null);assert.equal(Q.guideStoryLandmarkBack(d,'193',[{...back,footprint:[1,1]}]),null);
  assert.equal(Q.guideStoryLandmarkView(d,{...view,w:2}),false);assert.equal(Q.guideObjectiveDescriptor({...ref,trainers:ref.trainers.filter(x=>x.id!=='npc:unova:cold-storage:grunt-4')},key),null);
+});
+
+test('Seven source-reported absent original pre-planted Sinnoh berries do not become required pickups or remove reusable farming plots',()=>{
+ const Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),A=require('../v5-route-tools.js'),C=require('../v5-challenge.js');
+ const groups=[['Route 205','349','o7',['cheri','pecha','oran']],['Route 206','350','o15',['rawst']],['Fuego Ironworks','204','o0',['sitrus-berry','wepear-berry','kelpsy-berry']]];
+ let count=0;
+ for(const [area,section,marker,ids] of groups){
+  const fs=require('node:fs'),route=require('../routes/sinnoh-'+area.toLowerCase().replace(/ /g,'-')+'.json'),reference=createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'))(area,'Sinnoh'),run=C.newRun({id:route.id,name:'Full completion',at:10,mode:'completion'},100);
+  assert(Q.berryPlotReference('Sinnoh',area));
+  assert(Q.berryMarkerReference('Sinnoh',{type:'regional',sectionId:section,key:marker,role:'Berry interaction',script:2800},reference).siteListed);
+  for(const id of ids){
+   const item=route.items.find(x=>x.id===id),goal=JSON.stringify([route.id,'items',id]);
+   assert.equal(item.reportedUnavailable,true);assert.match(item.availabilityNote,/Sinnoh missing-items section.*Historical reference only/);
+   assert.match(item.availabilitySource,/76529-storyline-guide/);
+   assert.equal(A.acquisition([route],item.name).some(x=>x.item.id===id),false);
+   assert.equal(reference.collectibles.some(x=>x.id===id),false);
+   assert.equal(reference.mapObjectiveItemLinks.some(x=>x.id===id),false);
+   assert.equal(Q.guideObjectiveDescriptor(reference,goal),null);
+   const checks={[goal]:true},before=JSON.stringify(checks),o=C.areaObjectives(run,route,checks,A,[]);
+   assert.equal(o.rows.find(x=>x.key===goal).state,'reported-unavailable');assert.equal(o.rows.find(x=>x.key===goal).wanted,false);
+   assert(!C.guideCompletionSteps(run,route,o,A).some(x=>x.keys?.includes(goal)));
+   assert.equal(JSON.stringify(checks),before);count++;
+  }
+ }
+ assert.equal(count,7);
+});
+
+test('Goldenrod warehouse Earth Power is a separate source-linked item ball, not an additional Sleep Talk gift',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs'),A=require('../v5-route-tools.js'),C=require('../v5-challenge.js');
+ const route=require('../routes/johto-goldenrod-tunnel.json'),read=createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8')),r=read('Goldenrod Tunnel','Johto'),id='tm-earth-power-warehouse',old='tm-sleep-talk-7',goal=JSON.stringify([r.routeId,'items',id]),oldGoal=JSON.stringify([r.routeId,'items',old]);
+ const item=route.items.find(x=>x.id===id),legacy=route.items.find(x=>x.id===old);
+ assert.equal(legacy.reportedUnavailable,true);assert.match(legacy.availabilityNote,/conflicting historical table entry/);assert.equal(item.kind,'item');assert.equal(item.name,'TM - Earth Power');
+ const m={key:'o4',type:'object',script:7049,role:'Visible item interaction',x:21,z:15,graphics:87},a=R.regionalMarkerAnnotation('IPKE','202',m);
+ assert.equal(a.itemRefId,id);assert.equal(Q.regionalItemCandidate({...a,section:'Goldenrod City · Tunnel warehouse'},r).id,id);
+ assert.equal(R.regionalMarkerAnnotation('IPKE','202',{...m,x:22}).referenceCandidate,undefined);
+ const d=Q.guideObjectiveDescriptor(r,goal);assert.equal(d.section,'202');assert.equal(d.key,'o4');assert.equal(Q.guideObjectiveMarker(d,'202',[a]).itemRefId,id);
+ assert.equal(Q.guideObjectiveDescriptor(r,oldGoal),null);
+ assert.deepEqual(r.mapInteractionLinks['202:o3'].giftIds,['card-key-8']);
+ const director=A.npcInteractionCards(route).find(x=>x.name==='Radio Director');assert.deepEqual(director.linked.map(x=>x.id),['card-key-8']);
+ const run=C.newRun({id:'tm-replacement',name:'Full completion',mode:'completion',at:10},100),checks={[oldGoal]:true},before=JSON.stringify(checks),o=C.areaObjectives(run,route,checks,A,[]);
+ assert.equal(o.rows.find(x=>x.key===oldGoal).state,'reported-unavailable');assert.notEqual(o.rows.find(x=>x.key===goal).recorded,true);assert.equal(A.completion(route,'items',item,checks).done,false);assert.equal(JSON.stringify(checks),before);
+});
+
+test('Nine Johto historical phone/rematch item bonuses are not collection requirements or trainer completion',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),A=require('../v5-route-tools.js'),C=require('../v5-challenge.js');
+ const lookup=createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ const rows=[['30','joey-hp-up','Youngster Joey'],['36','fire','School Kid Alan'],['38','thunder','Lass Dana'],['39','nugget-phone','Pokéfan Derek'],['42','water','Fisherman Tully'],['43','doll','Picnicker Tiffany'],['45','pp-up-kenji','Black Belt Kenji'],['45','iron-parry','Hiker Parry'],['46','calcium','Picnicker Erin']];
+ for(const [n,id,name] of rows){
+  const route=require('../routes/johto-route-'+n+'.json'),reference=lookup('Route '+n,'Johto'),item=route.items.find(x=>x.id===id),trainer=route.trainers.find(t=>t.name===name),goal=JSON.stringify([route.id,'items',id]),battle=JSON.stringify([route.id,'trainers',trainer.id]);
+  assert.equal(item.reportedUnavailable,true);assert.match(item.availabilityNote,/Johto missing-items section.*Historical reference only/);assert.match(item.availabilitySource,/76529-storyline-guide/);
+  assert(!A.acquisition([route],item.name).some(x=>x.item.id===id));assert(!reference.gifts.some(x=>x.id===id));
+  assert.equal(Q.guideObjectiveDescriptor(reference,goal),null);assert(reference.trainers.some(t=>t.id===trainer.id));
+  const run=C.newRun({id:route.id,name:'Full completion',at:10,mode:'completion'},100),checks={[goal]:true},before=JSON.stringify(checks),o=C.areaObjectives(run,route,checks,A,[]);
+  assert.equal(o.rows.find(x=>x.key===goal).state,'reported-unavailable');assert.equal(o.rows.find(x=>x.key===goal).wanted,false);
+  assert(!C.guideCompletionSteps(run,route,o,A).some(x=>x.keys?.includes(goal)));
+  assert.equal(A.completion(route,'trainers',trainer,checks).done,false);assert.equal(checks[battle],undefined);assert.equal(JSON.stringify(checks),before);
+ }
 });

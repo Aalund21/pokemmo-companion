@@ -68,7 +68,11 @@
       "location": "Reported reward for rematching Erin",
       "quantity": null,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "reportedUnavailable": true,
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648",
+      "availabilityCorroboration": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&do=findComment&comment=2206443",
+      "availabilityNote": "The PokeMMO walkthrough lists this original phone/rematch item reward in its Johto missing-items section. Historical reference only; the trainer battle remains available as a separate objective. The independent Johto rematch-payout guide documents battles, not these old item bonuses. Current reward availability can be corrected through ordinary gameplay reports."
     }
   ],
   "trainers": [
