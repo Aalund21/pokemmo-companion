@@ -990,7 +990,7 @@ async function kantoCorridorWorkflow(page,origin){
  assert.equal(attemptMarker.source,'reviewed-league-attempt');
  assert.ok(completedEvidence.slice(0,5).every(x=>x.runId===attemptMarker.runId&&x.areaId===attemptMarker.areaId&&x.evidence===attemptMarker.evidence));
  assert.deepEqual(JSON.parse(attemptMarker.objective).slice(0,2),['kanto:indigo-plateau','league-attempt']);
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),58);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),64);
  assert.equal(await page.evaluate(()=>V5RegionalFinale.status(V().drafts.storyEvidenceV5,V().drafts.leagueAttemptsV5,V().drafts.challengeV5.run,V5Routes,'Kanto',V5LeagueAttempts).ready),true);
  assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
 }
