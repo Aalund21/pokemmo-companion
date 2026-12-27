@@ -1578,3 +1578,29 @@ test('Six source-reviewed Unova collection cards select exact rooms without pins
  assert.equal(Q.guideObjectiveDescriptor(theater,JSON.stringify(['unova:nimbasa-city','trainers','npc:unova:nimbasa-city:gym-leader-elesa'])),null);
  assert.equal(keys.size,6);
 });
+
+test('Six source-listed Winstrate and Sevii battle cards share exact original scenes, not NPC pins',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ const specs=[{"region":"Hoenn","area":"Route 111","routeId":"hoenn:route-111","section":"0_26","group":"Route 111","label":"Route 111","room":"winstrate-family-scene","source":"https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111","names":["Winstrate Victoria","Winstrate Vivi","Winstrate Vicky"],"ids":["npc:hoenn:route-111:winstrate-victoria","npc:hoenn:route-111:winstrate-vivi","npc:hoenn:route-111:winstrate-vicky"],"message":"Start the consecutive Winstrate family encounter by speaking to Victor outside their house. Each battle retains its own completion record. The later members have no separate reviewed map positions; the indoor gift interaction is separate.","code":"BPEE"},{"region":"Kanto","area":"Icefall Cave","routeId":"kanto:icefall-cave","section":"1_113","group":"Icefall Cave","label":"Icefall Cave · Back chamber","room":"icefall-lorelei-scene","source":"https://pokemmo.shoutwiki.com/wiki/Icefall_Cave","names":["Team Rocket Grunt"],"ids":["npc:kanto:icefall-cave:team-rocket-grunt-1"],"message":"Use Waterfall to reach the back chamber and meet Lorelei confronting Team Rocket. Select the listed battle only after the encounter is actually available; the group’s individual sprite and exact battle tile are unverified.","code":"BPRE"},{"region":"Kanto","area":"Mt. Ember","routeId":"kanto:mt-ember","section":"1_97","group":"Mt. Ember","label":"Mt. Ember · section 1_97","room":"mt-ember-ruby-guards","source":"https://pokemmo.shoutwiki.com/wiki/Mt._Ember","names":["Team Rocket Grunt","Team Rocket Grunt"],"ids":["npc:kanto:mt-ember:team-rocket-grunt-4","npc:kanto:mt-ember:team-rocket-grunt-5"],"message":"After speaking with Celio about the Ruby, approach the Team Rocket guards at the eastern cave entrance. They are two independent battles; the original scene does not establish which card belongs to either individual sprite or guarantee present access.","code":"BPRE"}];let count=0;
+ for(const s of specs){
+  const ref=read(s.area,s.region),d=Q.guideObjectiveDescriptor(ref,JSON.stringify([s.routeId,'rooms',s.room]));
+  assert.equal(d.section,s.section);assert(d.roomOnly);
+  const dir={names:{[s.section]:s.label},groups:{[s.group]:[s.section]},unit:16};
+  assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);
+  assert.equal(V.guideRoomSection({...dir,names:{[s.section]:'wrong'}},d,Q.guideRoomMatch),null);
+  for(const id of s.ids){
+   const key=JSON.stringify([s.routeId,'trainers',id]);assert.deepEqual(Q.guideObjectiveDescriptor(ref,key),d);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+   const bad=structuredClone(ref);bad.trainers.find(t=>t.id===id).name='wrong';assert.equal(Q.guideObjectiveDescriptor(bad,key),null);
+   const dupe=structuredClone(ref);dupe.trainers.push(dupe.trainers.find(t=>t.id===id));assert.equal(Q.guideObjectiveDescriptor(dupe,key),null);
+   assert.equal(Q.guideObjectiveDescriptor({...ref,source:{url:'wrong'}},key),null);count++;
+  }
+  if(s.room==='winstrate-family-scene'){
+   const bad=structuredClone(ref);delete bad.mapInteractionLinks['0_26:object0'];
+   assert.equal(Q.guideObjectiveDescriptor(bad,JSON.stringify([s.routeId,'trainers',s.ids[0]])),null);
+   const wrong=structuredClone(ref);wrong.trainers.find(t=>t.name==='Winstrate Victor').source='wrong';
+   assert.equal(Q.guideObjectiveDescriptor(wrong,JSON.stringify([s.routeId,'trainers',s.ids[0]])),null);
+   assert.notDeepEqual(Q.guideObjectiveDescriptor(ref,JSON.stringify([s.routeId,'trainers','npc:hoenn:route-111:winstrate-victor'])),d);
+  }
+ }
+ assert.equal(count,6);
+});
