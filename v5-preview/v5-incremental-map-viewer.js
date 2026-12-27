@@ -752,6 +752,64 @@
    return {release,from:ids[start],to:'24_10',sourceLeg:rooms[0].walkSupported,destinationLeg:false,partial:true,ordered:true,rooms,...(!prior?{entranceCorridor:true}:{})};
   }catch{return null}
  }
+ // A documented story corridor is usable up to the last approach even
+ // when the final actor/trigger cannot be routed. These exact entrances
+ // corroborate the PokeMMO walkthroughs (76529 and 187806); the original
+ // actor pin is not a claim about current placement or scene activation.
+ const storyEntrySpecs=Object.freeze([
+  {region:'IPKE',unit:32,area:'Sprout Tower',group:'Sprout Tower',outside:'Violet City',ids:['73','110','155','110','155','156'],
+   labels:{'73':'Violet City','110':'Sprout Tower · 1F','155':'Sprout Tower · 2F','156':'Sprout Tower · 3F'},
+   doors:[[['w5',487,228],['w0',15,28]],[['w1',10,15],['w0',11,14]],[['w1',24,9],['w2',24,9]],[['w3',6,16],['w2',6,16]],[['w3',15,27],['w0',15,27]]],
+   goals:[['trainers','npc:johto:sprout-tower:elder-li']],end:{key:'o3',x:12,z:9,script:3,graphics:387,label:'Elder Li',role:'referenceTrainer'},message:'Elder Li is on 3F. The original actor is marked; the exact approach and current position are unverified.',
+   priorItems:{'parlyz-heal':{section:'110',key:'o5',x:24,z:16,script:7007,graphics:87,index:3},'x-accuracy':{section:'155',key:'o2',x:6,z:9,script:7008,graphics:87,index:4}}},
+  {region:'BPEE',unit:1,area:'Cave of Origin',group:'Cave of Origin',outside:'Sootopolis City',ids:['0_7','24_37','24_38','24_42'],
+   labels:{'0_7':'Sootopolis City','24_37':'Cave of Origin · Entrance','24_38':'Cave of Origin · 1F','24_42':'Cave of Origin · B1F'},
+   doors:[[['w3',31,16],['w0',9,20]],[['w1',9,5],['w0',11,17]],[['w1',14,5],['w0',9,3]]],
+   goals:[['npcs','interaction:hoenn:cave-of-origin:wallace-sky-pillar']],end:{key:'object0',x:9,z:13,script:'unresolved',graphics:133,label:'Wallace (Sky Pillar dialogue)',role:'referenceNpc',mapOnly:true},message:'Speak to Wallace and choose Sky Pillar. The original actor is marked; the exact current approach is unverified.'},
+  {region:'CPUE',unit:32,area:'Canalave City',group:'Canalave Library',outside:'Canalave City',ids:['33','38','39','40'],
+   labels:{'33':'Canalave City','38':'Canalave Library · 1F','39':'Canalave Library · 2F','40':'Canalave Library · 3F'},
+   doors:[[['w3',37,718],['w0',11,11]],[['w1',11,4],['w0',4,4]],[['w1',11,4],['w0',4,3]]],
+   goals:[['npcs','interaction:sinnoh:canalave-city:rowan']],end:{key:'o2',x:8,z:10,script:0,graphics:99,label:'Professor Rowan',role:'referenceNpc'},message:'Attend the library meeting on 3F. Rowan is marked as an original story participant, not a verified current trigger.',
+   cityPrior:{id:'npc:sinnoh:canalave-city:gym-leader-byron',section:'35',key:'o4',x:16,z:3,script:2,graphics:132,label:'Gym Leader Byron',role:'referenceTrainer',labelRoom:'Canalave City · Gym',door:[['w0',16,27],['w0',39,731]]}}
+ ]);
+ function storyEntrySpec(region,goal){
+  return goal&&storyEntrySpecs.find(s=>s.region===region&&s.area===goal.area&&codes[goal.region]===region&&goal.section===s.ids.at(-1)&&goal.key===s.end.key&&goal.script===s.end.script&&goal.expected==='interaction'&&s.goals.some(([k,id])=>k===goal.kind&&id===goal.id))||null;
+ }
+ function storyEntryMarker(m,r,item=false){
+  return !!m&&!!r&&m.type==='object'&&m.key===r.key&&m.x===r.x&&m.z===r.z&&m.script===r.script&&m.graphics===r.graphics&&
+   (item?pickupApproachMarker(m)&&!m.referenceMapOnly:m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceLabel===r.label&&m[r.role]===true&&(!r.mapOnly||m.referenceMapOnly===true));
+ }
+ async function planStoryEntry({client,region,release,directory,targets,signal,matcher,warpMatcher}){
+  const goal=targets.goal,prior=targets.prior,spec=storyEntrySpec(region,goal),p=spec?.priorItems&&prior&&own(spec.priorItems,prior.id)?spec.priorItems[prior.id]:null;
+  const city=spec?.cityPrior&&prior?.id===spec.cityPrior.id?spec.cityPrior:null,expectedPrior=p||city;
+  if(!spec||!validRelease(release)||directory.unit!==spec.unit||!warpMatcher||targets.arrival||targets.leagueEntry||!prior&&targets.hasPrior||prior&&(!expectedPrior||prior.kind!==(city?'trainers':'items')||prior.region!==goal.region||prior.area!==goal.area||prior.section!==expectedPrior.section||prior.key!==expectedPrior.key||prior.script!==expectedPrior.script||prior.expected!==(city?'interaction':'item')))return null;
+  const ids=city?[city.section,...spec.ids]:spec.ids,unique=[...new Set(ids)],group=referenceGroup(directory,spec.ids[1]),outside=referenceGroup(directory,spec.ids[0]);
+  if(!group||group.name!==spec.group||outside?.name!==spec.outside||group.ids.includes(spec.ids[0])||!spec.ids.slice(1).every(id=>group.ids.includes(id)&&!outside.ids.includes(id))||!spec.ids.every(id=>directory.names[id]===spec.labels[id])||city&&(directory.names[city.section]!==city.labelRoom||referenceGroup(directory,city.section)?.name!==spec.outside||group.ids.includes(city.section)))return null;
+  try{
+   const result=await Promise.all(unique.map(id=>client.section(region,id,release,signal)));
+   if(signal?.aborted||!result.every(r=>r.section?.complete_terrain===true))return null;
+   const sections=new Map(unique.map((id,i)=>[id,result[i].section])),doors=[];
+   const exact=(from,to,side,other)=>{
+    const [key,x,z]=side,s=sections.get(from),m=warpMatcher({key,x,z,target:to,arrival:other.slice(1),strictReciprocal:true},s.markers);
+    return m&&unconditionalGuideDoor(m)&&s.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length===1&&warpHitBox(m,s,directory.names,spec.unit)?m:null;
+   };
+   const expectedDoors=city?[city.door,...spec.doors]:spec.doors;
+   for(let i=0;i<ids.length-1;i++){
+    const [a,b]=expectedDoors[i],door=exact(ids[i],ids[i+1],a,b),back=exact(ids[i+1],ids[i],b,a);
+    if(!door||!back)return null;doors.push([door,back]);
+   }
+   const start=city?0:p?p.index:1,first=expectedPrior?matcher(prior,ids[start],sections.get(ids[start]).markers):null,last=matcher(goal,ids.at(-1),sections.get(ids.at(-1)).markers);
+   if(expectedPrior&&!storyEntryMarker(first,expectedPrior,!city)||!storyEntryMarker(last,spec.end))return null;
+   const rooms=[];
+   for(let i=start;i<ids.length;i++){
+    const sourceObjective=!!expectedPrior&&i===start,final=i===ids.length-1,entry=sourceObjective?first:doors[i-1][1],exit=final?null:doors[i][0],sourceCue=!!city&&i===0,cityCue=!!city&&i===1;
+    const walk=final||sourceCue||cityCue?null:guideReferenceWalk(sections.get(ids[i]),spec.unit,entry,exit,{portalEndpoints:true});
+    if(!final&&!sourceCue&&!cityCue&&(!walk||walk.length<2))return null;
+    rooms.push({section:ids[i],...(sourceObjective?{sourceObjective:true,storySourceMarker:expectedPrior}:{incomingSection:ids[i-1],incomingPortal:portalIdentity(doors[i-1][0]),entry:portalIdentity(entry)}),exit:exit?portalIdentity(exit):null,next:exit?ids[i+1]:null,walkSupported:!final&&!sourceCue&&!cityCue,...(sourceCue?{storySourceCue:true,storyMessage:'Leave the Gym by the marked door. The gym puzzle approach is unverified; no walking line is drawn.'}:{}),...(cityCue?{storyPortalCue:true,storyMessage:'Head north, speak to Barry, then enter the marked library door. The exact outdoor walking path is unverified.'}:{}),...(final?{destinationUnverified:true,storyDestinationMarker:spec.end,storyMessage:spec.message}:{})});
+   }
+   return {release,from:ids[start],to:ids.at(-1),sourceLeg:rooms[0].walkSupported,destinationLeg:false,partial:true,ordered:true,rooms,...(!prior?{entranceCorridor:true}:{})};
+  }catch{return null}
+ }
  function guideJourneyRoom(journey,id,entry,initial,matcher=root.V5MapNpcCard?.guideWarpMarker){
   if(!Array.isArray(journey?.rooms))return null;
   if(!journey.ordered)return journey.rooms.find(r=>r.section===id)||null;
@@ -852,6 +910,7 @@
   if(!matcher||!goal?.section||!prior?.section||goal.section===prior.section||goal.kind==='rooms'||['exits','rooms'].includes(prior.kind)||goal.area!==prior.area||goal.region!==prior.region)return null;
   if(region==='CPUE'&&solaceonSpec(goal)&&solaceonSpec(prior))return planSolaceonJourney({client,region,release,directory,targets,signal,matcher});
   if(region==='BPEE'&&goal.id==='steel-wing'&&goal.area==='Granite Cave')return planGraniteLetter({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(storyEntrySpec(region,goal))return planStoryEntry({client,region,release,directory,targets,signal,matcher,warpMatcher});
   const from=prior.section,to=goal.section,aGroup=referenceGroup(directory,from),bGroup=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   const kantoLeague=region==='BPRE'&&goal.region==='Kanto'&&goal.area==='Indigo Plateau'&&prior.kind==='trainers'&&goal.kind==='trainers'&&aGroup?.name==='Pokémon League'&&bGroup?.name==='Pokémon League';
   const leagueDoor=kantoLeague&&reviewedKantoLeagueDoors.find(r=>r.sections[0]===from&&r.sections[1]===to&&r.labels[0]===directory.names[from]&&r.labels[1]===directory.names[to]&&r.pair[0]===prior.id&&r.pair[1]===goal.id);
@@ -1026,6 +1085,7 @@
   if(targets.hasPrior)return null;
   if(region==='CPUE'&&solaceonSpec(goal)&&goal.id!=='green-shard')return planSolaceonJourney({client,region,release,directory,targets,signal,matcher});
   if(region==='BPEE'&&goal.id==='steel-wing'&&goal.area==='Granite Cave')return planGraniteLetter({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(storyEntrySpec(region,goal))return planStoryEntry({client,region,release,directory,targets,signal,matcher,warpMatcher});
   const group=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   if(!group||areaResolver(goal.region,group.name)!==goal.area)return null;
   const bases=group.ids.filter(id=>id!==to&&directory.names[id]===group.name);
@@ -1432,11 +1492,11 @@
    const orderedExpected=journey?.ordered&&chainRoom?(chainRoom.exit||guideTargets.goal?.goal):null;
    const orderedPortal=desc=>desc?root.V5MapNpcCard?.guideWarpMarker?.({...desc,strictReciprocal:true},nativeMarkers):null;
    const orderedFrom=journey?.ordered&&chainRoom?(chainRoom.sourceObjective?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.prior,id,nativeMarkers):orderedPortal(chainRoom.entry)):null,orderedTo=orderedPortal(orderedExpected);
-   const orderedSourceValid=orderedFrom&&(chainRoom?.sourceObjective?pickupApproachMarker(orderedFrom)&&!orderedFrom.referenceMapOnly&&(!chainRoom.sourceMarker||graniteObjectiveMarker(orderedFrom,chainRoom.sourceMarker)):warpHitBox(orderedFrom,s,directory.names,unit));
-   const orderedPoints=orderedSourceValid&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)?guideReferenceWalk(s,unit,orderedFrom,orderedTo,{portalEndpoints:true}):null;
+   const orderedSourceValid=orderedFrom&&(chainRoom?.sourceObjective?pickupApproachMarker(orderedFrom)&&!orderedFrom.referenceMapOnly&&(!chainRoom.sourceMarker||graniteObjectiveMarker(orderedFrom,chainRoom.sourceMarker))&&(!chainRoom.storySourceMarker||storyEntryMarker(orderedFrom,chainRoom.storySourceMarker,true)):warpHitBox(orderedFrom,s,directory.names,unit));
+   const orderedPoints=chainRoom?.walkSupported!==false&&orderedSourceValid&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)?guideReferenceWalk(s,unit,orderedFrom,orderedTo,{portalEndpoints:true}):null;
    const orderedReady=orderedPoints?.length>1;
    const orderedFinal=chainRoom?.destinationUnverified?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.goal,id,nativeMarkers):null;
-   const orderedCue=chainRoom?.sourceUnverified&&graniteObjectiveMarker(orderedFrom,chainRoom.sourceMarker)&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)||chainRoom?.destinationUnverified&&orderedSourceValid&&graniteObjectiveMarker(orderedFinal,chainRoom.destinationMarker);
+   const orderedCue=chainRoom?.storySourceCue&&storyEntryMarker(orderedFrom,chainRoom.storySourceMarker)&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)||chainRoom?.storyPortalCue&&orderedSourceValid&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)||chainRoom?.sourceUnverified&&graniteObjectiveMarker(orderedFrom,chainRoom.sourceMarker)&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)||chainRoom?.destinationUnverified&&orderedSourceValid&&(chainRoom.storyDestinationMarker?storyEntryMarker(orderedFinal,chainRoom.storyDestinationMarker):graniteObjectiveMarker(orderedFinal,chainRoom.destinationMarker));
    const orderedSkip=journey?.ordered&&journey.rooms.some(r=>r.section===id)&&!orderedReady&&!orderedCue;
    const orderedNext=orderedReady||orderedCue?orderedTo:null;
 
@@ -1533,8 +1593,9 @@
      else if(journey?.rooms?.some(r=>r.lift)&&(departing||arriving))info.textContent+=' Original platform lift between rooms; no walking line across lift.';
      else if(journey?.isolatedLegs&&journey.partial&&(departing||arriving))info.textContent+=' Independent local reference: '+(points?'other walking segments unavailable.':'no supported walking segment on this map.');
      else if(chainRoom?.movingLast)info.textContent='Look for the Green Shard giver in this chamber after obtaining Defog; the original actor is a reference, not a current position or walking destination.';
+     else if(chainRoom?.storySourceCue||chainRoom?.storyPortalCue)info.textContent=chainRoom.storyMessage;
      else if(chainRoom?.sourceUnverified)info.textContent='The first staircase is marked. The Hiker’s exact interaction approach is unverified; no line is drawn for this segment. Tap the stairs when you reach them.';
-     else if(chainRoom?.destinationUnverified)info.textContent='Steven is the marked original actor. Deliver the letter here; the exact current approach is unverified, so no walking line is drawn.';
+     else if(chainRoom?.destinationUnverified)info.textContent=chainRoom.storyMessage||'Steven is the marked original actor. Deliver the letter here; the exact current approach is unverified, so no walking line is drawn.';
      else if(journey?.partial&&(departing||arriving))info.textContent+=' Partial journey: '+(points?'other room’s walking segment unavailable.':'no supported walking segment on this floor.');
     }
    }
