@@ -1614,3 +1614,21 @@ test('Thirteen source-listed Winstrate, Sevii, Stark and Riches battle cards sha
  }
  assert.equal(count,13);
 });
+
+
+test('Sixteen source-defined city interiors are searchable and keep their exact original sections',()=>{
+ const cases=[["Hoenn","Cove Lily Motel","13_0","Lilycove City","Lilycove City · section 13_0","Lilycove City · Cove Lily Motel 1F"],["Hoenn","Cove Lily Motel 2F","13_1","Lilycove City","Lilycove City · section 13_1","Lilycove City · Cove Lily Motel 2F"],["Hoenn","Lilycove Contest Lobby","13_4","Lilycove City","Lilycove City · section 13_4","Lilycove City · Contest Lobby"],["Hoenn","Lilycove Pokémon Trainer Fan Club","13_9","Lilycove City","Lilycove City · section 13_9","Lilycove City · Pokémon Trainer Fan Club"],["Hoenn","Lilycove Harbor","13_10","Lilycove City","Lilycove City · section 13_10","Lilycove City · Harbor"],["Hoenn","Slateport Battle Tent","9_2","Slateport City","Slateport City · section 9_2","Slateport City · Battle Tent lobby"],["Hoenn","Slateport Pokémon Fan Club","9_6","Slateport City","Slateport City · section 9_6","Slateport City · Pokémon Fan Club"],["Hoenn","Slateport Harbor","9_9","Slateport City","Slateport City · section 9_9","Slateport City · Harbor"],["Hoenn","Fallarbor Battle Tent","5_1","Fallarbor Town","Fallarbor Town · section 5_1","Fallarbor Town · Battle Tent lobby"],["Kanto","Celadon Condominiums","10_7","Celadon City","Celadon City · section 10_7","Celadon City · Condominiums 1F"],["Kanto","Celadon Condominiums 2F","10_8","Celadon City","Celadon City · section 10_8","Celadon City · Condominiums 2F"],["Kanto","Celadon Condominiums 3F","10_9","Celadon City","Celadon City · section 10_9","Celadon City · Condominiums 3F"],["Kanto","Celadon Condominiums Roof","10_10","Celadon City","Celadon City · section 10_10","Celadon City · Condominiums roof"],["Kanto","Celadon Condominiums Roof Room","10_11","Celadon City","Celadon City · section 10_11","Celadon City · Condominiums roof room"],["Kanto","Celadon Restaurant","10_17","Celadon City","Celadon City · section 10_17","Celadon City · Restaurant"],["Kanto","Celadon Hotel","10_19","Celadon City","Celadon City · section 10_19","Celadon City · Hotel"]];
+ for(const [region,name,id,group,label,display] of cases){
+  const names={[id]:label,other:group+' · Other room'},groups={[group]:[id,'other']};
+  assert.equal(resolvePlace(names,{name},release,region,groups),id);
+  assert.equal(resolvePlace(names,{name:display},release,region,groups),id);
+  assert.equal(resolvePlace(names,{name},release,region==='Hoenn'?'Kanto':'Hoenn',groups),null);
+  assert.equal(resolvePlace({...names,[id]:'Stale label'},{name},release,region,groups),null);
+  assert.equal(resolvePlace({...names,duplicate:label},{name},release,region,groups),null);
+  assert.equal(resolvePlace(names,{name},release,region,{...groups,Other:[id]}),null);
+  assert.equal(resolvePlace(names,{name},release,region,{[group]:[id,id,'other']}),null);
+  assert.equal(placeRows(region,names).find(r=>r.id===id).display,display);
+  assert.equal(placeRows(region,names).find(r=>r.id===id).name,label);
+  assert.equal(searchPlaces(placeRows(region,names),display)[0].id,id);
+ }
+});

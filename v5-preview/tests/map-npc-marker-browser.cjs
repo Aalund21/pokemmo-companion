@@ -2205,6 +2205,8 @@ const {chromium}=require('playwright');
     const fs=require('node:fs');
     const distortionRef=readFirst('Distortion World','Sinnoh'),distortionGoal=JSON.stringify([distortionRef.routeId,'rooms','distortion-giratina']);
     assert.equal(require('../v5-map-npc-card.js').guideObjectiveDescriptor(distortionRef,distortionGoal)?.section,'582');
+    let namedInteriorVariant=false;
+    const namedInteriors=[["Hoenn","Cove Lily Motel","13_0","Lilycove City","Lilycove City · section 13_0","Lilycove City · Cove Lily Motel 1F"],["Hoenn","Cove Lily Motel 2F","13_1","Lilycove City","Lilycove City · section 13_1","Lilycove City · Cove Lily Motel 2F"],["Hoenn","Slateport Battle Tent","9_2","Slateport City","Slateport City · section 9_2","Slateport City · Battle Tent lobby"],["Hoenn","Slateport Harbor","9_9","Slateport City","Slateport City · section 9_9","Slateport City · Harbor"],["Kanto","Celadon Condominiums","10_7","Celadon City","Celadon City · section 10_7","Celadon City · Condominiums 1F"],["Kanto","Celadon Hotel","10_19","Celadon City","Celadon City · section 10_19","Celadon City · Hotel"]];
     let trainerSceneVariant=false;
     const trainerSceneSpecs=[{"region":"Hoenn","area":"Route 111","routeId":"hoenn:route-111","section":"0_26","group":"Route 111","label":"Route 111","room":"winstrate-family-scene","source":"https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111","names":["Winstrate Victoria","Winstrate Vivi","Winstrate Vicky"],"ids":["npc:hoenn:route-111:winstrate-victoria","npc:hoenn:route-111:winstrate-vivi","npc:hoenn:route-111:winstrate-vicky"],"message":"Start the consecutive Winstrate family encounter by speaking to Victor outside their house. Each battle retains its own completion record. The later members have no separate reviewed map positions; the indoor gift interaction is separate.","code":"BPEE"},{"region":"Kanto","area":"Icefall Cave","routeId":"kanto:icefall-cave","section":"1_113","group":"Icefall Cave","label":"Icefall Cave · Back chamber","room":"icefall-lorelei-scene","source":"https://pokemmo.shoutwiki.com/wiki/Icefall_Cave","names":["Team Rocket Grunt"],"ids":["npc:kanto:icefall-cave:team-rocket-grunt-1"],"message":"Use Waterfall to reach the back chamber and meet Lorelei confronting Team Rocket. Select the listed battle only after the encounter is actually available; the group’s individual sprite and exact battle tile are unverified.","code":"BPRE"},{"region":"Kanto","area":"Mt. Ember","routeId":"kanto:mt-ember","section":"1_97","group":"Mt. Ember","label":"Mt. Ember · section 1_97","room":"mt-ember-ruby-guards","source":"https://pokemmo.shoutwiki.com/wiki/Mt._Ember","names":["Team Rocket Grunt","Team Rocket Grunt"],"ids":["npc:kanto:mt-ember:team-rocket-grunt-4","npc:kanto:mt-ember:team-rocket-grunt-5"],"message":"After speaking with Celio about the Ruby, approach the Team Rocket guards at the eastern cave entrance. They are two independent battles; the original scene does not establish which card belongs to either individual sprite or guarantee present access.","code":"BPRE"},{"region":"Sinnoh","area":"Stark Mountain","routeId":"sinnoh:stark-mountain","section":"263","group":"Stark Mountain","label":"Stark Mountain · Room 1","room":"stark-commanders-scene","source":"https://pokemmo.shoutwiki.com/wiki/Stark_Mountain","names":["Commander Mars","Commander Jupiter"],"ids":["npc:sinnoh:stark-mountain:commander-mars","npc:sinnoh:stark-mountain:commander-jupiter"],"message":"The supplied PokeMMO reference locates both post-story Commander battles in Interior 1. The original entrance chamber is shown. Current activation and exact battle tiles are unverified; confirm each battle only after it actually occurs.","code":"CPUE","floor":"Interior 1","trainerSource":"https://pokemmo.shoutwiki.com/w/index.php?title=Stark_Mountain&oldid=65898"}];
     const sceneDirectory=code=>{
@@ -2228,6 +2230,14 @@ const {chromium}=require('playwright');
      if(u.pathname.startsWith('/api/incremental-map/v1/regions/IPKE/sections/')&&Object.hasOwn(bellRooms,bellSectionId))return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:bellSectionId,payload:{sectionId:bellSectionId,region:'IPKE',section:bellRooms[bellSectionId],images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/regions/IPKE/sections/156')return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:'156',payload:{sectionId:'156',region:'IPKE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers:[sproutMarker]},images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/regions/IPKE/sections/177')return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:'177',payload:{sectionId:'177',region:'IPKE',section:groupedWellRoom,images:{}}}});
+     if(namedInteriorVariant){
+      for(const [code,region,base] of [['BPRE','Kanto',dir],['BPEE','Hoenn',bDir]])if(u.pathname==='/api/incremental-map/v1/current/'+code){
+       const list=namedInteriors.filter(r=>r[0]===region),groups={};for(const [,name,id,group] of list)(groups[group] ||= []).push(id);
+       return route.fulfill({json:{schema:1,release,region:code,payload:{...base,names:Object.fromEntries(list.map(r=>[r[2],r[4]])),groups}}});
+      }
+      const row=namedInteriors.find(r=>u.pathname==='/api/incremental-map/v1/regions/'+(r[0]==='Kanto'?'BPRE':'BPEE')+'/sections/'+r[2]);
+      if(row){const code=row[0]==='Kanto'?'BPRE':'BPEE',id=row[2];return route.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:{bounds:[0,0,2,1],complete_terrain:true,cells:[{x:0,z:0},{x:1,z:0}],markers:[]},images:{}}}});}
+     }
      if(trainerSceneVariant){
       for(const code of ['BPRE','BPEE','CPUE'])if(u.pathname==='/api/incremental-map/v1/current/'+code)return route.fulfill({json:{schema:1,release,region:code,payload:sceneDirectory(code)}});
       const spec=trainerSceneSpecs.find(s=>u.pathname==='/api/incremental-map/v1/regions/'+s.code+'/sections/'+s.section);
@@ -2877,6 +2887,13 @@ const {chromium}=require('playwright');
     assert.equal(await saffronFloors.locator('option[value="3_11"]').textContent(),'Saffron City · Regional outline [3_11]');
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Mt. Ember'}));
     await guideFrame.getByRole('heading',{name:'Mt. Ember · Exterior · 1_97',exact:true}).waitFor();
+    namedInteriorVariant=true;
+    for(const [region,name,id,group,label,display] of namedInteriors){
+     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region,area:name}));
+     await guideFrame.getByRole('heading',{name:display+' · '+id,exact:true}).waitFor();
+     assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
+    }
+    namedInteriorVariant=false;
     for(const [region,name,id,group,label,display] of extraEntryViews){
      await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region,area:name}));
      await guideFrame.getByRole('heading',{name:display+' · '+id,exact:true}).waitFor();
