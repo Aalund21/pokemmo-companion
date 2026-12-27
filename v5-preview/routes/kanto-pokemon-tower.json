@@ -121,7 +121,7 @@
       "id": "hm-defog",
       "name": "HM - Defog",
       "kind": "item",
-      "location": "Item ball in the main hall on 1F; exact tile unverified.",
+      "location": "Item ball in the first floor (1F) main hall; exact tile unverified.",
       "quantity": 1,
       "requires": null,
       "requirementsUnknown": true,
