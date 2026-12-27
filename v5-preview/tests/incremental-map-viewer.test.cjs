@@ -1725,3 +1725,23 @@ test('21 independently source-listed Johto trainer references select only the re
  }
  assert.equal(count,21);
 });
+
+
+test('three Seafloor Grunts select source-reviewed rooms without claiming individual tiles',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ let count=0;
+ for(const s of [{"region":"Hoenn","area":"Seafloor Cavern","routeId":"hoenn:seafloor-cavern","section":"24_30","group":"Seafloor Cavern","label":"Seafloor Cavern · Room 3","room":"mmo-seafloor-24_30","message":"The community PokeMMO trainer table places this encounter in Seafloor Cavern Room 3. The reviewed original room layout is shown. Individual battle tile, activation and walking route remain unverified.","source":"https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern","communitySource":"https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern#Trainers","sourceArea":"Room 3","trainers":[{"id":"npc:hoenn:seafloor-cavern:team-aqua-grunt-3","name":"Team Aqua Grunt","source":null,"floor":"Room 3","rematchListed":false,"levels":[35]},{"id":"npc:hoenn:seafloor-cavern:team-aqua-grunt-4","name":"Team Aqua Grunt","source":null,"floor":"Room 3","rematchListed":false,"levels":[36]}]},{"region":"Hoenn","area":"Seafloor Cavern","routeId":"hoenn:seafloor-cavern","section":"24_34","group":"Seafloor Cavern","label":"Seafloor Cavern · Room 7","room":"mmo-seafloor-24_34","message":"The community PokeMMO trainer table places this encounter in Seafloor Cavern Room 7. The reviewed original room layout is shown. Individual battle tile, activation and walking route remain unverified.","source":"https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern","communitySource":"https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern#Trainers","sourceArea":"Room 7","trainers":[{"id":"npc:hoenn:seafloor-cavern:team-aqua-grunt-5","name":"Team Aqua Grunt","source":null,"floor":"Room 7","rematchListed":false,"levels":[35,35]}]}]){
+  const ref=read(s.area,s.region),d=Q.guideObjectiveDescriptor(ref,JSON.stringify([s.routeId,'rooms',s.room]));assert(d.roomOnly);
+  const dir={names:{[s.section]:s.label},groups:{[s.group]:[s.section]}};assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);
+  assert.equal(V.guideRoomSection({...dir,names:{[s.section]:'Wrong room'}},d,Q.guideRoomMatch),null);
+  for(const t of s.trainers){
+   const key=JSON.stringify([s.routeId,'trainers',t.id]);assert.deepEqual(Q.guideObjectiveDescriptor(ref,key),d);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);count++;
+   for(const patch of [{name:'wrong'},{floor:'wrong'},{team:[{level:99}]},{rematchListed:true},{reportedUnavailable:true},{identityUnknown:true},{availabilityDisputed:true}]){
+    const bad=structuredClone(ref);Object.assign(bad.trainers.find(r=>r.id===t.id),patch);assert.equal(Q.guideObjectiveDescriptor(bad,key),null);
+   }
+   const dupe=structuredClone(ref);dupe.trainers.push(dupe.trainers.find(r=>r.id===t.id));assert.equal(Q.guideObjectiveDescriptor(dupe,key),null);
+   assert.equal(Q.guideObjectiveDescriptor({...ref,source:{url:'wrong'}},key),null);
+  }
+ }
+ assert.equal(count,3);
+});
