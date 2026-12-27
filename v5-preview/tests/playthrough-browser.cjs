@@ -871,6 +871,12 @@ async function simpleGameWorkflow(page,origin){
  await markMappedApproach("Climb the first main-hall staircase","unova:n-s-castle","exits","castle-main-stair-1");
  await markMappedApproach("Climb the second main-hall staircase","unova:n-s-castle","exits","castle-main-stair-2");
  await markMappedApproach("Climb the final main-hall staircase","unova:n-s-castle","exits","castle-main-stair-3");
+ // The full-completion run is offered the optional sweep before the throne.
+ // Browsing past it must not collect items or block the story entrance.
+ assert.match(await status.innerText(),/Hyper Potion/);
+ const castleBeforeSweep=await snapshot();
+ await findPage(async()=>/Enter the throne room/.test(await status.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+ assert.equal(await snapshot(),castleBeforeSweep);
  await markMappedApproach("Enter the throne room","unova:n-s-castle","exits","castle-throne-door");
  await markStep(/Catch Zekrom/);
  assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.catches.length),catches);
