@@ -1333,13 +1333,13 @@ const {chromium}=require('playwright');
      assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
      await page.evaluate(()=>sceneRoomView.dispose());
     }
-    // Official MMO-added pickups open the documented room without guessing a native tile.
-    for(const [code,region,area,section,label] of [['BPRE','Kanto','Pokémon Tower','1_88','Pokémon Tower · 1F'],['BPEE','Hoenn','Rusturf Tunnel','24_4','Rusturf Tunnel · section 24_4']]){
-     const Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','hm-defog']));assert(goal&&goal.roomOnly);
+    // Source-listed pickups and gifts open the documented room without guessing a native tile.
+    for(const [code,region,area,section,label,id='hm-defog'] of [['BPRE','Kanto','Pokémon Tower','1_88','Pokémon Tower · 1F'],['BPEE','Hoenn','Rusturf Tunnel','24_4','Rusturf Tunnel · section 24_4'],['CPUE','Sinnoh','Oreburgh City','476','Oreburgh City · Pokémon Center B1F','center-pal'],['BPRE','Kanto','Sevault Canyon','42_0','Sevault Canyon · section 42_0','lucky-punch']]){
+     const Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items',id]));assert(goal&&goal.roomOnly);
      await page.evaluate(({code,region,area,section,label,goal})=>{
-      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[area]:[section]},unit:1};
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[area]:[section]},unit:region==='Sinnoh'?32:1},bounds=directory.unit===32?[0,0,1,1]:[0,0,20,20];
       const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
-      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds:[0,0,20,20],complete_terrain:true,cells:[{x:0,z:0,w:20,h:20}],markers:[]},images:{}}}));
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds,complete_terrain:true,cells:[{x:0,z:0,w:bounds[2],h:bounds[3]}],markers:[]},images:{}}}));
       window.defogRoomView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal,roomRelease:release},onBack:()=>{},onLegacy:()=>{}});return defogRoomView.open(section);
      },{code,region,area,section,label,goal});
      await page.getByText('Reference room; current access and exact walking path unverified.',{exact:false}).waitFor();

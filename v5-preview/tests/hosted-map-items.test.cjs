@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,605);
- assert.equal(new Set(records.map(r=>r.key)).size,605);
+ assert.equal(records.length,602);
+ assert.equal(new Set(records.map(r=>r.key)).size,602);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -3477,5 +3477,55 @@ test('Opelucid Destiny Knot, Driftveil Repeat Ball and Nacrene Dark Stone gifts 
    assert.equal(Q.guideObjectiveMarker(goal,goal.section,[{...m,key:key.replace(/:\d+$/,':0')}]),null);
   }
   assert.equal(R.markerAnnotation(area,key,r.type,{...native,sprite:r.sprite+1}).referenceCandidate,undefined);
+ }
+});
+
+test('April 2026 missing-item review archives three previously linked original Unova pickups',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),A=require('../v5-route-tools.js'),C=require('../v5-challenge.js');
+ const rows=[
+  ["Challenger's Cave",'star-piece','354:interactable:2',8130,[0,1,6,22]],
+  ["Challenger's Cave",'rare-candy','354:interactable:1',8088,[0,1,6,9]],
+  ['Lacunosa Town','max-repel','406:interactable:2',8102,[20,5,24,9]]
+ ];
+ for(const [area,id,key,script,anchor] of rows){
+  const r=routes.find(x=>x.name===area),item=r.items.find(x=>x.id===id),reference=ref(area),goal=JSON.stringify([r.id,'items',id]);
+  assert.equal(item.reportedUnavailable,true);assert.match(item.availabilityNote,/April 2026.*missing-items.*historical reference only/);assert.match(item.availabilityCorroboration,/73906-unova-storyline-guide/);
+  assert.equal(A.acquisition([r],item.name).some(x=>x.item.id===id),false);
+  assert.equal(R.records.some(x=>x.area===area&&x.key===key),false);
+  assert.equal(R.candidate(area,key,'interactable',{kind:'interactable',script,anchor}),null);
+  assert.deepEqual(R.markerAnnotation(area,key,'interactable',{kind:'interactable',script,anchor}),{});
+  assert.equal(reference.collectibles.some(x=>x.id===id),false);
+  assert.equal(reference.mapObjectiveItemLinks.some(x=>x.id===id),false);
+  assert.equal(Q.guideObjectiveDescriptor(reference,goal),null);
+  const run=C.newRun({id:'absence-audit',name:'Full completion',at:10,mode:'completion'},100);
+  const checks={[goal]:true},before=JSON.stringify(checks),objectives=C.areaObjectives(run,r,checks,A,[]);
+  assert.equal(objectives.rows.find(x=>x.key===goal).state,'reported-unavailable');
+  assert.equal(objectives.rows.find(x=>x.key===goal).wanted,false);
+  assert(!C.guideCompletionSteps(run,r,objectives,A).some(x=>x.keys?.includes(goal)));
+  assert.equal(JSON.stringify(checks),before);
+ }
+ const winter=routes.find(r=>r.name==='Twist Mountain');
+ for(const id of ['stardust-main','rare']){const i=winter.items.find(x=>x.id===id);assert.equal(i.reportedUnavailable,true);assert.match(i.availabilityNote,/winter pickup was not rechecked/);}
+ // Neighboring confirmed pickups and their map links stay available.
+ for(const [area,id,key] of [["Challenger's Cave",'heart-scale','354:interactable:4'],['Lacunosa Town','elixir','406:interactable:1'],['Victory Road','carbos-4f-15','227:interactable:1']]){
+  const rr=ref(area),d=Q.guideObjectiveDescriptor(rr,JSON.stringify([rr.routeId,'items',id]));assert.equal(d?.key,key);
+ }
+});
+
+test('Oreburgh Pal Pad and Sevault Lucky Punch select only their exact source-listed gift rooms',()=>{
+ const fs=require('node:fs'),M=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),lookup=createReferenceIndex(fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ for(const [region,area,id,room,section,label,sourceField] of [
+  ['Sinnoh','Oreburgh City','center-pal','pal-pad-room','476','Oreburgh City · Pokémon Center B1F','revision'],
+  ['Kanto','Sevault Canyon','lucky-punch','lucky-punch-room','42_0','Sevault Canyon · section 42_0','source']
+ ]){
+  const r=lookup(area,region),key=JSON.stringify([r.routeId,'items',id]),rk=JSON.stringify([r.routeId,'rooms',room]),d=M.guideObjectiveDescriptor(r,key),directory={names:{[section]:label},groups:{[area]:[section]}};
+  assert.equal(d.kind,'rooms');assert.equal(d.roomOnly,true);assert.equal(d.section,section);assert.deepEqual(M.guideObjectiveDescriptor(r,rk),d);
+  assert.equal(V.guideRoomSection(directory,d,M.guideRoomMatch),section);assert.equal(M.guideObjectiveMarker(d,section,[{type:'object',key:'object2',x:6,z:4,nativeItemName:'Lucky Punch'}]),null);
+  assert.equal(V.guideRoomSection({...directory,names:{...directory.names,other:label}},d,M.guideRoomMatch),null);
+  assert.equal(V.guideRoomSection({...directory,groups:{[area]:[section,section]}},d,M.guideRoomMatch),null);
+  const g=r.gifts.find(x=>x.id===id);
+  for(const gifts of [[],[g,g],[{...g,quantity:2}],[{...g,kind:'item'}],[{...g,reportedUnavailable:true}],[{...g,identityUnknown:true}],[{...g,location:'Another room'}]])assert.equal(M.guideObjectiveDescriptor({...r,gifts},key),null);
+  if(sourceField==='revision')assert.equal(M.guideObjectiveDescriptor({...r,source:{...r.source,revision:'other'}},key),null);
+  else assert.equal(M.guideObjectiveDescriptor({...r,gifts:r.gifts.map(x=>x.id===id?{...x,source:'other'}:x)},key),null);
  }
 });

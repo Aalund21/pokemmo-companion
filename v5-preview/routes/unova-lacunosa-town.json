@@ -44,7 +44,12 @@
       "kind": "hidden",
       "location": "Wall near northeast corner",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Hidden Max Repel at the northeast town wall: the April 2026 PokeMMO player review lists this original pickup in its missing-items section, consistent with the older source’s removed/replaced list. Current availability is not independently verified; historical reference only.",
+      "availabilityCorroboration": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
     }
   ],
   "trainers": [],
@@ -52,7 +57,7 @@
     "Executive lives in northeast wall house; appears Sunday nights according to source. One of four listed berries per gift, probabilities and clock basis unknown. Giant Chasm lies northeast but no direct town connection is established. Source also lists Poké Mart and vanity shop."
   ],
   "coverage": {
-    "items": "Two fixed hidden pickups and four possible gifts (separate pool)",
+    "items": "One source-listed hidden pickup, one historical reported-absent pickup, and four possible gifts (separate pool)",
     "trainers": "No trainer section on supplied PDF; completeness unverified"
   },
   "randomRewardPools": [

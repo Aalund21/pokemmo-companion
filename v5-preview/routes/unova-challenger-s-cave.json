@@ -103,7 +103,12 @@
       "requires": [
         "Surf"
       ],
-      "floor": "B2F"
+      "floor": "B2F",
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Hidden Star Piece in the southwestern B2F rock: the April 2026 PokeMMO player review lists this original pickup in its missing-items section, consistent with the older source’s removed/replaced list. Current availability is not independently verified; historical reference only.",
+      "availabilityCorroboration": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
     },
     {
       "id": "rare-candy",
@@ -114,7 +119,12 @@
       "requires": [
         "Surf"
       ],
-      "floor": "B2F"
+      "floor": "B2F",
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Hidden Rare Candy in the B2F rock west of Julia: the April 2026 PokeMMO player review lists this original pickup in its missing-items section, consistent with the older source’s removed/replaced list. Current availability is not independently verified; historical reference only.",
+      "availabilityCorroboration": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
     },
     {
       "id": "protein",
@@ -305,7 +315,7 @@
     "Entry after Elite Four and Team Plasma per source. Flash assists dark cave navigation. B1F three branches connect upper/lower stairs and raised bridge to Nugget. B2F river splits sectors; Surf to east, bridges lead southwest; south stream accessible east of Julia. Exact tiles unverified."
   ],
   "coverage": {
-    "items": "14 fixed pickups; 36 separate phenomenon candidates",
+    "items": "12 source-listed fixed pickups, two historical reported-absent pickups (Star Piece and Rare Candy), and 36 separate phenomenon candidates",
     "trainers": "Five cards"
   },
   "randomRewardPools": [
