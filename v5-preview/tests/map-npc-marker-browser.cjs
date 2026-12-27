@@ -1443,7 +1443,15 @@ const {chromium}=require('playwright');
        const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});
        assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);
       }
-      if(i+1<ids.length)await page.getByRole('button',{name:'Open '+labels[i+1],exact:true}).click();
+      if(i+1<ids.length){
+       // The original directory retains its generic section names; the player
+       // sees the separately reviewed League room and hallway display names.
+       const leagueLabels={'16_5':'Ever Grande City · League hall 1','16_1':'Ever Grande City · League · Phoebe’s room'};
+       const nextLabel=code==='BPEE'&&area==='Ever Grande City'?leagueLabels[ids[i+1]]:labels[i+1];
+       assert(nextLabel);
+       await page.getByRole('button',{name:'Open '+nextLabel,exact:true}).click();
+       if(code==='BPEE'&&area==='Ever Grande City')await page.waitForFunction(id=>document.querySelector('[aria-label="Browse sections in this area"]')?.value===id,ids[i+1]);
+      }
      }
      assert.match(await page.locator('[data-guide-objective-pin]').getAttribute('aria-label'),/Next objective/);
      await page.evaluate(()=>reviewedCorridorView.dispose());
