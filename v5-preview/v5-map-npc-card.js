@@ -358,6 +358,7 @@ function parseGuideObjective(raw){
 const guideRoomReferences=Object.freeze({
  "kanto:pokemon-tower|official-defog-room":{"region":"Kanto","area":"Pokémon Tower","section":"1_88","group":"Pokémon Tower","label":"Pokémon Tower · 1F","roomOnly":true,"message":"Collect HM Defog in the 1F main hall. The November 19 production update and gameplay demonstration identify this room; the exact pickup tile and walking route are not calibrated."},
  "hoenn:rusturf-tunnel|official-defog-room":{"region":"Hoenn","area":"Rusturf Tunnel","section":"24_4","group":"Rusturf Tunnel","label":"Rusturf Tunnel · section 24_4","roomOnly":true,"message":"The Defog pickup is on the Rustboro-side portion of Rusturf Tunnel. The exact pickup tile and current access requirements are not calibrated."},
+ "unova:nuvema-town|looker-downstairs-room":{"region":"Unova","area":"Nuvema Town","section":"390","group":"Nuvema Town","label":"Section 390","roomOnly":true,"message":"After the finale, go downstairs from the bedroom. Looker starts the required dialogue automatically and gives you the Super Rod. His exact trigger tile is unverified; no additional battle is required."},
  "unova:celestial-tower|official-defog-room":{"region":"Unova","area":"Celestial Tower","section":"342","group":"Celestial Tower","label":"Section 342","roomOnly":true,"message":"Collect HM Defog on the rooftop near the bell. The exact pickup tile and walking route are unverified."},
 
  // Source-reviewed original scene appearances; current event tile is not implied.
@@ -453,12 +454,14 @@ function guideRoomMatch(d){
  const r=guideRoomReference(d,[d.routeId,d.kind,d.id]);
  return r&&Object.keys(r).length===Object.keys(d).length&&Object.keys(r).every(k=>r[k]===d[k])?r:null;
 }
-// The approved original rooftop has a single native, non-regional cell.
+// The approved original rooms each have one native, non-regional cell.
 // This is solely a floor selection; no coordinate or destination pin is implied.
 function unovaGuideRoomIndex(d,views,version){
  const r=guideRoomMatch(d);
- if(version!=='v122'||r?.region!=='Unova'||r.routeId!=='unova:celestial-tower'||r.id!=='official-defog-room'||!r.roomOnly||!Array.isArray(views))return null;
- const matches=views.flatMap((v,i)=>v?.zone===342?[{v,i}]:[]);
+ if(version!=='v122'||r?.region!=='Unova'||!r.roomOnly||!Array.isArray(views))return null;
+ const zone=r.routeId==='unova:celestial-tower'&&r.id==='official-defog-room'?342:r.routeId==='unova:nuvema-town'&&r.id==='looker-downstairs-room'?390:null;
+ if(zone===null||r.section!==String(zone))return null;
+ const matches=views.flatMap((v,i)=>v?.zone===zone?[{v,i}]:[]);
  if(matches.length!==1)return null;
  const {v,i}=matches[0],c=v.cells?.[0];
  return v.kind==='native'&&v.matrix==null&&v.label===r.label&&v.w===1&&v.h===1&&Array.isArray(v.cells)&&v.cells.length===1&&c?.x===0&&c.y===0&&c.size===1?i:null;
@@ -566,6 +569,13 @@ function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
  const [,kind,id]=goal,unova=ref.region==='Unova';
+ // The post-finale dialogue takes place downstairs, but no reviewed Looker
+ // actor or exact activating tile exists. Select the room, not a fake pin.
+ if(ref.routeId==='unova:nuvema-town'&&(kind==='items'&&id==='super-rod'||kind==='npcs'&&id==='interaction:unova:nuvema-town:looker'||kind==='rooms'&&id==='looker-downstairs-room')){
+  const gifts=Array.isArray(ref.gifts)?ref.gifts.filter(g=>g?.id==='super-rod'):[],npcs=Array.isArray(ref.npcs)?ref.npcs.filter(n=>n?.id==='interaction:unova:nuvema-town:looker'):[],g=gifts[0],n=npcs[0];
+  if(gifts.length!==1||g.kind!=='gift'||g.name!=='Super Rod'||g.location!=='Looker after Ghetsis'||g.identityUnknown||g.stageUnresolved||g.reportedUnavailable||npcs.length!==1||n.name!=='Looker'||n.location!=='Player’s house, downstairs after returning from the finale'||n.kind!=='Post-finale dialogue / gift'||n.identityUnknown||n.stageUnresolved||n.reportedUnavailable||!Array.isArray(n.itemIds)||n.itemIds.length!==1||n.itemIds[0]!=='super-rod'||n.source!=='https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1506905')return null;
+  return guideRoomReference(ref,[ref.routeId,'rooms','looker-downstairs-room']);
+ }
  if(ref.routeId==='unova:celestial-tower'&&(kind==='items'&&id==='hm-defog'||kind==='rooms'&&id==='official-defog-room')){
   const rows=Array.isArray(ref.collectibles)?ref.collectibles.filter(i=>i.id==='hm-defog'):[],r=rows[0];
   if(rows.length!==1||r.name!=='HM - Defog'||r.kind!=='item'||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable||r.quantity!==1||r.floor!=='Rooftop'||r.source!=='https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706'||r.videoSource!=='https://www.youtube.com/watch?v=vIynwLNIUoo&t=135s')return null;

@@ -32,7 +32,7 @@ test('duplicates, uncertain identities, wrong floors, traps and missing names ne
 test('first Unova map slice links only the matching native actor/script; no Town Map misplacement and exact upstairs gift',()=>{
  const home=ref('Nuvema Town'),first=ref('Route 1'),town=ref('Accumula Town');
  assert.deepEqual(home.roleLinks,{});
- assert.deepEqual(Object.entries(home.mapInteractionLinks).filter(([key,r])=>!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['390:actor:0',2,'xtransceiver'],['396:actor:0',2,'interaction:unova:nuvema-town:juniper'],['392:actor:2',5,'interaction:unova:nuvema-town:bianca-house-dialogue'],['389:actor:4',3,'interaction:unova:nuvema-town:cheren-lab-dialogue'],['392:actor:0',1,'interaction:unova:nuvema-town:bianca-father'],['396:actor:3',4,'interaction:unova:nuvema-town:cedric']]);
+ assert.deepEqual(Object.entries(home.mapInteractionLinks).filter(([key,r])=>!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['390:actor:0',2,'xtransceiver'],['396:actor:0',2,'interaction:unova:nuvema-town:juniper'],['392:actor:2',5,'interaction:unova:nuvema-town:bianca-house-dialogue'],['389:actor:4',3,'interaction:unova:nuvema-town:cheren-lab-dialogue'],['392:actor:0',1,'interaction:unova:nuvema-town:bianca-father'],['396:actor:3',4,'interaction:unova:nuvema-town:cedric'],['389:actor:5',2000,'town-map']]);
  assert.deepEqual(Object.entries(first.mapInteractionLinks).map(([key,r])=>[key,r.script,r.id]),[['317:actor:2',1,'juniper-pokeball'],['317:actor:4',6,'interaction:unova:route-1:bianca-encounter-dialogue'],['317:actor:0',2,'npc-potion']]);
  assert.deepEqual(Object.entries(town.mapInteractionLinks).filter(([key,r])=>!r.id.includes(':center-service-')&&!r.trainerId).map(([key,r])=>[key,r.script,r.id]),[['398:actor:2',9,'interaction:unova:accumula-town:juniper-center-intro'],['404:actor:1',1,'interaction:unova:accumula-town:gate-building-npc']]);
  assert.equal(home.npcs.find(n=>n.id.endsWith(':juniper')).itemIds.includes('town-map'),false);
@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,599);
- assert.equal(new Set(records.map(r=>r.key)).size,599);
+ assert.equal(records.length,600);
+ assert.equal(new Set(records.map(r=>r.key)).size,600);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -3404,4 +3404,33 @@ test('Unova Defog opens only the unique approved native rooftop, not a fake pick
  assert.equal(Q.unovaGuideRoomIndex(desc,[roof],'v121'),null);assert.equal(Q.unovaGuideRoomIndex({...desc,section:'341'},[roof],'v122'),null);
  const old={...ref,collectibles:ref.collectibles.map(i=>i.id==='hm-defog'?{...i,videoSource:''}:i)};
  for(const k of ['items','rooms'])assert.equal(Q.guideObjectiveDescriptor(old,JSON.stringify([ref.routeId,k,k==='items'?'hm-defog':'official-defog-room'])),null);
+});
+
+
+test('Nuvema Town Map is linked only to the distinct original outdoor Mom scene',()=>{
+ const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const ref=lookup('Nuvema Town'),r=R.records.find(x=>x.key==='389:actor:5'),indoor=R.records.find(x=>x.key==='390:actor:0');
+ assert.equal(r.id,'town-map');assert.equal(r.referenceMapOnly,true);assert.equal(r.sprite,indoor.sprite);assert.equal(indoor.id,'xtransceiver');
+ const native={kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor};
+ const m={key:r.key,script:r.script,type:r.type,...R.markerAnnotation(r.area,r.key,r.type,native)};
+ const d=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','town-map']));
+ assert.equal(d.section,'389');assert.equal(d.key,r.key);assert.equal(d.expected,'gift');assert.equal(Q.guideObjectiveMarker(d,'389',[m]),m);
+ assert.equal(Q.guideObjectiveMarker(d,'390',[m]),null);
+ assert.equal(Q.guideObjectiveMarker(d,'389',[{...m,referenceCandidate:false}]),null);
+ assert.equal(Q.guideObjectiveMarker(d,'389',[m,m]),null);
+ for(const stale of [{...native,script:2},{...native,sprite:134},{...native,anchor:indoor.anchor}])assert.equal(R.candidate(r.area,r.key,r.type,stale),null);
+ assert.equal(Q.guideObjectiveDescriptor({...ref,gifts:ref.gifts.concat(ref.gifts.find(x=>x.id==='town-map'))},JSON.stringify([ref.routeId,'items','town-map'])),null);
+ const j=lookup('Route 28','Johto');assert(j.collectibles.find(x=>x.id==='hm-defog').videoSource.includes('t=19s'));
+});
+
+
+test('Looker finale selects the exact downstairs room without implying an interaction tile',()=>{
+ const Q=require('../v5-map-npc-card.js'),lookup=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8')),ref=lookup('Nuvema Town'),goal=JSON.stringify([ref.routeId,'items','super-rod']),d=Q.guideObjectiveDescriptor(ref,goal);
+ assert.equal(d.kind,'rooms');assert.equal(d.roomOnly,true);assert.equal(d.section,'390');assert.match(d.message,/automatically/);
+ const room={kind:'native',zone:390,label:'Section 390',w:1,h:1,cells:[{x:0,y:0,id:5,size:1}],markers:[]},bed={...room,zone:391,label:'Section 391'};
+ assert.equal(Q.unovaGuideRoomIndex(d,[bed,room],'v122'),1);assert.equal(Q.guideObjectiveMarker(d,'390',[]),null);
+ for(const views of [[room,room],[bed],[{...room,matrix:'0'}],[{...room,kind:'diagnostic'}],[{...room,label:'wrong'}]])assert.equal(Q.unovaGuideRoomIndex(d,views,'v122'),null);
+ const bad={...ref,npcs:ref.npcs.map(n=>n.name==='Looker'?{...n,source:'https://example.com'}:n)};
+ assert.equal(Q.guideObjectiveDescriptor(bad,goal),null);
+ assert.equal(Q.guideObjectiveDescriptor(bad,JSON.stringify([ref.routeId,'rooms','looker-downstairs-room'])),null);
 });
