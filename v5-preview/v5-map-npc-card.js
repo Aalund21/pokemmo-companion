@@ -512,7 +512,11 @@ function reviewedFloorGroup(ref,s){
  // correspondence from floor numbers or the number of Grunts.
  return s.itemAnchors.every(a=>{const key=JSON.stringify([s.routeId,'items',a.id]),d=guideObjectiveDescriptor(ref,key),rows=[...(ref.collectibles||[]),...(ref.gifts||[])].filter(i=>i.id===a.id);return rows.length===1&&rows[0].name===a.name&&(rows[0].floor||null)===a.floor&&d?.section===a.section&&d.key===a.key;});
 }
+const reviewedTrainerGroupScenes=Object.freeze([{"region":"Hoenn","area":"Route 111","routeId":"hoenn:route-111","section":"0_26","group":"Route 111","label":"Route 111","room":"winstrate-family-scene","source":"https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111","names":["Winstrate Victoria","Winstrate Vivi","Winstrate Vicky"],"ids":["npc:hoenn:route-111:winstrate-victoria","npc:hoenn:route-111:winstrate-vivi","npc:hoenn:route-111:winstrate-vicky"],"message":"Start the consecutive Winstrate family encounter by speaking to Victor outside their house. Each battle retains its own completion record. The later members have no separate reviewed map positions; the indoor gift interaction is separate.","code":"BPEE"},{"region":"Kanto","area":"Icefall Cave","routeId":"kanto:icefall-cave","section":"1_113","group":"Icefall Cave","label":"Icefall Cave · Back chamber","room":"icefall-lorelei-scene","source":"https://pokemmo.shoutwiki.com/wiki/Icefall_Cave","names":["Team Rocket Grunt"],"ids":["npc:kanto:icefall-cave:team-rocket-grunt-1"],"message":"Use Waterfall to reach the back chamber and meet Lorelei confronting Team Rocket. Select the listed battle only after the encounter is actually available; the group’s individual sprite and exact battle tile are unverified.","code":"BPRE"},{"region":"Kanto","area":"Mt. Ember","routeId":"kanto:mt-ember","section":"1_97","group":"Mt. Ember","label":"Mt. Ember · section 1_97","room":"mt-ember-ruby-guards","source":"https://pokemmo.shoutwiki.com/wiki/Mt._Ember","names":["Team Rocket Grunt","Team Rocket Grunt"],"ids":["npc:kanto:mt-ember:team-rocket-grunt-4","npc:kanto:mt-ember:team-rocket-grunt-5"],"message":"After speaking with Celio about the Ruby, approach the Team Rocket guards at the eastern cave entrance. They are two independent battles; the original scene does not establish which card belongs to either individual sprite or guarantee present access.","code":"BPRE"}]);
 const guideRoomReferences=Object.freeze({
+ "hoenn:route-111|winstrate-family-scene":{"region":"Hoenn","area":"Route 111","section":"0_26","group":"Route 111","label":"Route 111","message":"Start the consecutive Winstrate family encounter by speaking to Victor outside their house. Each battle retains its own completion record. The later members have no separate reviewed map positions; the indoor gift interaction is separate.","roomOnly":true},
+ "kanto:icefall-cave|icefall-lorelei-scene":{"region":"Kanto","area":"Icefall Cave","section":"1_113","group":"Icefall Cave","label":"Icefall Cave · Back chamber","message":"Use Waterfall to reach the back chamber and meet Lorelei confronting Team Rocket. Select the listed battle only after the encounter is actually available; the group’s individual sprite and exact battle tile are unverified.","roomOnly":true},
+ "kanto:mt-ember|mt-ember-ruby-guards":{"region":"Kanto","area":"Mt. Ember","section":"1_97","group":"Mt. Ember","label":"Mt. Ember · section 1_97","message":"After speaking with Celio about the Ruby, approach the Team Rocket guards at the eastern cave entrance. They are two independent battles; the original scene does not establish which card belongs to either individual sprite or guarantee present access.","roomOnly":true},
  "unova:dragonspiral-tower|shiny-stone-3f-room":{"region":"Unova","area":"Dragonspiral Tower","section":"209","group":"Dragonspiral Tower","label":"Section 209","roomOnly":true,"message":"The Shiny Stone was recorded on 3F. The reviewed original jumping-platform room is shown; exact item tile and current availability are not verified."},
  "unova:dragonspiral-tower|stardust-5f-first-room":{"region":"Unova","area":"Dragonspiral Tower","section":"211","group":"Dragonspiral Tower","label":"Section 211","roomOnly":true,"message":"One of two independent Stardust pickups recorded on 5F. Exact item order, ring identity and tile are unverified; collect this only after finding the actual first pickup."},
  "unova:dragonspiral-tower|revive-5f-room":{"region":"Unova","area":"Dragonspiral Tower","section":"211","group":"Dragonspiral Tower","label":"Section 211","roomOnly":true,"message":"The Revive was recorded on 5F. The reviewed original ring-shaped room is shown; exact pickup tile and ring identity are unverified."},
@@ -838,6 +842,22 @@ function guideObjectiveDescriptor(ref,raw){
   return valid?guideRoomReference(ref,[ref.routeId,'rooms','shadow-triad-orbs']):null;
  }
 
+ // These encounters are linked to an original scene, not to an individual
+ // NPC. The exact source-listed trainers and existing Victor sequence must
+ // remain present. Any later individual map link takes precedence.
+ const groupScene=reviewedTrainerGroupScenes.find(s=>s.routeId===ref.routeId&&(kind==='trainers'&&s.ids.includes(id)||kind==='rooms'&&s.room===id));
+ if(groupScene&&!(kind==='trainers'&&Object.values(ref.mapInteractionLinks||{}).some(l=>l.trainerId===id))){
+  const s=groupScene;
+  if(ref.region!==s.region||ref.area!==s.area||ref.source?.url!==s.source||!s.ids.every((tid,i)=>{
+   const hits=(ref.trainers||[]).filter(t=>t.id===tid),t=hits[0];
+   return hits.length===1&&t.name===s.names[i]&&!t.identityUnknown&&!t.stageUnresolved&&!t.repeat;
+  }))return null;
+  if(s.room==='winstrate-family-scene'){
+   const link=ref.mapInteractionLinks?.['0_26:object0'];
+   if(!link||link.kind!=='interaction'||link.source!==s.source||!reviewedTrainerSequence({sectionId:'0_26',key:'object0',referenceTrainer:true,script:link.script},ref,link))return null;
+  }else if(!s.ids.every(tid=>(ref.trainers||[]).find(t=>t.id===tid)?.rematchListed===false))return null;
+  return guideRoomReference(ref,[s.routeId,'rooms',s.room]);
+ }
  // Existing Guide scenes already identify the shared encounter. Allow the
  // same reviewed scene to open directly from either source-listed card.
  const shared=kind==='trainers'&&sharedStoryTrainerIndex.get(ref.routeId+'|'+id);
