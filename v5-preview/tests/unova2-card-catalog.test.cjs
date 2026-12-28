@@ -5,13 +5,13 @@ const {catalog,counts,validate}=require('../prerelease/unova2/card-catalog.cjs')
 const copy=()=>structuredClone(catalog);
 test('all eight normal gym teams and all five first League teams are distinct references',()=>{
  assert.equal(counts.gymLeaders,8);assert.equal(counts.leagueMembers,5);
- assert.equal(counts.battles,145);assert.equal(counts.partyVariants,157);assert.equal(counts.interactions,222);assert.equal(counts.productionVerified,0);
+ assert.equal(counts.battles,216);assert.equal(counts.partyVariants,230);assert.equal(counts.interactions,349);assert.equal(counts.productionVerified,0);
  assert.deepEqual(catalog.battles.filter(b=>b.role==='gym-leader').map(b=>b.name),['Cheren','Roxie','Burgh','Elesa','Clay','Skyla','Drayden','Marlon']);
  assert.equal(catalog.battles.find(b=>b.name==='Iris').teams.any.length,6);
  assert(Object.isFrozen(catalog.battles[0].teams.any[0]));
 });
 test('both Hugh encounters have distinct locations and complete starter-dependent team variants',()=>{
- const h=catalog.battles.filter(b=>b.name==='Hugh'&&b.role==='rival');
+ const h=catalog.battles.filter(b=>b.name==='Hugh'&&b.role==='rival'&&['unova2:aspertia-outlook','unova2:floccesy-ranch'].includes(b.area));
  assert.equal(h.length,2);assert.notEqual(h[0].id,h[1].id);
  assert.deepEqual(h.map(b=>b.teams.Snivy),[[{species:'Tepig',level:5}],[{species:'Tepig',level:8}]]);
  assert.deepEqual(h.map(b=>b.teams.Oshawott[0].species),['Snivy','Snivy']);
@@ -52,7 +52,32 @@ test('starter dependent item selection excludes repeatable free gifts',()=>{
  const c=copy();c.interactions.find(r=>r.exclusiveGroup).name='Charcoal';assert.throws(()=>validate(c));
 });
 test('services and trades retain original terms without becoming pickups or verified MMO mechanics',()=>{
- assert.equal(counts.services,7);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
- const trades=catalog.interactions.filter(r=>r.kind==='trade'&&r.subject==='pokemon');assert.equal(trades.length,2);assert.deepEqual(trades.map(x=>[x.versions[0],x.name,x.cost.name,x.repeat]),[['B2','Petilil','Cottonee','once'],['W2','Cottonee','Petilil','once']]);
+ assert.equal(counts.services,11);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
+ const trades=catalog.interactions.filter(r=>r.kind==='trade'&&r.subject==='pokemon'&&r.area==='unova2:route-4');assert.equal(trades.length,2);assert.deepEqual(trades.map(x=>[x.versions[0],x.name,x.cost.name,x.repeat]),[['B2','Petilil','Cottonee','once'],['W2','Cottonee','Petilil','once']]);
  const c=copy();c.services.find(r=>r.action==='relearn-move').cost.quantity=0;assert.throws(()=>validate(c));
+});
+
+test('Reversal Mountain keeps original version-dependent trainers and pickups apart',()=>{
+ const r=catalog.battles.filter(b=>b.area==='unova2:reversal-mountain'&&b.name==='Pokémon Ranger Eliza');
+ assert.deepEqual(r.map(b=>[b.versions[0],b.landmark,b.teams.any[0].species]),[['B2','Main chamber','Banette'],['W2','B1F','Krokorok']]);
+ assert.deepEqual(catalog.interactions.filter(r=>r.name==='Toxic Orb'&&r.area==='unova2:reversal-mountain').map(r=>r.versions),[['B2']]);
+ assert.deepEqual(catalog.interactions.filter(r=>r.name==='Flame Orb'&&r.area==='unova2:reversal-mountain').map(r=>r.versions),[['W2']]);
+ const ally=catalog.battles.find(b=>b.name==='Bianca'&&b.area==='unova2:reversal-mountain');assert.equal(ally.role,'ally');assert.deepEqual(ally.teams.any.map(p=>p.species),['Musharna','Mienfoo','Stoutland']);
+});
+test('rotation/triple trainer formats in both games are not incorrectly constrained by Charles',()=>{
+ for(const name of ['Youngster Cody','Lass Flo','Ace Trainer Corky','Ace Trainer Vicki','Black Belt Corey','Battle Girl Chan']){
+  const b=catalog.battles.find(b=>b.name===name);assert.ok(['rotation','triple'].includes(b.battleType));assert.equal(b.versions,undefined);assert.equal(b.teams.any.length,3);
+ }
+ const c=copy();c.battles.find(b=>b.name==='Youngster Cody').teams.any.pop();assert.throws(()=>validate(c));
+});
+test('original Blue Shard tutor terms, TM milestone rewards and seasonal return conditions are distinct',()=>{
+ const tutor=catalog.services.find(r=>r.action==='teach-shard-move');assert.equal(tutor.offers.length,17);assert.deepEqual(tutor.offers.find(o=>o.move==='Dragon Pulse').cost,{name:'Blue Shard',quantity:10});
+ const rewards=catalog.interactions.filter(r=>r.area==='unova2:mistralton-city'&&r.name==='HP Up');assert.deepEqual(rewards.map(r=>r.requirements[0]),[10,20,35,50,70,95].map(n=>'collect-'+n+'-tms'));
+ const discounts=catalog.interactions.filter(r=>r.area==='unova2:mistralton-cargo-service'&&r.kind==='trade');assert.deepEqual(discounts.map(r=>r.cost.quantity),[10,5]);assert.notDeepEqual(discounts[0].requirements,discounts[1].requirements);
+ const c=copy();c.services.find(r=>r.action==='teach-shard-move').offers[0].cost.quantity=0;assert.throws(()=>validate(c));
+});
+test('Undella rival starter variants and gift Pokémon references are not inferred completion',()=>{
+ const h=catalog.battles.find(b=>b.area==='unova2:undella-town'&&b.name==='Hugh');assert.deepEqual(Object.values(h.teams).map(t=>t.at(-1).species),['Emboar','Samurott','Serperior']);
+ const deerling=catalog.interactions.find(r=>r.name==='Deerling');assert.equal(deerling.pokemonLevel,30);assert.equal(deerling.pokemonAbility,'Serene Grace');assert.equal(deerling.subject,'pokemon');
+ const c=copy();c.interactions.find(r=>r.name==='Deerling').pokemonLevel=101;assert.throws(()=>validate(c));
 });

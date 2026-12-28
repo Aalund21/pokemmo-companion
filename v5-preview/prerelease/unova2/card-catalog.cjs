@@ -12,7 +12,8 @@ const objectiveIds=new Map(story.steps.map(s=>[s.id,s]));
 const extraSources={
  'gym-teams':'https://www.serebii.net/black2white2/gyms.shtml',
  'league-teams':'https://www.serebii.net/black2white2/elitefour.shtml',
- 'skyla-reward':'https://bulbapedia.bulbagarden.net/wiki/Skyla'
+ 'skyla-reward':'https://bulbapedia.bulbagarden.net/wiki/Skyla',
+ 'bianca-partner':'https://bulbapedia.bulbagarden.net/wiki/Bianca_(game)'
 };
 const starters=['Snivy','Tepig','Oshawott'];
 const versions=r=>!Object.hasOwn(r,"versions")||Array.isArray(r.versions)&&r.versions.length>0&&r.versions.length<=2&&new Set(r.versions).size===r.versions.length&&r.versions.every(x=>["B2","W2"].includes(x));
@@ -37,7 +38,7 @@ function validate(c){
   exact(b,['id','area','name','role','source','mode','evidence','teams','objective','badge','specialty','badgeName','reward','rewardSource','attemptGroup','requirements','battleType','landmark','versions','rematch','round'],'battle');
   identity(b,'battle');battles.set(b.id,b);
   const roles=['gym-leader','elite-four','champion','rival','trainer','story-opponent','ally','tournament-opponent'];
-  must(roles.includes(b.role)&&b.mode===(b.role==='ally'?'story-ally':'normal-first-battle')&&(!Object.hasOwn(b,'battleType')||['single','double','multi','rotation','triple'].includes(b.battleType))&&(!Object.hasOwn(b,'landmark')||phrase(b.landmark))&&(!Object.hasOwn(b,'rematch')||b.role==='trainer'&&b.rematch==='on-reentry'),'Invalid mode or role');
+  must(roles.includes(b.role)&&b.mode===(b.role==='ally'?'story-ally':'normal-first-battle')&&(!Object.hasOwn(b,'battleType')||['single','double','multi','rotation','triple','double-or-multi'].includes(b.battleType))&&(!Object.hasOwn(b,'landmark')||phrase(b.landmark))&&(!Object.hasOwn(b,'rematch')||b.role==='trainer'&&b.rematch==='on-reentry'),'Invalid mode or role');
   if(b.objective)must(objectiveIds.get(b.objective)?.area===b.area,'Wrong area objective');
   exact(b.teams,['any',...starters],'teams');
   const keys=Object.keys(b.teams);
@@ -61,21 +62,25 @@ function validate(c){
    must(b.area==='unova2:pokemon-world-tournament'&&b.objective==='unova2:pokemon-world-tournament:objective:first-pwt'&&b.attemptGroup==='unova2:driftveil-pwt-first-attempt'&&count(b.round,3)&&!pwt.has(b.round),'Invalid first PWT attempt');pwt.set(b.round,b.name);
   }else must(!Object.hasOwn(b,'attemptGroup')&&!Object.hasOwn(b,'round'),'Invalid attempt group');
   if(b.role!=='tournament-opponent')must(!Object.hasOwn(b,'round'),'Unexpected PWT round');
-  if(['rotation','triple'].includes(b.battleType))must(b.versions?.length===1&&b.versions[0]===(b.battleType==='rotation'?'B2':'W2'),'Battle format/version mismatch');
+  if(['rotation','triple'].includes(b.battleType))must(Object.values(b.teams).every(t=>t.length>=3),'Insufficient party for triple/rotation');
+  if(b.name==='Motorcyclist Charles')must(['rotation','triple'].includes(b.battleType)&&b.versions?.length===1&&b.versions[0]===(b.battleType==='rotation'?'B2':'W2'),'Charles format/version mismatch');
+  if(b.battleType==='double-or-multi')must(b.area==='unova2:reversal-mountain'&&b.role==='trainer'&&Object.values(b.teams).every(t=>t.length===4),'Invalid paired Reversal Mountain encounter');
  }
  must(gym.size===8&&elite.size===4&&['Shauntal','Grimsley','Caitlin','Marshal'].every(n=>elite.has(n))&&champions.join()==='Iris','Incomplete League/gym roster');
  must(pwt.size===3&&pwt.get(1)==='Hugh'&&pwt.get(2)==='Cheren'&&pwt.get(3)==='Colress','Incomplete first PWT');
  const tmLinks=new Set(),choices=new Map(),kinds={gift:0,pickup:0,hidden:0,trade:0,choice:0};
  for(const r of c.interactions){
-  exact(r,['id','area','name','kind','source','evidence','landmark','quantity','actor','requirements','options','cost','repeat','battle','versions','receivedHeldItem','exclusiveGroup','subject'],'interaction');
+  exact(r,['id','area','name','kind','source','evidence','landmark','quantity','actor','requirements','options','cost','repeat','battle','versions','receivedHeldItem','exclusiveGroup','subject','pokemonLevel','pokemonAbility'],'interaction');
   identity(r,'interaction');
   must(Object.hasOwn(kinds,r.kind)&&phrase(r.landmark)&&count(r.quantity,99),'Invalid acquisition');
   kinds[r.kind]++;
   const fromNpc=['gift','choice','trade'].includes(r.kind);
   must(fromNpc?phrase(r.actor):!Object.hasOwn(r,'actor'),'Invalid actor');
-  if(r.kind==='trade'){exact(r.cost,['name','quantity'],'trade cost');must(phrase(r.cost.name)&&count(r.cost.quantity,99)&&['once','daily','unverified'].includes(r.repeat),'Invalid trade terms');}
-  else must(!Object.hasOwn(r,'cost')&&(!Object.hasOwn(r,'repeat')||r.kind==='gift'&&['once','daily'].includes(r.repeat)),'Non-trade cost/repeat');
+  if(r.kind==='trade'){exact(r.cost,['name','quantity'],'trade cost');must(phrase(r.cost.name)&&count(r.cost.quantity,99)&&['once','daily','unverified','repeatable'].includes(r.repeat),'Invalid trade terms');}
+  else must(!Object.hasOwn(r,'cost')&&(!Object.hasOwn(r,'repeat')||(r.kind==='gift'&&['once','daily'].includes(r.repeat)||r.kind==='hidden'&&r.repeat==='occasional-unverified')),'Non-trade cost/repeat');
   if(Object.hasOwn(r,'subject'))must(r.subject==='pokemon'&&['choice','gift','trade'].includes(r.kind),'Invalid acquisition subject');
+  if(Object.hasOwn(r,'pokemonLevel'))must(r.subject==='pokemon'&&count(r.pokemonLevel,100),'Invalid gift Pokémon level');
+  if(Object.hasOwn(r,'pokemonAbility'))must(r.subject==='pokemon'&&phrase(r.pokemonAbility),'Invalid gift Pokémon ability');
   if(Object.hasOwn(r,'receivedHeldItem'))must(r.kind==='trade'&&r.subject==='pokemon'&&phrase(r.receivedHeldItem),'Invalid received held item');
   if(r.exclusiveGroup){must(r.kind==='gift'&&r.exclusiveGroup==='unova2:castelia-city:starter-item'&&r.area==='unova2:castelia-city'&&r.requirements?.length===1&&r.requirements[0].startsWith('select-'),'Invalid exclusive gift');const k=r.requirements[0];must(!choices.has(k),'Duplicate exclusive gift');choices.set(k,r.name);}
   if(r.kind==='choice')must(r.quantity===1&&Array.isArray(r.options)&&r.options.length===3&&starters.every(s=>r.options.includes(s)),'Invalid starter selection');
@@ -89,9 +94,13 @@ function validate(c){
  must(tmLinks.size===8,'Missing gym reward');
  must(choices.size===3&&choices.get('select-snivy')==='Miracle Seed'&&choices.get('select-tepig')==='Charcoal'&&choices.get('select-oshawott')==='Mystic Water','Missing exclusive starter item');
  for(const r of c.services){
-  exact(r,['id','area','name','source','evidence','landmark','actor','action','requirements','cost','repeat'],'service');identity(r,'service');
-  must(phrase(r.landmark)&&phrase(r.actor)&&['heal-party','identify-hidden-power','relearn-move','forget-move','teach-ultimate-move','setup-avenue'].includes(r.action),'Invalid service');
+  exact(r,['id','area','name','source','evidence','landmark','actor','action','requirements','cost','repeat','offers'],'service');identity(r,'service');
+  must(phrase(r.landmark)&&phrase(r.actor)&&['heal-party','identify-hidden-power','relearn-move','forget-move','teach-ultimate-move','setup-avenue','teach-shard-move'].includes(r.action),'Invalid service');
   if(r.action==='relearn-move'){exact(r.cost,['name','quantity'],'service cost');must(r.cost.name==='Heart Scale'&&r.cost.quantity===1,'Invalid reminder cost');}else must(!Object.hasOwn(r,'cost'),'Unexpected service cost');
+  if(r.action==='teach-shard-move'){
+   must(Array.isArray(r.offers)&&r.offers.length>0&&r.offers.length<=40,'Missing tutor offers');const seen=new Set();
+   for(const o of r.offers){exact(o,['move','cost'],'tutor offer');exact(o.cost,['name','quantity'],'tutor cost');must(phrase(o.move)&&!seen.has(o.move)&&['Blue Shard','Red Shard','Yellow Shard','Green Shard'].includes(o.cost.name)&&count(o.cost.quantity,20),'Invalid tutor cost');seen.add(o.move);}
+  }else must(!Object.hasOwn(r,'offers'),'Unexpected service offers');
   must(!Object.hasOwn(r,'repeat'),'Unverified service repeat');
  }
  return Object.freeze({battles:c.battles.length,partyVariants,partySlots,interactions:c.interactions.length,services:c.services.length,kinds:Object.freeze(kinds),gymLeaders:gym.size,leagueMembers:elite.size+champions.length,productionVerified:0});
