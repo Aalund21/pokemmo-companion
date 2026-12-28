@@ -5,7 +5,7 @@ const {catalog,counts,validate}=require('../prerelease/unova2/card-catalog.cjs')
 const copy=()=>structuredClone(catalog);
 test('all eight normal gym teams and all five first League teams are distinct references',()=>{
  assert.equal(counts.gymLeaders,8);assert.equal(counts.leagueMembers,5);
- assert.equal(counts.battles,336);assert.equal(counts.partyVariants,354);assert.equal(counts.interactions,472);assert.equal(counts.productionVerified,0);
+ assert.equal(counts.battles,338);assert.equal(counts.partyVariants,356);assert.equal(counts.interactions,521);assert.equal(counts.productionVerified,0);
  assert.deepEqual(catalog.battles.filter(b=>b.role==='gym-leader').map(b=>b.name),['Cheren','Roxie','Burgh','Elesa','Clay','Skyla','Drayden','Marlon']);
  assert.equal(catalog.battles.find(b=>b.name==='Iris').teams.any.length,6);
  assert(Object.isFrozen(catalog.battles[0].teams.any[0]));
@@ -46,13 +46,13 @@ test('Charles battle mode is partitioned by original game version',()=>{
  const c=copy();c.battles.find(b=>b.battleType==='rotation').versions=['W2'];assert.throws(()=>validate(c));
 });
 test('starter dependent item selection excludes repeatable free gifts',()=>{
- const g=catalog.interactions.filter(r=>r.exclusiveGroup);
+ const g=catalog.interactions.filter(r=>r.exclusiveGroup==='unova2:castelia-city:starter-item');
  assert.equal(g.length,3);assert.equal(new Set(g.map(r=>r.exclusiveGroup)).size,1);
  assert.deepEqual(g.map(r=>r.name),['Miracle Seed','Charcoal','Mystic Water']);
- const c=copy();c.interactions.find(r=>r.exclusiveGroup).name='Charcoal';assert.throws(()=>validate(c));
+ const c=copy();c.interactions.find(r=>r.exclusiveGroup==='unova2:castelia-city:starter-item').name='Charcoal';assert.throws(()=>validate(c));
 });
 test('services and trades retain original terms without becoming pickups or verified MMO mechanics',()=>{
- assert.equal(counts.services,11);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
+ assert.equal(counts.services,16);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
  const trades=catalog.interactions.filter(r=>r.kind==='trade'&&r.subject==='pokemon'&&r.area==='unova2:route-4');assert.equal(trades.length,2);assert.deepEqual(trades.map(x=>[x.versions[0],x.name,x.cost.name,x.repeat]),[['B2','Petilil','Cottonee','once'],['W2','Cottonee','Petilil','once']]);
  const c=copy();c.services.find(r=>r.action==='relearn-move').cost.quantity=0;assert.throws(()=>validate(c));
 });
@@ -100,4 +100,33 @@ test('original finale rival and floor-specific acquisitions are independently sc
  assert.deepEqual(rewards.map(r=>r.versions),[['B2'],['W2']]);assert.notEqual(rewards[0].landmark,rewards[1].landmark);
  const water=catalog.interactions.find(r=>r.area==='unova2:victory-road'&&r.name==='HM05 Waterfall');assert.equal(water.actor,'N');
  const restores=catalog.interactions.filter(r=>r.area==='unova2:victory-road'&&r.name==='Full Restore');assert.equal(restores.length,3);assert.equal(restores.filter(r=>r.kind==='hidden').length,1);assert(restores.every(r=>!r.versions));
+});
+
+test('original facility bosses and shiny gifts remain edition-exclusive and separate from mandatory story',()=>{
+ const bosses=catalog.battles.filter(r=>r.role==='facility-boss');
+ assert.deepEqual(bosses.map(r=>[r.versions[0],r.teams.any.map(p=>p.species)]),[['B2',['Latios','Garchomp','Volcarona']],['W2',['Latias','Dragonite','Volcarona']]]);
+ assert(bosses.every(r=>!r.objective&&r.mode==='original-facility-boss'));
+ const gifts=catalog.interactions.filter(r=>r.source==='benga');
+ assert.deepEqual(gifts.map(r=>[r.versions[0],r.name,r.pokemonLevel,r.shiny,r.receivedHeldItem]),[['B2','Gible',1,'guaranteed','Exp. Share'],['W2','Dratini',1,'guaranteed','Exp. Share']]);
+ for(const change of [{versions:['W2']},{shiny:'random'},{receivedHeldItem:'Lucky Egg'},{kind:'trade'},{requirements:['original-hall-of-fame']}]){const c=copy();Object.assign(c.interactions.find(r=>r.name==='Gible'&&r.source==='benga'),change);assert.throws(()=>validate(c));}
+});
+test('secondary references cannot become story objectives, wrong-source records or free purchases',()=>{
+ const p=catalog.interactions.find(r=>r.kind==='purchase');assert.deepEqual([p.name,p.price,p.pokemonLevel,p.guaranteedIV.speed],['Magikarp',500,5,31]);
+ for(const change of [{kind:'gift'},{price:0},{source:'bw2-1'},{requirements:['surf']},{area:'unova:marvelous-bridge'}]){const c=copy();Object.assign(c.interactions.find(r=>r.kind==='purchase'),change);assert.throws(()=>validate(c));}
+ const egg=catalog.interactions.find(r=>r.egg);assert.equal(egg.name,'Happiny');assert.equal(egg.pokemonLevel,undefined);
+ const c=copy();c.interactions.find(r=>r.egg).pokemonLevel=1;assert.throws(()=>validate(c));
+});
+test('all four original shard tutors retain exact currency and original price brackets',()=>{
+ const t=catalog.services.filter(r=>r.action==='teach-shard-move');
+ assert.deepEqual(t.map(r=>[r.offers[0].cost.name,r.offers.length]),[['Blue Shard',17],['Red Shard',15],['Yellow Shard',13],['Green Shard',15]]);
+ assert.equal(t.find(r=>r.area==='unova2:nacrene-city').offers.find(o=>o.move==='Sleep Talk').cost.quantity,12);
+ const c=copy();c.services.find(r=>r.area==='unova2:nacrene-city').offers[0].cost.name='Red Shard';assert.throws(()=>validate(c));
+});
+test('postgame collectible rewards and hidden items stay scoped and mutually exclusive',()=>{
+ const d=catalog.interactions.filter(r=>r.area==='unova2:dragonspiral-tower'&&r.name==='Comet Shard');assert.deepEqual(d.map(r=>r.kind),['pickup','hidden']);
+ const rare=catalog.interactions.find(r=>r.area==='unova2:nature-preserve'&&r.name==='Rare Candy');assert(rare.requirements.includes('waterfall')&&rare.requirements.includes('surf')&&rare.requirements.includes('original-permit'));
+ const f=catalog.interactions.filter(r=>r.exclusiveGroup==='unova2:nacrene-city:fossil-choice');assert.equal(f.length,2);
+ const c=copy();c.interactions=c.interactions.filter(r=>r.id!==f[0].id);assert.throws(()=>validate(c));
+ const rod=catalog.interactions.find(r=>r.name==='Super Rod');assert.equal(rod.actor,'Cedric Juniper');
+ const guard=catalog.services.find(r=>r.action==='trigger-guardian-dispersal');assert.equal(guard.area,'unova2:cave-of-being');
 });
