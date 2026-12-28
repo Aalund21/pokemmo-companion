@@ -3,10 +3,10 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {catalog,counts,validate}=require('../prerelease/unova2/encounter-catalog.cjs');
 const copy=()=>structuredClone(catalog);
 test('wild pools through the League approach, all twenty original Hidden Grottos, and static references remain offline',()=>{
- assert.deepEqual(counts,{wildPools:135,wildRows:619,wildAreas:33,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:14,productionVerified:0});
+ assert.deepEqual(counts,{wildPools:219,wildRows:860,wildAreas:38,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:17,productionVerified:0});
  assert(Object.isFrozen(catalog.grottos[0].entries[0]));
  const visited=new Set(catalog.grottos.map(p=>p.id));assert.equal(visited.size,20);
- assert.equal(catalog.extraAreas.length,5);
+ assert.equal(catalog.extraAreas.length,6);
 });
 test('seasonal and edition-specific encounter tables maintain independent 100% distributions',()=>{
  const route20=catalog.wildPools.find(p=>p.id==='unova2:route-20:pool:grass');
@@ -37,6 +37,22 @@ test('late-story pools preserve form, zero-season rates, floor and version disti
  assert.equal(get('victory-road:pool:cave-2f-back').entries.find(e=>e.species==='Boldore').rate,80);
  for(const mutate of [c=>c.wildPools.find(p=>p.id==='unova2:route-7:pool:grass').entries.find(e=>e.species==='Cubchoo').rate.winter=0,c=>c.wildPools.find(p=>p.id==='unova2:route-6:pool:surf').entries[0].form='Blue-Striped',c=>c.wildPools.find(p=>p.id==='unova2:route-6:pool:grass').entries.find(e=>e.form==='Spring').rate.spring=0]){
  const x=copy();mutate(x);assert.throws(()=>validate(x));}
+});
+test('water availability, postgame rod, and original shadow outcome rates remain distinct',()=>{
+ const get=id=>catalog.wildPools.find(p=>p.id==='unova2:'+id);
+ const sewer=get('castelia-sewers:pool:surf');
+ assert.deepEqual(sewer.availableSeasons,['spring','summer']);assert.equal(sewer.entries[0].rate.winter,0);
+ assert.deepEqual(get('route-20:pool:surf').entries.find(e=>e.species==='Basculin').levels,[7,15]);
+ assert.equal(get('floccesy-ranch:pool:rippling-surf').entries.find(e=>e.species==='Marill').rate,30);
+ assert.deepEqual(get('route-11:pool:fishing').entries.find(e=>e.species==='Basculin').levels,[40,50]);
+ for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,['original-hall-of-fame','original-super-rod']);
+ const shadow=get('driftveil-drawbridge:pool:shadow');
+ assert.equal(shadow.entries[0].rate,100);assert.equal(catalog.bridgeShadowRules.pokemonRate,20);
+ assert.equal(catalog.bridgeShadowRules.itemRate,80);assert.equal(catalog.bridgeShadowRules.prettyWingGivenItemRate,10);
+ assert.deepEqual(get('marvelous-bridge:pool:shadow').requirements,['original-hall-of-fame']);
+ for(const mutate of [c=>delete c.wildPools.find(p=>p.id===sewer.id).availableSeasons,c=>c.wildPools.find(p=>p.id===sewer.id).entries[0].rate.autumn=100,c=>c.wildPools.find(p=>p.method==='fishing').requirements=[],c=>c.wildPools.find(p=>p.id===shadow.id).source='route-19',c=>c.bridgeShadowRules.pokemonRate=100,c=>c.bridgeShadowRules.prettyWingGivenItemRate=8]){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));}
+ const cresselia=catalog.staticEncounters.find(e=>e.species==='Cresselia');assert.equal(cresselia.returnLevel,68);assert.deepEqual(cresselia.requirements,['original-hall-of-fame','lunar-wing']);
 });
 test('grotto rates are unconditional baseline outcomes, not wild pool probabilities or PokeMMO cooldowns',()=>{
  assert.equal(catalog.grottoRules.regenerationChance,5);assert.equal(catalog.grottoRules.ptsConfirmed,'repeatable-grottos-only');
