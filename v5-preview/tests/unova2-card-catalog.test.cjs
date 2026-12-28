@@ -5,7 +5,7 @@ const {catalog,counts,validate}=require('../prerelease/unova2/card-catalog.cjs')
 const copy=()=>structuredClone(catalog);
 test('all eight normal gym teams and all five first League teams are distinct references',()=>{
  assert.equal(counts.gymLeaders,8);assert.equal(counts.leagueMembers,5);
- assert.equal(counts.battles,216);assert.equal(counts.partyVariants,230);assert.equal(counts.interactions,349);assert.equal(counts.productionVerified,0);
+ assert.equal(counts.battles,336);assert.equal(counts.partyVariants,354);assert.equal(counts.interactions,472);assert.equal(counts.productionVerified,0);
  assert.deepEqual(catalog.battles.filter(b=>b.role==='gym-leader').map(b=>b.name),['Cheren','Roxie','Burgh','Elesa','Clay','Skyla','Drayden','Marlon']);
  assert.equal(catalog.battles.find(b=>b.name==='Iris').teams.any.length,6);
  assert(Object.isFrozen(catalog.battles[0].teams.any[0]));
@@ -80,4 +80,24 @@ test('Undella rival starter variants and gift Pokémon references are not inferr
  const h=catalog.battles.find(b=>b.area==='unova2:undella-town'&&b.name==='Hugh');assert.deepEqual(Object.values(h.teams).map(t=>t.at(-1).species),['Emboar','Samurott','Serperior']);
  const deerling=catalog.interactions.find(r=>r.name==='Deerling');assert.equal(deerling.pokemonLevel,30);assert.equal(deerling.pokemonAbility,'Serene Grace');assert.equal(deerling.subject,'pokemon');
  const c=copy();c.interactions.find(r=>r.name==='Deerling').pokemonLevel=101;assert.throws(()=>validate(c));
+});
+
+test('late story opponents remain separate from allies and versioned ship layouts',()=>{
+ const lacunosa=catalog.battles.filter(b=>b.objective==='unova2:lacunosa-town:objective:zinzolin-hugh');
+ assert.equal(lacunosa.length,2);assert.equal(lacunosa[0].teams.any.length,4);assert.equal(lacunosa[1].role,'ally');assert.equal(lacunosa[1].teams.Tepig[0].species,'Samurott');
+ const ship=catalog.battles.filter(b=>b.area==='unova2:plasma-frigate-route-21'&&b.versions);
+ assert.equal(ship.length,17);assert.equal(ship.filter(b=>b.versions[0]==='B2').length,9);
+ assert.equal(ship.filter(b=>b.versions[0]==='W2').length,8);
+ const triad=catalog.battles.filter(b=>b.objective==='unova2:plasma-frigate-giant-chasm:objective:shadow-triad-reunion');
+ assert.deepEqual(triad.map(b=>b.teams.any[2].species),['Absol','Banette','Accelgor']);
+ const g=catalog.battles.find(b=>b.name==='Ghetsis');assert.equal(g.teams.any.length,6);assert.equal(g.teams.any.at(-1).species,'Hydreigon');
+ assert.equal(catalog.battles.some(b=>/Kyurem/.test(b.name)),false);
+});
+test('original finale rival and floor-specific acquisitions are independently scoped',()=>{
+ const h=catalog.battles.find(b=>b.objective==='unova2:victory-road:objective:hugh-final');
+ assert.equal(h.teams.Oshawott.at(-1).level,57);assert.equal(h.teams.Oshawott[1].species,'Simisear');
+ const rewards=catalog.interactions.filter(r=>r.area==='unova2:plasma-frigate-giant-chasm'&&r.name==='Max Revive');
+ assert.deepEqual(rewards.map(r=>r.versions),[['B2'],['W2']]);assert.notEqual(rewards[0].landmark,rewards[1].landmark);
+ const water=catalog.interactions.find(r=>r.area==='unova2:victory-road'&&r.name==='HM05 Waterfall');assert.equal(water.actor,'N');
+ const restores=catalog.interactions.filter(r=>r.area==='unova2:victory-road'&&r.name==='Full Restore');assert.equal(restores.length,3);assert.equal(restores.filter(r=>r.kind==='hidden').length,1);assert(restores.every(r=>!r.versions));
 });
