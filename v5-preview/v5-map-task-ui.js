@@ -9,21 +9,38 @@ const researchRoutes=[
  ['Map connections','Connections'],['Regional travel','Region travel'],['Multi-stop trips','Multi-stop trips'],
  ['Timed trips','Timed trips'],['Interior layouts','Interior layouts'],['Town terrain evidence','Town terrain evidence']
 ];
-const researchLink=()=>btn('go','Map review','Settings|'+researchTab,'quiet');
-function hostedMap(){
- return card('World map','<div data-hosted-regional-maps><a class="primary" style="display:block;text-align:center;padding:12px;border-radius:9px;background:var(--accent,#17655a);color:white;text-decoration:none;font-weight:700" href="./unova-local-review.html" data-hosted-unova-map>Open world map</a><p class="muted">Search all five regions or tap a map to explore. Native terrain and NPC locations still need in-game verification.</p></div>');
+// A persistent frame sits outside the routinely re-rendered content element.
+let frame=null;
+function mapLanding(){return '<div data-live-map-placeholder aria-hidden="true"></div>'}
+function syncMap(){
+ const active=currentModule==='Adventure'&&sub===mapTab;
+ document.body.classList.toggle('map-screen',active);
+ if(active&&!frame){
+  frame=document.createElement('iframe');frame.id='v5-live-map';frame.title='Interactive PokeMMO world map';frame.src='./unova-local-review.html?map=1';frame.hidden=true;content.after(frame);
+ }
+ if(frame)frame.hidden=!active;
+ if(active)requestAnimationFrame(sizeMap);
 }
-function mapLanding(){
- const embedded=window.v5EmbeddedAreaMapPanel?.();if(embedded)return embedded;
- return section('Map','Open a regional map, find an area, or plan a route.')+hostedMap()
-  +card('Find an area',(window.v5MapAreaSearch?.()||'<div class="flex">'+shortcut('Find an area or interior','Area browser')+'</div>'))
-  +card('Plan your next trip','<div class="flex">'+shortcut('Plan a route',walkingTab,'primary')+'</div>')
-  +'<div class="flex">'+researchLink()+'</div>';
+function sizeMap(){
+ if(!frame||frame.hidden)return;
+ const top=frame.getBoundingClientRect().top;
+ const bottom=document.getElementById('nav').getBoundingClientRect().top;
+ frame.style.height=Math.max(220,Math.floor(bottom-top))+'px';
 }
+const renderPage=render;
+render=function(){renderPage();syncMap()};
+window.addEventListener('resize',sizeMap);
+window.visualViewport?.addEventListener('resize',sizeMap);
+const style=document.createElement('style');
+style.textContent='body.map-screen{padding-inline:0;overflow:hidden}body.map-screen main{max-width:none}body.map-screen #v5AppClock,body.map-screen #v5-open-reference-finder,body.map-screen #content{display:none!important}body.map-screen #vsub{margin:0 8px 6px}#v5-live-map{width:100%;border:0;display:block;background:var(--bg);height:60dvh}#v5-live-map[hidden]{display:none}';
+document.head.append(style);
 function researchLanding(){
+ const embedded=window.v5EmbeddedAreaMapPanel?.();if(embedded)return embedded;
  const links=researchRoutes.map(([route,label])=>shortcut(label,route)).join('');
  const video=moduleTabs.Settings.includes('Video review')&&typeof renderers['Video review']==='function'?btn('go','Review a recording','Settings|Video review','quiet'):'';
  return section('Map research','Archived references, planning utilities and evidence review. These are not the new HD regional maps.')
+  +card('Find an area reference',window.v5MapAreaSearch?.()||'')
+  +card('Plan a route',shortcut('Plan a route',walkingTab,'primary'))
   +card('Legacy map tools','<div class="flex">'+(available('Map atlas')?'<button type="button" data-map-task-atlas>Open full map atlas</button>':'')+links+video+'</div>')
   +card('Return to gameplay',btn('go','Return to Map','Adventure|Map','primary'));
 }
@@ -37,7 +54,7 @@ window.v5LegacyMapResearchRoutes=Object.freeze(researchRoutes.map(([route])=>rou
  document.addEventListener('DOMContentLoaded',()=>{
   if(new URLSearchParams(location.search).get('mapReference')!=='unova:anville-town')return;
   if(typeof window.v5OpenEmbeddedAreaMap!=='function')return;
-  go('Adventure','Map');
+  go('Settings',researchTab);
   window.v5OpenEmbeddedAreaMap('unova:anville-town',true);
  },{once:true});
 

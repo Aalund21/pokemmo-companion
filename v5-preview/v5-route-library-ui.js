@@ -660,7 +660,7 @@ function embeddedMapRoute(id,kind='diagram'){
 }
 function mapActionContext(b){
  const root=b.closest('[data-map-embedded-area]');
- if(root){const u=embeddedMapPrefs();return sub==='Map'&&u&&root.dataset.mapEmbeddedArea===u.id&&embeddedMapRoute(u.id,u.referenceKind)?u:null;}
+ if(root){const u=embeddedMapPrefs();return sub==='Map research'&&u&&root.dataset.mapEmbeddedArea===u.id&&embeddedMapRoute(u.id,u.referenceKind)?u:null;}
  return sub==='Route library'&&prefs().focusMode==='map'?prefs():null;
 }
 // Source-listed reference layers: calculate only the active category; never create guessed pins.
@@ -814,7 +814,7 @@ function builtInMapPanel(r,u=prefs(),overviewFirst=false){
  return card(V5BuiltInAreaMaps.referenceKind(r.id,V5Atlas,r)==='section'?'Area sections · '+esc(r.name):overviewFirst?'Area map':'Area map · '+esc(r.name),hostedAreaLink(r)+(api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,terrainOverlay:m.terrainOverlay===true,viewport:m.anvilleViewport,starterViewport:m.starterViewport,destination:m.destination,overviewFirst},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'))+(r.id==='unova:anville-town'?api.anvilleRecordedPreviewPanel(r,anvillePreviewDraft(u))+V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m)+mapExitReferencePanel(r)+mapPassageEvidence(r)+mapSourceEvidencePanel(r);
 }
 window.v5OpenEmbeddedAreaMap=function(id,catalogDiagram=false,kind='diagram'){
- if(sub!=='Map'||(!embeddedMapIds.has(id)&&catalogDiagram!==true)||!embeddedMapRoute(id,kind))return false;
+ if(sub!=='Map research'||(!embeddedMapIds.has(id)&&catalogDiagram!==true)||!embeddedMapRoute(id,kind))return false;
  V().ui.mapEmbeddedAreaV5={id,focusMode:'map',...(kind==='section'?{referenceKind:'section'}:{})};save();rerender();
  document.querySelector('[data-map-embedded-heading]')?.focus({preventScroll:true});window.scrollTo(0,0);return true;
 };
@@ -832,7 +832,7 @@ document.addEventListener('click',e=>{
   if(!target||target===u.id||!outgoingAreaConnections(u.id).some(e=>e.to===target)||!rs.some(r=>r.id===target&&!r.referenceOnly))return;
   openArea(target,{focusMode:'map'});document.querySelector('[data-library-focus="map"]')?.focus({preventScroll:true});return;
  }
- if(sub!=='Map')return;
+ if(sub!=='Map research')return;
  const id=u.id,origin=u.searchOrigin||id;
  if(b.hasAttribute('data-local-artwork-select')){
   if(!b.closest('[data-local-artwork-choices]')||!window.v5SelectLocalAreaArtwork?.(id,b.dataset.localArtworkSelect))return;

@@ -13,9 +13,18 @@ body.guide-embed #mapGuideFloor[hidden]{display:none}
 #guideNextMapPin{position:absolute;z-index:2;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #14273b;background:#ffdc75;box-shadow:0 0 0 2px #ffdc75;pointer-events:none}
 [data-connection-label]{position:absolute;left:0;top:0;width:max-content;max-width:136px;padding:0;border:0;background:transparent;color:#faf6dd;font:600 10px/1.2 system-ui,sans-serif;text-align:center;text-shadow:-1px 0 #23352b,1px 0 #23352b,0 -1px #23352b,0 1px #23352b;overflow-wrap:anywhere;pointer-events:none;user-select:none}
 body.guide-embed select{display:block;max-width:100%;margin:3px auto;background:#173040;color:inherit;border:1px solid #486473;border-radius:6px}
+body.map-embed{padding:0}body.map-embed>main{max-width:none}body.map-embed>main>header,body.map-embed #mapOptions:not([open]),body.map-embed [data-map-research]{display:none!important}
+body.map-embed #worldMapStage{margin:0!important;border-radius:0!important;border:0!important}
+body.map-embed #worldMapStage svg{height:calc(100dvh - 52px)!important;min-height:220px!important}
+body.map-embed #hostedAreaViewport{height:calc(100dvh - 140px)!important;min-height:220px!important}
+body.map-embed #status{margin:4px 8px;font-size:12px}
+body.map-embed #status:empty{display:none}
+body.map-embed #hostedPlayerMap>.file{margin:0;padding:4px 8px}
 </style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-raid-reference.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
 'use strict';
 const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831},'bfc84b260b01e8a3e526a8b11bc7db28fb19817be03903e59852e3cc74980a28':{version:'v110',bytes:65166832},'69808367babb22e30477395347c682da3b39d7c76b52f10d46391acf95348b83':{version:'v115',bytes:65169108},'ed6e3df9638b57eb8903ce60b072792d7168271a304bdf17efc4489fdb48ee28':{version:'v118',bytes:65647312},'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7':{version:'v122',bytes:65971279}});
+const mapEmbed=window.parent!==window&&new URLSearchParams(location.search).get('map')==='1';
+if(mapEmbed)document.body.classList.add('map-embed');
 const guideEmbed=window.parent!==window&&new URLSearchParams(location.search).get('guide')==='1';
 if(guideEmbed){
  document.body.classList.add('guide-embed');
@@ -539,7 +548,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  const imageUrl=n=>window.V5UnovaMapRefresh?V5UnovaMapRefresh.imageUrl(catalog,n):'/api/unova-map/v122/image/'+n;
  const onImageError=()=>{if(id===sequence)void hostedWatch?.refresh()};
  const toolbar=el('div','',p);toolbar.className='file';toolbar.style.margin='4px 0';
- const find=el('button','Search',toolbar),research=el('button','Research',toolbar);research.onclick=openHostedFull;
+ const find=el('button','Search',toolbar),research=el('button','Research',toolbar);research.onclick=openHostedFull;research.dataset.mapResearch='';
  const search=el('input','',p);search.type='search';search.placeholder='Search cities, routes and caves';search.setAttribute('aria-label','Search Unova areas');search.style.cssText='width:100%;margin:12px 0 6px;padding:10px';
  const list=el('div','',p);list.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:200px;overflow:auto';list.id='hostedAreaNames';search.hidden=true;list.hidden=true;
  find.onclick=()=>{search.hidden=!search.hidden;list.hidden=search.hidden;if(!search.hidden)search.focus()};
@@ -1224,7 +1233,7 @@ async function openHosted(){
  const p=document.createElement('section');p.id='hostedPlayerMap';host.append(p);
  const el=(tag,label,parent)=>{const n=document.createElement(tag);n.textContent=label;parent.append(n);return n};
  const bar=el('div','',p);bar.className='file';
- const find=el('button','Search all regions',bar),research=el('button','Research',bar);research.onclick=openHostedFull;
+ const find=el('button','Search all regions',bar),research=el('button','Research',bar);research.onclick=openHostedFull;research.dataset.mapResearch='';
  const form=el('div','',p);form.hidden=true;find.setAttribute('aria-expanded','false');
  const search=el('input','',form);search.type='search';search.placeholder='City, route, cave or floor';search.setAttribute('aria-label','Search all regions');
  search.style.cssText='display:block;width:100%;margin:8px 0;border:1px solid #527989;border-radius:8px;background:#112738;color:inherit;padding:11px';
