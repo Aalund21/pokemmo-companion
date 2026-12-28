@@ -4,14 +4,14 @@ const T=V5TilePath,A=V5Atlas;
 let owner='',maps=[],loading='',loadEpoch=0,imageURL='',imageBlob=null,imageOwner='',imageMap='',busy=false,error='';
 const prefs=()=>V().ui.atlasV5??={layers:{},zoom:100,mode:'marker'};
 const {db,prepareAtlasBlob,writeAtlasMaps,withFreshAtlasRows,insertEmptyAtlas,deleteInsertedAtlas}=V5AtlasLocalStorage({A,getIndexedDB:()=>indexedDB,isCurrent:name=>state.current===name});
-async function load(name){if(state.current!==name||loading===name)return;wikiFlyRequest=null;const ticket=++loadEpoch;loading=name;try{const rows=await db('readonly',s=>s.index('owner').getAll(name));if(state.current===name&&ticket===loadEpoch){maps=rows;crossResult=null;focusedMarker=null;playResult=null;owner=name;error='';if(sub==='Playthrough'&&rows.some(m=>m.tileGrid)&&window.v5PlaythroughRunOpen?.())rerender();else if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}catch(e){if(state.current===name&&ticket===loadEpoch){maps=[];owner=name;error=e.message;if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}finally{if(ticket===loadEpoch)loading=''}}
+async function load(name){if(state.current!==name||loading===name)return;wikiFlyRequest=null;const ticket=++loadEpoch;loading=name;try{const rows=await db('readonly',s=>s.index('owner').getAll(name));if(state.current===name&&ticket===loadEpoch){maps=rows;crossResult=null;focusedMarker=null;playResult=null;owner=name;error='';if(sub==='Playthrough'&&rows.some(m=>m.tileGrid)&&window.v5PlaythroughRunOpen?.())rerender();else if(sub==='Map atlas'||(sub==='Map research'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}catch(e){if(state.current===name&&ticket===loadEpoch){maps=[];owner=name;error=e.message;if(sub==='Map atlas'||(sub==='Map research'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}finally{if(ticket===loadEpoch)loading=''}}
 function revoke(which){if(which==='image'){if(imageURL)URL.revokeObjectURL(imageURL);imageURL='';imageBlob=null;imageOwner='';imageMap=''}}
 function mapImageSource(m,name){if(!imageURL||imageBlob!==m.blob||imageOwner!==name||imageMap!==m.id){revoke('image');imageURL=URL.createObjectURL(m.blob);imageBlob=m.blob;imageOwner=name;imageMap=m.id}return imageURL}
 function dims(file){return new Promise((res,rej)=>{let im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);res([im.naturalWidth,im.naturalHeight])};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Cannot decode image'))};im.src=u})}
 // Exact source-linked local artwork; no external fetch or automatic map assignment.
 window.v5LocalAreaArtwork=function(id){
  const name=state.current,u=V().ui.mapEmbeddedAreaV5;
- if(sub!=='Map'||u?.id!==id)return '';
+ if(sub!=='Map research'||u?.id!==id)return '';
  const d=globalThis.V5WikiNavigation?.destination(V5Routes,id);
  if(!d)return '';
  if(owner!==name){queueMicrotask(()=>load(name));return '<p data-local-area-artwork-status>Checking private map images…</p>';}
@@ -24,7 +24,7 @@ window.v5LocalAreaArtwork=function(id){
 };
 window.v5SelectLocalAreaArtwork=function(id,mapId){
  const name=state.current,u=V().ui.mapEmbeddedAreaV5;
- if(sub!=='Map'||u?.id!==id||owner!==name)return false;
+ if(sub!=='Map research'||u?.id!==id||owner!==name)return false;
  const d=globalThis.V5WikiNavigation?.destination(V5Routes,id);
  if(!d||!V5WikiNavigation.atlasMatches(maps,d).some(m=>m.id===mapId&&m.owner===name&&m.blob instanceof Blob))return false;
  u.localArtworkId=mapId;return true;
@@ -845,7 +845,7 @@ document.addEventListener('click',async e=>{const mobile=e.target.closest('[data
  const action=reviewButtons.match(e)||markerActions.match(e);if(action){await action();return}
  handleMapClick(e);handleAction(e);videoReview.click(e)});
 // Atlas, Guide and the embedded Map use the shared object URL. Keep it alive only while the current profile displays it.
-new MutationObserver(()=>{const embedded=sub==='Map'&&imageOwner===state.current&&imageURL&&document.querySelector('[data-local-area-artwork] img')?.getAttribute('src')===imageURL;const guided=sub==='Playthrough'&&imageOwner===state.current&&imageURL&&document.querySelector('.guide-map-frame svg image')?.getAttribute('href')===imageURL;if(!document.getElementById('v5-map-image')&&!embedded&&!guided)revoke('image');if(sub!=='Video review')videoReview.discard()}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(()=>{const embedded=sub==='Map research'&&imageOwner===state.current&&imageURL&&document.querySelector('[data-local-area-artwork] img')?.getAttribute('src')===imageURL;const guided=sub==='Playthrough'&&imageOwner===state.current&&imageURL&&document.querySelector('.guide-map-frame svg image')?.getAttribute('href')===imageURL;if(!document.getElementById('v5-map-image')&&!embedded&&!guided)revoke('image');if(sub!=='Video review')videoReview.discard()}).observe(document.body,{childList:true,subtree:true});
 // Explicit, read-only preview of one exact source-linked local image. No blob is returned to the caller.
 const localAreaPreviewRequests=new WeakMap();
 globalThis.v5ShowLocalAreaImage=async(areaId,target)=>{

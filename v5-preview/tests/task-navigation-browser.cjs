@@ -25,14 +25,23 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.deepEqual(await nav.locator('[data-task-nav] button').allTextContents(),['Guide','Pokédex','Wiki','Map','Hunting']);
    assert.equal(await nav.getByText(/More tools/).count(),0);
    await pick('Adventure|Map');
-   assert.equal(await content.getByRole('button',{name:'Plan a route',exact:true}).count(),1);
-   assert.equal(await content.getByText('Map review',{exact:true}).count(),1);
-   const hostedMap=content.getByRole('link',{name:'Open world map',exact:true});
-   assert.equal(await hostedMap.getAttribute('href'),'./unova-local-review.html');
-   assert.equal(await hostedMap.isVisible(),true);
-   assert.equal(await content.getByRole('button',{name:'Open full map atlas',exact:true}).count(),0);
-   assert.equal(await nav.locator('[data-value="Adventure|Town terrain evidence"]').count(),0);
-   assert.equal(await content.getByRole('button',{name:'Map review',exact:true}).getAttribute('data-value'),'Settings|Map research');
+   const frame=page.locator('#v5-live-map'),map=page.frameLocator('#v5-live-map');
+   await frame.waitFor({state:'visible'});
+   assert.equal(await frame.getAttribute('src'),'./unova-local-review.html?map=1');
+   await map.locator('#worldMapStage svg').waitFor({state:'visible'});
+   assert.equal(await content.isVisible(),false);
+   assert.equal(await page.locator('#v5-open-reference-finder').isVisible(),false);
+   assert.equal(await nav.locator('[data-task-children]').count(),0);
+   assert.equal(await map.getByRole('heading',{name:'PokeMMO world map',exact:true}).isVisible(),false);
+   assert.equal(await map.getByRole('button',{name:'Research',exact:true}).isVisible(),false);
+   const bounds=await frame.boundingBox();assert.ok(bounds.width>=width-2&&bounds.height>=500);
+   const mapSvg=map.locator('#worldMapStage svg'),before=await mapSvg.getAttribute('viewBox');
+   await map.getByRole('button',{name:'Zoom map in',exact:true}).click();
+   const zoomed=await mapSvg.getAttribute('viewBox');assert.notEqual(zoomed,before);
+   await page.evaluate(()=>rerender());assert.equal(await mapSvg.getAttribute('viewBox'),zoomed);
+   await open('Settings','Map research');assert.equal(await frame.isVisible(),false);
+   await open('Adventure','Map');await frame.waitFor({state:'visible'});assert.equal(await mapSvg.getAttribute('viewBox'),zoomed);
+   await open('Settings','Map research');
    assert.equal(await content.locator('[data-map-area-search]').count(),1);
    const embedded=content.locator('[data-map-area-search]'),clear=embedded.getByRole('button',{name:'Clear filters',exact:true}),areaRows=embedded.locator('[data-ab-action="open"]');
    assert.equal(await clear.isDisabled(),true);
@@ -72,7 +81,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await content.locator('#ab-region').selectOption('Johto');
    const mapResult=content.getByRole('button',{name:'Open map: Route 30, Johto',exact:true});
    await mapResult.waitFor();
-   assert.equal(await page.evaluate(()=>sub),'Map');
+   assert.equal(await page.evaluate(()=>sub),'Map research');
    await mapResult.click();
    assert.equal(await page.evaluate(()=>sub),'Map atlas');
    const sourceLink=content.getByRole('link',{name:/Open source reference/});
@@ -111,7 +120,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
 
 
    await content.getByRole('button',{name:'Return to area search',exact:true}).click();
-   assert.equal(await page.evaluate(()=>sub),'Map');
+   assert.equal(await page.evaluate(()=>sub),'Map research');
    assert.equal(await content.locator('#ab-search').inputValue(),'Route 30');
    assert.equal(await content.locator('#ab-region').inputValue(),'Johto');
    assert.equal(await mapResult.evaluate(e=>document.activeElement===e),true);
@@ -133,7 +142,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await content.getByRole('button',{name:'Return to area reference',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Area browser');
    await content.getByRole('button',{name:'Return to map search',exact:true}).click();
-   assert.equal(await page.evaluate(()=>sub),'Map');
+   assert.equal(await page.evaluate(()=>sub),'Map research');
    assert.equal(await content.locator('#ab-search').inputValue(),'Route 30');
    assert.equal(await content.locator('#ab-region').inputValue(),'Johto');
    await content.locator('#ab-region').selectOption('Unova');
@@ -142,33 +151,33 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await builtOnly.check();
    assert.equal(await areaRows.count(),1);
    await content.getByRole('button',{name:'Open diagram: Striaton City, Unova',exact:true}).click();
-   assert.equal(await page.evaluate(()=>sub),'Map','Diagram filter opens the built-in diagram directly in Map');
+   assert.equal(await page.evaluate(()=>sub),'Map research','Diagram filter opens the built-in diagram directly in Map');
    assert.equal(await content.locator('[data-map-embedded-area="unova:striaton-city"] svg').count(),1);
    await content.getByRole('button',{name:'Open requested map',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map atlas');
    await content.getByRole('button',{name:'Return to area search',exact:true}).click();
-   assert.equal(await page.evaluate(()=>sub),'Map');
+   assert.equal(await page.evaluate(()=>sub),'Map research');
    assert.equal(await content.locator('#ab-search').inputValue(),'Striaton City');
    assert.equal(await content.locator('#ab-region').inputValue(),'Unova');
    assert.equal(await builtOnly.isChecked(),true,'Returning from the requested atlas retains the filter');
    await content.getByRole('button',{name:'Open diagram: Striaton City, Unova',exact:true}).click();
-   assert.equal(await page.evaluate(()=>sub),'Map','Diagram filter opens the built-in diagram directly in Map');
+   assert.equal(await page.evaluate(()=>sub),'Map research','Diagram filter opens the built-in diagram directly in Map');
    await content.getByRole('button',{name:'Return to map search',exact:true}).click();
-   assert.equal(await page.evaluate(()=>sub),'Map');
+   assert.equal(await page.evaluate(()=>sub),'Map research');
    assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination),null);
    assert.equal(await content.locator('#ab-search').inputValue(),'Striaton City');
    assert.equal(await content.getByRole('button',{name:'Open diagram: Striaton City, Unova',exact:true}).evaluate(e=>document.activeElement===e),true);
    assert.equal(await builtOnly.isChecked(),true,'Direct diagram return retains the filter');
    await page.reload();
    await page.waitForFunction(()=>v5ReadState.status==='ready');
-   assert.equal(await page.evaluate(()=>sub),'Map');
+   assert.equal(await page.evaluate(()=>sub),'Map research');
    assert.equal(await builtOnly.isChecked(),true,'Reload retains the map filter');
    assert.equal(await content.locator('#ab-search').inputValue(),'Striaton City');
    assert.equal(await areaRows.count(),1);
    for(const [region,name,id] of [['Kanto','Pallet Town','kanto:pallet-town'],['Johto','Cherrygrove City','johto:cherrygrove-city'],['Hoenn','Oldale Town','hoenn:oldale-town'],['Sinnoh','Sandgem Town','sinnoh:sandgem-town'],['Unova','Nacrene City','unova:nacrene-city']]){
     await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
     const result=content.getByRole('button',{name:'Open diagram: '+name+', '+region,exact:true});await result.click();
-    assert.equal(await page.evaluate(()=>sub),'Map');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.locator('[data-starter-map]').count(),1);
+    assert.equal(await page.evaluate(()=>sub),'Map research');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.locator('[data-starter-map]').count(),1);
     await direct.getByText('No exact linked local artwork. Open requested map to use private map tools.',{exact:true}).waitFor();assert.equal(await direct.locator('[data-local-area-artwork]').count(),0);
     const markers=direct.locator('[data-starter-map-select]');assert.ok(await markers.count()>0);
     const last=markers.last(),markerId=await last.getAttribute('data-starter-map-select');
@@ -199,8 +208,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await content.getByRole('button',{name:'Return to requested map',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map atlas');
    await content.getByRole('heading',{name:'Requested area · Striaton City',exact:true}).waitFor();
-   await pick('Adventure|Map');
-   await content.getByRole('button',{name:'Map review',exact:true}).click();
+   await open('Settings','Map research');
    assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Map research');
    assert.equal(await content.getByRole('heading',{name:'Legacy map tools',exact:true}).count(),1);
    await content.getByRole('button',{name:'Open full map atlas',exact:true}).click();
@@ -209,14 +217,14 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await page.evaluate(()=>V().ui.atlasV5.wikiDestination),null);
    assert.equal(await page.evaluate(()=>V().ui.atlasV5.mobileFocus),false);
    assert.equal(await content.getByRole('heading',{name:'Requested area · Striaton City',exact:true}).count(),0);
-   await pick('Adventure|Map');
+   await open('Settings','Map research');
    assert.equal(await content.locator('#ab-search').inputValue(),'Striaton City');
    // Anville is the first direct Map-tab pilot; other requested-atlas flows above stay unchanged.
    const priorLibrary=await page.evaluate(()=>JSON.stringify(V().ui.routeLibraryV5)),priorChecks=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
    await content.locator('#ab-search').fill('Anville Town');
    const anville=content.getByRole('button',{name:'Open map: Anville Town, Unova',exact:true});
    await anville.click();
-   assert.equal(await page.evaluate(()=>sub),'Map');
+   assert.equal(await page.evaluate(()=>sub),'Map research');
    const pilot=content.locator('[data-map-embedded-area="unova:anville-town"]');
    assert.equal(await pilot.count(),1);
    const exterior=pilot.locator('[data-builtin-view="anville-exterior"]');
@@ -352,7 +360,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await page.evaluate(()=>JSON.stringify(V().ui.routeLibraryV5)),priorLibrary);
    assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),priorChecks);
    await mapTap(pilot.getByRole('button',{name:'Return to map search',exact:true}));
-   assert.equal(await page.evaluate(()=>sub),'Map');
+   assert.equal(await page.evaluate(()=>sub),'Map research');
    assert.equal(await content.locator('#ab-search').inputValue(),'Anville Town');
    assert.equal(await anville.evaluate(e=>document.activeElement===e),true);
    await builtOnly.check();
@@ -367,7 +375,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    for(const [name,region,id,room] of [['Route 8','Unova','unova:route-8','r8-pond'],['Celestial Tower','Unova','unova:celestial-tower','ct-2f'],['Mirage Tower','Hoenn','hoenn:mirage-tower','mirage-2f'],['Mt. Pyre','Hoenn','hoenn:mt-pyre','pyre-2f'],['Relic Castle','Unova','unova:relic-castle','rc-b1-platform'],['Dragonspiral Tower','Unova','unova:dragonspiral-tower','3f-lower-central-strip']]){
     await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
     const result=content.getByRole('button',{name:'Open map: '+name+', '+region,exact:true});await result.click();
-    assert.equal(await page.evaluate(()=>sub),'Map');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.count(),1);assert.ok(await direct.locator('svg').count()>0);
+    assert.equal(await page.evaluate(()=>sub),'Map research');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.count(),1);assert.ok(await direct.locator('svg').count()>0);
     const roomButton=(id==='unova:relic-castle'?direct.getByRole('group',{name:'Choose floor'}):id==='unova:dragonspiral-tower'?direct.getByRole('group',{name:'Choose observed platform'}):direct).locator('button[data-builtin-room="'+room+'"]');
     await roomButton.click();assert.equal(await roomButton.getAttribute('aria-pressed'),'true');
     if(id==='unova:dragonspiral-tower')assert.ok(await direct.locator('[data-builtin-view="'+room+'"]').isVisible());
@@ -395,7 +403,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    for(const [region,name,id,panels] of [['Johto','Glitter Lighthouse','johto:glitter-lighthouse',7],['Kanto','Silph Co.','kanto:silph-co',11],['Hoenn','Seafloor Cavern','hoenn:seafloor-cavern',11]]){
     await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
     const result=content.getByRole('button',{name:'Open sections: '+name+', '+region,exact:true});await result.click();
-    const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await page.evaluate(()=>sub),'Map');assert.match(await direct.innerText(),/Original section reference/);
+    const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await page.evaluate(()=>sub),'Map research');assert.match(await direct.innerText(),/Original section reference/);
     assert.equal(await direct.locator('[data-starter-map]').count(),0);
     const source=direct.locator('summary').filter({hasText:'Source panel observations ('+panels+')'});await source.click();
     assert.match(await direct.innerText(),/Visual map evidence/);assert.match(await direct.innerText(),/original artwork not published/);
@@ -406,7 +414,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    const routeRoot=content.locator('[data-map-embedded-area="unova:route-8"]');
    await routeRoot.locator('summary').filter({hasText:/Area exits and connections/}).click();
    const exit=routeRoot.locator('[data-map-exit-target]').first(),destination=await exit.getAttribute('data-map-exit-target');await exit.click();
-   const nextRoot=content.locator('[data-map-embedded-area="'+destination+'"]');assert.equal(await nextRoot.count(),1);assert.equal(await page.evaluate(()=>sub),'Map');
+   const nextRoot=content.locator('[data-map-embedded-area="'+destination+'"]');assert.equal(await nextRoot.count(),1);assert.equal(await page.evaluate(()=>sub),'Map research');
    await nextRoot.getByRole('button',{name:'Previous area',exact:true}).click();assert.equal(await routeRoot.count(),1);
    await routeRoot.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),'Route 8');assert.equal(await routeEight.evaluate(e=>document.activeElement===e),true);
    await content.getByRole('button',{name:'Plan a route',exact:true}).click();
@@ -588,7 +596,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     });
    });
    await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
-   await open('Adventure','Map');
+   await open('Settings','Map research');
    assert.equal(await page.evaluate(()=>window.v5OpenEmbeddedAreaMap('unova:route-8',true)),true);
    const artwork=content.locator('[data-local-area-artwork]'),image=artwork.locator('img');
    await image.waitFor();
@@ -608,7 +616,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await artwork.count(),0);
    await page.goto(origin+'/?mapReference=unova%3Aanville-town');
    await content.locator('[data-map-embedded-area="unova:anville-town"]').waitFor();
-   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Map');
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Map research');
    assert.ok(await content.locator('[data-map-embedded-area="unova:anville-town"] svg').count()>0);
    assert.deepEqual(errors,[]);
    console.log(width+' px task navigation and Pokédex → Hunting → Journal passed');

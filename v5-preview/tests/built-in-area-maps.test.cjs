@@ -348,7 +348,7 @@ test('Embedded Anville map actions stay scoped to the current character and map 
  const pilot=id=>({id,focusMode:'map'}),character=()=>({ui:{mapEmbeddedAreaV5:pilot(route.id),routeLibraryV5:pilot('unova:striaton-city')},routeChecksV5:{}});
  const first=character(),second=character();let current=first,click,updates=0,saves=0,scrolls=0;
  const document={addEventListener:(kind,fn)=>{aAssert.equal(kind,'click');click=fn},querySelector:selector=>selector.startsWith('[data-map-embedded-area]')?{scrollIntoView:()=>scrolls++}:null,querySelectorAll:()=>[]};
- const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','document','save','rerender',"let sub='Map';"+context+prefsFn+handler+'return {setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,[route],M,null,document,()=>saves++,()=>updates++);
+ const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','document','save','rerender',"let sub='Map research';"+context+prefsFn+handler+'return {setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,[route],M,null,document,()=>saves++,()=>updates++);
  const action=(dataset,rootId=route.id,keyScope=true)=>{const b={dataset,closest:selector=>selector==='[data-map-embedded-area]'?(rootId?{dataset:{mapEmbeddedArea:rootId}}:null):selector==='[data-anville-overview-key]'?(keyScope?b:null):b};click({target:b})};
  const view=c=>c.ui.mapEmbeddedAreaV5.builtInMapByAreaV5?.[route.id];
  action({anvilleViewport:'in'});aAssert.equal(view(first).anvilleViewport.zoom,1.5);aAssert.equal(scrolls,0);
@@ -405,7 +405,7 @@ test('Explicit map-search returns clear only the current character stale embedde
  const root={querySelectorAll:()=>[result],querySelector:()=>fallback};
  new Function('window','byId','V','save','go','document',source.slice(start,end))(window,new Set(['johto:route-30','unova:anville-town']),()=>current,()=>saves++,(...args)=>{aAssert.equal(current.ui.mapEmbeddedAreaV5,undefined);calls.push(args)}, {querySelector:()=>root});
  aAssert.equal(window.v5ReturnMapSearch('invalid'),false);aAssert.ok(first.ui.mapEmbeddedAreaV5);aAssert.equal(saves,0);aAssert.equal(calls.length,0);
- aAssert.equal(window.v5ReturnMapSearch('johto:route-30'),true);aAssert.equal(first.ui.mapEmbeddedAreaV5,undefined);aAssert.equal(saves,1);aAssert.deepEqual(calls,[['Adventure','Map']]);aAssert.deepEqual(focus,[['result',{preventScroll:true}]]);
+ aAssert.equal(window.v5ReturnMapSearch('johto:route-30'),true);aAssert.equal(first.ui.mapEmbeddedAreaV5,undefined);aAssert.equal(saves,1);aAssert.deepEqual(calls,[['Settings','Map research']]);aAssert.deepEqual(focus,[['result',{preventScroll:true}]]);
  aAssert.deepEqual(first.ui.atlasV5,{areaDestination:{id:'johto:route-30'}});aAssert.deepEqual(first.ui.routeLibraryV5,{id:'johto:route-30'});aAssert.deepEqual(first.routeChecksV5,{});
  aAssert.ok(second.ui.mapEmbeddedAreaV5);aAssert.equal(window.v5ReturnMapSearch('unova:anville-town','open'),true);aAssert.equal(saves,1);aAssert.deepEqual(focus[1],['query',{preventScroll:true}]);
  current=second;aAssert.equal(window.v5ReturnMapSearch('unova:anville-town'),true);aAssert.equal(second.ui.mapEmbeddedAreaV5,undefined);aAssert.equal(saves,2);
@@ -419,7 +419,7 @@ test('Direct map pilot expands only to established diagrams and isolates charact
  aAssert.ok(start>=0&&end>start&&openStart>=0&&openEnd>openStart);
  const first={ui:{routeLibraryV5:{id:'unova:striaton-city'}},routeChecksV5:{}},second={ui:{}};
  let current=first,saves=0,renders=0,focus=0,scroll=0;const window={scrollTo:()=>scroll++},document={querySelector:()=>({focus:()=>focus++})};
- const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext,setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,rows,M,Atlas,window,document,()=>saves++,()=>renders++,String,r=>M.render(r.id,{},Atlas,r));
+ const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map research';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext,setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,rows,M,Atlas,window,document,()=>saves++,()=>renders++,String,r=>M.render(r.id,{},Atlas,r));
  for(const r of rows.filter(r=>!r.referenceOnly)){
   aAssert.equal(window.v5OpenEmbeddedAreaMap(r.id),true);aAssert.equal(current.ui.mapEmbeddedAreaV5.id,r.id);
   aAssert.ok(window.v5EmbeddedAreaMapPanel().includes('data-map-embedded-area="'+r.id+'"'));aAssert.ok(window.v5EmbeddedAreaMapPanel().includes('<svg'));
@@ -428,6 +428,7 @@ test('Direct map pilot expands only to established diagrams and isolates charact
  }
  const prior=JSON.stringify(first);aAssert.equal(window.v5OpenEmbeddedAreaMap('unova:striaton-city'),false);aAssert.equal(window.v5OpenEmbeddedAreaMap('unova:route-2'),false);aAssert.equal(JSON.stringify(first),prior);
  current=second;aAssert.equal(window.v5EmbeddedAreaMapPanel(),'');aAssert.equal(window.v5OpenEmbeddedAreaMap('unova:route-8'),true);aAssert.equal(JSON.stringify(first),prior);
+ env.setTab('Map');aAssert.equal(window.v5OpenEmbeddedAreaMap('unova:anville-town'),false);
  env.setTab('Route library');aAssert.equal(window.v5OpenEmbeddedAreaMap('unova:anville-town'),false);aAssert.equal(env.mapActionContext({closest:()=>({dataset:{mapEmbeddedArea:'unova:route-8'}})}),null);
  aAssert.equal(first.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.deepEqual(first.routeChecksV5,{});aAssert.equal(saves,renders);aAssert.equal(focus,scroll);
 });
@@ -439,7 +440,7 @@ test('Catalog direct inspection covers every canonical diagram without promoting
  const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// Source-listed reference layers:',start),openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
  const first={ui:{routeLibraryV5:{id:'unova:striaton-city'},atlasV5:{zoom:125}},routeChecksV5:{}},second={ui:{}};
  let current=first,saves=0,renders=0,focus=0,scroll=0;const window={scrollTo:()=>scroll++},document={querySelector:()=>({focus:()=>focus++})};
- const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext,setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,rows,M,Atlas,window,document,()=>saves++,()=>renders++,String,r=>M.render(r.id,{},Atlas,r));
+ const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map research';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext,setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,rows,M,Atlas,window,document,()=>saves++,()=>renders++,String,r=>M.render(r.id,{},Atlas,r));
  const counts={diagram:0,section:0};
  for(const r of rows){
   const kind=M.referenceKind(r.id,Atlas,r),before=JSON.stringify(current);
@@ -514,7 +515,7 @@ test('All section-only locations open explicitly without becoming diagrams or ti
  const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// Source-listed reference layers:',start),openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
  const character={ui:{},routeChecksV5:{}},window={scrollTo(){}},document={querySelector:()=>({focus(){}})};let writes=0;
- const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext};')(()=>character,()=>({}),rows,M,Atlas,window,document,()=>writes++,()=>{},String,r=>M.render(r.id,{},Atlas,r));
+ const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map research';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext};')(()=>character,()=>({}),rows,M,Atlas,window,document,()=>writes++,()=>{},String,r=>M.render(r.id,{},Atlas,r));
  let sections=0;
  for(const r of rows){
   const k=M.referenceKind(r.id,Atlas,r),prior=writes;
@@ -641,7 +642,7 @@ test('Embedded map artwork accepts only exact, current-profile local images and 
  class LocalBlob{};let requests=0,urls=0;
  const factory=new Function('window','state','globalThis','V5WikiNavigation','V5Routes','sub','V','owner','maps','Blob','queueMicrotask','load','esc','mapImageSource',source.slice(start,end));
  const good={id:'map-a',owner:name,region:'Unova',title:'Route 8 image',floor:'1F',visualReference:{routeId:routes[0].id},blob:new LocalBlob()};
- const render=(maps,owner=name,sub='Map')=>{factory(window,state,{V5WikiNavigation:nav},nav,routes,sub,()=>u,owner,maps,LocalBlob,fn=>fn(),()=>requests++,String,()=>{urls++;return 'blob:local-only'});return window.v5LocalAreaArtwork(routes[0].id)};
+ const render=(maps,owner=name,sub='Map research')=>{factory(window,state,{V5WikiNavigation:nav},nav,routes,sub,()=>u,owner,maps,LocalBlob,fn=>fn(),()=>requests++,String,()=>{urls++;return 'blob:local-only'});return window.v5LocalAreaArtwork(routes[0].id)};
  a.match(render([good]),/data-local-area-artwork><h3>Private map image · 1F/);a.equal(urls,1);
  a.match(render([{...good,id:'other',owner:'owner-b'}]),/No exact linked local artwork/);
  a.match(render([{...good,region:'Johto'}]),/No exact linked local artwork/);
@@ -656,6 +657,7 @@ test('Embedded map artwork accepts only exact, current-profile local images and 
  a.match(render([good,other]),/data-local-artwork-select="map-b" aria-pressed="true"/);a.equal(urls,3);
  u.ui.mapEmbeddedAreaV5.localArtworkId='missing';a.doesNotMatch(render([good,other]),/data-local-area-artwork>/);a.equal(urls,3);
  a.match(render([good],'owner-b'),/Checking private map images/);a.equal(requests,1);
+ a.equal(render([good],name,'Map'),'');
  a.equal(render([good],name,'Route library'),'');
  u.ui.mapEmbeddedAreaV5.id='different';a.equal(render([good]),'');a.equal(urls,3);
 });

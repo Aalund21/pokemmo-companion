@@ -61,7 +61,7 @@ function grouped(m,active){
  const mapDetail=m==='Adventure'&&active==='Route library'&&V().ui.routeLibraryV5?.focusMode==='map';
  const current=available.find(([id,,children])=>mapDetail?id==='Map':id===active||children.some(([r])=>r===active));
  const primary='<div class="vsub-primary" data-task-nav="'+esc(m)+'">'+available.map(([id,label])=>navButton(m,id,label,(id==='Guide'||id==='Companion wiki'||id==='Map')&&current?.[0]===id?id:id==='Pokédex'&&active==='Find Pokémon'?'Pokédex':active)).join('')+'</div>';
- if(m==='Adventure'&&['Playthrough','Route library'].includes(active))return primary;
+ if(m==='Adventure'&&['Playthrough','Route library','Map'].includes(active))return primary;
  const dex=current?.[0]==='Pokédex';
  const children=current?.[2].filter(([id,,hidden])=>pages.includes(id)&&!hidden&&(!dex||id!=='Find Pokémon')&&(m!=='Adventure'||!legacyMapRoutes.has(id)||id===active))||[];
  const menu=children.length?'<div class="vsub-extra" data-task-children aria-label="'+esc(current[1]==='Character profile'?'Character views':current[1]+' views')+'">'+children.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div>':'';

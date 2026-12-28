@@ -35,7 +35,12 @@ async function workflow(page,origin){
  assert.equal(await nav.locator('[data-value="Adventure|Map connections"]').count(),0);
  await primary.getByRole('button',{name:'Map',exact:true}).click();
  assert.equal(await nav.locator('[data-value="Adventure|Map connections"]').count(),0);
- await page.locator('#content').getByRole('button',{name:'Map review',exact:true}).click();
+ await page.locator('#v5-live-map').waitFor({state:'visible'});
+ assert.equal(await page.locator('#content').isVisible(),false);
+ await page.locator('#nav [data-value="Settings"]').click();
+ const toolsMenu=nav.locator('[data-settings-tools]');
+ if(!await toolsMenu.evaluate(e=>e.open))await toolsMenu.locator('summary').click();
+ await toolsMenu.locator('[data-value="Settings|Map research"]').click();
  assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Map research');
  await page.locator('#content').getByRole('button',{name:'Connections',exact:true}).click();
  assert.equal(await page.evaluate(()=>sub),'Map connections');
