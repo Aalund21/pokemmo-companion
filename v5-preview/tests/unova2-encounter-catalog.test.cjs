@@ -3,10 +3,10 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {catalog,counts,validate}=require('../prerelease/unova2/encounter-catalog.cjs');
 const copy=()=>structuredClone(catalog);
 test('wild pools through the League approach, all twenty original Hidden Grottos, and static references remain offline',()=>{
- assert.deepEqual(counts,{wildPools:219,wildRows:860,wildAreas:38,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:17,productionVerified:0});
+ assert.deepEqual(counts,{wildPools:278,wildRows:1140,wildAreas:48,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:29,productionVerified:0});
  assert(Object.isFrozen(catalog.grottos[0].entries[0]));
  const visited=new Set(catalog.grottos.map(p=>p.id));assert.equal(visited.size,20);
- assert.equal(catalog.extraAreas.length,6);
+ assert.equal(catalog.extraAreas.length,14);
 });
 test('seasonal and edition-specific encounter tables maintain independent 100% distributions',()=>{
  const route20=catalog.wildPools.find(p=>p.id==='unova2:route-20:pool:grass');
@@ -54,6 +54,28 @@ test('water availability, postgame rod, and original shadow outcome rates remain
   const x=copy();mutate(x);assert.throws(()=>validate(x));}
  const cresselia=catalog.staticEncounters.find(e=>e.species==='Cresselia');assert.equal(cresselia.returnLevel,68);assert.deepEqual(cresselia.requirements,['original-hall-of-fame','lunar-wing']);
 });
+test('postgame static encounter identity, transferable keys and original level bands',()=>{
+ const get=id=>catalog.wildPools.find(p=>p.id==='unova2:'+id);
+ const magikarp=get('nature-preserve:pool:fishing').entries.find(e=>e.species==='Magikarp');
+ assert.deepEqual(magikarp.levelBands,[{levels:[40,70],rate:59},{levels:[1,100],rate:1}]);
+ const cryogonal=get('twist-mountain:pool:b1f-3f').entries.find(e=>e.species==='Cryogonal');
+ assert.equal(cryogonal.levelBands[1].rate.winter,15);assert.equal(cryogonal.levelBands[0].rate.winter,0);
+ assert.deepEqual(get('dragonspiral-tower:pool:entrance-dark').availableSeasons,['winter']);
+ const exactStatic=n=>catalog.staticEncounters.find(e=>e.species===n&&e.kind==='static');
+ assert.equal(exactStatic('Haxorus').shiny,'guaranteed');
+ assert.deepEqual(catalog.originalKeyRules.permit.exceptions,['Victini','Keldeo','Meloetta','Genesect']);
+ assert.equal(exactStatic('Zekrom').ability,'Teravolt');assert.deepEqual(exactStatic('Zekrom').versions,['B2']);
+ assert.deepEqual(exactStatic('Reshiram').versions,['W2']);assert.equal(exactStatic('Reshiram').shiny,'locked');
+ assert.deepEqual(exactStatic('Regice').keyUnlock,{earnedIn:'W2',transferTo:'B2',requires:'regirock-caught'});
+ assert.deepEqual(exactStatic('Registeel').keyUnlock,{earnedIn:'B2',transferTo:'W2',requires:'regirock-caught'});
+ assert(!Object.hasOwn(exactStatic('Regice'),'versions'));
+ assert(exactStatic('Regigigas').requirements.includes('registeel-in-party'));
+ assert.equal(exactStatic('Kyurem').level,70);assert.equal(exactStatic('Kyurem').catchable,true);
+ assert.equal(exactStatic('Heatran').returnLevel,68);
+ assert(!catalog.wildPools.some(p=>p.id==='unova2:abundant-shrine:pool:rippling-fishing'));
+ for(const mutate of [c=>c.wildPools.find(p=>p.id==='unova2:nature-preserve:pool:fishing').entries[0].levelBands[0].rate=60,c=>c.staticEncounters.find(e=>e.species==='Regice').versions=['W2'],c=>c.staticEncounters.find(e=>e.species==='Registeel').keyUnlock.earnedIn='W2',c=>c.staticEncounters.find(e=>e.species==='Zekrom').ability='Turboblaze',c=>c.staticEncounters.find(e=>e.species==='Haxorus').shiny='locked',c=>c.staticEncounters.find(e=>e.species==='Kyurem'&&e.kind==='static').level=55,c=>c.originalKeyRules.permit.exceptions.pop()]){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));}
+});
 test('grotto rates are unconditional baseline outcomes, not wild pool probabilities or PokeMMO cooldowns',()=>{
  assert.equal(catalog.grottoRules.regenerationChance,5);assert.equal(catalog.grottoRules.ptsConfirmed,'repeatable-grottos-only');
  const route5=catalog.grottos.find(p=>p.area==='unova2:route-5');assert.equal(route5.entries.find(e=>e.species==='Minccino').rate,1);
@@ -66,7 +88,7 @@ test('grotto rates are unconditional baseline outcomes, not wild pool probabilit
  }
 });
 test('mandatory Kyurem battle cannot be converted to a catch, special sources preserve version and recurrence',()=>{
- const ky=catalog.staticEncounters.filter(r=>r.species==='Kyurem');assert.deepEqual(ky.map(r=>[r.form,r.versions[0],r.catchable]),[['Black','B2',false],['White','W2',false]]);
+ const ky=catalog.staticEncounters.filter(r=>r.species==='Kyurem'&&r.kind==='forced-battle');assert.deepEqual(ky.map(r=>[r.form,r.versions[0],r.catchable]),[['Black','B2',false],['White','W2',false]]);
  const cr=catalog.staticEncounters.find(r=>r.species==='Crustle');assert.equal(cr.catchable,true);assert.deepEqual(cr.requirements,['colress-machine']);
  assert.equal(catalog.staticEncounters.find(r=>r.species==='Cobalion').returnLevel,65);
  assert.deepEqual(catalog.staticEncounters.filter(r=>r.species==='Jellicent').map(r=>[r.versions[0],r.day,r.gender]),[['B2','monday','male'],['W2','thursday','female']]);
