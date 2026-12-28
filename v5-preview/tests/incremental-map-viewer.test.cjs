@@ -1745,3 +1745,26 @@ test('three Seafloor Grunts select source-reviewed rooms without claiming indivi
  }
  assert.equal(count,3);
 });
+
+
+test('Mt. Mortar named floors and two source-reviewed collection room references stay bound to exact section IDs',()=>{
+ const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'));
+ const names=[["Johto","Mt. Mortar 1F back cave","250","Mt. Mortar","Mt. Mortar · section 250","Mt. Mortar · 1F back cave"],["Johto","Mt. Mortar 2F","251","Mt. Mortar","Mt. Mortar · section 251","Mt. Mortar · 2F"],["Johto","Mt. Mortar B1F","252","Mt. Mortar","Mt. Mortar · section 252","Mt. Mortar · B1F"]],dir={names:Object.fromEntries(names.map(r=>[r[2],r[4]])),groups:{'Mt. Mortar':names.map(r=>r[2])}};
+ for(const [region,name,id,group,label,display] of names){
+  assert.equal(V.placeRows(region,dir.names).find(r=>r.id===id).display,display);
+  assert.equal(V.resolvePlace(dir.names,{name},'a'.repeat(64),region,dir.groups),id);
+  assert.equal(V.resolvePlace({...dir.names,[id]:'stale'},{name},'a'.repeat(64),region,dir.groups),null);
+  assert.equal(V.resolvePlace(dir.names,{name},'a'.repeat(64),region,{'Other':[id]}),null);
+ }
+ const ref=read('Mt. Mortar','Johto');
+ for(const s of [{"region":"Johto","area":"Mt. Mortar","routeId":"johto:mt-mortar","section":"250","group":"Mt. Mortar","label":"Mt. Mortar · section 250","room":"mortar-magmarizer-back-cave","message":"Find Super Nerd Markus in the back cave, then follow the lower Rock Climb route east. Strength and Rock Climb are needed. The original floor is shown; the exact current pickup tile and route are unverified.","source":"https://pokemmo.shoutwiki.com/wiki/Mt._Mortar","code":"IPKE","id":"lower-cave-south-magmarizer-5","name":"Magmarizer","kind":"item","location":"Lower Rock Climb path east of Markus","quantity":null,"note":null,"floor":"Lower Cave south","requires":["Strength","Rock Climb"]},{"region":"Johto","area":"Mt. Mortar","routeId":"johto:mt-mortar","section":"252","group":"Mt. Mortar","label":"Mt. Mortar · section 252","room":"mortar-pp-up-basement","message":"Look along the left side after entering the basement from the entrance cave. Surf is needed. The original basement layout is shown; the exact current pickup tile and route are unverified.","source":"https://pokemmo.shoutwiki.com/wiki/Mt._Mortar","code":"IPKE","id":"basement-south-pp-up-1","name":"PP Up","kind":"item","location":"Left side near entrance","quantity":null,"note":null,"floor":"Basement south","requires":["Surf"]}]){
+  const key=JSON.stringify([s.routeId,'items',s.id]),d=Q.guideObjectiveDescriptor(ref,key);
+  assert(d.roomOnly);assert.equal(d.section,s.section);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  assert.equal(V.guideRoomSection({...dir,names:{...dir.names,[s.section]:'wrong'}},d,Q.guideRoomMatch),null);
+  for(const patch of [{floor:'wrong'},{location:'wrong'},{requires:[]},{reportedUnavailable:true},{availabilityDisputed:true}]){
+   const bad=structuredClone(ref);Object.assign(bad.collectibles.find(i=>i.id===s.id),patch);assert.equal(Q.guideObjectiveDescriptor(bad,key),null);
+  }
+  const dupe=structuredClone(ref);dupe.collectibles.push(dupe.collectibles.find(i=>i.id===s.id));assert.equal(Q.guideObjectiveDescriptor(dupe,key),null);
+ }
+ assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','lower-cave-north-iron-2'])),null);
+});

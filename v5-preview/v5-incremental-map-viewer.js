@@ -236,6 +236,9 @@
   ["Kanto","Four Island Harbor","35_5","Four Island","Four Island · section 35_5","Four Island · Harbor"],
   ["Kanto","Five Island Harbor","36_2","Five Island","Five Island · section 36_2","Five Island · Harbor"],
   ["Kanto","Six Island Harbor","37_2","Six Island","Six Island · section 37_2","Six Island · Harbor"],
+  ["Johto","Mt. Mortar 1F back cave","250","Mt. Mortar","Mt. Mortar · section 250","Mt. Mortar · 1F back cave"],
+  ["Johto","Mt. Mortar 2F","251","Mt. Mortar","Mt. Mortar · section 251","Mt. Mortar · 2F"],
+  ["Johto","Mt. Mortar B1F","252","Mt. Mortar","Mt. Mortar · section 252","Mt. Mortar · B1F"],
   ["Kanto","Three Isle Port Harbor","38_0","Three Isle Port","Three Isle Port · section 38_0","Three Isle Port · Harbor"]
  ].map(([region,name,id,group,section,display])=>Object.freeze({region,name,key:normalize(name),id,group,section,display})));
  const reviewedViewByName=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.key,r]));
