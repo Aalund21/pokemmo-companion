@@ -4,7 +4,9 @@ const {createReferenceIndex}=require('../beta-npc-references.cjs'),links=require
 test('native trainer link registry uses exact area and existing unique named reference IDs',()=>{
  const read=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
  let count=0;for(const [name,entry] of Object.entries(links)){const ref=read(name);assert.equal(ref.routeId,entry.routeId);for(const [script,id] of Object.entries(entry.trainers)){assert.match(script,/^3[0-6][0-9]{2}$/);assert.equal(ref.scriptLinks[script],id);assert.equal(ref.trainers.filter(t=>t.id===id).length,1);count++}}
- assert.equal(count,233);assert.equal(Object.keys(links).length,40);
+ assert.equal(count,233);assert.equal(Object.keys(links).length,41);
+ assert.deepEqual(links['Castelia Gate'],{routeId:'unova:castelia-city',trainers:{}});
+ const gate=read('Castelia Gate','Unova');assert.equal(gate.routeId,'unova:castelia-city');assert.equal(gate.requestedArea,'Castelia Gate');assert.deepEqual(gate.scriptLinks,{});
  assert.deepEqual(links['Musical Theater'],{routeId:'unova:nimbasa-city',trainers:{}});
  const theater=read('Musical Theater','Unova');assert.equal(theater.routeId,'unova:nimbasa-city');assert.equal(theater.requestedArea,'Musical Theater');assert.deepEqual(theater.scriptLinks,{});
  assert.deepEqual(links["Guidance Chamber"],{routeId:"unova:mistralton-cave",trainers:{}});

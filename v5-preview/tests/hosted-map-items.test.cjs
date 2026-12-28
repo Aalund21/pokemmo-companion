@@ -1992,7 +1992,11 @@ test('Unova gift and Plasma scene references retain their exact actors and no ex
  const mall=ref('Shopping Mall Nine'),pp=Q.guideObjectiveDescriptor(mall,JSON.stringify([mall.routeId,'items','pp-up']));
  assert.equal(pp.key,'351:actor:1');assert.equal(mall.mapInteractionLinks['350:actor:7'].id,'interaction:unova:shopping-mall-nine:worker-thunderstone');
  const anville=ref('Anville Town');assert.equal(Q.guideObjectiveDescriptor(anville,JSON.stringify([anville.routeId,'items','rare-candy'])).key,'421:actor:0');
- const cave=ref('Chargestone Cave');assert.equal(Q.guideObjectiveDescriptor(cave,JSON.stringify([cave.routeId,'items','nugget'])),null); // grouped brothers never pick a member
+ const cave=ref('Chargestone Cave'),nuggetKey=JSON.stringify([cave.routeId,'items','nugget']),nuggets=Q.guideObjectiveDescriptor(cave,nuggetKey); // grouped brothers never pick a member
+ assert(nuggets?.roomOnly);assert.equal(nuggets.section,'196');assert.equal(nuggets.key,undefined);
+ const brothers=['196:actor:0','196:actor:1'].map(key=>{const r=R.records.find(x=>x.key===key);return {...R.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor}),type:'actor',key,script:r.script}});
+ assert.equal(Q.guideObjectiveMarker(nuggets,'196',brothers),null);
+ const missing=structuredClone(cave);delete missing.mapInteractionLinks['196:actor:1'];assert.equal(Q.guideObjectiveDescriptor(missing,nuggetKey),null);
  for(const [area,id,keys] of [
  ['Wellspring Cave','plasma-rescue',[2,3,4,5].map(i=>'324:actor:'+i)],
  ['Dreamyard','plasma-munna-rescue',['152:actor:11','152:actor:3']],

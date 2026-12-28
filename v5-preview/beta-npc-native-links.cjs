@@ -6,6 +6,7 @@ module.exports={
  "Guidance Chamber":{"routeId":"unova:mistralton-cave","trainers":{}},
  // The two source-listed theater gifts belong to Nimbasa; the separate original map contains no reviewed giver actor.
  "Musical Theater":{"routeId":"unova:nimbasa-city","trainers":{}},
+ "Castelia Gate":{"routeId":"unova:castelia-city","trainers":{}},
  "Castelia City": {
   "routeId": "unova:castelia-city",
   "trainers": {
