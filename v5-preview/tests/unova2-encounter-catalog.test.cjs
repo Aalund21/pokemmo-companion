@@ -1,0 +1,57 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {catalog,counts,validate}=require('../prerelease/unova2/encounter-catalog.cjs');
+const copy=()=>structuredClone(catalog);
+test('early wild pools, all twenty original Hidden Grottos, and static references remain offline',()=>{
+ assert.deepEqual(counts,{wildPools:27,wildRows:131,wildAreas:12,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:14,productionVerified:0});
+ assert(Object.isFrozen(catalog.grottos[0].entries[0]));
+ const visited=new Set(catalog.grottos.map(p=>p.id));assert.equal(visited.size,20);
+ assert.equal(catalog.extraAreas.length,5);
+});
+test('seasonal and edition-specific encounter tables maintain independent 100% distributions',()=>{
+ const route20=catalog.wildPools.find(p=>p.id==='unova2:route-20:pool:grass');
+ assert.deepEqual(route20.entries.find(e=>e.species==='Pidove').rate,{spring:25,summer:5,autumn:25,winter:25});
+ const r4=catalog.wildPools.find(p=>p.area==='unova2:route-4');
+ assert.deepEqual(r4.entries.find(e=>e.species==='Trubbish').versions,['B2']);
+ assert.deepEqual(r4.entries.find(e=>e.species==='Minccino').versions,['W2']);
+ for(const mutate of [c=>c.wildPools[0].entries[0].rate=49,c=>c.wildPools.find(p=>p.id===route20.id).entries[1].rate.summer=6,c=>delete c.wildPools.find(p=>p.area==='unova2:route-4').entries.find(e=>e.species==='Trubbish').versions,c=>c.wildPools[0].entries[0].levels=[4,2],c=>c.wildPools[0].entries.push(c.wildPools[0].entries[0])]){
+  const c=copy();mutate(c);assert.throws(()=>validate(c));
+ }
+ const grimer=catalog.wildPools.find(p=>p.area==='unova2:castelia-sewers').entries.find(e=>e.species==='Grimer');
+ assert.deepEqual(grimer.discreteLevels,[15,17]);
+});
+test('grotto rates are unconditional baseline outcomes, not wild pool probabilities or PokeMMO cooldowns',()=>{
+ assert.equal(catalog.grottoRules.regenerationChance,5);assert.equal(catalog.grottoRules.ptsConfirmed,'repeatable-grottos-only');
+ const route5=catalog.grottos.find(p=>p.area==='unova2:route-5');assert.equal(route5.entries.find(e=>e.species==='Minccino').rate,1);
+ assert.equal(route5.guideArea,'unova2:route-5-hidden-grotto');
+ const forest=catalog.grottos.find(p=>p.area==='unova2:lostlorn-forest');
+ assert.deepEqual(forest.entries.filter(e=>e.species==='Pinsir').map(e=>[e.versions[0],e.rate]),[['B2',.75],['W2',.25]]);
+ const r13=catalog.grottos.filter(p=>p.area==='unova2:route-13');assert.equal(r13.length,2);assert.equal(r13[0].entries[0].species,'Tangela');assert.equal(r13[1].stoneGroup,'other');assert(r13.every(p=>p.levelNote));
+ for(const mutate of [c=>c.grottoRules.ptsConfirmed='5-percent-confirmed',c=>c.grottos[0].entries[0].rate=3,c=>c.grottoItems.stoneGroups.elemental[0].rate=.5,c=>c.grottos.pop(),c=>c.grottos[0].rateBasis='conditional-on-method']){
+  const c=copy();mutate(c);assert.throws(()=>validate(c));
+ }
+});
+test('mandatory Kyurem battle cannot be converted to a catch, special sources preserve version and recurrence',()=>{
+ const ky=catalog.staticEncounters.filter(r=>r.species==='Kyurem');assert.deepEqual(ky.map(r=>[r.form,r.versions[0],r.catchable]),[['Black','B2',false],['White','W2',false]]);
+ const cr=catalog.staticEncounters.find(r=>r.species==='Crustle');assert.equal(cr.catchable,true);assert.deepEqual(cr.requirements,['colress-machine']);
+ assert.equal(catalog.staticEncounters.find(r=>r.species==='Cobalion').returnLevel,65);
+ assert.deepEqual(catalog.staticEncounters.filter(r=>r.species==='Jellicent').map(r=>[r.versions[0],r.day,r.gender]),[['B2','monday','male'],['W2','thursday','female']]);
+ assert.equal(catalog.staticEncounters.filter(r=>r.kind==='fake-item').reduce((s,r)=>s+r.quantity,0),8);
+ for(const mutate of [c=>c.staticEncounters.find(r=>r.species==='Kyurem').catchable=true,c=>c.staticEncounters.find(r=>r.species==='Kyurem').versions=['W2'],c=>c.staticEncounters.find(r=>r.kind==='weekly').versions=['MMO'],c=>c.staticEncounters.find(r=>r.kind==='fake-item').quantity=0]){
+  const c=copy();mutate(c);assert.throws(()=>validate(c));
+ }
+});
+test('reject unknown data, sources, actual game claims and cross-version or invented positions',()=>{
+ for(const mutate of [c=>c.region='unova',c=>c.releaseState='live',c=>c.evidence='production-verified',c=>c.sources.grotto.url='https://example.com',c=>c.grottos[0].x=7,c=>c.staticEncounters[0].area='unova:route-13',c=>c.extraAreas[0].id='unova2:fake']){
+  const c=copy();mutate(c);assert.throws(()=>validate(c));
+ }
+});
+test('authenticated HTTP and Docker exclude encounter reference inventory',async t=>{
+ const root=path.join(__dirname,'..');
+ for(const f of ['Dockerfile','beta-server.cjs'])assert.doesNotMatch(fs.readFileSync(path.join(root,f),'utf8'),/encounter-catalog/);
+ const {createServer}=require('../beta-server.cjs'),password='synthetic-test-encounter-catalog',server=createServer({password});
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
+ t.after(()=>{server.closeAllConnections();return new Promise(resolve=>server.close(resolve))});
+ const origin='http://127.0.0.1:'+server.address().port,headers={Authorization:'Basic '+Buffer.from('beta:'+password).toString('base64')};
+ for(const p of ['/prerelease/unova2/encounter-catalog.json','/prerelease/unova2/encounter-catalog.cjs','/api/unova2-map/current/encounters'])assert.equal((await fetch(origin+p,{headers})).status,404,p);
+});
