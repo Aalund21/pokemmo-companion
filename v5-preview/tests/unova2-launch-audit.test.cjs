@@ -1,0 +1,51 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {buildAudit}=require('../prerelease/unova2/launch-audit.cjs');
+const a=buildAudit();
+test('acceptance inventory counts records rather than inferring a complete region',()=>{
+ assert.equal(a.counts.story.steps,60);assert.equal(a.counts.story.links,72);
+ assert.equal(a.counts.cards.battles,339);assert.equal(a.counts.cards.interactions,521);
+ assert.equal(a.counts.encounters.wildRows,1140);assert.equal(a.counts.encounters.grottos,20);
+ assert.equal(a.counts.distinctAreaReferences,88);assert.equal(a.counts.secondaryAreaUnion,17);
+ assert.equal(a.counts.observationRows,1420);assert.equal(a.counts.uniqueCandidateSourceUrls,65);
+ assert.match(a.scope,/not a completeness denominator/);
+});
+test('all 33 original mandatory battle objectives have at least one explicit same-area candidate',()=>{
+ assert.equal(a.counts.mandatoryBattleObjectives,33);
+ assert.equal(a.counts.mandatoryBattleObjectivesWithBattleOrStaticCandidate,33);
+ assert.deepEqual(a.gaps.unlinkedBattleObjectives,[]);
+ const rows=new Map(a.observationTemplate.rows.map(r=>[r.auditId,r]));
+ for(const o of a.objectives)for(const id of o.candidateBattleOrStaticRecords){
+  const r=rows.get(id);assert.equal(r.objective,o.id);assert.equal(r.area,o.area);
+ }
+ assert(a.objectives.find(o=>o.id.endsWith(':kyurem-battle')).candidateBattleOrStaticRecords.every(id=>rows.get(id).type==='static'));
+});
+test('gate template and source inventory cannot imply production readiness',()=>{
+ assert.equal(a.activationAllowed,false);assert.equal(a.releaseState,'prerelease');
+ assert.equal(a.counts.productionVerified,0);assert.equal(a.counts.walkingPathsVerified,0);
+ assert(a.gates.every(g=>g.status==='not-verified'&&g.evidence.length===0));
+ assert(a.objectives.every(o=>o.status==='not-verified'&&o.walkingPath==='not-verified'));
+ assert(a.ptsMilestones.every(m=>m.evidence==='pts-feature-only'&&m.source.kind==='pts'));
+ assert.deepEqual(a.ptsMilestones.map(m=>m.published),['2026-09-19','2026-10-27']);
+});
+test('every observation is uniquely keyed with exact original source and no fabricated verification',()=>{
+ const rows=a.observationTemplate.rows;
+ assert.equal(new Set(rows.map(r=>r.auditId)).size,rows.length);
+ assert(rows.every(r=>r.area.startsWith('unova2:')&&r.source.kind==='mainline'&&r.source.url.startsWith('https://')&&r.status==='not-verified'&&r.observations.length===0&&r.needed.length));
+ assert.equal(a.sourceUsage.reduce((n,r)=>n+r.records,0),rows.length);
+ for(const r of rows.filter(r=>r.type==='link'))assert(r.destination.startsWith('unova2:')&&r.needed.includes('arrival tile'));
+ assert(a.areas.every(r=>r.verifiedProduction===0));
+});
+test('secondary candidates stay separate and overlap is counted only once',()=>{
+ const secondary=a.areas.filter(r=>!r.storyArea);
+ assert.equal(secondary.filter(r=>r.encounterSecondary).length,14);
+ assert.equal(secondary.filter(r=>r.cardSecondary).length,9);
+ assert.equal(secondary.filter(r=>r.encounterSecondary&&r.cardSecondary).length,6);
+ assert(a.areas.find(r=>r.id==='unova2:nuvema-town').cardSecondary);
+ assert(!a.areas.find(r=>r.id==='unova2:nuvema-town').storyArea);
+ assert.match(a.gaps.withheldPool,/80%/);
+});
+test('audit is deterministic and does not accept inputs that promote candidates',()=>{
+ assert.deepEqual(buildAudit(),a);
+ assert.equal(buildAudit({productionVerified:true,activationAllowed:true}).activationAllowed,false);
+});

@@ -5,7 +5,7 @@ const {catalog,counts,validate}=require('../prerelease/unova2/card-catalog.cjs')
 const copy=()=>structuredClone(catalog);
 test('all eight normal gym teams and all five first League teams are distinct references',()=>{
  assert.equal(counts.gymLeaders,8);assert.equal(counts.leagueMembers,5);
- assert.equal(counts.battles,338);assert.equal(counts.partyVariants,356);assert.equal(counts.interactions,521);assert.equal(counts.productionVerified,0);
+ assert.equal(counts.battles,339);assert.equal(counts.partyVariants,357);assert.equal(counts.interactions,521);assert.equal(counts.productionVerified,0);
  assert.deepEqual(catalog.battles.filter(b=>b.role==='gym-leader').map(b=>b.name),['Cheren','Roxie','Burgh','Elesa','Clay','Skyla','Drayden','Marlon']);
  assert.equal(catalog.battles.find(b=>b.name==='Iris').teams.any.length,6);
  assert(Object.isFrozen(catalog.battles[0].teams.any[0]));
@@ -129,4 +129,11 @@ test('postgame collectible rewards and hidden items stay scoped and mutually exc
  const c=copy();c.interactions=c.interactions.filter(r=>r.id!==f[0].id);assert.throws(()=>validate(c));
  const rod=catalog.interactions.find(r=>r.name==='Super Rod');assert.equal(rod.actor,'Cedric Juniper');
  const guard=catalog.services.find(r=>r.action==='trigger-guardian-dispersal');assert.equal(guard.area,'unova2:cave-of-being');
+});
+
+test('Virbank dock Patrat and Route 20 pursuit Purrloin are separate mandatory encounters',()=>{
+ const docks=catalog.battles.find(r=>r.objective==='unova2:virbank-pier:objective:plasma-docks');
+ const pursuit=catalog.battles.find(r=>r.objective==='unova2:route-20:objective:plasma-pursuit');
+ assert.deepEqual(docks.teams.any,[{species:'Patrat',level:14}]);assert.deepEqual(pursuit.teams.any,[{species:'Purrloin',level:14}]);
+ assert.equal(docks.source,'bw2-3');assert.equal(pursuit.source,'bw2-3');assert.notEqual(docks.area,pursuit.area);
 });
