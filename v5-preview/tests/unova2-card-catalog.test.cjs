@@ -5,13 +5,13 @@ const {catalog,counts,validate}=require('../prerelease/unova2/card-catalog.cjs')
 const copy=()=>structuredClone(catalog);
 test('all eight normal gym teams and all five first League teams are distinct references',()=>{
  assert.equal(counts.gymLeaders,8);assert.equal(counts.leagueMembers,5);
- assert.equal(counts.battles,43);assert.equal(counts.partyVariants,51);assert.equal(counts.interactions,69);assert.equal(counts.productionVerified,0);
+ assert.equal(counts.battles,145);assert.equal(counts.partyVariants,157);assert.equal(counts.interactions,222);assert.equal(counts.productionVerified,0);
  assert.deepEqual(catalog.battles.filter(b=>b.role==='gym-leader').map(b=>b.name),['Cheren','Roxie','Burgh','Elesa','Clay','Skyla','Drayden','Marlon']);
  assert.equal(catalog.battles.find(b=>b.name==='Iris').teams.any.length,6);
  assert(Object.isFrozen(catalog.battles[0].teams.any[0]));
 });
 test('both Hugh encounters have distinct locations and complete starter-dependent team variants',()=>{
- const h=catalog.battles.filter(b=>b.name==='Hugh');
+ const h=catalog.battles.filter(b=>b.name==='Hugh'&&b.role==='rival');
  assert.equal(h.length,2);assert.notEqual(h[0].id,h[1].id);
  assert.deepEqual(h.map(b=>b.teams.Snivy),[[{species:'Tepig',level:5}],[{species:'Tepig',level:8}]]);
  assert.deepEqual(h.map(b=>b.teams.Oshawott[0].species),['Snivy','Snivy']);
@@ -24,3 +24,35 @@ test('reject a League step outside its consecutive attempt',()=>{const c=copy();
 test('hidden and visible items with same name stay separate; seasonal return preserved',()=>{const balls=catalog.interactions.filter(r=>r.area==='unova2:route-20'&&r.name==='Poké Ball');assert.equal(balls.length,2);assert.deepEqual(balls.map(b=>b.kind),['hidden','pickup']);assert.deepEqual(balls[1].requirements,['autumn']);});
 test('trade costs and starter choice cannot be mistaken for free repeatable pickups',()=>{const trade=catalog.interactions.find(r=>r.kind==='trade');assert.deepEqual(trade.cost,{name:'Poké Ball',quantity:1});assert.equal(trade.repeat,'daily');let c=copy();delete c.interactions.find(r=>r.kind==='trade').cost;assert.throws(()=>validate(c));c=copy();c.interactions.find(r=>r.kind==='choice').quantity=3;assert.throws(()=>validate(c));});
 test('invalid levels and item quantities rejected',()=>{let c=copy();c.battles[0].teams.any[0].level=101;assert.throws(()=>validate(c));c=copy();c.interactions[0].quantity=0;assert.throws(()=>validate(c));});
+
+test('original version-specific Route 4 opponents and pickups do not leak across editions',()=>{
+ const t=catalog.battles.filter(b=>b.area==='unova2:route-4'&&b.name==='Policeman Braven');
+ assert.deepEqual(t[0].versions,['B2']);
+ assert.deepEqual(catalog.battles.find(b=>b.name==='Backpacker Clifford').versions,['W2']);
+ const digs=catalog.interactions.filter(r=>r.area==='unova2:route-4'&&r.name==='TM28 Dig');assert.equal(digs.length,2);assert.notEqual(digs[0].landmark,digs[1].landmark);
+ const c=copy();c.battles.find(b=>b.versions).versions=['MMO'];assert.throws(()=>validate(c));
+});
+test('PWT first three rounds form one ordered attempt; allies are not enemies',()=>{
+ const tournament=catalog.battles.filter(b=>b.role==='tournament-opponent');
+ assert.deepEqual(tournament.map(b=>[b.round,b.name]),[[1,'Hugh'],[2,'Cheren'],[3,'Colress']]);
+ assert.equal(new Set(tournament.map(b=>b.attemptGroup)).size,1);
+ assert.equal(catalog.battles.find(b=>b.role==='ally').mode,'story-ally');
+ let c=copy();c.battles.find(b=>b.role==='tournament-opponent').round=2;assert.throws(()=>validate(c));
+ c=copy();c.battles.find(b=>b.role==='ally').mode='normal-first-battle';assert.throws(()=>validate(c));
+});
+test('Charles battle mode is partitioned by original game version',()=>{
+ const charles=catalog.battles.filter(b=>b.name==='Motorcyclist Charles');
+ assert.deepEqual(charles.map(b=>[b.versions[0],b.battleType]),[['B2','rotation'],['W2','triple']]);
+ const c=copy();c.battles.find(b=>b.battleType==='rotation').versions=['W2'];assert.throws(()=>validate(c));
+});
+test('starter dependent item selection excludes repeatable free gifts',()=>{
+ const g=catalog.interactions.filter(r=>r.exclusiveGroup);
+ assert.equal(g.length,3);assert.equal(new Set(g.map(r=>r.exclusiveGroup)).size,1);
+ assert.deepEqual(g.map(r=>r.name),['Miracle Seed','Charcoal','Mystic Water']);
+ const c=copy();c.interactions.find(r=>r.exclusiveGroup).name='Charcoal';assert.throws(()=>validate(c));
+});
+test('services and trades retain original terms without becoming pickups or verified MMO mechanics',()=>{
+ assert.equal(counts.services,7);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
+ const trades=catalog.interactions.filter(r=>r.kind==='trade'&&r.subject==='pokemon');assert.equal(trades.length,2);assert.deepEqual(trades.map(x=>[x.versions[0],x.name,x.cost.name,x.repeat]),[['B2','Petilil','Cottonee','once'],['W2','Cottonee','Petilil','once']]);
+ const c=copy();c.services.find(r=>r.action==='relearn-move').cost.quantity=0;assert.throws(()=>validate(c));
+});

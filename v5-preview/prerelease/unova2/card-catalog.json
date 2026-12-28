@@ -64,1955 +64,396 @@
       "kind": "mainline",
       "url": "https://bulbapedia.bulbagarden.net/wiki/Skyla",
       "reviewed": "2026-12-28"
+    },
+    "bw2-5": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_5",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-8": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_8",
+      "reviewed": "2026-12-28"
     }
   },
   "battles": [
-    {
-      "id": "unova2:aspertia-gym:battle:cheren",
-      "area": "unova2:aspertia-gym",
-      "name": "Cheren",
-      "role": "gym-leader",
-      "source": "gym-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Patrat",
-            "level": 11
-          },
-          {
-            "species": "Lillipup",
-            "level": 13
-          }
-        ]
-      },
-      "objective": "unova2:aspertia-gym:objective:badge-1",
-      "badge": 1,
-      "specialty": "Normal",
-      "badgeName": "Basic Badge",
-      "reward": "TM83 Work Up",
-      "rewardSource": "bw2-2"
-    },
-    {
-      "id": "unova2:virbank-gym:battle:roxie",
-      "area": "unova2:virbank-gym",
-      "name": "Roxie",
-      "role": "gym-leader",
-      "source": "gym-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Koffing",
-            "level": 16
-          },
-          {
-            "species": "Whirlipede",
-            "level": 18
-          }
-        ]
-      },
-      "objective": "unova2:virbank-gym:objective:badge-2",
-      "badge": 2,
-      "specialty": "Poison",
-      "badgeName": "Toxic Badge",
-      "reward": "TM09 Venoshock",
-      "rewardSource": "bw2-3"
-    },
-    {
-      "id": "unova2:castelia-gym:battle:burgh",
-      "area": "unova2:castelia-gym",
-      "name": "Burgh",
-      "role": "gym-leader",
-      "source": "gym-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Swadloon",
-            "level": 22
-          },
-          {
-            "species": "Dwebble",
-            "level": 22
-          },
-          {
-            "species": "Leavanny",
-            "level": 24
-          }
-        ]
-      },
-      "objective": "unova2:castelia-gym:objective:badge-3",
-      "badge": 3,
-      "specialty": "Bug",
-      "badgeName": "Insect Badge",
-      "reward": "TM76 Struggle Bug",
-      "rewardSource": "bw2-4"
-    },
-    {
-      "id": "unova2:nimbasa-gym:battle:elesa",
-      "area": "unova2:nimbasa-gym",
-      "name": "Elesa",
-      "role": "gym-leader",
-      "source": "gym-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Emolga",
-            "level": 28
-          },
-          {
-            "species": "Flaaffy",
-            "level": 28
-          },
-          {
-            "species": "Zebstrika",
-            "level": 30
-          }
-        ]
-      },
-      "objective": "unova2:nimbasa-gym:objective:badge-4",
-      "badge": 4,
-      "specialty": "Electric",
-      "badgeName": "Bolt Badge",
-      "reward": "TM72 Volt Switch",
-      "rewardSource": "bw2-6"
-    },
-    {
-      "id": "unova2:driftveil-gym:battle:clay",
-      "area": "unova2:driftveil-gym",
-      "name": "Clay",
-      "role": "gym-leader",
-      "source": "gym-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Krokorok",
-            "level": 31
-          },
-          {
-            "species": "Sandslash",
-            "level": 31
-          },
-          {
-            "species": "Excadrill",
-            "level": 33
-          }
-        ]
-      },
-      "objective": "unova2:driftveil-gym:objective:badge-5",
-      "badge": 5,
-      "specialty": "Ground",
-      "badgeName": "Quake Badge",
-      "reward": "TM78 Bulldoze",
-      "rewardSource": "bw2-7"
-    },
-    {
-      "id": "unova2:mistralton-gym:battle:skyla",
-      "area": "unova2:mistralton-gym",
-      "name": "Skyla",
-      "role": "gym-leader",
-      "source": "gym-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Swoobat",
-            "level": 37
-          },
-          {
-            "species": "Skarmory",
-            "level": 37
-          },
-          {
-            "species": "Swanna",
-            "level": 39
-          }
-        ]
-      },
-      "objective": "unova2:mistralton-gym:objective:badge-6",
-      "badge": 6,
-      "specialty": "Flying",
-      "badgeName": "Jet Badge",
-      "reward": "TM62 Acrobatics",
-      "rewardSource": "skyla-reward"
-    },
-    {
-      "id": "unova2:opelucid-gym:battle:drayden",
-      "area": "unova2:opelucid-gym",
-      "name": "Drayden",
-      "role": "gym-leader",
-      "source": "gym-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Druddigon",
-            "level": 46
-          },
-          {
-            "species": "Flygon",
-            "level": 46
-          },
-          {
-            "species": "Haxorus",
-            "level": 48
-          }
-        ]
-      },
-      "objective": "unova2:opelucid-gym:objective:badge-7",
-      "badge": 7,
-      "specialty": "Dragon",
-      "badgeName": "Legend Badge",
-      "reward": "TM82 Dragon Tail",
-      "rewardSource": "bw2-13"
-    },
-    {
-      "id": "unova2:humilau-gym:battle:marlon",
-      "area": "unova2:humilau-gym",
-      "name": "Marlon",
-      "role": "gym-leader",
-      "source": "gym-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Carracosta",
-            "level": 49
-          },
-          {
-            "species": "Wailord",
-            "level": 49
-          },
-          {
-            "species": "Jellicent",
-            "level": 51
-          }
-        ]
-      },
-      "objective": "unova2:humilau-gym:objective:badge-8",
-      "badge": 8,
-      "specialty": "Water",
-      "badgeName": "Wave Badge",
-      "reward": "TM55 Scald",
-      "rewardSource": "bw2-13"
-    },
-    {
-      "id": "unova2:pokemon-league:battle:shauntal",
-      "area": "unova2:pokemon-league",
-      "name": "Shauntal",
-      "role": "elite-four",
-      "source": "league-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Cofagrigus",
-            "level": 56
-          },
-          {
-            "species": "Drifblim",
-            "level": 56
-          },
-          {
-            "species": "Golurk",
-            "level": 56
-          },
-          {
-            "species": "Chandelure",
-            "level": 58
-          }
-        ]
-      },
-      "objective": "unova2:pokemon-league:objective:elite-four",
-      "specialty": "Ghost",
-      "attemptGroup": "unova2:league-first-attempt"
-    },
-    {
-      "id": "unova2:pokemon-league:battle:grimsley",
-      "area": "unova2:pokemon-league",
-      "name": "Grimsley",
-      "role": "elite-four",
-      "source": "league-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Liepard",
-            "level": 56
-          },
-          {
-            "species": "Scrafty",
-            "level": 56
-          },
-          {
-            "species": "Krookodile",
-            "level": 56
-          },
-          {
-            "species": "Bisharp",
-            "level": 58
-          }
-        ]
-      },
-      "objective": "unova2:pokemon-league:objective:elite-four",
-      "specialty": "Dark",
-      "attemptGroup": "unova2:league-first-attempt"
-    },
-    {
-      "id": "unova2:pokemon-league:battle:caitlin",
-      "area": "unova2:pokemon-league",
-      "name": "Caitlin",
-      "role": "elite-four",
-      "source": "league-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Musharna",
-            "level": 56
-          },
-          {
-            "species": "Reuniclus",
-            "level": 56
-          },
-          {
-            "species": "Sigilyph",
-            "level": 56
-          },
-          {
-            "species": "Gothitelle",
-            "level": 58
-          }
-        ]
-      },
-      "objective": "unova2:pokemon-league:objective:elite-four",
-      "specialty": "Psychic",
-      "attemptGroup": "unova2:league-first-attempt"
-    },
-    {
-      "id": "unova2:pokemon-league:battle:marshal",
-      "area": "unova2:pokemon-league",
-      "name": "Marshal",
-      "role": "elite-four",
-      "source": "league-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Throh",
-            "level": 56
-          },
-          {
-            "species": "Sawk",
-            "level": 56
-          },
-          {
-            "species": "Mienshao",
-            "level": 56
-          },
-          {
-            "species": "Conkeldurr",
-            "level": 58
-          }
-        ]
-      },
-      "objective": "unova2:pokemon-league:objective:elite-four",
-      "specialty": "Fighting",
-      "attemptGroup": "unova2:league-first-attempt"
-    },
-    {
-      "id": "unova2:pokemon-league:battle:iris",
-      "area": "unova2:pokemon-league",
-      "name": "Iris",
-      "role": "champion",
-      "source": "league-teams",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Hydreigon",
-            "level": 57
-          },
-          {
-            "species": "Druddigon",
-            "level": 57
-          },
-          {
-            "species": "Archeops",
-            "level": 57
-          },
-          {
-            "species": "Aggron",
-            "level": 57
-          },
-          {
-            "species": "Lapras",
-            "level": 57
-          },
-          {
-            "species": "Haxorus",
-            "level": 59
-          }
-        ]
-      },
-      "objective": "unova2:pokemon-league:objective:champion-iris",
-      "specialty": "Dragon",
-      "attemptGroup": "unova2:league-first-attempt"
-    },
-    {
-      "id": "unova2:aspertia-outlook:battle:hugh",
-      "area": "unova2:aspertia-outlook",
-      "name": "Hugh",
-      "role": "rival",
-      "source": "bw2-1",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "Snivy": [
-          {
-            "species": "Tepig",
-            "level": 5
-          }
-        ],
-        "Tepig": [
-          {
-            "species": "Oshawott",
-            "level": 5
-          }
-        ],
-        "Oshawott": [
-          {
-            "species": "Snivy",
-            "level": 5
-          }
-        ]
-      },
-      "objective": "unova2:aspertia-outlook:objective:hugh-opening"
-    },
-    {
-      "id": "unova2:floccesy-ranch:battle:hugh",
-      "area": "unova2:floccesy-ranch",
-      "name": "Hugh",
-      "role": "rival",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "Snivy": [
-          {
-            "species": "Tepig",
-            "level": 8
-          }
-        ],
-        "Tepig": [
-          {
-            "species": "Oshawott",
-            "level": 8
-          }
-        ],
-        "Oshawott": [
-          {
-            "species": "Snivy",
-            "level": 8
-          }
-        ]
-      },
-      "objective": "unova2:floccesy-ranch:objective:hugh-ranch"
-    },
-    {
-      "id": "unova2:alder-house:battle:seymour",
-      "area": "unova2:alder-house",
-      "name": "School Kid Seymour",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "Snivy": [
-          {
-            "species": "Panpour",
-            "level": 9
-          }
-        ],
-        "Tepig": [
-          {
-            "species": "Pansage",
-            "level": 9
-          }
-        ],
-        "Oshawott": [
-          {
-            "species": "Pansear",
-            "level": 9
-          }
-        ]
-      },
-      "objective": "unova2:alder-house:objective:alder-students"
-    },
-    {
-      "id": "unova2:alder-house:battle:cassie",
-      "area": "unova2:alder-house",
-      "name": "School Kid Cassie",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "Snivy": [
-          {
-            "species": "Pansear",
-            "level": 9
-          }
-        ],
-        "Tepig": [
-          {
-            "species": "Panpour",
-            "level": 9
-          }
-        ],
-        "Oshawott": [
-          {
-            "species": "Pansage",
-            "level": 9
-          }
-        ]
-      },
-      "objective": "unova2:alder-house:objective:alder-students"
-    },
-    {
-      "id": "unova2:route-20:battle:terrell",
-      "area": "unova2:route-20",
-      "name": "Youngster Terrell",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Patrat",
-            "level": 4
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:route-20:battle:isabel",
-      "area": "unova2:route-20",
-      "name": "Lass Isabel",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Purrloin",
-            "level": 4
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:route-20:battle:petey",
-      "area": "unova2:route-20",
-      "name": "Youngster Petey",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Patrat",
-            "level": 4
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:route-20:battle:jerome",
-      "area": "unova2:route-20",
-      "name": "Hiker Jerome",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Riolu",
-            "level": 11
-          }
-        ]
-      },
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:route-20:battle:albert",
-      "area": "unova2:route-20",
-      "name": "Preschooler Albert",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Psyduck",
-            "level": 10
-          }
-        ]
-      },
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:route-20:battle:lin",
-      "area": "unova2:route-20",
-      "name": "Preschooler Lin",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Lillipup",
-            "level": 10
-          }
-        ]
-      },
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:route-20:battle:lia-lily",
-      "area": "unova2:route-20",
-      "name": "Twins Lia & Lily",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Sunkern",
-            "level": 9
-          },
-          {
-            "species": "Sunkern",
-            "level": 9
-          }
-        ]
-      },
-      "requirements": [
-        "badge-1"
-      ],
-      "battleType": "double"
-    },
-    {
-      "id": "unova2:route-20:battle:kimya",
-      "area": "unova2:route-20",
-      "name": "Nursery Aide Kimya",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Dunsparce",
-            "level": 11
-          }
-        ]
-      },
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:route-20:battle:leaf",
-      "area": "unova2:route-20",
-      "name": "Pokémon Ranger Leaf",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Deerling",
-            "level": 32
-          },
-          {
-            "species": "Scolipede",
-            "level": 32
-          }
-        ]
-      },
-      "requirements": [
-        "surf",
-        "autumn"
-      ]
-    },
-    {
-      "id": "unova2:route-20:battle:malory",
-      "area": "unova2:route-20",
-      "name": "Pokémon Ranger Malory",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Arcanine",
-            "level": 33
-          }
-        ]
-      },
-      "requirements": [
-        "surf",
-        "autumn"
-      ]
-    },
-    {
-      "id": "unova2:route-20:battle:bret",
-      "area": "unova2:route-20",
-      "name": "Pokémon Ranger Bret",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Stoutland",
-            "level": 33
-          }
-        ]
-      },
-      "requirements": [
-        "surf",
-        "autumn"
-      ]
-    },
-    {
-      "id": "unova2:route-20:battle:naoko",
-      "area": "unova2:route-20",
-      "name": "Pokémon Ranger Naoko",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Foongus",
-            "level": 32
-          },
-          {
-            "species": "Leavanny",
-            "level": 32
-          }
-        ]
-      },
-      "requirements": [
-        "surf",
-        "autumn",
-        "waterfall"
-      ]
-    },
-    {
-      "id": "unova2:floccesy-ranch:battle:molly",
-      "area": "unova2:floccesy-ranch",
-      "name": "Lass Molly",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Purrloin",
-            "level": 6
-          },
-          {
-            "species": "Sewaddle",
-            "level": 6
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:floccesy-ranch:battle:orville",
-      "area": "unova2:floccesy-ranch",
-      "name": "Janitor Orville",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Lillipup",
-            "level": 6
-          },
-          {
-            "species": "Mareep",
-            "level": 6
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:floccesy-ranch:battle:kenny",
-      "area": "unova2:floccesy-ranch",
-      "name": "Youngster Kenny",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Patrat",
-            "level": 6
-          },
-          {
-            "species": "Psyduck",
-            "level": 6
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:aspertia-gym:battle:pedro",
-      "area": "unova2:aspertia-gym",
-      "name": "Youngster Pedro",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Patrat",
-            "level": 9
-          },
-          {
-            "species": "Lillipup",
-            "level": 9
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:aspertia-gym:battle:serena",
-      "area": "unova2:aspertia-gym",
-      "name": "Lass Serena",
-      "role": "trainer",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Lillipup",
-            "level": 9
-          },
-          {
-            "species": "Patrat",
-            "level": 9
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:virbank-complex:battle:masahiro",
-      "area": "unova2:virbank-complex",
-      "name": "Youngster Masahiro",
-      "role": "trainer",
-      "source": "bw2-3",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Lillipup",
-            "level": 13
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:virbank-complex:battle:mitchell",
-      "area": "unova2:virbank-complex",
-      "name": "Worker Mitchell",
-      "role": "trainer",
-      "source": "bw2-3",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Patrat",
-            "level": 12
-          },
-          {
-            "species": "Elekid",
-            "level": 12
-          }
-        ]
-      },
-      "requirements": [
-        "worker-request"
-      ]
-    },
-    {
-      "id": "unova2:virbank-complex:battle:waylon",
-      "area": "unova2:virbank-complex",
-      "name": "Youngster Waylon",
-      "role": "trainer",
-      "source": "bw2-3",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Patrat",
-            "level": 13
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:virbank-complex:battle:nathan",
-      "area": "unova2:virbank-complex",
-      "name": "Worker Nathan",
-      "role": "trainer",
-      "source": "bw2-3",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Riolu",
-            "level": 12
-          },
-          {
-            "species": "Lillipup",
-            "level": 12
-          }
-        ]
-      },
-      "requirements": [
-        "worker-request"
-      ]
-    },
-    {
-      "id": "unova2:virbank-complex:battle:isaac",
-      "area": "unova2:virbank-complex",
-      "name": "Worker Isaac",
-      "role": "trainer",
-      "source": "bw2-3",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Magby",
-            "level": 12
-          },
-          {
-            "species": "Koffing",
-            "level": 12
-          }
-        ]
-      },
-      "requirements": [
-        "worker-request"
-      ]
-    },
-    {
-      "id": "unova2:virbank-complex:battle:daya",
-      "area": "unova2:virbank-complex",
-      "name": "Lass Daya",
-      "role": "trainer",
-      "source": "bw2-3",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Woobat",
-            "level": 13
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:virbank-gym:battle:nicky",
-      "area": "unova2:virbank-gym",
-      "name": "Roughneck Nicky",
-      "role": "trainer",
-      "source": "bw2-3",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Grimer",
-            "level": 14
-          },
-          {
-            "species": "Koffing",
-            "level": 14
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:virbank-gym:battle:billy-jo",
-      "area": "unova2:virbank-gym",
-      "name": "Guitarist Billy Jo",
-      "role": "trainer",
-      "source": "bw2-3",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Venipede",
-            "level": 14
-          },
-          {
-            "species": "Koffing",
-            "level": 14
-          }
-        ]
-      }
-    },
-    {
-      "id": "unova2:route-20:battle:plasma-pursuit",
-      "area": "unova2:route-20",
-      "name": "Team Plasma Grunt",
-      "role": "story-opponent",
-      "source": "bw2-2",
-      "mode": "normal-first-battle",
-      "evidence": "mainline-candidate",
-      "teams": {
-        "any": [
-          {
-            "species": "Purrloin",
-            "level": 14
-          }
-        ]
-      },
-      "objective": "unova2:route-20:objective:plasma-pursuit"
-    }
+    {"id":"unova2:aspertia-gym:battle:cheren","area":"unova2:aspertia-gym","name":"Cheren","role":"gym-leader","source":"gym-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Patrat","level":11},{"species":"Lillipup","level":13}]},"objective":"unova2:aspertia-gym:objective:badge-1","badge":1,"specialty":"Normal","badgeName":"Basic Badge","reward":"TM83 Work Up","rewardSource":"bw2-2"},
+    {"id":"unova2:virbank-gym:battle:roxie","area":"unova2:virbank-gym","name":"Roxie","role":"gym-leader","source":"gym-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Koffing","level":16},{"species":"Whirlipede","level":18}]},"objective":"unova2:virbank-gym:objective:badge-2","badge":2,"specialty":"Poison","badgeName":"Toxic Badge","reward":"TM09 Venoshock","rewardSource":"bw2-3"},
+    {"id":"unova2:castelia-gym:battle:burgh","area":"unova2:castelia-gym","name":"Burgh","role":"gym-leader","source":"gym-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Swadloon","level":22},{"species":"Dwebble","level":22},{"species":"Leavanny","level":24}]},"objective":"unova2:castelia-gym:objective:badge-3","badge":3,"specialty":"Bug","badgeName":"Insect Badge","reward":"TM76 Struggle Bug","rewardSource":"bw2-4"},
+    {"id":"unova2:nimbasa-gym:battle:elesa","area":"unova2:nimbasa-gym","name":"Elesa","role":"gym-leader","source":"gym-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Emolga","level":28},{"species":"Flaaffy","level":28},{"species":"Zebstrika","level":30}]},"objective":"unova2:nimbasa-gym:objective:badge-4","badge":4,"specialty":"Electric","badgeName":"Bolt Badge","reward":"TM72 Volt Switch","rewardSource":"bw2-6"},
+    {"id":"unova2:driftveil-gym:battle:clay","area":"unova2:driftveil-gym","name":"Clay","role":"gym-leader","source":"gym-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Krokorok","level":31},{"species":"Sandslash","level":31},{"species":"Excadrill","level":33}]},"objective":"unova2:driftveil-gym:objective:badge-5","badge":5,"specialty":"Ground","badgeName":"Quake Badge","reward":"TM78 Bulldoze","rewardSource":"bw2-7"},
+    {"id":"unova2:mistralton-gym:battle:skyla","area":"unova2:mistralton-gym","name":"Skyla","role":"gym-leader","source":"gym-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Swoobat","level":37},{"species":"Skarmory","level":37},{"species":"Swanna","level":39}]},"objective":"unova2:mistralton-gym:objective:badge-6","badge":6,"specialty":"Flying","badgeName":"Jet Badge","reward":"TM62 Acrobatics","rewardSource":"skyla-reward"},
+    {"id":"unova2:opelucid-gym:battle:drayden","area":"unova2:opelucid-gym","name":"Drayden","role":"gym-leader","source":"gym-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Druddigon","level":46},{"species":"Flygon","level":46},{"species":"Haxorus","level":48}]},"objective":"unova2:opelucid-gym:objective:badge-7","badge":7,"specialty":"Dragon","badgeName":"Legend Badge","reward":"TM82 Dragon Tail","rewardSource":"bw2-13"},
+    {"id":"unova2:humilau-gym:battle:marlon","area":"unova2:humilau-gym","name":"Marlon","role":"gym-leader","source":"gym-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Carracosta","level":49},{"species":"Wailord","level":49},{"species":"Jellicent","level":51}]},"objective":"unova2:humilau-gym:objective:badge-8","badge":8,"specialty":"Water","badgeName":"Wave Badge","reward":"TM55 Scald","rewardSource":"bw2-13"},
+    {"id":"unova2:pokemon-league:battle:shauntal","area":"unova2:pokemon-league","name":"Shauntal","role":"elite-four","source":"league-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Cofagrigus","level":56},{"species":"Drifblim","level":56},{"species":"Golurk","level":56},{"species":"Chandelure","level":58}]},"objective":"unova2:pokemon-league:objective:elite-four","specialty":"Ghost","attemptGroup":"unova2:league-first-attempt"},
+    {"id":"unova2:pokemon-league:battle:grimsley","area":"unova2:pokemon-league","name":"Grimsley","role":"elite-four","source":"league-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Liepard","level":56},{"species":"Scrafty","level":56},{"species":"Krookodile","level":56},{"species":"Bisharp","level":58}]},"objective":"unova2:pokemon-league:objective:elite-four","specialty":"Dark","attemptGroup":"unova2:league-first-attempt"},
+    {"id":"unova2:pokemon-league:battle:caitlin","area":"unova2:pokemon-league","name":"Caitlin","role":"elite-four","source":"league-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Musharna","level":56},{"species":"Reuniclus","level":56},{"species":"Sigilyph","level":56},{"species":"Gothitelle","level":58}]},"objective":"unova2:pokemon-league:objective:elite-four","specialty":"Psychic","attemptGroup":"unova2:league-first-attempt"},
+    {"id":"unova2:pokemon-league:battle:marshal","area":"unova2:pokemon-league","name":"Marshal","role":"elite-four","source":"league-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Throh","level":56},{"species":"Sawk","level":56},{"species":"Mienshao","level":56},{"species":"Conkeldurr","level":58}]},"objective":"unova2:pokemon-league:objective:elite-four","specialty":"Fighting","attemptGroup":"unova2:league-first-attempt"},
+    {"id":"unova2:pokemon-league:battle:iris","area":"unova2:pokemon-league","name":"Iris","role":"champion","source":"league-teams","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Hydreigon","level":57},{"species":"Druddigon","level":57},{"species":"Archeops","level":57},{"species":"Aggron","level":57},{"species":"Lapras","level":57},{"species":"Haxorus","level":59}]},"objective":"unova2:pokemon-league:objective:champion-iris","specialty":"Dragon","attemptGroup":"unova2:league-first-attempt"},
+    {"id":"unova2:aspertia-outlook:battle:hugh","area":"unova2:aspertia-outlook","name":"Hugh","role":"rival","source":"bw2-1","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"Snivy":[{"species":"Tepig","level":5}],"Tepig":[{"species":"Oshawott","level":5}],"Oshawott":[{"species":"Snivy","level":5}]},"objective":"unova2:aspertia-outlook:objective:hugh-opening"},
+    {"id":"unova2:floccesy-ranch:battle:hugh","area":"unova2:floccesy-ranch","name":"Hugh","role":"rival","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"Snivy":[{"species":"Tepig","level":8}],"Tepig":[{"species":"Oshawott","level":8}],"Oshawott":[{"species":"Snivy","level":8}]},"objective":"unova2:floccesy-ranch:objective:hugh-ranch"},
+    {"id":"unova2:alder-house:battle:seymour","area":"unova2:alder-house","name":"School Kid Seymour","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"Snivy":[{"species":"Panpour","level":9}],"Tepig":[{"species":"Pansage","level":9}],"Oshawott":[{"species":"Pansear","level":9}]},"objective":"unova2:alder-house:objective:alder-students"},
+    {"id":"unova2:alder-house:battle:cassie","area":"unova2:alder-house","name":"School Kid Cassie","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"Snivy":[{"species":"Pansear","level":9}],"Tepig":[{"species":"Panpour","level":9}],"Oshawott":[{"species":"Pansage","level":9}]},"objective":"unova2:alder-house:objective:alder-students"},
+    {"id":"unova2:route-20:battle:terrell","area":"unova2:route-20","name":"Youngster Terrell","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Patrat","level":4}]}},
+    {"id":"unova2:route-20:battle:isabel","area":"unova2:route-20","name":"Lass Isabel","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Purrloin","level":4}]}},
+    {"id":"unova2:route-20:battle:petey","area":"unova2:route-20","name":"Youngster Petey","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Patrat","level":4}]}},
+    {"id":"unova2:route-20:battle:jerome","area":"unova2:route-20","name":"Hiker Jerome","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Riolu","level":11}]},"requirements":["badge-1"]},
+    {"id":"unova2:route-20:battle:albert","area":"unova2:route-20","name":"Preschooler Albert","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Psyduck","level":10}]},"requirements":["badge-1"]},
+    {"id":"unova2:route-20:battle:lin","area":"unova2:route-20","name":"Preschooler Lin","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Lillipup","level":10}]},"requirements":["badge-1"]},
+    {"id":"unova2:route-20:battle:lia-lily","area":"unova2:route-20","name":"Twins Lia & Lily","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sunkern","level":9},{"species":"Sunkern","level":9}]},"requirements":["badge-1"],"battleType":"double"},
+    {"id":"unova2:route-20:battle:kimya","area":"unova2:route-20","name":"Nursery Aide Kimya","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Dunsparce","level":11}]},"requirements":["badge-1"]},
+    {"id":"unova2:route-20:battle:leaf","area":"unova2:route-20","name":"Pokémon Ranger Leaf","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Deerling","level":32},{"species":"Scolipede","level":32}]},"requirements":["surf","autumn"]},
+    {"id":"unova2:route-20:battle:malory","area":"unova2:route-20","name":"Pokémon Ranger Malory","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Arcanine","level":33}]},"requirements":["surf","autumn"]},
+    {"id":"unova2:route-20:battle:bret","area":"unova2:route-20","name":"Pokémon Ranger Bret","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Stoutland","level":33}]},"requirements":["surf","autumn"]},
+    {"id":"unova2:route-20:battle:naoko","area":"unova2:route-20","name":"Pokémon Ranger Naoko","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Foongus","level":32},{"species":"Leavanny","level":32}]},"requirements":["surf","autumn","waterfall"]},
+    {"id":"unova2:floccesy-ranch:battle:molly","area":"unova2:floccesy-ranch","name":"Lass Molly","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Purrloin","level":6},{"species":"Sewaddle","level":6}]}},
+    {"id":"unova2:floccesy-ranch:battle:orville","area":"unova2:floccesy-ranch","name":"Janitor Orville","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Lillipup","level":6},{"species":"Mareep","level":6}]}},
+    {"id":"unova2:floccesy-ranch:battle:kenny","area":"unova2:floccesy-ranch","name":"Youngster Kenny","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Patrat","level":6},{"species":"Psyduck","level":6}]}},
+    {"id":"unova2:aspertia-gym:battle:pedro","area":"unova2:aspertia-gym","name":"Youngster Pedro","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Patrat","level":9},{"species":"Lillipup","level":9}]}},
+    {"id":"unova2:aspertia-gym:battle:serena","area":"unova2:aspertia-gym","name":"Lass Serena","role":"trainer","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Lillipup","level":9},{"species":"Patrat","level":9}]}},
+    {"id":"unova2:virbank-complex:battle:masahiro","area":"unova2:virbank-complex","name":"Youngster Masahiro","role":"trainer","source":"bw2-3","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Lillipup","level":13}]}},
+    {"id":"unova2:virbank-complex:battle:mitchell","area":"unova2:virbank-complex","name":"Worker Mitchell","role":"trainer","source":"bw2-3","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Patrat","level":12},{"species":"Elekid","level":12}]},"requirements":["worker-request"]},
+    {"id":"unova2:virbank-complex:battle:waylon","area":"unova2:virbank-complex","name":"Youngster Waylon","role":"trainer","source":"bw2-3","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Patrat","level":13}]}},
+    {"id":"unova2:virbank-complex:battle:nathan","area":"unova2:virbank-complex","name":"Worker Nathan","role":"trainer","source":"bw2-3","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Riolu","level":12},{"species":"Lillipup","level":12}]},"requirements":["worker-request"]},
+    {"id":"unova2:virbank-complex:battle:isaac","area":"unova2:virbank-complex","name":"Worker Isaac","role":"trainer","source":"bw2-3","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Magby","level":12},{"species":"Koffing","level":12}]},"requirements":["worker-request"]},
+    {"id":"unova2:virbank-complex:battle:daya","area":"unova2:virbank-complex","name":"Lass Daya","role":"trainer","source":"bw2-3","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Woobat","level":13}]}},
+    {"id":"unova2:virbank-gym:battle:nicky","area":"unova2:virbank-gym","name":"Roughneck Nicky","role":"trainer","source":"bw2-3","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Grimer","level":14},{"species":"Koffing","level":14}]}},
+    {"id":"unova2:virbank-gym:battle:billy-jo","area":"unova2:virbank-gym","name":"Guitarist Billy Jo","role":"trainer","source":"bw2-3","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Venipede","level":14},{"species":"Koffing","level":14}]}},
+    {"id":"unova2:route-20:battle:plasma-pursuit","area":"unova2:route-20","name":"Team Plasma Grunt","role":"story-opponent","source":"bw2-2","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Purrloin","level":14}]},"objective":"unova2:route-20:objective:plasma-pursuit"},
+    {"id":"unova2:castelia-city:battle:clemens","area":"unova2:castelia-city","name":"Clerk Clemens","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Growlithe","level":16}]},"landmark":"Battle Company 47F"},
+    {"id":"unova2:castelia-city:battle:warren","area":"unova2:castelia-city","name":"Clerk Warren","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Marill","level":16}]},"landmark":"Battle Company 47F"},
+    {"id":"unova2:castelia-city:battle:britney","area":"unova2:castelia-city","name":"Clerk Britney","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Budew","level":16}]},"landmark":"Battle Company 47F"},
+    {"id":"unova2:castelia-city:battle:gilligan","area":"unova2:castelia-city","name":"Clerk Gilligan","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Pidove","level":17}]},"landmark":"Battle Company 47F"},
+    {"id":"unova2:castelia-city:battle:neil","area":"unova2:castelia-city","name":"School Kid Neil","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Eevee","level":17},{"species":"Herdier","level":17}]},"landmark":"Battle Company 55F"},
+    {"id":"unova2:castelia-city:battle:nishino","area":"unova2:castelia-city","name":"GAME FREAK Nishino","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Clefairy","level":16}]},"landmark":"Game Freak building"},
+    {"id":"unova2:castelia-sewers:battle:plasma-pair","area":"unova2:castelia-sewers","name":"Team Plasma Grunt pair","role":"story-opponent","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sandile","level":16},{"species":"Scraggy","level":16}]},"objective":"unova2:castelia-sewers:objective:plasma-sewers","battleType":"multi"},
+    {"id":"unova2:castelia-sewers:battle:felix","area":"unova2:castelia-sewers","name":"Janitor Felix","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Lillipup","level":16},{"species":"Trubbish","level":16}]}},
+    {"id":"unova2:castelia-sewers:battle:zack","area":"unova2:castelia-sewers","name":"Worker Zack","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Drilbur","level":17}]}},
+    {"id":"unova2:castelia-sewers:battle:heath","area":"unova2:castelia-sewers","name":"Doctor Heath","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sewaddle","level":17}]}},
+    {"id":"unova2:castelia-sewers:battle:clarke","area":"unova2:castelia-sewers","name":"Scientist Clarke","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Magnemite","level":17}]},"requirements":["spring-or-summer","surf"]},
+    {"id":"unova2:castelia-sewers:battle:scott","area":"unova2:castelia-sewers","name":"Worker Scott","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Timburr","level":17}]},"requirements":["surf-in-spring-or-summer"]},
+    {"id":"unova2:castelia-sewers:battle:brady","area":"unova2:castelia-sewers","name":"Janitor Brady","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Marill","level":31},{"species":"Cinccino","level":31}]},"requirements":["surf-in-spring-or-summer"]},
+    {"id":"unova2:castelia-sewers:battle:caroline","area":"unova2:castelia-sewers","name":"Scientist Caroline","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Grimer","level":17}]},"requirements":["autumn-or-winter"]},
+    {"id":"unova2:castelia-sewers:battle:hugh-ally","area":"unova2:castelia-sewers","name":"Hugh","role":"ally","source":"bw2-4","mode":"story-ally","evidence":"mainline-candidate","teams":{"Snivy":[{"species":"Pignite","level":20},{"species":"Pidove","level":18}],"Tepig":[{"species":"Dewott","level":20},{"species":"Pidove","level":18}],"Oshawott":[{"species":"Servine","level":20},{"species":"Pidove","level":18}]},"objective":"unova2:castelia-sewers:objective:plasma-sewers"},
+    {"id":"unova2:castelia-gym:battle:clarence","area":"unova2:castelia-gym","name":"Harlequin Clarence","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sewaddle","level":20},{"species":"Sewaddle","level":20}]}},
+    {"id":"unova2:castelia-gym:battle:jack","area":"unova2:castelia-gym","name":"Harlequin Jack","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Combee","level":20},{"species":"Swadloon","level":20}]}},
+    {"id":"unova2:castelia-gym:battle:gary","area":"unova2:castelia-gym","name":"Harlequin Gary","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sewaddle","level":19},{"species":"Combee","level":19},{"species":"Dwebble","level":19}]}},
+    {"id":"unova2:castelia-gym:battle:anders","area":"unova2:castelia-gym","name":"Harlequin Anders","role":"trainer","source":"bw2-4","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Dwebble","level":20},{"species":"Swadloon","level":20}]}},
+    {"id":"unova2:route-4:battle:irene","area":"unova2:route-4","name":"Pokémon Breeder Irene","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Drilbur","level":16},{"species":"Marill","level":16}]},"rematch":"on-reentry"},
+    {"id":"unova2:route-4:battle:hubert","area":"unova2:route-4","name":"Fisherman Hubert","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Basculin (Red-Striped)","level":17}]}},
+    {"id":"unova2:route-4:battle:andrew","area":"unova2:route-4","name":"Fisherman Andrew","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Psyduck","level":16},{"species":"Basculin (Blue-Striped)","level":16}]}},
+    {"id":"unova2:route-4:battle:braven","area":"unova2:route-4","name":"Policeman Braven","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Growlithe","level":16},{"species":"Herdier","level":16}]},"versions":["B2"]},
+    {"id":"unova2:route-4:battle:dell","area":"unova2:route-4","name":"Policeman Dell","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Riolu","level":21},{"species":"Growlithe","level":21}]},"versions":["B2"]},
+    {"id":"unova2:route-4:battle:neagle","area":"unova2:route-4","name":"Policeman Neagle","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Herdier","level":22}]},"versions":["B2"]},
+    {"id":"unova2:route-4:battle:silvester","area":"unova2:route-4","name":"Roughneck Silvester","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Darumaka","level":22}]},"versions":["B2"]},
+    {"id":"unova2:route-4:battle:joey","area":"unova2:route-4","name":"Roughneck Joey","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Venipede","level":21},{"species":"Sandile","level":21}]},"versions":["B2"]},
+    {"id":"unova2:route-4:battle:sinclair","area":"unova2:route-4","name":"Youngster Sinclair","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Pidove","level":22}]},"versions":["B2"]},
+    {"id":"unova2:route-4:battle:stanley","area":"unova2:route-4","name":"Biker Stanley","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Zubat","level":21},{"species":"Timburr","level":21}]},"versions":["B2"]},
+    {"id":"unova2:route-4:battle:rob-sal","area":"unova2:route-4","name":"Hooligans Rob & Sal","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Cottonee","level":21},{"species":"Petilil","level":21}]},"versions":["B2"],"battleType":"double"},
+    {"id":"unova2:route-4:battle:clifford","area":"unova2:route-4","name":"Backpacker Clifford","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sandile","level":16},{"species":"Herdier","level":16}]},"versions":["W2"]},
+    {"id":"unova2:route-4:battle:keenan","area":"unova2:route-4","name":"Rich Boy Keenan","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Herdier","level":22}]},"versions":["W2"]},
+    {"id":"unova2:route-4:battle:lina","area":"unova2:route-4","name":"Lady Lina","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Liepard","level":22}]},"versions":["W2"]},
+    {"id":"unova2:route-4:battle:rachel","area":"unova2:route-4","name":"Backpacker Rachel","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Woobat","level":21},{"species":"Pidove","level":21}]},"versions":["W2"]},
+    {"id":"unova2:route-4:battle:sachiko","area":"unova2:route-4","name":"Pokéfan Sachiko","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Darumaka","level":22}]},"versions":["W2"]},
+    {"id":"unova2:route-4:battle:norbert","area":"unova2:route-4","name":"Pokéfan Norbert","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Growlithe","level":21},{"species":"Sandshrew","level":21}]},"versions":["W2"]},
+    {"id":"unova2:route-4:battle:roland","area":"unova2:route-4","name":"Backpacker Roland","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Riolu","level":21},{"species":"Timburr","level":21}]},"versions":["W2"]},
+    {"id":"unova2:route-4:battle:tara-val","area":"unova2:route-4","name":"Twins Tara & Val","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Cottonee","level":20},{"species":"Petilil","level":20}]},"versions":["W2"],"battleType":"double"},
+    {"id":"unova2:route-4:battle:colress","area":"unova2:route-4","name":"Colress","role":"story-opponent","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Magnemite","level":21},{"species":"Klink","level":23}]},"objective":"unova2:route-4:objective:colress-roadblock"},
+    {"id":"unova2:desert-resort:battle:mariah","area":"unova2:desert-resort","name":"Nurse Mariah","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Cleffa","level":22}]}},
+    {"id":"unova2:desert-resort:battle:jaden","area":"unova2:desert-resort","name":"Pokémon Ranger Jaden","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Darumaka","level":23}]}},
+    {"id":"unova2:desert-resort:battle:sam","area":"unova2:desert-resort","name":"Backpacker Sam","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Dwebble","level":22}]}},
+    {"id":"unova2:desert-resort:battle:tami","area":"unova2:desert-resort","name":"Backpacker Tami","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Drilbur","level":22}]}},
+    {"id":"unova2:desert-resort:battle:walt","area":"unova2:desert-resort","name":"Backpacker Walt","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sandile","level":22}]}},
+    {"id":"unova2:desert-resort:battle:future","area":"unova2:desert-resort","name":"Psychic Future","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Munna","level":23}]}},
+    {"id":"unova2:desert-resort:battle:tommy","area":"unova2:desert-resort","name":"Psychic Tommy","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Woobat","level":22},{"species":"Yamask","level":22}]}},
+    {"id":"unova2:desert-resort:battle:anja","area":"unova2:desert-resort","name":"Pokémon Ranger Anja","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Magby","level":23}]}},
+    {"id":"unova2:desert-resort:battle:clara","area":"unova2:desert-resort","name":"Backpacker Clara","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sandshrew","level":22}]}},
+    {"id":"unova2:relic-castle:battle:perry","area":"unova2:relic-castle","name":"Psychic Perry","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sigilyph","level":23}]},"landmark":"1F"},
+    {"id":"unova2:relic-castle:battle:dua","area":"unova2:relic-castle","name":"Psychic Dua","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Gothita","level":23}]},"landmark":"B1F"},
+    {"id":"unova2:relic-castle:battle:low","area":"unova2:relic-castle","name":"Psychic Low","role":"trainer","source":"bw2-5","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Solosis","level":23}]},"landmark":"B1F"},
+    {"id":"unova2:nimbasa-city:battle:ingo-emmet","area":"unova2:nimbasa-city","name":"Subway Bosses Ingo & Emmet","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Gurdurr","level":26},{"species":"Boldore","level":26}]},"battleType":"multi","landmark":"Gear Station entrance"},
+    {"id":"unova2:nimbasa-city:battle:rolan","area":"unova2:nimbasa-city","name":"Rich Boy Rolan","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Blitzle","level":24}]},"landmark":"Shining Roller Coaster"},
+    {"id":"unova2:nimbasa-city:battle:colette","area":"unova2:nimbasa-city","name":"Lady Colette","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Flaaffy","level":24}]},"landmark":"Shining Roller Coaster"},
+    {"id":"unova2:nimbasa-gym:battle:nikola","area":"unova2:nimbasa-gym","name":"Beauty Nikola","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Elekid","level":27},{"species":"Flaaffy","level":27}]}},
+    {"id":"unova2:nimbasa-gym:battle:fleming","area":"unova2:nimbasa-gym","name":"Beauty Fleming","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Flaaffy","level":27},{"species":"Blitzle","level":27}]}},
+    {"id":"unova2:nimbasa-gym:battle:ampere","area":"unova2:nimbasa-gym","name":"Beauty Ampère","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Blitzle","level":27},{"species":"Elekid","level":27}]}},
+    {"id":"unova2:nimbasa-city:battle:plasma-trubbish","area":"unova2:nimbasa-city","name":"Team Plasma Grunt","role":"story-opponent","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Trubbish","level":27}]},"objective":"unova2:nimbasa-city:objective:plasma-hugh","landmark":"Big Stadium exterior"},
+    {"id":"unova2:nimbasa-city:battle:plasma-watchog","area":"unova2:nimbasa-city","name":"Team Plasma Grunt","role":"story-opponent","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Watchog","level":27}]},"objective":"unova2:nimbasa-city:objective:plasma-hugh","landmark":"Big Stadium exterior"},
+    {"id":"unova2:route-16:battle:hank","area":"unova2:route-16","name":"Depot Agent Hank","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Drilbur","level":25}]}},
+    {"id":"unova2:route-16:battle:hector","area":"unova2:route-16","name":"Cyclist Hector","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Tranquill","level":25}]}},
+    {"id":"unova2:route-16:battle:ivan","area":"unova2:route-16","name":"Backpacker Ivan","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Watchog","level":25}]}},
+    {"id":"unova2:route-16:battle:krissa","area":"unova2:route-16","name":"Cyclist Krissa","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Whirlipede","level":25}]}},
+    {"id":"unova2:route-16:battle:stu-art","area":"unova2:route-16","name":"Backers Stu & Art","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Scraggy","level":24},{"species":"Scraggy","level":24}]},"battleType":"double"},
+    {"id":"unova2:route-16:battle:blossom","area":"unova2:route-16","name":"Backpacker Blossom","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Liepard","level":25}]},"requirements":["strength"]},
+    {"id":"unova2:lostlorn-forest:battle:galen","area":"unova2:lostlorn-forest","name":"Pokémon Breeder Galen","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Tranquill","level":24},{"species":"Liepard","level":24}]},"rematch":"on-reentry"},
+    {"id":"unova2:lostlorn-forest:battle:serenity","area":"unova2:lostlorn-forest","name":"Pokémon Ranger Serenity","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Trubbish","level":26}]}},
+    {"id":"unova2:lostlorn-forest:battle:forrest","area":"unova2:lostlorn-forest","name":"Pokémon Ranger Forrest","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Emolga","level":26}]}},
+    {"id":"unova2:lostlorn-forest:battle:murphy","area":"unova2:lostlorn-forest","name":"Veteran Murphy","role":"trainer","source":"bw2-6","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Larvesta","level":51},{"species":"Pinsir","level":51},{"species":"Heracross","level":51},{"species":"Leavanny","level":51},{"species":"Scolipede","level":51}]},"requirements":["surf","waterfall"]},
+    {"id":"unova2:route-5:battle:jenn","area":"unova2:route-5","name":"Baker Jenn","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sunkern","level":24},{"species":"Combee","level":24}]}},
+    {"id":"unova2:route-5:battle:horton","area":"unova2:route-5","name":"Artist Horton","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sigilyph","level":25}]}},
+    {"id":"unova2:route-5:battle:lois","area":"unova2:route-5","name":"Pokémon Ranger Lois","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Budew","level":25},{"species":"Roselia","level":25}]}},
+    {"id":"unova2:route-5:battle:brian","area":"unova2:route-5","name":"Dancer Brian","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Scraggy","level":25}]}},
+    {"id":"unova2:route-5:battle:preston","area":"unova2:route-5","name":"Musician Preston","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Maractus","level":25}]}},
+    {"id":"unova2:route-5:battle:ava-aya","area":"unova2:route-5","name":"Backers Ava & Aya","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Minccino","level":24},{"species":"Minccino","level":24}]},"battleType":"double"},
+    {"id":"unova2:route-5:battle:charles-b2","area":"unova2:route-5","name":"Motorcyclist Charles","role":"story-opponent","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sigilyph","level":26},{"species":"Archen","level":26},{"species":"Tirtouga","level":26}]},"objective":"unova2:route-5:objective:charles-roadblock","versions":["B2"],"battleType":"rotation"},
+    {"id":"unova2:route-5:battle:charles-w2","area":"unova2:route-5","name":"Motorcyclist Charles","role":"story-opponent","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sigilyph","level":26},{"species":"Archen","level":26},{"species":"Tirtouga","level":26}]},"objective":"unova2:route-5:objective:charles-roadblock","versions":["W2"],"battleType":"triple"},
+    {"id":"unova2:rood-house:battle:rood","area":"unova2:rood-house","name":"Rood","role":"story-opponent","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Herdier","level":27},{"species":"Swoobat","level":27}]},"objective":"unova2:rood-house:objective:rood-meeting","landmark":"Outside former Plasma residence"},
+    {"id":"unova2:driftveil-gym:battle:noel","area":"unova2:driftveil-gym","name":"Worker Noel","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Baltoy","level":31}]}},
+    {"id":"unova2:driftveil-gym:battle:tavarius","area":"unova2:driftveil-gym","name":"Worker Tavarius","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Drilbur","level":29},{"species":"Baltoy","level":29},{"species":"Sandile","level":29}]}},
+    {"id":"unova2:driftveil-gym:battle:niel","area":"unova2:driftveil-gym","name":"Worker Niel","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Baltoy","level":30},{"species":"Sandile","level":30}]}},
+    {"id":"unova2:driftveil-gym:battle:friedrich","area":"unova2:driftveil-gym","name":"Worker Friedrich","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sandile","level":31}]}},
+    {"id":"unova2:driftveil-gym:battle:pasqual","area":"unova2:driftveil-gym","name":"Worker Pasqual","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Drilbur","level":30},{"species":"Baltoy","level":30}]}},
+    {"id":"unova2:driftveil-gym:battle:tibor","area":"unova2:driftveil-gym","name":"Worker Tibor","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sandile","level":30},{"species":"Drilbur","level":30}]}},
+    {"id":"unova2:driftveil-gym:battle:maynard","area":"unova2:driftveil-gym","name":"Worker Maynard","role":"trainer","source":"bw2-7","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Drilbur","level":31}]}},
+    {"id":"unova2:pokemon-world-tournament:battle:hugh","area":"unova2:pokemon-world-tournament","name":"Hugh","role":"tournament-opponent","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"Snivy":[{"species":"Pignite","level":25},{"species":"Simipour","level":25},{"species":"Tranquill","level":25}],"Tepig":[{"species":"Dewott","level":25},{"species":"Simisage","level":25},{"species":"Tranquill","level":25}],"Oshawott":[{"species":"Servine","level":25},{"species":"Simisear","level":25},{"species":"Tranquill","level":25}]},"objective":"unova2:pokemon-world-tournament:objective:first-pwt","attemptGroup":"unova2:driftveil-pwt-first-attempt","round":1},
+    {"id":"unova2:pokemon-world-tournament:battle:cheren","area":"unova2:pokemon-world-tournament","name":"Cheren","role":"tournament-opponent","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Stoutland","level":25},{"species":"Cinccino","level":25},{"species":"Watchog","level":25}]},"objective":"unova2:pokemon-world-tournament:objective:first-pwt","attemptGroup":"unova2:driftveil-pwt-first-attempt","round":2},
+    {"id":"unova2:pokemon-world-tournament:battle:colress","area":"unova2:pokemon-world-tournament","name":"Colress","role":"tournament-opponent","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Magneton","level":25},{"species":"Elgyem","level":25},{"species":"Klink","level":25}]},"objective":"unova2:pokemon-world-tournament:objective:first-pwt","attemptGroup":"unova2:driftveil-pwt-first-attempt","round":3},
+    {"id":"unova2:plasma-frigate-driftveil:battle:grunt-koffing","area":"unova2:plasma-frigate-driftveil","name":"Team Plasma Grunt","role":"story-opponent","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Koffing","level":30}]},"objective":"unova2:plasma-frigate-driftveil:objective:frigate-1","battleType":"single"},
+    {"id":"unova2:plasma-frigate-driftveil:battle:grunt-trubbish","area":"unova2:plasma-frigate-driftveil","name":"Team Plasma Grunt","role":"story-opponent","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Trubbish","level":30}]},"objective":"unova2:plasma-frigate-driftveil:objective:frigate-1","battleType":"single"},
+    {"id":"unova2:plasma-frigate-driftveil:battle:grunt-pair-cheren","area":"unova2:plasma-frigate-driftveil","name":"Team Plasma Grunt pair","role":"story-opponent","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Golbat","level":29},{"species":"Liepard","level":29},{"species":"Grimer","level":29},{"species":"Krokorok","level":29}]},"objective":"unova2:plasma-frigate-driftveil:objective:frigate-1","battleType":"multi"},
+    {"id":"unova2:plasma-frigate-driftveil:battle:grunt-pair-hugh","area":"unova2:plasma-frigate-driftveil","name":"Team Plasma Grunt pair","role":"story-opponent","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Koffing","level":29},{"species":"Watchog","level":29},{"species":"Grimer","level":29},{"species":"Raticate","level":29}]},"objective":"unova2:plasma-frigate-driftveil:objective:frigate-1","battleType":"multi"},
+    {"id":"unova2:relic-passage:battle:eileen","area":"unova2:relic-passage","name":"Backpacker Eileen","role":"trainer","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Sandslash","level":32}]},"landmark":"North chamber"},
+    {"id":"unova2:relic-passage:battle:randall","area":"unova2:relic-passage","name":"Backpacker Randall","role":"trainer","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Raticate","level":32}]},"landmark":"North chamber"},
+    {"id":"unova2:relic-passage:battle:keith","area":"unova2:relic-passage","name":"Hiker Keith","role":"trainer","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Drilbur","level":31},{"species":"Roggenrola","level":31}]},"landmark":"North chamber"},
+    {"id":"unova2:relic-passage:battle:tobias","area":"unova2:relic-passage","name":"Hiker Tobias","role":"trainer","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Roggenrola","level":31},{"species":"Timburr","level":31}]},"landmark":"Middle chamber"},
+    {"id":"unova2:relic-passage:battle:tully","area":"unova2:relic-passage","name":"Psychic Tully","role":"trainer","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Swoobat","level":33}]},"landmark":"Middle chamber"},
+    {"id":"unova2:relic-passage:battle:ena","area":"unova2:relic-passage","name":"Psychic Ena","role":"trainer","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Baltoy","level":32},{"species":"Yamask","level":32}]},"landmark":"Middle chamber"},
+    {"id":"unova2:relic-passage:battle:annie","area":"unova2:relic-passage","name":"Backpacker Annie","role":"trainer","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Watchog","level":32}]},"landmark":"Middle chamber"},
+    {"id":"unova2:relic-passage:battle:kendall","area":"unova2:relic-passage","name":"Backpacker Kendall","role":"trainer","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Herdier","level":18}]},"landmark":"South chamber"},
+    {"id":"unova2:relic-passage:battle:terrance","area":"unova2:relic-passage","name":"Scientist Terrance","role":"trainer","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Grimer","level":18}]},"landmark":"South chamber"},
+    {"id":"unova2:relic-passage:battle:lumina","area":"unova2:relic-passage","name":"Scientist Lumina","role":"trainer","source":"bw2-8","mode":"normal-first-battle","evidence":"mainline-candidate","teams":{"any":[{"species":"Venipede","level":17},{"species":"Koffing","level":17}]},"landmark":"South chamber"}
   ],
   "interactions": [
-    {
-      "id": "unova2:aspertia-outlook:interaction:starter",
-      "area": "unova2:aspertia-outlook",
-      "name": "Starter Pokémon",
-      "kind": "choice",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Aspertia Outlook",
-      "quantity": 1,
-      "actor": "Bianca",
-      "options": [
-        "Snivy",
-        "Tepig",
-        "Oshawott"
-      ]
-    },
-    {
-      "id": "unova2:aspertia-outlook:interaction:dex",
-      "area": "unova2:aspertia-outlook",
-      "name": "Pokédex",
-      "kind": "gift",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Aspertia Outlook",
-      "quantity": 1,
-      "actor": "Bianca"
-    },
-    {
-      "id": "unova2:aspertia-city:interaction:balls",
-      "area": "unova2:aspertia-city",
-      "name": "Poké Ball",
-      "kind": "gift",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Pokémon Center",
-      "quantity": 10,
-      "actor": "Bianca"
-    },
-    {
-      "id": "unova2:aspertia-city:interaction:shoes",
-      "area": "unova2:aspertia-city",
-      "name": "Running Shoes",
-      "kind": "gift",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Outside Pokémon Center",
-      "quantity": 1,
-      "actor": "Mom"
-    },
-    {
-      "id": "unova2:aspertia-city:interaction:maps",
-      "area": "unova2:aspertia-city",
-      "name": "Town Map",
-      "kind": "gift",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Outside Pokémon Center",
-      "quantity": 2,
-      "actor": "Hugh’s sister"
-    },
-    {
-      "id": "unova2:aspertia-city:interaction:gate-potion",
-      "area": "unova2:aspertia-city",
-      "name": "Potion",
-      "kind": "gift",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Northern gate",
-      "quantity": 1,
-      "actor": "Gate attendant"
-    },
-    {
-      "id": "unova2:aspertia-city:interaction:energy-ball",
-      "area": "unova2:aspertia-city",
-      "name": "TM53 Energy Ball",
-      "kind": "pickup",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Across pond by home",
-      "quantity": 1,
-      "requirements": [
-        "surf"
-      ]
-    },
-    {
-      "id": "unova2:aspertia-city:interaction:max-revives",
-      "area": "unova2:aspertia-city",
-      "name": "Max Revive",
-      "kind": "gift",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Home",
-      "quantity": 2,
-      "actor": "Mom",
-      "requirements": [
-        "champion"
-      ]
-    },
-    {
-      "id": "unova2:aspertia-gym:interaction:school-defend",
-      "area": "unova2:aspertia-gym",
-      "name": "X Defend",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Trainers’ School",
-      "quantity": 1,
-      "actor": "Schoolboy"
-    },
-    {
-      "id": "unova2:aspertia-gym:interaction:clyde-water",
-      "area": "unova2:aspertia-gym",
-      "name": "Fresh Water",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym entrance",
-      "quantity": 1,
-      "actor": "Clyde"
-    },
-    {
-      "id": "unova2:aspertia-city:interaction:return",
-      "area": "unova2:aspertia-city",
-      "name": "TM27 Return",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Outside Gym",
-      "quantity": 1,
-      "actor": "Bianca",
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:aspertia-city:interaction:c-gear",
-      "area": "unova2:aspertia-city",
-      "name": "C-Gear",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Outside Gym",
-      "quantity": 1,
-      "actor": "Bianca",
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:aspertia-city:interaction:ultra-ball",
-      "area": "unova2:aspertia-city",
-      "name": "Ultra Ball",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Northeast house",
-      "quantity": 1,
-      "actor": "Girl",
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:route-19:interaction:grass-potion",
-      "area": "unova2:route-19",
-      "name": "Potion",
-      "kind": "pickup",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "East grass",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:route-19:interaction:oran",
-      "area": "unova2:route-19",
-      "name": "Oran Berry",
-      "kind": "gift",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Alder’s second route meeting",
-      "quantity": 5,
-      "actor": "Alder",
-      "requirements": [
-        "medal-box"
-      ]
-    },
-    {
-      "id": "unova2:route-19:interaction:water-stone",
-      "area": "unova2:route-19",
-      "name": "Water Stone",
-      "kind": "pickup",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Northwest side of water",
-      "quantity": 1,
-      "requirements": [
-        "surf"
-      ]
-    },
-    {
-      "id": "unova2:route-19:interaction:nest-ball",
-      "area": "unova2:route-19",
-      "name": "Nest Ball",
-      "kind": "pickup",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Northeast area",
-      "quantity": 1,
-      "requirements": [
-        "surf"
-      ]
-    },
-    {
-      "id": "unova2:route-19:interaction:expert-belt",
-      "area": "unova2:route-19",
-      "name": "Expert Belt",
-      "kind": "hidden",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Alder’s former position",
-      "quantity": 1,
-      "requirements": [
-        "surf"
-      ]
-    },
-    {
-      "id": "unova2:floccesy-town:interaction:house-potion",
-      "area": "unova2:floccesy-town",
-      "name": "Potion",
-      "kind": "gift",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "House east of Pokémon Center",
-      "quantity": 1,
-      "actor": "Elderly man"
-    },
-    {
-      "id": "unova2:floccesy-town:interaction:autumn-potion",
-      "area": "unova2:floccesy-town",
-      "name": "Potion",
-      "kind": "hidden",
-      "source": "bw2-1",
-      "evidence": "mainline-candidate",
-      "landmark": "Dead end from Route 20",
-      "quantity": 1,
-      "requirements": [
-        "autumn"
-      ]
-    },
-    {
-      "id": "unova2:floccesy-town:interaction:x-speed",
-      "area": "unova2:floccesy-town",
-      "name": "X Speed",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "West of Alder’s home",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:floccesy-town:interaction:medal-box",
-      "area": "unova2:floccesy-town",
-      "name": "Medal Box",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Alder’s front door",
-      "quantity": 1,
-      "actor": "Mr. Medal",
-      "requirements": [
-        "alder-students"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:parlyz-heal",
-      "area": "unova2:route-20",
-      "name": "Parlyz Heal",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "North of Isabel",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:route-20:interaction:rock-ball",
-      "area": "unova2:route-20",
-      "name": "Poké Ball",
-      "kind": "hidden",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Rock northwest of Jerome",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:route-20:interaction:autumn-ball",
-      "area": "unova2:route-20",
-      "name": "Poké Ball",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "South of ranch",
-      "quantity": 1,
-      "requirements": [
-        "autumn"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:dire-hit",
-      "area": "unova2:route-20",
-      "name": "Dire Hit",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Northeast of Kimya",
-      "quantity": 1,
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:antidote",
-      "area": "unova2:route-20",
-      "name": "Antidote",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Northeast of Lin",
-      "quantity": 1,
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:pecha",
-      "area": "unova2:route-20",
-      "name": "Pecha Berry",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Dark-grass introduction",
-      "quantity": 3,
-      "actor": "Cheren",
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:great-ball",
-      "area": "unova2:route-20",
-      "name": "Great Ball",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Dark grass",
-      "quantity": 1,
-      "requirements": [
-        "badge-1"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:max-revive",
-      "area": "unova2:route-20",
-      "name": "Max Revive",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Near Leaf",
-      "quantity": 1,
-      "requirements": [
-        "surf",
-        "autumn"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:rare-candy",
-      "area": "unova2:route-20",
-      "name": "Rare Candy",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Near Leaf",
-      "quantity": 1,
-      "requirements": [
-        "surf",
-        "autumn"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:leaf-berry",
-      "area": "unova2:route-20",
-      "name": "Sitrus Berry",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Leaf battle",
-      "quantity": 1,
-      "actor": "Pokémon Ranger Leaf",
-      "requirements": [
-        "surf",
-        "autumn",
-        "defeat-leaf"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:malory-berry",
-      "area": "unova2:route-20",
-      "name": "Leppa Berry",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Malory battle",
-      "quantity": 1,
-      "actor": "Pokémon Ranger Malory",
-      "requirements": [
-        "surf",
-        "autumn",
-        "defeat-malory"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:bret-berry",
-      "area": "unova2:route-20",
-      "name": "Leppa Berry",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Bret battle",
-      "quantity": 1,
-      "actor": "Pokémon Ranger Bret",
-      "requirements": [
-        "surf",
-        "autumn",
-        "defeat-bret"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:naoko-berry",
-      "area": "unova2:route-20",
-      "name": "Sitrus Berry",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Naoko battle",
-      "quantity": 1,
-      "actor": "Pokémon Ranger Naoko",
-      "requirements": [
-        "surf",
-        "waterfall",
-        "autumn",
-        "defeat-naoko"
-      ]
-    },
-    {
-      "id": "unova2:route-20:interaction:sticky-barb",
-      "area": "unova2:route-20",
-      "name": "Sticky Barb",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "South of twin bridges",
-      "quantity": 1,
-      "requirements": [
-        "surf",
-        "waterfall",
-        "autumn"
-      ]
-    },
-    {
-      "id": "unova2:floccesy-ranch:interaction:owner-potion",
-      "area": "unova2:floccesy-ranch",
-      "name": "Potion",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Ranch pasture",
-      "quantity": 1,
-      "actor": "Owner’s wife",
-      "requirements": [
-        "hugh-ranch"
-      ]
-    },
-    {
-      "id": "unova2:floccesy-ranch:interaction:forest-potion",
-      "area": "unova2:floccesy-ranch",
-      "name": "Potion",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "East of Kenny",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:floccesy-ranch:interaction:pasture-ball",
-      "area": "unova2:floccesy-ranch",
-      "name": "Poké Ball",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "East of Molly",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:floccesy-ranch:interaction:hugh-heal",
-      "area": "unova2:floccesy-ranch",
-      "name": "Parlyz Heal",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Near Orville",
-      "quantity": 1,
-      "actor": "Hugh"
-    },
-    {
-      "id": "unova2:floccesy-ranch:interaction:x-attack",
-      "area": "unova2:floccesy-ranch",
-      "name": "X Attack",
-      "kind": "pickup",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "South of Kenny",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:floccesy-ranch:interaction:frustration",
-      "area": "unova2:floccesy-ranch",
-      "name": "TM21 Frustration",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Forest clearing",
-      "quantity": 1,
-      "actor": "Team Plasma Grunt",
-      "requirements": [
-        "herdier-rescue"
-      ]
-    },
-    {
-      "id": "unova2:virbank-city:interaction:gate-balls",
-      "area": "unova2:virbank-city",
-      "name": "Great Ball",
-      "kind": "gift",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "West gate",
-      "quantity": 2,
-      "actor": "Gate attendant"
-    },
-    {
-      "id": "unova2:virbank-city:interaction:poke-toy",
-      "area": "unova2:virbank-city",
-      "name": "Poké Toy",
-      "kind": "pickup",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "House east of Pokémon Center",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:virbank-city:interaction:burn-heal",
-      "area": "unova2:virbank-city",
-      "name": "Burn Heal",
-      "kind": "gift",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Southwest nursery",
-      "quantity": 1,
-      "actor": "Nursery Aide"
-    },
-    {
-      "id": "unova2:virbank-city:interaction:antidote",
-      "area": "unova2:virbank-city",
-      "name": "Antidote",
-      "kind": "hidden",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Nursery trash can",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:virbank-city:interaction:poke-balls",
-      "area": "unova2:virbank-city",
-      "name": "Poké Ball",
-      "kind": "gift",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym exterior",
-      "quantity": 5,
-      "actor": "Roughneck"
-    },
-    {
-      "id": "unova2:virbank-city:interaction:pearl",
-      "area": "unova2:virbank-city",
-      "name": "Pearl",
-      "kind": "hidden",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Under south bridge",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:virbank-gym:interaction:fresh-water",
-      "area": "unova2:virbank-gym",
-      "name": "Fresh Water",
-      "kind": "gift",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym interior",
-      "quantity": 1,
-      "actor": "Clyde"
-    },
-    {
-      "id": "unova2:virbank-pier:interaction:cut",
-      "area": "unova2:virbank-pier",
-      "name": "HM01 Cut",
-      "kind": "gift",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Docks",
-      "quantity": 1,
-      "actor": "Roxie",
-      "requirements": [
-        "plasma-docks"
-      ]
-    },
-    {
-      "id": "unova2:virbank-city:interaction:rare-candy",
-      "area": "unova2:virbank-city",
-      "name": "Rare Candy",
-      "kind": "pickup",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "West of Pokémon Center stairs",
-      "quantity": 1,
-      "requirements": [
-        "surf"
-      ]
-    },
-    {
-      "id": "unova2:virbank-complex:interaction:x-accuracy",
-      "area": "unova2:virbank-complex",
-      "name": "X Accuracy",
-      "kind": "pickup",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Outer grass",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:virbank-complex:interaction:silk-scarf",
-      "area": "unova2:virbank-complex",
-      "name": "Silk Scarf",
-      "kind": "pickup",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Path beside crane stairs",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:virbank-complex:interaction:thief",
-      "area": "unova2:virbank-complex",
-      "name": "TM46 Thief",
-      "kind": "pickup",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Near Isaac",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:virbank-complex:interaction:rock-smash",
-      "area": "unova2:virbank-complex",
-      "name": "TM94 Rock Smash",
-      "kind": "gift",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Inner entrance",
-      "quantity": 1,
-      "actor": "Workers’ supervisor",
-      "requirements": [
-        "defeat-isaac",
-        "defeat-mitchell",
-        "defeat-nathan"
-      ]
-    },
-    {
-      "id": "unova2:virbank-complex:interaction:hidden-great-ball",
-      "area": "unova2:virbank-complex",
-      "name": "Great Ball",
-      "kind": "hidden",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Southeast grass",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:virbank-complex:interaction:habitat-balls",
-      "area": "unova2:virbank-complex",
-      "name": "Great Ball",
-      "kind": "gift",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "South side",
-      "quantity": 5,
-      "actor": "Girl",
-      "requirements": [
-        "complete-habitat-list"
-      ]
-    },
-    {
-      "id": "unova2:virbank-complex:interaction:mushroom",
-      "area": "unova2:virbank-complex",
-      "name": "Tiny Mushroom",
-      "kind": "hidden",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Northeast tower",
-      "quantity": 1
-    },
-    {
-      "id": "unova2:virbank-complex:interaction:ether",
-      "area": "unova2:virbank-complex",
-      "name": "Ether",
-      "kind": "gift",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Tower, smokestack, south clearing",
-      "quantity": 1,
-      "actor": "Scientist",
-      "requirements": [
-        "three-conversations"
-      ]
-    },
-    {
-      "id": "unova2:virbank-complex:interaction:super-potion",
-      "area": "unova2:virbank-complex",
-      "name": "Super Potion",
-      "kind": "pickup",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "West of entrance",
-      "quantity": 1,
-      "requirements": [
-        "cut"
-      ]
-    },
-    {
-      "id": "unova2:virbank-complex:interaction:ball-trade",
-      "area": "unova2:virbank-complex",
-      "name": "Great Ball",
-      "kind": "trade",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Near crane stairs",
-      "quantity": 1,
-      "actor": "Roughneck",
-      "cost": {
-        "name": "Poké Ball",
-        "quantity": 1
-      },
-      "repeat": "daily"
-    },
-    {
-      "id": "unova2:aspertia-gym:interaction:badge-tm",
-      "area": "unova2:aspertia-gym",
-      "name": "TM83 Work Up",
-      "kind": "gift",
-      "source": "bw2-2",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym leader",
-      "quantity": 1,
-      "actor": "Cheren",
-      "requirements": [
-        "badge-1"
-      ],
-      "battle": "unova2:aspertia-gym:battle:cheren"
-    },
-    {
-      "id": "unova2:virbank-gym:interaction:badge-tm",
-      "area": "unova2:virbank-gym",
-      "name": "TM09 Venoshock",
-      "kind": "gift",
-      "source": "bw2-3",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym leader",
-      "quantity": 1,
-      "actor": "Roxie",
-      "requirements": [
-        "badge-2"
-      ],
-      "battle": "unova2:virbank-gym:battle:roxie"
-    },
-    {
-      "id": "unova2:castelia-gym:interaction:badge-tm",
-      "area": "unova2:castelia-gym",
-      "name": "TM76 Struggle Bug",
-      "kind": "gift",
-      "source": "bw2-4",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym leader",
-      "quantity": 1,
-      "actor": "Burgh",
-      "requirements": [
-        "badge-3"
-      ],
-      "battle": "unova2:castelia-gym:battle:burgh"
-    },
-    {
-      "id": "unova2:nimbasa-gym:interaction:badge-tm",
-      "area": "unova2:nimbasa-gym",
-      "name": "TM72 Volt Switch",
-      "kind": "gift",
-      "source": "bw2-6",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym leader",
-      "quantity": 1,
-      "actor": "Elesa",
-      "requirements": [
-        "badge-4"
-      ],
-      "battle": "unova2:nimbasa-gym:battle:elesa"
-    },
-    {
-      "id": "unova2:driftveil-gym:interaction:badge-tm",
-      "area": "unova2:driftveil-gym",
-      "name": "TM78 Bulldoze",
-      "kind": "gift",
-      "source": "bw2-7",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym leader",
-      "quantity": 1,
-      "actor": "Clay",
-      "requirements": [
-        "badge-5"
-      ],
-      "battle": "unova2:driftveil-gym:battle:clay"
-    },
-    {
-      "id": "unova2:mistralton-gym:interaction:badge-tm",
-      "area": "unova2:mistralton-gym",
-      "name": "TM62 Acrobatics",
-      "kind": "gift",
-      "source": "skyla-reward",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym leader",
-      "quantity": 1,
-      "actor": "Skyla",
-      "requirements": [
-        "badge-6"
-      ],
-      "battle": "unova2:mistralton-gym:battle:skyla"
-    },
-    {
-      "id": "unova2:opelucid-gym:interaction:badge-tm",
-      "area": "unova2:opelucid-gym",
-      "name": "TM82 Dragon Tail",
-      "kind": "gift",
-      "source": "bw2-13",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym leader",
-      "quantity": 1,
-      "actor": "Drayden",
-      "requirements": [
-        "badge-7"
-      ],
-      "battle": "unova2:opelucid-gym:battle:drayden"
-    },
-    {
-      "id": "unova2:humilau-gym:interaction:badge-tm",
-      "area": "unova2:humilau-gym",
-      "name": "TM55 Scald",
-      "kind": "gift",
-      "source": "bw2-13",
-      "evidence": "mainline-candidate",
-      "landmark": "Gym leader",
-      "quantity": 1,
-      "actor": "Marlon",
-      "requirements": [
-        "badge-8"
-      ],
-      "battle": "unova2:humilau-gym:battle:marlon"
-    }
+    {"id":"unova2:aspertia-outlook:interaction:starter","area":"unova2:aspertia-outlook","name":"Starter Pokémon","kind":"choice","source":"bw2-1","evidence":"mainline-candidate","landmark":"Aspertia Outlook","quantity":1,"actor":"Bianca","options":["Snivy","Tepig","Oshawott"],"subject":"pokemon"},
+    {"id":"unova2:aspertia-outlook:interaction:dex","area":"unova2:aspertia-outlook","name":"Pokédex","kind":"gift","source":"bw2-1","evidence":"mainline-candidate","landmark":"Aspertia Outlook","quantity":1,"actor":"Bianca"},
+    {"id":"unova2:aspertia-city:interaction:balls","area":"unova2:aspertia-city","name":"Poké Ball","kind":"gift","source":"bw2-1","evidence":"mainline-candidate","landmark":"Pokémon Center","quantity":10,"actor":"Bianca"},
+    {"id":"unova2:aspertia-city:interaction:shoes","area":"unova2:aspertia-city","name":"Running Shoes","kind":"gift","source":"bw2-1","evidence":"mainline-candidate","landmark":"Outside Pokémon Center","quantity":1,"actor":"Mom"},
+    {"id":"unova2:aspertia-city:interaction:maps","area":"unova2:aspertia-city","name":"Town Map","kind":"gift","source":"bw2-1","evidence":"mainline-candidate","landmark":"Outside Pokémon Center","quantity":2,"actor":"Hugh’s sister"},
+    {"id":"unova2:aspertia-city:interaction:gate-potion","area":"unova2:aspertia-city","name":"Potion","kind":"gift","source":"bw2-1","evidence":"mainline-candidate","landmark":"Northern gate","quantity":1,"actor":"Gate attendant"},
+    {"id":"unova2:aspertia-city:interaction:energy-ball","area":"unova2:aspertia-city","name":"TM53 Energy Ball","kind":"pickup","source":"bw2-1","evidence":"mainline-candidate","landmark":"Across pond by home","quantity":1,"requirements":["surf"]},
+    {"id":"unova2:aspertia-city:interaction:max-revives","area":"unova2:aspertia-city","name":"Max Revive","kind":"gift","source":"bw2-1","evidence":"mainline-candidate","landmark":"Home","quantity":2,"actor":"Mom","requirements":["champion"]},
+    {"id":"unova2:aspertia-gym:interaction:school-defend","area":"unova2:aspertia-gym","name":"X Defend","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Trainers’ School","quantity":1,"actor":"Schoolboy"},
+    {"id":"unova2:aspertia-gym:interaction:clyde-water","area":"unova2:aspertia-gym","name":"Fresh Water","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Gym entrance","quantity":1,"actor":"Clyde"},
+    {"id":"unova2:aspertia-city:interaction:return","area":"unova2:aspertia-city","name":"TM27 Return","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Outside Gym","quantity":1,"actor":"Bianca","requirements":["badge-1"]},
+    {"id":"unova2:aspertia-city:interaction:c-gear","area":"unova2:aspertia-city","name":"C-Gear","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Outside Gym","quantity":1,"actor":"Bianca","requirements":["badge-1"]},
+    {"id":"unova2:aspertia-city:interaction:ultra-ball","area":"unova2:aspertia-city","name":"Ultra Ball","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Northeast house","quantity":1,"actor":"Girl","requirements":["badge-1"]},
+    {"id":"unova2:route-19:interaction:grass-potion","area":"unova2:route-19","name":"Potion","kind":"pickup","source":"bw2-1","evidence":"mainline-candidate","landmark":"East grass","quantity":1},
+    {"id":"unova2:route-19:interaction:oran","area":"unova2:route-19","name":"Oran Berry","kind":"gift","source":"bw2-1","evidence":"mainline-candidate","landmark":"Alder’s second route meeting","quantity":5,"actor":"Alder","requirements":["medal-box"]},
+    {"id":"unova2:route-19:interaction:water-stone","area":"unova2:route-19","name":"Water Stone","kind":"pickup","source":"bw2-1","evidence":"mainline-candidate","landmark":"Northwest side of water","quantity":1,"requirements":["surf"]},
+    {"id":"unova2:route-19:interaction:nest-ball","area":"unova2:route-19","name":"Nest Ball","kind":"pickup","source":"bw2-1","evidence":"mainline-candidate","landmark":"Northeast area","quantity":1,"requirements":["surf"]},
+    {"id":"unova2:route-19:interaction:expert-belt","area":"unova2:route-19","name":"Expert Belt","kind":"hidden","source":"bw2-1","evidence":"mainline-candidate","landmark":"Alder’s former position","quantity":1,"requirements":["surf"]},
+    {"id":"unova2:floccesy-town:interaction:house-potion","area":"unova2:floccesy-town","name":"Potion","kind":"gift","source":"bw2-1","evidence":"mainline-candidate","landmark":"House east of Pokémon Center","quantity":1,"actor":"Elderly man"},
+    {"id":"unova2:floccesy-town:interaction:autumn-potion","area":"unova2:floccesy-town","name":"Potion","kind":"hidden","source":"bw2-1","evidence":"mainline-candidate","landmark":"Dead end from Route 20","quantity":1,"requirements":["autumn"]},
+    {"id":"unova2:floccesy-town:interaction:x-speed","area":"unova2:floccesy-town","name":"X Speed","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"West of Alder’s home","quantity":1},
+    {"id":"unova2:floccesy-town:interaction:medal-box","area":"unova2:floccesy-town","name":"Medal Box","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Alder’s front door","quantity":1,"actor":"Mr. Medal","requirements":["alder-students"]},
+    {"id":"unova2:route-20:interaction:parlyz-heal","area":"unova2:route-20","name":"Parlyz Heal","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"North of Isabel","quantity":1},
+    {"id":"unova2:route-20:interaction:rock-ball","area":"unova2:route-20","name":"Poké Ball","kind":"hidden","source":"bw2-2","evidence":"mainline-candidate","landmark":"Rock northwest of Jerome","quantity":1},
+    {"id":"unova2:route-20:interaction:autumn-ball","area":"unova2:route-20","name":"Poké Ball","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"South of ranch","quantity":1,"requirements":["autumn"]},
+    {"id":"unova2:route-20:interaction:dire-hit","area":"unova2:route-20","name":"Dire Hit","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"Northeast of Kimya","quantity":1,"requirements":["badge-1"]},
+    {"id":"unova2:route-20:interaction:antidote","area":"unova2:route-20","name":"Antidote","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"Northeast of Lin","quantity":1,"requirements":["badge-1"]},
+    {"id":"unova2:route-20:interaction:pecha","area":"unova2:route-20","name":"Pecha Berry","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Dark-grass introduction","quantity":3,"actor":"Cheren","requirements":["badge-1"]},
+    {"id":"unova2:route-20:interaction:great-ball","area":"unova2:route-20","name":"Great Ball","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"Dark grass","quantity":1,"requirements":["badge-1"]},
+    {"id":"unova2:route-20:interaction:max-revive","area":"unova2:route-20","name":"Max Revive","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"Near Leaf","quantity":1,"requirements":["surf","autumn"]},
+    {"id":"unova2:route-20:interaction:rare-candy","area":"unova2:route-20","name":"Rare Candy","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"Near Leaf","quantity":1,"requirements":["surf","autumn"]},
+    {"id":"unova2:route-20:interaction:leaf-berry","area":"unova2:route-20","name":"Sitrus Berry","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Leaf battle","quantity":1,"actor":"Pokémon Ranger Leaf","requirements":["surf","autumn","defeat-leaf"]},
+    {"id":"unova2:route-20:interaction:malory-berry","area":"unova2:route-20","name":"Leppa Berry","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Malory battle","quantity":1,"actor":"Pokémon Ranger Malory","requirements":["surf","autumn","defeat-malory"]},
+    {"id":"unova2:route-20:interaction:bret-berry","area":"unova2:route-20","name":"Leppa Berry","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Bret battle","quantity":1,"actor":"Pokémon Ranger Bret","requirements":["surf","autumn","defeat-bret"]},
+    {"id":"unova2:route-20:interaction:naoko-berry","area":"unova2:route-20","name":"Sitrus Berry","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Naoko battle","quantity":1,"actor":"Pokémon Ranger Naoko","requirements":["surf","waterfall","autumn","defeat-naoko"]},
+    {"id":"unova2:route-20:interaction:sticky-barb","area":"unova2:route-20","name":"Sticky Barb","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"South of twin bridges","quantity":1,"requirements":["surf","waterfall","autumn"]},
+    {"id":"unova2:floccesy-ranch:interaction:owner-potion","area":"unova2:floccesy-ranch","name":"Potion","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Ranch pasture","quantity":1,"actor":"Owner’s wife","requirements":["hugh-ranch"]},
+    {"id":"unova2:floccesy-ranch:interaction:forest-potion","area":"unova2:floccesy-ranch","name":"Potion","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"East of Kenny","quantity":1},
+    {"id":"unova2:floccesy-ranch:interaction:pasture-ball","area":"unova2:floccesy-ranch","name":"Poké Ball","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"East of Molly","quantity":1},
+    {"id":"unova2:floccesy-ranch:interaction:hugh-heal","area":"unova2:floccesy-ranch","name":"Parlyz Heal","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Near Orville","quantity":1,"actor":"Hugh"},
+    {"id":"unova2:floccesy-ranch:interaction:x-attack","area":"unova2:floccesy-ranch","name":"X Attack","kind":"pickup","source":"bw2-2","evidence":"mainline-candidate","landmark":"South of Kenny","quantity":1},
+    {"id":"unova2:floccesy-ranch:interaction:frustration","area":"unova2:floccesy-ranch","name":"TM21 Frustration","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Forest clearing","quantity":1,"actor":"Team Plasma Grunt","requirements":["herdier-rescue"]},
+    {"id":"unova2:virbank-city:interaction:gate-balls","area":"unova2:virbank-city","name":"Great Ball","kind":"gift","source":"bw2-3","evidence":"mainline-candidate","landmark":"West gate","quantity":2,"actor":"Gate attendant"},
+    {"id":"unova2:virbank-city:interaction:poke-toy","area":"unova2:virbank-city","name":"Poké Toy","kind":"pickup","source":"bw2-3","evidence":"mainline-candidate","landmark":"House east of Pokémon Center","quantity":1},
+    {"id":"unova2:virbank-city:interaction:burn-heal","area":"unova2:virbank-city","name":"Burn Heal","kind":"gift","source":"bw2-3","evidence":"mainline-candidate","landmark":"Southwest nursery","quantity":1,"actor":"Nursery Aide"},
+    {"id":"unova2:virbank-city:interaction:antidote","area":"unova2:virbank-city","name":"Antidote","kind":"hidden","source":"bw2-3","evidence":"mainline-candidate","landmark":"Nursery trash can","quantity":1},
+    {"id":"unova2:virbank-city:interaction:poke-balls","area":"unova2:virbank-city","name":"Poké Ball","kind":"gift","source":"bw2-3","evidence":"mainline-candidate","landmark":"Gym exterior","quantity":5,"actor":"Roughneck"},
+    {"id":"unova2:virbank-city:interaction:pearl","area":"unova2:virbank-city","name":"Pearl","kind":"hidden","source":"bw2-3","evidence":"mainline-candidate","landmark":"Under south bridge","quantity":1},
+    {"id":"unova2:virbank-gym:interaction:fresh-water","area":"unova2:virbank-gym","name":"Fresh Water","kind":"gift","source":"bw2-3","evidence":"mainline-candidate","landmark":"Gym interior","quantity":1,"actor":"Clyde"},
+    {"id":"unova2:virbank-pier:interaction:cut","area":"unova2:virbank-pier","name":"HM01 Cut","kind":"gift","source":"bw2-3","evidence":"mainline-candidate","landmark":"Docks","quantity":1,"actor":"Roxie","requirements":["plasma-docks"]},
+    {"id":"unova2:virbank-city:interaction:rare-candy","area":"unova2:virbank-city","name":"Rare Candy","kind":"pickup","source":"bw2-3","evidence":"mainline-candidate","landmark":"West of Pokémon Center stairs","quantity":1,"requirements":["surf"]},
+    {"id":"unova2:virbank-complex:interaction:x-accuracy","area":"unova2:virbank-complex","name":"X Accuracy","kind":"pickup","source":"bw2-3","evidence":"mainline-candidate","landmark":"Outer grass","quantity":1},
+    {"id":"unova2:virbank-complex:interaction:silk-scarf","area":"unova2:virbank-complex","name":"Silk Scarf","kind":"pickup","source":"bw2-3","evidence":"mainline-candidate","landmark":"Path beside crane stairs","quantity":1},
+    {"id":"unova2:virbank-complex:interaction:thief","area":"unova2:virbank-complex","name":"TM46 Thief","kind":"pickup","source":"bw2-3","evidence":"mainline-candidate","landmark":"Near Isaac","quantity":1},
+    {"id":"unova2:virbank-complex:interaction:rock-smash","area":"unova2:virbank-complex","name":"TM94 Rock Smash","kind":"gift","source":"bw2-3","evidence":"mainline-candidate","landmark":"Inner entrance","quantity":1,"actor":"Workers’ supervisor","requirements":["defeat-isaac","defeat-mitchell","defeat-nathan"]},
+    {"id":"unova2:virbank-complex:interaction:hidden-great-ball","area":"unova2:virbank-complex","name":"Great Ball","kind":"hidden","source":"bw2-3","evidence":"mainline-candidate","landmark":"Southeast grass","quantity":1},
+    {"id":"unova2:virbank-complex:interaction:habitat-balls","area":"unova2:virbank-complex","name":"Great Ball","kind":"gift","source":"bw2-3","evidence":"mainline-candidate","landmark":"South side","quantity":5,"actor":"Girl","requirements":["complete-habitat-list"]},
+    {"id":"unova2:virbank-complex:interaction:mushroom","area":"unova2:virbank-complex","name":"Tiny Mushroom","kind":"hidden","source":"bw2-3","evidence":"mainline-candidate","landmark":"Northeast tower","quantity":1},
+    {"id":"unova2:virbank-complex:interaction:ether","area":"unova2:virbank-complex","name":"Ether","kind":"gift","source":"bw2-3","evidence":"mainline-candidate","landmark":"Tower, smokestack, south clearing","quantity":1,"actor":"Scientist","requirements":["three-conversations"]},
+    {"id":"unova2:virbank-complex:interaction:super-potion","area":"unova2:virbank-complex","name":"Super Potion","kind":"pickup","source":"bw2-3","evidence":"mainline-candidate","landmark":"West of entrance","quantity":1,"requirements":["cut"]},
+    {"id":"unova2:virbank-complex:interaction:ball-trade","area":"unova2:virbank-complex","name":"Great Ball","kind":"trade","source":"bw2-3","evidence":"mainline-candidate","landmark":"Near crane stairs","quantity":1,"actor":"Roughneck","cost":{"name":"Poké Ball","quantity":1},"repeat":"daily"},
+    {"id":"unova2:aspertia-gym:interaction:badge-tm","area":"unova2:aspertia-gym","name":"TM83 Work Up","kind":"gift","source":"bw2-2","evidence":"mainline-candidate","landmark":"Gym leader","quantity":1,"actor":"Cheren","requirements":["badge-1"],"battle":"unova2:aspertia-gym:battle:cheren"},
+    {"id":"unova2:virbank-gym:interaction:badge-tm","area":"unova2:virbank-gym","name":"TM09 Venoshock","kind":"gift","source":"bw2-3","evidence":"mainline-candidate","landmark":"Gym leader","quantity":1,"actor":"Roxie","requirements":["badge-2"],"battle":"unova2:virbank-gym:battle:roxie"},
+    {"id":"unova2:castelia-gym:interaction:badge-tm","area":"unova2:castelia-gym","name":"TM76 Struggle Bug","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Gym leader","quantity":1,"actor":"Burgh","requirements":["badge-3"],"battle":"unova2:castelia-gym:battle:burgh"},
+    {"id":"unova2:nimbasa-gym:interaction:badge-tm","area":"unova2:nimbasa-gym","name":"TM72 Volt Switch","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Gym leader","quantity":1,"actor":"Elesa","requirements":["badge-4"],"battle":"unova2:nimbasa-gym:battle:elesa"},
+    {"id":"unova2:driftveil-gym:interaction:badge-tm","area":"unova2:driftveil-gym","name":"TM78 Bulldoze","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Gym leader","quantity":1,"actor":"Clay","requirements":["badge-5"],"battle":"unova2:driftveil-gym:battle:clay"},
+    {"id":"unova2:mistralton-gym:interaction:badge-tm","area":"unova2:mistralton-gym","name":"TM62 Acrobatics","kind":"gift","source":"skyla-reward","evidence":"mainline-candidate","landmark":"Gym leader","quantity":1,"actor":"Skyla","requirements":["badge-6"],"battle":"unova2:mistralton-gym:battle:skyla"},
+    {"id":"unova2:opelucid-gym:interaction:badge-tm","area":"unova2:opelucid-gym","name":"TM82 Dragon Tail","kind":"gift","source":"bw2-13","evidence":"mainline-candidate","landmark":"Gym leader","quantity":1,"actor":"Drayden","requirements":["badge-7"],"battle":"unova2:opelucid-gym:battle:drayden"},
+    {"id":"unova2:humilau-gym:interaction:badge-tm","area":"unova2:humilau-gym","name":"TM55 Scald","kind":"gift","source":"bw2-13","evidence":"mainline-candidate","landmark":"Gym leader","quantity":1,"actor":"Marlon","requirements":["badge-8"],"battle":"unova2:humilau-gym:battle:marlon"},
+    {"id":"unova2:castelia-city:interaction:heart-scale","area":"unova2:castelia-city","name":"Heart Scale","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Prime Pier south end","quantity":1},
+    {"id":"unova2:castelia-city:interaction:bicycle","area":"unova2:castelia-city","name":"Bicycle","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Oceanfront Road","quantity":1,"actor":"Harlequin"},
+    {"id":"unova2:castelia-city:interaction:hunt-candy","area":"unova2:castelia-city","name":"Rare Candy","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Oceanfront Road","quantity":1,"actor":"Harlequin","requirements":["harlequin-hunt-complete"]},
+    {"id":"unova2:castelia-city:interaction:exp-share","area":"unova2:castelia-city","name":"Exp. Share","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Battle Company 1F","quantity":1,"actor":"Janitor"},
+    {"id":"unova2:castelia-city:interaction:quick-balls","area":"unova2:castelia-city","name":"Quick Ball","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Battle Company 47F","quantity":2,"actor":"Clerk Clemens","requirements":["defeat-clemens"]},
+    {"id":"unova2:castelia-city:interaction:timer-balls","area":"unova2:castelia-city","name":"Timer Ball","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Battle Company 47F","quantity":5,"actor":"Clerk Warren","requirements":["defeat-warren"]},
+    {"id":"unova2:castelia-city:interaction:guard-spec","area":"unova2:castelia-city","name":"Guard Spec.","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Battle Company 47F by Britney","quantity":1},
+    {"id":"unova2:castelia-city:interaction:scope-lens","area":"unova2:castelia-city","name":"Scope Lens","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Battle Company 47F","quantity":1,"actor":"Scientist"},
+    {"id":"unova2:castelia-city:interaction:ether","area":"unova2:castelia-city","name":"Ether","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Battle Company 55F northwest","quantity":1},
+    {"id":"unova2:castelia-city:interaction:quick-claw","area":"unova2:castelia-city","name":"Quick Claw","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Skyarrow Bridge gate","quantity":1,"actor":"Woman"},
+    {"id":"unova2:castelia-city:interaction:destiny-knot","area":"unova2:castelia-city","name":"Destiny Knot","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Unity Pier","quantity":1,"actor":"Girl"},
+    {"id":"unova2:castelia-city:interaction:revive","area":"unova2:castelia-city","name":"Revive","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Game Freak 22F","quantity":1},
+    {"id":"unova2:castelia-city:interaction:milk","area":"unova2:castelia-city","name":"Moomoo Milk","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Café Sonata","quantity":1,"actor":"Manager"},
+    {"id":"unova2:castelia-city:interaction:soda-pop","area":"unova2:castelia-city","name":"Soda Pop","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Passerby Analytics HQ","quantity":1,"actor":"Staff","requirements":["all-surveys"]},
+    {"id":"unova2:castelia-city:interaction:amulet-coin","area":"unova2:castelia-city","name":"Amulet Coin","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Route 4 street, left building 1F","quantity":1,"actor":"Man"},
+    {"id":"unova2:castelia-city:interaction:attract","area":"unova2:castelia-city","name":"TM45 Attract","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Route 4 street, south building 47F","quantity":1,"actor":"Girl"},
+    {"id":"unova2:castelia-city:interaction:eviolite","area":"unova2:castelia-city","name":"Eviolite","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Route 4 street, north building 1F","quantity":1,"actor":"Scientist","requirements":["seen-40-species"]},
+    {"id":"unova2:castelia-city:interaction:rest","area":"unova2:castelia-city","name":"TM44 Rest","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Pokémon Massage building 11F","quantity":1,"actor":"Guitarist"},
+    {"id":"unova2:castelia-city:interaction:flash","area":"unova2:castelia-city","name":"TM70 Flash","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Narrow Street dumpster","quantity":1,"actor":"Man"},
+    {"id":"unova2:castelia-city:interaction:charcoal","area":"unova2:castelia-city","name":"Charcoal","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Route 4 street, north building 47F","quantity":1},
+    {"id":"unova2:castelia-city:interaction:repel","area":"unova2:castelia-city","name":"Repel","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Back Street via sewers","quantity":1,"requirements":["surf","spring-or-summer"]},
+    {"id":"unova2:castelia-city:interaction:black-glasses","area":"unova2:castelia-city","name":"Black Glasses","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Back Street by trainers","quantity":1,"requirements":["surf","spring-or-summer"]},
+    {"id":"unova2:castelia-city:interaction:starter-snivy","area":"unova2:castelia-city","name":"Miracle Seed","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Battle Company 1F","quantity":1,"actor":"Ace Trainer","requirements":["select-snivy"],"exclusiveGroup":"unova2:castelia-city:starter-item"},
+    {"id":"unova2:castelia-city:interaction:starter-tepig","area":"unova2:castelia-city","name":"Charcoal","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Battle Company 1F","quantity":1,"actor":"Ace Trainer","requirements":["select-tepig"],"exclusiveGroup":"unova2:castelia-city:starter-item"},
+    {"id":"unova2:castelia-city:interaction:starter-oshawott","area":"unova2:castelia-city","name":"Mystic Water","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Battle Company 1F","quantity":1,"actor":"Ace Trainer","requirements":["select-oshawott"],"exclusiveGroup":"unova2:castelia-city:starter-item"},
+    {"id":"unova2:castelia-empty-lot:interaction:miracle-seed","area":"unova2:castelia-empty-lot","name":"Miracle Seed","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Empty Lot","quantity":1},
+    {"id":"unova2:castelia-sewers:interaction:twisted-spoon","area":"unova2:castelia-sewers","name":"Twisted Spoon","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Near Plasma pair","quantity":1},
+    {"id":"unova2:castelia-sewers:interaction:strength","area":"unova2:castelia-sewers","name":"HM04 Strength","kind":"gift","source":"bw2-4","evidence":"mainline-candidate","landmark":"Plasma pair scene","quantity":1,"actor":"Hugh","requirements":["plasma-sewers"]},
+    {"id":"unova2:castelia-sewers:interaction:leftovers","area":"unova2:castelia-sewers","name":"Leftovers","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"North of Zack","quantity":1},
+    {"id":"unova2:castelia-sewers:interaction:x-sp-def","area":"unova2:castelia-sewers","name":"X Sp. Def","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"West of Felix","quantity":1,"requirements":["surf-in-spring-or-summer"]},
+    {"id":"unova2:castelia-sewers:interaction:pearl","area":"unova2:castelia-sewers","name":"Pearl","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Near Scott","quantity":1,"requirements":["surf-in-spring-or-summer"]},
+    {"id":"unova2:castelia-sewers:interaction:heart-scale","area":"unova2:castelia-sewers","name":"Heart Scale","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"West of Plasma pair","quantity":1,"requirements":["spring-or-summer"]},
+    {"id":"unova2:castelia-sewers:interaction:x-special","area":"unova2:castelia-sewers","name":"X Special","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Southwest of Felix","quantity":1,"requirements":["spring-or-summer"]},
+    {"id":"unova2:castelia-sewers:interaction:rare-bone","area":"unova2:castelia-sewers","name":"Rare Bone","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"Southwest of Heath","quantity":1,"requirements":["spring-or-summer"]},
+    {"id":"unova2:castelia-sewers:interaction:torment","area":"unova2:castelia-sewers","name":"TM41 Torment","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"West of Clarke","quantity":1,"requirements":["spring-or-summer","surf"]},
+    {"id":"unova2:castelia-sewers:interaction:black-sludge","area":"unova2:castelia-sewers","name":"Black Sludge","kind":"pickup","source":"bw2-4","evidence":"mainline-candidate","landmark":"West of Clarke and TM41","quantity":1,"requirements":["spring-or-summer","surf"]},
+    {"id":"unova2:route-4:interaction:dowsing","area":"unova2:route-4","name":"Dowsing MCHN","kind":"gift","source":"bw2-5","evidence":"mainline-candidate","landmark":"South gate","quantity":1,"actor":"Bianca"},
+    {"id":"unova2:route-4:interaction:mystic-water","area":"unova2:route-4","name":"Mystic Water","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Waterfront","quantity":1},
+    {"id":"unova2:route-4:interaction:protein","area":"unova2:route-4","name":"Protein","kind":"gift","source":"bw2-5","evidence":"mainline-candidate","landmark":"Roadblock","quantity":1,"actor":"Colress","requirements":["colress-roadblock"]},
+    {"id":"unova2:route-4:interaction:wide-lens-b2","area":"unova2:route-4","name":"Wide Lens","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Trade house 2F","quantity":1,"versions":["B2"]},
+    {"id":"unova2:route-4:interaction:poke-toy-b2","area":"unova2:route-4","name":"Poké Toy","kind":"gift","source":"bw2-5","evidence":"mainline-candidate","landmark":"North right building","quantity":1,"actor":"Maid","versions":["B2"]},
+    {"id":"unova2:route-4:interaction:sitrus-b2","area":"unova2:route-4","name":"Sitrus Berry","kind":"gift","source":"bw2-5","evidence":"mainline-candidate","landmark":"Left building","quantity":3,"actor":"Black Belt","versions":["B2"]},
+    {"id":"unova2:route-4:interaction:red-shard-b2","area":"unova2:route-4","name":"Red Shard","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"Stairs southeast of vending machine","quantity":1,"versions":["B2"]},
+    {"id":"unova2:route-4:interaction:hyper-potion-b2","area":"unova2:route-4","name":"Hyper Potion","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"South of Neagle","quantity":1,"versions":["B2"]},
+    {"id":"unova2:route-4:interaction:dig-b2","area":"unova2:route-4","name":"TM28 Dig","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Behind northwest blue-roof building","quantity":1,"versions":["B2"]},
+    {"id":"unova2:route-4:interaction:stardust-west-b2","area":"unova2:route-4","name":"Stardust","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Expansion zone near Silvester and Stanley","quantity":1,"versions":["B2"]},
+    {"id":"unova2:route-4:interaction:stardust-hidden-b2","area":"unova2:route-4","name":"Stardust","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"East of Sinclair","quantity":1,"versions":["B2"]},
+    {"id":"unova2:route-4:interaction:grip-claw-b2","area":"unova2:route-4","name":"Grip Claw","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Expansion zone near Sinclair","quantity":1,"versions":["B2"]},
+    {"id":"unova2:route-4:interaction:yellow-shard-b2","area":"unova2:route-4","name":"Yellow Shard","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"East of Sinclair","quantity":1,"versions":["B2"]},
+    {"id":"unova2:route-4:interaction:green-shard-b2","area":"unova2:route-4","name":"Green Shard","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"West of Rob and Sal","quantity":1,"versions":["B2"]},
+    {"id":"unova2:route-4:interaction:red-shard-w2","area":"unova2:route-4","name":"Red Shard","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"Sand outside west building","quantity":1,"versions":["W2"]},
+    {"id":"unova2:route-4:interaction:poke-toy-w2","area":"unova2:route-4","name":"Poké Toy","kind":"gift","source":"bw2-5","evidence":"mainline-candidate","landmark":"West building","quantity":1,"actor":"Maid","versions":["W2"]},
+    {"id":"unova2:route-4:interaction:hyper-potion-w2","area":"unova2:route-4","name":"Hyper Potion","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"Near Keenan","quantity":1,"versions":["W2"]},
+    {"id":"unova2:route-4:interaction:dig-w2","area":"unova2:route-4","name":"TM28 Dig","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Northwest ruins north of Keenan","quantity":1,"versions":["W2"]},
+    {"id":"unova2:route-4:interaction:bright-powder-w2","area":"unova2:route-4","name":"Bright Powder","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Cottonee trade house","quantity":1,"versions":["W2"]},
+    {"id":"unova2:route-4:interaction:stardust-south-w2","area":"unova2:route-4","name":"Stardust","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"South of Lina","quantity":1,"versions":["W2"]},
+    {"id":"unova2:route-4:interaction:stardust-hidden-w2","area":"unova2:route-4","name":"Stardust","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"Near Sachiko","quantity":1,"versions":["W2"]},
+    {"id":"unova2:route-4:interaction:yellow-shard-w2","area":"unova2:route-4","name":"Yellow Shard","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"Near Sachiko","quantity":1,"versions":["W2"]},
+    {"id":"unova2:route-4:interaction:light-clay-w2","area":"unova2:route-4","name":"Light Clay","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Northeast ruins behind rest house","quantity":1,"versions":["W2"]},
+    {"id":"unova2:route-4:interaction:sitrus-w2","area":"unova2:route-4","name":"Sitrus Berry","kind":"gift","source":"bw2-5","evidence":"mainline-candidate","landmark":"Southeast building","quantity":3,"actor":"Black Belt","versions":["W2"]},
+    {"id":"unova2:route-4:interaction:green-shard-w2","area":"unova2:route-4","name":"Green Shard","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Near Norbert","quantity":1,"versions":["W2"]},
+    {"id":"unova2:route-4:interaction:pokemon-trade-b2","area":"unova2:route-4","name":"Petilil","kind":"trade","source":"bw2-5","evidence":"mainline-candidate","landmark":"Trade house","quantity":1,"actor":"Lass","versions":["B2"],"cost":{"name":"Cottonee","quantity":1},"repeat":"once","receivedHeldItem":"Power Anklet","subject":"pokemon"},
+    {"id":"unova2:route-4:interaction:pokemon-trade-w2","area":"unova2:route-4","name":"Cottonee","kind":"trade","source":"bw2-5","evidence":"mainline-candidate","landmark":"Trade house","quantity":1,"actor":"Youngster","versions":["W2"],"cost":{"name":"Petilil","quantity":1},"repeat":"once","receivedHeldItem":"Power Weight","subject":"pokemon"},
+    {"id":"unova2:desert-resort:interaction:rawst-anja","area":"unova2:desert-resort","name":"Rawst Berry","kind":"gift","source":"bw2-5","evidence":"mainline-candidate","landmark":"Anja battle","quantity":1,"actor":"Pokémon Ranger Anja","requirements":["defeat-anja"]},
+    {"id":"unova2:desert-resort:interaction:rawst-jaden","area":"unova2:desert-resort","name":"Rawst Berry","kind":"gift","source":"bw2-5","evidence":"mainline-candidate","landmark":"Jaden battle","quantity":1,"actor":"Pokémon Ranger Jaden","requirements":["defeat-jaden"]},
+    {"id":"unova2:desert-resort:interaction:stardust","area":"unova2:desert-resort","name":"Stardust","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Southwest of Jaden","quantity":1},
+    {"id":"unova2:desert-resort:interaction:star-piece","area":"unova2:desert-resort","name":"Star Piece","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"North of Jaden","quantity":1},
+    {"id":"unova2:desert-resort:interaction:yellow-shard","area":"unova2:desert-resort","name":"Yellow Shard","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Northeast of Anja","quantity":1},
+    {"id":"unova2:desert-resort:interaction:soft-sand","area":"unova2:desert-resort","name":"Soft Sand","kind":"gift","source":"bw2-5","evidence":"mainline-candidate","landmark":"North of Anja","quantity":1,"actor":"Man in black"},
+    {"id":"unova2:desert-resort:interaction:super-repel","area":"unova2:desert-resort","name":"Super Repel","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"Northeast desert","quantity":1},
+    {"id":"unova2:desert-resort:interaction:heart-scale","area":"unova2:desert-resort","name":"Heart Scale","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"North of Relic Castle","quantity":1},
+    {"id":"unova2:desert-resort:interaction:ground-gem","area":"unova2:desert-resort","name":"Ground Gem","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"Southwest of Relic Castle","quantity":1},
+    {"id":"unova2:desert-resort:interaction:red-shard-hidden","area":"unova2:desert-resort","name":"Red Shard","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"West of Relic Castle near Walt","quantity":1},
+    {"id":"unova2:desert-resort:interaction:red-shard-visible","area":"unova2:desert-resort","name":"Red Shard","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"West near Sam","quantity":1},
+    {"id":"unova2:desert-resort:interaction:blue-shard-hidden","area":"unova2:desert-resort","name":"Blue Shard","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"Deep sand near Clara","quantity":1},
+    {"id":"unova2:desert-resort:interaction:blue-shard-visible","area":"unova2:desert-resort","name":"Blue Shard","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Pit west of Clara","quantity":1},
+    {"id":"unova2:desert-resort:interaction:green-shard","area":"unova2:desert-resort","name":"Green Shard","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"South-central desert","quantity":1},
+    {"id":"unova2:desert-resort:interaction:fire-stone","area":"unova2:desert-resort","name":"Fire Stone","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"Southwest desert","quantity":1},
+    {"id":"unova2:desert-resort:interaction:max-ether","area":"unova2:desert-resort","name":"Max Ether","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Southwest desert","quantity":1},
+    {"id":"unova2:desert-resort:interaction:nugget","area":"unova2:desert-resort","name":"Nugget","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"Northwest desert","quantity":1},
+    {"id":"unova2:relic-castle:interaction:rock-tomb","area":"unova2:relic-castle","name":"TM39 Rock Tomb","kind":"pickup","source":"bw2-5","evidence":"mainline-candidate","landmark":"B1F near Dua","quantity":1},
+    {"id":"unova2:relic-castle:interaction:heart-scale","area":"unova2:relic-castle","name":"Heart Scale","kind":"hidden","source":"bw2-5","evidence":"mainline-candidate","landmark":"B1F left sand pile","quantity":1},
+    {"id":"unova2:nimbasa-city:interaction:red-shards","area":"unova2:nimbasa-city","name":"Red Shard","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Pokémon Center","quantity":10,"actor":"Gentleman"},
+    {"id":"unova2:nimbasa-city:interaction:soothe-bell","area":"unova2:nimbasa-city","name":"Soothe Bell","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"North of Battle Institute","quantity":1,"actor":"Socialite","requirements":["high-lead-friendship"]},
+    {"id":"unova2:nimbasa-city:interaction:sun-stone","area":"unova2:nimbasa-city","name":"Sun Stone","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"North of Pokémon Center","quantity":1,"actor":"Ace Trainer"},
+    {"id":"unova2:nimbasa-city:interaction:thunder-stone","area":"unova2:nimbasa-city","name":"Thunder Stone","kind":"hidden","source":"bw2-6","evidence":"mainline-candidate","landmark":"Between Center and Battle Institute","quantity":1},
+    {"id":"unova2:nimbasa-city:interaction:vs-recorder","area":"unova2:nimbasa-city","name":"Vs. Recorder","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Gear Station entrance","quantity":1,"actor":"Nate or Rosa","requirements":["defeat-subway-bosses"]},
+    {"id":"unova2:nimbasa-city:interaction:prop-case","area":"unova2:nimbasa-city","name":"Prop Case","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Musical Theater","quantity":1,"actor":"Owner"},
+    {"id":"unova2:nimbasa-city:interaction:echoed-voice","area":"unova2:nimbasa-city","name":"TM49 Echoed Voice","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Musical Theater","quantity":1,"actor":"Girl"},
+    {"id":"unova2:nimbasa-city:interaction:dropped-item","area":"unova2:nimbasa-city","name":"Dropped Item","kind":"pickup","source":"bw2-6","evidence":"mainline-candidate","landmark":"South of park entrance","quantity":1},
+    {"id":"unova2:nimbasa-city:interaction:revive","area":"unova2:nimbasa-city","name":"Revive","kind":"hidden","source":"bw2-6","evidence":"mainline-candidate","landmark":"Roller Coaster trash can","quantity":1},
+    {"id":"unova2:nimbasa-city:interaction:roller-heal","area":"unova2:nimbasa-city","name":"Parlyz Heal","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Roller Coaster rear","quantity":1,"actor":"Beauty"},
+    {"id":"unova2:nimbasa-city:interaction:park-heal","area":"unova2:nimbasa-city","name":"Parlyz Heal","kind":"pickup","source":"bw2-6","evidence":"mainline-candidate","landmark":"Near Audino figure","quantity":1},
+    {"id":"unova2:nimbasa-gym:interaction:fresh-water","area":"unova2:nimbasa-gym","name":"Fresh Water","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Gym entrance","quantity":1,"actor":"Clyde"},
+    {"id":"unova2:anville-town:interaction:bright-powder","area":"unova2:anville-town","name":"Bright Powder","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Platform","quantity":1,"actor":"Girl","requirements":["reunite-pansage"]},
+    {"id":"unova2:anville-town:interaction:rare-candy","area":"unova2:anville-town","name":"Rare Candy","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Southeast house","quantity":1,"actor":"Depot Agent","repeat":"once"},
+    {"id":"unova2:anville-town:interaction:revive-trade","area":"unova2:anville-town","name":"Revive","kind":"trade","source":"bw2-6","evidence":"mainline-candidate","landmark":"Weekend visitor area","quantity":1,"actor":"Backpacker","requirements":["weekend"],"cost":{"name":"Escape Rope","quantity":2},"repeat":"unverified"},
+    {"id":"unova2:anville-town:interaction:pp-up-trade","area":"unova2:anville-town","name":"PP Up","kind":"trade","source":"bw2-6","evidence":"mainline-candidate","landmark":"Weekend visitor area","quantity":1,"actor":"Clerk","requirements":["weekend"],"cost":{"name":"Star Piece","quantity":1},"repeat":"unverified"},
+    {"id":"unova2:anville-town:interaction:full-restore-trade","area":"unova2:anville-town","name":"Full Restore","kind":"trade","source":"bw2-6","evidence":"mainline-candidate","landmark":"Weekend visitor area","quantity":1,"actor":"Ace Trainer","requirements":["weekend"],"cost":{"name":"Poké Ball","quantity":20},"repeat":"unverified"},
+    {"id":"unova2:route-16:interaction:macho-brace","area":"unova2:route-16","name":"Macho Brace","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Nimbasa east gate","quantity":1,"actor":"Infielder"},
+    {"id":"unova2:route-16:interaction:heal-ball","area":"unova2:route-16","name":"Heal Ball","kind":"pickup","source":"bw2-6","evidence":"mainline-candidate","landmark":"Northwest grove","quantity":1,"requirements":["cut"]},
+    {"id":"unova2:route-16:interaction:tiny-mushroom","area":"unova2:route-16","name":"Tiny Mushroom","kind":"hidden","source":"bw2-6","evidence":"mainline-candidate","landmark":"North of Blossom","quantity":1,"requirements":["strength"]},
+    {"id":"unova2:route-16:interaction:payback","area":"unova2:route-16","name":"TM66 Payback","kind":"pickup","source":"bw2-6","evidence":"mainline-candidate","landmark":"East of Blossom","quantity":1,"requirements":["strength"]},
+    {"id":"unova2:route-16:interaction:fresh-water","area":"unova2:route-16","name":"Fresh Water","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Bridge gate","quantity":1,"actor":"Roughneck"},
+    {"id":"unova2:lostlorn-forest:interaction:ultra-ball","area":"unova2:lostlorn-forest","name":"Ultra Ball","kind":"pickup","source":"bw2-6","evidence":"mainline-candidate","landmark":"Tree stump near bridge","quantity":1},
+    {"id":"unova2:lostlorn-forest:interaction:pecha","area":"unova2:lostlorn-forest","name":"Pecha Berry","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Serenity battle","quantity":1,"actor":"Pokémon Ranger Serenity","requirements":["defeat-serenity"]},
+    {"id":"unova2:lostlorn-forest:interaction:snarl","area":"unova2:lostlorn-forest","name":"TM95 Snarl","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Northwest tree stump","quantity":1,"actor":"Backpacker (Zoroark)"},
+    {"id":"unova2:lostlorn-forest:interaction:leaf-stone","area":"unova2:lostlorn-forest","name":"Leaf Stone","kind":"hidden","source":"bw2-6","evidence":"mainline-candidate","landmark":"South of northwest tree stump","quantity":1},
+    {"id":"unova2:lostlorn-forest:interaction:net-ball","area":"unova2:lostlorn-forest","name":"Net Ball","kind":"pickup","source":"bw2-6","evidence":"mainline-candidate","landmark":"Northeast stump","quantity":1},
+    {"id":"unova2:lostlorn-forest:interaction:cheri","area":"unova2:lostlorn-forest","name":"Cheri Berry","kind":"gift","source":"bw2-6","evidence":"mainline-candidate","landmark":"Forrest battle","quantity":1,"actor":"Pokémon Ranger Forrest","requirements":["defeat-forrest"]},
+    {"id":"unova2:lostlorn-forest:interaction:rare-candy","area":"unova2:lostlorn-forest","name":"Rare Candy","kind":"pickup","source":"bw2-6","evidence":"mainline-candidate","landmark":"Dark grass east of waterfall","quantity":1,"requirements":["surf","waterfall"]},
+    {"id":"unova2:lostlorn-forest:interaction:grass-gem","area":"unova2:lostlorn-forest","name":"Grass Gem","kind":"hidden","source":"bw2-6","evidence":"mainline-candidate","landmark":"North of Murphy","quantity":1,"requirements":["surf","waterfall"]},
+    {"id":"unova2:route-5:interaction:fly","area":"unova2:route-5","name":"HM02 Fly","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Outside Nimbasa","quantity":1,"actor":"Bianca"},
+    {"id":"unova2:route-5:interaction:super-repel","area":"unova2:route-5","name":"Super Repel","kind":"pickup","source":"bw2-7","evidence":"mainline-candidate","landmark":"Ledge near dark grass","quantity":1},
+    {"id":"unova2:route-5:interaction:cheri","area":"unova2:route-5","name":"Cheri Berry","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Lois battle","quantity":1,"actor":"Pokémon Ranger Lois","requirements":["defeat-lois"]},
+    {"id":"unova2:route-5:interaction:hyper-potion","area":"unova2:route-5","name":"Hyper Potion","kind":"pickup","source":"bw2-7","evidence":"mainline-candidate","landmark":"Southwest trees behind fence","quantity":1},
+    {"id":"unova2:route-5:interaction:hyper-potion-hidden","area":"unova2:route-5","name":"Hyper Potion","kind":"hidden","source":"bw2-7","evidence":"mainline-candidate","landmark":"South of Trainer Tips sign","quantity":1},
+    {"id":"unova2:route-5:interaction:electric-guitar","area":"unova2:route-5","name":"Electric Guitar prop","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Preston battle","quantity":1,"actor":"Musician Preston","requirements":["defeat-preston"]},
+    {"id":"unova2:driftveil-drawbridge:interaction:heal-powder","area":"unova2:driftveil-drawbridge","name":"Heal Powder","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Bridge center","quantity":1,"actor":"Youngster","requirements":["show-charizard"]},
+    {"id":"unova2:driftveil-city:interaction:ultra-ball","area":"unova2:driftveil-city","name":"Ultra Ball","kind":"hidden","source":"bw2-7","evidence":"mainline-candidate","landmark":"Island southwest of statue","quantity":1},
+    {"id":"unova2:driftveil-city:interaction:calcium","area":"unova2:driftveil-city","name":"Calcium","kind":"pickup","source":"bw2-7","evidence":"mainline-candidate","landmark":"West end of stone bridge","quantity":1},
+    {"id":"unova2:driftveil-city:interaction:shell-bell","area":"unova2:driftveil-city","name":"Shell Bell","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Grand Hotel 1F","quantity":1,"actor":"Elderly man"},
+    {"id":"unova2:driftveil-city:interaction:haban","area":"unova2:driftveil-city","name":"Haban Berry","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Grand Hotel 19F","quantity":1,"actor":"Axew"},
+    {"id":"unova2:driftveil-city:interaction:luxury-balls","area":"unova2:driftveil-city","name":"Luxury Ball","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Pokémon Center","quantity":3,"actor":"Girl"},
+    {"id":"unova2:driftveil-city:interaction:expert-belt","area":"unova2:driftveil-city","name":"Expert Belt","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Market","quantity":1,"actor":"Man in sunglasses","requirements":["show-level-30-or-higher"]},
+    {"id":"unova2:driftveil-city:interaction:embargo","area":"unova2:driftveil-city","name":"TM63 Embargo","kind":"pickup","source":"bw2-7","evidence":"mainline-candidate","landmark":"Market west entrance","quantity":1},
+    {"id":"unova2:driftveil-city:interaction:everstone","area":"unova2:driftveil-city","name":"Everstone","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Luxury Suites 23F","quantity":1,"actor":"Waiter"},
+    {"id":"unova2:driftveil-city:interaction:big-root","area":"unova2:driftveil-city","name":"Big Root","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Continental Hotel 25F","quantity":1,"actor":"Veteran"},
+    {"id":"unova2:driftveil-city:interaction:air-balloon","area":"unova2:driftveil-city","name":"Air Balloon","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Chateau Hotel 25F","quantity":1,"actor":"Gentleman"},
+    {"id":"unova2:driftveil-city:interaction:heart-scale","area":"unova2:driftveil-city","name":"Heart Scale","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Luxury Suites 1F","quantity":1,"actor":"Lady","repeat":"daily"},
+    {"id":"unova2:rood-house:interaction:zorua","area":"unova2:rood-house","name":"Zorua","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Inside former Plasma residence","quantity":1,"actor":"Rood","requirements":["rood-meeting"],"subject":"pokemon"},
+    {"id":"unova2:driftveil-gym:interaction:fresh-water","area":"unova2:driftveil-gym","name":"Fresh Water","kind":"gift","source":"bw2-7","evidence":"mainline-candidate","landmark":"Gym entrance","quantity":1,"actor":"Clyde"},
+    {"id":"unova2:pokemon-world-tournament:interaction:ether","area":"unova2:pokemon-world-tournament","name":"Ether","kind":"hidden","source":"bw2-8","evidence":"mainline-candidate","landmark":"Southwest near Relic Passage","quantity":1},
+    {"id":"unova2:pokemon-world-tournament:interaction:pp-up","area":"unova2:pokemon-world-tournament","name":"PP Up","kind":"pickup","source":"bw2-8","evidence":"mainline-candidate","landmark":"South pier","quantity":1},
+    {"id":"unova2:pokemon-world-tournament:interaction:rocky-helmet","area":"unova2:pokemon-world-tournament","name":"Rocky Helmet","kind":"gift","source":"bw2-8","evidence":"mainline-candidate","landmark":"Southeast of fountain","quantity":1,"actor":"Worker"},
+    {"id":"unova2:pokemon-world-tournament:interaction:zinc","area":"unova2:pokemon-world-tournament","name":"Zinc","kind":"hidden","source":"bw2-8","evidence":"mainline-candidate","landmark":"Trash can north of fountain","quantity":1},
+    {"id":"unova2:relic-passage:interaction:yellow-shard","area":"unova2:relic-passage","name":"Yellow Shard","kind":"hidden","source":"bw2-8","evidence":"mainline-candidate","landmark":"Rock near Annie","quantity":1},
+    {"id":"unova2:relic-passage:interaction:ultra-ball","area":"unova2:relic-passage","name":"Ultra Ball","kind":"pickup","source":"bw2-8","evidence":"mainline-candidate","landmark":"Middle chamber side room","quantity":1,"requirements":["strength"]},
+    {"id":"unova2:relic-passage:interaction:rocky-helmet","area":"unova2:relic-passage","name":"Rocky Helmet","kind":"pickup","source":"bw2-8","evidence":"mainline-candidate","landmark":"Middle chamber side room","quantity":1,"requirements":["strength"]},
+    {"id":"unova2:relic-passage:interaction:rare-candy","area":"unova2:relic-passage","name":"Rare Candy","kind":"pickup","source":"bw2-8","evidence":"mainline-candidate","landmark":"Middle chamber side room","quantity":1,"requirements":["strength"]},
+    {"id":"unova2:relic-passage:interaction:rock-gem","area":"unova2:relic-passage","name":"Rock Gem","kind":"hidden","source":"bw2-8","evidence":"mainline-candidate","landmark":"Middle chamber side room","quantity":1,"requirements":["strength"]},
+    {"id":"unova2:relic-passage:interaction:max-repel","area":"unova2:relic-passage","name":"Max Repel","kind":"pickup","source":"bw2-8","evidence":"mainline-candidate","landmark":"South chamber western ledges","quantity":1,"requirements":["driftveil-side"]},
+    {"id":"unova2:relic-passage:interaction:escape-rope","area":"unova2:relic-passage","name":"Escape Rope","kind":"pickup","source":"bw2-8","evidence":"mainline-candidate","landmark":"North of Terrance","quantity":1},
+    {"id":"unova2:relic-passage:interaction:hard-stone","area":"unova2:relic-passage","name":"Hard Stone","kind":"pickup","source":"bw2-8","evidence":"mainline-candidate","landmark":"West of Lumina","quantity":1},
+    {"id":"unova2:relic-castle:interaction:sun-stone","area":"unova2:relic-castle","name":"Sun Stone","kind":"hidden","source":"bw2-8","evidence":"mainline-candidate","landmark":"Lowest floor center room","quantity":1},
+    {"id":"unova2:relic-castle:interaction:ultra-ball","area":"unova2:relic-castle","name":"Ultra Ball","kind":"pickup","source":"bw2-8","evidence":"mainline-candidate","landmark":"Lowest floor east room","quantity":1},
+    {"id":"unova2:relic-passage:interaction:north-protein","area":"unova2:relic-passage","name":"Protein","kind":"pickup","source":"bw2-8","evidence":"mainline-candidate","landmark":"North chamber near Randall","quantity":1},
+    {"id":"unova2:relic-passage:interaction:big-pearl","area":"unova2:relic-passage","name":"Big Pearl","kind":"pickup","source":"bw2-8","evidence":"mainline-candidate","landmark":"Middle chamber northwest of lake","quantity":1,"requirements":["surf"]},
+    {"id":"unova2:relic-passage:interaction:blue-shard","area":"unova2:relic-passage","name":"Blue Shard","kind":"hidden","source":"bw2-8","evidence":"mainline-candidate","landmark":"Middle chamber rock south of lake","quantity":1},
+    {"id":"unova2:relic-passage:interaction:hidden-max-repel","area":"unova2:relic-passage","name":"Max Repel","kind":"hidden","source":"bw2-8","evidence":"mainline-candidate","landmark":"Middle chamber southeast of lake","quantity":1},
+    {"id":"unova2:relic-passage:interaction:green-shard","area":"unova2:relic-passage","name":"Green Shard","kind":"hidden","source":"bw2-8","evidence":"mainline-candidate","landmark":"Middle chamber rock south of Tully","quantity":1},
+    {"id":"unova2:relic-passage:interaction:red-shard","area":"unova2:relic-passage","name":"Red Shard","kind":"hidden","source":"bw2-8","evidence":"mainline-candidate","landmark":"Middle chamber rock west of Ena","quantity":1},
+    {"id":"unova2:relic-passage:interaction:hidden-escape-rope","area":"unova2:relic-passage","name":"Escape Rope","kind":"hidden","source":"bw2-8","evidence":"mainline-candidate","landmark":"South chamber south of Lumina","quantity":1}
+  ],
+  "services": [
+    {"id":"unova2:castelia-sewers:service:heath-heal","area":"unova2:castelia-sewers","name":"Healing service","source":"bw2-4","evidence":"mainline-candidate","landmark":"Near Zack","actor":"Doctor Heath","action":"heal-party","requirements":["defeat-heath"]},
+    {"id":"unova2:desert-resort:service:mariah-heal","area":"unova2:desert-resort","name":"Healing service","source":"bw2-5","evidence":"mainline-candidate","landmark":"Entrance","actor":"Nurse Mariah","action":"heal-party","requirements":["defeat-mariah"]},
+    {"id":"unova2:pokemon-world-tournament:service:hidden-power","area":"unova2:pokemon-world-tournament","name":"Hidden Power type check","source":"bw2-8","evidence":"mainline-candidate","landmark":"Northwest booth","actor":"Attendant","action":"identify-hidden-power"},
+    {"id":"unova2:pokemon-world-tournament:service:move-reminder","area":"unova2:pokemon-world-tournament","name":"Move reminder","source":"bw2-8","evidence":"mainline-candidate","landmark":"Southwest booth","actor":"Move reminder","action":"relearn-move","cost":{"name":"Heart Scale","quantity":1}},
+    {"id":"unova2:pokemon-world-tournament:service:move-deleter","area":"unova2:pokemon-world-tournament","name":"Move deleter","source":"bw2-8","evidence":"mainline-candidate","landmark":"East of reminder","actor":"Move deleter","action":"forget-move"},
+    {"id":"unova2:pokemon-world-tournament:service:ultimate-tutor","area":"unova2:pokemon-world-tournament","name":"Ultimate starter move tutor","source":"bw2-8","evidence":"mainline-candidate","landmark":"Southeast booth","actor":"Move tutor","action":"teach-ultimate-move","requirements":["fully-evolved-starter","high-friendship"]},
+    {"id":"unova2:join-avenue:service:manager","area":"unova2:join-avenue","name":"Join Avenue manager","source":"bw2-5","evidence":"mainline-candidate","landmark":"Avenue entrance","actor":"Owner","action":"setup-avenue"}
   ]
 }
