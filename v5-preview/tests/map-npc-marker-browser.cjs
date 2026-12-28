@@ -856,7 +856,7 @@ const {chromium}=require('playwright');
       window.gymNPCView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,onBack:()=>{},onLegacy:()=>{}});
       return gymNPCView.open(section);
      },{code,region,section,name,group,bounds,unit,marker});
-     const displayedName=code==='CPUE'&&section==='240'?'Solaceon Ruins · Deep chamber':name;
+     const displayedName=code==='CPUE'&&section==='240'?'Solaceon Ruins · Deep chamber':code==='IPKE'&&section==='201'&&name==='Goldenrod City · section 201'?'Goldenrod City · Tunnel B2F':name;
      await page.getByRole('heading',{name:displayedName+' · '+section}).waitFor();
      await page.getByRole('button',{name:'Inspect '+rec.name,exact:true}).click();
      await read(pattern);
@@ -1749,7 +1749,8 @@ const {chromium}=require('playwright');
      },{region,code,rooms,release,directory,prior,goal,sections});
      for(let i=0;i<sections.length;i++){
       if(i)await page.getByLabel('Browse sections in this area').selectOption(sections[i]);
-      await page.getByRole('heading',{name:labels[i]+' · '+sections[i]}).waitFor();await page.locator('[data-guide-objective-pin]').waitFor();
+      const displayedLabel=code==='IPKE'&&sections[i]==='233'&&labels[i]==='Cianwood City · section 233'?'Cianwood City · Pharmacy':labels[i];
+      await page.getByRole('heading',{name:displayedLabel+' · '+sections[i]}).waitFor();await page.locator('[data-guide-objective-pin]').waitFor();
       if(supported[i]){const line=page.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});assert.equal(await line.evaluate(e=>e.getTotalLength()>0&&parseFloat(getComputedStyle(e).strokeWidth)>0),true);}else assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
       await page.getByText(/Independent local reference:/).waitFor();
      }
@@ -1836,7 +1837,8 @@ const {chromium}=require('playwright');
       window.dsStoryNPCView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,onBack:()=>{},onLegacy:()=>{}});
       return dsStoryNPCView.open(section);
      },{code,region,section,name,group,marker});
-     await page.getByRole('heading',{name:name+' · '+section}).waitFor();
+     const displayedName=code==='IPKE'&&section==='116'&&name==='Mahogany Town · section 116'?'Mahogany Town · Souvenir shop':name;
+     await page.getByRole('heading',{name:displayedName+' · '+section}).waitFor();
      await page.getByRole('button',{name:'Inspect '+rec.name,exact:true}).click();
      await read(pattern);
      await page.evaluate(()=>dsStoryNPCView.dispose());
