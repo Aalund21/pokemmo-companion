@@ -39,8 +39,8 @@ test('unknown fields, BW1 identifiers, uncertain or promoted PTS claims fail val
 });
 test('Docker and server do not expose or import prerelease catalog',()=>{
  const root=path.join(__dirname,'..');
- assert.doesNotMatch(fs.readFileSync(path.join(root,'Dockerfile'),'utf8'),/prerelease|story-catalog/);
- assert.doesNotMatch(fs.readFileSync(path.join(root,'beta-server.cjs'),'utf8'),/prerelease\/unova2|story-catalog/);
+ assert.doesNotMatch(fs.readFileSync(path.join(root,'Dockerfile'),'utf8'),/prerelease|story-catalog|card-catalog/);
+ assert.doesNotMatch(fs.readFileSync(path.join(root,'beta-server.cjs'),'utf8'),/prerelease\/unova2|story-catalog|card-catalog/);
 });
 test('each catalog area is connected by at least one directed reference chain from Aspertia',()=>{
  const reached=new Set(['unova2:aspertia-city']);let prior=0;
@@ -53,7 +53,7 @@ test('signed-in beta users cannot retrieve the offline candidate files',async t=
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  t.after(()=>{server.closeAllConnections();return new Promise(resolve=>server.close(resolve))});
  const origin='http://127.0.0.1:'+server.address().port,headers={Authorization:'Basic '+Buffer.from('beta:'+password).toString('base64')};
- for(const path of ['/prerelease/unova2/story-catalog.json','/prerelease/unova2/story-catalog.cjs','/api/unova2-map/current/catalog']){
+ for(const path of ['/prerelease/unova2/story-catalog.json','/prerelease/unova2/story-catalog.cjs','/prerelease/unova2/card-catalog.json','/prerelease/unova2/card-catalog.cjs','/api/unova2-map/current/catalog']){
   const r=await fetch(origin+path,{headers});assert.equal(r.status,404,path);
  }
 });
