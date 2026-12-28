@@ -1,0 +1,1681 @@
+{
+  "schemaVersion": 1,
+  "region": "unova2",
+  "releaseState": "prerelease",
+  "scope": "Original BW2 factual candidate references only. PTS milestones do not confirm any individual story objective, unlock, coordinate, battle roster, or route. No live map or progress integration.",
+  "sources": {
+    "bw2-1": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_1",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-2": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_2",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-3": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_3",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-4": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_4",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-5": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_5",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-6": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_6",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-7": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_7",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-8": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_8",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-9": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_9",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-10": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_10",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-11": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_11",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-12": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_12",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-13": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_13",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-14": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_14",
+      "reviewed": "2026-12-28"
+    },
+    "bw2-15": {
+      "kind": "mainline",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_15",
+      "reviewed": "2026-12-28"
+    },
+    "pts-1": {
+      "kind": "pts",
+      "url": "https://forums.pokemmo.com/index.php?/topic/200734-bw2-pts-release-33649-september-19th/",
+      "indexedSource": "https://forums.pokemmo.com/index.php?%2Fprofile%2F9-kyu%2F=&%2Fprofile%2F9-kyu%2Fcontent%2Fpage%2F5%2F=&type=forums_topic_post",
+      "reviewed": "2026-12-28",
+      "published": "2026-09-19"
+    },
+    "pts-2": {
+      "kind": "pts",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F201308-bw2-pts-release-2-october-27th%2F=&comment=2248482&do=findComment",
+      "reviewed": "2026-12-28",
+      "published": "2026-10-27"
+    }
+  },
+  "ptsMilestones": [
+    {
+      "id": "starting-region-through-gym-4",
+      "source": "pts-1",
+      "published": "2026-09-19",
+      "scope": "PTS starting-region selection and storyline through Gym 4; repeatable Hidden Grottos.",
+      "evidence": "pts-feature-only"
+    },
+    {
+      "id": "driftveil-and-pwt",
+      "source": "pts-2",
+      "published": "2026-10-27",
+      "scope": "Driftveil Gym and Pokémon World Tournament available for PTS testing.",
+      "evidence": "pts-feature-only"
+    }
+  ],
+  "areas": [
+    {
+      "id": "unova2:aspertia-city",
+      "label": "Aspertia City",
+      "kind": "city",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:aspertia-outlook",
+      "label": "Aspertia Outlook",
+      "kind": "landmark",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-19",
+      "label": "Route 19",
+      "kind": "route",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:floccesy-town",
+      "label": "Floccesy Town",
+      "kind": "town",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-20",
+      "label": "Route 20",
+      "kind": "route",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:floccesy-ranch",
+      "label": "Floccesy Ranch",
+      "kind": "landmark",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:alder-house",
+      "label": "Alder's house",
+      "kind": "interior",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:aspertia-gym",
+      "label": "Aspertia Gym",
+      "kind": "gym",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:pledge-grove",
+      "label": "Pledge Grove",
+      "kind": "landmark",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:virbank-city",
+      "label": "Virbank City",
+      "kind": "city",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:virbank-complex",
+      "label": "Virbank Complex",
+      "kind": "landmark",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:virbank-gym",
+      "label": "Virbank Gym",
+      "kind": "gym",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:pokestar-studios",
+      "label": "Pokéstar Studios",
+      "kind": "facility",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:virbank-pier",
+      "label": "Virbank pier",
+      "kind": "landmark",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:castelia-city",
+      "label": "Castelia City",
+      "kind": "city",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:castelia-sewers",
+      "label": "Castelia Sewers",
+      "kind": "cave",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:castelia-gym",
+      "label": "Castelia Gym",
+      "kind": "gym",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:castelia-thumb-pier",
+      "label": "Thumb Pier",
+      "kind": "landmark",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:castelia-empty-lot",
+      "label": "Castelia empty lot",
+      "kind": "landmark",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-4",
+      "label": "Route 4",
+      "kind": "route",
+      "source": "bw2-5",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:desert-resort",
+      "label": "Desert Resort",
+      "kind": "landmark",
+      "source": "bw2-5",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:relic-castle",
+      "label": "Relic Castle",
+      "kind": "cave",
+      "source": "bw2-5",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:join-avenue",
+      "label": "Join Avenue",
+      "kind": "facility",
+      "source": "bw2-5",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:nimbasa-city",
+      "label": "Nimbasa City",
+      "kind": "city",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:nimbasa-gym",
+      "label": "Nimbasa Gym",
+      "kind": "gym",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:anville-town",
+      "label": "Anville Town",
+      "kind": "town",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-16",
+      "label": "Route 16",
+      "kind": "route",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:lostlorn-forest",
+      "label": "Lostlorn Forest",
+      "kind": "landmark",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-5",
+      "label": "Route 5",
+      "kind": "route",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-5-hidden-grotto",
+      "label": "Route 5 Hidden Grotto",
+      "kind": "landmark",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:driftveil-drawbridge",
+      "label": "Driftveil Drawbridge",
+      "kind": "bridge",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:driftveil-city",
+      "label": "Driftveil City",
+      "kind": "city",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:rood-house",
+      "label": "Former Plasma residence (approach)",
+      "kind": "landmark",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:driftveil-gym",
+      "label": "Driftveil Gym",
+      "kind": "gym",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:pokemon-world-tournament",
+      "label": "Pokémon World Tournament",
+      "kind": "facility",
+      "source": "bw2-8",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:plasma-frigate-driftveil",
+      "label": "Plasma Frigate (Driftveil)",
+      "kind": "ship",
+      "source": "bw2-8",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:relic-passage",
+      "label": "Relic Passage",
+      "kind": "cave",
+      "source": "bw2-8",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-6",
+      "label": "Route 6",
+      "kind": "route",
+      "source": "bw2-9",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:mistralton-cave",
+      "label": "Mistralton Cave",
+      "kind": "cave",
+      "source": "bw2-9",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:chargestone-cave",
+      "label": "Chargestone Cave",
+      "kind": "cave",
+      "source": "bw2-9",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:mistralton-city",
+      "label": "Mistralton City",
+      "kind": "city",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-7",
+      "label": "Route 7",
+      "kind": "route",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:celestial-tower",
+      "label": "Celestial Tower",
+      "kind": "landmark",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:mistralton-gym",
+      "label": "Mistralton Gym",
+      "kind": "gym",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:mistralton-cargo-service",
+      "label": "Mistralton Cargo Service",
+      "kind": "facility",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:lentimas-town",
+      "label": "Lentimas Town",
+      "kind": "town",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:strange-house",
+      "label": "Strange House",
+      "kind": "landmark",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:reversal-mountain",
+      "label": "Reversal Mountain",
+      "kind": "cave",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:undella-town",
+      "label": "Undella Town",
+      "kind": "town",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:undella-bay",
+      "label": "Undella Bay",
+      "kind": "route",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-13",
+      "label": "Route 13",
+      "kind": "route",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:lacunosa-town",
+      "label": "Lacunosa Town",
+      "kind": "town",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-12",
+      "label": "Route 12",
+      "kind": "route",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:village-bridge",
+      "label": "Village Bridge",
+      "kind": "bridge",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-11",
+      "label": "Route 11",
+      "kind": "route",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:opelucid-city",
+      "label": "Opelucid City",
+      "kind": "city",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:opelucid-gym",
+      "label": "Opelucid Gym",
+      "kind": "gym",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-9",
+      "label": "Route 9",
+      "kind": "route",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:drayden-house",
+      "label": "Drayden's house",
+      "kind": "interior",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:marine-tube",
+      "label": "Marine Tube",
+      "kind": "facility",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:humilau-city",
+      "label": "Humilau City",
+      "kind": "city",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:humilau-gym",
+      "label": "Humilau Gym",
+      "kind": "gym",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-22",
+      "label": "Route 22",
+      "kind": "route",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-21",
+      "label": "Route 21",
+      "kind": "route",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:seaside-cave",
+      "label": "Seaside Cave",
+      "kind": "cave",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:plasma-frigate-route-21",
+      "label": "Plasma Frigate (Route 21)",
+      "kind": "ship",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:giant-chasm",
+      "label": "Giant Chasm",
+      "kind": "cave",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:plasma-frigate-giant-chasm",
+      "label": "Plasma Frigate (Giant Chasm)",
+      "kind": "ship",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-23",
+      "label": "Route 23",
+      "kind": "route",
+      "source": "bw2-15",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:victory-road",
+      "label": "Victory Road",
+      "kind": "cave",
+      "source": "bw2-15",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:pokemon-league",
+      "label": "Pokémon League",
+      "kind": "facility",
+      "source": "bw2-15",
+      "evidence": "mainline-candidate"
+    }
+  ],
+  "links": [
+    {
+      "from": "unova2:aspertia-city",
+      "to": "unova2:aspertia-outlook",
+      "mode": "local",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:aspertia-city",
+      "to": "unova2:route-19",
+      "mode": "land",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-19",
+      "to": "unova2:floccesy-town",
+      "mode": "land",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:floccesy-town",
+      "to": "unova2:route-20",
+      "mode": "land",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-20",
+      "to": "unova2:floccesy-ranch",
+      "mode": "land",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:floccesy-town",
+      "to": "unova2:alder-house",
+      "mode": "local",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:aspertia-city",
+      "to": "unova2:aspertia-gym",
+      "mode": "local",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-20",
+      "to": "unova2:virbank-city",
+      "mode": "land",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:floccesy-town",
+      "to": "unova2:pledge-grove",
+      "mode": "local",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:virbank-city",
+      "to": "unova2:virbank-complex",
+      "mode": "land",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:virbank-city",
+      "to": "unova2:virbank-gym",
+      "mode": "local",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:virbank-city",
+      "to": "unova2:pokestar-studios",
+      "mode": "land",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:virbank-city",
+      "to": "unova2:virbank-pier",
+      "mode": "local",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:virbank-pier",
+      "to": "unova2:castelia-city",
+      "mode": "ferry",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:castelia-city",
+      "to": "unova2:castelia-thumb-pier",
+      "mode": "local",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:castelia-thumb-pier",
+      "to": "unova2:castelia-sewers",
+      "mode": "local",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:castelia-sewers",
+      "to": "unova2:castelia-empty-lot",
+      "mode": "local",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:castelia-city",
+      "to": "unova2:castelia-gym",
+      "mode": "local",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:castelia-city",
+      "to": "unova2:route-4",
+      "mode": "land",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-4",
+      "to": "unova2:desert-resort",
+      "mode": "land",
+      "source": "bw2-5",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:desert-resort",
+      "to": "unova2:relic-castle",
+      "mode": "local",
+      "source": "bw2-5",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-4",
+      "to": "unova2:join-avenue",
+      "mode": "land",
+      "source": "bw2-5",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:join-avenue",
+      "to": "unova2:nimbasa-city",
+      "mode": "land",
+      "source": "bw2-5",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:nimbasa-city",
+      "to": "unova2:nimbasa-gym",
+      "mode": "local",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:nimbasa-city",
+      "to": "unova2:anville-town",
+      "mode": "rail",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:nimbasa-city",
+      "to": "unova2:route-16",
+      "mode": "land",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-16",
+      "to": "unova2:lostlorn-forest",
+      "mode": "land",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:nimbasa-city",
+      "to": "unova2:route-5",
+      "mode": "land",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-5",
+      "to": "unova2:route-5-hidden-grotto",
+      "mode": "local",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-5",
+      "to": "unova2:driftveil-drawbridge",
+      "mode": "land",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:driftveil-drawbridge",
+      "to": "unova2:driftveil-city",
+      "mode": "land",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:driftveil-city",
+      "to": "unova2:rood-house",
+      "mode": "local",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:driftveil-city",
+      "to": "unova2:driftveil-gym",
+      "mode": "local",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:driftveil-city",
+      "to": "unova2:pokemon-world-tournament",
+      "mode": "land",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:pokemon-world-tournament",
+      "to": "unova2:plasma-frigate-driftveil",
+      "mode": "local",
+      "source": "bw2-8",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:pokemon-world-tournament",
+      "to": "unova2:relic-passage",
+      "mode": "local",
+      "source": "bw2-8",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:relic-passage",
+      "to": "unova2:castelia-sewers",
+      "mode": "local",
+      "source": "bw2-8",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:relic-passage",
+      "to": "unova2:relic-castle",
+      "mode": "local",
+      "source": "bw2-8",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:driftveil-city",
+      "to": "unova2:route-6",
+      "mode": "land",
+      "source": "bw2-9",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-6",
+      "to": "unova2:mistralton-cave",
+      "mode": "surf",
+      "source": "bw2-9",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-6",
+      "to": "unova2:chargestone-cave",
+      "mode": "land",
+      "source": "bw2-9",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:chargestone-cave",
+      "to": "unova2:mistralton-city",
+      "mode": "land",
+      "source": "bw2-9",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:mistralton-city",
+      "to": "unova2:route-7",
+      "mode": "land",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-7",
+      "to": "unova2:celestial-tower",
+      "mode": "local",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:mistralton-city",
+      "to": "unova2:mistralton-gym",
+      "mode": "local",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:mistralton-city",
+      "to": "unova2:mistralton-cargo-service",
+      "mode": "local",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:mistralton-cargo-service",
+      "to": "unova2:lentimas-town",
+      "mode": "flight",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:lentimas-town",
+      "to": "unova2:reversal-mountain",
+      "mode": "land",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:reversal-mountain",
+      "to": "unova2:strange-house",
+      "mode": "local",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:reversal-mountain",
+      "to": "unova2:undella-town",
+      "mode": "land",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:undella-town",
+      "to": "unova2:undella-bay",
+      "mode": "surf",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:undella-town",
+      "to": "unova2:route-13",
+      "mode": "land",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-13",
+      "to": "unova2:lacunosa-town",
+      "mode": "land",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:lacunosa-town",
+      "to": "unova2:route-12",
+      "mode": "land",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-12",
+      "to": "unova2:village-bridge",
+      "mode": "land",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:village-bridge",
+      "to": "unova2:route-11",
+      "mode": "land",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-11",
+      "to": "unova2:opelucid-city",
+      "mode": "land",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:opelucid-city",
+      "to": "unova2:opelucid-gym",
+      "mode": "local",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:opelucid-city",
+      "to": "unova2:route-9",
+      "mode": "land",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:opelucid-city",
+      "to": "unova2:drayden-house",
+      "mode": "local",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:undella-town",
+      "to": "unova2:marine-tube",
+      "mode": "local",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:marine-tube",
+      "to": "unova2:humilau-city",
+      "mode": "land",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:humilau-city",
+      "to": "unova2:humilau-gym",
+      "mode": "local",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:humilau-city",
+      "to": "unova2:route-22",
+      "mode": "land",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:humilau-city",
+      "to": "unova2:route-21",
+      "mode": "surf",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-21",
+      "to": "unova2:seaside-cave",
+      "mode": "local",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:seaside-cave",
+      "to": "unova2:plasma-frigate-route-21",
+      "mode": "local",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-22",
+      "to": "unova2:giant-chasm",
+      "mode": "land",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:giant-chasm",
+      "to": "unova2:plasma-frigate-giant-chasm",
+      "mode": "local",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:giant-chasm",
+      "to": "unova2:route-23",
+      "mode": "land",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:route-23",
+      "to": "unova2:victory-road",
+      "mode": "land",
+      "source": "bw2-15",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    },
+    {
+      "from": "unova2:victory-road",
+      "to": "unova2:pokemon-league",
+      "mode": "land",
+      "source": "bw2-15",
+      "evidence": "mainline-candidate",
+      "access": "unverified-in-mmo"
+    }
+  ],
+  "steps": [
+    {
+      "id": "unova2:aspertia-outlook:objective:starter",
+      "area": "unova2:aspertia-outlook",
+      "label": "Choose Snivy, Tepig or Oshawott from Bianca at the lookout.",
+      "kind": "interaction",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:aspertia-outlook:objective:hugh-opening",
+      "area": "unova2:aspertia-outlook",
+      "label": "Complete the first battle with Hugh.",
+      "kind": "battle",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:aspertia-city:objective:town-maps",
+      "area": "unova2:aspertia-city",
+      "label": "Receive the Town Maps before leaving town.",
+      "kind": "interaction",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-19:objective:catching-intro",
+      "area": "unova2:route-19",
+      "label": "Complete Bianca's introductory encounter lesson.",
+      "kind": "interaction",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:floccesy-town:objective:alder-meeting",
+      "area": "unova2:floccesy-town",
+      "label": "Meet Alder and continue toward Hugh on Route 20.",
+      "kind": "interaction",
+      "source": "bw2-1",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:floccesy-ranch:objective:hugh-ranch",
+      "area": "unova2:floccesy-ranch",
+      "label": "Battle Hugh at the ranch and deliver his Town Map.",
+      "kind": "battle",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:floccesy-ranch:objective:herdier-rescue",
+      "area": "unova2:floccesy-ranch",
+      "label": "Locate Herdier and resolve the Plasma encounter.",
+      "kind": "interaction",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:alder-house:objective:alder-students",
+      "area": "unova2:alder-house",
+      "label": "Return to Alder and defeat his students.",
+      "kind": "battle",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:aspertia-gym:objective:badge-1",
+      "area": "unova2:aspertia-gym",
+      "label": "Defeat Cheren for the Basic Badge.",
+      "kind": "gym",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate",
+      "badge": 1
+    },
+    {
+      "id": "unova2:route-20:objective:virbank-bound",
+      "area": "unova2:route-20",
+      "label": "Pass the Route 20 route gate toward Virbank.",
+      "kind": "travel",
+      "source": "bw2-2",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:virbank-gym:objective:badge-2",
+      "area": "unova2:virbank-gym",
+      "label": "Defeat Roxie for the Toxic Badge.",
+      "kind": "gym",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate",
+      "badge": 2
+    },
+    {
+      "id": "unova2:pokestar-studios:objective:first-film",
+      "area": "unova2:pokestar-studios",
+      "label": "Complete the introductory film sequence.",
+      "kind": "interaction",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:virbank-pier:objective:plasma-docks",
+      "area": "unova2:virbank-pier",
+      "label": "Battle Team Plasma at the pier.",
+      "kind": "battle",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-20:objective:plasma-pursuit",
+      "area": "unova2:route-20",
+      "label": "Pursue and defeat the fleeing Grunt.",
+      "kind": "battle",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:virbank-pier:objective:castelia-ferry",
+      "area": "unova2:virbank-pier",
+      "label": "Return to the pier and take the passenger boat.",
+      "kind": "travel",
+      "source": "bw2-3",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:castelia-city:objective:iris-meeting",
+      "area": "unova2:castelia-city",
+      "label": "Meet Iris to investigate Plasma's whereabouts.",
+      "kind": "interaction",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:castelia-sewers:objective:plasma-sewers",
+      "area": "unova2:castelia-sewers",
+      "label": "Join Hugh against the Grunts; meet Burgh and Colress.",
+      "kind": "battle",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:castelia-gym:objective:badge-3",
+      "area": "unova2:castelia-gym",
+      "label": "Defeat Burgh for the Insect Badge.",
+      "kind": "gym",
+      "source": "bw2-4",
+      "evidence": "mainline-candidate",
+      "badge": 3
+    },
+    {
+      "id": "unova2:route-4:objective:colress-roadblock",
+      "area": "unova2:route-4",
+      "label": "Resolve the Crustle blockade and battle Colress.",
+      "kind": "battle",
+      "source": "bw2-5",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:join-avenue:objective:avenue-introduction",
+      "area": "unova2:join-avenue",
+      "label": "Pass through Join Avenue; check the introductory scene.",
+      "kind": "interaction",
+      "source": "bw2-5",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:nimbasa-gym:objective:badge-4",
+      "area": "unova2:nimbasa-gym",
+      "label": "Defeat Elesa for the Bolt Badge.",
+      "kind": "gym",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate",
+      "badge": 4
+    },
+    {
+      "id": "unova2:nimbasa-city:objective:plasma-hugh",
+      "area": "unova2:nimbasa-city",
+      "label": "Assist Hugh in the Plasma confrontation.",
+      "kind": "battle",
+      "source": "bw2-6",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-5:objective:bianca-grotto",
+      "area": "unova2:route-5",
+      "label": "Meet Bianca for the Fly and Hidden Grotto introduction.",
+      "kind": "interaction",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-5:objective:charles-roadblock",
+      "area": "unova2:route-5",
+      "label": "Defeat Charles to reopen the bridge approach.",
+      "kind": "battle",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:driftveil-city:objective:plasma-reunion",
+      "area": "unova2:driftveil-city",
+      "label": "Encounter the two Plasma factions on arrival.",
+      "kind": "interaction",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:rood-house:objective:rood-meeting",
+      "area": "unova2:rood-house",
+      "label": "Battle Rood outside the former Plasma residence and hear his account.",
+      "kind": "battle",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:driftveil-gym:objective:badge-5",
+      "area": "unova2:driftveil-gym",
+      "label": "Defeat Clay for the Quake Badge.",
+      "kind": "gym",
+      "source": "bw2-7",
+      "evidence": "mainline-candidate",
+      "badge": 5
+    },
+    {
+      "id": "unova2:pokemon-world-tournament:objective:first-pwt",
+      "area": "unova2:pokemon-world-tournament",
+      "label": "Complete the initial tournament against Hugh, Cheren and Colress.",
+      "kind": "tournament-attempt",
+      "source": "bw2-8",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:plasma-frigate-driftveil:objective:frigate-1",
+      "area": "unova2:plasma-frigate-driftveil",
+      "label": "Board the ship with Hugh and Cheren and defeat the Plasma group.",
+      "kind": "battle",
+      "source": "bw2-8",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-6:objective:cheren-surf",
+      "area": "unova2:route-6",
+      "label": "Meet Cheren at Route 6 and receive Surf.",
+      "kind": "interaction",
+      "source": "bw2-9",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:chargestone-cave:objective:cave-traverse",
+      "area": "unova2:chargestone-cave",
+      "label": "Traverse Chargestone Cave toward Mistralton.",
+      "kind": "travel",
+      "source": "bw2-9",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:mistralton-city:objective:juniper-skyla",
+      "area": "unova2:mistralton-city",
+      "label": "Meet Juniper and Skyla about eastern travel.",
+      "kind": "interaction",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:mistralton-gym:objective:badge-6",
+      "area": "unova2:mistralton-gym",
+      "label": "Defeat Skyla for the Jet Badge.",
+      "kind": "gym",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate",
+      "badge": 6
+    },
+    {
+      "id": "unova2:mistralton-cargo-service:objective:lentimas-flight",
+      "area": "unova2:mistralton-cargo-service",
+      "label": "Meet Skyla at Cargo Service for the flight to Lentimas.",
+      "kind": "travel",
+      "source": "bw2-10",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:lentimas-town:objective:juniper-briefing",
+      "area": "unova2:lentimas-town",
+      "label": "Hear Juniper's plan to find Drayden.",
+      "kind": "interaction",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:reversal-mountain:objective:bianca-traverse",
+      "area": "unova2:reversal-mountain",
+      "label": "Traverse the mountain with Bianca toward Undella.",
+      "kind": "travel",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:undella-town:objective:undella-arrival",
+      "area": "unova2:undella-town",
+      "label": "Reach Undella before proceeding north.",
+      "kind": "travel",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:undella-town:objective:hugh-undella",
+      "area": "unova2:undella-town",
+      "label": "Battle Hugh near the town gate before continuing north.",
+      "kind": "battle",
+      "source": "bw2-11",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:lacunosa-town:objective:giant-chasm-legend",
+      "area": "unova2:lacunosa-town",
+      "label": "Join Juniper and Bianca for the Giant Chasm account.",
+      "kind": "interaction",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:lacunosa-town:objective:zinzolin-hugh",
+      "area": "unova2:lacunosa-town",
+      "label": "Battle Zinzolin and a Grunt alongside Hugh.",
+      "kind": "battle",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:opelucid-city:objective:opelucid-arrival",
+      "area": "unova2:opelucid-city",
+      "label": "Reach Opelucid by Route 12, Village Bridge and Route 11.",
+      "kind": "travel",
+      "source": "bw2-12",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:opelucid-gym:objective:badge-7",
+      "area": "unova2:opelucid-gym",
+      "label": "Defeat Drayden for the Legend Badge.",
+      "kind": "gym",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate",
+      "badge": 7
+    },
+    {
+      "id": "unova2:drayden-house:objective:dragon-history",
+      "area": "unova2:drayden-house",
+      "label": "Talk to Drayden about the legendary dragons.",
+      "kind": "interaction",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:opelucid-city:objective:plasma-ice-attack",
+      "area": "unova2:opelucid-city",
+      "label": "Defend frozen Opelucid against Team Plasma.",
+      "kind": "battle",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:opelucid-city:objective:shadow-triad-splicers",
+      "area": "unova2:opelucid-city",
+      "label": "Battle the Shadow Triad after the DNA Splicers are stolen.",
+      "kind": "battle",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:marine-tube:objective:marine-tube-traverse",
+      "area": "unova2:marine-tube",
+      "label": "Return to Undella and use the Marine Tube.",
+      "kind": "travel",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:humilau-city:objective:marlon-meeting",
+      "area": "unova2:humilau-city",
+      "label": "Meet Marlon before challenging his Gym.",
+      "kind": "interaction",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:humilau-gym:objective:badge-8",
+      "area": "unova2:humilau-gym",
+      "label": "Defeat Marlon for the Wave Badge.",
+      "kind": "gym",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate",
+      "badge": 8
+    },
+    {
+      "id": "unova2:route-22:objective:colress-machine",
+      "area": "unova2:route-22",
+      "label": "Receive the Colress Machine on Route 22.",
+      "kind": "interaction",
+      "source": "bw2-13",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:seaside-cave:objective:crustle-gate",
+      "area": "unova2:seaside-cave",
+      "label": "Clear the Crustle obstruction in Seaside Cave.",
+      "kind": "interaction",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:plasma-frigate-route-21:objective:frigate-2",
+      "area": "unova2:plasma-frigate-route-21",
+      "label": "Board the ship near Route 21, solve its version-specific barriers and battle Plasma.",
+      "kind": "battle",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:giant-chasm:objective:chasm-plasma",
+      "area": "unova2:giant-chasm",
+      "label": "Reach the crater and confront the Plasma factions.",
+      "kind": "battle",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:plasma-frigate-giant-chasm:objective:colress-finale",
+      "area": "unova2:plasma-frigate-giant-chasm",
+      "label": "Defeat Colress during the final ship assault.",
+      "kind": "battle",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:plasma-frigate-giant-chasm:objective:shadow-triad-reunion",
+      "area": "unova2:plasma-frigate-giant-chasm",
+      "label": "Defeat the Shadow Triad and resolve Hugh's stolen-Pokémon story.",
+      "kind": "battle",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:giant-chasm:objective:kyurem-battle",
+      "area": "unova2:giant-chasm",
+      "label": "Defeat the fused Kyurem in the cave; do not treat as a capture.",
+      "kind": "battle",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:giant-chasm:objective:ghetsis-battle",
+      "area": "unova2:giant-chasm",
+      "label": "Defeat Ghetsis and finish the confrontation.",
+      "kind": "battle",
+      "source": "bw2-14",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:route-23:objective:league-approach",
+      "area": "unova2:route-23",
+      "label": "Proceed through Route 23 toward Victory Road.",
+      "kind": "travel",
+      "source": "bw2-15",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:victory-road:objective:hugh-final",
+      "area": "unova2:victory-road",
+      "label": "Battle Hugh on the way to the League.",
+      "kind": "battle",
+      "source": "bw2-15",
+      "evidence": "mainline-candidate"
+    },
+    {
+      "id": "unova2:pokemon-league:objective:elite-four",
+      "area": "unova2:pokemon-league",
+      "label": "Defeat Shauntal, Grimsley, Caitlin and Marshal in one League attempt.",
+      "kind": "league-attempt",
+      "source": "bw2-15",
+      "evidence": "mainline-candidate",
+      "attemptGroup": "unova2:league-first-attempt"
+    },
+    {
+      "id": "unova2:pokemon-league:objective:champion-iris",
+      "area": "unova2:pokemon-league",
+      "label": "Defeat Champion Iris in the same League attempt.",
+      "kind": "champion",
+      "source": "bw2-15",
+      "evidence": "mainline-candidate",
+      "attemptGroup": "unova2:league-first-attempt"
+    }
+  ]
+}
