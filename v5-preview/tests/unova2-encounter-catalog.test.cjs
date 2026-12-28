@@ -2,8 +2,8 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {catalog,counts,validate}=require('../prerelease/unova2/encounter-catalog.cjs');
 const copy=()=>structuredClone(catalog);
-test('early wild pools, all twenty original Hidden Grottos, and static references remain offline',()=>{
- assert.deepEqual(counts,{wildPools:27,wildRows:131,wildAreas:12,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:14,productionVerified:0});
+test('wild pools through the League approach, all twenty original Hidden Grottos, and static references remain offline',()=>{
+ assert.deepEqual(counts,{wildPools:135,wildRows:619,wildAreas:33,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:14,productionVerified:0});
  assert(Object.isFrozen(catalog.grottos[0].entries[0]));
  const visited=new Set(catalog.grottos.map(p=>p.id));assert.equal(visited.size,20);
  assert.equal(catalog.extraAreas.length,5);
@@ -19,6 +19,24 @@ test('seasonal and edition-specific encounter tables maintain independent 100% d
  }
  const grimer=catalog.wildPools.find(p=>p.area==='unova2:castelia-sewers').entries.find(e=>e.species==='Grimer');
  assert.deepEqual(grimer.discreteLevels,[15,17]);
+});
+test('late-story pools preserve form, zero-season rates, floor and version distinctions',()=>{
+ const get=id=>catalog.wildPools.find(p=>p.id==='unova2:'+id);
+ const r6=get('route-6:pool:dark-grass');
+ assert.equal(r6.source,'route-6');assert.deepEqual(r6.entries.find(e=>e.species==='Swadloon').levels,[29,29]);
+ assert.deepEqual(r6.entries.find(e=>e.form==='Spring').discreteLevels,[26,28]);
+ assert.deepEqual(r6.entries.find(e=>e.form==='Spring').rate,{spring:30,summer:0,autumn:0,winter:0});
+ const r7=get('route-7:pool:grass');assert.equal(r7.entries.find(e=>e.species==='Cubchoo').rate.summer,0);
+ assert.deepEqual(get('route-6:pool:surf').entries.find(e=>e.species==='Basculin').levels,[10,25]);
+ assert.deepEqual(get('route-6:pool:rippling-surf').entries.filter(e=>e.species==='Basculin').map(e=>[e.versions[0],e.form]),[['B2','Blue-Striped'],['W2','Red-Striped']]);
+ assert.equal(get('route-6:pool:rippling-fishing').entries.find(e=>e.species==='Politoed').rate,5);
+ assert.equal(get('reversal-mountain:pool:main').entries.find(e=>e.species==='Camerupt').versions[0],'W2');
+ assert.equal(get('chargestone-cave:pool:b2f').entries.find(e=>e.species==='Tynamo').rate,8);
+ assert.equal(get('undella-bay:pool:surf').entries.find(e=>e.species==='Spheal').rate.winter,30);
+ assert.equal(get('giant-chasm:pool:crater-grass').entries.find(e=>e.species==='Ditto').rate,15);
+ assert.equal(get('victory-road:pool:cave-2f-back').entries.find(e=>e.species==='Boldore').rate,80);
+ for(const mutate of [c=>c.wildPools.find(p=>p.id==='unova2:route-7:pool:grass').entries.find(e=>e.species==='Cubchoo').rate.winter=0,c=>c.wildPools.find(p=>p.id==='unova2:route-6:pool:surf').entries[0].form='Blue-Striped',c=>c.wildPools.find(p=>p.id==='unova2:route-6:pool:grass').entries.find(e=>e.form==='Spring').rate.spring=0]){
+ const x=copy();mutate(x);assert.throws(()=>validate(x));}
 });
 test('grotto rates are unconditional baseline outcomes, not wild pool probabilities or PokeMMO cooldowns',()=>{
  assert.equal(catalog.grottoRules.regenerationChance,5);assert.equal(catalog.grottoRules.ptsConfirmed,'repeatable-grottos-only');

@@ -9,7 +9,7 @@ const phrase=s=>typeof s==='string'&&s.trim().length>0&&s.length<=240;
 const integer=(x,max)=>Number.isInteger(x)&&x>=1&&x<=max;
 const rate=x=>Number.isFinite(x)&&x>0&&x<=100&&Number.isInteger(x*100);
 const editions=['B2','W2'],seasons=['spring','summer','autumn','winter'];
-const sourceUrls={grotto:'https://bulbapedia.bulbagarden.net/wiki/Hidden_Grotto','event-pokemon':'https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pok%C3%A9mon_in_Pok%C3%A9mon_Black_2_and_White_2','route-13':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_13'};
+const sourceUrls={'route-6':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_6',phenomenon:'https://bulbapedia.bulbagarden.net/wiki/Phenomenon',grotto:'https://bulbapedia.bulbagarden.net/wiki/Hidden_Grotto','event-pokemon':'https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pok%C3%A9mon_in_Pok%C3%A9mon_Black_2_and_White_2','route-13':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_13'};
 const externalAreas=new Set(['unova2:route-2','unova2:route-3','unova2:route-18','unova2:abundant-shrine','unova2:pinwheel-forest']);
 const versions=r=>!Object.hasOwn(r,'versions')||Array.isArray(r.versions)&&r.versions.length===1&&editions.includes(r.versions[0]);
 const requirements=r=>!Object.hasOwn(r,'requirements')||Array.isArray(r.requirements)&&r.requirements.length>0&&r.requirements.every(slug)&&new Set(r.requirements).size===r.requirements.length;
@@ -32,7 +32,7 @@ function validate(c){
    must(phrase(r.species)&&versions(r)&&Array.isArray(r.levels)&&r.levels.length===2&&r.levels.every(l=>integer(l,100))&&r.levels[0]<=r.levels[1]&&(!Object.hasOwn(r,'form')||phrase(r.form)),'Invalid levels/species/edition');
    if(Object.hasOwn(r,'discreteLevels'))must(Array.isArray(r.discreteLevels)&&r.discreteLevels.length>=2&&r.discreteLevels.every(l=>integer(l,100)&&l>=r.levels[0]&&l<=r.levels[1])&&new Set(r.discreteLevels).size===r.discreteLevels.length&&Math.min(...r.discreteLevels)===r.levels[0]&&Math.max(...r.discreteLevels)===r.levels[1],'Invalid discrete levels');
    if(typeof r.rate==='number')must(rate(r.rate),'Invalid rate');
-   else{must(expected===100,'Grotto rates cannot be season-conditional');exact(r.rate,seasons,'season rate');must(Object.keys(r.rate).length===4&&seasons.every(s=>rate(r.rate[s])),'Incomplete seasonal rate')}
+   else{must(expected===100,'Grotto rates cannot be season-conditional');exact(r.rate,seasons,'season rate');must(Object.keys(r.rate).length===4&&seasons.every(s=>r.rate[s]===0||rate(r.rate[s]))&&seasons.some(s=>r.rate[s]>0),'Incomplete seasonal rate')}
   }
   for(const v of editions)for(const s of seasons){
    const rows=p.entries.filter(r=>!r.versions||r.versions.includes(v)),species=new Set();
@@ -41,7 +41,7 @@ function validate(c){
   }
  };
  must(Array.isArray(c.wildPools)&&Array.isArray(c.grottos)&&Array.isArray(c.staticEncounters),'Invalid collections');
- for(const p of c.wildPools){exact(p,['id','area','method','source','rateBasis','entries'],'wild pool');identity(p,'pool');must(['grass','dark-grass','rustling-grass','walking','deep-sand','surf','rippling-surf','fishing','rippling-fishing','dust-cloud','bridge-shadow'].includes(p.method)&&p.rateBasis==='conditional-on-method'&&p.source.startsWith('bw2-'),'Invalid wild method');validatePool(p,100)}
+ for(const p of c.wildPools){exact(p,['id','area','method','source','rateBasis','entries'],'wild pool');identity(p,'pool');must(['grass','dark-grass','rustling-grass','walking','deep-sand','surf','rippling-surf','fishing','rippling-fishing','dust-cloud','bridge-shadow'].includes(p.method)&&p.rateBasis==='conditional-on-method'&&(p.source.startsWith('bw2-')||p.source==='route-6'&&p.area==='unova2:route-6'),'Invalid wild method');validatePool(p,100);for(const r of p.entries.filter(e=>e.species==='Basculin')){must(p.method.includes('surf')||p.method.includes('fishing'),'Basculin water method');must(Object.hasOwn(c.sources,'phenomenon')&&r.versions?.length===1&&r.form===((r.versions[0]==='B2')!==p.method.startsWith('rippling')?'Red-Striped':'Blue-Striped'),'Basculin edition/form mismatch')}}
  exact(c.grottoRules,['source','emptySteps','regenerationChance','outcomeRates','hiddenAbility','scope','ptsFeatureRef','ptsConfirmed'],'grotto rules');
  const g=c.grottoRules;exact(g.outcomeRates,['pokemon','visible','hidden'],'outcomes');
  must(g.source==='grotto'&&g.emptySteps===256&&g.regenerationChance===5&&g.outcomeRates.pokemon===20&&g.outcomeRates.visible===40&&g.outcomeRates.hidden===40&&g.hiddenAbility===true&&g.scope==='original-baseline-no-pass-power'&&g.ptsConfirmed==='repeatable-grottos-only'&&story.ptsMilestones.some(m=>m.id===g.ptsFeatureRef&&m.evidence==='pts-feature-only'&&m.source==='pts-1'),'Original/PTS mechanics mixed');
