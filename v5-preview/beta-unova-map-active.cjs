@@ -3,7 +3,7 @@
 // A snapshot binds its numeric image IDs to the exact verified archive digest.
 const crypto=require('node:crypto'),{promisify}=require('node:util'),gzip=promisify(require('node:zlib').gzip);
 const {indexArchive}=require('./beta-map-archive.cjs'),{buildCatalog}=require('./beta-map-catalog.cjs');
-const DIGEST=/^[a-f0-9]{64}$/,MAX_ARCHIVE=100*1048576,MAX_CATALOG=1048576;
+const DIGEST=/^[a-f0-9]{64}$/,MAX_ARCHIVE=100*1048576,MAX_CATALOG=4*1048576;
 function parsePointer(raw){
  if(!Buffer.isBuffer(raw)||raw.length<1||raw.length>512)return null;
  try{
