@@ -2222,6 +2222,15 @@ const {chromium}=require('playwright');
     });
     Object.assign(extraSinnoh.names,{'344':'Route 203','258':'Oreburgh Gate · 1F','418':'Sandgem Town','422':'Sandgem Town · Pokémon Research Lab'});
     Object.assign(extraSinnoh.groups,{'Route 203':[344],'Oreburgh Gate':[258],'Sandgem Town':[418,422]});
+    let undergroundArrival=null,undergroundArrivalStale=false;
+    const undergroundArrivalSpecs=[{"region":"Kanto","fromArea":"Underground Route 5-6","toArea":"Route 6","source":"kanto:underground-route-5-6","dest":"kanto:route-6","id":"handoff:kanto:route-6","from":"1_32","to":"3_24","labels":["Underground Path · South entrance","Route 6"],"goals":[{"kind":"items","id":"rare","name":"Rare Candy","points":29,"facing":{}}],"sourceGroup":"Underground Path","aBounds":[0,0,13,10],"bBounds":[0,0,24,40]},{"region":"Kanto","fromArea":"Underground Route 7-8","toArea":"Route 7","source":"kanto:underground-route-7-8","dest":"kanto:route-7","id":"handoff:kanto:route-7","from":"1_33","to":"3_25","labels":["Underground Path · West entrance","Route 7"],"goals":[{"kind":"items","id":"wepear","name":"Wepear Berry","points":9,"facing":{}}],"sourceGroup":"Underground Path","aBounds":[0,0,13,10],"bBounds":[0,0,24,20]},{"region":"Kanto","fromArea":"Underground Route 7-8","toArea":"Route 8","source":"kanto:underground-route-7-8","dest":"kanto:route-8","id":"handoff:kanto:route-8","from":"1_35","to":"3_26","labels":["Underground Path · East entrance","Route 8"],"goals":[{"kind":"trainers","id":"npc:kanto:route-8:lass-julia","name":"Lass Julia","points":72,"facing":{"movement":9,"nativeFacingMode":"fixed movement type","nativeInitialFacing":"west"}}],"sourceGroup":"Underground Path","aBounds":[0,0,13,10],"bBounds":[0,0,72,20]}];
+    const undergroundArrivalFixture=()=>{
+     const s=undergroundArrival,g=s.goals[0],source=readFirst(s.fromArea,'Kanto'),dest=readFirst(s.toArea,'Kanto'),a=towerDesc(source,JSON.stringify([s.source,'exits',s.id])),goal=towerDesc(dest,JSON.stringify([s.dest,g.kind,g.id]));
+     const R=require('../beta-map-content-links.cjs'),raw=[...R.regionalRecords,...R.regionalActorRecords].find(r=>r.code==='BPRE'&&r.section===s.to&&r.key===goal.key);assert(raw);
+     const marker=regionalMarkerAnnotation('BPRE',s.to,{...raw,...(raw.kind!=='interaction'?{nativeItemName:raw.originalName||raw.name}:{}),...g.facing});
+     const room=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x,z,w,h}],markers}};
+     return {source,dest,rooms:{[s.from]:room(s.aBounds,[a.goal]),[s.to]:room(s.bBounds,[undergroundArrivalStale?{...a.reciprocal,conditional:true}:a.reciprocal,marker])},directory:{...dir,names:{[s.from]:s.labels[0],[s.to]:s.labels[1]},groups:{'Underground Path':[s.from],[s.toArea]:[s.to]}}};
+    };
     const fs=require('node:fs');
     const distortionRef=readFirst('Distortion World','Sinnoh'),distortionGoal=JSON.stringify([distortionRef.routeId,'rooms','distortion-giratina']);
     assert.equal(require('../v5-map-npc-card.js').guideObjectiveDescriptor(distortionRef,distortionGoal)?.section,'582');
@@ -2245,6 +2254,13 @@ const {chromium}=require('playwright');
      if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:lateVariant&&lateViews.has(u.searchParams.get('area'))?readFirst(u.searchParams.get('area'),'Unova'):Object.hasOwn(rescueRefs,u.searchParams.get('area'))?rescueRefs[u.searchParams.get('area')]:u.searchParams.get('area')==='Celestial Tower'?celestialRef:u.searchParams.get('area')==='Guidance Chamber'?chamberRef:u.searchParams.get('area')==='Marvelous Bridge'?orbRef:u.searchParams.get('area')==='Route 13'?route13Ref:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Relic Castle'?relicRef:u.searchParams.get('area')==='Cold Storage'?coldRef:u.searchParams.get('area')==='Victory Road'?unovaVictoryRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:u.searchParams.get('area')==='Route 7'?r7Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
      if(u.pathname==='/api/unova-map/v122/image/2997')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096"><rect width="4096" height="4096" fill="#709b67"/></svg>'});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
+     if(undergroundArrival){
+      const s=undergroundArrival,f=undergroundArrivalFixture();
+      if(u.pathname==='/api/map-npc-references'&&u.searchParams.get('region')==='Kanto'&&[s.fromArea,s.toArea].includes(u.searchParams.get('area')))return route.fulfill({json:u.searchParams.get('area')===s.fromArea?f.source:f.dest});
+      if(u.pathname==='/api/incremental-map/v1/current/BPRE')return route.fulfill({json:{schema:1,release,region:'BPRE',payload:f.directory}});
+      const id=u.pathname.split('/').at(-1);
+      if(u.pathname.startsWith('/api/incremental-map/v1/regions/BPRE/sections/')&&Object.hasOwn(f.rooms,id))return route.fulfill({json:{schema:1,release,region:'BPRE',sectionId:id,payload:{sectionId:id,region:'BPRE',section:f.rooms[id],images:{}}}});
+     }
      if(u.pathname==='/api/map-npc-references')return route.fulfill({json:trainerSceneVariant&&[...trainerSceneSpecs,...tidalRoomSpecs,...mmoTrainerAreaSpecs].some(s=>s.area===u.searchParams.get('area')&&s.region===u.searchParams.get('region'))?readFirst(u.searchParams.get('area'),u.searchParams.get('region')):Object.hasOwn(heldRefs,u.searchParams.get('area'))&&u.searchParams.get('region')==='Johto'?heldRefs[u.searchParams.get('area')]:Object.hasOwn(groupedRocketRefs,u.searchParams.get('area'))?groupedRocketRefs[u.searchParams.get('area')]:u.searchParams.get('region')==='Kanto'&&Object.hasOwn(dungeonRefs,u.searchParams.get('area'))?dungeonRefs[u.searchParams.get('area')]:u.searchParams.get('region')==='Sinnoh'&&Object.hasOwn(hqRefs,u.searchParams.get('area'))?hqRefs[u.searchParams.get('area')]:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Oreburgh Gate'?gateRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Route 203'?gateSource:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Sandgem Town'?labRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Ilex Forest'?ilexRef:u.searchParams.get('area')==='Azalea Town'?azaleaRef:u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:u.searchParams.get('area')==='Bell Tower'?bellRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:u.searchParams.get('area')==='Seafloor Cavern'?seaRef:u.searchParams.get('area')==='Sky Pillar'?skyRef:u.searchParams.get('area')==='Aqua Hideout'?aquaRef:u.searchParams.get('area')==='Magma Hideout'?magmaRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
      if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(100|117)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:ilexSections()[id],images:{}}}});}
      if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(99|37)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:arrivalSections()[id],images:{}}}});}
@@ -2308,6 +2324,17 @@ const {chromium}=require('playwright');
       else {await guideFrame.locator('[data-guide-reference-path][aria-label*="'+lineLabel+'"] polyline').first().waitFor({state:'attached'});await page.locator('body[data-guide-presentation="walk"]').waitFor();}
      }
     }
+    for(const s of undergroundArrivalSpecs){
+     undergroundArrival=s;const g=s.goals[0];
+     for(const stale of [false,true]){
+      undergroundArrivalStale=stale;
+      await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:s.toArea,goal:JSON.stringify([s.dest,g.kind,g.id]),arrivalFrom:s.fromArea,arrivalGoal:JSON.stringify([s.source,'exits',s.id])}));
+      await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+      if(stale){assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);await page.locator('body[data-guide-presentation="pin"]').waitFor();}
+      else {await guideFrame.locator('[data-guide-reference-path][aria-label*="documented arrival from '+s.fromArea+'"] polyline').first().waitFor({state:'attached'});await page.locator('body[data-guide-presentation="walk"]').waitFor();}
+     }
+    }
+    undergroundArrival=null;undergroundArrivalStale=false;
     staticFacingStale=false;
     for(const stale of [false,true]){
      ilexStale=stale;
