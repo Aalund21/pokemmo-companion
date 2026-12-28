@@ -328,6 +328,7 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "victory-road-ascent":["unova:victory-road","unova-vr-ascent-reference","rooms"],
  "dragonspiral-entry-stair":["unova:dragonspiral-tower","dragonspiral-entry-stair","exits"],
  "dragonspiral-pillar-stair":["unova:dragonspiral-tower","dragonspiral-pillar-stair","exits"],
  "dragonspiral-jump-room":["unova:dragonspiral-tower","dragonspiral-jump-room","rooms"],
@@ -683,6 +684,7 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
 // Reviewed story objectives may occur in a neighboring reference map group.
 // Keep the player's current Guide area and evidence keys unchanged.
 const guideCrossAreaScenes=Object.freeze({
+ 'sinnoh:veilstone-city|veilstone-hq-resolution':{region:'Sinnoh',area:'Galactic HQ',route:'sinnoh:team-galactic-hq',npc:'interaction:sinnoh:team-galactic-hq:release-switch'},
  'johto:route-29|johto-route29-rival':{region:'Johto',area:'Cherrygrove City',route:'johto:cherrygrove-city',room:'johto-route29-rival'},
  "unova:route-6|route6-clay-clearance":{region:"Unova",area:"Chargestone Cave",route:"unova:chargestone-cave",npc:"interaction:unova:chargestone-cave:clay-web-clearance"},
  'sinnoh:veilstone-city|sinnoh-warehouse-fly':{region:'Sinnoh',area:'Galactic Warehouse',route:'sinnoh:galactic-warehouse',item:'hm-fly'},
@@ -701,6 +703,14 @@ function guideMapStepLocation(route,target){
   return hits.length===1&&hits[0].name==='Rival Gary'&&!hits[0].identityUnknown&&!hits[0].stageUnresolved?{area:'Cerulean City',goal:JSON.stringify(['kanto:cerulean-city','rooms','route24-rival-scene']),crossArea:true}:null;
  }
 
+ // Jupiter's building has a reviewed entrance, but the upper floors are incomplete.
+ if(route.id==='sinnoh:eterna-city'&&route.region==='Sinnoh'&&target.action?.kind==='trainers'&&target.action.key===key&&key===JSON.stringify([route.id,'trainers','npc:sinnoh:eterna-city:commander-jupiter'])){
+  const rows=route.trainers?.filter(t=>t.id==='npc:sinnoh:eterna-city:commander-jupiter')||[],t=rows[0];return rows.length===1&&t.name==='Commander Jupiter'&&t.rematchListed===false&&!t.identityUnknown&&!t.stageUnresolved&&!t.reportedUnavailable?{area:'T.G. Eterna Building',goal:key,crossArea:true}:null;
+ }
+ // The northern Castelia Gate is a separate native map group. Keep the rival's original story key.
+ if(route.id==='unova:castelia-city'&&route.region==='Unova'&&target.action?.kind==='trainers'&&target.action.key===key&&key===JSON.stringify([route.id,'trainers','npc:unova:castelia-city:rival-bianca'])){
+  const rows=route.trainers?.filter(t=>t.id==='npc:unova:castelia-city:rival-bianca')||[],t=rows[0];return rows.length===1&&t.name==='Rival Bianca'&&t.note==='After Insect Badge'&&t.rematchListed===false&&!t.identityUnknown&&!t.stageUnresolved&&!t.reportedUnavailable?{area:'Castelia Gate',goal:key,crossArea:true}:null;
+ }
  // The Musical Theater floor is separately named in the original map catalog;
  // the two exact source-listed gifts retain their Nimbasa completion identity.
  if(route.id==='unova:nimbasa-city'&&route.region==='Unova'&&route.name==='Nimbasa City'&&target.action?.kind==='items'&&target.action.key===key){
