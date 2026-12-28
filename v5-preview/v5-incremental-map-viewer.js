@@ -349,8 +349,19 @@
   const reviewed=reviewedViewBySection.get(region+'|'+id);
   return reviewed?.display&&names[id]===reviewed.section&&Object.values(names).filter(n=>n===reviewed.section).length===1?reviewed.display:names[id];
  }
+ // Original HGSS directory explicitly identifies these disconnected rooms as
+ // unused. Keep raw reference data intact but don't offer them as destinations.
+ // Exact labels keep a later named release visible; the same IDs in other regions
+ // are independent. Existing direct links/selected references remain readable.
+ const unusedJohtoRooms=Object.freeze({"82":"Jubilife City · section 82","105":"Jubilife City · section 105","161":"Jubilife City · section 161","175":"Jubilife City · section 175","128":"Ecruteak City · section 128","129":"Ecruteak City · section 129","130":"Ecruteak City · section 130","208":"Goldenrod City · section 208","209":"Goldenrod City · section 209","210":"Goldenrod City · section 210","211":"Goldenrod City · section 211","212":"Goldenrod City · section 212","213":"Goldenrod City · section 213","274":"Battle Tower · section 274"});
+ function discoverableSection(region,names,id){
+  return region!=='Johto'||!Object.hasOwn(unusedJohtoRooms,String(id))||names[id]!==unusedJohtoRooms[String(id)];
+ }
+ function visibleAreaSections(region,names,ids,selected,alternatives=[]){
+  return [...new Set([...ids,...alternatives])].filter(id=>id===selected||alternatives.includes(id)||discoverableSection(region,names,id));
+ }
  function placeRows(region,names){
-  return Object.entries(names).filter(([id,name])=>validId(id)&&typeof name==='string'&&name.trim()&&name.length<=200)
+  return Object.entries(names).filter(([id,name])=>validId(id)&&typeof name==='string'&&name.trim()&&name.length<=200&&discoverableSection(region,names,id))
     .map(([id,name])=>{
     const reviewed=reviewedViewBySection.get(region+'|'+id),split=splitView(region,names,id);
     const display=displayReferenceSection(region,names,id);
@@ -384,7 +395,7 @@
    return target.release===release&&validId(target.id)&&own(names,target.id)&&names[target.id]===target.name?target.id:null;
   }
   const key=normalize(target.name);if(!key)return null;
-  const matches=Object.keys(names).filter(id=>validId(id)&&typeof names[id]==='string'&&normalize(names[id])===key);
+  const matches=Object.keys(names).filter(id=>validId(id)&&discoverableSection(region,names,id)&&typeof names[id]==='string'&&normalize(names[id])===key);
   if(matches.length)return matches.length===1?matches[0]:splitReferenceTarget(names,groups,region,key);
   const split=splitReferenceTarget(names,groups,region,key);if(split)return split;
   const fallback=destinations.find(d=>d.region===region&&d.key===key&&!d.site);
@@ -403,7 +414,7 @@
   const [groupName,ids]=matchesGroup[0];
   if(!Array.isArray(ids)||ids.length!==1)return null;
   const id=String(ids[0]),group=validId(id)&&referenceGroup({names,groups},id);
-  return group&&group.name===groupName&&group.ids.length===1?id:null;
+  return group&&group.name===groupName&&group.ids.length===1&&discoverableSection(region,names,id)?id:null;
  }
  // Use the verified directory's group membership, never an inferred floor suffix.
  function referenceGroup(directory,id){
@@ -1503,7 +1514,7 @@
   }
   function exploreArea(id,group,markers){
    const alternatives=guideTargets?.variantSections?.includes(id)?guideTargets.variantSections:[];
-   const sectionIds=[...new Set([...(group?.ids||[]),...alternatives])];
+   const sectionIds=visibleAreaSections(regionName,directory.names,group?.ids||[],id,alternatives);
    floors.replaceChildren();floors.hidden=sectionIds.length<2;
    if(!floors.hidden){
     for(const key of sectionIds){const o=el('option',(alternatives.includes(key)?'Reference view · ':'')+presentLabel(key)+' ['+key+']',floors);o.value=key}
@@ -1908,6 +1919,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,markerReferenceArea,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection};
+ const api={codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

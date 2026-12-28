@@ -1813,3 +1813,23 @@ test('60 named Johto original rooms retain exact section IDs, not current-game a
   assert.equal(V.searchPlaces(V.placeRows(region,names),display)[0].id,id);
  }
 });
+
+
+test('14 disconnected original unused Johto rooms are excluded from discovery without deleting raw map records',()=>{
+ const V=require('../v5-incremental-map-viewer.js'),unused={"82":"Jubilife City · section 82","105":"Jubilife City · section 105","161":"Jubilife City · section 161","175":"Jubilife City · section 175","128":"Ecruteak City · section 128","129":"Ecruteak City · section 129","130":"Ecruteak City · section 130","208":"Goldenrod City · section 208","209":"Goldenrod City · section 209","210":"Goldenrod City · section 210","211":"Goldenrod City · section 211","212":"Goldenrod City · section 212","213":"Goldenrod City · section 213","274":"Battle Tower · section 274"},names={...unused,76:'Goldenrod City',78:'Ecruteak City',272:'Battle Frontier · section 272',150:'Pokéathlon Dome · section 150'},keys=Object.keys(unused);
+ assert.equal(V.placeRows('Johto',names).length,4);assert.equal(V.placeRows('Sinnoh',names).length,Object.keys(names).length);
+ for(const id of keys){
+  assert.equal(V.resolvePlace(names,{name:names[id]},release,'Johto',{}),null);
+  // Existing exact deep link read remains supported, with selected section visible.
+  assert.equal(V.resolvePlace(names,{name:names[id],id,release},release,'Johto',{}),id);
+  assert.deepEqual(V.visibleAreaSections('Johto',names,['76',id],'76'),['76']);
+  assert.deepEqual(V.visibleAreaSections('Johto',names,['76',id],id),['76',id]);
+  assert.deepEqual(V.visibleAreaSections('Johto',names,['76',id],'76',[id]),['76',id]);
+  const restored={...names,[id]:'Reviewed new map '+id};
+  assert(V.placeRows('Johto',restored).some(r=>r.id===id));
+  assert.equal(V.resolvePlace(restored,{name:restored[id]},release,'Johto',{}),id);
+ }
+ assert.equal(V.resolvePlace(names,{name:'Jubilife City'},release,'Johto',{'Jubilife City':['82']}),null);
+ assert(!V.searchPlaces(V.placeRows('Johto',names),'Jubilife').length);
+ assert(V.placeRows('Johto',names).some(r=>r.id==='150')); // not disconnected; leave visible
+});
