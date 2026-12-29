@@ -7,7 +7,7 @@ test('acceptance inventory counts records rather than inferring a complete regio
  assert.equal(a.counts.cards.battles,476);assert.equal(a.counts.cards.interactions,787);
  assert.equal(a.counts.encounters.wildRows,1351);assert.equal(a.counts.encounters.grottos,20);
  assert.equal(a.counts.distinctAreaReferences,103);assert.equal(a.counts.secondaryAreaUnion,32);
- assert.equal(a.counts.observationRows,1943);assert.equal(a.counts.uniqueCandidateSourceUrls,97);
+ assert.equal(a.counts.observationRows,1943);assert.equal(a.counts.uniqueCandidateSourceUrls,101);
  assert.match(a.scope,/not a completeness denominator/);
 });
 test('all 33 original mandatory battle objectives have at least one explicit same-area candidate',()=>{
@@ -76,5 +76,14 @@ test('late cave original-record observations preserve floor labels without certi
  const selected=rows.filter(r=>r.type==='wild-pool'&&['unova2:giant-chasm','unova2:relic-castle','unova2:victory-road'].includes(r.area));
  assert.equal(selected.length,52);
  assert(selected.every(r=>r.sectionHint&&r.status==='not-verified'&&r.observations.length===0));
+ assert.equal(a.counts.walkingPathsVerified,0);
+});
+
+test('postgame encounter review exports room hints and flags original table conflicts, without production verification',()=>{
+ const selected=a.observationTemplate.rows.filter(r=>r.type==='wild-pool'&&['unova2:dragonspiral-tower','unova2:clay-tunnel','unova2:underground-ruins'].includes(r.area));
+ assert.equal(selected.length,20);
+ assert(selected.every(r=>r.sectionHint&&r.status==='not-verified'&&r.observations.length===0));
+ assert.match(a.gaps.encounterSourceConflicts,/Underground Ruins Boldore/);
+ assert.match(a.gaps.encounterSourceConflicts,/55\/40\/5/);
  assert.equal(a.counts.walkingPathsVerified,0);
 });

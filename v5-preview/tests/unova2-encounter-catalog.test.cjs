@@ -160,7 +160,7 @@ test('Clay, Wellspring and Striaton preserve separate original method pools and 
  assert.equal(get('clay-tunnel:pool:dust-cloud').entries.find(e=>e.species==='Excadrill').rate,75);
  assert.equal(get('wellspring-cave:pool:1f-b1f').entries.find(e=>e.species==='Boldore').rate,50);
  assert.equal(get('wellspring-cave:pool:dust-cloud').entries[0].rate,100);
- assert.equal(get('clay-tunnel:pool:fishing').entries.find(e=>e.species==='Poliwag').rate,70);
+ assert.equal(get('clay-tunnel:pool:fishing').entries.find(e=>e.species==='Poliwag').rate,60);
  assert.equal(get('wellspring-cave:pool:fishing').entries.find(e=>e.species==='Poliwag').rate,60);
  assert.equal(get('striaton-city:pool:surf').entries.find(e=>e.species==='Corphish').rate,30);
  assert.equal(get('striaton-city:pool:rippling-surf').entries.find(e=>e.species==='Crawdaunt').rate,10);
@@ -292,6 +292,35 @@ test('late cave references preserve original floors, discrete levels and repeata
  assert.equal(catalog.wildPools.filter(p=>p.area==='unova2:victory-road'&&p.sectionHint==='1F'&&p.method==='dust-cloud').length,0);
  assert.equal(catalog.wildPools.filter(p=>['unova2:giant-chasm','unova2:relic-castle','unova2:victory-road'].includes(p.area)&&p.sectionHint).length,52);
  for(const mutate of [x=>x.wildPools.find(p=>p.id===road('cave-3f-dust').id).sectionHint='1F',x=>x.staticEncounters.find(r=>r.species==='Volcarona').requirements.pop()]){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
+
+test('postgame cave rooms retain access, original slot bands and independent fishing methods',()=>{
+ const get=(a,p)=>catalog.wildPools.find(r=>r.id==='unova2:'+a+':pool:'+p);
+ const selected=catalog.wildPools.filter(p=>['unova2:dragonspiral-tower','unova2:clay-tunnel','unova2:underground-ruins'].includes(p.area));
+ assert.equal(selected.length,20);
+ assert(selected.every(p=>p.sectionHint&&p.requirements.includes('original-hall-of-fame')));
+ const tower=p=>get('dragonspiral-tower',p);
+ assert.equal(tower('entrance-dark').sectionHint,'Icirrus-side entrance');
+ assert.deepEqual(tower('entrance-dark').availableSeasons,['winter']);
+ assert.equal(tower('outside-dark').sectionHint,'Tower exterior');
+ assert.equal(tower('outside-dark').availableSeasons,undefined);
+ assert.equal(tower('1f').sectionHint,'1F');assert.equal(tower('2f').sectionHint,'2F');
+ assert.deepEqual(tower('2f').entries[0].levelBands.map(b=>b.rate),[40,20,20,20]);
+ const clay=p=>get('clay-tunnel',p),ruins=p=>get('underground-ruins',p);
+ assert.equal(clay('walking').sectionHint,'Entrance and rooms 2-3');
+ assert.equal(clay('surf').sectionHint,'Rooms 2-3 (water)');
+ assert.equal(ruins('walking').sectionHint,'Entrance, ruins and all three Regi chambers');
+ for(const pool of [clay('walking'),ruins('walking')]){
+  const boldore=pool.entries.find(e=>e.species==='Boldore');assert.deepEqual(boldore.levels,[54,56]);assert.deepEqual(boldore.levelBands.map(b=>b.rate),[20,10,5]);
+  for(const species of ['Nosepass','Lairon'])assert.deepEqual(pool.entries.find(e=>e.species===species).levelBands.map(b=>b.levels[0]),[55,57]);
+ }
+ for(const pool of [clay('dust-cloud'),ruins('dust')])assert.deepEqual(pool.entries.find(e=>e.species==='Excadrill').levelBands.map(b=>b.rate),[20,20,20,15]);
+ assert.deepEqual(clay('fishing').entries.map(e=>e.rate),[60,40,40]);
+ assert.deepEqual(clay('rippling-fishing').entries.map(e=>e.rate),[55,5,40,40]);
+ assert.deepEqual(clay('fishing').entries[0].levelBands,[{levels:[50,60],rate:40},{levels:[60,70],rate:20}]);
+ for(const mutate of [x=>delete x.wildPools.find(p=>p.id===tower('1f').id).requirements,x=>x.wildPools.find(p=>p.id===clay('fishing').id).source='clay-tunnel',x=>x.wildPools.find(p=>p.id===ruins('walking').id).sectionHint='Entrance only',x=>x.wildPools.find(p=>p.id===ruins('walking').id).entries.find(e=>e.species==='Boldore').levelBands[0].rate=30]){
   const x=copy();mutate(x);assert.throws(()=>validate(x));
  }
 });
