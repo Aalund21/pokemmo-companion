@@ -5,9 +5,9 @@ const a=buildAudit();
 test('acceptance inventory counts records rather than inferring a complete region',()=>{
  assert.equal(a.counts.story.steps,60);assert.equal(a.counts.story.links,72);
  assert.equal(a.counts.cards.battles,476);assert.equal(a.counts.cards.interactions,787);
- assert.equal(a.counts.encounters.wildRows,1236);assert.equal(a.counts.encounters.grottos,20);
+ assert.equal(a.counts.encounters.wildRows,1331);assert.equal(a.counts.encounters.grottos,20);
  assert.equal(a.counts.distinctAreaReferences,103);assert.equal(a.counts.secondaryAreaUnion,32);
- assert.equal(a.counts.observationRows,1867);assert.equal(a.counts.uniqueCandidateSourceUrls,87);
+ assert.equal(a.counts.observationRows,1903);assert.equal(a.counts.uniqueCandidateSourceUrls,87);
  assert.match(a.scope,/not a completeness denominator/);
 });
 test('all 33 original mandatory battle objectives have at least one explicit same-area candidate',()=>{
@@ -38,9 +38,9 @@ test('every observation is uniquely keyed with exact original source and no fabr
 });
 test('secondary candidates stay separate and overlap is counted only once',()=>{
  const secondary=a.areas.filter(r=>!r.storyArea);
- assert.equal(secondary.filter(r=>r.encounterSecondary).length,19);
+ assert.equal(secondary.filter(r=>r.encounterSecondary).length,24);
  assert.equal(secondary.filter(r=>r.cardSecondary).length,31);
- assert.equal(secondary.filter(r=>r.encounterSecondary&&r.cardSecondary).length,18);
+ assert.equal(secondary.filter(r=>r.encounterSecondary&&r.cardSecondary).length,23);
  assert(a.areas.find(r=>r.id==='unova2:nuvema-town').cardSecondary);
  assert(!a.areas.find(r=>r.id==='unova2:nuvema-town').storyArea);
  assert.match(a.gaps.withheldPool,/80%/);

@@ -3,10 +3,10 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {catalog,counts,validate}=require('../prerelease/unova2/encounter-catalog.cjs');
 const copy=()=>structuredClone(catalog);
 test('wild pools through the League approach, all twenty original Hidden Grottos, and static references remain offline',()=>{
- assert.deepEqual(counts,{wildPools:305,wildRows:1236,wildAreas:53,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:29,productionVerified:0});
+ assert.deepEqual(counts,{wildPools:336,wildRows:1331,wildAreas:59,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:29,productionVerified:0});
  assert(Object.isFrozen(catalog.grottos[0].entries[0]));
  const visited=new Set(catalog.grottos.map(p=>p.id));assert.equal(visited.size,20);
- assert.equal(catalog.extraAreas.length,19);
+ assert.equal(catalog.extraAreas.length,24);
 });
 test('seasonal and edition-specific encounter tables maintain independent 100% distributions',()=>{
  const route20=catalog.wildPools.find(p=>p.id==='unova2:route-20:pool:grass');
@@ -132,6 +132,40 @@ test('coastal and southeast pools distinguish originals, access, precise levels 
  assert(get('p2-laboratory:pool:rippling-fishing').entries.some(e=>e.species==='Qwilfish'));
  assert(!get('route-17:pool:rippling-fishing').entries.some(e=>e.species==='Qwilfish'));
  for(const mutate of [c=>delete c.wildPools.find(p=>p.id==='unova2:route-1:pool:dark-grass').requirements,c=>c.wildPools.find(p=>p.id==='unova2:route-14:pool:grass').requirements=['original-hall-of-fame'],c=>c.wildPools.find(p=>p.id==='unova2:route-15:pool:dark-grass').requirements.pop(),c=>c.wildPools.find(p=>p.id==='unova2:p2-laboratory:pool:fishing').source='route-17',c=>c.wildPools.find(p=>p.id==='unova2:route-14:pool:rippling-surf').entries.find(e=>e.species==='Basculin').form='Red-Striped']){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
+
+test('original wetland puddles freeze, but their separately sourced ponds retain their own water pools',()=>{
+ const get=id=>catalog.wildPools.find(p=>p.id==='unova2:'+id);
+ for(const a of ['route-8','moor-of-icirrus','icirrus-city']){
+  const p=get(a+':pool:puddle');assert.deepEqual(p.availableSeasons,['spring','summer','autumn']);
+  assert(p.entries.every(e=>e.rate.winter===0));assert.deepEqual(p.requirements,['original-hall-of-fame']);
+  assert.equal(p.entries.find(e=>e.species==='Karrablast'&&e.versions[0]==='B2').rate.spring,5);
+  assert.equal(p.entries.find(e=>e.species==='Shelmet'&&e.versions[0]==='W2').levels[0],57);
+  assert.equal(get(a+':pool:surf').availableSeasons,undefined);
+  assert.equal(get(a+':pool:rippling-fishing').entries.find(e=>e.species==='Whiscash').levels[0],60);
+ }
+ assert.equal(get('route-8:pool:surf').entries.find(e=>e.species==='Palpitoad').rate,30);
+ assert.equal(get('moor-of-icirrus:pool:surf').entries.find(e=>e.species==='Stunfisk').rate,100);
+ assert.equal(get('moor-of-icirrus:pool:rippling-surf').entries.find(e=>e.species==='Palpitoad').rate,30);
+ assert.equal(get('icirrus-city:pool:rippling-surf').entries.find(e=>e.species==='Stunfisk').rate,95);
+ for(const mutate of [c=>delete c.wildPools.find(p=>p.id==='unova2:route-8:pool:puddle').availableSeasons,c=>c.wildPools.find(p=>p.id==='unova2:route-8:pool:puddle').entries[0].rate.winter=15,c=>c.wildPools.find(p=>p.id==='unova2:icirrus-city:pool:surf').availableSeasons=['spring','summer','autumn'],c=>delete c.wildPools.find(p=>p.id==='unova2:moor-of-icirrus:pool:puddle').requirements]){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
+test('Clay, Wellspring and Striaton preserve separate original method pools and no trade-as-wild records',()=>{
+ const get=id=>catalog.wildPools.find(p=>p.id==='unova2:'+id);
+ assert.equal(get('clay-tunnel:pool:walking').entries.find(e=>e.species==='Boldore').rate,35);
+ assert.equal(get('clay-tunnel:pool:dust-cloud').entries.find(e=>e.species==='Excadrill').rate,75);
+ assert.equal(get('wellspring-cave:pool:1f-b1f').entries.find(e=>e.species==='Boldore').rate,50);
+ assert.equal(get('wellspring-cave:pool:dust-cloud').entries[0].rate,100);
+ assert.equal(get('clay-tunnel:pool:fishing').entries.find(e=>e.species==='Poliwag').rate,70);
+ assert.equal(get('wellspring-cave:pool:fishing').entries.find(e=>e.species==='Poliwag').rate,60);
+ assert.equal(get('striaton-city:pool:surf').entries.find(e=>e.species==='Corphish').rate,30);
+ assert.equal(get('striaton-city:pool:rippling-surf').entries.find(e=>e.species==='Crawdaunt').rate,10);
+ assert(!catalog.wildPools.some(p=>p.area==='unova2:accumula-town'));
+ for(const mutate of [c=>delete c.wildPools.find(p=>p.id==='unova2:clay-tunnel:pool:walking').requirements,c=>c.wildPools.find(p=>p.id==='unova2:wellspring-cave:pool:fishing').source='clay-tunnel',c=>c.wildPools.find(p=>p.id==='unova2:striaton-city:pool:rippling-surf').entries.find(e=>e.species==='Basculin').form='Red-Striped']){
   const x=copy();mutate(x);assert.throws(()=>validate(x));
  }
 });
