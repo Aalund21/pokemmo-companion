@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {catalog,counts,validate}=require('../prerelease/unova2/encounter-catalog.cjs');
 const copy=()=>structuredClone(catalog);
 test('wild pools through the League approach, all twenty original Hidden Grottos, and static references remain offline',()=>{
- assert.deepEqual(counts,{wildPools:336,wildRows:1331,wildAreas:59,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:29,productionVerified:0});
+ assert.deepEqual(counts,{wildPools:336,wildRows:1331,wildAreas:59,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:29,swarmEncounters:23,memoryLinkEncounters:14,habitatAreasWithPoolCandidates:57,productionVerified:0});
  assert(Object.isFrozen(catalog.grottos[0].entries[0]));
  const visited=new Set(catalog.grottos.map(p=>p.id));assert.equal(visited.size,20);
  assert.equal(catalog.extraAreas.length,24);
@@ -166,6 +166,44 @@ test('Clay, Wellspring and Striaton preserve separate original method pools and 
  assert.equal(get('striaton-city:pool:rippling-surf').entries.find(e=>e.species==='Crawdaunt').rate,10);
  assert(!catalog.wildPools.some(p=>p.area==='unova2:accumula-town'));
  for(const mutate of [c=>delete c.wildPools.find(p=>p.id==='unova2:clay-tunnel:pool:walking').requirements,c=>c.wildPools.find(p=>p.id==='unova2:wellspring-cave:pool:fishing').source='clay-tunnel',c=>c.wildPools.find(p=>p.id==='unova2:striaton-city:pool:rippling-surf').entries.find(e=>e.species==='Basculin').form='Red-Striped']){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
+
+test('original swarm overrides are mutually exclusive by edition and distinct from baseline pools',()=>{
+ const sw=catalog.swarmEncounters;
+ assert.equal(new Set(sw.map(r=>r.area)).size,19);
+ assert.deepEqual(catalog.swarmRules.remainingDistribution,'not-verified');
+ const find=(area,species)=>sw.find(r=>r.area==='unova2:'+area&&r.species===species);
+ for(const [area,b,w] of [['route-3','Volbeat','Illumise'],['route-6','Plusle','Minun'],['route-20','Sudowoodo','Mr. Mime'],['route-22','Ariados','Ledian']]){
+  assert.deepEqual(find(area,b).versions,['B2']);assert.deepEqual(find(area,w).versions,['W2']);
+ }
+ assert.equal(find('desert-resort','Hippowdon').method,'deep-sand');
+ assert.equal(find('reversal-mountain','Cacturne').sectionHint,'Outside');
+ assert.deepEqual(find('route-8','Quagsire').availableSeasons,['spring','summer','autumn']);
+ assert(sw.every(r=>r.rate===40&&r.rateBasis==='conditional-on-active-original-swarm'));
+ assert(!catalog.wildPools.some(p=>p.method==='swarm'));
+ for(const mutate of [c=>c.swarmEncounters.pop(),c=>c.swarmEncounters.find(r=>r.species==='Volbeat').versions=['W2'],c=>c.swarmEncounters.find(r=>r.species==='Quagsire').availableSeasons.push('winter'),c=>c.swarmEncounters[0].rate=100,c=>c.swarmRules.remainingDistribution='scale-all-other-species']){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
+test('original Memory Link candidates preserve one-time capture and separate story gift',()=>{
+ const nr=catalog.memoryLinkEncounters, rules=catalog.memoryLinkRules;
+ assert.equal(rules.ivEach,30);assert.equal(rules.shiny,'locked');assert.equal(rules.friendship,255);assert.equal(rules.repeat,'until-caught');assert.equal(rules.catchLimitEach,1);
+ assert.deepEqual(nr.map(r=>r.species).sort(),['Boldore','Darmanitan','Darumaka','Ferroseed','Joltik','Klink','Pidove','Purrloin','Sandile','Scraggy','Sigilyph','Timburr','Tympole','Woobat']);
+ assert.equal(nr.find(r=>r.species==='Woobat').level,55);assert.equal(nr.find(r=>r.species==='Darmanitan').level,35);
+ assert(nr.filter(r=>r.area==='unova2:pinwheel-forest').every(r=>r.sectionHint==='Outer area'));
+ assert.equal(rules.giftException,'unova2:rood-house:interaction:zorua');
+ assert(require('../prerelease/unova2/card-catalog.cjs').catalog.interactions.some(r=>r.id===rules.giftException&&r.kind==='gift'));
+ for(const mutate of [c=>c.memoryLinkRules.shiny='guaranteed',c=>c.memoryLinkRules.ivEach=31,c=>c.memoryLinkEncounters[0].rate=100,c=>c.memoryLinkEncounters[0].species='Zorua',c=>c.memoryLinkEncounters[0].requirements.pop(),c=>c.memoryLinkEncounters[0].ability='Moxie']){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
+test('original Habitat List area references reconcile without counting methods as complete',()=>{
+ const h=catalog.habitatReference;
+ assert.equal(h.areas.length,57);assert.equal(h.aliases['unova2:castelia-city'],'unova2:castelia-empty-lot');
+ assert.deepEqual(h.nonlistedAreaReferences,['unova2:nature-preserve','unova2:underground-ruins']);
+ for(const mutate of [c=>c.habitatReference.areas.pop(),c=>c.habitatReference.areas[0]='unova2:nature-preserve',c=>c.habitatReference.aliases['unova2:castelia-city']='unova2:castelia-sewers']){
   const x=copy();mutate(x);assert.throws(()=>validate(x));
  }
 });

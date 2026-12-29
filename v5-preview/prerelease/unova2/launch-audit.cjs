@@ -10,6 +10,7 @@ const groups=[
  ['story','areas','area',story],['story','links','link',story],['story','steps','objective',story],
  ['card','battles','battle',cards],['card','interactions','acquisition',cards],['card','services','service',cards],
  ['encounter','extraAreas','secondary-area',encounters],['encounter','wildPools','wild-pool',encounters],
+ ['encounter','swarmEncounters','swarm',encounters],['encounter','memoryLinkEncounters','memory-link',encounters],
  ['encounter','grottos','grotto',encounters],['encounter','staticEncounters','static',encounters]
 ];
 const battleKinds=new Set(['battle','gym','tournament-attempt','league-attempt','champion']);
@@ -24,6 +25,8 @@ const reviewFields={
  acquisition:['actor/landmark','item or species','quantity/cost and conditions','repeatability','exact pickup/interaction tile'],
  service:['actor/landmark','function','offers and price','availability and conditions'],
  'wild-pool':['area/section','method','season/time and requirements','species/form/levels','rates supported by official or in-game Dex evidence'],
+ swarm:['actual event availability','date/time and area','species/form and eligibility','encounter method and rate'],
+ 'memory-link':['actual feature availability','species and area','trigger and repeat rules','nature, IVs and shiny rule'],
  grotto:['actual location/access','regeneration behavior','species and item outcomes','rates supported by appropriate source'],
  static:['species/form and location','catchable or forced','prerequisites','repeat/return rules','actual held item or other mechanics']
 };
@@ -43,7 +46,7 @@ function buildAudit(){
  assert.equal(identities.liveRegionById('unova2'),null);
  for(const m of [story,cards,encounters])assert.equal(m.counts.productionVerified,0);
  const areas=new Map(),records=[],sourceUsage=new Map(),recordKeys=new Set();
- const ensure=id=>{assert(/^unova2:[a-z0-9-]+$/.test(id),'Invalid audit area '+id);if(!areas.has(id))areas.set(id,{id,label:label(id),storyArea:false,encounterSecondary:false,cardSecondary:false,counts:{area:0,link:0,objective:0,battle:0,acquisition:0,service:0,'secondary-area':0,'wild-pool':0,grotto:0,static:0},verifiedProduction:0});return areas.get(id);};
+ const ensure=id=>{assert(/^unova2:[a-z0-9-]+$/.test(id),'Invalid audit area '+id);if(!areas.has(id))areas.set(id,{id,label:label(id),storyArea:false,encounterSecondary:false,cardSecondary:false,counts:{area:0,link:0,objective:0,battle:0,acquisition:0,service:0,'secondary-area':0,'wild-pool':0,swarm:0,'memory-link':0,grotto:0,static:0},verifiedProduction:0});return areas.get(id);};
  for(const a of story.catalog.areas){const r=ensure(a.id);r.storyArea=true;r.label=a.label;}
  for(const a of encounters.catalog.extraAreas){const r=ensure(a.id);r.encounterSecondary=true;r.label=a.label;}
  for(const a of [...cards.catalog.battles,...cards.catalog.interactions,...cards.catalog.services])if(!ensure(a.area).storyArea)ensure(a.area).cardSecondary=true;
@@ -75,6 +78,7 @@ function buildAudit(){
   schemaVersion:1,region:'unova2',releaseState:'prerelease',activationAllowed:false,
   scope:'Original candidate inventory only; not a completeness denominator or a production checklist for players.',
   counts:{story:story.counts,cards:cards.counts,encounters:encounters.counts,distinctAreaReferences:areas.size,secondaryAreaUnion:[...areas.values()].filter(a=>!a.storyArea).length,mandatoryBattleObjectives:mandatoryBattles.length,mandatoryBattleObjectivesWithBattleOrStaticCandidate:mandatoryBattles.length-unlinked.length,objectiveDirectBattleOrStaticLinks:linked.size,observationRows:records.length,uniqueCandidateSourceUrls:sourceUsage.size,productionVerified:0,walkingPathsVerified:0},
+  habitatReference:{source:sourceFor(encounters.catalog,encounters.catalog.habitatReference.source),areasWithPoolCandidates:encounters.counts.habitatAreasWithPoolCandidates,scope:"Original listed area identity coverage only, not method completeness or PokeMMO verification.",nonlistedAreaReferences:encounters.catalog.habitatReference.nonlistedAreaReferences},
   ptsMilestones:story.catalog.ptsMilestones.map(s=>({...s,source:sourceFor(story.catalog,s.source)})),gates:releaseGates,
   gaps:{unlinkedBattleObjectives:unlinked.map(s=>s.id),withheldPool:'Abundant Shrine original rippling-fishing table accounts for only 80% per edition; missing 20% unverified.',route13:'Two original level ranges conflict between sources; production evidence needed.',secondaryContent:'Optional original areas, mechanics, shops, facilities, NPCs, items and encounters are not fully catalogued; zero production verification.',mapGeometry:'No exact walking paths, collision tiles, or current-game warps verified by this catalog.'},
   areas:[...areas.values()].sort((a,b)=>a.label.localeCompare(b.label)),objectives,
