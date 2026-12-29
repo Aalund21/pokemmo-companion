@@ -15,7 +15,10 @@ const secondaryAreaSources=Object.freeze({
  'unova2:dragonspiral-tower':'dragonspiral-tower','unova2:cave-of-being':'cave-of-being',
  'unova2:route-2':'route-2','unova2:route-3':'route-3','unova2:route-18':'route-18',
  'unova2:pinwheel-forest':'pinwheel-forest','unova2:wellspring-cave':'wellspring-cave',
- 'unova2:striaton-city':'striaton-city','unova2:accumula-town':['accumula-town','accumula-trades']
+ 'unova2:striaton-city':'striaton-city','unova2:accumula-town':['accumula-town','accumula-trades'],
+ 'unova2:route-1':'route-1','unova2:route-17':'route-17','unova2:p2-laboratory':'p2-laboratory',
+ 'unova2:plasma-frigate-p2':'plasma-frigate-p2','unova2:n-castle':['n-castle','n-teams'],
+ 'unova2:route-8':'route-8','unova2:moor-of-icirrus':'moor-of-icirrus','unova2:icirrus-city':'icirrus-city','unova2:tubeline-bridge':'tubeline-bridge'
 });
 const areaIds=new Set([...story.areas.map(a=>a.id),...Object.keys(secondaryAreaSources)]);
 const objectiveIds=new Map(story.steps.map(s=>[s.id,s]));
@@ -46,7 +49,17 @@ const extraSources={
  'wellspring-cave':'https://bulbapedia.bulbagarden.net/wiki/Wellspring_Cave',
  'striaton-city':'https://bulbapedia.bulbagarden.net/wiki/Striaton_City',
  'accumula-town':'https://bulbapedia.bulbagarden.net/wiki/Accumula_Town',
- 'accumula-trades':'https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_trade_Pok%C3%A9mon_in_Pok%C3%A9mon_Black_2_and_White_2'
+ 'accumula-trades':'https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_trade_Pok%C3%A9mon_in_Pok%C3%A9mon_Black_2_and_White_2',
+ 'route-1':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_1',
+ 'route-17':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_17',
+ 'p2-laboratory':'https://bulbapedia.bulbagarden.net/wiki/P2_Laboratory',
+ 'plasma-frigate-p2':'https://bulbapedia.bulbagarden.net/wiki/Plasma_Frigate',
+ 'n-castle':'https://bulbapedia.bulbagarden.net/wiki/N%27s_Castle',
+ 'n-teams':'https://www.serebii.net/black2white2/n.shtml',
+ 'route-8':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_8',
+ 'moor-of-icirrus':'https://bulbapedia.bulbagarden.net/wiki/Moor_of_Icirrus',
+ 'icirrus-city':'https://bulbapedia.bulbagarden.net/wiki/Icirrus_City',
+ 'tubeline-bridge':'https://bulbapedia.bulbagarden.net/wiki/Tubeline_Bridge'
 };
 const starters=['Snivy','Tepig','Oshawott'];
 const versions=r=>!Object.hasOwn(r,"versions")||Array.isArray(r.versions)&&r.versions.length>0&&r.versions.length<=2&&new Set(r.versions).size===r.versions.length&&r.versions.every(x=>["B2","W2"].includes(x));
@@ -70,6 +83,13 @@ function validate(c){
  }
  const restaurantIds=['cilan','chili','cress'].map(x=>'unova2:striaton-city:battle:restaurant-'+x);
  const dianaIds=['excadrill','hippowdon'].map(x=>'unova2:accumula-town:battle:diana-'+x);
+ const seasons=['spring','summer','autumn','winter'];
+ const castleFirst=['b2','w2'].map(x=>'unova2:n-castle:battle:n-first-'+x);
+ const castleSeason=seasons.map(x=>'unova2:n-castle:battle:n-rematch-'+x);
+ const triadFormats=['single','triple','rotation'];
+ const triadIds=triadFormats.map(x=>'unova2:icirrus-city:battle:shadow-triad-'+x);
+ const colressId='unova2:plasma-frigate-p2:battle:colress-rematch';
+ const seasonalIds=[...castleSeason,...triadIds];
  const ids=new Set(),battles=new Map(),gym=new Map(),elite=new Set(),champions=[],pwt=new Map();
  const identity=(r,category)=>{
   const prefix=r.area+':'+category+':';
@@ -84,15 +104,19 @@ function validate(c){
   if(r.source==='route-18')must(r.requirements?.includes('surf')&&r.requirements.filter(x=>['original-route-17-north','original-route-17-south'].includes(x)).length===1,'Ambiguous original Route 18 access');
   if(r.source==='bw2-trades')must(r.area==='unova2:humilau-city'&&r.id==='unova2:humilau-city:interaction:tangrowth-trade'&&category==='interaction','Wrong original trade identity');
   if(['pinwheel-forest','wellspring-cave','striaton-city','accumula-town','accumula-trades'].includes(r.source))must(r.area==='unova2:'+(r.source==='accumula-trades'?'accumula-town':r.source)&&r.requirements?.includes('original-hall-of-fame')&&!r.objective,'Wrong eastern original source or postgame access');
+  if(['route-1','route-17','p2-laboratory','plasma-frigate-p2','route-8','moor-of-icirrus','icirrus-city','tubeline-bridge'].includes(r.source))must(r.area==='unova2:'+r.source&&r.requirements?.includes('original-hall-of-fame')&&!r.objective,'Wrong postgame area identity');
+  if(r.source==='n-castle')must((r.area==='unova2:n-castle'||r.id==='unova2:nimbasa-city:service:n-ferris-wheel'&&category==='service')&&r.requirements?.includes('original-hall-of-fame')&&!r.objective,'Wrong N Castle source scope');
+  if(r.source==='n-teams')must(r.area==='unova2:n-castle'&&category==='battle'&&!r.objective,'Wrong original N battle area');
+  if(['unova2:route-17','unova2:p2-laboratory','unova2:plasma-frigate-p2'].includes(r.area))must(r.requirements?.includes('surf'),'Missing original coastal access');
   ids.add(r.id);
  };
  must(Array.isArray(c.battles)&&Array.isArray(c.interactions)&&Array.isArray(c.services),'Invalid collections');
  let partyVariants=0,partySlots=0;
  for(const b of c.battles){
-  exact(b,['id','area','name','role','source','mode','evidence','teams','objective','badge','specialty','badgeName','reward','rewardSource','attemptGroup','requirements','battleType','landmark','versions','rematch','round','pairedWith','pairMode','participantRole'],'battle');
+  exact(b,['id','area','name','role','source','mode','evidence','teams','objective','badge','specialty','badgeName','reward','rewardSource','attemptGroup','requirements','battleType','landmark','versions','rematch','round','pairedWith','pairMode','participantRole','sequenceGroup','sequenceIndex'],'battle');
   identity(b,'battle');battles.set(b.id,b);
   const roles=['gym-leader','elite-four','champion','rival','trainer','story-opponent','ally','tournament-opponent','facility-boss'];
-  must(roles.includes(b.role)&&b.mode===(b.role==='ally'?'story-ally':b.role==='facility-boss'?'original-facility-boss':restaurantIds.includes(b.id)?'original-daily-multi-participant':dianaIds.includes(b.id)?'original-trade-dependent-battle':'normal-first-battle')&&(!Object.hasOwn(b,'battleType')||['single','double','multi','rotation','triple','double-or-multi'].includes(b.battleType))&&(!Object.hasOwn(b,'landmark')||phrase(b.landmark))&&(!Object.hasOwn(b,'rematch')||b.role==='trainer'&&b.rematch==='on-reentry'),'Invalid mode or role');
+  must(roles.includes(b.role)&&b.mode===(b.role==='ally'?'story-ally':b.role==='facility-boss'?'original-facility-boss':restaurantIds.includes(b.id)?'original-daily-multi-participant':dianaIds.includes(b.id)?'original-trade-dependent-battle':seasonalIds.includes(b.id)?'original-seasonal-rematch':b.id===colressId?'original-postgame-rematch':'normal-first-battle')&&(!Object.hasOwn(b,'battleType')||['single','double','multi','rotation','triple','double-or-multi'].includes(b.battleType))&&(!Object.hasOwn(b,'landmark')||phrase(b.landmark))&&(!Object.hasOwn(b,'rematch')||b.role==='trainer'&&(b.rematch==='on-reentry'||seasonalIds.includes(b.id)&&b.rematch==='seasonal'||b.id===colressId&&b.rematch==='daily-after-first')),'Invalid mode or role');
   if(b.role==='facility-boss'){
    const edition=b.area==='unova2:black-tower'?'B2':b.area==='unova2:white-treehollow'?'W2':null;
    must(edition&&b.source==='benga'&&b.name==='Benga'&&b.versions?.join()===edition&&b.requirements?.includes('defeat-alder')&&b.requirements.includes('reach-area-10')&&!b.objective,'Invalid facility boss');
@@ -106,6 +130,20 @@ function validate(c){
    const kind=b.id.endsWith('excadrill')?'Excadrill':'Hippowdon';
    must(b.role==='trainer'&&b.source==='accumula-trades'&&b.name==='Lass Diana'&&b.requirements?.includes('trade-'+kind.toLowerCase()+'-to-diana')&&b.teams.any?.[0]?.species===kind&&b.teams.any[0].levelRule==='original-traded-level-below-65-then-65-else-plus-5-cap-100'&&b.teams.any.length===(kind==='Excadrill'?1:3),'Invalid original trade-dependent battle');
   }
+  if(castleFirst.includes(b.id)){
+   const ed=b.id.endsWith('b2')?'B2':'W2';
+   must(b.name==='N'&&b.role==='trainer'&&b.source==='n-teams'&&b.versions?.join()===ed&&b.teams.any?.length===1&&b.teams.any[0].species===(ed==='B2'?'Zekrom':'Reshiram')&&b.teams.any[0].level===70&&b.requirements?.includes('follow-victory-road-zoroark')&&!b.rematch,'Invalid first original N battle');
+  }
+  if(castleSeason.includes(b.id)){
+   const season=b.id.split('-').at(-1);
+   must(b.name==='N'&&b.role==='trainer'&&b.source==='n-teams'&&b.rematch==='seasonal'&&b.teams.any?.length===6&&b.requirements?.filter(x=>seasons.includes(x)).join()===season&&['n-dragon-caught','kyurem-battled','n-ferris-wheel-ride'].every(x=>b.requirements.includes(x))&&!b.versions,'Invalid original seasonal N battle');
+  }
+  if(b.id===colressId)must(b.name==='Colress'&&b.role==='trainer'&&b.source==='plasma-frigate-p2'&&b.rematch==='daily-after-first'&&b.teams.any?.length===6&&b.requirements?.includes('original-anchored-frigate')&&b.requirements.includes('original-ghetsis-defeated'),'Invalid anchored original Colress rematch');
+  if(triadIds.includes(b.id)){
+   const index=triadIds.indexOf(b.id);
+   must(b.name==='Shadow Triad'&&b.role==='trainer'&&b.rematch==='seasonal'&&b.battleType===triadFormats[index]&&b.sequenceIndex===index+1&&b.sequenceGroup==='unova2:icirrus-triad-season'&&b.teams.any?.length===3&&b.requirements?.includes('original-icirrus-triad-season-available')&&(index===0||b.requirements.includes('at-least-three-usable-pokemon')&&b.requirements.includes('complete-icirrus-triad-'+triadFormats[index-1])),'Invalid original seasonal Triad sequence');
+  }else must(!Object.hasOwn(b,'sequenceGroup')&&!Object.hasOwn(b,'sequenceIndex'),'Unexpected optional sequence');
+  if(b.id==='unova2:p2-laboratory:battle:scientist-dudley')must(b.requirements?.includes('show-fateful-encounter-genesect')&&b.teams.any?.length===2,'Invalid original Genesect event');
   if(b.objective)must(objectiveIds.get(b.objective)?.area===b.area,'Wrong area objective');
   exact(b.teams,['any',...starters],'teams');
   const keys=Object.keys(b.teams);
@@ -138,15 +176,30 @@ function validate(c){
   if(b.battleType==='double-or-multi'&&!pair)must(b.area==='unova2:reversal-mountain'&&b.role==='trainer'&&Object.values(b.teams).every(t=>t.length===4),'Invalid paired encounter');
  }
  for(const [id,p] of documentedPairs)must(battles.has(id)&&battles.get(p.other)?.pairedWith===id,'Incomplete reciprocal forest pair');
- for(const id of [...restaurantIds,...dianaIds])must(battles.has(id),'Missing original optional battle');
+ for(const id of [...restaurantIds,...dianaIds,...castleFirst,...seasonalIds,colressId])must(battles.has(id),'Missing original optional battle');
  must(gym.size===8&&elite.size===4&&['Shauntal','Grimsley','Caitlin','Marshal'].every(n=>elite.has(n))&&champions.join()==='Iris','Incomplete League/gym roster');
  must(pwt.size===3&&pwt.get(1)==='Hugh'&&pwt.get(2)==='Cheren'&&pwt.get(3)==='Colress','Incomplete first PWT');
- const tmLinks=new Set(),choices=new Map(),quizChoices=new Map(),kinds={gift:0,pickup:0,hidden:0,trade:0,choice:0,purchase:0};
+ const tmLinks=new Set(),choices=new Map(),quizChoices=new Map(),dailyAlternatives=new Map(),kinds={gift:0,pickup:0,hidden:0,trade:0,choice:0,purchase:0};
  for(const r of c.interactions){
-  exact(r,['id','area','name','kind','source','evidence','landmark','quantity','actor','requirements','options','cost','repeat','battle','versions','receivedHeldItem','exclusiveGroup','subject','pokemonLevel','pokemonAbility','shiny','price','guaranteedIV','egg'],'interaction');
+  exact(r,['id','area','name','kind','source','evidence','landmark','quantity','actor','requirements','options','cost','repeat','battle','versions','receivedHeldItem','exclusiveGroup','subject','pokemonLevel','pokemonAbility','shiny','price','guaranteedIV','egg','dailyGroup'],'interaction');
   identity(r,'interaction');
   must(Object.hasOwn(kinds,r.kind)&&phrase(r.landmark)&&count(r.quantity,99),'Invalid acquisition');
   kinds[r.kind]++;
+  if(r.dailyGroup){
+   const rules={
+    'unova2:route-8:weather-rock':{'Damp Rock':'morning','Heat Rock':'daytime','Smooth Rock':'evening','Icy Rock':'night'},
+    'unova2:icirrus-city:aha-quiz':{'Antidote':'quiz-correct','Parlyz Heal':'quiz-incorrect'}
+   };
+   const key=rules[r.dailyGroup]?.[r.name];
+   must(typeof key==='string'&&r.kind==='gift'&&r.repeat==='daily'&&r.requirements?.includes(key)&&r.area===(r.dailyGroup==='unova2:route-8:weather-rock'?'unova2:route-8':'unova2:icirrus-city')&&!dailyAlternatives.has(r.dailyGroup+':'+r.name),'Invalid shared daily reward');
+   dailyAlternatives.set(r.dailyGroup+':'+r.name,r.name);
+  }
+  if(r.area==='unova2:n-castle'&&['Dark Stone','Light Stone'].includes(r.name))must(r.kind==='gift'&&r.actor==='N'&&r.repeat==='once'&&r.versions?.join()===(r.name==='Dark Stone'?'B2':'W2')&&r.requirements?.includes('n-castle-battle-won'),'Invalid versioned castle stone');
+  if(r.area==='unova2:p2-laboratory'&&r.name.endsWith(' Drive')){
+   const ed=['Shock Drive','Burn Drive'].includes(r.name)?'B2':['Douse Drive','Chill Drive'].includes(r.name)?'W2':null;
+   must(ed&&r.kind==='gift'&&r.actor==='Scientist Dudley'&&r.versions?.join()===ed&&r.requirements?.includes('show-fateful-encounter-genesect')&&r.requirements.includes('defeat-p2-dudley')&&r.repeat==='once','Invalid original Dudley reward');
+  }
+  if(r.area==='unova2:plasma-frigate-p2')must(r.name==='Master Ball'&&r.kind==='gift'&&r.actor==='Colress'&&r.repeat==='once'&&r.requirements?.includes('defeat-p2-colress-first'),'Invalid original anchored-frigate one-time reward');
   if(r.source==='accumula-trades'){
    const first=r.id==='unova2:accumula-town:interaction:ambipom-trade',second=r.id==='unova2:accumula-town:interaction:alakazam-trade';
    must((first||second)&&r.kind==='trade'&&r.subject==='pokemon'&&r.actor==='Diana'&&r.name===(first?'Ambipom':'Alakazam')&&r.pokemonLevel===40&&r.pokemonAbility===(first?'Pickup':'Synchronize')&&r.cost?.name===(first?'Excadrill':'Hippowdon')&&r.cost.quantity===1&&r.receivedHeldItem===(first?'Sitrus Berry':'Lum Berry')&&r.repeat==='once'&&(first||r.requirements?.includes('defeat-diana-excadrill')),'Invalid original Accumula trade');
@@ -193,11 +246,12 @@ function validate(c){
  must(c.interactions.filter(r=>r.source==='benga').map(r=>r.name).sort().join()==='Dratini,Gible','Incomplete Benga gift pair');
  must(c.battles.filter(r=>r.role==='facility-boss').map(r=>r.area).sort().join()==='unova2:black-tower,unova2:white-treehollow','Incomplete Benga boss pair');
  must(tmLinks.size===8,'Missing gym reward');
+ must(dailyAlternatives.size===6,'Incomplete daily alternative inventory');
  must(quizChoices.size===3&&quizChoices.get('select-snivy')==='Grass Gem'&&quizChoices.get('select-tepig')==='Fire Gem'&&quizChoices.get('select-oshawott')==='Water Gem','Incomplete starter quiz choices');
  must(choices.size===3&&choices.get('select-snivy')==='Miracle Seed'&&choices.get('select-tepig')==='Charcoal'&&choices.get('select-oshawott')==='Mystic Water','Missing exclusive starter item');
  for(const r of c.services){
   exact(r,['id','area','name','source','evidence','landmark','actor','action','requirements','cost','repeat','offers'],'service');identity(r,'service');
-  must(phrase(r.landmark)&&phrase(r.actor)&&['heal-party','identify-hidden-power','relearn-move','forget-move','teach-ultimate-move','setup-avenue','teach-shard-move','trigger-guardian-dispersal','teach-draco-meteor','daycare-two-pokemon','start-wedding-bell-quest','ring-wedding-bell','select-restaurant-ally'].includes(r.action),'Invalid service');
+  must(phrase(r.landmark)&&phrase(r.actor)&&['heal-party','identify-hidden-power','relearn-move','forget-move','teach-ultimate-move','setup-avenue','teach-shard-move','trigger-guardian-dispersal','teach-draco-meteor','daycare-two-pokemon','start-wedding-bell-quest','ring-wedding-bell','select-restaurant-ally','n-ferris-wheel-ride','rate-friendship'].includes(r.action),'Invalid service');
   if(r.action==='relearn-move'){exact(r.cost,['name','quantity'],'service cost');must(r.cost.name==='Heart Scale'&&r.cost.quantity===1,'Invalid reminder cost');}else must(!Object.hasOwn(r,'cost'),'Unexpected service cost');
   if(r.action==='trigger-guardian-dispersal')must(r.area==='unova2:cave-of-being'&&r.actor==='Professor Juniper'&&r.requirements?.includes('waterfall'),'Invalid guardian scene');
   if(r.action==='teach-draco-meteor')must(r.area==='unova2:drayden-house'&&r.actor==='Drayden'&&r.requirements?.includes('original-hall-of-fame')&&r.requirements.includes('high-friendship-dragon'),'Invalid Draco Meteor tutor');
@@ -209,6 +263,8 @@ function validate(c){
    must(Array.isArray(r.offers)&&r.offers.length>0&&r.offers.length<=40,'Missing tutor offers');const seen=new Set();
    for(const o of r.offers){exact(o,['move','cost'],'tutor offer');exact(o.cost,['name','quantity'],'tutor cost');must(phrase(o.move)&&!seen.has(o.move)&&color&&o.cost.name===color&&[2,4,6,8,10,12].includes(o.cost.quantity),'Invalid tutor cost');seen.add(o.move);}
   }else must(!Object.hasOwn(r,'offers'),'Unexpected service offers');
+  if(r.action==='n-ferris-wheel-ride')must(r.area==='unova2:nimbasa-city'&&r.actor==='N'&&['n-dragon-caught','friday'].every(x=>r.requirements?.includes(x)),'Invalid original N Friday meeting');
+  if(r.action==='rate-friendship')must(r.area==='unova2:icirrus-city','Invalid original Icirrus friendship check');
   if(r.action==='select-restaurant-ally')must(r.area==='unova2:striaton-city'&&r.repeat==='daily','Invalid original restaurant service');
   else must(!Object.hasOwn(r,'repeat'),'Unverified service repeat');
  }

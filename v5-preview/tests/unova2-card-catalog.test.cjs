@@ -5,7 +5,7 @@ const {catalog,counts,validate}=require('../prerelease/unova2/card-catalog.cjs')
 const copy=()=>structuredClone(catalog);
 test('all eight normal gym teams and all five first League teams are distinct references',()=>{
  assert.equal(counts.gymLeaders,8);assert.equal(counts.leagueMembers,5);
- assert.equal(counts.battles,402);assert.equal(counts.partyVariants,420);assert.equal(counts.interactions,628);assert.equal(counts.productionVerified,0);
+ assert.equal(counts.battles,434);assert.equal(counts.partyVariants,452);assert.equal(counts.interactions,681);assert.equal(counts.productionVerified,0);
  assert.deepEqual(catalog.battles.filter(b=>b.role==='gym-leader').map(b=>b.name),['Cheren','Roxie','Burgh','Elesa','Clay','Skyla','Drayden','Marlon']);
  assert.equal(catalog.battles.find(b=>b.name==='Iris').teams.any.length,6);
  assert(Object.isFrozen(catalog.battles[0].teams.any[0]));
@@ -52,7 +52,7 @@ test('starter dependent item selection excludes repeatable free gifts',()=>{
  const c=copy();c.interactions.find(r=>r.exclusiveGroup==='unova2:castelia-city:starter-item').name='Charcoal';assert.throws(()=>validate(c));
 });
 test('services and trades retain original terms without becoming pickups or verified MMO mechanics',()=>{
- assert.equal(counts.services,23);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
+ assert.equal(counts.services,25);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
  const trades=catalog.interactions.filter(r=>r.kind==='trade'&&r.subject==='pokemon'&&r.area==='unova2:route-4');assert.equal(trades.length,2);assert.deepEqual(trades.map(x=>[x.versions[0],x.name,x.cost.name,x.repeat]),[['B2','Petilil','Cottonee','once'],['W2','Cottonee','Petilil','once']]);
  const c=copy();c.services.find(r=>r.action==='relearn-move').cost.quantity=0;assert.throws(()=>validate(c));
 });
@@ -215,4 +215,49 @@ test('Accumula starter alternatives and received trade Pokémon remain separate 
  const gems=catalog.interactions.filter(r=>r.exclusiveGroup==='unova2:accumula-town:starter-quiz');
  assert.deepEqual(gems.map(r=>r.name),['Grass Gem','Fire Gem','Water Gem']);
  const wrong=copy();wrong.interactions.find(r=>r.id===gems[0].id).name='Fire Gem';assert.throws(()=>validate(wrong));
+});
+
+test('coastal original routes and P2 Laboratory preserve Surf and event-specific versioned rewards',()=>{
+ const area=id=>catalog.interactions.filter(r=>r.area==='unova2:'+id);
+ assert.equal(catalog.battles.filter(r=>r.area==='unova2:route-1').length,6);
+ assert.equal(catalog.battles.filter(r=>r.area==='unova2:route-17').length,6);
+ assert.equal(area('route-1').length,7);assert.equal(area('route-17').length,6);
+ assert(area('route-17').every(r=>r.requirements.includes('surf')));
+ assert.deepEqual(area('route-17').filter(r=>r.name==='Blue Shard').map(r=>r.kind),['pickup','hidden']);
+ const drives=area('p2-laboratory').filter(r=>r.name.endsWith(' Drive'));
+ assert.deepEqual(drives.map(r=>[r.name,r.versions[0]]),[['Shock Drive','B2'],['Burn Drive','B2'],['Douse Drive','W2'],['Chill Drive','W2']]);
+ assert(drives.every(r=>r.requirements.includes('show-fateful-encounter-genesect')&&r.requirements.includes('defeat-p2-dudley')));
+ const c=copy();c.interactions.find(r=>r.id===drives[0].id).versions=['W2'];assert.throws(()=>validate(c));
+});
+test('anchored Colress rematch and first-win Master Ball are separate from the three story ship contexts',()=>{
+ const col=catalog.battles.find(b=>b.id==='unova2:plasma-frigate-p2:battle:colress-rematch');
+ assert.equal(col.rematch,'daily-after-first');assert(!col.objective);
+ assert.deepEqual(col.teams.any.map(p=>p.species),['Magneton','Rotom (Wash)','Metagross','Beheeyem','Magnezone','Klinklang']);
+ assert.deepEqual(col.teams.any.map(p=>p.level),[72,72,72,72,72,74]);
+ const reward=catalog.interactions.find(r=>r.area===col.area);assert.equal(reward.name,'Master Ball');assert.equal(reward.repeat,'once');
+ const c=copy();c.interactions.find(r=>r.id===reward.id).repeat='daily';assert.throws(()=>validate(c));
+});
+test('N first dragon battles, handed-over stones and four seasonal rematches are optional distinct identities',()=>{
+ const n=catalog.battles.filter(r=>r.area==='unova2:n-castle');
+ assert.equal(n.length,6);assert(n.every(r=>!r.objective));
+ assert.deepEqual(n.slice(0,2).map(r=>[r.versions[0],r.teams.any[0].species,r.teams.any[0].level]),[['B2','Zekrom',70],['W2','Reshiram',70]]);
+ const stones=catalog.interactions.filter(r=>r.area==='unova2:n-castle'&&r.kind==='gift');
+ assert.deepEqual(stones.map(r=>[r.versions[0],r.name]),[['B2','Dark Stone'],['W2','Light Stone']]);
+ const rem=n.filter(r=>r.rematch==='seasonal');assert.deepEqual(rem.map(r=>r.teams.any[0].species),['Politoed','Ninetales','Hippowdon','Abomasnow']);
+ assert(rem.every(r=>r.teams.any.length===6&&r.teams.any[0].level===77&&r.teams.any.slice(1).every(p=>p.level===75)));
+ assert.equal(catalog.services.find(r=>r.action==='n-ferris-wheel-ride').area,'unova2:nimbasa-city');
+ const c=copy();c.battles.find(r=>r.id===n[0].id).versions=['W2'];assert.throws(()=>validate(c));
+ const c2=copy();c2.battles.find(r=>r.id===rem[0].id).rematch='on-reentry';assert.throws(()=>validate(c2));
+});
+test('Icirrus regional gifts have shared daily alternatives; original Triad is an ordered seasonal optional activity',()=>{
+ const rocks=catalog.interactions.filter(r=>r.dailyGroup==='unova2:route-8:weather-rock');
+ assert.deepEqual(rocks.map(r=>[r.name,r.requirements.at(-1)]),[['Damp Rock','morning'],['Heat Rock','daytime'],['Smooth Rock','evening'],['Icy Rock','night']]);
+ assert.equal(catalog.interactions.filter(r=>r.dailyGroup==='unova2:icirrus-city:aha-quiz').length,2);
+ const triad=catalog.battles.filter(r=>r.sequenceGroup==='unova2:icirrus-triad-season');
+ assert.deepEqual(triad.map(r=>[r.sequenceIndex,r.battleType,r.teams.any.find(p=>p.level===67).species]),[[1,'single','Absol'],[2,'triple','Accelgor'],[3,'rotation','Banette']]);
+ assert(triad.every(r=>!r.objective&&r.rematch==='seasonal'));
+ assert(triad.slice(1).every(r=>r.requirements.includes('at-least-three-usable-pokemon')));
+ const moor=catalog.interactions.filter(r=>r.area==='unova2:moor-of-icirrus');assert.equal(moor.length,10);assert(moor.find(r=>r.name==='Green Shard').requirements.includes('surf-if-winter'));
+ const c=copy();c.battles.find(r=>r.sequenceIndex===2).sequenceIndex=1;assert.throws(()=>validate(c));
+ const c2=copy();delete c2.interactions.find(r=>r.id===rocks[0].id).dailyGroup;assert.throws(()=>validate(c2));
 });
