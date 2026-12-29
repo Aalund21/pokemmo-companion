@@ -109,3 +109,16 @@ test('blank production observations preserve original access predicates without 
  assert.match(a.gaps.encounterSourceConflicts,/Nature Preserve, Pinwheel Forest and Village Bridge/);
  assert.equal(a.counts.productionVerified,0);assert.equal(a.counts.walkingPathsVerified,0);
 });
+
+
+test('southeastern blank observations retain reviewed access and distinct room hints',()=>{
+ const rows=a.observationTemplate.rows,get=id=>rows.find(r=>r.candidateId===id);
+ const selected=rows.filter(r=>r.type==='wild-pool'&&['unova2:route-2','unova2:route-3','unova2:route-18','unova2:dreamyard'].includes(r.area));
+ assert.equal(selected.length,20);
+ assert(selected.every(r=>r.sectionHint&&r.candidateRequirements.includes('original-hall-of-fame')&&r.status==='not-verified'));
+ assert.deepEqual(get('unova2:route-18:pool:fishing').candidateRequirements,['original-hall-of-fame','original-super-rod','surf']);
+ assert.equal(get('unova2:dreamyard:pool:basement-dark').sectionHint,'Basement');
+ assert(get('unova2:dreamyard:static:latios').candidateRequirements.includes('cut'));
+ assert.match(a.gaps.encounterSourceConflicts,/Route 18 retains Finneon/);
+ assert.equal(a.counts.productionVerified,0);assert.equal(a.counts.walkingPathsVerified,0);
+});
