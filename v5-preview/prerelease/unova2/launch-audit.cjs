@@ -62,7 +62,7 @@ function buildAudit(){
    const usageKey=source.url;
    if(!sourceUsage.has(usageKey))sourceUsage.set(usageKey,{url:source.url,records:0,groups:new Set()});
    const usage=sourceUsage.get(usageKey);usage.records++;usage.groups.add(group);
-   records.push({auditId,type,area,candidateId:id,label:r.label||r.name||r.species||r.landmark||r.method||id,source, ...(type==='link'?{destination:r.to,mode:r.mode}:{}), ...(r.objective?{objective:r.objective}:{}),status:'not-verified',needed:reviewFields[type],observations:[]});
+   records.push({auditId,type,area,candidateId:id,label:r.label||r.name||r.species||r.landmark||r.method||id,source, ...(type==='link'?{destination:r.to,mode:r.mode}:{}), ...(r.objective?{objective:r.objective}:{}),...(r.sectionHint?{sectionHint:r.sectionHint}:{}),status:'not-verified',needed:reviewFields[type],observations:[]});
   }
  }
  const linked=new Map();

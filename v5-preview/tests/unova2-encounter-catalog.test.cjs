@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {catalog,counts,validate}=require('../prerelease/unova2/encounter-catalog.cjs');
 const copy=()=>structuredClone(catalog);
 test('wild pools through the League approach, all twenty original Hidden Grottos, and static references remain offline',()=>{
- assert.deepEqual(counts,{wildPools:338,wildRows:1350,wildAreas:59,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:29,swarmEncounters:23,memoryLinkEncounters:14,habitatAreasWithPoolCandidates:57,productionVerified:0});
+ assert.deepEqual(counts,{wildPools:339,wildRows:1351,wildAreas:59,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:29,swarmEncounters:23,memoryLinkEncounters:14,habitatAreasWithPoolCandidates:57,productionVerified:0});
  assert(Object.isFrozen(catalog.grottos[0].entries[0]));
  const visited=new Set(catalog.grottos.map(p=>p.id));assert.equal(visited.size,20);
  assert.equal(catalog.extraAreas.length,24);
@@ -239,6 +239,32 @@ test('missing dark grass and reconciled original fishing pool are explicit and s
  assert.deepEqual(fishing.entries.filter(e=>e.species==='Basculin').map(e=>[e.versions[0],e.form,e.rate]),[['B2','Blue-Striped',40],['W2','Red-Striped',40]]);
  assert.equal(fishing.entries.find(e=>e.species==='Seaking').rate,20);
  for(const mutate of [c=>c.wildPools.find(p=>p.id===fishing.id).entries.find(e=>e.species==='Basculin').rate=20,c=>c.wildPools.find(p=>p.id==='unova2:route-5:pool:grass').source='floccesy-ranch-crosscheck',c=>c.wildPools.find(p=>p.id===forest.id).source='abundant-shrine-crosscheck']){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
+
+test('cave floor encounter scopes and exact level sets agree with original area-specific evidence',()=>{
+ const get=(a,p)=>catalog.wildPools.find(r=>r.id==='unova2:'+a+':pool:'+p);
+ const c=p=>get('chargestone-cave',p);
+ assert.deepEqual(c('dust').entries[0].levels,[25,28]);
+ assert.deepEqual(c('basement-dust').entries[0].levels,[28,31]);
+ assert.equal(c('dust').sectionHint,'1F');
+ assert.equal(c('basement-dust').sectionHint,'B1F and B2F');
+ assert.equal(c('basement-dust').entries[0].rate,100);
+ for(const floor of ['b1f','b2f']){
+  assert.deepEqual(c(floor).entries.find(e=>e.species==='Joltik').levels,[28,31]);
+  assert.deepEqual(c(floor).entries.find(e=>e.species==='Klink').discreteLevels,[29,31]);
+ }
+ const r=p=>get('reversal-mountain',p);
+ assert.equal(r('main').sectionHint,'B1F Ranger chamber');
+ assert.match(r('entrances').sectionHint,/Heatran chamber/);
+ assert.equal(r('main').entries.find(e=>e.species==='Camerupt').rate,20);
+ assert.equal(r('entrances').entries.find(e=>e.species==='Camerupt').rate,5);
+ assert.deepEqual(r('main').entries.find(e=>e.species==='Boldore').discreteLevels,[32,34,35]);
+ assert.deepEqual(r('outside-grass').entries.find(e=>e.species==='Trapinch').discreteLevels,[32,34]);
+ assert.deepEqual(r('outside-dark').entries.find(e=>e.species==='Skarmory').discreteLevels,[36,38]);
+ assert.equal(get('mistralton-cave','walking').sectionHint,'1F-2F and Guidance Chamber (3F)');
+ for(const mutate of [x=>x.wildPools.splice(x.wildPools.findIndex(p=>p.id===c('basement-dust').id),1),x=>x.wildPools.find(p=>p.id===r('main').id).sectionHint='Any cave',x=>x.wildPools[0].sectionHint='Fake floor',x=>x.wildPools[0].source='chargestone-floor-dust']){
   const x=copy();mutate(x);assert.throws(()=>validate(x));
  }
 });

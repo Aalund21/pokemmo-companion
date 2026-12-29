@@ -5,9 +5,9 @@ const a=buildAudit();
 test('acceptance inventory counts records rather than inferring a complete region',()=>{
  assert.equal(a.counts.story.steps,60);assert.equal(a.counts.story.links,72);
  assert.equal(a.counts.cards.battles,476);assert.equal(a.counts.cards.interactions,787);
- assert.equal(a.counts.encounters.wildRows,1350);assert.equal(a.counts.encounters.grottos,20);
+ assert.equal(a.counts.encounters.wildRows,1351);assert.equal(a.counts.encounters.grottos,20);
  assert.equal(a.counts.distinctAreaReferences,103);assert.equal(a.counts.secondaryAreaUnion,32);
- assert.equal(a.counts.observationRows,1942);assert.equal(a.counts.uniqueCandidateSourceUrls,94);
+ assert.equal(a.counts.observationRows,1943);assert.equal(a.counts.uniqueCandidateSourceUrls,96);
  assert.match(a.scope,/not a completeness denominator/);
 });
 test('all 33 original mandatory battle objectives have at least one explicit same-area candidate',()=>{
@@ -59,4 +59,14 @@ test('special conditional encounters have own blank observations and original ha
  assert(a.areas.find(r=>r.id==='unova2:route-8').counts.swarm===1);
  assert(a.areas.find(r=>r.id==='unova2:desert-resort').counts['memory-link']===5);
  assert(rows.filter(r=>['swarm','memory-link'].includes(r.type)).every(r=>r.status==='not-verified'&&r.observations.length===0));
+});
+
+test('launch evidence retains reviewed original floor hints without certifying geometry',()=>{
+ const rows=a.observationTemplate.rows;
+ const get=id=>rows.find(r=>r.candidateId===id);
+ assert.equal(get('unova2:chargestone-cave:pool:dust').sectionHint,'1F');
+ assert.equal(get('unova2:chargestone-cave:pool:basement-dust').sectionHint,'B1F and B2F');
+ assert.equal(get('unova2:reversal-mountain:pool:main').sectionHint,'B1F Ranger chamber');
+ assert.equal(get('unova2:chargestone-cave:pool:basement-dust').status,'not-verified');
+ assert.equal(a.counts.walkingPathsVerified,0);
 });
