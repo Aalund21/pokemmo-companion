@@ -45,7 +45,7 @@ test('water availability, postgame rod, and original shadow outcome rates remain
  assert.deepEqual(get('route-20:pool:surf').entries.find(e=>e.species==='Basculin').levels,[7,15]);
  assert.equal(get('floccesy-ranch:pool:rippling-surf').entries.find(e=>e.species==='Marill').rate,30);
  assert.deepEqual(get('route-11:pool:fishing').entries.find(e=>e.species==='Basculin').levels,[40,50]);
- for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,['original-hall-of-fame','original-super-rod',...(['unova2:seaside-cave','unova2:route-17','unova2:route-18','unova2:p2-laboratory'].includes(p.area)?['surf']:p.area==='unova2:nature-preserve'?['original-permit','original-mistralton-flight']:p.area==='unova2:abundant-shrine'?['surf','waterfall']:p.area==='unova2:relic-passage'?['original-quake-badge']:[])]);
+ for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,['original-hall-of-fame','original-super-rod',...(['unova2:seaside-cave','unova2:route-17','unova2:route-18','unova2:p2-laboratory'].includes(p.area)?['surf']:p.area==='unova2:nature-preserve'?['original-permit','original-mistralton-flight']:p.area==='unova2:abundant-shrine'?['surf','waterfall']:p.area==='unova2:relic-passage'?['original-quake-badge']:p.area==='unova2:route-23'?['original-ghetsis-defeated']:[])]);
  const shadow=get('driftveil-drawbridge:pool:shadow');
  assert.equal(shadow.entries[0].rate,100);assert.equal(catalog.bridgeShadowRules.pokemonRate,20);
  assert.equal(catalog.bridgeShadowRules.itemRate,80);assert.equal(catalog.bridgeShadowRules.prettyWingGivenItemRate,10);
@@ -456,5 +456,39 @@ test('opening-region pools distinguish early access, seasons and the later Relic
  c=>c.wildPools.find(p=>p.id==='unova2:virbank-complex:pool:outer-grass').sectionHint='Interior grass',
  c=>c.wildPools.find(p=>p.id==='unova2:relic-passage:pool:middle-walking').source='bw2-8',
  c=>delete c.grottos.find(p=>p.area==='unova2:floccesy-ranch').requirements
+ ]){const x=copy();mutate(x);assert.throws(()=>validate(x));}
+});
+
+test('late-route candidates preserve exact seasonal levels, discrete levels and Route 23 access',()=>{
+ const get=(a,m)=>catalog.wildPools.find(p=>p.area==='unova2:'+a&&p.method===m);
+ const areas=['route-6','route-7','route-9','route-12','route-21','route-22','route-23','undella-town','undella-bay','humilau-city'];
+ const selected=catalog.wildPools.filter(p=>areas.includes(p.area.slice(7)));
+ assert.equal(selected.length,46);assert(selected.every(p=>p.sectionHint&&p.source===p.area.slice(7)));
+ for(const [method,base] of [['grass',30],['dark-grass',33]]){
+  const entries=get('route-7',method).entries,find=s=>entries.find(e=>e.species===s);
+  for(const [name,offset] of [['Tranquill',0],['Watchog',1]]) {
+   const levels=[base+offset,base+offset+2];assert.deepEqual(find(name).discreteLevels,levels);
+   assert.deepEqual(find(name).seasonLevels,{spring:levels,summer:levels,autumn:levels,winter:[levels[0]]});
+  }
+  assert.deepEqual(find('Cubchoo').discreteLevels,[base,base+3]);
+  assert.deepEqual(find('Zebstrika').discreteLevels,[base+1,base+3]);
+ }
+ for(const [area,species,grass,dark] of [['route-12','Roselia',[35,37],[39,41]],['route-22','Mienfoo',[39,42],[44,47]],['route-22','Marill',[40,42],[45,47]],['route-23','Bouffalant',[49,51],[54,56]]]){
+  assert.deepEqual(get(area,'grass').entries.find(e=>e.species===species).discreteLevels,grass);
+  assert.deepEqual(get(area,'dark-grass').entries.find(e=>e.species===species).discreteLevels,dark);
+ }
+ for(const p of selected.filter(p=>p.area==='unova2:route-23'))assert.deepEqual(p.requirements,[...(p.method.includes('fishing')?['original-hall-of-fame','original-super-rod']:[]),'original-ghetsis-defeated']);
+ assert.deepEqual(catalog.grottos.find(r=>r.area==='unova2:route-23').requirements,['original-ghetsis-defeated']);
+ assert.deepEqual(catalog.staticEncounters.find(r=>r.species==='Terrakion').requirements,['original-wave-badge']);
+ assert.deepEqual(catalog.staticEncounters.find(r=>r.area==='unova2:route-23'&&r.kind==='fake-item').requirements,['original-ghetsis-defeated']);
+ assert.deepEqual(get('undella-bay','surf').entries.find(e=>e.species==='Spheal').rate,{spring:0,summer:0,autumn:0,winter:30});
+ for(const mutate of [
+ c=>c.wildPools.find(p=>p.id==='unova2:route-7:pool:grass').entries[0].seasonLevels.winter=[31],
+ c=>delete c.wildPools.find(p=>p.id==='unova2:route-7:pool:grass').entries[0].seasonLevels.autumn,
+ c=>c.wildPools.find(p=>p.id==='unova2:route-7:pool:grass').entries[0].seasonLevels.spring=[],
+ c=>delete c.wildPools.find(p=>p.id==='unova2:route-23:pool:grass').requirements,
+ c=>delete c.grottos.find(p=>p.area==='unova2:route-23').requirements,
+ c=>delete c.staticEncounters.find(r=>r.species==='Terrakion').requirements,
+ c=>delete c.staticEncounters.find(r=>r.area==='unova2:route-23'&&r.kind==='fake-item').requirements
  ]){const x=copy();mutate(x);assert.throws(()=>validate(x));}
 });
