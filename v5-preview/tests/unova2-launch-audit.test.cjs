@@ -122,3 +122,13 @@ test('southeastern blank observations retain reviewed access and distinct room h
  assert.match(a.gaps.encounterSourceConflicts,/Route 18 retains Finneon/);
  assert.equal(a.counts.productionVerified,0);assert.equal(a.counts.walkingPathsVerified,0);
 });
+
+test('eastern original encounter observations preserve scoped access and sources as unverified candidates',()=>{
+ const rows=a.observationTemplate.rows,get=id=>rows.find(r=>r.candidateId===id);
+ const selected=rows.filter(r=>r.type==='wild-pool'&&['unova2:abundant-shrine','unova2:route-11','unova2:route-13','unova2:route-14','unova2:route-15','unova2:route-16'].includes(r.area));
+ assert.equal(selected.length,34);assert(selected.every(r=>r.sectionHint&&r.status==='not-verified'&&r.source.kind==='mainline'));
+ assert.deepEqual(get('unova2:abundant-shrine:pool:fishing').candidateRequirements,['original-hall-of-fame','original-super-rod','surf','waterfall']);
+ assert.equal(get('unova2:route-13:pool:dark-grass').sectionHint,'Offshore island dark grass');
+ assert.match(a.gaps.encounterSourceConflicts,/Route 11 ordinary fishing W2/);
+ assert.equal(a.counts.productionVerified,0);assert.equal(a.counts.walkingPathsVerified,0);
+});

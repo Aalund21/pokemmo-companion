@@ -45,7 +45,7 @@ test('water availability, postgame rod, and original shadow outcome rates remain
  assert.deepEqual(get('route-20:pool:surf').entries.find(e=>e.species==='Basculin').levels,[7,15]);
  assert.equal(get('floccesy-ranch:pool:rippling-surf').entries.find(e=>e.species==='Marill').rate,30);
  assert.deepEqual(get('route-11:pool:fishing').entries.find(e=>e.species==='Basculin').levels,[40,50]);
- for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,['original-hall-of-fame','original-super-rod',...(['unova2:seaside-cave','unova2:route-17','unova2:route-18','unova2:p2-laboratory'].includes(p.area)?['surf']:p.area==='unova2:nature-preserve'?['original-permit','original-mistralton-flight']:[])]);
+ for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,['original-hall-of-fame','original-super-rod',...(['unova2:seaside-cave','unova2:route-17','unova2:route-18','unova2:p2-laboratory'].includes(p.area)?['surf']:p.area==='unova2:nature-preserve'?['original-permit','original-mistralton-flight']:p.area==='unova2:abundant-shrine'?['surf','waterfall']:[])]);
  const shadow=get('driftveil-drawbridge:pool:shadow');
  assert.equal(shadow.entries[0].rate,100);assert.equal(catalog.bridgeShadowRules.pokemonRate,20);
  assert.equal(catalog.bridgeShadowRules.itemRate,80);assert.equal(catalog.bridgeShadowRules.prettyWingGivenItemRate,10);
@@ -399,5 +399,27 @@ test('southeastern postgame grass, river and island access gates remain original
  assert(catalog.swarmEncounters.find(r=>r.area==='unova2:route-18').requirements.includes('surf'));
  for(const mutate of [c=>delete c.wildPools.find(p=>p.id===get('route-2','grass').id).requirements,c=>c.wildPools.find(p=>p.id===get('route-18','fishing').id).requirements.pop(),c=>c.wildPools.find(p=>p.id===get('p2-laboratory','rippling-fishing').id).requirements.pop(),c=>c.wildPools.find(p=>p.id===get('dreamyard','basement-dark').id).sectionHint='Ruins',c=>c.staticEncounters.find(r=>r.species==='Latias').requirements.pop(),c=>delete c.grottos.find(r=>r.area==='unova2:route-18').levelNote,c=>c.swarmEncounters.find(r=>r.area==='unova2:route-18').requirements.pop()]){
   const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
+
+test('eastern routes and shrine retain exact original access scopes without inventing a universal postgame gate',()=>{
+ const get=(a,m)=>catalog.wildPools.find(p=>p.area==='unova2:'+a&&p.method===m);
+ const areas=['abundant-shrine','route-11','route-13','route-14','route-15','route-16'];
+ const selected=catalog.wildPools.filter(p=>areas.includes(p.area.slice(7)));
+ assert.equal(selected.length,34);assert(selected.every(p=>p.sectionHint&&(p.source===p.area.slice(7)||p.source==='abundant-shrine-crosscheck')));
+ for(const p of selected.filter(p=>p.area==='unova2:abundant-shrine'))assert.deepEqual(p.requirements,[...(p.method.includes('fishing')?['original-hall-of-fame','original-super-rod']:[]),'surf','waterfall']);
+ for(const [a,requirements] of [['route-11',['surf','waterfall']],['route-13',['surf']],['route-15',['original-hall-of-fame','strength']],['route-16',['strength']]])assert.deepEqual(get(a,'dark-grass').requirements,requirements);
+ for(const a of ['route-11','route-13','route-14','route-16'])assert.equal(get(a,'grass').requirements,undefined);
+ assert.equal(get('route-14','dark-grass').requirements,undefined);
+ for(const [method,levels] of [['grass',[[34,36,37],[34,36,37],[35,37]]],['dark-grass',[[38,40,41],[38,40,41],[39,41]]]])assert.deepEqual(['Tangela','Pelipper','Absol'].map(s=>get('route-13',method).entries.find(e=>e.species===s).discreteLevels),levels);
+ assert(catalog.grottos.filter(p=>p.area==='unova2:abundant-shrine').every(p=>JSON.stringify(p.requirements)==='["surf","waterfall"]'));
+ assert.deepEqual(catalog.swarmEncounters.find(p=>p.area==='unova2:abundant-shrine').requirements,['original-national-dex','original-hall-of-fame','active-swarm','surf','waterfall']);
+ for(const mutate of [c=>delete c.wildPools.find(p=>p.id==='unova2:abundant-shrine:pool:grass').requirements,c=>c.wildPools.find(p=>p.id==='unova2:route-13:pool:dark-grass').sectionHint='Main route',c=>delete c.wildPools.find(p=>p.id==='unova2:route-16:pool:dark-grass').requirements,c=>c.wildPools.find(p=>p.id==='unova2:route-11:pool:grass').requirements=['original-hall-of-fame'],c=>c.grottos.find(p=>p.area==='unova2:abundant-shrine').requirements=['surf'],c=>c.swarmEncounters.find(p=>p.area==='unova2:abundant-shrine').requirements.pop()]){const x=copy();mutate(x);assert.throws(()=>validate(x));}
+});
+
+test('all three original Swords of Justice retry after fleeing or defeat at a higher level',()=>{
+ for(const [species,area] of [['Cobalion','route-13'],['Virizion','route-11'],['Terrakion','route-22']]){
+  const r=catalog.staticEncounters.find(r=>r.species===species);assert.equal(r.source,area);assert.equal(r.level,45);assert.equal(r.returnLevel,65);assert.equal(r.repeat,'after-flee-or-defeat-and-champion-higher-level');
+  const x=copy();x.staticEncounters.find(r=>r.species===species).repeat='after-defeat-and-champion';assert.throws(()=>validate(x));
  }
 });
