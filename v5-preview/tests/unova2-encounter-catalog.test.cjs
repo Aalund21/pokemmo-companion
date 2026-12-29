@@ -3,10 +3,10 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {catalog,counts,validate}=require('../prerelease/unova2/encounter-catalog.cjs');
 const copy=()=>structuredClone(catalog);
 test('wild pools through the League approach, all twenty original Hidden Grottos, and static references remain offline',()=>{
- assert.deepEqual(counts,{wildPools:278,wildRows:1140,wildAreas:48,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:29,productionVerified:0});
+ assert.deepEqual(counts,{wildPools:305,wildRows:1236,wildAreas:53,grottos:20,grottoRows:75,grottoItemRows:31,staticEncounters:29,productionVerified:0});
  assert(Object.isFrozen(catalog.grottos[0].entries[0]));
  const visited=new Set(catalog.grottos.map(p=>p.id));assert.equal(visited.size,20);
- assert.equal(catalog.extraAreas.length,14);
+ assert.equal(catalog.extraAreas.length,19);
 });
 test('seasonal and edition-specific encounter tables maintain independent 100% distributions',()=>{
  const route20=catalog.wildPools.find(p=>p.id==='unova2:route-20:pool:grass');
@@ -110,4 +110,28 @@ test('authenticated HTTP and Docker exclude encounter reference inventory',async
  t.after(()=>{server.closeAllConnections();return new Promise(resolve=>server.close(resolve))});
  const origin='http://127.0.0.1:'+server.address().port,headers={Authorization:'Basic '+Buffer.from('beta:'+password).toString('base64')};
  for(const p of ['/prerelease/unova2/encounter-catalog.json','/prerelease/unova2/encounter-catalog.cjs','/api/unova2-map/current/encounters'])assert.equal((await fetch(origin+p,{headers})).status,404,p);
+});
+
+test('coastal and southeast pools distinguish originals, access, precise levels and separate fishing tables',()=>{
+ const get=id=>catalog.wildPools.find(p=>p.id==='unova2:'+id);
+ for(const [area,count] of [['route-1',7],['route-14',7],['route-15',3],['route-17',4],['p2-laboratory',6]])assert.equal(catalog.wildPools.filter(p=>p.area==='unova2:'+area).length,count);
+ assert.deepEqual(get('route-1:pool:dark-grass').requirements,['original-hall-of-fame','surf']);
+ assert.deepEqual(get('route-1:pool:grass').entries.find(e=>e.species==='Watchog').discreteLevels,[56,58,59]);
+ assert.equal(get('route-1:pool:rippling-fishing').entries.find(e=>e.species==='Milotic').rate,5);
+ assert.equal(get('route-14:pool:grass').requirements,undefined);
+ const golduck=get('route-14:pool:dark-grass').entries.filter(e=>e.species==='Golduck');
+ assert.deepEqual(golduck.map(e=>[e.versions,e.levels]),[[['B2'],[37,39]],[['W2'],[38,39]]]);
+ assert.deepEqual(golduck[0].discreteLevels,[37,39]);
+ assert.deepEqual(get('route-14:pool:surf').entries[0].levels,[16,40]);
+ assert.deepEqual(get('route-15:pool:dark-grass').requirements,['original-hall-of-fame','strength']);
+ assert.deepEqual(get('route-15:pool:grass').entries.find(e=>e.species==='Sawk').versions,['B2']);
+ assert.deepEqual(get('route-15:pool:rustling-grass').entries.find(e=>e.species==='Sawk').versions,['W2']);
+ assert.equal(get('route-17:pool:fishing').entries.find(e=>e.species==='Horsea').rate,40);
+ assert.equal(get('p2-laboratory:pool:fishing').entries.find(e=>e.species==='Horsea').rate,55);
+ assert.deepEqual(get('p2-laboratory:pool:grass').requirements,['original-hall-of-fame','surf']);
+ assert(get('p2-laboratory:pool:rippling-fishing').entries.some(e=>e.species==='Qwilfish'));
+ assert(!get('route-17:pool:rippling-fishing').entries.some(e=>e.species==='Qwilfish'));
+ for(const mutate of [c=>delete c.wildPools.find(p=>p.id==='unova2:route-1:pool:dark-grass').requirements,c=>c.wildPools.find(p=>p.id==='unova2:route-14:pool:grass').requirements=['original-hall-of-fame'],c=>c.wildPools.find(p=>p.id==='unova2:route-15:pool:dark-grass').requirements.pop(),c=>c.wildPools.find(p=>p.id==='unova2:p2-laboratory:pool:fishing').source='route-17',c=>c.wildPools.find(p=>p.id==='unova2:route-14:pool:rippling-surf').entries.find(e=>e.species==='Basculin').form='Red-Striped']){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
 });
