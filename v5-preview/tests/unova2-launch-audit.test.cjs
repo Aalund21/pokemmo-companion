@@ -7,7 +7,7 @@ test('acceptance inventory counts records rather than inferring a complete regio
  assert.equal(a.counts.cards.battles,476);assert.equal(a.counts.cards.interactions,787);
  assert.equal(a.counts.encounters.wildRows,1351);assert.equal(a.counts.encounters.grottos,20);
  assert.equal(a.counts.distinctAreaReferences,103);assert.equal(a.counts.secondaryAreaUnion,32);
- assert.equal(a.counts.observationRows,1943);assert.equal(a.counts.uniqueCandidateSourceUrls,96);
+ assert.equal(a.counts.observationRows,1943);assert.equal(a.counts.uniqueCandidateSourceUrls,97);
  assert.match(a.scope,/not a completeness denominator/);
 });
 test('all 33 original mandatory battle objectives have at least one explicit same-area candidate',()=>{
@@ -68,5 +68,13 @@ test('launch evidence retains reviewed original floor hints without certifying g
  assert.equal(get('unova2:chargestone-cave:pool:basement-dust').sectionHint,'B1F and B2F');
  assert.equal(get('unova2:reversal-mountain:pool:main').sectionHint,'B1F Ranger chamber');
  assert.equal(get('unova2:chargestone-cave:pool:basement-dust').status,'not-verified');
+ assert.equal(a.counts.walkingPathsVerified,0);
+});
+
+test('late cave original-record observations preserve floor labels without certifying walking paths',()=>{
+ const rows=a.observationTemplate.rows;
+ const selected=rows.filter(r=>r.type==='wild-pool'&&['unova2:giant-chasm','unova2:relic-castle','unova2:victory-road'].includes(r.area));
+ assert.equal(selected.length,52);
+ assert(selected.every(r=>r.sectionHint&&r.status==='not-verified'&&r.observations.length===0));
  assert.equal(a.counts.walkingPathsVerified,0);
 });

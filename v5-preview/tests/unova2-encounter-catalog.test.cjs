@@ -268,3 +268,30 @@ test('cave floor encounter scopes and exact level sets agree with original area-
   const x=copy();mutate(x);assert.throws(()=>validate(x));
  }
 });
+
+test('late cave references preserve original floors, discrete levels and repeatable encounter gates',()=>{
+ const get=(a,p)=>catalog.wildPools.find(r=>r.id==='unova2:'+a+':pool:'+p);
+ const relic=p=>get('relic-castle',p),chasm=p=>get('giant-chasm',p),road=p=>get('victory-road',p);
+ assert.deepEqual(relic('b1f').entries.find(e=>e.species==='Sandshrew').levels,[19,20]);
+ assert.equal(relic('b1f').sectionHint,'B1F');
+ assert.equal(relic('volcarona-room').entries[0].species,'Baltoy');
+ assert.equal(relic('volcarona-room').sectionHint,'Volcarona room');
+ assert.deepEqual(catalog.staticEncounters.find(r=>r.species==='Volcarona').requirements,['relic-passage-access','original-quake-badge']);
+ assert.deepEqual(chasm('route-13-entrance-grass').entries.find(e=>e.species==='Clefairy').discreteLevels,[45,47]);
+ assert.deepEqual(chasm('crater-dark').entries.find(e=>e.species==='Ditto').discreteLevels,[50,52]);
+ for(const p of ['outer-cave','inner-cave'])assert.deepEqual(chasm(p).entries.find(e=>e.species==='Piloswine').discreteLevels,[44,46]);
+ assert.equal(chasm('outer-dust').sectionHint,'Main cave');assert.equal(chasm('inner-dust').sectionHint,'Cave depths');
+ assert.equal(road('cave-2f-dust').entries.find(e=>e.species==='Excadrill').levels[0],41);
+ assert.equal(road('cave-2f-back-dust').entries.find(e=>e.species==='Excadrill').levels[0],47);
+ assert.equal(road('cave-3f-dust').sectionHint,'3F (both rooms)');
+ assert.equal(road('cave-4f-dust').sectionHint,'4F');
+ assert.equal(road('cave-1f-rippling-surf').entries.find(e=>e.species==='Azumarill').levels[1],50);
+ assert.equal(road('cave-2f-back-rippling-surf').entries.find(e=>e.species==='Azumarill').levels[1],70);
+ assert.equal(road('river-valley-rippling-fishing').entries.find(e=>e.species==='Politoed').rate,5);
+ assert.equal(catalog.wildPools.filter(p=>p.area==='unova2:relic-castle'&&p.method==='dust-cloud').length,0);
+ assert.equal(catalog.wildPools.filter(p=>p.area==='unova2:victory-road'&&p.sectionHint==='1F'&&p.method==='dust-cloud').length,0);
+ assert.equal(catalog.wildPools.filter(p=>['unova2:giant-chasm','unova2:relic-castle','unova2:victory-road'].includes(p.area)&&p.sectionHint).length,52);
+ for(const mutate of [x=>x.wildPools.find(p=>p.id===road('cave-3f-dust').id).sectionHint='1F',x=>x.staticEncounters.find(r=>r.species==='Volcarona').requirements.pop()]){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
