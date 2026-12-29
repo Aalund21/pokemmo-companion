@@ -45,7 +45,7 @@ test('water availability, postgame rod, and original shadow outcome rates remain
  assert.deepEqual(get('route-20:pool:surf').entries.find(e=>e.species==='Basculin').levels,[7,15]);
  assert.equal(get('floccesy-ranch:pool:rippling-surf').entries.find(e=>e.species==='Marill').rate,30);
  assert.deepEqual(get('route-11:pool:fishing').entries.find(e=>e.species==='Basculin').levels,[40,50]);
- for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,['original-hall-of-fame','original-super-rod']);
+ for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,p.area==='unova2:seaside-cave'?['original-hall-of-fame','original-super-rod','surf']:['original-hall-of-fame','original-super-rod']);
  const shadow=get('driftveil-drawbridge:pool:shadow');
  assert.equal(shadow.entries[0].rate,100);assert.equal(catalog.bridgeShadowRules.pokemonRate,20);
  assert.equal(catalog.bridgeShadowRules.itemRate,80);assert.equal(catalog.bridgeShadowRules.prettyWingGivenItemRate,10);
@@ -321,6 +321,27 @@ test('postgame cave rooms retain access, original slot bands and independent fis
  assert.deepEqual(clay('rippling-fishing').entries.map(e=>e.rate),[55,5,40,40]);
  assert.deepEqual(clay('fishing').entries[0].levelBands,[{levels:[50,60],rate:40},{levels:[60,70],rate:20}]);
  for(const mutate of [x=>delete x.wildPools.find(p=>p.id===tower('1f').id).requirements,x=>x.wildPools.find(p=>p.id===clay('fishing').id).source='clay-tunnel',x=>x.wildPools.find(p=>p.id===ruins('walking').id).sectionHint='Entrance only',x=>x.wildPools.find(p=>p.id===ruins('walking').id).entries.find(e=>e.species==='Boldore').levelBands[0].rate=30]){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
+
+test('tower and coastal cave candidates retain floor-specific methods, access and guardian retry rules',()=>{
+ const get=(a,p)=>catalog.wildPools.find(r=>r.id==='unova2:'+a+':pool:'+p);
+ const selected=catalog.wildPools.filter(p=>['unova2:celestial-tower','unova2:seaside-cave','unova2:wellspring-cave','unova2:twist-mountain'].includes(p.area));
+ assert.equal(selected.length,20);assert(selected.every(p=>p.sectionHint));
+ const tower=p=>get('celestial-tower',p),sea=p=>get('seaside-cave',p);
+ assert.equal(tower('2f').entries[0].rate,100);assert.equal(tower('roof').sectionHint,'5F (rooftop)');
+ assert(!selected.some(p=>p.area==='unova2:celestial-tower'&&p.sectionHint==='1F'));
+ assert.deepEqual(sea('1f').entries.find(e=>e.species==='Boldore').discreteLevels,[35,37]);
+ assert.equal(sea('b1f').sectionHint,'B1F');assert.deepEqual(sea('1f-dust').entries[0].levels,[34,37]);
+ assert.deepEqual(sea('b1f-dust').entries[0].levels,[39,42]);
+ for(const key of ['surf','rippling-surf','fishing','rippling-fishing']){assert.equal(sea(key).sectionHint,'1F (water)');assert(sea(key).requirements.includes('surf'));}
+ for(const p of selected.filter(x=>x.area==='unova2:wellspring-cave'))assert.equal(p.sectionHint,'1F and B1F');
+ for(const p of selected.filter(x=>x.area==='unova2:twist-mountain'))assert.deepEqual(p.requirements,['original-hall-of-fame']);
+ for(const [species,area] of [['Mesprit','celestial-tower'],['Azelf','route-23'],['Uxie','nacrene-city']]){
+  const r=catalog.staticEncounters.find(x=>x.species===species);assert.equal(r.area,'unova2:'+area);assert.equal(r.repeat,'after-flee-or-defeat-and-champion');assert.equal(r.returnLevel,65);
+ }
+ for(const mutate of [x=>x.wildPools.find(p=>p.id===sea('fishing').id).requirements.pop(),x=>x.wildPools.find(p=>p.id===sea('b1f').id).sectionHint='1F',x=>delete x.wildPools.find(p=>p.id==='unova2:twist-mountain:pool:dust').requirements,x=>delete x.staticEncounters.find(r=>r.species==='Azelf').repeat]){
   const x=copy();mutate(x);assert.throws(()=>validate(x));
  }
 });

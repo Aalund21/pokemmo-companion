@@ -87,3 +87,11 @@ test('postgame encounter review exports room hints and flags original table conf
  assert.match(a.gaps.encounterSourceConflicts,/55\/40\/5/);
  assert.equal(a.counts.walkingPathsVerified,0);
 });
+
+test('tower and coastal cave observations retain room and source without claiming production presence',()=>{
+ const selected=a.observationTemplate.rows.filter(r=>r.type==='wild-pool'&&['unova2:celestial-tower','unova2:seaside-cave','unova2:wellspring-cave','unova2:twist-mountain'].includes(r.area));
+ assert.equal(selected.length,20);assert(selected.every(r=>r.sectionHint&&r.status==='not-verified'&&r.observations.length===0));
+ assert.match(a.gaps.encounterSourceConflicts,/Seaside Cave and Wellspring Cave/);
+ const mesprit=a.observationTemplate.rows.find(r=>r.candidateId==='unova2:celestial-tower:static:mesprit');
+ assert.equal(mesprit.source.id,'celestial-tower');assert.equal(mesprit.status,'not-verified');assert.equal(a.counts.walkingPathsVerified,0);
+});
