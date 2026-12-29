@@ -132,3 +132,15 @@ test('eastern original encounter observations preserve scoped access and sources
  assert.match(a.gaps.encounterSourceConflicts,/Route 11 ordinary fishing W2/);
  assert.equal(a.counts.productionVerified,0);assert.equal(a.counts.walkingPathsVerified,0);
 });
+
+test('opening-region launch observations carry candidate locality and access without promoting PTS or original data',()=>{
+ const rows=a.observationTemplate.rows,get=id=>rows.find(r=>r.candidateId===id);
+ const areas=['route-19','route-20','floccesy-ranch','virbank-complex','castelia-sewers','castelia-empty-lot','route-4','route-5','lostlorn-forest','relic-passage'].map(x=>'unova2:'+x);
+ const selected=rows.filter(r=>r.type==='wild-pool'&&areas.includes(r.area));
+ assert.equal(selected.length,61);assert(selected.every(r=>r.sectionHint&&r.status==='not-verified'&&r.source.kind==='mainline'));
+ assert.deepEqual(get('unova2:route-20:pool:dark-grass').candidateRequirements,['original-basic-badge']);
+ assert.deepEqual(get('unova2:lostlorn-forest:pool:dark-grass').candidateRequirements,['surf','waterfall']);
+ assert.deepEqual(get('unova2:relic-passage:pool:middle-fishing').candidateRequirements,['original-hall-of-fame','original-super-rod','original-quake-badge']);
+ assert.equal(get('unova2:relic-passage:pool:south-walking').sectionHint,'Castelia Sewers entrance chamber');
+ assert.equal(a.counts.productionVerified,0);assert.equal(a.counts.walkingPathsVerified,0);
+});

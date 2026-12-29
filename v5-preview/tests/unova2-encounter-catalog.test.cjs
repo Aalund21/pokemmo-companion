@@ -45,7 +45,7 @@ test('water availability, postgame rod, and original shadow outcome rates remain
  assert.deepEqual(get('route-20:pool:surf').entries.find(e=>e.species==='Basculin').levels,[7,15]);
  assert.equal(get('floccesy-ranch:pool:rippling-surf').entries.find(e=>e.species==='Marill').rate,30);
  assert.deepEqual(get('route-11:pool:fishing').entries.find(e=>e.species==='Basculin').levels,[40,50]);
- for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,['original-hall-of-fame','original-super-rod',...(['unova2:seaside-cave','unova2:route-17','unova2:route-18','unova2:p2-laboratory'].includes(p.area)?['surf']:p.area==='unova2:nature-preserve'?['original-permit','original-mistralton-flight']:p.area==='unova2:abundant-shrine'?['surf','waterfall']:[])]);
+ for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,['original-hall-of-fame','original-super-rod',...(['unova2:seaside-cave','unova2:route-17','unova2:route-18','unova2:p2-laboratory'].includes(p.area)?['surf']:p.area==='unova2:nature-preserve'?['original-permit','original-mistralton-flight']:p.area==='unova2:abundant-shrine'?['surf','waterfall']:p.area==='unova2:relic-passage'?['original-quake-badge']:[])]);
  const shadow=get('driftveil-drawbridge:pool:shadow');
  assert.equal(shadow.entries[0].rate,100);assert.equal(catalog.bridgeShadowRules.pokemonRate,20);
  assert.equal(catalog.bridgeShadowRules.itemRate,80);assert.equal(catalog.bridgeShadowRules.prettyWingGivenItemRate,10);
@@ -422,4 +422,39 @@ test('all three original Swords of Justice retry after fleeing or defeat at a hi
   const r=catalog.staticEncounters.find(r=>r.species===species);assert.equal(r.source,area);assert.equal(r.level,45);assert.equal(r.returnLevel,65);assert.equal(r.repeat,'after-flee-or-defeat-and-champion-higher-level');
   const x=copy();x.staticEncounters.find(r=>r.species===species).repeat='after-defeat-and-champion';assert.throws(()=>validate(x));
  }
+});
+
+test('opening-region pools distinguish early access, seasons and the later Relic Passage chambers',()=>{
+ const get=(a,k)=>catalog.wildPools.find(p=>p.id==='unova2:'+a+':pool:'+k);
+ const areas=['route-19','route-20','floccesy-ranch','virbank-complex','castelia-sewers','castelia-empty-lot','route-4','route-5','lostlorn-forest','relic-passage'];
+ const selected=catalog.wildPools.filter(p=>areas.includes(p.area.slice(7)));
+ assert.equal(selected.length,61);assert(selected.every(p=>p.sectionHint&&catalog.sources[p.source].kind==='mainline'));
+ assert.deepEqual(get('route-20','dark-grass').requirements,['original-basic-badge']);
+ assert.equal(get('route-20','grass').requirements,undefined);
+ assert.deepEqual(get('lostlorn-forest','dark-grass').requirements,['surf','waterfall']);
+ assert.equal(get('lostlorn-forest','grass').requirements,undefined);
+ assert.equal(get('virbank-complex','outer-grass').sectionHint,'Entrance grass');
+ assert.equal(get('virbank-complex','inner-dark').sectionHint,'Interior grass');
+ assert.equal(get('virbank-complex','surf').sectionHint,'Entrance waterway');
+ assert.deepEqual(get('castelia-sewers','surf').availableSeasons,['spring','summer']);
+ assert.equal(get('castelia-sewers','walking').availableSeasons,undefined);
+ assert.equal(get('castelia-empty-lot','grass').requirements,undefined);
+ assert.deepEqual(get('relic-passage','north-walking').requirements,['original-quake-badge']);
+ assert.deepEqual(get('relic-passage','middle-dust').requirements,['original-quake-badge']);
+ assert.deepEqual(get('relic-passage','middle-fishing').requirements,['original-hall-of-fame','original-super-rod','original-quake-badge']);
+ assert.equal(get('relic-passage','south-walking').requirements,undefined);
+ assert.equal(get('relic-passage','middle-rippling-surf').sectionHint,'Middle chamber lake');
+ assert.equal(get('floccesy-ranch','grass').source,'floccesy-ranch-crosscheck');
+ assert.deepEqual(catalog.grottos.find(p=>p.area==='unova2:floccesy-ranch').requirements,['surf']);
+ for(const mutate of [
+ c=>delete c.wildPools.find(p=>p.id==='unova2:route-20:pool:dark-grass').requirements,
+ c=>c.wildPools.find(p=>p.id==='unova2:route-20:pool:grass').requirements=['original-basic-badge'],
+ c=>delete c.wildPools.find(p=>p.id==='unova2:lostlorn-forest:pool:dark-grass').requirements,
+ c=>delete c.wildPools.find(p=>p.id==='unova2:relic-passage:pool:north-walking').requirements,
+ c=>c.wildPools.find(p=>p.id==='unova2:relic-passage:pool:south-walking').requirements=['original-quake-badge'],
+ c=>c.wildPools.find(p=>p.id==='unova2:castelia-sewers:pool:surf').availableSeasons.push('winter'),
+ c=>c.wildPools.find(p=>p.id==='unova2:virbank-complex:pool:outer-grass').sectionHint='Interior grass',
+ c=>c.wildPools.find(p=>p.id==='unova2:relic-passage:pool:middle-walking').source='bw2-8',
+ c=>delete c.grottos.find(p=>p.area==='unova2:floccesy-ranch').requirements
+ ]){const x=copy();mutate(x);assert.throws(()=>validate(x));}
 });
