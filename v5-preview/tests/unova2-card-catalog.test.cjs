@@ -5,7 +5,7 @@ const {catalog,counts,validate}=require('../prerelease/unova2/card-catalog.cjs')
 const copy=()=>structuredClone(catalog);
 test('all eight normal gym teams and all five first League teams are distinct references',()=>{
  assert.equal(counts.gymLeaders,8);assert.equal(counts.leagueMembers,5);
- assert.equal(counts.battles,434);assert.equal(counts.partyVariants,452);assert.equal(counts.interactions,681);assert.equal(counts.productionVerified,0);
+ assert.equal(counts.battles,460);assert.equal(counts.partyVariants,478);assert.equal(counts.interactions,717);assert.equal(counts.productionVerified,0);
  assert.deepEqual(catalog.battles.filter(b=>b.role==='gym-leader').map(b=>b.name),['Cheren','Roxie','Burgh','Elesa','Clay','Skyla','Drayden','Marlon']);
  assert.equal(catalog.battles.find(b=>b.name==='Iris').teams.any.length,6);
  assert(Object.isFrozen(catalog.battles[0].teams.any[0]));
@@ -205,7 +205,7 @@ test('Striaton retired trainers are three selectable roles in a single daily act
  const c=copy();c.battles.find(r=>r.participantRole).participantRole='always-opponent';assert.throws(()=>validate(c));
 });
 test('Accumula starter alternatives and received trade Pokémon remain separate from dynamic opponents',()=>{
- const trades=catalog.interactions.filter(r=>r.source==='accumula-trades');
+ const trades=catalog.interactions.filter(r=>r.source==='accumula-trades'&&r.area==='unova2:accumula-town');
  assert.deepEqual(trades.map(r=>[r.name,r.cost.name,r.pokemonLevel,r.receivedHeldItem]),[['Ambipom','Excadrill',40,'Sitrus Berry'],['Alakazam','Hippowdon',40,'Lum Berry']]);
  assert(trades[1].requirements.includes('defeat-diana-excadrill'));
  const battles=catalog.battles.filter(r=>r.mode==='original-trade-dependent-battle');
@@ -260,4 +260,34 @@ test('Icirrus regional gifts have shared daily alternatives; original Triad is a
  const moor=catalog.interactions.filter(r=>r.area==='unova2:moor-of-icirrus');assert.equal(moor.length,10);assert(moor.find(r=>r.name==='Green Shard').requirements.includes('surf-if-winter'));
  const c=copy();c.battles.find(r=>r.sequenceIndex===2).sequenceIndex=1;assert.throws(()=>validate(c));
  const c2=copy();delete c2.interactions.find(r=>r.id===rocks[0].id).dailyGroup;assert.throws(()=>validate(c2));
+});
+
+test('southeastern optional cards distinguish the Route 14 gate from pre-League shrine access',()=>{
+ const r=catalog.battles.filter(b=>b.area==='unova2:route-14');
+ assert.equal(r.length,8);
+ for(const b of r)assert(!b.requirements.includes('original-hall-of-fame'));
+ assert.equal(r.find(b=>b.name==='Ace Trainer Junko').battleType,'triple');
+ assert.equal(r.find(b=>b.name==='Ace Trainer Kipp').battleType,'rotation');
+ const jay=r.find(b=>b.name==='Black Belt Jay');assert(jay.requirements.includes('waterfall'));
+ const shrine=[...catalog.battles,...catalog.interactions].filter(r=>r.area==='unova2:abundant-shrine');
+ assert.equal(shrine.length,14);
+ assert(shrine.every(r=>['surf','waterfall','defeat-black-belt-jay'].every(x=>r.requirements.includes(x))));
+ const glass=shrine.find(r=>r.name==='Reveal Glass');assert(glass.requirements.includes('show-therian-landorus'));
+ for(const [id,req] of [[jay.id,'waterfall'],[glass.id,'show-therian-landorus'],[shrine[0].id,'defeat-black-belt-jay']]){
+  const c=copy(),r=[...c.battles,...c.interactions].find(r=>r.id===id);r.requirements=r.requirements.filter(x=>x!==req);assert.throws(()=>validate(c));
+ }
+ const c=copy();c.battles.find(r=>r.id===jay.id).requirements.push('original-hall-of-fame');assert.throws(()=>validate(c));
+});
+test('Route 15 Rotom trade and Clay Tunnel rewards are source-bound independent references',()=>{
+ const t=catalog.interactions.find(r=>r.id==='unova2:route-15:interaction:rotom-trade');
+ assert.equal(t.pokemonLevel,60);assert.equal(t.receivedHeldItem,'Max Elixir');assert.deepEqual(t.cost,{name:'Ditto',quantity:1});
+ assert.equal(t.pokemonAbility,'Levitate');
+ assert(!catalog.interactions.some(r=>r.area===t.area&&r.name==='Max Elixir'));
+ const c=copy();c.interactions.find(r=>r.id===t.id).cost.name='Rotom';assert.throws(()=>validate(c));
+ const clay=catalog.battles.filter(r=>r.area==='unova2:clay-tunnel');
+ assert.equal(clay.length,9);assert.equal(new Set(clay.map(r=>r.landmark)).size,3);
+ const gifts=catalog.interactions.filter(r=>r.area==='unova2:clay-tunnel'&&r.kind==='gift');assert.equal(gifts.length,2);
+ assert(gifts.every(r=>r.requirements.some(x=>x.startsWith('defeat-ranger-'))));
+ const gem=catalog.interactions.find(r=>r.id==='unova2:clay-tunnel:interaction:steel-gem');assert(gem.requirements.includes('surf'));
+ const d=copy();d.interactions.find(r=>r.id===gem.id).requirements=['original-hall-of-fame'];assert.throws(()=>validate(d));
 });

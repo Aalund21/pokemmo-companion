@@ -18,7 +18,8 @@ const secondaryAreaSources=Object.freeze({
  'unova2:striaton-city':'striaton-city','unova2:accumula-town':['accumula-town','accumula-trades'],
  'unova2:route-1':'route-1','unova2:route-17':'route-17','unova2:p2-laboratory':'p2-laboratory',
  'unova2:plasma-frigate-p2':'plasma-frigate-p2','unova2:n-castle':['n-castle','n-teams'],
- 'unova2:route-8':'route-8','unova2:moor-of-icirrus':'moor-of-icirrus','unova2:icirrus-city':'icirrus-city','unova2:tubeline-bridge':'tubeline-bridge'
+ 'unova2:route-8':'route-8','unova2:moor-of-icirrus':'moor-of-icirrus','unova2:icirrus-city':'icirrus-city','unova2:tubeline-bridge':'tubeline-bridge',
+ 'unova2:route-14':'route-14','unova2:abundant-shrine':'abundant-shrine','unova2:route-15':['route-15','accumula-trades'],'unova2:clay-tunnel':'clay-tunnel'
 });
 const areaIds=new Set([...story.areas.map(a=>a.id),...Object.keys(secondaryAreaSources)]);
 const objectiveIds=new Map(story.steps.map(s=>[s.id,s]));
@@ -59,7 +60,11 @@ const extraSources={
  'route-8':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_8',
  'moor-of-icirrus':'https://bulbapedia.bulbagarden.net/wiki/Moor_of_Icirrus',
  'icirrus-city':'https://bulbapedia.bulbagarden.net/wiki/Icirrus_City',
- 'tubeline-bridge':'https://bulbapedia.bulbagarden.net/wiki/Tubeline_Bridge'
+ 'tubeline-bridge':'https://bulbapedia.bulbagarden.net/wiki/Tubeline_Bridge',
+ 'route-14':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_14',
+ 'abundant-shrine':'https://bulbapedia.bulbagarden.net/wiki/Abundant_Shrine',
+ 'route-15':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_15',
+ 'clay-tunnel':'https://bulbapedia.bulbagarden.net/wiki/Clay_Tunnel'
 };
 const starters=['Snivy','Tepig','Oshawott'];
 const versions=r=>!Object.hasOwn(r,"versions")||Array.isArray(r.versions)&&r.versions.length>0&&r.versions.length<=2&&new Set(r.versions).size===r.versions.length&&r.versions.every(x=>["B2","W2"].includes(x));
@@ -94,16 +99,26 @@ function validate(c){
  const identity=(r,category)=>{
   const prefix=r.area+':'+category+':';
   must(areaIds.has(r.area)&&typeof r.id==='string'&&r.id.startsWith(prefix)&&slug(r.id.slice(prefix.length))&&!ids.has(r.id)&&phrase(r.name)&&Object.hasOwn(c.sources,r.source)&&r.evidence==='mainline-candidate'&&reqs(r)&&versions(r),'Invalid/duplicate record');
-  if(Object.hasOwn(secondaryAreaSources,r.area))must([secondaryAreaSources[r.area]].flat().includes(r.source)&&r.requirements?.includes('original-hall-of-fame')&&!r.objective,'Secondary area must stay outside story spine');
+  if(Object.hasOwn(secondaryAreaSources,r.area))must([secondaryAreaSources[r.area]].flat().includes(r.source)&&r.requirements?.includes(['unova2:route-14','unova2:abundant-shrine'].includes(r.area)?'original-undella-access':'original-hall-of-fame')&&!r.objective,'Secondary area must stay outside story spine');
+  if(['route-14','abundant-shrine','route-15','clay-tunnel'].includes(r.source))must(r.area==='unova2:'+r.source&&!r.objective,'Wrong southeastern original source');
+  // Route 14 and the Shrine can be reached before the original Hall of Fame; the southern gate alone is postgame.
+  if(['unova2:route-14','unova2:abundant-shrine'].includes(r.area))must(!r.requirements?.includes('original-hall-of-fame'),'False Hall of Fame lock');
+  if(r.area==='unova2:abundant-shrine')must(['surf','waterfall','defeat-black-belt-jay'].every(x=>r.requirements?.includes(x)),'Missing original shrine access');
+  if(r.area==='unova2:route-14'&&['black-belt-jay','nugget-visible','nugget-hidden','protein'].includes(r.id.split(':').at(-1)))must(['surf','waterfall'].every(x=>r.requirements?.includes(x)),'Missing waterfall access');
+  if(r.area==='unova2:route-14'&&['backpacker-reece','heart-scale'].includes(r.id.split(':').at(-1)))must(r.requirements?.includes('surf'),'Missing original Route 14 Surf access');
   if(r.source==='benga')must(['unova2:black-tower','unova2:white-treehollow','unova2:alder-house'].includes(r.area),'Wrong Benga area');
   if(['driftveil-city','strange-house'].includes(r.source))must(r.area==='unova2:'+r.source,'Wrong source area');
   if(r.area==='unova2:wellspring-cave'&&r.landmark?.startsWith('B1F'))must(r.requirements?.includes('surf'),'Missing original basement Surf access');
+  if(r.area==='unova2:route-15'&&['tm26','ultra-ball'].includes(r.id.split(':').at(-1)))must(r.requirements?.includes('strength'),'Missing original Route 15 Strength access');
+  if(r.area==='unova2:clay-tunnel'&&['rare-bone','hp-up','nugget'].includes(r.id.split(':').at(-1)))must(r.requirements?.includes('strength'),'Missing original Clay Tunnel Strength access');
+  if(r.area==='unova2:clay-tunnel'&&['steel-gem','iron'].includes(r.id.split(':').at(-1)))must(r.requirements?.includes('surf'),'Missing original Clay Tunnel Surf access');
   if(r.source==='opelucid-city')must(['unova2:opelucid-city','unova2:drayden-house'].includes(r.area)&&!r.objective,'Wrong original Opelucid interaction');
   if(['humilau-city','marine-tube','celestial-tower'].includes(r.source))must(r.area==='unova2:'+r.source&&!r.objective,'Wrong original late-town/quest source');
   if(r.source==='celestial-tower')must(r.requirements?.includes('original-hall-of-fame')&&r.requirements.includes('start-wedding-bell-quest'),'Original wedding quest is postgame');
   if(r.source==='route-18')must(r.requirements?.includes('surf')&&r.requirements.filter(x=>['original-route-17-north','original-route-17-south'].includes(x)).length===1,'Ambiguous original Route 18 access');
   if(r.source==='bw2-trades')must(r.area==='unova2:humilau-city'&&r.id==='unova2:humilau-city:interaction:tangrowth-trade'&&category==='interaction','Wrong original trade identity');
-  if(['pinwheel-forest','wellspring-cave','striaton-city','accumula-town','accumula-trades'].includes(r.source))must(r.area==='unova2:'+(r.source==='accumula-trades'?'accumula-town':r.source)&&r.requirements?.includes('original-hall-of-fame')&&!r.objective,'Wrong eastern original source or postgame access');
+  // The existing accumula-trades source is a list of all original BW2 trades, including Lillian.
+  if(['pinwheel-forest','wellspring-cave','striaton-city','accumula-town','accumula-trades'].includes(r.source)&&r.id!=='unova2:route-15:interaction:rotom-trade')must(r.area==='unova2:'+(r.source==='accumula-trades'?'accumula-town':r.source)&&r.requirements?.includes('original-hall-of-fame')&&!r.objective,'Wrong eastern original source or postgame access');
   if(['route-1','route-17','p2-laboratory','plasma-frigate-p2','route-8','moor-of-icirrus','icirrus-city','tubeline-bridge'].includes(r.source))must(r.area==='unova2:'+r.source&&r.requirements?.includes('original-hall-of-fame')&&!r.objective,'Wrong postgame area identity');
   if(r.source==='n-castle')must((r.area==='unova2:n-castle'||r.id==='unova2:nimbasa-city:service:n-ferris-wheel'&&category==='service')&&r.requirements?.includes('original-hall-of-fame')&&!r.objective,'Wrong N Castle source scope');
   if(r.source==='n-teams')must(r.area==='unova2:n-castle'&&category==='battle'&&!r.objective,'Wrong original N battle area');
@@ -200,10 +215,13 @@ function validate(c){
    must(ed&&r.kind==='gift'&&r.actor==='Scientist Dudley'&&r.versions?.join()===ed&&r.requirements?.includes('show-fateful-encounter-genesect')&&r.requirements.includes('defeat-p2-dudley')&&r.repeat==='once','Invalid original Dudley reward');
   }
   if(r.area==='unova2:plasma-frigate-p2')must(r.name==='Master Ball'&&r.kind==='gift'&&r.actor==='Colress'&&r.repeat==='once'&&r.requirements?.includes('defeat-p2-colress-first'),'Invalid original anchored-frigate one-time reward');
-  if(r.source==='accumula-trades'){
+  if(r.id==='unova2:route-15:interaction:rotom-trade')must(r.source==='accumula-trades'&&r.kind==='trade'&&r.name==='Rotom'&&r.subject==='pokemon'&&r.actor==='Lillian'&&r.pokemonLevel===60&&r.pokemonAbility==='Levitate'&&r.receivedHeldItem==='Max Elixir'&&r.cost?.name==='Ditto'&&r.cost.quantity===1&&r.repeat==='once','Invalid original Rotom trade');
+  if(r.source==='accumula-trades'&&r.id!=='unova2:route-15:interaction:rotom-trade'){
    const first=r.id==='unova2:accumula-town:interaction:ambipom-trade',second=r.id==='unova2:accumula-town:interaction:alakazam-trade';
    must((first||second)&&r.kind==='trade'&&r.subject==='pokemon'&&r.actor==='Diana'&&r.name===(first?'Ambipom':'Alakazam')&&r.pokemonLevel===40&&r.pokemonAbility===(first?'Pickup':'Synchronize')&&r.cost?.name===(first?'Excadrill':'Hippowdon')&&r.cost.quantity===1&&r.receivedHeldItem===(first?'Sitrus Berry':'Lum Berry')&&r.repeat==='once'&&(first||r.requirements?.includes('defeat-diana-excadrill')),'Invalid original Accumula trade');
   }
+  if(r.id==='unova2:abundant-shrine:interaction:reveal-glass')must(r.kind==='gift'&&r.actor==='Old man'&&r.requirements?.includes('show-therian-landorus'),'Invalid Reveal Glass gate');
+  if(r.area==='unova2:clay-tunnel'&&r.kind==='gift')must(r.name==='Lum Berry'&&['katie','maxwell'].some(x=>r.id==='unova2:clay-tunnel:interaction:lum-berry-'+x&&r.requirements?.includes('defeat-ranger-'+x)),'Unlinked original Clay Tunnel Ranger reward');
   if(r.source==='opelucid-city')must(r.requirements?.includes('original-opelucid-unfrozen'),'Original frozen-city gifts unavailable');
   if(r.source==='bw2-trades')must(r.kind==='trade'&&r.name==='Tangrowth'&&r.subject==='pokemon'&&r.pokemonLevel===45&&r.pokemonAbility==='Chlorophyll'&&r.receivedHeldItem==='Sitrus Berry'&&r.cost?.name==='Mantine'&&r.cost.quantity===1&&r.repeat==='once','Invalid Tangrowth trade');
   if(r.id==='unova2:humilau-city:interaction:revive-wedding')must(r.kind==='gift'&&r.requirements?.includes('original-hall-of-fame')&&r.requirements.includes('start-wedding-bell-quest')&&r.requirements.includes('ring-celestial-tower-wedding-bell'),'Original wedding reward prerequisites');
