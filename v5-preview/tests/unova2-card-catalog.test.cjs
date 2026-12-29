@@ -5,7 +5,7 @@ const {catalog,counts,validate}=require('../prerelease/unova2/card-catalog.cjs')
 const copy=()=>structuredClone(catalog);
 test('all eight normal gym teams and all five first League teams are distinct references',()=>{
  assert.equal(counts.gymLeaders,8);assert.equal(counts.leagueMembers,5);
- assert.equal(counts.battles,339);assert.equal(counts.partyVariants,357);assert.equal(counts.interactions,521);assert.equal(counts.productionVerified,0);
+ assert.equal(counts.battles,366);assert.equal(counts.partyVariants,384);assert.equal(counts.interactions,567);assert.equal(counts.productionVerified,0);
  assert.deepEqual(catalog.battles.filter(b=>b.role==='gym-leader').map(b=>b.name),['Cheren','Roxie','Burgh','Elesa','Clay','Skyla','Drayden','Marlon']);
  assert.equal(catalog.battles.find(b=>b.name==='Iris').teams.any.length,6);
  assert(Object.isFrozen(catalog.battles[0].teams.any[0]));
@@ -52,7 +52,7 @@ test('starter dependent item selection excludes repeatable free gifts',()=>{
  const c=copy();c.interactions.find(r=>r.exclusiveGroup==='unova2:castelia-city:starter-item').name='Charcoal';assert.throws(()=>validate(c));
 });
 test('services and trades retain original terms without becoming pickups or verified MMO mechanics',()=>{
- assert.equal(counts.services,16);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
+ assert.equal(counts.services,22);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
  const trades=catalog.interactions.filter(r=>r.kind==='trade'&&r.subject==='pokemon'&&r.area==='unova2:route-4');assert.equal(trades.length,2);assert.deepEqual(trades.map(x=>[x.versions[0],x.name,x.cost.name,x.repeat]),[['B2','Petilil','Cottonee','once'],['W2','Cottonee','Petilil','once']]);
  const c=copy();c.services.find(r=>r.action==='relearn-move').cost.quantity=0;assert.throws(()=>validate(c));
 });
@@ -136,4 +136,41 @@ test('Virbank dock Patrat and Route 20 pursuit Purrloin are separate mandatory e
  const pursuit=catalog.battles.find(r=>r.objective==='unova2:route-20:objective:plasma-pursuit');
  assert.deepEqual(docks.teams.any,[{species:'Patrat',level:14}]);assert.deepEqual(pursuit.teams.any,[{species:'Purrloin',level:14}]);
  assert.equal(docks.source,'bw2-3');assert.equal(pursuit.source,'bw2-3');assert.notEqual(docks.area,pursuit.area);
+});
+
+test('late town gifts retain frozen-city, show-item and distinct floor conditions',()=>{
+ const at=id=>catalog.interactions.find(r=>r.id===id);
+ const smoke=at('unova2:opelucid-city:interaction:smoke-ball'),stone=at('unova2:drayden-house:interaction:float-stone'),ring=at('unova2:drayden-house:interaction:ring-target');
+ assert([smoke,stone,ring].every(x=>x.requirements.includes('original-opelucid-unfrozen')));
+ assert.equal(stone.landmark,'2F');assert.equal(ring.landmark,'2F');
+ assert.deepEqual(at('unova2:marine-tube:interaction:black-sludge').requirements,['show-pokemon-holding-poison-barb']);
+ assert.equal(at('unova2:marine-tube:interaction:facade').actor,'Parasol Lady');
+ const gift=at('unova2:humilau-city:interaction:heart-scale-luvdisc');
+ assert.equal(gift.quantity,5);assert.equal(gift.kind,'gift');assert(gift.requirements.includes('show-luvdisc'));
+ const c=copy();delete c.interactions.find(r=>r.id===stone.id).requirements;assert.throws(()=>validate(c));
+});
+test('Humilau trade, daily Pearl and optional Celestial Tower wedding subquest stay distinct',()=>{
+ const trade=catalog.interactions.find(r=>r.id==='unova2:humilau-city:interaction:tangrowth-trade');
+ assert.deepEqual([trade.name,trade.pokemonLevel,trade.pokemonAbility,trade.receivedHeldItem,trade.cost,trade.repeat],['Tangrowth',45,'Chlorophyll','Sitrus Berry',{name:'Mantine',quantity:1},'once']);
+ assert(!catalog.interactions.some(r=>r.area===trade.area&&r.name==='Sitrus Berry'));
+ assert.equal(catalog.interactions.find(r=>r.id==='unova2:humilau-city:interaction:pearl-mienfoo').repeat,'daily');
+ const wedding=catalog.battles.filter(r=>r.source==='celestial-tower');
+ assert.deepEqual(wedding.map(r=>[r.landmark,r.teams.any[0].level,r.teams.any.length]),[['1F',60,3],['2F',62,4],['3F',64,5],['4F',66,6]]);
+ assert(wedding.every(r=>!r.objective&&r.requirements.includes('start-wedding-bell-quest')&&r.requirements.includes('original-hall-of-fame')));
+ for(const change of [{kind:'gift'},{receivedHeldItem:'Leftovers'},{cost:{name:'Staryu',quantity:1}}]){const c=copy();Object.assign(c.interactions.find(r=>r.id===trade.id),change);assert.throws(()=>validate(c));}
+ const c=copy();c.battles.find(r=>r.source==='celestial-tower').requirements=['original-hall-of-fame'];assert.throws(()=>validate(c));
+});
+test('three postgame routes preserve all reviewed trainers and distinguish access, hidden and returned items',()=>{
+ const ids=['route-2','route-3','route-18'];
+ const inArea=(k,id)=>catalog[k].filter(r=>r.area==='unova2:'+id);
+ assert.deepEqual(ids.map(id=>inArea('battles',id).length),[6,10,7]);
+ assert.deepEqual(ids.map(id=>inArea('interactions',id).length),[9,11,12]);
+ for(const id of ids)assert([...inArea('battles',id),...inArea('interactions',id),...inArea('services',id)].every(r=>r.requirements.includes('original-hall-of-fame')&&r.evidence==='mainline-candidate'&&!r.objective));
+ assert.equal(inArea('battles','route-3').find(r=>r.name==='Fisherman Mack').teams.any.length,6);
+ assert.equal(inArea('battles','route-2').find(r=>r.name==='Lass Henrietta').teams.any[3].species,'Wormadam (Plant Cloak)');
+ const revives=inArea('interactions','route-2').filter(r=>r.name==='Max Revive');assert.deepEqual(revives.map(r=>r.kind),['pickup','hidden']);
+ const pp=inArea('interactions','route-18').filter(r=>r.name==='PP Max');assert.deepEqual(pp.map(r=>r.kind),['pickup','hidden']);
+ assert(inArea('interactions','route-18').find(r=>r.name==='Prism Scale').requirements.includes('original-route-17-north'));
+ const old=copy();old.interactions.find(r=>r.id==='unova2:route-18:interaction:magma-stone').requirements=['original-hall-of-fame','surf'];assert.throws(()=>validate(old));
+ const other=copy();other.battles.find(r=>r.area==='unova2:route-2').source='bw2-1';assert.throws(()=>validate(other));
 });

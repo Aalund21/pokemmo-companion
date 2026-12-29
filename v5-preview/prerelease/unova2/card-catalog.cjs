@@ -12,7 +12,8 @@ const secondaryAreaSources=Object.freeze({
  'unova2:black-tower':'benga','unova2:white-treehollow':'benga','unova2:nuvema-town':'nuvema-town',
  'unova2:nature-preserve':'nature-preserve','unova2:marvelous-bridge':'marvelous-bridge',
  'unova2:nacrene-city':'nacrene-city','unova2:dreamyard':'dreamyard',
- 'unova2:dragonspiral-tower':'dragonspiral-tower','unova2:cave-of-being':'cave-of-being'
+ 'unova2:dragonspiral-tower':'dragonspiral-tower','unova2:cave-of-being':'cave-of-being',
+ 'unova2:route-2':'route-2','unova2:route-3':'route-3','unova2:route-18':'route-18'
 });
 const areaIds=new Set([...story.areas.map(a=>a.id),...Object.keys(secondaryAreaSources)]);
 const objectiveIds=new Map(story.steps.map(s=>[s.id,s]));
@@ -30,7 +31,15 @@ const extraSources={
  'dreamyard':'https://bulbapedia.bulbagarden.net/wiki/Dreamyard',
  'dragonspiral-tower':'https://bulbapedia.bulbagarden.net/wiki/Dragonspiral_Tower',
  'cave-of-being':'https://bulbapedia.bulbagarden.net/wiki/Cave_of_Being',
- 'strange-house':'https://bulbapedia.bulbagarden.net/wiki/Strange_House'
+ 'strange-house':'https://bulbapedia.bulbagarden.net/wiki/Strange_House',
+ 'opelucid-city':'https://bulbapedia.bulbagarden.net/wiki/Opelucid_City',
+ 'humilau-city':'https://bulbapedia.bulbagarden.net/wiki/Humilau_City',
+ 'marine-tube':'https://bulbapedia.bulbagarden.net/wiki/Marine_Tube',
+ 'celestial-tower':'https://bulbapedia.bulbagarden.net/wiki/Celestial_Tower',
+ 'route-2':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_2',
+ 'route-3':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_3',
+ 'route-18':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_18',
+ 'bw2-trades':'https://bulbapedia.bulbagarden.net/wiki/In-game_trade'
 };
 const starters=['Snivy','Tepig','Oshawott'];
 const versions=r=>!Object.hasOwn(r,"versions")||Array.isArray(r.versions)&&r.versions.length>0&&r.versions.length<=2&&new Set(r.versions).size===r.versions.length&&r.versions.every(x=>["B2","W2"].includes(x));
@@ -50,6 +59,11 @@ function validate(c){
   if(Object.hasOwn(secondaryAreaSources,r.area))must(r.source===secondaryAreaSources[r.area]&&r.requirements?.includes('original-hall-of-fame')&&!r.objective,'Secondary area must stay outside story spine');
   if(r.source==='benga')must(['unova2:black-tower','unova2:white-treehollow','unova2:alder-house'].includes(r.area),'Wrong Benga area');
   if(['driftveil-city','strange-house'].includes(r.source))must(r.area==='unova2:'+r.source,'Wrong source area');
+  if(r.source==='opelucid-city')must(['unova2:opelucid-city','unova2:drayden-house'].includes(r.area)&&!r.objective,'Wrong original Opelucid interaction');
+  if(['humilau-city','marine-tube','celestial-tower'].includes(r.source))must(r.area==='unova2:'+r.source&&!r.objective,'Wrong original late-town/quest source');
+  if(r.source==='celestial-tower')must(r.requirements?.includes('original-hall-of-fame')&&r.requirements.includes('start-wedding-bell-quest'),'Original wedding quest is postgame');
+  if(r.source==='route-18')must(r.requirements?.includes('surf')&&r.requirements.filter(x=>['original-route-17-north','original-route-17-south'].includes(x)).length===1,'Ambiguous original Route 18 access');
+  if(r.source==='bw2-trades')must(r.area==='unova2:humilau-city'&&r.id==='unova2:humilau-city:interaction:tangrowth-trade'&&category==='interaction','Wrong original trade identity');
   ids.add(r.id);
  };
  must(Array.isArray(c.battles)&&Array.isArray(c.interactions)&&Array.isArray(c.services),'Invalid collections');
@@ -98,6 +112,11 @@ function validate(c){
   identity(r,'interaction');
   must(Object.hasOwn(kinds,r.kind)&&phrase(r.landmark)&&count(r.quantity,99),'Invalid acquisition');
   kinds[r.kind]++;
+  if(r.source==='opelucid-city')must(r.requirements?.includes('original-opelucid-unfrozen'),'Original frozen-city gifts unavailable');
+  if(r.source==='bw2-trades')must(r.kind==='trade'&&r.name==='Tangrowth'&&r.subject==='pokemon'&&r.pokemonLevel===45&&r.pokemonAbility==='Chlorophyll'&&r.receivedHeldItem==='Sitrus Berry'&&r.cost?.name==='Mantine'&&r.cost.quantity===1&&r.repeat==='once','Invalid Tangrowth trade');
+  if(r.id==='unova2:humilau-city:interaction:revive-wedding')must(r.kind==='gift'&&r.requirements?.includes('original-hall-of-fame')&&r.requirements.includes('start-wedding-bell-quest')&&r.requirements.includes('ring-celestial-tower-wedding-bell'),'Original wedding reward prerequisites');
+  if(r.id==='unova2:humilau-city:interaction:heart-scale-luvdisc')must(r.kind==='gift'&&r.quantity===5&&r.requirements?.includes('show-luvdisc'),'Invalid Luvdisc showing reward');
+  if(r.id==='unova2:marine-tube:interaction:black-sludge')must(r.kind==='gift'&&r.requirements?.includes('show-pokemon-holding-poison-barb'),'Original Black Sludge showing condition');
   const fromNpc=['gift','choice','trade','purchase'].includes(r.kind);
   must(fromNpc?phrase(r.actor):!Object.hasOwn(r,'actor'),'Invalid actor');
   if(r.kind==='trade'){exact(r.cost,['name','quantity'],'trade cost');must(phrase(r.cost.name)&&count(r.cost.quantity,99)&&['once','daily','unverified','repeatable'].includes(r.repeat),'Invalid trade terms');}
@@ -134,9 +153,13 @@ function validate(c){
  must(choices.size===3&&choices.get('select-snivy')==='Miracle Seed'&&choices.get('select-tepig')==='Charcoal'&&choices.get('select-oshawott')==='Mystic Water','Missing exclusive starter item');
  for(const r of c.services){
   exact(r,['id','area','name','source','evidence','landmark','actor','action','requirements','cost','repeat','offers'],'service');identity(r,'service');
-  must(phrase(r.landmark)&&phrase(r.actor)&&['heal-party','identify-hidden-power','relearn-move','forget-move','teach-ultimate-move','setup-avenue','teach-shard-move','trigger-guardian-dispersal'].includes(r.action),'Invalid service');
+  must(phrase(r.landmark)&&phrase(r.actor)&&['heal-party','identify-hidden-power','relearn-move','forget-move','teach-ultimate-move','setup-avenue','teach-shard-move','trigger-guardian-dispersal','teach-draco-meteor','daycare-two-pokemon','start-wedding-bell-quest','ring-wedding-bell'].includes(r.action),'Invalid service');
   if(r.action==='relearn-move'){exact(r.cost,['name','quantity'],'service cost');must(r.cost.name==='Heart Scale'&&r.cost.quantity===1,'Invalid reminder cost');}else must(!Object.hasOwn(r,'cost'),'Unexpected service cost');
   if(r.action==='trigger-guardian-dispersal')must(r.area==='unova2:cave-of-being'&&r.actor==='Professor Juniper'&&r.requirements?.includes('waterfall'),'Invalid guardian scene');
+  if(r.action==='teach-draco-meteor')must(r.area==='unova2:drayden-house'&&r.actor==='Drayden'&&r.requirements?.includes('original-hall-of-fame')&&r.requirements.includes('high-friendship-dragon'),'Invalid Draco Meteor tutor');
+  if(r.action==='daycare-two-pokemon')must(r.area==='unova2:route-3'&&r.requirements?.includes('original-hall-of-fame'),'Invalid original Day Care');
+  if(r.action==='start-wedding-bell-quest')must(r.area==='unova2:humilau-city'&&r.requirements?.includes('original-hall-of-fame'),'Invalid wedding quest start');
+  if(r.action==='ring-wedding-bell')must(r.area==='unova2:celestial-tower'&&r.requirements?.includes('defeat-four-wedding-quest-trainers'),'Invalid wedding bell return');
   if(r.action==='teach-shard-move'){
    const color={'unova2:driftveil-city':'Red Shard','unova2:lentimas-town':'Blue Shard','unova2:humilau-city':'Yellow Shard','unova2:nacrene-city':'Green Shard'}[r.area];
    must(Array.isArray(r.offers)&&r.offers.length>0&&r.offers.length<=40,'Missing tutor offers');const seen=new Set();
