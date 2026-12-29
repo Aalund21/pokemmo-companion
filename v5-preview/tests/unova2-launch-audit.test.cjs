@@ -95,3 +95,17 @@ test('tower and coastal cave observations retain room and source without claimin
  const mesprit=a.observationTemplate.rows.find(r=>r.candidateId==='unova2:celestial-tower:static:mesprit');
  assert.equal(mesprit.source.id,'celestial-tower');assert.equal(mesprit.status,'not-verified');assert.equal(a.counts.walkingPathsVerified,0);
 });
+
+
+test('blank production observations preserve original access predicates without promoting them',()=>{
+ const rows=a.observationTemplate.rows,enc=require('../prerelease/unova2/encounter-catalog.cjs').catalog;
+ for(const collection of [enc.wildPools,enc.grottos,enc.memoryLinkEncounters,enc.staticEncounters,enc.swarmEncounters])for(const candidate of collection){
+  const row=rows.find(r=>r.candidateId===candidate.id);assert(row);
+  assert.deepEqual(row.candidateRequirements,candidate.requirements);
+  assert.equal(row.status,'not-verified');assert.deepEqual(row.observations,[]);
+ }
+ const selected=rows.filter(r=>r.type==='wild-pool'&&['unova2:desert-resort','unova2:pinwheel-forest','unova2:nature-preserve','unova2:village-bridge'].includes(r.area));
+ assert.equal(selected.length,26);assert(selected.every(r=>r.sectionHint&&r.source.kind==='mainline'));
+ assert.match(a.gaps.encounterSourceConflicts,/Nature Preserve, Pinwheel Forest and Village Bridge/);
+ assert.equal(a.counts.productionVerified,0);assert.equal(a.counts.walkingPathsVerified,0);
+});

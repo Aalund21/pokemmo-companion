@@ -45,7 +45,7 @@ test('water availability, postgame rod, and original shadow outcome rates remain
  assert.deepEqual(get('route-20:pool:surf').entries.find(e=>e.species==='Basculin').levels,[7,15]);
  assert.equal(get('floccesy-ranch:pool:rippling-surf').entries.find(e=>e.species==='Marill').rate,30);
  assert.deepEqual(get('route-11:pool:fishing').entries.find(e=>e.species==='Basculin').levels,[40,50]);
- for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,p.area==='unova2:seaside-cave'?['original-hall-of-fame','original-super-rod','surf']:['original-hall-of-fame','original-super-rod']);
+ for(const p of catalog.wildPools.filter(p=>p.method.includes('fishing')))assert.deepEqual(p.requirements,['original-hall-of-fame','original-super-rod',...(p.area==='unova2:seaside-cave'?['surf']:p.area==='unova2:nature-preserve'?['original-permit','original-mistralton-flight']:[])]);
  const shadow=get('driftveil-drawbridge:pool:shadow');
  assert.equal(shadow.entries[0].rate,100);assert.equal(catalog.bridgeShadowRules.pokemonRate,20);
  assert.equal(catalog.bridgeShadowRules.itemRate,80);assert.equal(catalog.bridgeShadowRules.prettyWingGivenItemRate,10);
@@ -342,6 +342,35 @@ test('tower and coastal cave candidates retain floor-specific methods, access an
   const r=catalog.staticEncounters.find(x=>x.species===species);assert.equal(r.area,'unova2:'+area);assert.equal(r.repeat,'after-flee-or-defeat-and-champion');assert.equal(r.returnLevel,65);
  }
  for(const mutate of [x=>x.wildPools.find(p=>p.id===sea('fishing').id).requirements.pop(),x=>x.wildPools.find(p=>p.id===sea('b1f').id).sectionHint='1F',x=>delete x.wildPools.find(p=>p.id==='unova2:twist-mountain:pool:dust').requirements,x=>delete x.staticEncounters.find(r=>r.species==='Azelf').repeat]){
+  const x=copy();mutate(x);assert.throws(()=>validate(x));
+ }
+});
+
+
+test('forest, desert, preserve and bridge candidates keep separate scopes and original access requirements',()=>{
+ const areas=['desert-resort','pinwheel-forest','nature-preserve','village-bridge'].map(a=>'unova2:'+a);
+ const selected=catalog.wildPools.filter(p=>areas.includes(p.area)),get=(a,p)=>selected.find(r=>r.id==='unova2:'+a+':pool:'+p);
+ assert.equal(selected.length,26);
+ assert(selected.every(p=>p.sectionHint&&p.source===p.area.slice(7)));
+ assert.equal(get('desert-resort','entrance').sectionHint,'Entrance');
+ assert.equal(get('desert-resort','desert').sectionHint,'Inner desert');
+ assert(!get('desert-resort','entrance').entries.some(r=>r.species==='Trapinch'));
+ assert.equal(get('desert-resort','desert').entries.find(r=>r.species==='Trapinch').rate,5);
+ const forest=selected.filter(p=>p.area==='unova2:pinwheel-forest');
+ assert.equal(forest.length,10);assert(forest.every(p=>p.requirements.includes('original-hall-of-fame')));
+ assert(forest.filter(p=>p.id.includes(':outer-')).every(p=>p.sectionHint==='Outer area'&&!p.method.includes('surf')&&!p.method.includes('fishing')));
+ assert.equal(get('pinwheel-forest','inner-fishing').sectionHint,'Inner area (water)');
+ const audino=get('pinwheel-forest','inner-rustling').entries.filter(r=>r.species==='Audino');
+ assert.deepEqual(audino.map(r=>[r.versions[0],r.discreteLevels]),[['B2',[54,56,57,64]],['W2',[54,56,57]]]);
+ const preserve=selected.filter(p=>p.area==='unova2:nature-preserve');
+ assert(preserve.every(p=>p.requirements.includes('original-permit')&&p.requirements.includes('original-mistralton-flight')));
+ assert(!get('nature-preserve','grass').requirements.includes('surf'));
+ assert(get('nature-preserve','dark-grass').requirements.includes('surf'));
+ assert.equal(get('nature-preserve','rippling-fishing').entries.find(r=>r.species==='Gyarados').levelBands[1].rate,1);
+ assert.equal(get('village-bridge','rippling-surf').entries.find(r=>r.species==='Lapras').rate,5);
+ assert(catalog.memoryLinkEncounters.filter(r=>r.area==='unova2:pinwheel-forest').every(r=>r.sectionHint==='Outer area'&&r.requirements.includes('original-hall-of-fame')));
+ assert(catalog.grottos.filter(r=>r.area==='unova2:pinwheel-forest').every(r=>r.levelNote&&r.requirements.includes('original-hall-of-fame')));
+ for(const mutate of [c=>c.wildPools.find(p=>p.id===get('desert-resort','entrance').id).sectionHint='Inner desert',c=>delete c.wildPools.find(p=>p.id===get('pinwheel-forest','outer-grass').id).requirements,c=>c.wildPools.find(p=>p.id===get('nature-preserve','dark-grass').id).requirements.pop(),c=>c.wildPools.find(p=>p.id===get('nature-preserve','fishing').id).requirements.pop(),c=>c.memoryLinkEncounters.find(r=>r.area==='unova2:pinwheel-forest').requirements.pop(),c=>delete c.grottos.find(r=>r.area==='unova2:pinwheel-forest').levelNote]){
   const x=copy();mutate(x);assert.throws(()=>validate(x));
  }
 });
