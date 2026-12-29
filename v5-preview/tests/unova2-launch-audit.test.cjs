@@ -5,9 +5,9 @@ const a=buildAudit();
 test('acceptance inventory counts records rather than inferring a complete region',()=>{
  assert.equal(a.counts.story.steps,60);assert.equal(a.counts.story.links,72);
  assert.equal(a.counts.cards.battles,476);assert.equal(a.counts.cards.interactions,787);
- assert.equal(a.counts.encounters.wildRows,1351);assert.equal(a.counts.encounters.grottos,20);
+ assert.equal(a.counts.encounters.wildRows,1350);assert.equal(a.counts.encounters.grottos,20);
  assert.equal(a.counts.distinctAreaReferences,103);assert.equal(a.counts.secondaryAreaUnion,32);
- assert.equal(a.counts.observationRows,1943);assert.equal(a.counts.uniqueCandidateSourceUrls,104);
+ assert.equal(a.counts.observationRows,1943);assert.equal(a.counts.uniqueCandidateSourceUrls,107);
  assert.match(a.scope,/not a completeness denominator/);
 });
 test('all 33 original mandatory battle objectives have at least one explicit same-area candidate',()=>{
@@ -154,5 +154,12 @@ test('late route localities and story-gated encounters stay unverified in observ
  assert.deepEqual(get('unova2:route-23:grotto:river').candidateRequirements,['original-ghetsis-defeated']);
  assert.deepEqual(get('unova2:route-22:static:terrakion').candidateRequirements,['original-wave-badge']);
  assert.match(a.gaps.encounterSourceConflicts,/Routes 6, 7, 9, 22 and 23/);
+ assert.equal(a.counts.productionVerified,0);assert.equal(a.counts.walkingPathsVerified,0);
+});
+
+test('all original wild-pool observations have locality but none has production or walking verification',()=>{
+ const selected=a.observationTemplate.rows.filter(r=>r.type==='wild-pool');
+ assert.equal(selected.length,339);assert(selected.every(r=>r.sectionHint&&r.source.kind==='mainline'&&r.status==='not-verified'&&r.observations.length===0));
+ assert.match(a.gaps.encounterSourceConflicts,/Moor of Icirrus rippling Surf is 95% Stunfisk/);
  assert.equal(a.counts.productionVerified,0);assert.equal(a.counts.walkingPathsVerified,0);
 });
