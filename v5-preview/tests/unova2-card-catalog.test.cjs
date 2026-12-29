@@ -5,7 +5,7 @@ const {catalog,counts,validate}=require('../prerelease/unova2/card-catalog.cjs')
 const copy=()=>structuredClone(catalog);
 test('all eight normal gym teams and all five first League teams are distinct references',()=>{
  assert.equal(counts.gymLeaders,8);assert.equal(counts.leagueMembers,5);
- assert.equal(counts.battles,366);assert.equal(counts.partyVariants,384);assert.equal(counts.interactions,567);assert.equal(counts.productionVerified,0);
+ assert.equal(counts.battles,402);assert.equal(counts.partyVariants,420);assert.equal(counts.interactions,628);assert.equal(counts.productionVerified,0);
  assert.deepEqual(catalog.battles.filter(b=>b.role==='gym-leader').map(b=>b.name),['Cheren','Roxie','Burgh','Elesa','Clay','Skyla','Drayden','Marlon']);
  assert.equal(catalog.battles.find(b=>b.name==='Iris').teams.any.length,6);
  assert(Object.isFrozen(catalog.battles[0].teams.any[0]));
@@ -52,7 +52,7 @@ test('starter dependent item selection excludes repeatable free gifts',()=>{
  const c=copy();c.interactions.find(r=>r.exclusiveGroup==='unova2:castelia-city:starter-item').name='Charcoal';assert.throws(()=>validate(c));
 });
 test('services and trades retain original terms without becoming pickups or verified MMO mechanics',()=>{
- assert.equal(counts.services,22);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
+ assert.equal(counts.services,23);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
  const trades=catalog.interactions.filter(r=>r.kind==='trade'&&r.subject==='pokemon'&&r.area==='unova2:route-4');assert.equal(trades.length,2);assert.deepEqual(trades.map(x=>[x.versions[0],x.name,x.cost.name,x.repeat]),[['B2','Petilil','Cottonee','once'],['W2','Cottonee','Petilil','once']]);
  const c=copy();c.services.find(r=>r.action==='relearn-move').cost.quantity=0;assert.throws(()=>validate(c));
 });
@@ -173,4 +173,46 @@ test('three postgame routes preserve all reviewed trainers and distinguish acces
  assert(inArea('interactions','route-18').find(r=>r.name==='Prism Scale').requirements.includes('original-route-17-north'));
  const old=copy();old.interactions.find(r=>r.id==='unova2:route-18:interaction:magma-stone').requirements=['original-hall-of-fame','surf'];assert.throws(()=>validate(old));
  const other=copy();other.battles.find(r=>r.area==='unova2:route-2').source='bw2-1';assert.throws(()=>validate(other));
+});
+
+test('Pinwheel original partner and paired actors are separate cards without fictional mandatory fights',()=>{
+ const entries=catalog.battles.filter(r=>r.area==='unova2:pinwheel-forest');
+ assert.equal(entries.length,24);
+ const ally=entries.find(r=>r.role==='ally');assert.deepEqual(ally.teams.any,[{species:'Stoutland',level:67},{species:'Watchog',level:65},{species:'Cinccino',level:65}]);
+ const pair=entries.filter(r=>r.pairedWith);assert.equal(pair.length,6);
+ for(const b of pair){const other=entries.find(r=>r.id===b.pairedWith);assert.equal(other.pairedWith,b.id);assert.equal(other.pairMode,b.pairMode);assert.equal(other.battleType,b.battleType);}
+ assert.equal(pair.filter(r=>r.pairMode==='required').length,2);
+ const c=copy();c.battles.find(r=>r.pairedWith).pairedWith='unova2:pinwheel-forest:battle:youngster-keita';assert.throws(()=>validate(c));
+ const items=catalog.interactions.filter(r=>r.area==='unova2:pinwheel-forest');
+ assert.equal(items.length,29);assert.deepEqual(items.filter(r=>['Iron','Protein'].includes(r.name)).map(r=>r.versions),[['B2'],['W2']]);assert.equal(items.find(r=>r.name==='Stardust').repeat,'daily');
+ assert.equal(items.filter(r=>r.name==='Ultra Ball').length,3);
+});
+test('Wellspring postgame basement access does not imply all original cave items are available without Surf',()=>{
+ const a='unova2:wellspring-cave';
+ const fights=catalog.battles.filter(r=>r.area===a),items=catalog.interactions.filter(r=>r.area===a);
+ assert.equal(fights.length,6);assert.equal(items.length,9);
+ assert([...fights,...items].filter(r=>r.landmark.startsWith('B1F')).every(r=>r.requirements.includes('surf')));
+ assert.equal(fights.find(r=>r.name==='Veteran Shaun').teams.any.length,6);
+ assert.deepEqual(items.filter(r=>r.name==='Max Revive').map(r=>r.kind),['pickup','hidden']);
+ const c=copy();c.battles.find(r=>r.name==='Veteran Shaun').requirements=['original-hall-of-fame'];assert.throws(()=>validate(c));
+});
+test('Striaton retired trainers are three selectable roles in a single daily activity, not Gym Leaders',()=>{
+ const p=catalog.battles.filter(r=>r.mode==='original-daily-multi-participant');
+ assert.deepEqual(p.map(r=>r.name),['Cilan','Chili','Cress']);
+ assert(p.every(r=>r.participantRole==='selectable-ally-or-opponent'&&r.battleType==='multi'&&!r.objective));
+ assert.deepEqual(p.map(r=>r.teams.any.at(-1).level),[67,67,67]);
+ const service=catalog.services.find(r=>r.action==='select-restaurant-ally');assert.equal(service.repeat,'daily');
+ const c=copy();c.battles.find(r=>r.participantRole).participantRole='always-opponent';assert.throws(()=>validate(c));
+});
+test('Accumula starter alternatives and received trade Pokémon remain separate from dynamic opponents',()=>{
+ const trades=catalog.interactions.filter(r=>r.source==='accumula-trades');
+ assert.deepEqual(trades.map(r=>[r.name,r.cost.name,r.pokemonLevel,r.receivedHeldItem]),[['Ambipom','Excadrill',40,'Sitrus Berry'],['Alakazam','Hippowdon',40,'Lum Berry']]);
+ assert(trades[1].requirements.includes('defeat-diana-excadrill'));
+ const battles=catalog.battles.filter(r=>r.mode==='original-trade-dependent-battle');
+ assert.deepEqual(battles.map(r=>r.teams.any[0].species),['Excadrill','Hippowdon']);
+ assert(battles.every(r=>!Object.hasOwn(r.teams.any[0],'level')&&r.teams.any[0].levelRule==='original-traded-level-below-65-then-65-else-plus-5-cap-100'));
+ const c=copy();const m=c.battles.find(r=>r.mode==='original-trade-dependent-battle').teams.any[0];delete m.levelRule;m.level=65;assert.throws(()=>validate(c));
+ const gems=catalog.interactions.filter(r=>r.exclusiveGroup==='unova2:accumula-town:starter-quiz');
+ assert.deepEqual(gems.map(r=>r.name),['Grass Gem','Fire Gem','Water Gem']);
+ const wrong=copy();wrong.interactions.find(r=>r.id===gems[0].id).name='Fire Gem';assert.throws(()=>validate(wrong));
 });
