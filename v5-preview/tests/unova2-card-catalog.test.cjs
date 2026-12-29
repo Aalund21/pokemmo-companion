@@ -5,7 +5,7 @@ const {catalog,counts,validate}=require('../prerelease/unova2/card-catalog.cjs')
 const copy=()=>structuredClone(catalog);
 test('all eight normal gym teams and all five first League teams are distinct references',()=>{
  assert.equal(counts.gymLeaders,8);assert.equal(counts.leagueMembers,5);
- assert.equal(counts.battles,460);assert.equal(counts.partyVariants,478);assert.equal(counts.interactions,717);assert.equal(counts.productionVerified,0);
+ assert.equal(counts.battles,476);assert.equal(counts.partyVariants,498);assert.equal(counts.interactions,787);assert.equal(counts.productionVerified,0);
  assert.deepEqual(catalog.battles.filter(b=>b.role==='gym-leader').map(b=>b.name),['Cheren','Roxie','Burgh','Elesa','Clay','Skyla','Drayden','Marlon']);
  assert.equal(catalog.battles.find(b=>b.name==='Iris').teams.any.length,6);
  assert(Object.isFrozen(catalog.battles[0].teams.any[0]));
@@ -52,7 +52,7 @@ test('starter dependent item selection excludes repeatable free gifts',()=>{
  const c=copy();c.interactions.find(r=>r.exclusiveGroup==='unova2:castelia-city:starter-item').name='Charcoal';assert.throws(()=>validate(c));
 });
 test('services and trades retain original terms without becoming pickups or verified MMO mechanics',()=>{
- assert.equal(counts.services,25);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
+ assert.equal(counts.services,28);const reminder=catalog.services.find(r=>r.action==='relearn-move');assert.deepEqual(reminder.cost,{name:'Heart Scale',quantity:1});
  const trades=catalog.interactions.filter(r=>r.kind==='trade'&&r.subject==='pokemon'&&r.area==='unova2:route-4');assert.equal(trades.length,2);assert.deepEqual(trades.map(x=>[x.versions[0],x.name,x.cost.name,x.repeat]),[['B2','Petilil','Cottonee','once'],['W2','Cottonee','Petilil','once']]);
  const c=copy();c.services.find(r=>r.action==='relearn-move').cost.quantity=0;assert.throws(()=>validate(c));
 });
@@ -290,4 +290,36 @@ test('Route 15 Rotom trade and Clay Tunnel rewards are source-bound independent 
  assert(gifts.every(r=>r.requirements.some(x=>x.startsWith('defeat-ranger-'))));
  const gem=catalog.interactions.find(r=>r.id==='unova2:clay-tunnel:interaction:steel-gem');assert(gem.requirements.includes('surf'));
  const d=copy();d.interactions.find(r=>r.id===gem.id).requirements=['original-hall-of-fame'];assert.throws(()=>validate(d));
+});
+
+test('Twist Mountain preserves seasonal access and one random fossil daily',()=>{
+ const area='unova2:twist-mountain',b=catalog.battles.filter(r=>r.area===area),items=catalog.interactions.filter(r=>r.area===area);
+ assert.equal(b.length,13);assert.equal(items.length,23);
+ assert.deepEqual(b.filter(r=>r.requirements.includes('winter')).map(r=>r.name),['Worker Ryan','Veteran Zach']);
+ assert.deepEqual(b.filter(r=>r.requirements.includes('non-winter')).map(r=>r.name),['Hiker Hunter','Worker Victor']);
+ const fossils=items.filter(r=>r.dailyGroup==='unova2:twist-mountain:daily-fossil');
+ assert.equal(fossils.length,7);assert(fossils.every(r=>r.repeat==='daily'&&r.requirements.includes('original-national-dex')&&r.requirements.includes('random-fossil-award')));
+ const bad=copy();delete bad.interactions.find(r=>r.id===fossils[0].id).dailyGroup;assert.throws(()=>validate(bad));
+ const winter=copy();winter.battles.find(r=>r.name==='Worker Ryan').requirements=['original-hall-of-fame'];assert.throws(()=>validate(winter));
+ const nurse=catalog.services.find(r=>r.id===area+':service:nurse-heal');assert(nurse.requirements.includes('defeat-nurse-carol'));
+});
+test('Abyssal Ruins has 46 distinct fixed items, increasing floor gates and no certified path',()=>{
+ const r=catalog.interactions.filter(r=>r.area==='unova2:abyssal-ruins');
+ assert.deepEqual([1,2,3,4].map(f=>r.filter(x=>x.landmark.startsWith(f+'F')).length),[26,11,8,1]);
+ assert(r.every(x=>x.requirements.includes('original-ruins-before-500-step-ejection')&&x.requirements.includes('dive')&&x.kind==='pickup'));
+ const crown=r.find(x=>x.name==='Relic Crown');assert(crown.landmark.startsWith('4F'));
+ assert(['reach-first-pillar-in-fewer-than-190-steps','flash-at-second-floor-pillar','strength-at-third-floor-pillar'].every(x=>crown.requirements.includes(x)));
+ for(const gate of ['reach-first-pillar-in-fewer-than-190-steps','flash-at-second-floor-pillar','strength-at-third-floor-pillar']){
+  const bad=copy(),item=bad.interactions.find(r=>r.id===crown.id);item.requirements=item.requirements.filter(x=>x!==gate);assert.throws(()=>validate(bad));
+ }
+ assert(!catalog.interactions.some(r=>r.area==='unova2:underground-ruins'));
+});
+test('Undella postgame gift, Hugh battle, daily rematch and Cynthia first encounter are separate',()=>{
+ const h=catalog.battles.find(r=>r.id==='unova2:undella-town:battle:hugh-postgame'),d=catalog.battles.find(r=>r.id==='unova2:driftveil-city:battle:hugh-daily');
+ assert.equal(h.teams.Snivy.at(-1).level,64);assert.equal(d.teams.Snivy.at(-1).level,67);
+ assert(d.requirements.includes('defeat-undella-postgame-hugh'));assert.equal(d.rematch,'daily-after-first');
+ const gift=catalog.interactions.find(r=>r.id==='unova2:undella-town:interaction:dive');assert.deepEqual(gift.requirements,['original-hall-of-fame']);assert.equal(gift.repeat,'once');
+ const cyn=catalog.battles.find(r=>r.name==='Cynthia');assert.equal(cyn.rematch,'spring-daily-after-first');assert(!cyn.requirements.includes('spring'));
+ const bad=copy();bad.battles.find(r=>r.id===d.id).rematch='on-reentry';assert.throws(()=>validate(bad));
+ const bad2=copy();bad2.battles.find(r=>r.id===cyn.id).requirements.push('spring');assert.throws(()=>validate(bad2));
 });

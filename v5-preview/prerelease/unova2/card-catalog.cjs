@@ -19,7 +19,8 @@ const secondaryAreaSources=Object.freeze({
  'unova2:route-1':'route-1','unova2:route-17':'route-17','unova2:p2-laboratory':'p2-laboratory',
  'unova2:plasma-frigate-p2':'plasma-frigate-p2','unova2:n-castle':['n-castle','n-teams'],
  'unova2:route-8':'route-8','unova2:moor-of-icirrus':'moor-of-icirrus','unova2:icirrus-city':'icirrus-city','unova2:tubeline-bridge':'tubeline-bridge',
- 'unova2:route-14':'route-14','unova2:abundant-shrine':'abundant-shrine','unova2:route-15':['route-15','accumula-trades'],'unova2:clay-tunnel':'clay-tunnel'
+ 'unova2:route-14':'route-14','unova2:abundant-shrine':'abundant-shrine','unova2:route-15':['route-15','accumula-trades'],'unova2:clay-tunnel':'clay-tunnel',
+ 'unova2:twist-mountain':'twist-mountain','unova2:abyssal-ruins':'abyssal-ruins'
 });
 const areaIds=new Set([...story.areas.map(a=>a.id),...Object.keys(secondaryAreaSources)]);
 const objectiveIds=new Map(story.steps.map(s=>[s.id,s]));
@@ -64,7 +65,11 @@ const extraSources={
  'route-14':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_14',
  'abundant-shrine':'https://bulbapedia.bulbagarden.net/wiki/Abundant_Shrine',
  'route-15':'https://bulbapedia.bulbagarden.net/wiki/Unova_Route_15',
- 'clay-tunnel':'https://bulbapedia.bulbagarden.net/wiki/Clay_Tunnel'
+ 'clay-tunnel':'https://bulbapedia.bulbagarden.net/wiki/Clay_Tunnel',
+ 'twist-mountain':'https://bulbapedia.bulbagarden.net/wiki/Twist_Mountain',
+ 'abyssal-ruins':'https://bulbapedia.bulbagarden.net/wiki/Abyssal_Ruins',
+ 'undella-town':'https://bulbapedia.bulbagarden.net/wiki/Undella_Town',
+ 'bw2-17':'https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_2_and_White_2/Part_17'
 };
 const starters=['Snivy','Tepig','Oshawott'];
 const versions=r=>!Object.hasOwn(r,"versions")||Array.isArray(r.versions)&&r.versions.length>0&&r.versions.length<=2&&new Set(r.versions).size===r.versions.length&&r.versions.every(x=>["B2","W2"].includes(x));
@@ -100,6 +105,19 @@ function validate(c){
   const prefix=r.area+':'+category+':';
   must(areaIds.has(r.area)&&typeof r.id==='string'&&r.id.startsWith(prefix)&&slug(r.id.slice(prefix.length))&&!ids.has(r.id)&&phrase(r.name)&&Object.hasOwn(c.sources,r.source)&&r.evidence==='mainline-candidate'&&reqs(r)&&versions(r),'Invalid/duplicate record');
   if(Object.hasOwn(secondaryAreaSources,r.area))must([secondaryAreaSources[r.area]].flat().includes(r.source)&&r.requirements?.includes(['unova2:route-14','unova2:abundant-shrine'].includes(r.area)?'original-undella-access':'original-hall-of-fame')&&!r.objective,'Secondary area must stay outside story spine');
+  if(r.source==='undella-town')must(r.area==='unova2:undella-town'&&category==='interaction'&&['heart-scale','zinzolin-big-pearl'].includes(r.id.split(':').at(-1)),'Wrong original town source');
+  if(r.source==='bw2-17')must(['unova2:undella-town:interaction:dive','unova2:undella-town:battle:hugh-postgame','unova2:driftveil-city:battle:hugh-daily','unova2:undella-town:battle:cynthia','unova2:undella-town:service:zinzolin-ruins-clues'].includes(r.id)&&r.requirements?.includes('original-hall-of-fame')&&!r.objective,'Wrong postgame source identity');
+  if(r.area==='unova2:twist-mountain'){
+   const winter=['worker-ryan','veteran-zach','eject-button','rare-candy','big-nugget'],other=['hiker-hunter','worker-victor','dusk-ball','rare-bone-hidden','full-restore-hidden'];
+   const key=r.id.split(':').at(-1);
+   if(winter.includes(key)||other.includes(key))must(r.requirements?.includes(winter.includes(key)?'winter':'non-winter')&&!r.requirements.includes(winter.includes(key)?'non-winter':'winter'),'Invalid original winter availability');
+  }
+  if(r.area==='unova2:abyssal-ruins'){
+   const floor=Number(r.id.split(':').at(-1)[0]);
+   must(category==='interaction'&&[1,2,3,4].includes(floor)&&r.landmark?.startsWith(floor+'F · ')&&r.kind==='pickup'&&r.quantity===1&&!r.repeat&&['surf','dive','original-ruins-before-500-step-ejection'].every(x=>r.requirements?.includes(x)),'Invalid original ruins pickup');
+   const gates=['reach-first-pillar-in-fewer-than-190-steps','flash-at-second-floor-pillar','strength-at-third-floor-pillar'];
+   must(gates.every((x,i)=>r.requirements.includes(x)===(floor>=i+2)),'Invalid ruins floor access');
+  }
   if(['route-14','abundant-shrine','route-15','clay-tunnel'].includes(r.source))must(r.area==='unova2:'+r.source&&!r.objective,'Wrong southeastern original source');
   // Route 14 and the Shrine can be reached before the original Hall of Fame; the southern gate alone is postgame.
   if(['unova2:route-14','unova2:abundant-shrine'].includes(r.area))must(!r.requirements?.includes('original-hall-of-fame'),'False Hall of Fame lock');
@@ -131,7 +149,14 @@ function validate(c){
   exact(b,['id','area','name','role','source','mode','evidence','teams','objective','badge','specialty','badgeName','reward','rewardSource','attemptGroup','requirements','battleType','landmark','versions','rematch','round','pairedWith','pairMode','participantRole','sequenceGroup','sequenceIndex'],'battle');
   identity(b,'battle');battles.set(b.id,b);
   const roles=['gym-leader','elite-four','champion','rival','trainer','story-opponent','ally','tournament-opponent','facility-boss'];
-  must(roles.includes(b.role)&&b.mode===(b.role==='ally'?'story-ally':b.role==='facility-boss'?'original-facility-boss':restaurantIds.includes(b.id)?'original-daily-multi-participant':dianaIds.includes(b.id)?'original-trade-dependent-battle':seasonalIds.includes(b.id)?'original-seasonal-rematch':b.id===colressId?'original-postgame-rematch':'normal-first-battle')&&(!Object.hasOwn(b,'battleType')||['single','double','multi','rotation','triple','double-or-multi'].includes(b.battleType))&&(!Object.hasOwn(b,'landmark')||phrase(b.landmark))&&(!Object.hasOwn(b,'rematch')||b.role==='trainer'&&(b.rematch==='on-reentry'||seasonalIds.includes(b.id)&&b.rematch==='seasonal'||b.id===colressId&&b.rematch==='daily-after-first')),'Invalid mode or role');
+  must(roles.includes(b.role)&&b.mode===(b.role==='ally'?'story-ally':b.role==='facility-boss'?'original-facility-boss':restaurantIds.includes(b.id)?'original-daily-multi-participant':dianaIds.includes(b.id)?'original-trade-dependent-battle':seasonalIds.includes(b.id)?'original-seasonal-rematch':[colressId,'unova2:driftveil-city:battle:hugh-daily'].includes(b.id)?'original-postgame-rematch':'normal-first-battle')&&(!Object.hasOwn(b,'battleType')||['single','double','multi','rotation','triple','double-or-multi'].includes(b.battleType))&&(!Object.hasOwn(b,'landmark')||phrase(b.landmark))&&(!Object.hasOwn(b,'rematch')||b.id==='unova2:driftveil-city:battle:hugh-daily'&&b.role==='rival'&&b.rematch==='daily-after-first'||b.id==='unova2:undella-town:battle:cynthia'&&b.role==='trainer'&&b.rematch==='spring-daily-after-first'||b.role==='trainer'&&(b.rematch==='on-reentry'||seasonalIds.includes(b.id)&&b.rematch==='seasonal'||b.id===colressId&&b.rematch==='daily-after-first')),'Invalid mode or role');
+  if(['unova2:undella-town:battle:hugh-postgame','unova2:driftveil-city:battle:hugh-daily'].includes(b.id)){
+   const daily=b.id.endsWith('hugh-daily'),level=daily?65:62,ace=daily?67:64;
+   must(b.name==='Hugh'&&b.role==='rival'&&b.source==='bw2-17'&&b.requirements?.includes('original-hall-of-fame')&&(daily?b.rematch==='daily-after-first'&&b.requirements.includes('defeat-undella-postgame-hugh'):!b.rematch),'Invalid original Hugh postgame handoff');
+   const variants={Snivy:['Simipour','Emboar'],Tepig:['Simisage','Samurott'],Oshawott:['Simisear','Serperior']};
+   for(const [k,[monkey,starter]] of Object.entries(variants))must(b.teams[k]?.map(m=>m.species).join()===['Unfezant',monkey,'Bouffalant','Flygon','Eelektross',starter].join()&&b.teams[k].every((m,i)=>m.level===(i===5?ace:level)),'Invalid original Hugh postgame variant');
+  }
+  if(b.id==='unova2:undella-town:battle:cynthia')must(b.name==='Cynthia'&&b.role==='trainer'&&b.source==='bw2-17'&&b.rematch==='spring-daily-after-first'&&!b.requirements?.includes('spring')&&b.teams.any?.map(m=>m.species).join()==='Spiritomb,Milotic,Togekiss,Lucario,Glaceon,Garchomp'&&b.teams.any.every((m,i)=>m.level===(i===5?78:76)),'Invalid original Cynthia first battle/rematch');
   if(b.role==='facility-boss'){
    const edition=b.area==='unova2:black-tower'?'B2':b.area==='unova2:white-treehollow'?'W2':null;
    must(edition&&b.source==='benga'&&b.name==='Benga'&&b.versions?.join()===edition&&b.requirements?.includes('defeat-alder')&&b.requirements.includes('reach-area-10')&&!b.objective,'Invalid facility boss');
@@ -203,12 +228,16 @@ function validate(c){
   if(r.dailyGroup){
    const rules={
     'unova2:route-8:weather-rock':{'Damp Rock':'morning','Heat Rock':'daytime','Smooth Rock':'evening','Icy Rock':'night'},
-    'unova2:icirrus-city:aha-quiz':{'Antidote':'quiz-correct','Parlyz Heal':'quiz-incorrect'}
+    'unova2:icirrus-city:aha-quiz':{'Antidote':'quiz-correct','Parlyz Heal':'quiz-incorrect'},
+    'unova2:twist-mountain:daily-fossil':Object.fromEntries(['Helix Fossil','Dome Fossil','Old Amber','Root Fossil','Claw Fossil','Skull Fossil','Armor Fossil'].map(n=>[n,'random-fossil-award']))
    };
    const key=rules[r.dailyGroup]?.[r.name];
-   must(typeof key==='string'&&r.kind==='gift'&&r.repeat==='daily'&&r.requirements?.includes(key)&&r.area===(r.dailyGroup==='unova2:route-8:weather-rock'?'unova2:route-8':'unova2:icirrus-city')&&!dailyAlternatives.has(r.dailyGroup+':'+r.name),'Invalid shared daily reward');
+   must(typeof key==='string'&&r.kind==='gift'&&r.repeat==='daily'&&r.requirements?.includes(key)&&r.area===(r.dailyGroup==='unova2:route-8:weather-rock'?'unova2:route-8':r.dailyGroup==='unova2:twist-mountain:daily-fossil'?'unova2:twist-mountain':'unova2:icirrus-city')&&!dailyAlternatives.has(r.dailyGroup+':'+r.name),'Invalid shared daily reward');
+   if(r.dailyGroup==='unova2:twist-mountain:daily-fossil')must(r.requirements?.includes('original-national-dex')&&r.actor==='Worker'&&r.quantity===1,'Invalid original random daily fossil');
    dailyAlternatives.set(r.dailyGroup+':'+r.name,r.name);
   }
+  if(r.id==='unova2:undella-town:interaction:dive')must(r.source==='bw2-17'&&r.kind==='gift'&&r.actor==='Hugh'&&r.repeat==='once'&&r.requirements?.join()==='original-hall-of-fame','Invalid original Dive gift');
+  if(r.id==='unova2:undella-town:interaction:zinzolin-big-pearl')must(r.kind==='gift'&&r.actor==='Zinzolin'&&r.repeat==='once'&&r.requirements?.includes('retrieve-relic-crown'),'Invalid original crown reward');
   if(r.area==='unova2:n-castle'&&['Dark Stone','Light Stone'].includes(r.name))must(r.kind==='gift'&&r.actor==='N'&&r.repeat==='once'&&r.versions?.join()===(r.name==='Dark Stone'?'B2':'W2')&&r.requirements?.includes('n-castle-battle-won'),'Invalid versioned castle stone');
   if(r.area==='unova2:p2-laboratory'&&r.name.endsWith(' Drive')){
    const ed=['Shock Drive','Burn Drive'].includes(r.name)?'B2':['Douse Drive','Chill Drive'].includes(r.name)?'W2':null;
@@ -264,12 +293,12 @@ function validate(c){
  must(c.interactions.filter(r=>r.source==='benga').map(r=>r.name).sort().join()==='Dratini,Gible','Incomplete Benga gift pair');
  must(c.battles.filter(r=>r.role==='facility-boss').map(r=>r.area).sort().join()==='unova2:black-tower,unova2:white-treehollow','Incomplete Benga boss pair');
  must(tmLinks.size===8,'Missing gym reward');
- must(dailyAlternatives.size===6,'Incomplete daily alternative inventory');
+ must(dailyAlternatives.size===13,'Incomplete daily alternative inventory');
  must(quizChoices.size===3&&quizChoices.get('select-snivy')==='Grass Gem'&&quizChoices.get('select-tepig')==='Fire Gem'&&quizChoices.get('select-oshawott')==='Water Gem','Incomplete starter quiz choices');
  must(choices.size===3&&choices.get('select-snivy')==='Miracle Seed'&&choices.get('select-tepig')==='Charcoal'&&choices.get('select-oshawott')==='Mystic Water','Missing exclusive starter item');
  for(const r of c.services){
   exact(r,['id','area','name','source','evidence','landmark','actor','action','requirements','cost','repeat','offers'],'service');identity(r,'service');
-  must(phrase(r.landmark)&&phrase(r.actor)&&['heal-party','identify-hidden-power','relearn-move','forget-move','teach-ultimate-move','setup-avenue','teach-shard-move','trigger-guardian-dispersal','teach-draco-meteor','daycare-two-pokemon','start-wedding-bell-quest','ring-wedding-bell','select-restaurant-ally','n-ferris-wheel-ride','rate-friendship'].includes(r.action),'Invalid service');
+  must(phrase(r.landmark)&&phrase(r.actor)&&['heal-party','identify-hidden-power','relearn-move','forget-move','teach-ultimate-move','setup-avenue','teach-shard-move','trigger-guardian-dispersal','teach-draco-meteor','daycare-two-pokemon','start-wedding-bell-quest','ring-wedding-bell','select-restaurant-ally','n-ferris-wheel-ride','rate-friendship','answer-truck-quiz','explain-ruins-inscriptions'].includes(r.action),'Invalid service');
   if(r.action==='relearn-move'){exact(r.cost,['name','quantity'],'service cost');must(r.cost.name==='Heart Scale'&&r.cost.quantity===1,'Invalid reminder cost');}else must(!Object.hasOwn(r,'cost'),'Unexpected service cost');
   if(r.action==='trigger-guardian-dispersal')must(r.area==='unova2:cave-of-being'&&r.actor==='Professor Juniper'&&r.requirements?.includes('waterfall'),'Invalid guardian scene');
   if(r.action==='teach-draco-meteor')must(r.area==='unova2:drayden-house'&&r.actor==='Drayden'&&r.requirements?.includes('original-hall-of-fame')&&r.requirements.includes('high-friendship-dragon'),'Invalid Draco Meteor tutor');
@@ -282,6 +311,9 @@ function validate(c){
    for(const o of r.offers){exact(o,['move','cost'],'tutor offer');exact(o.cost,['name','quantity'],'tutor cost');must(phrase(o.move)&&!seen.has(o.move)&&color&&o.cost.name===color&&[2,4,6,8,10,12].includes(o.cost.quantity),'Invalid tutor cost');seen.add(o.move);}
   }else must(!Object.hasOwn(r,'offers'),'Unexpected service offers');
   if(r.action==='n-ferris-wheel-ride')must(r.area==='unova2:nimbasa-city'&&r.actor==='N'&&['n-dragon-caught','friday'].every(x=>r.requirements?.includes(x)),'Invalid original N Friday meeting');
+  if(r.action==='answer-truck-quiz')must(r.area==='unova2:twist-mountain'&&r.actor==='Worker'&&r.requirements?.includes('original-daily-quiz-available'),'Invalid original truck quiz');
+  if(r.action==='explain-ruins-inscriptions')must(r.area==='unova2:undella-town'&&r.actor==='Zinzolin'&&['defeat-undella-postgame-hugh','receive-dive'].every(x=>r.requirements?.includes(x)),'Invalid original ruins clue handoff');
+  if(r.id==='unova2:twist-mountain:service:nurse-heal')must(r.action==='heal-party'&&r.actor==='Nurse Carol'&&r.requirements?.includes('defeat-nurse-carol'),'Invalid original Nurse Carol healing');
   if(r.action==='rate-friendship')must(r.area==='unova2:icirrus-city','Invalid original Icirrus friendship check');
   if(r.action==='select-restaurant-ally')must(r.area==='unova2:striaton-city'&&r.repeat==='daily','Invalid original restaurant service');
   else must(!Object.hasOwn(r,'repeat'),'Unverified service repeat');
