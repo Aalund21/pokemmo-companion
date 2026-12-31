@@ -35,6 +35,10 @@ const labRecord=L.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section==='422
 const labDir={unit:32,names:{418:'Sandgem Town',422:'Sandgem Town · Pokémon Research Lab'},groups:{'Sandgem Town':[418,422]}};
 const labRoom=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h,image:'terrain'}],markers}};
 const labSections={'418':labRoom([5,26,6,27],[bDoor('w2',168,842,422,[7,15])]),'422':labRoom([0,0,1,1],[bDoor('w0',7,15,418,[168,842]),labActor])};
+const johtoFrom=read('New Bark Town','Johto'),johtoRef=read('Route 29','Johto'),johtoGoal=JSON.stringify([johtoRef.routeId,'items','east-potion']),johtoArrival=JSON.stringify([johtoFrom.routeId,'exits','handoff:'+johtoRef.routeId]);
+const johtoRaw=L.regionalRecords.find(r=>r.code==='IPKE'&&r.section==='33'&&r.id==='east-potion'),johtoItem=L.regionalMarkerAnnotation('IPKE','33',{...johtoRaw,nativeItemName:johtoRaw.name});
+const johtoDir={unit:32,names:{900:'New Bark Town',33:'Route 29'},groups:{'New Bark Town':[900],'Route 29':[33]}};
+const johtoSections=bad=>({'900':labRoom([0,0,1,1],[bDoor('w0',5,8,33,[650,386])]),'33':labRoom([20,12,21,13],[{...bDoor('w1',650,386,900,[5,8]),...(bad?{conditional:true}:{})},johtoItem])});
 assert.equal(Q.guideObjectiveMarker(Q.guideObjectiveDescriptor(ref,prior),390,[mom]),mom);
 assert.equal(Q.guideObjectiveMarker(Q.guideObjectiveDescriptor(ref,goal),392,[bianca]),bianca);
 function fixture(bad=false){
@@ -60,10 +64,13 @@ function fixture(bad=false){
   await page.route(base+'/**',r=>{const u=new URL(r.request().url());
    if(u.pathname==='/host')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><iframe style="width:100%;height:700px;border:0"></iframe>'});
    if(u.pathname==='/api/unova-map/v122/npc-references')return r.fulfill({json:u.searchParams.get('area')==='Route 1'?routeRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:ref});
-   if(u.pathname==='/api/map-npc-references')return r.fulfill({json:u.searchParams.get('area')==='Sandgem Town'?labRef:billRef});
+   if(u.pathname==='/api/map-npc-references')return r.fulfill({json:u.searchParams.get('area')==='New Bark Town'?johtoFrom:u.searchParams.get('area')==='Route 29'?johtoRef:u.searchParams.get('area')==='Sandgem Town'?labRef:billRef});
    if(u.pathname==='/api/incremental-map/v1/current/BPRE')return r.fulfill({json:{schema:1,region:'BPRE',release,payload:billDir}});
    if(u.pathname==='/api/incremental-map/v1/current/CPUE')return r.fulfill({json:{schema:1,region:'CPUE',release,payload:labDir}});
-   if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['BPRE','CPUE']}});
+   if(u.pathname==='/api/incremental-map/v1/current/IPKE')return r.fulfill({json:{schema:1,region:'IPKE',release,payload:johtoDir}});
+   if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['BPRE','CPUE','IPKE']}});
+   const jSection=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/([0-9]+)$/);
+   if(jSection&&johtoSections(bad)[jSection[1]])return r.fulfill({json:{schema:1,region:'IPKE',release,sectionId:jSection[1],payload:{region:'IPKE',sectionId:jSection[1],section:johtoSections(bad)[jSection[1]],images:{terrain:png},sprites:{}}}});
    const labSection=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/CPUE\/sections\/([0-9]+)$/);
    if(labSection&&labSections[labSection[1]])return r.fulfill({json:{schema:1,region:'CPUE',release,sectionId:labSection[1],payload:{region:'CPUE',sectionId:labSection[1],section:labSections[labSection[1]],images:{terrain:png},sprites:{}}}});
    const section=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/BPRE\/sections\/([A-Za-z0-9_]+)$/);
@@ -109,6 +116,11 @@ function fixture(bad=false){
   await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Sinnoh',area:'Sandgem Town',guide:'1',goal:labKey}));
   f=page.frameLocator('iframe');await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Pokémon Research Lab/);assert.equal(await f.locator('[data-guide-reference-path]').count(),0);
   await f.locator('[data-native-exit]').click();await f.locator('[data-guide-objective-pin]:not([data-guide-doorway-approach])').waitFor();assert.equal(await f.locator('[data-guide-reference-path],[data-guide-doorway-approach]').count(),0);
-  assert.deepEqual(errors,[]);await page.close();console.log(width,'Sinnoh exterior doorway retained; moving lab actor has no false walking line');
+  console.log(width,'Sinnoh exterior doorway retained; moving lab actor has no false walking line');
+  await page.goto(base+'/host');
+  const arriveJohto=async()=>{await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Johto',area:'Route 29',guide:'1',goal:johtoGoal,arrivalFrom:'New Bark Town',arrivalGoal:johtoArrival,navigationArrival:'1'}));return page.frameLocator('iframe')};
+  f=await arriveJohto();await f.locator('[data-guide-objective-pin]').waitFor();await f.locator('[data-guide-navigation-arrival]').waitFor();const walk=f.locator('[data-guide-reference-path]'),line=walk.locator('polyline').last();await line.waitFor({state:'attached'});assert.match(await walk.getAttribute('aria-label'),/documented arrival from New Bark Town/);assert.ok(await line.evaluate(e=>e.getTotalLength()>0&&Number(getComputedStyle(e).strokeWidth.replace('px',''))>0));
+  bad=true;await page.goto(base+'/host');f=await arriveJohto();await f.locator('[data-guide-objective-pin]').waitFor();assert.equal(await f.locator('[data-guide-navigation-arrival],[data-guide-reference-path]').count(),0);
+  assert.deepEqual(errors,[]);await page.close();console.log(width,'Johto reciprocal arrival → source-linked potion; conditional arrival rejected');
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -689,7 +689,7 @@ function guideMapArrivalHint(run,source,dest,key,now=Date.now()){
 // destination entrance, even when no curated walking route exists yet.
 // The map independently checks exact reciprocal native markers.
 function guideMapNavigationHint(run,source,dest,key,now=Date.now()){
- if(!run?.id||!source?.id||!dest?.id||source.id===dest.id||source.region!=='Unova'||dest.region!==source.region||!Number.isSafeInteger(now)||now<run.startedAt||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id]))return null;
+ if(!run?.id||!source?.id||!dest?.id||source.id===dest.id||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(source.region)||dest.region!==source.region||!Number.isSafeInteger(now)||now<run.startedAt||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id]))return null;
  const edges=(a,b)=>(a.connections||[]).filter(e=>e.name===b.name&&(e.region||a.region)===a.region);
  const safe=e=>e&&!e.referenceOnly&&!e.conditional&&!e.oneWay;
  const forward=edges(source,dest),reverse=edges(dest,source);

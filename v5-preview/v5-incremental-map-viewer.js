@@ -1341,6 +1341,47 @@
    return {release,from,to,rooms,sourceLeg:rooms[0].walkSupported,destinationLeg:rooms.at(-1).walkSupported,partial:rooms.some(r=>!r.walkSupported),doorwayApproach:true};
   }catch{return null}
  }
+ // A player-selected ordinary handoff is allowed to suggest the original
+ // destination entrance only after reading both exact current catalog groups.
+ // Unlike a portal chain to a building, begin on the destination side;
+ // the player has already chosen to open the next area. No arrival is
+ // inferred if multiple doors, unknown sections or story gates compete.
+ async function planRegionalNavigationArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
+  const goal=targets?.goal,to=goal?.section,source=targets?.navigationArrival,unit=directory.unit===1?1:32;
+  if(!validRelease(release)||!matcher||!to||!source||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.leagueEntry||codes[goal.region]!==region||signal?.aborted)return null;
+  if(goal.kind==='exits'&&(targets.exitRelease!==release||!goal.directHandoff||goal.referenceMapOnly))return null;
+  if(goal.kind==='rooms'&&guideRoomSection(directory,goal,roomMatcher)!==to)return null;
+  const destination=referenceGroup(directory,to);
+  const names=Object.keys(directory.groups||{}).filter(n=>areaResolver(goal.region,n)===source);
+  if(!destination||areaResolver(goal.region,destination.name)!==goal.area||names.length!==1||names[0]===destination.name||!Array.isArray(directory.groups[names[0]]))return null;
+  const ids=[...new Set(directory.groups[names[0]].map(String).filter(id=>validId(id)&&own(directory.names,id)))],nodes=[...new Set([...ids,...destination.ids])];
+  if(!ids.length||nodes.length>12||nodes.length!==ids.length+destination.ids.length||ids.some(id=>referenceGroup(directory,id)?.name!==names[0])||destination.ids.some(id=>referenceGroup(directory,id)?.name!==destination.name))return null;
+  // Do not infer routes through the puzzle/story-gated complexes.
+  if([names[0],destination.name].some(n=>/League|Silph Co\.|Rocket Hideout|Ice Path|Solaceon Ruins|Victory Road|Distortion World/i.test(n)))return null;
+  try{
+   const read=await Promise.all(nodes.map(id=>client.section(region,id,release,signal)));
+   if(signal?.aborted||read.some(p=>p.section?.complete_terrain!==true||!Array.isArray(p.section.markers)))return null;
+   const sections=new Map(nodes.map((id,i)=>[id,read[i].section])),edge=(a,b)=>reciprocalGuideDoors(sections.get(a),sections.get(b),a,b,directory,unit);
+   const crossings=[],destIds=new Set(destination.ids),sourceIds=new Set(ids);
+   // Another raw cross-group transition may be the actual entrance even
+   // when its reciprocal evidence is stale or conditional. Do not select
+   // a single validated door while silently ignoring a competing one.
+   const crossMarkers=(group,other)=>group.reduce((n,id)=>n+sections.get(id).markers.filter(m=>m?.type==='warp'&&other.has(String(m.target))).length,0);
+   if(crossMarkers(ids,destIds)!==1||crossMarkers(destination.ids,sourceIds)!==1)return null;
+   for(const a of ids)for(const b of destination.ids){const pair=edge(a,b);if(pair)crossings.push({a,b,pair});}
+   if(crossings.length!==1)return null;
+   const entry=crossings[0],from=entry.b,last=goal.kind==='rooms'?null:matcher(goal,to,sections.get(to).markers);
+   if(goal.kind!=='rooms'&&!last||goal.kind==='exits'&&(!unconditionalGuideDoor(last)||!warpHitBox(last,sections.get(to),directory.names,unit)))return null;
+   const chain=from===to?[]:guideArrivalReferences?.uniqueDoorChain(destination.ids,from,to,edge);
+   const floors=chain?[from,...chain.map(r=>r.to)]:[from];
+   const rooms=floors.map((id,i)=>{
+    const incoming=i?chain[i-1].pair[1]:entry.pair[1],outgoing=chain&&i<chain.length?chain[i].pair[0]:null;
+    const points=guideReferenceWalk(sections.get(id),unit,incoming,outgoing||(id===to?last:null),{portalEndpoints:true});
+    return {section:id,entry:portalIdentity(incoming),exit:outgoing?portalIdentity(outgoing):null,next:outgoing?floors[i+1]:null,walkSupported:!!points&&points.length>1};
+   });
+   return {release,from,to,rooms,sourceLeg:rooms[0].walkSupported,destinationLeg:rooms.at(-1).section===to&&rooms.at(-1).walkSupported,partial:!chain||rooms.some(r=>!r.walkSupported),doorwayApproach:true,navigationArrival:true,arrivalFrom:source};
+  }catch{return null}
+ }
  // Original named entrance floors and corridors are not always labeled with
  // exactly the area name. These source-reviewed exceptions are scoped by
  // exact objective, region, directory group, room names and reciprocal tiles.
@@ -2023,6 +2064,10 @@
    const portalMarker=desc=>{if(!desc)return null;const m=root.V5MapNpcCard?.guideWarpMarker?.(desc,nativeMarkers);return m&&warpHitBox(m,s,directory.names,unit)&&unconditionalGuideDoor(m)?m:null};
    const departurePortal=portalMarker(outgoing),arrivalPortal=portalMarker(incoming);
    const portalValid=(!departing||!!departurePortal)&&(!arriving||!!arrivalPortal);
+   if(journey?.navigationArrival&&arriving&&!departing&&portalValid){
+    guidePresentation(true);
+    draw('circle',{cx:arrivalPortal.x-x*unit+.5,cy:arrivalPortal.z-z*unit+.5,r:'.35',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original entrance reference from '+journey.arrivalFrom+'; current player position unverified','data-guide-navigation-arrival':''});
+   }
    let goal=orderedSkip?null:departing?(portalValid?departurePortal:null):exitValid?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers):null;
    if(guideTargets?.lookupOnly&&goal&&root.V5MapNpcCard?.regionalAreaName(regionName,markerReferenceArea(regionName,id,group,label(id),goal,directory))!==guideTargets.goal.area)goal=null;
    const reviewedPriorExit=guideTargets?.priorExitEntry;
@@ -2041,8 +2086,13 @@
      const legSupported=portalValid&&(chainRoom?chainRoom.walkSupported===true:(!departing||journey.sourceLeg)&&(!arriving||journey.destinationLeg));
      const points=legSupported&&!guideTargets?.lookupOnly?(journey?.ordered?orderedPoints:guideReferenceWalk(s,unit,previous||entrance,goal,{portalEndpoints:!!(exit&&exitValid||(departing||arriving)&&portalValid||roomCandidate===entrance&&entrance||crossCandidate===entrance&&entrance)})):null;
      if(points&&points.length>1){
-      const g=draw('g',{'pointer-events':'none',role:'img','aria-label':departing&&arriving?(journey.isolatedLegs?'Original-map reference walk between reviewed doorways; current traversal unverified':'Original-map reference walk between reviewed stairways; current traversal unverified')+(journey.partial?'; partial journey, other segment unavailable':''):arriving?'Original-map reference approach from the reciprocal door; current arrival and walking path unverified'+(journey.partial?'; partial journey, other segment unavailable':''):departing?'Original-map reference approach to the next room’s door; current walking path unverified'+(journey.partial?'; partial journey, other segment unavailable':''):crossCandidate?'Original-map reference walk from the documented arrival from '+crossEntry.fromArea+'; current position and walking path unverified':entrance?'Original-map reference walk from the documented entrance; current position and walking path unverified':'Original-map reference walk from previous objective; current walking path unverified','data-guide-reference-path':''});
+      const g=draw('g',{'pointer-events':'none',role:'img','aria-label':departing&&arriving?(journey.isolatedLegs?'Original-map reference walk between reviewed doorways; current traversal unverified':'Original-map reference walk between reviewed stairways; current traversal unverified')+(journey.partial?'; partial journey, other segment unavailable':''):arriving?(journey.navigationArrival?'Original-map reference walk from documented arrival from '+journey.arrivalFrom+'; current arrival and walking path unverified':'Original-map reference approach from the reciprocal door; current arrival and walking path unverified')+(journey.partial?'; partial journey, other segment unavailable':''):departing?'Original-map reference approach to the next room’s door; current walking path unverified'+(journey.partial?'; partial journey, other segment unavailable':''):crossCandidate?'Original-map reference walk from the documented arrival from '+crossEntry.fromArea+'; current position and walking path unverified':entrance?'Original-map reference walk from the documented entrance; current position and walking path unverified':'Original-map reference walk from previous objective; current walking path unverified','data-guide-reference-path':''});
       for(const [color,width] of [['#142a2c','6'],['#85f7cc','3']])draw('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke','stroke-linejoin':'round','stroke-linecap':'round'},g);
+     }
+     // A directly matched conditional story actor is already rendered by
+     // its original marker; mark it temporary without drawing a duplicate.
+     if(doc.body?.classList.contains('guide-embed')&&!guideTargets?.lookupOnly&&!departing&&!exit&&goal.type==='object'&&goal.referenceCandidate===true&&(goal.conditional||goal.referenceMapOnly||goal.referenceSharedTilePhase)&&root.V5MapNpcCard?.temporaryStoryActorPlacements?.([goal],s,regionName,unit)?.length){
+      draw('ellipse',{cx:px,cy:py+.18,rx:'.42',ry:'.18',fill:'none',stroke:'#87eac5','stroke-dasharray':'2 2','stroke-width':'1.5','vector-effect':'non-scaling-stroke',role:'img','aria-label':(goal.referenceLabel||'Story NPC')+' · temporary original scene reference; current position unverified','pointer-events':'none','data-guide-temporary-story-npc':''});
      }
      const sameInteraction=!journey&&!exit&&!entrance&&s.complete_terrain===true&&root.V5MapNpcCard?.guideSameInteraction?.(guideTargets?.prior,guideTargets?.goal,id,nativeMarkers);
      draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':guideTargets?.lookupOnly?'Selected original-map reference location, current placement unverified':departing?'Next room · '+label(nextRoom)+' · original-map portal, current access unverified':exit?'Next exit · '+guideTargets.goal.exitName+' · original-map reference, current access unverified':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':'',...(departing&&journey?.doorwayApproach?{'data-guide-doorway-approach':''}:{}),...(guideTargets?.lookupOnly?{'data-wiki-location-pin':''}:{}),...(sameInteraction?{'data-guide-same-interaction':''}: {})});
@@ -2089,6 +2139,21 @@
     }
 
 
+    // Story-only original scene figures are temporary illustrations on the
+    // active Guide view. Alternate form and already-landmarked actors are
+    // not duplicated; unknown/stale or overlapping actors stay in previews.
+    let temporaryCount=0;
+    const continuedRoom=guideTargets.prior?.kind==='rooms'&&guideTargets.goal.routeId===guideTargets.prior.routeId&&guideTargets.goal.id===guideTargets.prior.id&&guideTargets.goal.section===guideTargets.prior.section;
+    if(doc.body?.classList.contains('guide-embed')&&!guideTargets.lookupOnly&&!guideTargets.sceneContinued&&!continuedRoom){
+     const selected=[...sceneGroup,...(sceneActor&&!landmark?[sceneActor]:[])];
+     for(const {actor:m,x:cx,y:cy} of root.V5MapNpcCard?.temporaryStoryActorPlacements?.(selected,s,regionName,unit)||[]){
+      const sp=spriteFor(m);if(!imageUrl(sp?.src)||![sp.w,sp.h].every(n=>Number.isFinite(n)&&n>0&&n<=128))continue;
+      const g=draw('g',{'data-guide-temporary-story-npc':'',role:'img','aria-label':(m===sceneActor?guideTargets.goal.appearanceName:m.referenceLabel||'Story NPC')+' · temporary original scene reference; current position unverified','pointer-events':'none'});
+      draw('ellipse',{cx,cy:cy+.18,rx:'.42',ry:'.18',fill:'none',stroke:'#87eac5','stroke-dasharray':'2 2','stroke-width':'1.5','vector-effect':'non-scaling-stroke'},g);
+      draw('image',{x:cx-sp.w/32,y:cy+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src,opacity:'.88'},g);
+      temporaryCount++;
+     }
+    }
     info.replaceChildren();
     // Keep existing named appearance pairs intact; grouped roles only show
     // a few distinct original appearance examples, not an opponent count.
@@ -2138,7 +2203,7 @@
      button.onclick=()=>void npc.open(roomBattle.cardArea,{type:'guide-room-battle',sectionId:id,room:roomBattle.room,objective:roomBattle.raw});
     }
     if(appearanceStrip.children.length){
-     const text=el('small',roomBattle?'Source-listed battle context · position unverified':visitScene?'Source-listed encounter context · no walking position':(sharedWithoutImage||individualWithoutImage||pairedWithoutImage)?'Original encounter · appearance unavailable':'Original appearance examples · position unverified',appearanceStrip);text.style.cssText='font-size:11px;line-height:1.2;min-width:0';
+     const text=el('small',roomBattle?'Source-listed battle context · position unverified':visitScene?'Source-listed encounter context · no walking position':(sharedWithoutImage||individualWithoutImage||pairedWithoutImage)?'Original encounter · appearance unavailable':temporaryCount?'Temporary story NPCs · original scene positions, current position unverified':'Original appearance examples · position unverified',appearanceStrip);text.style.cssText='font-size:11px;line-height:1.2;min-width:0';
      appearanceStrip.hidden=false;view.dataset.scenePreview='';
      // Reserve only the actual visible strip/floor/status space in the
      // embedded Guide, including a short phone viewport. Do not clip it.
@@ -2197,6 +2262,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
