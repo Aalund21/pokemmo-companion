@@ -1971,6 +1971,11 @@
    const sceneAlternate=sceneRoom?root.V5MapNpcCard?.guideRoomAlternateAppearance?.(guideTargets.goal,id,nativeMarkers):null;
    const sceneGroup=sceneRoom?root.V5MapNpcCard?.regionalRoomAppearanceActors?.(guideTargets.goal,guideTargets.roomAppearances,id,s,unit)||[]:[];
    const sceneGroupSet=new Set(sceneGroup);
+   const activeGuide=doc.body?.classList.contains('guide-embed')&&guideTargets&&!guideTargets.lookupOnly&&s.complete_terrain===true;
+   const stagedActors=activeGuide?new Set(root.V5MapNpcCard?.guideStoryStagingActors?.(regionName,id,nativeMarkers)||[]):new Set();
+   // A directly selected objective still keeps its reviewed native marker.
+   // The phase-specific filter is only presentation, not collision or routing.
+   const selectedActor=activeGuide&&guideTargets.goal?.kind!=='rooms'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.goal,id,nativeMarkers):null;
 
    for(const m of nativeMarkers){
     const kind=root.V5MapNpcCard?.itemKind?.(m);
@@ -2034,7 +2039,7 @@
     }
     // Hide the reviewed moving actor's off-scene staging tile in Guide;
     // its sprite appears below the map instead. Normal map stays unchanged.
-    if(m===sceneActor||m===sceneAlternate||sceneGroupSet.has(m)||m.referenceInactiveTide===true||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
+    if(m===sceneActor||m===sceneAlternate||sceneGroupSet.has(m)||stagedActors.has(m)&&m!==selectedActor||m.referenceInactiveTide===true||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
     const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>=w||py>=h)continue;
     const warp=m.type==='warp',hit=warp?warpHitBox(m,s,directory.names,unit):null;
     if(warp&&!hit)continue;
@@ -2145,10 +2150,15 @@
     let temporaryCount=0;
     const continuedRoom=guideTargets.prior?.kind==='rooms'&&guideTargets.goal.routeId===guideTargets.prior.routeId&&guideTargets.goal.id===guideTargets.prior.id&&guideTargets.goal.section===guideTargets.prior.section;
     if(doc.body?.classList.contains('guide-embed')&&!guideTargets.lookupOnly&&!guideTargets.sceneContinued&&!continuedRoom){
-     const selected=[...sceneGroup,...(sceneActor&&!landmark?[sceneActor]:[])];
+     // Alternate does not always mean another participant: Bill's forms
+     // and the rival gender variants are mutually exclusive. Only include
+     // both when the canonical scene explicitly documents a joint encounter.
+     const jointStory=sceneActor&&sceneAlternate&&(guideTargets.goal.sharedTrigger===true||
+      ['sinnoh:veilstone-city|veilstone-dex-grunts-scene','hoenn:mt-chimney|chimney-grunts-scene','johto:team-rocket-hq|hq-ariana-scene'].includes(guideTargets.goal.routeId+'|'+guideTargets.goal.id));
+     const selected=[...sceneGroup,...(sceneActor&&!landmark&&!guideTargets.goal.pairTrainerId?[sceneActor]:[]),...(jointStory?[sceneAlternate]:[]),...(pairedScene?.actors||[])];
      for(const {actor:m,x:cx,y:cy} of root.V5MapNpcCard?.temporaryStoryActorPlacements?.(selected,s,regionName,unit)||[]){
       const sp=spriteFor(m);if(!imageUrl(sp?.src)||![sp.w,sp.h].every(n=>Number.isFinite(n)&&n>0&&n<=128))continue;
-      const g=draw('g',{'data-guide-temporary-story-npc':'',role:'img','aria-label':(m===sceneActor?guideTargets.goal.appearanceName:m.referenceLabel||'Story NPC')+' · temporary original scene reference; current position unverified','pointer-events':'none'});
+      const g=draw('g',{'data-guide-temporary-story-npc':'',role:'img','aria-label':(m===sceneActor?guideTargets.goal.appearanceName:m===sceneAlternate?guideTargets.goal.alternateName:m.referenceLabel||'Story NPC')+' · temporary original scene reference; current position unverified','pointer-events':'none'});
       draw('ellipse',{cx,cy:cy+.18,rx:'.42',ry:'.18',fill:'none',stroke:'#87eac5','stroke-dasharray':'2 2','stroke-width':'1.5','vector-effect':'non-scaling-stroke'},g);
       draw('image',{x:cx-sp.w/32,y:cy+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src,opacity:'.88'},g);
       temporaryCount++;

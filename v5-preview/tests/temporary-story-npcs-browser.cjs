@@ -7,9 +7,9 @@ function directFixture(index){
  const views=markers.map((m,i)=>({kind:'native',zone:Number(ids[i].split(':')[0]),w:1,h:1,label:i?'Outdoor map':'Bianca’s house',...(i?{matrix:'0'}:{}),cells:[{x:0,y:0,size:1,id:0}],markers:[m]}));
  const id=L.records.find(r=>r.area===area&&r.key===ids[index]).id;return {area,ref,key:JSON.stringify([ref.routeId,'npcs',id]),view:views[index],other:views[1-index],expected:[markers[index]],direct:true};
 }
-function namedBillFixture(){
- const r=R.routes.get('kanto:route-25'),ref=R.read(r.name,r.region),key=JSON.stringify([r.id,'rooms','bill-ticket']),goal=Q.guideObjectiveDescriptor(ref,key);
- const id=goal.section,unit=1,code='BPRE',markers=[{type:'object',key:goal.appearanceKey,script:goal.appearanceScript,graphics:goal.appearanceGraphics,x:goal.appearanceX,z:goal.appearanceZ},{type:'object',key:goal.alternateKey,script:goal.alternateScript,graphics:goal.alternateGraphics,x:goal.alternateX,z:goal.alternateZ}],directory={unit,names:{[id]:goal.label,other:goal.group+' · Other floor'},groups:{[goal.group]:[id,'other']}},sprites=Object.fromEntries(markers.map(m=>[m.graphics,{src:R.image,w:16,h:24}]));
+function namedStoryFixture(route='kanto:route-25',room='bill-ticket'){
+ const r=R.routes.get(route),ref=R.read(r.name,r.region),key=JSON.stringify([r.id,'rooms',room]),goal=Q.guideObjectiveDescriptor(ref,key);
+ const id=goal.section,unit=['Kanto','Hoenn'].includes(r.region)?1:32,code={Kanto:'BPRE',Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'}[r.region],markers=[{type:'object',key:goal.appearanceKey,script:goal.appearanceScript,graphics:goal.appearanceGraphics,x:goal.appearanceX,z:goal.appearanceZ,movement:goal.appearanceMovement,flag:goal.appearanceFlag},{type:'object',key:goal.alternateKey,script:goal.alternateScript,graphics:goal.alternateGraphics,x:goal.alternateX,z:goal.alternateZ}],directory={unit,names:{[id]:goal.label,other:goal.group+' · Other floor'},groups:{[goal.group]:[id,'other']}},sprites=Object.fromEntries(markers.map(m=>[m.graphics,{src:R.image,w:16,h:24}]));
  return {r,region:r.region,ref,key,goal,id,code,unit,markers,directory,sprites,s:R.sectionFor(markers,unit)};
 }
 function openingFixture(){
@@ -71,10 +71,33 @@ function openingFixture(){
    const continued=await open(true,true);await continued.locator('[data-guide-scene-appearance]').first().waitFor();assert.equal(await continued.locator('[data-guide-temporary-story-npc]').count(),0);
    console.log(width,current.region,current.goal.id,expected,'temporary sprites; cleared on floor change');
   }
-  current=namedBillFixture();const bill=await show(1);
+  current=namedStoryFixture();const bill=await show(1);
   assert.match(await bill.locator('[data-guide-temporary-story-npc]').first().getAttribute('aria-label'),/Clefairy/);
   assert.equal(await bill.locator('[data-guide-scene-appearance]').count(),2);
   console.log(width,'Bill primary story form shown on map; alternate form remains appearance-only');
+  // Exact named joint scenes can show both participants. Mutually exclusive
+  // alternates above (Bill) continue to show only the active primary.
+  for(const [route,room] of [['sinnoh:jubilife-city','jubilife-galactic-scene'],['sinnoh:spear-pillar','spear-grunts-scene'],['sinnoh:spear-pillar','spear-commanders-scene'],['sinnoh:veilstone-city','veilstone-dex-grunts-scene'],['hoenn:mt-chimney','chimney-grunts-scene'],['johto:team-rocket-hq','hq-ariana-scene']]){
+   current=namedStoryFixture(route,room);const f=await show(2);const labels=await f.locator('[data-guide-temporary-story-npc]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
+   for(const name of [current.goal.appearanceName,current.goal.alternateName])assert(labels.some(l=>l.startsWith(name+' ·')));
+   const continued=await open(true,true);await continued.locator('[data-guide-scene-appearance]').first().waitFor();assert.equal(await continued.locator('[data-guide-temporary-story-npc]').count(),0);
+   console.log(width,room,'both named story actors shown together');
+  }
+  // A different active scene on the same floor must not display the
+  // original staging sprites from an inactive event. Regular Map still
+  // exposes those original references and the selected coupon stays visible.
+  current=namedStoryFixture('sinnoh:jubilife-city','jubilife-galactic-scene');
+  current.markers[0].role='Original staging actor A';current.markers[1].role='Original staging actor B';
+  const couponKey=JSON.stringify([current.r.id,'rooms','jubilife-coupon-1']),coupon=Q.guideObjectiveDescriptor(current.ref,couponKey);
+  const clown={type:'object',key:coupon.appearanceKey,script:coupon.appearanceScript,graphics:coupon.appearanceGraphics,x:coupon.appearanceX,z:coupon.appearanceZ,movement:coupon.appearanceMovement,flag:coupon.appearanceFlag,role:'Permanent quiz reference'};
+  current.markers.push(clown);current.s=R.sectionFor(current.markers,current.unit);current.sprites[clown.graphics]={src:R.image,w:16,h:24};current.key=couponKey;current.goal=coupon;
+  let distinct=await show(1);
+  const groupButtons=frame=>frame.getByRole('button',{name:'Inspect Galactic Grunts · shared encounter',exact:true});
+  assert.equal(await groupButtons(distinct).count(),0,'inactive original scene actors must not appear as native markers');
+  distinct=await open(false);await groupButtons(distinct).first().waitFor({state:'attached'});assert.equal(await groupButtons(distinct).count(),2);
+  await distinct.getByRole('button',{name:'Inspect Permanent quiz reference',exact:true}).waitFor({state:'attached'});
+  assert.equal(await distinct.locator('[data-guide-temporary-story-npc]').count(),0);
+  console.log(width,'inactive Jubilife actors suppressed only in Guide; ordinary Map retains references');
   current=openingFixture();let opening=await open();const starting=opening.locator('[data-guide-temporary-story-npc]');await starting.first().waitFor({state:'attached'});assert.equal(await starting.count(),2);
   assert.equal(await opening.locator('[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
   assert.equal(await opening.getByLabel('Map section').inputValue(),'1');await opening.getByLabel('Map section').selectOption('0');await starting.first().waitFor({state:'detached'});console.log(width,'Nuvema starter room shows its original story rivals, with no guessed starter target');

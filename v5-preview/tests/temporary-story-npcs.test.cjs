@@ -24,3 +24,29 @@ test('ambiguous, absent, out-of-bounds or invalid sprite staging stays appearanc
  assert.equal(Q.temporaryStoryActorPlacements([r],{...regional.s,complete_terrain:false},regional.region,regional.unit).length,0);
  assert.equal(Q.temporaryStoryActorPlacements([r],{...regional.s,cells:[]},regional.region,regional.unit).length,0);
 });
+test('the 35 reviewed joint trainer encounters have two distinct covered original sprite positions',()=>{
+ const P=require('./paired-trainer-scene-fixtures.cjs');
+ let n=0;
+ for(const c of P.cases){
+  const unit=P.directory(c).unit,markers=P.markers(c),selected=c.actors.map(a=>markers.find(m=>m.key===a.raw.key)),section=R.sectionFor(markers,unit);
+  const placements=Q.temporaryStoryActorPlacements(selected,section,c.region,unit);
+  assert.equal(placements.length,2,c.id);
+  assert.notDeepEqual([placements[0].x,placements[0].y],[placements[1].x,placements[1].y],c.id);
+  n+=placements.length;
+ }
+ assert.equal(n,70);
+});
+test('inactive story staging uses exact reviewed named actors, never permanent or ambiguous records',()=>{
+ const route='sinnoh:jubilife-city',ref=R.read('Jubilife City','Sinnoh');
+ const scene=Q.guideObjectiveDescriptor(ref,JSON.stringify([route,'rooms','jubilife-galactic-scene']));
+ const coupon=Q.guideObjectiveDescriptor(ref,JSON.stringify([route,'rooms','jubilife-coupon-1']));
+ const actor=d=>({type:'object',key:d.appearanceKey,script:d.appearanceScript,graphics:d.appearanceGraphics,x:d.appearanceX,z:d.appearanceZ,movement:d.appearanceMovement,flag:d.appearanceFlag});
+ const a=actor(scene),b={type:'object',key:scene.alternateKey,script:scene.alternateScript,graphics:scene.alternateGraphics,x:scene.alternateX,z:scene.alternateZ},p=actor(coupon),markers=[a,b,p];
+ assert.deepEqual(Q.guideStoryStagingActors('Sinnoh',scene.section,markers),[a,b]);
+ assert.deepEqual(Q.guideStoryStagingActors('Johto',scene.section,markers),[]);
+ assert.deepEqual(Q.guideStoryStagingActors('Sinnoh','wrong',markers),[]);
+ assert.deepEqual(Q.guideStoryStagingActors('Sinnoh',scene.section,[a,{...a},b,p]),[b]);
+ assert.deepEqual(Q.guideStoryStagingActors('Sinnoh',scene.section,[{...a,x:a.x+1},b,p]),[b]);
+ const bill=Q.guideObjectiveDescriptor(R.read('Route 25','Kanto'),JSON.stringify(['kanto:route-25','rooms','bill-ticket'])),transformed=actor(bill),restored={type:'object',key:bill.alternateKey,script:bill.alternateScript,graphics:bill.alternateGraphics,x:bill.alternateX,z:bill.alternateZ};
+ assert.deepEqual(Q.guideStoryStagingActors('Kanto',bill.section,[transformed,restored]),[transformed]);
+});
