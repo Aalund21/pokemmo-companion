@@ -1374,6 +1374,45 @@ function nimbasaRescueSceneActors(d,area,view,catalogVersion){
  const gift=d.kind==='items'&&d.id==='bike'&&d.section==='62'&&d.key==='62:actor:10'&&d.script===2000&&d.expected==='interaction';
  return {all:actors,active:battle?actors:gift?[actors[2]]:[],note:battle?'Original rescue scene: one required Grunt battle; current positions unverified':gift?'Original Day-Care Man after the battle; current position unverified':''};
 }
+// In the original Cold Storage container, Cheren and the Plasma group
+// precede Clay's custody scene. PokeMMO's guide records four required trainer
+// battles, not eight individual original actors. Show only the active phase;
+// the old positions are illustrative and never battle or walking tiles.
+function originalUnovaStoryActors(d,area,view,version,name,zone,specs){
+ if(d?.region!=='Unova'||d.area!==name||area?.name!==name||version!=='v122'||!Array.isArray(area.views)||!area.views.includes(view)||area.views.filter(v=>v.zone===zone&&v.matrix==null).length!==1||view.kind!=='native'||view.zone!==zone||view.matrix!=null||view.label!=='Section '+zone||view.w!==1||view.h!==1||!Array.isArray(view.cells)||view.cells.length!==1||view.cells[0].x!==0||view.cells[0].y!==0||view.cells[0].size!==1||!Array.isArray(view.markers))return null;
+ const source='https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132';
+ const all=specs.map(([id,script,sprite,x,y,label])=>{
+  const hits=view.markers.filter(m=>m?.key===zone+':actor:'+id),m=hits[0];
+  return hits.length===1&&m.type==='actor'&&m.script===script&&m.sprite===sprite&&m.x===(x+.5)/32&&m.y===(y+.5)/32&&m.label===label&&m.referenceSource===source&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceMapOnly===true&&[m.sw,m.sh].every(n=>Number.isFinite(n)&&n>0&&n<=128)?m:null;
+ });
+ return all.every(Boolean)&&temporaryStoryActorPlacements(all,view,'Unova').length===all.length?all:null;
+}
+function coldStorageSceneActors(d,area,view,catalogVersion){
+ const group='Team Plasma (Cold Storage container)';
+ const all=originalUnovaStoryActors(d,area,view,catalogVersion,'Cold Storage',193,[
+  [3,3,7,3,17,'Cheren (container scene)'],[14,2000,89,5,17,'Clay (container rescue scene)'],
+  [0,4,98,3,7,group],[1,5,98,4,7,group],[5,6,98,5,7,group],[6,7,99,3,8,group],
+  [7,8,99,5,8,group],[8,9,98,3,9,group],[9,10,98,4,9,group],[10,11,99,5,9,group]
+ ]);
+ if(!all)return null;
+ const cheren=d.section==='193'&&d.kind==='npcs'&&d.id==='interaction:unova:cold-storage:cheren-container'&&d.key==='193:actor:3'&&d.script===3&&d.expected==='interaction';
+ const clay=d.section==='193'&&d.kind==='npcs'&&d.id==='interaction:unova:cold-storage:clay-container'&&d.key==='193:actor:14'&&d.script===2000&&d.expected==='interaction';
+ const battle=d.kind==='rooms'&&d.id==='plasma-container-room'&&d.routeId==='unova:cold-storage'&&d.section==='193'&&guideRoomMatch(d);
+ return {all,active:cheren||battle?[all[0],...all.slice(2)]:clay?[all[1]]:[],note:cheren||battle?'Original Cheren and Plasma scene: four required Grunt battles; Clay arrives afterward. Current positions unverified':clay?'Original Clay custody scene after the battles; current position unverified':''};
+}
+// The lower Relic Castle confrontation is a three-person scripted scene,
+// not the later Ryoku encounter or the final Ghetsis battle.
+function relicCastleSceneActors(d,area,view,catalogVersion){
+ const all=originalUnovaStoryActors(d,area,view,catalogVersion,'Relic Castle',165,[
+  [0,2000,100,17,19,'Ghetsis (Relic Castle story scene)'],
+  [1,2000,97,14,18,'Alder (Relic Castle story scene)'],
+  [2,2000,7,26,7,'Cheren (Relic Castle story scene)']
+ ]);
+ if(!all)return null;
+ const ids=['ghetsis-story-clue','alder-castle-scene','cheren-castle-scene'];
+ const active=d.section==='165'&&d.kind==='npcs'&&d.script===2000&&d.expected==='interaction'&&ids.some((id,i)=>d.id==='interaction:unova:relic-castle:'+id&&d.key==='165:actor:'+i);
+ return {all,active:active?all:[],note:active?'Original Ghetsis, Alder and Cheren dialogue scene; no battle here. Current positions unverified':''};
+}
 function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
@@ -2059,6 +2098,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,movingStoryAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nimbasaRescueSceneActors,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
-else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,movingStoryAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nimbasaRescueSceneActors,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,movingStoryAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nimbasaRescueSceneActors,coldStorageSceneActors,relicCastleSceneActors,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
+else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,movingStoryAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nimbasaRescueSceneActors,coldStorageSceneActors,relicCastleSceneActors,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
 })(globalThis);

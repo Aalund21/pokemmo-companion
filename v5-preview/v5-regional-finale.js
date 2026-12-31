@@ -29,11 +29,22 @@ function status(history,attempts,run,routes,region,L,now=Date.now()){
  const ready=rows.every(x=>x.state==='done');
  return {region,ready,rows,latestAt:ready?Math.max(...rows.map(x=>x.at)):null};
 }
+// The ending is a scripted return, not a walk from N's Castle. A
+// bedroom start is relevant only to the actual latest reviewed Ghetsis mark;
+// later observations, revisits, imports or an already collected Rod suppress it.
+function homeReturnPending(history,attempts,run,routes,L,now=Date.now()){
+ const q=status(history,attempts,run,routes,'Unova',L,now);
+ if(q.rows[3]?.state!=='done'||q.rows[4]?.state!=='pending')return false;
+ const valid=x=>x?.runId===run.id&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now;
+ const events=history.filter(valid),latest=events.reduce((t,x)=>Math.max(t,x.at),-1),marks=events.filter(x=>x.at===latest),m=marks[0];
+ const visits=Array.isArray(run.storyGuideVisits)?run.storyGuideVisits.filter(x=>valid(x)&&x.confirmed===true):[];
+ return marks.length===1&&latest===q.rows[3].at&&m.areaId===castle&&m.objective===castleObjectives[2]&&m.kind==='trainer-victory'&&m.source==='manual-reviewed-observation'&&typeof m.evidence==='string'&&m.evidence.trim().length>0&&!visits.some(x=>x.at>=latest);
+}
 function candidate(history,attempts,run,routes,region,L,input,now=Date.now()){
  const q=status(history,attempts,run,routes,region,L,now),at=typeof input.at==='number'?input.at:Date.parse(input.at);
  if(!q.ready)throw Error('Regional finale evidence remains pending');
  if(input.confirmed!==true||input.storyComplete!==true||!Number.isSafeInteger(at)||at<q.latestAt||at>now||typeof input.evidence!=='string'||!input.evidence.trim()||input.evidence.length>240)throw Error('Confirm actual regional story completion after the finale');
  return {kind:'region',targetId:region,at,confirmed:true,confirmOpen:input.confirmOpen===true,evidence:input.evidence.trim()};
 }
-return {leagueAreas,castleObjectives,lookerObjective,status,candidate};
+return {leagueAreas,castleObjectives,lookerObjective,status,homeReturnPending,candidate};
 });
