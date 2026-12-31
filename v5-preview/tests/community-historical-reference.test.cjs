@@ -17,6 +17,17 @@ test('fresh index remains identical to direct resolution for each current catalo
  const index=R.alphaAreaIndex(routes),map=new Map([...index.byArea.values()].flat().concat(index.unresolved).map(x=>[x.row,x.link]));
  a.equal(map.size,R.alpha.length);
  for(const row of R.alpha)a.deepEqual(map.get(row),R.resolveAlphaArea(row,routes));
- a.equal(index.matched,264);a.equal(index.unresolved.length,14);
+ a.equal(index.matched,268);a.equal(index.unresolved.length,10);
  a.ok(R.alpha.every(x=>x.live===false&&x.observedAt===null&&x.currentVerified===false));
+});
+
+test('four exact historical subzone aliases preserve destination, separate Guidance Chamber and reject conflicts',()=>{
+ const rows=[['Pidgeotto','Lighthouse','johto:glitter-lighthouse','Johto','Glitter Lighthouse'],['Chansey','3 Isle Port','kanto:three-isle-port','Kanto','Three Isle Port'],['Ditto','P2 Lab','unova:p2-laboratory','Unova','P2 Laboratory'],['Lucario','Guidance Chamber','unova:mistralton-cave','Unova','Mistralton Cave','Guidance Chamber']];
+ const routes=rows.map(([,,id,region,name])=>({id,region,name}));
+ for(const [species,subzone,id,region,name,mapArea] of rows){
+  const row=R.alpha.find(x=>x.species===species&&x.subzone===subzone&&x.region===region);
+  const link=R.resolveAlphaArea(row,routes);a.equal(link.areaId,id);a.equal(link.area,name);a.equal(link.mapArea,mapArea);a.equal(link.positionVerified,false);a.equal(link.navigationVerified,false);
+  a.equal(R.resolveAlphaArea(row,[...routes,{id:'duplicate',region,name}]).areaId,null);
+ }
+ a.equal(R.resolveAlphaArea(R.alpha.find(x=>x.locationConflict),routes).status,'source-conflict');
 });
