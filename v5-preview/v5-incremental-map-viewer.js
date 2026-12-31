@@ -1976,6 +1976,21 @@
    // A directly selected objective still keeps its reviewed native marker.
    // The phase-specific filter is only presentation, not collision or routing.
    const selectedActor=activeGuide&&guideTargets.goal?.kind!=='rooms'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.goal,id,nativeMarkers):null;
+   const psyduckRequested=activeGuide&&regionName==='Sinnoh'&&guideTargets.goal?.regionalScene==='sinnoh-route210-psyduck';
+   const coveredPsyduck=descriptor=>{
+    const group=root.V5MapNpcCard?.guidePsyduckGroupMarkers?.(descriptor,id,nativeMarkers)||[];
+    return group.length===4&&root.V5MapNpcCard?.temporaryStoryActorPlacements?.(group,s,regionName,unit)?.length===4?group:[];
+   };
+   const psyduckGroup=psyduckRequested?coveredPsyduck(guideTargets.goal):[];
+   const regionalGroupRequested=activeGuide&&!psyduckRequested&&regionName!=='Unova'&&guideTargets.goal?.kind==='npcs'&&typeof guideTargets.goal.regionalScene==='string'&&Array.isArray(guideTargets.goal.sharedMembers);
+   const regionalGroup=regionalGroupRequested?root.V5MapNpcCard?.guideRegionalSceneGroupMarkers?.(guideTargets.goal,id,nativeMarkers)||[]:[];
+   const cynthia=activeGuide&&regionName==='Sinnoh'?root.V5MapNpcCard?.guidePsyduckCynthiaMarker?.(regionName,id,nativeMarkers):null;
+   const charmScene=!!(cynthia&&selectedActor===cynthia&&guideTargets.goal?.kind==='items'&&guideTargets.goal.id==='charm');
+   // Preserve the ordinary Map and original collision data. Only a complete
+   // current group or a completed exact preceding group controls this visual.
+   const previousPsyduck=charmScene&&guideTargets.hasPrior?coveredPsyduck(guideTargets.prior):[];
+   if(psyduckGroup.length===4&&cynthia)stagedActors.add(cynthia);
+   if(previousPsyduck.length===4)for(const actor of previousPsyduck)stagedActors.add(actor);
 
    for(const m of nativeMarkers){
     const kind=root.V5MapNpcCard?.itemKind?.(m);
@@ -2096,8 +2111,14 @@
      }
      // A directly matched conditional story actor is already rendered by
      // its original marker; mark it temporary without drawing a duplicate.
-     if(doc.body?.classList.contains('guide-embed')&&!guideTargets?.lookupOnly&&!departing&&!exit&&goal.type==='object'&&goal.referenceCandidate===true&&(goal.conditional||goal.referenceMapOnly||goal.referenceSharedTilePhase)&&root.V5MapNpcCard?.temporaryStoryActorPlacements?.([goal],s,regionName,unit)?.length){
-      draw('ellipse',{cx:px,cy:py+.18,rx:'.42',ry:'.18',fill:'none',stroke:'#87eac5','stroke-dasharray':'2 2','stroke-width':'1.5','vector-effect':'non-scaling-stroke',role:'img','aria-label':(goal.referenceLabel||'Story NPC')+' · temporary original scene reference; current position unverified','pointer-events':'none','data-guide-temporary-story-npc':''});
+     if(activeGuide&&!departing&&!exit&&goal.type==='object'&&goal.referenceCandidate===true&&(goal.conditional||goal.referenceMapOnly||goal.referenceSharedTilePhase||charmScene)){
+      const candidates=psyduckRequested?psyduckGroup:regionalGroupRequested?regionalGroup:[goal];
+      const placements=root.V5MapNpcCard?.temporaryStoryActorPlacements?.(candidates,s,regionName,unit)||[];
+      // A complete staged group is shown together, never a misleading
+      // partial group or a second copy of its already visible sprites.
+      if(candidates.length&&placements.length===candidates.length)for(const {actor:m,x:cx,y:cy} of placements){
+       draw('ellipse',{cx,cy:cy+.18,rx:'.42',ry:'.18',fill:'none',stroke:'#87eac5','stroke-dasharray':'2 2','stroke-width':'1.5','vector-effect':'non-scaling-stroke',role:'img','aria-label':(m.referenceLabel||'Story NPC')+' · temporary original scene reference; current position unverified','pointer-events':'none','data-guide-temporary-story-npc':''});
+      }
      }
      const sameInteraction=!journey&&!exit&&!entrance&&s.complete_terrain===true&&root.V5MapNpcCard?.guideSameInteraction?.(guideTargets?.prior,guideTargets?.goal,id,nativeMarkers);
      draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':guideTargets?.lookupOnly?'Selected original-map reference location, current placement unverified':departing?'Next room · '+label(nextRoom)+' · original-map portal, current access unverified':exit?'Next exit · '+guideTargets.goal.exitName+' · original-map reference, current access unverified':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':'',...(departing&&journey?.doorwayApproach?{'data-guide-doorway-approach':''}:{}),...(guideTargets?.lookupOnly?{'data-wiki-location-pin':''}:{}),...(sameInteraction?{'data-guide-same-interaction':''}: {})});

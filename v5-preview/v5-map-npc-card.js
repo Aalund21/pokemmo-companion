@@ -1657,21 +1657,8 @@ function guideObjectiveMarker(descriptor,section,markers){
  if(descriptor.sharedMembers){
   const members=descriptor.sharedMembers;
   const scene=Object.hasOwn(guideRegionalSceneRefs,descriptor.regionalScene)&&guideRegionalSceneRefs[descriptor.regionalScene];
-  if(scene){
-   if(descriptor.kind!=='npcs'||scene.mode!=='same'||scene.area!==descriptor.area||scene.region!==descriptor.region||!descriptor.regionalScene.endsWith('|'+descriptor.id)||descriptor.section!==scene.members[0][0]||!guideRegionalSceneMatch(scene,members,descriptor.id))return null;
-   const hits=scene.members.map(m=>guideRegionalSceneMarker(scene,m,section,markers,members));
-   return hits.every(Boolean)?hits[0]:null;
-  }
-  if(descriptor.regionalScene==='sinnoh-route210-psyduck'){
-   if(descriptor.region!=='Sinnoh'||descriptor.area!=='Route 210'||descriptor.id!=='interaction:sinnoh:route-210:psyduck-roadblock'||descriptor.kind!=='npcs'||descriptor.section!=='362'||!Array.isArray(members)||members.length!==4)return null;
-   const expected=[['o19',561,587],['o26',560,587],['o27',561,585],['o28',560,586]];
-   const hits=expected.map(([key,x,z])=>{
-    const q=members.filter(h=>h.key===key&&h.section==='362'&&h.script===1&&h.expected==='interaction'&&h.kind===descriptor.kind&&h.id===descriptor.id&&h.area===descriptor.area&&h.region===descriptor.region&&!h.sharedGuideTarget);
-    const m=q.length===1&&guideObjectiveMarker(q[0],section,markers);
-    return m&&m.type==='object'&&m.referenceNpc===true&&m.referenceMapOnly===true&&m.graphics===74&&m.x===x&&m.z===z?m:null;
-   });
-   return hits.every(Boolean)?hits[0]:null;
-  }
+  if(scene)return guideRegionalSceneGroupMarkers(descriptor,section,markers)[0]||null;
+  if(descriptor.regionalScene==='sinnoh-route210-psyduck')return guidePsyduckGroupMarkers(descriptor,section,markers)[0]||null;
   if(descriptor.regionalScene==='hoenn-route110-rival'){
    if(descriptor.region!=='Hoenn'||descriptor.area!=='Route 110'||descriptor.id!=='itemfinder'||descriptor.kind!=='items'||descriptor.section!=='0_25'||!Array.isArray(members)||members.length!==2)return null;
    const expected=[['object27',240],['object28',243]],hits=expected.map(([key,graphics])=>{
@@ -1696,6 +1683,35 @@ function guideObjectiveMarker(descriptor,section,markers){
   return m.referenceKind===descriptor.expected&&(descriptor.kind!=='trainers'||m.referenceTrainer===true)&&(descriptor.kind!=='npcs'||descriptor.region==='Unova'||(descriptor.giftNpcAlias===true?m.referenceGift===true&&m.referenceGiftNpcAliasId===descriptor.id:m.referenceNpc===true))&&(m.type==='actor'||m.type==='object'||m.type==='interactable'||m.type==='background');
  });
  return hits.length===1?(descriptor.giftNpcAlias===true?{...hits[0],referenceMapOnly:true}:hits[0]):null;
+}
+// Existing same-scene groups expose all reviewed participants (not an
+// arbitrary primary actor). Alternate player/rival variants are excluded.
+function guideRegionalSceneGroupMarkers(descriptor,section,markers){
+ const members=descriptor?.sharedMembers,scene=descriptor&&Object.hasOwn(guideRegionalSceneRefs,descriptor.regionalScene)&&guideRegionalSceneRefs[descriptor.regionalScene];
+ if(!scene||!Array.isArray(markers)||descriptor.kind!=='npcs'||scene.mode!=='same'||scene.area!==descriptor.area||scene.region!==descriptor.region||!descriptor.regionalScene.endsWith('|'+descriptor.id)||descriptor.section!==scene.members[0][0]||!guideRegionalSceneMatch(scene,members,descriptor.id))return [];
+ const hits=scene.members.map(m=>guideRegionalSceneMarker(scene,m,section,markers,members));
+ return hits.every(Boolean)?hits:[];
+}
+// Keep all four original obstruction actors together. The southern
+// representative remains the existing objective marker; no walk into the
+// obstruction, extra completion event or separate catch is inferred.
+function guidePsyduckGroupMarkers(descriptor,section,markers){
+ const members=descriptor?.sharedMembers;
+ if(descriptor?.regionalScene!=='sinnoh-route210-psyduck'||descriptor.region!=='Sinnoh'||descriptor.area!=='Route 210'||descriptor.id!=='interaction:sinnoh:route-210:psyduck-roadblock'||descriptor.kind!=='npcs'||descriptor.section!=='362'||String(section)!=='362'||!Array.isArray(markers)||!Array.isArray(members)||members.length!==4)return [];
+ const expected=[['o19',561,587],['o26',560,587],['o27',561,585],['o28',560,586]];
+ const hits=expected.map(([key,x,z])=>{
+  const q=members.filter(h=>h.key===key&&h.section==='362'&&h.script===1&&h.expected==='interaction'&&h.kind===descriptor.kind&&h.id===descriptor.id&&h.area===descriptor.area&&h.region===descriptor.region&&!h.sharedGuideTarget);
+  const m=q.length===1&&guideObjectiveMarker(q[0],section,markers);
+  return m&&m.type==='object'&&m.referenceNpc===true&&m.referenceMapOnly===true&&m.graphics===74&&m.x===x&&m.z===z?m:null;
+ });
+ return hits.every(Boolean)?hits:[];
+}
+// The reviewed Old Charm actor is a separate story phase after using
+// SecretPotion, not an additional obstacle or a permanent Cynthia location.
+function guidePsyduckCynthiaMarker(region,section,markers){
+ if(region!=='Sinnoh'||String(section)!=='362'||!Array.isArray(markers))return null;
+ const hit=guideObjectiveMarker({section:'362',key:'o20',script:0,expected:'interaction',id:'charm',kind:'items',area:'Route 210',region:'Sinnoh'},section,markers);
+ return hit&&hit.type==='object'&&hit.referenceGift===true&&hit.referenceLabel==='Cynthia'&&hit.referenceSource==='https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_210'&&hit.graphics===138&&hit.x===561&&hit.z===580?hit:null;
 }
 // After the exact N landmark, the source-listed first-visit Gym route
 // begins at the already reviewed Museum entrance. The library puzzle and
@@ -1996,6 +2012,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
-else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
+else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
 })(globalThis);
