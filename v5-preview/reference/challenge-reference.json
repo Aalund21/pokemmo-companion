@@ -7500,7 +7500,7 @@
         "hoenn-multi-region-guide",
         "hoenn-guide-2018"
       ],
-      "note": "Follow the southwest route down toward the deepest chamber; approach Maxie after clearing the remaining story opposition.",
+      "note": "Follow the southwest route down toward the deepest chamber, clearing the remaining story opposition. Confirm taking the doorway; reaching Maxie is a separate step.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -7514,7 +7514,7 @@
         "hoenn-guide-2018",
         "hoenn-multi-region-guide"
       ],
-      "note": "Follow the hideout corridors, clearing required Magma trainers toward the deepest chamber. Confirm reaching the boss, not victories over optional trainers.",
+      "note": "After the southwest doorway toward the deepest chamber, confirm reaching Maxie. Defeating Maxie is the following battle step; optional trainers are separate.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -7640,7 +7640,7 @@
         "hoenn-multi-region-guide",
         "playthrough"
       ],
-      "note": "Battle the grunts on the route and take the southwestern warp panel to the southeast dock. Matt is farther west at the water’s edge.",
+      "note": "Battle the grunts on the route and take the southwestern warp panel to the southeast dock. Confirm arriving at the dock; reaching Matt is the following step.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -7654,7 +7654,7 @@
         "hoenn-guide-2018",
         "hoenn-multi-region-guide"
       ],
-      "note": "Use the teleporters and clear the required Aqua Grunts to reach Matt. Optional Master Ball and item rooms remain separate.",
+      "note": "After the dock warp, approach Matt farther west at the water’s edge. Confirm reaching him separately from the following battle. Optional Master Ball and item rooms remain separate.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },

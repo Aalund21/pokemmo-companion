@@ -593,3 +593,61 @@ test('Bell Tower and Galactic route references fail closed on malformed phase or
   if(area==='johto:bell-tower')assert.equal(q.checkpoint.steps.length,3);else assert.equal(q.checkpoint,null);
  }
 });
+
+test('Hoenn hideouts and Seafloor Cavern reuse 22 ordered source-linked Guide phases with distinct prerequisites and boss battles',()=>{
+ const ref=require('../reference/challenge-reference.json'),C=require('../v5-challenge.js'),all=[...ref.objectives,...ref.storyReviewCandidates];
+ const groups=[
+  ['hoenn:magma-hideout',['magma-hideout-first-door','magma-hideout-second-door','magma-hideout-maxie-door','hoenn-magma-approach','magma-maxie']],
+  ['hoenn:aqua-hideout',['aqua-hideout-down-1f','aqua-hideout-left-panel','aqua-hideout-southeast-panel','aqua-hideout-down-central','aqua-hideout-northeast-panel','aqua-hideout-up-west','aqua-hideout-down-west','aqua-hideout-dock-panel','hoenn-aqua-approach','aqua-matt']],
+  ['hoenn:seafloor-cavern',['seafloor-enter-room1','seafloor-rock-smash-room1','seafloor-strength-room2','seafloor-current-room6','seafloor-north-room3','hoenn-seafloor-approach','seafloor-archie']]
+ ];
+ const source='hoenn-multi-region-guide',get=id=>all.find(x=>x.id===id),note=id=>get(id).note;
+ for(const [area,ids] of groups){
+  const route=require('../routes/'+area.replace(':','-')+'.json'),q=P.reference(area),plan=C.storyReferencePlan(route.region,[route]),steps=q.checkpoint.steps;
+  assert.equal(q.routable,false);assert.equal(q.solutionVerified,false);assert.equal(q.checkpoint.gameplayVerified,false);assert.deepEqual(q.checkpoint.landmarks,[]);
+  assert.ok(q.guides.some(g=>g.phase==='story'&&g.url===ref.sources[source].url));
+  let last=-1;
+  for(const id of ids){
+   const r=get(id);assert.equal(r.areaId,area);assert.ok(r.sourceIds.includes(source));
+   assert.equal(r.classification==='unknown'?r.proposedClassification:r.classification,'mandatory');
+   assert.ok(plan.find(x=>x.id===id).note.includes(r.note));
+   const index=steps.indexOf(r.note);assert.ok(index>last,id);assert.equal(steps.filter(x=>x===r.note).length,1,id);last=index;
+  }
+  for(let i=1;i<ids.length;i++)assert.ok(ref.storySequence.some(x=>x.before===ids[i-1]&&x.after===ids[i]),ids[i]);
+  assert.equal(get(ids.at(-1)).kind,'battle');assert.equal(get(ids.at(-1)).targets[0][0],'trainers');
+  for(const id of ids.slice(0,-1)){assert.equal(get(id).kind,'story-action');assert.deepEqual(get(id).targets,[]);}
+ }
+ const magma=P.reference('hoenn:magma-hideout').checkpoint.steps;
+ assert.equal(magma[0],note('pyre-magma-emblem'));assert.equal(magma.at(-1),note('hoenn-slateport-theft'));
+ assert.match(magma.join(' '),/Magma Emblem.*Jagged Pass.*Strength.*southeast doorway.*southern doorway.*southwest route.*confirm reaching Maxie/);
+ assert.match(note('hoenn-magma-approach'),/confirm reaching Maxie.*following battle step.*optional trainers/);
+ const aqua=P.reference('hoenn:aqua-hideout').checkpoint.steps;
+ assert.equal(aqua[0],note('hoenn-slateport-theft'));assert.match(aqua[0],/distinct from the initial museum delivery/);
+ assert.match(aqua.join(' '),/northeast staircase.*western of the two nearby warp panels.*southeast panel.*separate Master Ball detour.*nearby stairs.*northeastern panel.*climb the staircase.*next staircase.*dock.*Matt farther west.*separately from the following battle.*Defeat Matt to clear the Wailmer obstruction/);
+ const sea=P.reference('hoenn:seafloor-cavern').checkpoint;
+ assert.equal(sea.steps[0],note('hoenn-space-center'));assert.equal(sea.steps[1],note('mossdeep-dive'));
+ assert.match(sea.steps[1],/Later visit after the Space Center battle/);
+ assert.match(sea.steps.join(' '),/Strength and Rock Smash.*Surf and Dive.*Route 128.*blocking rock.*northwest doorway.*eastward channel twice.*westward channel.*Room 8.*outer boulders.*final doorway.*Defeat Archie/);
+ assert.match(sea.limit,/No catch objective is attached.*Exact boulder pushes.*unverified/);
+ assert.deepEqual(get('magma-maxie').targets,[['trainers','npc:hoenn:magma-hideout:maxie-18']]);assert.deepEqual(get('aqua-matt').targets,[['trainers','npc:hoenn:aqua-hideout:aqua-admin-matt-9']]);assert.deepEqual(get('seafloor-archie').targets,[['trainers','npc:hoenn:seafloor-cavern:aqua-admin-archie-deepest-room']]);
+ for(const [before,after] of [['hoenn-pyre-aqua','pyre-magma-emblem'],['pyre-magma-emblem','magma-hideout-first-door'],['magma-maxie','hoenn-slateport-theft'],['hoenn-slateport-theft','aqua-hideout-down-1f'],['hoenn-space-center','mossdeep-dive'],['mossdeep-dive','seafloor-enter-room1'],['seafloor-archie','hoenn-pacifidlog-center']])assert.ok(ref.storySequence.some(x=>x.before===before&&x.after===after),before);
+});
+
+test('Hoenn hideout and cavern Wiki references fail closed when a unique phase or cross-area prerequisite is malformed',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('../v5-puzzle-references.js'),'utf8');
+ for(const [area,id,alter] of [
+  ['hoenn:magma-hideout','magma-hideout-first-door',(r,pack)=>pack.storyReviewCandidates.push({...r})],
+  ['hoenn:magma-hideout','pyre-magma-emblem',r=>r.areaId='hoenn:magma-hideout'],
+  ['hoenn:magma-hideout','magma-maxie',r=>r.classification='optional'],
+  ['hoenn:aqua-hideout','hoenn-slateport-theft',r=>r.kind='collect'],
+  ['hoenn:aqua-hideout','aqua-hideout-left-panel',r=>r.sourceIds=[]],
+  ['hoenn:seafloor-cavern','mossdeep-dive',r=>r.proposedClassification='optional'],
+  ['hoenn:seafloor-cavern','seafloor-current-room6',r=>r.note='']
+ ]){
+  const pack=structuredClone(require('../reference/challenge-reference.json'));
+  const row=[...pack.objectives,...pack.storyReviewCandidates].find(x=>x.id===id);alter(row,pack);
+  const ctx={V5ChallengeReference:pack,V5PuzzleWalkthroughUI:{}};vm.runInNewContext(source,ctx);
+  const q=ctx.V5PuzzleReferences.reference(area);assert.equal(q.guides.some(g=>g.phase==='story'),false);assert.equal(q.routable,false);
+  if(area==='hoenn:seafloor-cavern')assert.equal(q.checkpoint.steps.length,3);else assert.equal(q.checkpoint,null);
+ }
+});

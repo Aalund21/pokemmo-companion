@@ -678,9 +678,45 @@ function createWorldStage(catalog,parent,chooseArea,imageUrl,onImageError,enterU
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(mode==='region')layoutLabels();else scaleWorldLabels()}):null;observer?.observe(svg);
  openWorld();return {element:wrap,openWorld,openRegion,refresh:apply,season,mode:()=>mode,dispose:()=>observer?.disconnect()};
 }
+// Build once per mounted catalog release. Resolve exact names and section IDs,
+// preserving competing destinations rather than silently picking the first.
+// Connections allow an omitted matrix as a wildcard; restoring the previous
+// map across a release uses its exact matrix (including an indoor null).
+function createHostedMapIndex(catalog){
+ const byName=new Map();
+ for(const area of catalog.areas){
+  const name=area.name;let zones=byName.get(name);if(!zones){zones=new Map();byName.set(name,zones);}
+  for(const [index,v] of area.views.entries()){
+   let entries=zones.get(v.zone);if(!entries){entries=[];zones.set(v.zone,entries);}
+   entries.push({area,index,v});
+  }
+ }
+ function unique(name,zone,matrix,exactMatrix){
+  const entries=byName.get(name)?.get(zone)||[];
+  let found=null;
+  for(const entry of entries){
+   const matches=exactMatrix?(entry.v.matrix??null)===(matrix??null):matrix==null||entry.v.matrix===matrix;
+   if(!matches)continue;
+   if(found)return null;
+   found=entry;
+  }
+  return found?{area:found.area,index:found.index}:null;
+ }
+ function connection(m){
+  const d=m?.destination;
+  if(!d||!['warp','adjacent'].includes(m.type)||(m.type==='adjacent'&&m.walkable!==true)||typeof d.name!=='string'||!d.name.trim()||!Number.isInteger(d.zone))return null;
+  return unique(d.name,d.zone,d.matrix,false);
+ }
+ function restore(s){
+  if(!s||typeof s.name!=='string'||!s.name.trim()||!Number.isInteger(s.zone))return null;
+  return unique(s.name,s.zone,s.matrix,true);
+ }
+ return {connection,restore};
+}
 function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  if(id!==sequence)return;
  if(catalog.version!=='v122'||!Array.isArray(catalog.areas)||catalog.areas.length>500)throw Error('Invalid regional catalog');
+ const mapIndex=createHostedMapIndex(catalog),resolveConnection=mapIndex.connection;
  const el=(tag,text,parent)=>{const x=document.createElement(tag);if(text)x.textContent=text;if(parent)parent.append(x);return x};
  const p=el('section','',host);p.id='hostedPlayerMap';if(catalog.release)p.dataset.mapRelease=catalog.release;
  const imageUrl=n=>window.V5UnovaMapRefresh?V5UnovaMapRefresh.imageUrl(catalog,n):'/api/unova-map/v122/image/'+n;
@@ -878,11 +914,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   reset.textContent=zoom?'Fit ('+Math.round(factor*100)+'%)':'Fit';
   native.setAttribute('aria-pressed',String(zoom===1));minus.title=factor<=fitScale()*1.01?'Fit map':'Zoom out';plus.disabled=factor>=(c?4:2);layoutExits();
  }
- function resolveConnection(m){
-  const d=m.destination;if(!d||!['warp','adjacent'].includes(m.type)||(m.type==='adjacent'&&m.walkable!==true)||typeof d.name!=='string'||!d.name.trim()||!Number.isInteger(d.zone))return null;
-  const matches=[];for(const a of catalog.areas){if(a.name!==d.name)continue;for(const [index,v] of a.views.entries()){if(v.zone===d.zone&&(d.matrix==null||v.matrix===d.matrix))matches.push({area:a,index})}}
-  return matches.length===1?matches[0]:null;
- }
+
  function openConnection(m){
   const d=m.destination,target=resolveConnection(m);if(!target)return false;const a=target.area;
   if(area&&area.views[Number(select.value)]){connectionHistory.push({area,index:Number(select.value),zoom,arrival,camera:[viewport.scrollLeft,viewport.scrollTop]});if(connectionHistory.length>32)connectionHistory.shift();updateHistory()}
@@ -1396,9 +1428,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   else{stage.openRegion();search.value=restore.entry;names();find.click();status.textContent='Choose a matching Unova area or change your search.'}
  }else if(restore){
   if(restore.area){
-   const a=catalog.areas.find(x=>x.name===restore.area.name),matches=a?.views.map((v,i)=>({v,i})).filter(({v})=>v.zone===restore.area.zone&&(v.matrix??null)===restore.area.matrix)||[];
    // A removed or ambiguous section must not silently select another floor.
-   if(a&&matches.length===1)choose(a,null,null,matches[0].i);
+   // Check every exact name/section/matrix match, including duplicate area rows.
+   const target=mapIndex.restore(restore.area);
+   if(target)choose(target.area,null,null,target.index);
    else stage.openRegion();
   }else if(restore.mode==='region')stage.openRegion();
  }
