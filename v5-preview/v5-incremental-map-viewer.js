@@ -2010,6 +2010,75 @@
   const walks=kantoOakTriggers.map(([x,z],i)=>referenceWalkBetween(section,1,entry,{key:'reviewed-north-grass-'+i,x,z},true,false,true)).filter(p=>p?.length>1);
   return {tiles:kantoOakTriggers,walk:walks.sort((a,b)=>a.length-b.length)[0]||null};
  }
+ // Bill's completed ticket scene is inside the Sea Cottage, not at the
+ // Route 25 road boundary. Original factual map IDs, portal rows, dimensions
+ // and the reciprocal west/east offset 0: pret/pokefirered data/maps/
+ // {Route25,Route25_SeaCottage,Route24}/map.json and data/layouts/layouts.json.
+ // PokeMMO route order is already documented by the Guide. No inferred
+ // player position from either Bill appearance; only a verified local
+ // reference segment from the outdoor doorway to a compatible border tile.
+ const billCottage='30_0',billRoute25='3_44',billRoute24='3_43';
+ function kantoBillDepartureScope(region,release,directory,targets,roomMatcher=root.V5MapNpcCard?.guideRoomMatch){
+  const p=targets?.prior,g=targets?.goal;
+  return !!(region==='BPRE'&&directory?.unit===1&&validRelease(release)&&targets?.kantoBillDeparture===true&&targets.hasPrior===true&&!targets.lookupOnly&&!targets.arrival&&!targets.navigationArrival&&!targets.originArea&&!targets.leagueEntry&&p?.region==='Kanto'&&p.area==='Route 25'&&p.routeId==='kanto:route-25'&&p.kind==='rooms'&&p.id==='bill-ticket'&&p.section===billCottage&&g?.kind===p.kind&&g.id===p.id&&g.section===p.section&&guideRoomSection(directory,p,roomMatcher)===billCottage&&guideRoomSection(directory,g,roomMatcher)===billCottage&&directory.names[billRoute25]==='Route 25'&&referenceGroup(directory,billRoute25)?.name==='Route 25'&&directory.groups['Route 25'].filter(id=>String(id)===billRoute25).length===1);
+ }
+ function kantoBillRoomProof(section,goal,appearance=root.V5MapNpcCard?.guideRoomAppearance,alternate=root.V5MapNpcCard?.guideRoomAlternateAppearance){
+  const before=appearance?.(goal,billCottage,section?.markers),after=alternate?.(goal,billCottage,section?.markers);
+  return before&&after&&before!==after&&coveredOriginalTile(section,before.x,before.z)&&coveredOriginalTile(section,after.x,after.z);
+ }
+ function kantoBillDoorPair(inside,outside,directory){
+  if(inside?.complete_terrain!==true||outside?.complete_terrain!==true||!Array.isArray(inside.markers)||!Array.isArray(outside.markers))return null;
+  const pair=reciprocalGuideDoors(inside,outside,billCottage,billRoute25,directory,1);
+  if(!pair||pair[0].key!=='w1'||pair[0].x!==7||pair[0].z!==9||pair[1].key!=='w0'||pair[1].x!==51||pair[1].z!==4||(pair[0].target_warp!==undefined&&String(pair[0].target_warp)!=='0')||(pair[1].target_warp!==undefined&&String(pair[1].target_warp)!=='1'))return null;
+  // The three interior tiles all lead out of this same aperture. Reject
+  // any competing doorway or conflicting return instead of guessing.
+  const ins=inside.markers.filter(m=>m.type==='warp'&&String(m.target)===billRoute25),outs=outside.markers.filter(m=>m.type==='warp'&&String(m.target)===billCottage);
+  if(outs.length!==1||ins.length!==3)return null;
+  for(let i=0;i<3;i++){
+   const hits=ins.filter(m=>m.key==='w'+i),m=hits[0];
+   if(hits.length!==1||m.x!==6+i||m.z!==9||m.status!=='linked'||!oneTileDoor(m)||m.conditional||m.oneWay||m.requires!==undefined&&(!Array.isArray(m.requires)||m.requires.length!==0)||m.arrival?.length!==2||m.arrival[0]!==51||m.arrival[1]!==4||m.target_warp!==undefined&&String(m.target_warp)!=='0'||!warpHitBox(m,inside,directory.names,1))return null;
+  }
+  return pair;
+ }
+ function billBorderGrid(section,w,h){
+  if(section?.complete_terrain!==true||JSON.stringify(section.bounds)!==JSON.stringify([0,0,w,h])||(section.walkGridUnit||1)!==1||typeof section.walkGrid!=='string'||section.walkGrid.length>10000||!Array.isArray(section.markers))return null;
+  try{const grid=Uint8Array.from(atob(section.walkGrid),c=>c.charCodeAt(0));return grid.length===w*h?grid:null;}catch{return null}
+ }
+ function billBorderClear(section,x,z){
+  return coveredOriginalTile(section,x,z)&&!section.markers.some(m=>['object','actor','warp','background','interactable'].includes(m.type)&&Number.isInteger(m.x)&&Number.isInteger(m.z)&&x>=m.x&&z>=m.z&&x<m.x+(m.footprint?.[0]||1)&&z<m.z+(m.footprint?.[1]||1));
+ }
+ function kantoBillWestCandidates(outside,west){
+  const a=billBorderGrid(outside,72,20),b=billBorderGrid(west,24,40);
+  if(!a||!b)return [];
+  // Original offset 0: Route 25 left edge corresponds to Route 24's right
+  // edge. Only equal, nonzero native grid values and clear covered tiles.
+  return Array.from({length:20},(_,z)=>z).filter(z=>a[z*72]>0&&a[z*72]===b[z*24+23]&&billBorderClear(outside,0,z)&&billBorderClear(west,23,z));
+ }
+ function kantoBillWestApproach(outside,entry,candidates){
+  if(!entry||entry.type!=='warp'||entry.status!=='linked'||entry.key!=='w0'||entry.x!==51||entry.z!==4||String(entry.target)!==billCottage||entry.arrival?.[0]!==7||entry.arrival?.[1]!==9||!unconditionalGuideDoor(entry)||!Array.isArray(candidates)||!billBorderGrid(outside,72,20))return null;
+  const paths=candidates.filter(z=>Number.isInteger(z)&&z>=0&&z<20&&billBorderClear(outside,0,z)).map(z=>({z,walk:referenceWalkBetween(outside,1,entry,{key:'route25-west-border-'+z,x:0,z},true,false,true)})).filter(p=>p.walk?.length>1);
+  return paths.sort((a,b)=>a.walk.length-b.walk.length||a.z-b.z)[0]||null;
+ }
+ async function planKantoBillDeparture({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,appearance=root.V5MapNpcCard?.guideRoomAppearance,alternate=root.V5MapNpcCard?.guideRoomAlternateAppearance}){
+  if(!kantoBillDepartureScope(region,release,directory,targets,roomMatcher)||signal?.aborted)return null;
+  try{
+   const [inside,outside]=await Promise.all([billCottage,billRoute25].map(id=>client.section(region,id,release,signal)));
+   const a=inside.section,b=outside.section,pair=kantoBillDoorPair(a,b,directory);
+   if(signal?.aborted||!pair||!kantoBillRoomProof(a,targets.prior,appearance,alternate))return null;
+   let west=[];
+   if(directory.names[billRoute24]==='Route 24'&&referenceGroup(directory,billRoute24)?.name==='Route 24'&&directory.groups['Route 24'].filter(id=>String(id)===billRoute24).length===1){
+    try{const next=await client.section(region,billRoute24,release,signal);west=kantoBillWestCandidates(b,next.section);}catch{/* Keep the cottage doorway even when the boundary proof is unavailable. */}
+   }
+   // All three original tiles reach the identical outdoor landing;
+   // only the central tile is the inverse of the outside portal.
+   const aperture=a.markers.filter(m=>m.type==='warp'&&String(m.target)===billRoute25).map(m=>({...portalIdentity(m),strictReciprocal:false,...(m.target_warp===undefined?{}:{target_warp:m.target_warp})}));
+   return signal?.aborted?null:{release,from:billCottage,to:billRoute25,door:portalIdentity(pair[0]),back:portalIdentity(pair[1]),sourceLeg:false,destinationLeg:false,partial:true,kantoBillDeparture:true,west,aperture};
+  }catch{return null}
+ }
+ function kantoBillArrivalEntry(journey,entry,matcher=root.V5MapNpcCard?.guideWarpMarker){
+  const m=entry?.marker;
+  return entry?.from===billCottage&&journey?.kantoBillDeparture===true&&Array.isArray(journey.aperture)&&journey.aperture.length===3&&oneTileDoor(m)&&!m.conditional&&!m.oneWay&&(m.requires===undefined||Array.isArray(m.requires)&&m.requires.length===0)&&journey.aperture.filter(d=>matcher?.(d,[m])===m).length===1;
+ }
  async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,to=goal?.section;
   if(!matcher||!to||['exits','rooms'].includes(goal.kind)||targets.prior)return null;
@@ -2532,7 +2601,10 @@
    const orderedSkip=journey?.ordered&&journey.rooms.some(r=>r.section===id)&&!orderedReady&&!orderedCue;
    const orderedNext=orderedReady||orderedCue?orderedTo:null;
 
-   const sceneRoom=guideTargets?.goal?.kind==='rooms'&&guideTargets.roomRelease===release&&guideRoomSection(directory,guideTargets.goal)===id&&s.complete_terrain===true;
+   const billDepartureRequested=doc.body?.classList.contains('guide-embed')&&guideTargets?.kantoBillDeparture===true&&!guideTargets.lookupOnly&&guideTargets.roomRelease===release;
+   const leavingBill=billDepartureRequested&&kantoBillDepartureScope(region,release,directory,guideTargets);
+   const billDepartureSourceValid=leavingBill&&id===billCottage&&kantoBillRoomProof(s,guideTargets.prior);
+   const sceneRoom=!billDepartureRequested&&guideTargets?.goal?.kind==='rooms'&&guideTargets.roomRelease===release&&guideRoomSection(directory,guideTargets.goal)===id&&s.complete_terrain===true;
    const sceneActor=sceneRoom?root.V5MapNpcCard?.guideRoomAppearance?.(guideTargets.goal,id,nativeMarkers):null;
    const sceneAlternate=sceneRoom?root.V5MapNpcCard?.guideRoomAlternateAppearance?.(guideTargets.goal,id,nativeMarkers):null;
    const sceneGroup=sceneRoom?root.V5MapNpcCard?.regionalRoomAppearanceActors?.(guideTargets.goal,guideTargets.roomAppearances,id,s,unit)||[]:[];
@@ -2690,11 +2762,12 @@
    const labDepartureActor=leavingLab&&id===kantoLabId?kantoLabActor(s,kantoLabActors[leavingLab==='rival'?1:0]):null;
    const labDepartureSourceValid=labDepartureActor&&root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.prior,id,nativeMarkers)===labDepartureActor;
    const labDepartureOutdoor=leavingLab&&journey?.kantoLabDeparture===true&&id==='3_0'&&portalValid&&arrivalPortal&&entry?.from===kantoLabId&&root.V5MapNpcCard?.guideWarpMarker?.(journey.door,[entry.marker]);
+   const billDepartureOutdoor=leavingBill&&journey?.kantoBillDeparture===true&&id===billRoute25&&portalValid&&arrivalPortal&&kantoBillArrivalEntry(journey,entry);
    if(journey?.navigationArrival&&arriving&&!departing&&portalValid){
     guidePresentation(true);
     draw('circle',{cx:arrivalPortal.x-x*unit+.5,cy:arrivalPortal.z-z*unit+.5,r:'.35',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original entrance reference from '+journey.arrivalFrom+'; current player position unverified','data-guide-navigation-arrival':''});
    }
-   let goal=orderedSkip||openingOutdoor||starterLab||rivalLab||leavingLab&&(!departing||!labDepartureSourceValid)?null:departing?(portalValid?departurePortal:null):exitValid?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers):null;
+   let goal=orderedSkip||openingOutdoor||starterLab||rivalLab||leavingLab&&(!departing||!labDepartureSourceValid)||leavingBill&&(!departing||!billDepartureSourceValid)?null:departing?(portalValid?departurePortal:null):exitValid?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers):null;
    if(guideTargets?.lookupOnly&&goal&&root.V5MapNpcCard?.regionalAreaName(regionName,markerReferenceArea(regionName,id,group,label(id),goal,directory))!==guideTargets.goal.area)goal=null;
    const reviewedPriorExit=guideTargets?.priorExitEntry;
    const priorExitCandidate=exit&&exitValid&&reviewedPriorExit?.release===release&&reviewedPriorExit.section===id?portalMarker(reviewedPriorExit.entry):null;
@@ -2771,6 +2844,19 @@
     if(approach?.walk)drawReferencePath(approach.walk,'Original-map reference walk from the laboratory doorway to the north-grass approach; current position, traversal and crossing unverified');
     if(approach)draw('rect',{x:approach.tiles[0][0]-x+.1,y:approach.tiles[0][1]-z+.1,width:1.8,height:.8,rx:'.12',fill:'#ffdc7525',stroke:'#ffdc75','stroke-width':'2','stroke-dasharray':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original north-grass approach to Route 1; exact boundary crossing unverified','data-guide-north-approach':''});
     info.textContent='Continue north out of Pallet Town to Route 1.'+(approach?.walk?' Original grass approach marked; exact boundary crossing and actual traversal unverified.':approach?' North-grass reference marked; exact walking path and border crossing unavailable.':' Exact north approach and boundary crossing unavailable.');
+   }
+   if(billDepartureRequested&&id===billCottage&&guideRoomSection(directory,guideTargets.goal)===id){
+    guidePresentation(true);
+    info.textContent=departing&&goal&&portalValid?'With the S.S. Ticket, leave Bill’s cottage by the marked original doorway. The last interaction does not establish your exact walking start.':'Last completed Bill scene retained. The door connection is unavailable; leave the cottage before returning west.';
+   }
+   if(billDepartureOutdoor){
+    guidePresentation(true);
+    const approach=kantoBillWestApproach(s,arrivalPortal,journey.west);
+    if(approach){
+     drawReferencePath(approach.walk,'Original-map reference walk from the cottage doorway to the west boundary; current traversal and crossing unverified');
+     draw('circle',{cx:.5-x,cy:approach.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 24 west boundary approach; current crossing unverified','data-guide-bill-west-approach':''});
+    }
+    info.textContent='Return west along Route 25 to Route 24.'+(approach?' Original border approach marked; actual crossing and traversal unverified.':' Exact walking path and crossing unavailable.');
    }
    if(openingOutdoor&&activeGuide&&portalValid){
     guidePresentation(true);
@@ -2959,7 +3045,7 @@
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(orderedSkip){if(chainRoom?.openingUnavailable){guidePresentation(true);info.textContent=chainRoom.storyMessage;}else info.textContent=chainRoom?'The original reference walk is unavailable on this passage.':'Several passages share this floor. Start at the Guide entrance or use a reviewed staircase.';}
-   else if(arrival&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
+   else if(arrival&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -3012,6 +3098,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
