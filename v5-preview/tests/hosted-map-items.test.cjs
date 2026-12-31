@@ -1029,6 +1029,7 @@ test('Unova named story battles bind to exact native actor keys while preserving
 test('browser-global map NPC card exposes exact Guide objective helpers',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
  const sandbox=vm.createContext({});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../v5-native-map-landmark-data.js'),'utf8'),sandbox);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../v5-map-npc-card.js'),'utf8'),sandbox);
  for(const name of ['parseGuideObjective','guideObjectiveDescriptor','guideObjectiveMarker'])assert.equal(typeof sandbox.V5MapNpcCard[name],'function');
 });

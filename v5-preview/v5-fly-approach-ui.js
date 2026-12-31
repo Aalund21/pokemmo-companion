@@ -20,14 +20,31 @@ function savedLandings(f,nodes){
  const valid=new Set(nodes.map(n=>n.id)),seen=new Set();
  return (Array.isArray(f.landings)?f.landings:[]).filter(l=>l&&valid.has(l.areaId)&&!seen.has(l.areaId)&&seen.add(l.areaId)&&['yes','no','unknown'].includes(l.state)).slice(0,60);
 }
+// A route preview stays in the planner and loads only when opened. This
+// is an area reference, not a claim of a verified encounter or tile path.
+function approachMap(region,area,kind){
+ const api=globalThis.V5LatestWorldReports,href=api?.areaMapUrl({region,name:area}),url=api?.sightingMapUrl({region,name:area});
+ if(!href||!url)return '';
+ const attribute=kind==='destination'?'data-sighting-destination-map':kind==='sighting-route'?'data-sighting-route-map':'data-fly-route-map';
+ return '<details class="fly-map-preview" data-fly-map-preview data-region="'+esc(region)+'" data-area="'+esc(area)+'"><summary>'+esc(kind==='destination'?'Open encounter area map':'Area map · '+area)+'</summary><div data-fly-map-view></div><small>Original area reference · exact walking and encounter locations unverified</small> <a '+attribute+' href="'+esc(href)+'">Full area map</a></details>';
+}
+document.addEventListener('toggle',e=>{
+ const d=e.target;if(!d?.matches?.('details[data-fly-map-preview]'))return;
+ const view=d.querySelector('[data-fly-map-view]');if(!view)return;
+ if(!d.open){view.replaceChildren();return}
+ if(view.childElementCount)return;
+ const url=globalThis.V5LatestWorldReports?.sightingMapUrl({region:d.dataset.region,name:d.dataset.area});
+ if(!url)return;
+ const panel=document.createElement('div');panel.className='sighting-inline-map';
+ const frame=document.createElement('iframe');frame.loading='lazy';frame.src=url;frame.title=d.dataset.area+' area map';panel.append(frame);view.append(panel);
+},true);
 function panel(){
  const f=draft();let engine;
  try{engine=planner()}catch(err){return section(tab,'Reviewed regional area navigation.')+card('Navigation unavailable','<p role="alert">'+esc(err.message)+'</p>')}
  const nodes=engine.nodes.filter(n=>n.region===f.region).sort((a,b)=>a.area.localeCompare(b.area)),by=new Map(nodes.map(n=>[n.id,n])),choices=[['','Choose area'],...nodes.map(n=>[n.id,n.area])],name=id=>by.get(id)?.area||'Unknown area',landings=savedLandings(f,engine.nodes),local=landings.filter(l=>by.has(l.areaId));
  const sighting=f.sighting&&globalThis.V5LatestWorldReports?.sightingDestination(f.sighting,V5Routes);
  const isSighting=sighting&&G.key(sighting.region,sighting.area)===f.to&&sighting.region===f.region;
- const mapHref=area=>globalThis.V5LatestWorldReports?.areaMapUrl({region:f.region,name:area})||'';
- const mapLink=area=>mapHref(area)?'<a href="'+esc(mapHref(area))+'" data-sighting-route-map>Map</a>':'';
+ const mapLink=id=>by.has(id)?approachMap(f.region,name(id),isSighting?'sighting-route':'route'):'';
  const destinationArea=isSighting?V5Routes.find(r=>r.id===sighting.id&&r.region===sighting.region):null;
  const connections=(destinationArea?.connections||[]).filter(c=>c.referenceOnly!==true&&typeof c.name==='string'&&c.name.trim()).slice(0,12);
  const sourceConnections=connections.length?'<details class="sighting-source-approaches" open><summary>Reported area connections</summary><small>Check direction and access in game; these are not certified travel routes.</small>'+connections.map(c=>'<div><b>'+esc(c.name)+'</b> · '+esc(c.direction||'Direction not established')+(c.requires?.length?' · '+esc(c.requires.join(', ')):'')+(c.note?'<small>'+esc(c.note)+'</small>':'')+'</div>').join('')+'</details>':'';
@@ -36,7 +53,8 @@ function panel(){
   (sighting.mapArea?'<p>Travel directions reach '+esc(sighting.area)+'; the map opens '+esc(sighting.mapArea)+'. Final chamber access is unverified.</p>':'')+
   (sighting.reportedArea&&sighting.reportedArea!==(sighting.mapArea||sighting.area)?'<p><b>Reported location:</b> '+esc(sighting.reportedArea)+'</p>':'')+
   (sighting.approach?'<p><b>Reported approach:</b> '+esc(sighting.approach)+'</p>':'')+
-  '<p><b>Reported HMs:</b> '+esc(sighting.hm||'Not reported')+'</p><p><a data-sighting-destination-map href="'+esc(mapHref(sighting.mapArea||sighting.area))+'">Open encounter area map</a> · '+(globalThis.V5LatestWorldReports.alphapediaLocationUrl({...sighting,area:sighting.reportedArea||sighting.area})?L(globalThis.V5LatestWorldReports.alphapediaLocationUrl({...sighting,area:sighting.reportedArea||sighting.area}),'Alphapedia location records'):'')+'</p>'+
+  '<p><b>Reported HMs:</b> '+esc(sighting.hm||'Not reported')+'</p>'+approachMap(sighting.region,sighting.mapArea||sighting.area,'destination')+
+  (globalThis.V5LatestWorldReports.alphapediaLocationUrl({...sighting,area:sighting.reportedArea||sighting.area})?'<p><small>'+L(globalThis.V5LatestWorldReports.alphapediaLocationUrl({...sighting,area:sighting.reportedArea||sighting.area}),'Alphapedia source records')+'</small></p>':'')+
   sourceConnections+'<p>'+ (by.has(f.from)?'Using your saved starting area: '+esc(name(f.from))+'. Change it if you have moved.':'Choose your actual starting area below.')+ '</p>'+btn('go','Back to Alpha and swarm reports','Dashboard|Overview')+'</section>':'')+'<p>Compare walking and Fly-assisted approaches using recorded story progress and strict regional field access. Confirm departure and landing separately; do not mark a destination unlocked unless verified in game. No automatic game access.</p>'+
  '<form data-fly-approach="region">'+select('region','Region',regions,f.region)+'<button type="submit">Choose region</button></form>'+
  '<form data-fly-approach="plan">'+grid(select('from','Starting area',choices,f.from)+select('to','Destination',choices,f.to)+select('departure','Can you Fly from this exact starting area?',labels,f.departure||'unknown'))+'<button type="submit">Compare walking and Fly routes</button></form>'+
@@ -55,7 +73,7 @@ function panel(){
      body+='<details '+(i===0&&(status==='available'||isSighting&&status==='locked'&&!q.options.some(y=>y.status==='available'))?'open':'')+'><summary>'+esc(headline)+'</summary>'+
      (x.method==='fly'&&status==='available'?'<p>Fly to '+esc(x.start.area)+', then follow the reviewed area chain below.</p>':'')+
      x.reasons.map(z=>'<p>'+esc(z.reason)+'</p>').join('')+
-     (x.steps.length?x.steps.map(e=>'<div class="vrow"><div><b>'+esc(name(e.from)+' → '+name(e.to))+'</b><small>'+esc(e.direction+(e.requires.length?' · '+e.requires.join(', '):''))+'</small>'+e.throughNotes.map(t=>'<small>'+esc(t)+'</small>').join('')+'<small>'+esc(e.source)+'</small>'+(isSighting?mapLink(name(e.to)):'')+'</div></div>').join(''):status==='available'?'<p>No additional area transitions; check the exact in-area destination separately.</p>':'<p>No actionable area chain shown.</p>')+
+     (x.steps.length?x.steps.map(e=>'<div class="vrow fly-route-row"><div><b>'+esc(name(e.from)+' → '+name(e.to))+'</b><small>'+esc(e.direction+(e.requires.length?' · '+e.requires.join(', '):''))+'</small>'+e.throughNotes.map(t=>'<small>'+esc(t)+'</small>').join('')+'<small>'+esc(e.source)+'</small>'+'</div>'+mapLink(e.to)+'</div>').join(''):status==='available'?'<p>No additional area transitions; check the exact in-area destination separately.</p>':'<p>No actionable area chain shown.</p>')+
      '</details>';
     });
    }

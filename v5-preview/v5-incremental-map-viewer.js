@@ -1455,6 +1455,72 @@
   return pair&&pair[0].key==='w7'&&pair[0].x===342&&pair[0].z===349&&pair[1].key==='w0'&&pair[1].x===2&&pair[1].z===14;
  }
  const goldenrodStreetDirectory=directory=>directory.unit===32&&directory.names['76']==='Goldenrod City'&&referenceGroup(directory,'76')?.name==='Goldenrod City';
+ // Prior dialogue locations are original moving-actor references, not
+ // verified player coordinates. Hearthome's two independent street doors
+ // are static; its Gym puzzle has competing leader-room doors, so stop at
+ // the foyer. Vista's elevator is dynamic, never a reciprocal walking route.
+ // Sources: pret/pokeplatinum res/field/maps/{contest_hall_lobby,
+ // hearthome_city,hearthome_city_gym_entrance_room,vista_lighthouse,
+ // vista_lighthouse_elevator}/events.json (original metadata only).
+ const sinnohGymApproaches=Object.freeze({
+  'npc:sinnoh:hearthome-city:gym-leader-fantina':{area:'Hearthome City',alias:'Contest Hall',priorId:'interaction:sinnoh:hearthome-city:fantina-contest',source:'117',sourceKey:'o10',sourceScript:11,sourceX:22,sourceZ:9,graphics:130,sourceLabel:'Fantina (Contest Hall)',target:'91',leaderKey:'o0',leaderScript:1,city:'86'},
+  'npc:sinnoh:sunyshore-city:gym-leader-volkner':{area:'Sunyshore City',alias:'Vista Lighthouse',priorId:'interaction:sinnoh:sunyshore-city:volkner-lighthouse',source:'164',sourceKey:'o2',sourceScript:4,sourceX:6,sourceZ:4,graphics:133,sourceLabel:'Volkner (Vista Lighthouse)',target:'156',leaderKey:'o0',leaderScript:4,manualLift:true}
+ });
+ function sinnohGymApproachScope(region,release,directory,targets){
+  const goal=targets?.goal,prior=targets?.prior,spec=goal&&Object.hasOwn(sinnohGymApproaches,goal.id)?sinnohGymApproaches[goal.id]:null;
+  if(region!=='CPUE'||directory?.unit!==32||!validRelease(release)||!spec||targets.hasPrior!==true||targets.lookupOnly||targets.leagueEntry||targets.arrival||targets.navigationArrival||targets.originArea!==spec.alias||targets.originCanonicalArea!==spec.area||!prior||prior.kind!=='npcs'||prior.region!=='Sinnoh'||prior.area!==spec.area||prior.id!==spec.priorId||prior.section!==spec.source||prior.key!==spec.sourceKey||prior.script!==spec.sourceScript||prior.expected!=='interaction'||goal.region!=='Sinnoh'||goal.area!==spec.area||goal.kind!=='trainers'||goal.section!==spec.target||goal.key!==spec.leaderKey||goal.script!==spec.leaderScript||goal.expected!=='interaction')return null;
+  const group=referenceGroup(directory,spec.source),gym=referenceGroup(directory,spec.target);
+  if(!group||group.name!==spec.alias||!gym||gym.name!==spec.area||directory.groups[group.name].filter(v=>String(v)===spec.source).length!==1||directory.groups[gym.name].filter(v=>String(v)===spec.target).length!==1)return null;
+  if(spec.city&&(directory.names[spec.city]!==spec.area||referenceGroup(directory,spec.city)?.name!==spec.area||directory.groups[spec.area].filter(v=>String(v)===spec.city).length!==1))return null;
+  return spec;
+ }
+ function gymApproachCovered(section,m){
+  return section?.complete_terrain===true&&Array.isArray(section.bounds)&&section.bounds.length===4&&section.bounds.every(Number.isSafeInteger)&&Array.isArray(section.cells)&&Number.isSafeInteger(m?.x)&&Number.isSafeInteger(m?.z)&&m.x>=section.bounds[0]*32&&m.z>=section.bounds[1]*32&&m.x<section.bounds[2]*32&&m.z<section.bounds[3]*32&&section.cells.some(c=>m.x>=c.x*32&&m.x<(c.x+(c.w||1))*32&&m.z>=c.z*32&&m.z<(c.z+(c.h||1))*32);
+ }
+ function sinnohGymSourceProof(spec,section,prior,matcher){
+  if(!spec||section?.complete_terrain!==true||!Array.isArray(section.markers)||!Array.isArray(section.cells))return null;
+  const actor=matcher(prior,spec.source,section.markers);
+  if(!actor||actor.type!=='object'||actor.key!==spec.sourceKey||actor.x!==spec.sourceX||actor.z!==spec.sourceZ||actor.script!==spec.sourceScript||actor.graphics!==spec.graphics||actor.referenceCandidate!==true||actor.referenceKind!=='interaction'||actor.referenceNpc!==true||actor.referenceMapOnly!==true||actor.referenceArea!==spec.area||actor.referenceLabel!==spec.sourceLabel||actor.referenceSource!=='https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/'||!gymApproachCovered(section,actor))return null;
+  return actor;
+ }
+ function sinnohGymLiftProof(section){
+  if(section?.complete_terrain!==true||!Array.isArray(section.markers)||!Array.isArray(section.cells))return null;
+  // Dynamic transfer: only the documented entrance tile, no destination.
+  const hits=section.markers.filter(m=>m.type==='warp'&&(m.key==='w0'||m.x===6&&m.z===9)),m=hits[0];
+  return hits.length===1&&m.key==='w0'&&m.x===6&&m.z===9&&gymApproachCovered(section,m)?m:null;
+ }
+ async function planSinnohGymApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const spec=sinnohGymApproachScope(region,release,directory,targets);
+  if(!spec||!matcher||!warpMatcher||signal?.aborted)return null;
+  try{
+   const src=(await client.section(region,spec.source,release,signal)).section;
+   if(signal?.aborted||!sinnohGymSourceProof(spec,src,targets.prior,matcher))return null;
+   // Keep the last original scene and mark the physical elevator if present.
+   // Its dynamic destination is never inferred or drawn as a path.
+   if(spec.manualLift)return {release,from:spec.source,to:spec.target,rooms:[{section:spec.source,entry:null,exit:null,next:null,walkSupported:false}],sourceLeg:false,destinationLeg:false,partial:true,cityGymApproach:true,manualLift:true};
+   const city=(await client.section(region,spec.city,release,signal)).section;
+   if(signal?.aborted||city?.complete_terrain!==true||!Array.isArray(city.markers))return null;
+   const match=city.markers.filter(m=>m.type==='warp'&&(m.key==='w8'||m.x===499&&m.z===697)),door=match[0],foyer=String(door?.target??'');
+   if(match.length!==1||door.key!=='w8'||door.x!==499||door.z!==697||!validId(foyer)||[spec.source,spec.city,spec.target].includes(foyer)||referenceGroup(directory,foyer)?.name!==spec.area||directory.groups[spec.area].filter(id=>String(id)===foyer).length!==1)return null;
+   const foyerSection=(await client.section(region,foyer,release,signal)).section;
+   if(signal?.aborted||foyerSection?.complete_terrain!==true||!Array.isArray(foyerSection.markers))return null;
+   // Two distinct original puzzle-room exits lead to the leader room. They
+   // identify the entrance floor, but neither is selected as a puzzle route.
+   const puzzles=foyerSection.markers.filter(m=>m.type==='warp'&&String(m.target)===spec.target);
+   if(puzzles.length!==2||!puzzles.some(m=>m.key==='w2'&&m.x===12&&m.z===7)||!puzzles.some(m=>m.key==='w4'&&m.x===11&&m.z===3))return null;
+   const ids=[spec.source,spec.city,foyer],sections=[src,city,foyerSection],sides=[[['w0',16,13],['w2',479,691]],[['w8',499,697],['w3',4,8]]];
+   const pairs=[];
+   for(let i=0;i<2;i++){
+    const [a,b]=sides[i],from=sections[i],to=sections[i+1];
+    if(from.markers.filter(m=>m.type==='warp'&&String(m.target)===ids[i+1]).length!==1||to.markers.filter(m=>m.type==='warp'&&String(m.target)===ids[i]).length!==1)return null;
+    const pair=reciprocalGuideDoors(from,to,ids[i],ids[i+1],directory,32,{allowWide:true});
+    if(!pair||pair.some((m,j)=>m.key!==sides[i][j][0]||m.x!==sides[i][j][1]||m.z!==sides[i][j][2]))return null;
+    pairs.push(pair);
+   }
+   const walk=guideReferenceWalk(city,32,pairs[0][1],pairs[1][0],{portalEndpoints:true}),cityWalk=!!walk&&walk.length>1;
+   return {release,from:spec.source,to:spec.target,rooms:[{section:spec.source,entry:null,exit:portalIdentity(pairs[0][0],true),next:spec.city,walkSupported:false},{section:spec.city,entry:portalIdentity(pairs[0][1],true),exit:portalIdentity(pairs[1][0],true),next:foyer,walkSupported:cityWalk},{section:foyer,entry:portalIdentity(pairs[1][1],true),exit:null,next:null,walkSupported:false}],sourceLeg:false,destinationLeg:false,partial:true,cityGymApproach:true,foyer};
+  }catch{return null}
+ }
  // The first Radio Card step must begin on the street (not inside the
  // tower). Without a verified arrival, point at the real reviewed doorway
  // but don't fabricate the player's starting tile or outdoor walking line.
@@ -1512,13 +1578,15 @@
  // previous original room (or its unique outdoor approach) and expose a
  // sequence of exact reciprocal doorways. This is reference navigation,
  // not an inferred story gate, live player position or a verified walk.
- async function planGuideDoorwayApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
+ async function planGuideDoorwayApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
   const goal=targets?.goal,prior=targets?.prior,to=goal?.section,unit=directory.unit===1?1:32;
   if(!validRelease(release)||!matcher||!to||targets.lookupOnly||targets.leagueEntry||prior?.kind==='exits'||targets.arrival||codes[goal.region]!==region||signal?.aborted)return null;
   if(goal.kind==='exits'&&(!prior||targets.exitRelease!==release||!goal.directHandoff||goal.referenceMapOnly))return null;
   if(region==='IPKE'&&!prior&&goal.id==='radio'&&goldenrodGuideStop(goal))return planGoldenrodFirstRadio({client,region,release,directory,targets,signal,matcher,areaResolver});
   if(region==='IPKE'&&goldenrodGuideStop(prior)&&goldenrodGuideStop(goal)&&prior.section!==to)
    return planGoldenrodGuideStreet({client,region,release,directory,targets,signal,matcher});
+  if(region==='CPUE'&&goal?.id&&Object.hasOwn(sinnohGymApproaches,goal.id)&&prior?.id===sinnohGymApproaches[goal.id].priorId)
+   return planSinnohGymApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
   const group=referenceGroup(directory,to);
   const gated=g=>/League|Silph Co\.|Rocket Hideout|Ice Path|Solaceon Ruins|Victory Road|Distortion World/i.test(g.name);
   // Cycle Shop is an independently named physical group, not a general
@@ -2256,6 +2324,7 @@
   const controls=el('div','',view);controls.style.cssText='position:absolute;top:9px;right:9px;display:flex;gap:5px;align-items:center';
   const minus=button('−',()=>scaleBy(1/1.6),controls),fit=button('Fit',()=>resetCamera(true),controls),plus=button('+',()=>scaleBy(1.6),controls);
   const scriptedLabButton=button('Lab after escort',()=>{if(selected==='3_0'&&guideTargets?.portalJourney?.release===release&&guideTargets.portalJourney.scriptedLab?.to===kantoLabId&&!scriptedLabButton.hidden){scriptedLabSelected=true;void open(kantoLabId)}},controls);scriptedLabButton.hidden=true;scriptedLabButton.dataset.guideScriptedLab='';scriptedLabButton.style.minHeight='42px';
+  const gymReferenceButton=button('Gym reference',()=>{if(!gymReferenceButton.hidden&&guideTargets?.portalJourney?.cityGymApproach===true)void open(guideTargets.goal.section)},controls);gymReferenceButton.hidden=true;gymReferenceButton.dataset.guideGymReference='';gymReferenceButton.style.minHeight='42px';
   const previousExitMap=button('Exit map',()=>{if(guideTargets?.goal?.kind==='exits')void open(guideTargets.goal.section)},controls);previousExitMap.hidden=true;previousExitMap.dataset.guidePreviousExitMap='';previousExitMap.style.minHeight='42px';
   for(const [b,name] of [[minus,'Zoom out'],[fit,'Fit map'],[plus,'Zoom in']]){b.setAttribute('aria-label',name);b.style.cssText='min-width:42px;min-height:42px;background:#142a38ef;box-shadow:0 1px 5px #08141e66'}
   const info=el('div','');info.style.cssText='margin:5px 0;font-size:14px';info.setAttribute('role','status');
@@ -2263,7 +2332,7 @@
   const retry=button('Retry visible terrain',()=>{retry.hidden=true;redraw(true)});retry.hidden=true;
   if(sightingPreview){view.dataset.sightingView='';for(const node of [toolbar,searchPanel,title,componentPicker,explore,links])node.dataset.sightingHide='';}
   function guidePresentation(found){
-   if(!found){previousExitMap.hidden=true;delete view.dataset.guidePreviousRoom;}
+   if(!found){previousExitMap.hidden=true;gymReferenceButton.hidden=true;delete view.dataset.guidePreviousRoom;delete view.dataset.guideRoomReference;}
    if(!guideTargets?.goal||guideTargets.lookupOnly)return;
    for(const node of [toolbar,searchPanel,title,componentPicker,explore,links]){
     if(found)node.dataset.guideHide='';else delete node.dataset.guideHide;
@@ -2677,6 +2746,21 @@
      else if(journey?.partial&&(departing||arriving))info.textContent+=' Partial journey: '+(points?'other room’s walking segment unavailable.':'no supported walking segment on this floor.');
     }
    }
+   if(activeGuide&&journey?.cityGymApproach===true){
+    const spec=sinnohGymApproachScope(region,release,directory,guideTargets);
+    if(spec&&id===spec.source&&journey.manualLift===true&&sinnohGymSourceProof(spec,s,guideTargets.prior,root.V5MapNpcCard.guideObjectiveMarker)){
+     guidePresentation(true);view.dataset.guidePreviousRoom='';gymReferenceButton.hidden=false;
+     const lift=sinnohGymLiftProof(s);
+     if(lift)draw('circle',{cx:lift.x-x*unit+.5,cy:lift.z-z*unit+.5,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Vista Lighthouse elevator entrance; dynamic destination and walk unverified','data-guide-manual-elevator':''});
+     info.textContent='After speaking to Volkner, take the elevator downstairs and go to the Gym. The elevator destination is dynamic; no walking line or automatic arrival is inferred. Open the gym reference when reached.';
+    }else if(spec&&!spec.manualLift&&id===journey.foyer&&portalValid&&arrivalPortal){
+     guidePresentation(true);view.dataset.guideRoomReference='';gymReferenceButton.hidden=false;
+     draw('circle',{cx:arrivalPortal.x-x*unit+.5,cy:arrivalPortal.z-z*unit+.5,r:'.35',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Hearthome Gym entrance; current player position unverified','data-guide-navigation-arrival':''});
+     info.textContent='Hearthome Gym entrance. Solve the gym puzzle before facing Fantina. Multiple puzzle doors lead to her room; no route through the puzzle is inferred. Open the gym reference when reached.';
+    }else if(spec&&!spec.manualLift&&id===spec.source&&departing&&portalValid&&sinnohGymSourceProof(spec,s,guideTargets.prior,root.V5MapNpcCard.guideObjectiveMarker)){
+     guidePresentation(true);info.textContent='After speaking to Fantina, leave the Contest Hall by the marked original doorway. Exact interaction position is unverified; no walking line is drawn from her.';
+    }
+   }
    if(leavingLab&&id===kantoLabId){
     guidePresentation(true);
     info.textContent=departing&&goal&&portalValid?'Leave Professor Oak’s laboratory by the marked doorway, then go north toward Route 1.'+(journey.sourceLeg?' Original reference approach only; actual position and traversal unverified.':' The previous scene does not establish your exact walking start.'): 'Last completed laboratory scene retained. The door connection is unavailable; leave through the actual lab exit before continuing north.';
@@ -2875,7 +2959,7 @@
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(orderedSkip){if(chainRoom?.openingUnavailable){guidePresentation(true);info.textContent=chainRoom.storyMessage;}else info.textContent=chainRoom?'The original reference walk is unavailable on this passage.':'Several passages share this floor. Start at the Guide entrance or use a reviewed staircase.';}
-   else if(arrival&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!((departing||arriving)&&goal)){
+   else if(arrival&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -2928,6 +3012,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
