@@ -8,6 +8,7 @@ const IncrementalMap=require('./beta-incremental-map-api.cjs');
 const ActiveMap=require('./beta-incremental-map-active.cjs'),ActiveUnova=require('./beta-unova-map-active.cjs');
 const MapArchive=require('./beta-map-archive.cjs'),MapCatalog=require('./beta-map-catalog.cjs');
 const NpcReferences=require('./beta-npc-references.cjs');
+const Regions=require('./beta-region-identity.cjs');
 let npcIndexPromise;function readNpcReferences(){return npcIndexPromise??=fs.readFile(path.join(root,'v5-route-data.js'),'utf8').then(NpcReferences.createReferenceIndex).catch(e=>{npcIndexPromise=null;throw e})}
 const asset=/^\/(?:index\.html|v5-[a-z0-9-]+\.js|icon-(?:192|512)\.png)$/;
 // Explicit reviewed beta tools; never allow arbitrary HTML, exports, or nested paths.
@@ -142,7 +143,7 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  if(p==='/api/unova-map/collectibles'||p==='/api/unova-map/v122/npc-references'||p==='/api/map-npc-references'){
   if(!expected)return send(404,'Not found');
   const params=new URL(req.url,'http://localhost').searchParams,area=params.get('area'),collectibles=p==='/api/unova-map/collectibles',region=p==='/api/map-npc-references'?params.get('region'):'Unova';
-  if(!area||area.length>100||!['Unova','Kanto','Hoenn','Johto','Sinnoh'].includes(region))return send(400,'Invalid region or area');
+  if(!area||area.length>100||!Regions.liveRegionByLabel(region)||params.getAll('region').length>1||(p!=='/api/map-npc-references'&&params.has('region')&&params.get('region')!=='Unova'))return send(400,'Invalid region or area');
   const index=await readNpcReferences(),ref=collectibles?index.collectibles(area):index(area,region);if(!ref)return send(404,'No reviewed references for this area');
   const data=Buffer.from(JSON.stringify(ref));if(data.length>1024*1024)return send(503,'NPC reference exceeds limit');
   const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
