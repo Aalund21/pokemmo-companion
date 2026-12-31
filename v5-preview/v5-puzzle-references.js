@@ -82,6 +82,8 @@ const rows=[
  ["kanto:mt-moon","Cave ladders and fossil choice",null,"dungeon"],
  ["kanto:s-s-anne","Ship corridors and captain’s Cut",null,"dungeon"],
  ["kanto:rock-tunnel","Darkness and four-ladder passage",null,"dungeon"],
+ ["hoenn:magma-hideout","Magma Emblem, Strength and deepest chamber",null,"dungeon"],
+ ["hoenn:aqua-hideout","Submarine theft, warp panels and dock",null,"dungeon"],
  ["hoenn:seafloor-cavern","Strength and Rock Smash puzzles",null,"dungeon"],
  ["hoenn:shoal-cave","Tide-dependent floor access",null,"dungeon"],
  ["hoenn:dewford-town","Gym darkness and trainer-dependent visibility",null,"gym"],
@@ -232,6 +234,9 @@ function storyRouteCheckpoint(areaId,base){
 // a second copy of their directions. A missing/duplicate record, wrong area,
 // unsupported source or non-story row leaves the earlier area reference intact.
 const canonicalPhaseRoutes={
+ 'hoenn:magma-hideout':{sourceId:'hoenn-multi-region-guide',ids:['magma-hideout-first-door','magma-hideout-second-door','magma-hideout-maxie-door','hoenn-magma-approach','magma-maxie']},
+ 'hoenn:aqua-hideout':{sourceId:'hoenn-multi-region-guide',ids:['aqua-hideout-down-1f','aqua-hideout-left-panel','aqua-hideout-southeast-panel','aqua-hideout-down-central','aqua-hideout-northeast-panel','aqua-hideout-up-west','aqua-hideout-down-west','aqua-hideout-dock-panel','hoenn-aqua-approach','aqua-matt']},
+ 'hoenn:seafloor-cavern':{sourceId:'hoenn-multi-region-guide',ids:['seafloor-enter-room1','seafloor-rock-smash-room1','seafloor-strength-room2','seafloor-current-room6','seafloor-north-room3','hoenn-seafloor-approach','seafloor-archie']},
  'kanto:victory-road':{sourceId:'playthrough',ids:['victory-road-first-ladder','victory-road-second-ladder','victory-road-boulder-drop','victory-road-return-ladder','victory-road-final-ladder','kanto-victory-road-cross']},
  'hoenn:victory-road':{sourceId:'hoenn-multi-region-guide',ids:['hoenn-victory-wally','hoenn-vr-first-ladder','hoenn-vr-second-ladder','hoenn-vr-waterfall-room','hoenn-vr-final-ladder','hoenn-victory-cross']},
  'sinnoh:victory-road':{sourceId:'sinnoh-multi-region-guide',ids:['sinnoh-vr-first-stairs','sinnoh-vr-boulder-stairs','sinnoh-vr-basement-room','sinnoh-vr-waterfall-stairs','sinnoh-victory-cross']},
@@ -284,6 +289,31 @@ function canonicalPhaseCheckpoint(areaId,base){
   return result([prereq.note,'Enter the warehouse for the later Galactic Key route, not the earlier HM Fly pickup.',...notes,'Return to Veilstone and use the separate Team Galactic HQ entrance.'], 'The warehouse and headquarters are separate visits. The exact portal and staircase interaction tiles are unverified.');
  }
  if(areaId==='sinnoh:team-galactic-hq')return result(notes,'This is the separate HQ visit after the warehouse Galactic Key receipt, not the earlier warehouse route.');
+ // These three Hoenn visits share the Guide’s exact phase notes. Validate the
+ // cross-area prerequisite identities before exposing the historical sequence.
+ const prereq=(id,expectedArea,kind)=>{
+  const row=canonicalRowsById.get(id);
+  return row&&row.areaId===expectedArea&&row.kind===kind&&
+   (row.classification==='unknown'?row.proposedClassification:row.classification)==='mandatory'&&
+   row.sourceIds?.includes(plan.sourceId)&&typeof row.note==='string'&&row.note.trim()?row.note:null;
+ };
+ if(areaId==='hoenn:magma-hideout'){
+  const emblem=prereq('pyre-magma-emblem','hoenn:mt-pyre','collect');
+  const theft=prereq('hoenn-slateport-theft','hoenn:slateport-city','story-action');
+  if(!emblem||!theft)return null;
+  return result([emblem,...notes,theft],'First-story visit. Arrival and the Maxie battle are separate; exact access and doorway tiles are not verified.');
+ }
+ if(areaId==='hoenn:aqua-hideout'){
+  const theft=prereq('hoenn-slateport-theft','hoenn:slateport-city','story-action');
+  if(!theft)return null;
+  return result([theft,...notes],'First-story visit. The Master Ball detour is optional; warp sequence, current access and Matt’s exact interaction tile are not verified.');
+ }
+ if(areaId==='hoenn:seafloor-cavern'){
+  const incident=prereq('hoenn-space-center','hoenn:mossdeep-space-center','story-action');
+  const dive=prereq('mossdeep-dive','hoenn:mossdeep-city','collect');
+  if(!incident||!dive||!base)return null;
+  return result([incident,dive,base.steps[1],...notes],'First-story visit. No catch objective is attached to Archie’s battle. '+base.limit);
+ }
  if(!base)return null;
  if(areaId==='johto:bell-tower')return result([...base.steps.slice(0,2),...notes]);
  // The Unova final observation is a recap of the prior eight steps. Keep its

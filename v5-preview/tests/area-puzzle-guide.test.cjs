@@ -112,3 +112,14 @@ test('Bell Tower and both Galactic buildings open read-only area Wiki references
   a.match(h,phrase);a.match(h,/Reading marks do not record game progress/);a.match(h,/Not independently gameplay verified/);
  }
 });
+
+test('Hoenn hideouts and Seafloor Cavern open historical, read-only Wiki references',()=>{
+ for(const [id,phrase] of [
+  ['hoenn-magma-hideout',/confirm reaching Maxie.*Defeating Maxie is the following battle step/],
+  ['hoenn-aqua-hideout',/approach Matt farther west at the water’s edge.*following battle/],
+  ['hoenn-seafloor-cavern',/Receive Dive from Steven following the space station incident/]
+ ]){
+  const h=render(require('../routes/'+id+'.json'));
+  a.match(h,phrase);a.match(h,/Reading marks do not record game progress/);a.match(h,/Not independently gameplay verified/);a.match(h,/Historical PokeMMO story traversal/);
+ }
+});

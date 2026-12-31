@@ -136,12 +136,18 @@ async function checkVictory(page,width,snapshot){
 const warehousePhases=['warehouse-east-stairs','warehouse-up-b1f','warehouse-west-panel','warehouse-next-panel','warehouse-up-1f','warehouse-2f-west-panel','warehouse-down-2f','warehouse-down-to-key','sinnoh-galactic-key'];
 const hqPassages=['hq-enter-2f','hq-meeting-panel','sinnoh-hq-looker','hq-hall-west-panel','hq-rest-room-stairs','hq-3f-west-panel','hq-cyrus-stairs','sinnoh-hq-cyrus','hq-lab-panel','hq-control-room-door','sinnoh-hq-saturn'];
 const bellPassages=['bell-tower-up-1f','bell-tower-up-2f','bell-tower-up-3f','bell-tower-up-4f','bell-tower-up-5f','bell-tower-up-6f','bell-tower-up-7f','bell-tower-8f-south-panel','bell-tower-9f-west-panel','bell-tower-8f-central-panel','bell-tower-up-9f','bell-tower-up-10f','bell-tower-ho-oh'];
+const magmaPhases=['magma-hideout-first-door','magma-hideout-second-door','magma-hideout-maxie-door','hoenn-magma-approach','magma-maxie'];
+const aquaPhases=['aqua-hideout-down-1f','aqua-hideout-left-panel','aqua-hideout-southeast-panel','aqua-hideout-down-central','aqua-hideout-northeast-panel','aqua-hideout-up-west','aqua-hideout-down-west','aqua-hideout-dock-panel','hoenn-aqua-approach','aqua-matt'];
+const seafloorPhases=['seafloor-enter-room1','seafloor-rock-smash-room1','seafloor-strength-room2','seafloor-current-room6','seafloor-north-room3','hoenn-seafloor-approach','seafloor-archie'];
 async function checkLateStoryPhases(page,width,snapshot){
  const sinnohPrior=['route217-rock-climb','sinnoh-candice-win','acuity-barry','sinnoh-hq-storage-key'];
  for(const [area,query,prior,ids] of [
   ['johto:bell-tower','Bell Tower',['johto-rainbow-wing','johto-kimono-sequence','ecruteak-clear-bell'],bellPassages],
   ['sinnoh:galactic-warehouse','Galactic Warehouse',sinnohPrior,warehousePhases],
-  ['sinnoh:team-galactic-hq','Team Galactic HQ',[...sinnohPrior,...warehousePhases],hqPassages]
+  ['sinnoh:team-galactic-hq','Team Galactic HQ',[...sinnohPrior,...warehousePhases],hqPassages],
+  ['hoenn:magma-hideout','Magma Hideout',['hoenn-pyre-aqua','pyre-magma-emblem'],magmaPhases],
+  ['hoenn:aqua-hideout','Aqua Hideout',['magma-maxie','hoenn-slateport-theft'],aquaPhases],
+  ['hoenn:seafloor-cavern','Seafloor Cavern',['hoenn-tate-liza','hoenn-space-center','mossdeep-dive'],seafloorPhases]
  ]){
   await checkWikiPhases(page,snapshot,area,query);console.log(width,area,'Late-story Wiki phase and read-only checklist passed');
   await page.evaluate(({area,prior})=>{
@@ -150,6 +156,7 @@ async function checkLateStoryPhases(page,width,snapshot){
    for(const id of prior){
     const ref=refs.find(x=>x.id===id),route=V5Routes.find(r=>r.id===ref.areaId);
     if(id==='johto-kimono-sequence')run=C.recordStoryGuideVisit(run,route,{stage:'kimono-finale',at:++t,confirmed:true,evidence:'Synthetic return visit'});
+    if(id==='mossdeep-dive')run=C.recordStoryGuideVisit(run,route,{stage:'after-space-center',at:++t,confirmed:true,evidence:'Synthetic return visit'});
     for(const target of ref.targets.length?ref.targets:[['guide-action',id]]){
      const objective=JSON.stringify([route.id,...target]),kind=target[0]==='trainers'?'trainer-victory':target[0]==='items'?'item-collected':'story-action';
      h=A.record(h,run,route,R,C,{objective,kind,at:++t,confirmed:true,evidence:'Synthetic prior observation',result:kind==='trainer-victory'?'victory':C.guideActionTarget(route,objective)?.result??null,stage:kind==='trainer-victory'?'story':null,actionCompleted:true});
@@ -162,7 +169,7 @@ async function checkLateStoryPhases(page,width,snapshot){
   const note=page.locator('.guide-step');await note.waitFor();
   const before=JSON.parse(await snapshot()),expected=[];
   for(const id of ids){
-   const ref=pack.storyReviewCandidates.find(x=>x.id===id),key=JSON.stringify([area,...(ref.targets[0]||['guide-action',id])]);
+   const ref=[...pack.objectives,...pack.storyReviewCandidates].find(x=>x.id===id),key=JSON.stringify([area,...(ref.targets[0]||['guide-action',id])]);
    const mark=page.locator('[data-guide-confirm]'),matches=async()=>await mark.count()===1&&JSON.parse(await mark.getAttribute('data-guide-confirm'))[3]===key;
    for(let j=0;j<25&&!(await matches());j++){
     const next=page.locator('.guide-pages').getByRole('button',{name:'Next',exact:true});assert(await next.isEnabled(),id+' '+await note.innerText());await next.click();
@@ -170,10 +177,15 @@ async function checkLateStoryPhases(page,width,snapshot){
    assert(await matches(),id+' missing exact pending mark');
    const displayed=await note.innerText();assert(displayed.includes(ref.note),id+' missing canonical directions');
    if(id==='hq-control-room-door')assert.doesNotMatch(displayed,/defeat Saturn and press the release switch/i);
+   if(id==='magma-hideout-maxie-door')assert.match(displayed,/reaching Maxie is a separate step/);
+   if(id==='aqua-hideout-dock-panel')assert.match(displayed,/reaching Matt is the following step/);
+   if(id==='hoenn-magma-approach')assert.match(displayed,/Defeating Maxie is the following battle step/);
+   if(id==='hoenn-aqua-approach')assert.match(displayed,/Optional Master Ball and item rooms remain separate/);
    await mark.click();expected.push(key);
    const after=JSON.parse(await snapshot());
    assert.deepEqual(after[1].slice(before[1].length).map(e=>e.objective),expected);
    assert.equal(after[0].catches.length,before[0].catches.length);
+   if(area.startsWith('hoenn:'))assert.equal(after[1].at(-1).kind,ref.kind==='battle'?'trainer-victory':'story-action');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    console.log(width,id,'Late-story exact manual phase passed');
   }

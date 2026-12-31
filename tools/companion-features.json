@@ -380,6 +380,7 @@
     "sources": [
       "v5-preview/beta-server.cjs",
       "v5-preview/unova-local-review.html",
+      "v5-preview/v5-unova-map-refresh.js",
       "v5-preview/beta-unova-map-active.cjs",
       "v5-preview/beta-incremental-map-active.cjs",
       "v5-preview/beta-incremental-map-api.cjs",
@@ -390,6 +391,8 @@
     ],
     "tests": [
       "v5-preview/tests/beta-unova-map-active.test.cjs",
+      "v5-preview/tests/hosted-unova-connection-index.test.cjs",
+      "v5-preview/tests/unova-map-refresh.test.cjs",
       "v5-preview/tests/beta-unova-hosted.test.cjs",
       "v5-preview/tests/beta-map-archive.test.cjs",
       "v5-preview/tests/beta-map-storage.test.cjs",
@@ -401,6 +404,7 @@
     ],
     "browser": [
       "v5-preview/tests/incremental-map-refresh-browser.cjs",
+      "v5-preview/tests/unova-map-refresh-browser.cjs",
       "v5-preview/tests/unova-player-view-browser.cjs",
       "v5-preview/tests/map-reference-fallback-browser.cjs"
     ]
