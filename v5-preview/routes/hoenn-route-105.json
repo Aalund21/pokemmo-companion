@@ -35,9 +35,9 @@
     {
       "name": "Island Cave",
       "direction": "island entrance",
-      "requires": [
-        "Surf"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "note": "The approach to the island structure is listed with Surf, but entry to the cave is not established."
     }
   ],
   "items": [

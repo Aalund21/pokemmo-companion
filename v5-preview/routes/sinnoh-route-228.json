@@ -32,7 +32,9 @@
     {
       "name": "Rock Peak Ruins",
       "direction": "middle",
-      "requires": null
+      "requires": null,
+      "referenceOnly": true,
+      "note": "The source lists the ruins landmark; current PokeMMO interior access is not established."
     }
   ],
   "items": [

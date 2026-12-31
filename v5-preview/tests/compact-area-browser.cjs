@@ -11,8 +11,10 @@ const server=createServer();
   p.setDefaultTimeout(7000);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
-  await p.goto(origin);
-  await p.waitForFunction(()=>v5ReadState.status==='ready');
+  // Loading the complete catalog can exceed the short interaction budget on
+  // slower runners. Wait on the app's actual ready state, not image loading.
+  await p.goto(origin,{waitUntil:'domcontentloaded',timeout:30000});
+  await p.waitForFunction(()=>v5ReadState.status==='ready',undefined,{timeout:25000});
   await p.evaluate(()=>go('Adventure','Guide'));
   await p.evaluate(()=>go('Adventure','Companion wiki'));
   await p.locator('#content').getByRole('button',{name:'Find an area',exact:true}).click();

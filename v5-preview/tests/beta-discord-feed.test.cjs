@@ -65,17 +65,13 @@ test('original Discord message links are opt-in and use only trusted configured 
  a.equal((await read(config(env))).reports[0].messageUrl,undefined);
  a.equal((await read(config({...env,BETA_DISCORD_MESSAGE_LINKS:'1'}))).reports[0].messageUrl,'https://discord.com/channels/'+guild+'/'+channel+'/'+message.id);
 });
-test('event navigation requires a unique same-region area and resets only route-query access',()=>{
+test('event navigation requires a unique same-region area and source link stays scoped',()=>{
  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
  const routes=[{id:'johto:ilex-forest',region:'Johto',name:'Ilex Forest'},{id:'sinnoh:iron-island',region:'Sinnoh',name:'Iron Island'}];
- const ctx={areas:()=>routes,L:(url,label)=>({url,label})};
- const api=vm.runInNewContext(src.slice(src.indexOf('function exactArea('),src.indexOf('function row('))+'\n({exactArea,reportLink,navigationDraft})',ctx);
+ const ctx={areas:()=>routes,L:(url,label)=>({url,label}),V5LatestWorldReports:require('../v5-latest-world-reports.js')};
+ const api=vm.runInNewContext(src.slice(src.indexOf('function exactArea('),src.indexOf('function row('))+'\n({exactArea,reportLink})',ctx);
  const report={id:message.id,region:'Johto',area:' ilex   forest ',approach:'From Goldenrod'};
  a.equal(api.exactArea(report).id,'johto:ilex-forest');a.equal(api.exactArea({...report,region:'Sinnoh'}),null);a.equal(api.exactArea({...report,area:'Ilex Forest east'}),null);
- const graph={key:(r,n)=>r+':'+n,graph:()=>({nodes:[{id:'Johto:Ilex Forest'}]})},old={from:'stale',to:'old',unlocked:['Surf'],zones:['old'],manual:[{id:'private'}],includeManual:false};
- const next=api.navigationDraft(report,old,graph,routes);
- a.equal(next.from,'');a.equal(next.to,'Johto:Ilex Forest');a.equal(next.unlocked.length,0);a.equal(next.zones.length,0);a.equal(next.manual,old.manual);a.equal(next.includeManual,false);a.equal(next.wikiDestination.id,'johto:ilex-forest');
- a.equal(api.navigationDraft({...report,region:'Kanto'},old,graph,routes),null);
  routes.push({...routes[0],id:'duplicate'});a.equal(api.exactArea(report),null);
  a.equal(api.reportLink({...report,messageUrl:'https://evil.invalid/'+message.id}),'');
  a.equal(api.reportLink({...report,messageUrl:'https://discord.com/channels/123456789012345677/'+channel+'/123456789012345681'}),'');
@@ -358,4 +354,23 @@ test('trusted embed field labels accept optional bold and trailing colon without
  }
  const rot=parse({...message,embeds:[{title:'Pokemon Rotations',fields:[{name:'**Altering Cave:**',value:'Gem Type: Ghost'},{name:'Johto Safari:',value:'Undiscovered'}]}]},{...pair,kind:'rotation'},now);
  a.equal(rot?.sections.length,2);a.equal(rot?.sections[0].value,'Gem Type: Ghost');a.equal(rot?.sections[1].undiscovered,true);
+});
+
+test('encounter approach cards omit contextual-only and source-only landmarks across all five-region records',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
+ const api=vm.runInNewContext(src.slice(src.indexOf('function encounterAccess('),src.indexOf('function ageLabel('))+'\n({encounterAccess})',{esc:s=>String(s),L:(_url,label)=>label});
+ const routes=JSON.parse(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const affected=routes.filter(r=>r.connections?.some(c=>c.referenceOnly===true));
+ const refs=affected.flatMap(r=>r.connections.filter(c=>c.referenceOnly===true));
+ a.equal(refs.length,16);
+ for(const area of affected){
+  const real=area.connections.filter(c=>c.referenceOnly!==true).slice(0,12);
+  const html=api.encounterAccess({hm:'Surf'},area);
+  a.match(html,/Reported HMs: Surf/);
+  if(!real.length)a.doesNotMatch(html,/Area approaches/);
+  else a.match(html,new RegExp('Area approaches \\('+real.length+'\\)'));
+  for(const c of area.connections.filter(c=>c.referenceOnly===true))a.ok(!html.includes('<small>'+c.name+(c.direction?' · '+c.direction:'')),area.name+' '+c.name);
+ }
+ const html=api.encounterAccess({hm:'Surf'},{connections:[{name:'Bad reference',referenceOnly:true,requires:['Fake gate']},{name:'Real approach',requires:['Surf']}]});
+ a.doesNotMatch(html,/Bad reference|Fake gate/);a.match(html,/Real approach · Surf/);
 });

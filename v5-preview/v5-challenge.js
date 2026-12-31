@@ -201,7 +201,7 @@ const otherGuideActions={
  "johto-radio-return-east":["sequence-completed","Use the Card Key and climb the eastern stairs"],
  "johto-radio-east-up-5":["sequence-completed","Climb the east staircase to Ariana"],
  "johto-ice-first-ladder":["sequence-completed","Descend Ice Path’s northeast ladder"],
- "johto-ice-boulder-ladder":["sequence-completed","Set the four boulders and descend to B2F"],
+ "johto-ice-boulder-ladder":["sequence-completed","Prepare the boulder puzzle and descend to B2F"],
  "johto-ice-center-ladder":["sequence-completed","Reach the central ladder on the lower ice"],
  "johto-ice-east-ladder":["sequence-completed","Climb the eastern ladder from B3F"],
  "johto-ice-return-b1":["sequence-completed","Return to the southern side of B1F"],
@@ -314,7 +314,7 @@ const otherGuideActions={
 function guideActionOptions(route){
  return storyCandidates(route).filter(x=>x.classification==='unknown'&&(x.kind==='story-action'||x.kind==='battle'&&['distortion-cyrus','distortion-giratina'].includes(x.id))&&x.targets.length===0&&(starterGuideIds.has(x.id)&&!x.visitStage||Object.hasOwn(otherGuideActions,x.id))).map(x=>{
  const starter=starterGuideIds.has(x.id),[result,name]=starter?['starter-selected','Starter selected']:otherGuideActions[x.id];
- return {id:x.id,key:JSON.stringify([route.id,'guide-action',x.id]),scope:JSON.stringify(starter?['starter-selection-v1',route.id,x.id]:['guide-observation-v1',route.id,x.id,result,x.visitStage?.id||null]),name:name+' (walkthrough only)',note:x.note,result,visitStage:x.visitStage||null};
+ return {id:x.id,key:JSON.stringify([route.id,'guide-action',x.id]),scope:JSON.stringify(starter?['starter-selection-v1',route.id,x.id]:['guide-observation-v1',route.id,x.id,result,x.visitStage?.id||null]),name:name+' (walkthrough only)',note:x.firstVisitPuzzle||x.storyRouteDirections?guideStoryNote(x):x.note,result,visitStage:x.visitStage||null};
  });
 }
 function guideActionTiming(run,route,guide,now=Date.now()){
@@ -328,6 +328,7 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "johto-tohjo-cross":["johto:tohjo-falls","johto-tohjo-east-exit","exits"],
  "victory-road-ascent":["unova:victory-road","unova-vr-ascent-reference","rooms"],
  "dragonspiral-entry-stair":["unova:dragonspiral-tower","dragonspiral-entry-stair","exits"],
  "dragonspiral-pillar-stair":["unova:dragonspiral-tower","dragonspiral-pillar-stair","exits"],
@@ -439,7 +440,7 @@ const guideMapAliases=Object.freeze({
  "sinnoh-marsh-incident":["sinnoh:pastoria-city","interaction:sinnoh:pastoria-city:marsh-incident-grunt","npcs"],
  "sinnoh-grunt-chase":["sinnoh:route-213","interaction:sinnoh:route-213:fleeing-grunt","npcs"],
  "sinnoh-canalave-barry":["sinnoh:canalave-city","interaction:sinnoh:canalave-city:barry-bridge","npcs"],
- "sinnoh-commander-pair":["sinnoh:spear-pillar","interaction:sinnoh:spear-pillar:barry-commanders-partner","npcs"],
+ "sinnoh-commander-pair":["sinnoh:spear-pillar","spear-commanders-scene","rooms"],
  "elm-starter":["johto:new-bark-town","interaction:johto:new-bark-town:elm-starter-machine","npcs"],
 
  "pallet-starter":["kanto:pallet-town","interaction:kanto:pallet-town:oak-starter-approach","npcs"],
@@ -596,6 +597,7 @@ function guideMapObjectiveKey(route,key,visit=null){
  if(['items','trainers'].includes(row[1]))return scoped(row[1],row[2]);
  const alias=row[1]==='guide-action'&&Object.hasOwn(guideMapAliases,row[2])&&guideMapAliases[row[2]];
  if(!alias||alias[0]!==route.id||!guideActionTarget(route,key))return null;
+ if(row[2]==='johto-tohjo-cross'&&(route.region!=='Johto'||route.name!=='Tohjo Falls'||route.source?.url!=='https://pokemmo.shoutwiki.com/wiki/Tohjo_Falls'||route.connections?.filter(c=>c.name==='Route 27').length!==1||!route.connections.some(c=>c.name==='Route 27'&&c.direction==='cave entrances'&&c.requires===null)))return null;
  const kind=alias[2]||'trainers';
  // Some exact source NPC roles live in the authenticated map registry, not
  // the route's completion checklist. The map must independently resolve
@@ -607,18 +609,18 @@ function guideMapObjectiveKey(route,key,visit=null){
 // a win, and a stale opponent cannot override the step's exact key.
 // Exact story-selected advisory door cues; never turn an unknown or gated
 // connection into an unconditional travel/arrival record.
-const guideAdvisoryDoorRules=Object.freeze([{"sourceId":"johto:violet-city","destId":"johto:sprout-tower","fromName":"Violet City","toName":"Sprout Tower","region":"Johto","edge":null,"reverse":{"name":"Violet City","direction":"entrance","requires":[]},"missingNote":"Sprout Tower"},{"sourceId":"johto:ecruteak-city","destId":"johto:burned-tower","fromName":"Ecruteak City","toName":"Burned Tower","region":"Johto","edge":{"name":"Burned Tower","direction":"NW entrance","requires":null},"reverse":null,"missingNote":null},{"sourceId":"johto:goldenrod-city","destId":"johto:goldenrod-radio-tower","fromName":"Goldenrod City","toName":"Goldenrod Radio Tower","region":"Johto","edge":null,"reverse":{"name":"Goldenrod City","direction":"entrance near Magnet Train","requires":null},"missingNote":"Radio Tower"},{"sourceId":"hoenn:route-106","destId":"hoenn:granite-cave","fromName":"Route 106","toName":"Granite Cave","region":"Hoenn","edge":{"name":"Granite Cave","direction":"west","requires":null},"reverse":null,"missingNote":null},{"sourceId":"hoenn:sootopolis-city","destId":"hoenn:cave-of-origin","fromName":"Sootopolis City","toName":"Cave of Origin","region":"Hoenn","edge":{"name":"Cave of Origin","direction":"north","requires":null},"reverse":null,"missingNote":null},{"sourceId":"hoenn:cave-of-origin","destId":"hoenn:sootopolis-city","fromName":"Cave of Origin","toName":"Sootopolis City","region":"Hoenn","edge":{"name":"Sootopolis City","direction":"north","requires":null},"reverse":null,"missingNote":null},{"sourceId":"hoenn:lilycove-city","destId":"hoenn:aqua-hideout","fromName":"Lilycove City","toName":"Aqua Hideout","region":"Hoenn","edge":{"name":"Aqua Hideout","direction":"coastal approach","requires":["Surf","Slateport submarine theft witnessed"]},"reverse":null,"missingNote":null},{"sourceId":"hoenn:aqua-hideout","destId":"hoenn:lilycove-city","fromName":"Aqua Hideout","toName":"Lilycove City","region":"Hoenn","edge":{"name":"Lilycove City","direction":"harbor cave","requires":["Surf"]},"reverse":null,"missingNote":null}]);
+const guideAdvisoryDoorRules=Object.freeze([{"sourceId":"johto:violet-city","destId":"johto:sprout-tower","fromName":"Violet City","toName":"Sprout Tower","region":"Johto","edge":{"name":"Sprout Tower","direction":"town entrance approach","requires":null},"reverse":{"name":"Violet City","direction":"entrance","requires":[]},"missingNote":"Sprout Tower"},{"sourceId":"johto:ecruteak-city","destId":"johto:burned-tower","fromName":"Ecruteak City","toName":"Burned Tower","region":"Johto","edge":{"name":"Burned Tower","direction":"NW entrance","requires":null},"reverse":null,"missingNote":null},{"sourceId":"johto:goldenrod-city","destId":"johto:goldenrod-radio-tower","fromName":"Goldenrod City","toName":"Goldenrod Radio Tower","region":"Johto","edge":{"name":"Goldenrod Radio Tower","direction":"street approach","requires":null},"reverse":{"name":"Goldenrod City","direction":"entrance near Magnet Train","requires":null},"missingNote":"Radio Tower"},{"sourceId":"hoenn:route-106","destId":"hoenn:granite-cave","fromName":"Route 106","toName":"Granite Cave","region":"Hoenn","edge":{"name":"Granite Cave","direction":"west","requires":null},"reverse":null,"missingNote":null},{"sourceId":"hoenn:sootopolis-city","destId":"hoenn:cave-of-origin","fromName":"Sootopolis City","toName":"Cave of Origin","region":"Hoenn","edge":{"name":"Cave of Origin","direction":"north","requires":null},"reverse":null,"missingNote":null},{"sourceId":"hoenn:cave-of-origin","destId":"hoenn:sootopolis-city","fromName":"Cave of Origin","toName":"Sootopolis City","region":"Hoenn","edge":{"name":"Sootopolis City","direction":"north","requires":null},"reverse":null,"missingNote":null},{"sourceId":"hoenn:lilycove-city","destId":"hoenn:aqua-hideout","fromName":"Lilycove City","toName":"Aqua Hideout","region":"Hoenn","edge":{"name":"Aqua Hideout","direction":"coastal approach","requires":["Surf","Slateport submarine theft witnessed"]},"reverse":null,"missingNote":null},{"sourceId":"hoenn:aqua-hideout","destId":"hoenn:lilycove-city","fromName":"Aqua Hideout","toName":"Lilycove City","region":"Hoenn","edge":{"name":"Lilycove City","direction":"harbor cave","requires":["Surf"]},"reverse":null,"missingNote":null}]);
 function guideAdvisoryDoorKey(route,target){
  const dest=target?.handoff;
  if(!route||!dest||target.done||target.action||target.travelHandoff||target.advisoryHandoff!==true||route.region!==dest.region)return null;
  const s=guideAdvisoryDoorRules.find(x=>x.sourceId===route.id&&x.destId===dest.id&&x.region===route.region&&x.fromName===route.name&&x.toName===dest.name);
  if(!s)return null;
  const edges=(route.connections||[]).filter(e=>e.name===dest.name&&(e.region||route.region)===route.region);
- const same=(a,b)=>a?.name===b?.name&&a?.direction===b?.direction&&JSON.stringify(a?.requires)===JSON.stringify(b?.requires)&&!a?.oneWay&&!a?.conditional;
- if(s.edge){if(edges.length!==1||!same(edges[0],s.edge))return null;}
- else{
+ const same=(a,b)=>a?.name===b?.name&&a?.direction===b?.direction&&JSON.stringify(a?.requires)===JSON.stringify(b?.requires)&&!a?.oneWay&&!a?.conditional&&a?.referenceOnly!==true;
+ if(!s.edge||edges.length!==1||!same(edges[0],s.edge)||edges[0].referenceOnly===true)return null;
+ if(s.reverse){
   const reverse=(dest.connections||[]).filter(e=>e.name===route.name&&(e.region||dest.region)===dest.region);
-  if(edges.length||reverse.length!==1||!same(reverse[0],s.reverse)||!(route.navigationNotes||[]).some(n=>typeof n==='string'&&n.includes(s.missingNote)))return null;
+  if(reverse.length!==1||!same(reverse[0],s.reverse)||!(route.navigationNotes||[]).some(n=>typeof n==='string'&&n.includes(s.missingNote)))return null;
  }
  return JSON.stringify([route.id,'exits','handoff:'+dest.id]);
 }
@@ -638,23 +640,44 @@ function guideMapStepKey(route,target){
  // The map independently requires one reviewed reciprocal native portal, so
  // an unknown, gated, advisory, ambiguous or travel transition never gets a
  // guessed pin or path. No progress or availability inference is made.
- if(target.handoff&&!target.advisoryHandoff&&!target.travelHandoff&&['Kanto','Johto','Hoenn','Sinnoh'].includes(route.region)){
+ if(target.handoff&&!target.advisoryHandoff&&!target.travelHandoff&&['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(route.region)){
   const dest=target.handoff;
   if(dest.region!==route.region||typeof dest.id!=='string'||dest.id===route.id||typeof dest.name!=='string')return null;
   const edges=(route.connections||[]).filter(x=>x.name===dest.name&&(x.region||route.region)===route.region);
-  if(edges.length!==1||!Array.isArray(edges[0].requires)||edges[0].requires.length)return null;
+  if(edges.length!==1||edges[0].referenceOnly===true||!Array.isArray(edges[0].requires)||edges[0].requires.length)return null;
+  if(route.region==='Unova'){
+   return guideArrivalReferences?.unovaRoutePair(route,dest)?.key||null;
+  }
   return JSON.stringify([route.id,'exits','handoff:'+dest.id]);
  }
  const e=target.leagueEvent;
  return e?.kind==='victory'&&typeof e.opponent==='string'&&key===JSON.stringify([route.id,'trainers',e.opponent])?guideMapObjectiveKey(route,key):null;
 }
 // Only documented entrance candidates can request a second map catalog.
-const guideArrivalDestinations=Object.freeze({"kanto:rock-tunnel|kanto-rock-tunnel-cross":"kanto:route-10","kanto:victory-road|kanto-victory-road-cross":"kanto:route-23","sinnoh:eterna-forest|sinnoh-forest-cross":"sinnoh:route-205","sinnoh:victory-road|sinnoh-victory-cross":"sinnoh:pokemon-league","sinnoh:oreburgh-gate|handoff:sinnoh:route-203":"sinnoh:route-203","johto:union-cave|handoff:johto:route-32":"johto:route-32","johto:union-cave|handoff:johto:route-33":"johto:route-33","johto:route-33|handoff:johto:union-cave":"johto:union-cave","johto:azalea-town|handoff:johto:slowpoke-well":"johto:slowpoke-well","johto:azalea-town|handoff:johto:ilex-forest":"johto:ilex-forest","johto:route-32|handoff:johto:ruins-of-alph":"johto:ruins-of-alph","johto:route-32|handoff:johto:union-cave":"johto:union-cave","hoenn:granite-cave|handoff:hoenn:route-106":"hoenn:route-106","hoenn:trainer-hill|handoff:hoenn:route-111":"hoenn:route-111","sinnoh:route-203|handoff:sinnoh:oreburgh-gate":"sinnoh:oreburgh-gate","sinnoh:oreburgh-city|handoff:sinnoh:oreburgh-gate":"sinnoh:oreburgh-gate","kanto:cinnabar-island|handoff:kanto:pokemon-mansion":"kanto:pokemon-mansion","kanto:underground-route-5-6|handoff:kanto:route-6":"kanto:route-6","kanto:underground-route-7-8|handoff:kanto:route-7":"kanto:route-7","kanto:underground-route-7-8|handoff:kanto:route-8":"kanto:route-8"});
+const guideArrivalReferences=typeof module==='object'&&module.exports?require('./v5-guide-arrival-references.js'):globalThis.V5GuideArrivalReferences;
 // Opening a suggested next area is a navigation hint, not completed travel.
+// A departure is only a reference from the latest actual manual pickup in
+// this run. It does not claim the player still stands at the collected item.
+function guideMapDepartureReference(run,route,target,history,completedKeys,now=Date.now()){
+ if(route?.region!=='Unova'||!target?.handoff)return null;
+ const gate=guideArrivalReferences?.unovaRoutePair(route,target.handoff);
+ if(!gate||guideMapStepKey(route,target)!==gate.key)return null;
+ const {prior}=guideMapProgressContext(run,route,history,completedKeys,now);
+ if(prior.length!==1)return null;
+ const key=guideMapObjectiveKey(route,prior[0]);
+ if(key!==prior[0]||!guideArrivalReferences?.gatePickupRecord(route.name,key,route.items))return null;
+ const marks=history.filter(x=>x?.runId===run.id&&x.objective===key);
+ const mark=marks[0];
+ return marks.length===1&&mark.areaId===route.id&&mark.kind==='item-collected'&&mark.source==='manual-reviewed-observation'&&label(mark.evidence)&&mark.at>=run.startedAt&&mark.at<=now?key:null;
+}
 function guideMapArrivalHint(run,source,dest,key,now=Date.now()){
- if(!run?.id||!source?.id||!dest?.id||source.id===dest.id||source.region!==dest.region||!['Kanto','Johto','Hoenn','Sinnoh'].includes(source.region)||typeof key!=='string'||!Number.isSafeInteger(now)||now<run.startedAt)return null;
+ if(!run?.id||!source?.id||!dest?.id||source.id===dest.id||source.region!==dest.region||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(source.region)||typeof key!=='string'||!Number.isSafeInteger(now)||now<run.startedAt)return null;
  let row;try{row=JSON.parse(key)}catch{return null}
- if(!Array.isArray(row)||row.length!==3||JSON.stringify(row)!==key||row[0]!==source.id||row[1]!=='exits'||typeof row[2]!=='string'||guideArrivalDestinations[source.id+'|'+row[2]]!==dest.id)return null;
+ if(!Array.isArray(row)||row.length!==3||JSON.stringify(row)!==key||row[0]!==source.id||row[1]!=='exits'||typeof row[2]!=='string')return null;
+ if(source.region==='Unova'){
+  const gate=guideArrivalReferences?.unovaHandoff(source.name,dest.name);
+  if(gate?.source!==source.id||gate?.destination!==dest.id||row[2]!=='handoff:'+dest.id)return null;
+ }else if(guideArrivalReferences?.destination(source.id,row[2])!==dest.id)return null;
  // The regular handoff must be unique and unconditional. For a recorded
  // guide crossing use the exact source action alias, not a loose area match.
  if(row[2].startsWith('handoff:')){
@@ -726,11 +749,14 @@ function guideMapStepLocation(route,target){
   const entries=(route.items||[]).filter(i=>JSON.stringify([route.id,'items',i.id])===key);
   const item=entries[0],expected={revive:['Revive','item'],dusk:['Dusk Stone','item'],rare:['Rare Candy','item'],carbos:['Carbos','hidden'],'great-guidance':['Great Ball','hidden']};
   const spec=item&&Object.hasOwn(expected,item.id)&&expected[item.id];
-  if(spec)return entries.length===1&&item.name===spec[0]&&item.kind===spec[1]&&item.floor==='Guidance Chamber'&&!item.repeat&&!item.choiceGroup&&!item.identityUnknown&&!item.stageUnresolved&&item.reportedUnavailable!==true?{area:'Guidance Chamber',goal:key,crossArea:true}:null;
+  if(spec)return entries.length===1&&item.name===spec[0]&&item.kind===spec[1]&&item.floor==='Guidance Chamber'&&!item.repeat&&!item.choiceGroup&&!item.identityUnknown&&!item.stageUnresolved&&!item.derived&&item.reportedUnavailable!==true&&![...(route.trainers||[]),...(route.npcs||[])].some(x=>x?.id===item.id)?{area:'Guidance Chamber',goal:key,crossArea:true}:null;
  }
  const action=target.action?.kind==='guide'&&target.action.key===key?guideActionTarget(route,key):null;
  const cross=action&&guideCrossAreaScenes[route.id+'|'+action.id];
  if(cross&&cross.region===route.region)return {area:cross.area,goal:JSON.stringify(cross.item?[cross.route,'items',cross.item]:cross.room?[cross.route,'rooms',cross.room]:[cross.route,'npcs',cross.npc]),crossArea:true};
+ // Unova handoff pins already use nextExit; the key is only for the
+ // tab-scoped arrival hint, not a redundant NPC-reference request.
+ if(route.region==='Unova'&&target.handoff&&!target.advisoryHandoff&&!target.travelHandoff)return null;
  const goal=guideMapStepKey(route,target);return goal?{area:route.name,goal,crossArea:false}:null;
 }
 function storyGuideStatus(run,route,history,now=Date.now()){
@@ -907,7 +933,7 @@ function kantoGuideHandoff(route,routes,observed){
      case 'kanto:cinnabar-island':
       if(blaine)choice=['kanto:route-21','north','After Blaine, go north by Surf toward Pallet. If you accepted Bill’s trip, complete the island visit or return before leaving Cinnabar.',true];
       else if(!has('mansion-secret-key'))choice=['kanto:pokemon-mansion','interior','Enter the Mansion and retrieve the Secret Key before the Gym.'];break;
-     case 'kanto:pokemon-mansion':if(has('mansion-secret-key'))choice=['kanto:cinnabar-island','entrance','Return outside with the Secret Key and head into Blaine’s Gym.'];break;
+     case 'kanto:pokemon-mansion':if(has('mansion-secret-key'))choice=['kanto:cinnabar-island','entrance','Return outside with the Secret Key and head into Blaine’s Gym. '+storyRouteNote(referencePack()?.objectives.find(x=>x.id==='mansion-secret-key'))];break;
      case 'kanto:route-21':if(blaine)choice=['kanto:pallet-town','north','Surf north to Pallet Town.',true];break;
      case 'kanto:pallet-town':if(blaine)choice=['kanto:route-1','north','Leave Pallet north toward Viridian.'];break;
      case 'kanto:route-1':if(blaine)choice=['kanto:viridian-city','north','Follow Route 1 north to Viridian City.'];break;
@@ -952,7 +978,7 @@ function kantoGuideHandoff(route,routes,observed){
    case 'kanto:celadon-city':
     if(scope&&has('kanto-erika-win')&&has('celadon-tea'))choice=['kanto:route-7','east','Return east toward Lavender via the Route 7–8 tunnel.'];
     else if(!scope)choice=['kanto:rocket-game-corner','interior','Enter the street-level Game Corner. The poster and basement access are separate steps.'];break;
-   case 'kanto:rocket-game-corner':if(scope)choice=['kanto:celadon-city','street entrance','Leave the hideout and return to Celadon.'];break;
+   case 'kanto:rocket-game-corner':if(scope)choice=['kanto:celadon-city','street entrance','Leave the hideout and return to Celadon. '+storyRouteNote(referencePack()?.objectives.find(x=>x.id==='hideout-scope'))];break;
    case 'kanto:pokemon-tower':if(rescued)choice=['kanto:lavender-town','entrance','After the rescue, go to Mr. Fuji’s house in Lavender and receive the Poké Flute separately.'];else if(!scope)choice=['kanto:lavender-town','entrance','Leave the tower to obtain the Silph Scope in Celadon.'];break;
   }
  }else
@@ -979,7 +1005,7 @@ function kantoGuideHandoff(route,routes,observed){
    if(has('kanto-brock-win'))choice=['kanto:route-3','east','After Brock, exit Pewter east and continue along Route 3.'];
    break;
   case 'kanto:route-3':
-   if(has('kanto-brock-win'))choice=['kanto:mt-moon','east approach','Follow Route 3 east toward the Pokémon Center near Mt. Moon and enter the western cave entrance.',true];
+   if(has('kanto-brock-win'))choice=['kanto:mt-moon','east approach','Follow Route 3 east to the Pokémon Center on the western Route 4 approach. Enter Mt. Moon from that side; this is an advisory approach, not a verified direct map crossing.',true];
    break;
   case 'kanto:mt-moon':
    if(has('mt-moon-fossil-choice')&&!bill&&!misty)choice=['kanto:route-4','western and eastern cave mouths','Leave through Mt. Moon’s eastern exit, not the entrance you came from.',true];break;
@@ -1016,7 +1042,7 @@ function kantoGuideHandoff(route,routes,observed){
  const [id,direction,note,referenceOnly]=choice,dest=routes.find(x=>x.id===id&&x.region==='Kanto');
  if(!dest)return null;
  const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)==='Kanto'&&(route.id!=='kanto:viridian-forest'||x.direction===direction))??[];
- if(edges.length!==1||edges[0].direction!==direction)return null;
+ if(edges.length!==1||edges[0].direction!==direction||edges[0].referenceOnly===true)return null;
  const ship=route.id==='kanto:vermilion-city'&&id==='kanto:s-s-anne'&&bill&&Array.isArray(edges[0].requires)&&edges[0].requires.length===2&&edges[0].requires.includes('S.S. Ticket acquired')&&edges[0].requires.includes('S.S. Anne boarding available');
  const cutApproach=route.id==='kanto:cerulean-city'&&id==='kanto:route-9'&&cut&&surge&&Array.isArray(edges[0].requires)&&edges[0].requires.length===1&&edges[0].requires[0]==='Cut';
  const exactReq=value=>Array.isArray(edges[0].requires)&&edges[0].requires.length===1&&edges[0].requires[0]===value;
@@ -1141,15 +1167,7 @@ function johtoGuideHandoff(route,routes,observed){
  const [id,direction,note,referenceOnly]=choice,dest=routes.find(x=>x.id===id&&x.region==='Johto');
  if(!dest)return null;
  const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)==='Johto')??[];
- // Violet's current canonical record lacks the onward doorway; the
- // tower's reverse reference and the documented story approach support
- // opening a reference map only, never a generated directed exit or pin.
- if(!edges.length&&referenceOnly===true&&(route.id==='johto:violet-city'&&id==='johto:sprout-tower'||route.id==='johto:goldenrod-city'&&['johto:goldenrod-radio-tower','johto:goldenrod-tunnel'].includes(id)||route.id==='johto:ecruteak-city'&&id==='johto:bellchime-trail')){
-  const reverse=dest.connections?.filter(x=>x.name===route.name&&(x.region||dest.region)==='Johto')??[];
-  const reverseDirection={'johto:sprout-tower':'entrance','johto:goldenrod-radio-tower':'entrance near Magnet Train','johto:goldenrod-tunnel':'two street entrances','johto:bellchime-trail':'city approach'}[id];
-  if(reverse.length===1&&reverse[0].direction===reverseDirection&&(reverse[0].requires===null||Array.isArray(reverse[0].requires)&&!reverse[0].requires.length)&&(id!=='johto:sprout-tower'||(route.navigationNotes||[]).some(x=>x.includes('Sprout Tower'))))return {area:dest,advisory:true,note:note+' Open the next map when you get there.'};
- }
- if(edges.length!==1||edges[0].direction!==direction)return null;
+ if(edges.length!==1||edges[0].direction!==direction||edges[0].referenceOnly===true)return null;
  const unrestricted=Array.isArray(edges[0].requires)&&!edges[0].requires.length;
  const surfEdges=new Set(['johto:route-40>johto:route-41','johto:route-41>johto:route-40','johto:route-41>johto:cianwood-city','johto:cianwood-city>johto:route-41']);
  const surf=morty&&has('ecruteak-surf')&&(surfEdges.has(route.id+'>'+id)||route.id==='johto:new-bark-town'&&id==='johto:route-27'&&has('bell-tower-ho-oh'))&&Array.isArray(edges[0].requires)&&edges[0].requires.length===1&&edges[0].requires[0]==='Surf';
@@ -1275,14 +1293,14 @@ function hoennGuideHandoff(route,routes,observed){
  }
  function reverse(id,dir,note){
   const area=routes.find(x=>x.id==='hoenn:'+id&&x.region==='Hoenn'),edges=(area?.connections||[]).filter(x=>x.name===route.name&&x.direction===dir&&(x.region||area.region)==='Hoenn');
-  return edges.length===1&&Array.isArray(edges[0].requires)&&!edges[0].requires.length?{area,advisory:true,note:note+' Open the next map when you get there.'}:null;
+  return edges.length===1&&edges[0].referenceOnly!==true&&Array.isArray(edges[0].requires)&&!edges[0].requires.length?{area,advisory:true,note:note+' Open the next map when you get there.'}:null;
  }
  function travel(id,note){const area=routes.find(x=>x.id==='hoenn:'+id&&x.region==='Hoenn');return area?{area,advisory:true,travel:true,note:note+' Open the destination map when you get there.'}:null;}
  if(!choice)return null;
  const [id,dir,note]=choice,area=routes.find(x=>x.id==='hoenn:'+id&&x.region==='Hoenn');
  if(!area)return null;
  const matches=(route.connections||[]).filter(x=>x.name===area.name&&(x.region||route.region)==='Hoenn'&&x.direction===dir);
- if(matches.length!==1)return null;
+ if(matches.length!==1||matches[0].referenceOnly===true)return null;
  const field=matches[0].requires,special=Array.isArray(field)&&field.length===1&&(
   route.id==='hoenn:mt-chimney'&&id==='jagged-pass'&&maxie&&field[0]==='Mt. Chimney Maxie defeated'||
   route.id==='hoenn:route-103'&&id==='route-110'&&surf&&field[0]==='Surf')||
@@ -1354,7 +1372,7 @@ function sinnohGuideHandoff(route,routes,observed){
  case 'sinnoh:sunyshore-city':if(waterfall)choice=['route-223','north; beach','Surf north along Route 223.'];break;
  case 'sinnoh:route-223':if(waterfall){
   const area=routes.find(x=>x.id==='sinnoh:victory-road'),back=(area?.connections||[]).filter(x=>x.name===route.name&&x.direction==='southern approach');
-  if(back.length===1&&back[0].requires===null)return {area,advisory:true,note:'Reach the waterfall and enter Victory Road at the north end of Route 223. Open the next map when you get there.'};
+  if(back.length===1&&back[0].referenceOnly!==true&&back[0].requires===null)return {area,advisory:true,note:'Reach the waterfall and enter Victory Road at the north end of Route 223. Open the next map when you get there.'};
  }break;
  case 'sinnoh:victory-road':if(victory)choice=['pokemon-league','north exit','Leave the north end and ascend to the League building.'];break;
  }
@@ -1398,7 +1416,7 @@ function sinnohGuideHandoff(route,routes,observed){
  const [id,dir,note]=choice,area=routes.find(x=>x.id==='sinnoh:'+id&&x.region==='Sinnoh');
  if(!area)return null;
  const matches=(route.connections||[]).filter(x=>x.name===area.name&&(x.region||route.region)==='Sinnoh'&&x.direction===dir);
- if(matches.length!==1)return null;
+ if(matches.length!==1||matches[0].referenceOnly===true)return null;
  const field=matches[0].requires;
  const special=route.id==='sinnoh:mt-coronet'&&id==='spear-pillar'&&summit&&hq&&surf&&strength&&candice&&Array.isArray(field)&&field.length===4&&['Surf','Strength','Rock Climb','Galactic HQ cleared'].every(x=>field.includes(x))||Array.isArray(field)&&field.length===1&&(route.id==='sinnoh:floaroma-town'&&id==='floaroma-meadow'&&guard&&field[0]==='Valley Windworks exterior guard defeated'||id==='lake-acuity'&&candice&&has('route217-rock-climb')&&field[0]==='Rock Climb'||id==='team-galactic-hq'&&key&&field[0]==='Galactic Key'||id==='distortion-world'&&pair&&field[0]==='Spear Pillar commanders defeated'||id==='sendoff-spring'&&giratina&&field[0]==='Distortion World Giratina defeated'||id==='route-223'&&waterfall&&surf&&field[0]==='Surf');
  if(field!==null&&(!Array.isArray(field)||field.length)&&!special)return null;
@@ -1434,7 +1452,7 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  const [id,direction,,,note,referenceOnly]=next,dest=routes.find(x=>x.id===id&&x.region===route.region);
  if(!dest)return null;
  const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)===route.region)??[];
- if(edges.length!==1||edges[0].direction!==direction)return null;
+ if(edges.length!==1||edges[0].direction!==direction||edges[0].referenceOnly===true)return null;
  // Nuvema’s north exit is player-confirmed and has an exact verified map
  // marker; the older route record deliberately keeps its field list unknown.
  const confirmedOpeningExit=route.id==='unova:nuvema-town'&&id==='unova:route-1'&&direction==='north'&&edges[0].requires===null;
@@ -1442,7 +1460,10 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  // when field requirements are unknown. Never use them to place a pin.
  const advisory=referenceOnly===true&&edges[0].requires===null;
  if(!advisory&&!confirmedOpeningExit&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
- return {area:dest,advisory,note:(note||'Take the '+direction+' exit to '+dest.name+'.')+' Open the next map when you get there.'};
+ // Preserve the same written seasonal route after Surf has been confirmed.
+ // Never select a season or infer the player's location from profile state.
+ const seasonal=route.id==='unova:twist-mountain'&&id==='unova:icirrus-city'?storyRouteNote(storyCandidates(route).find(x=>x.id==='twist-surf')):'';
+ return {area:dest,advisory,note:(seasonal||note||'Take the '+direction+' exit to '+dest.name+'.')+' Open the next map when you get there.'};
 }
 function guideJohtoReturnVisit(run,route,plan,now=Date.now()){
  if(!['johto:glitter-lighthouse','johto:goldenrod-city','johto:ecruteak-city'].includes(route.id)||!supportsUnovaGuideHandoffs(run))return null;
@@ -1464,12 +1485,22 @@ function guideStriatonGymVisit(run,route,plan,now=Date.now()){
  return v.valid&&v.next?.id==='after-gym'&&plan.some(x=>x.id==='striaton-cheren'&&x.evidenceState==='observed')?v.next:null;
 }
 
+// First-visit puzzle instructions are shared with Wiki. They do not establish tiles or progress.
+function storyRouteNote(x){
+ const d=x?.storyRouteDirections;
+ return d?d.phase+'. '+d.steps.join(' ')+' '+d.limit:'';
+}
+function guideStoryNote(x){
+ const base=x.note||'Existing badge checklist reference, not an enforced gym order.',p=x.firstVisitPuzzle;
+ const directions=storyRouteNote(x);
+ return p?(x.note?x.note+' ':'')+'Historical first visit (not gameplay verified; N/E/S/W = map directions): '+p.steps.join(' '):directions?base+' '+directions:base;
+}
 function storyReferencePlan(region,routes){
  const p=referencePack(),key=String(region||'').toLowerCase(),areas=new Map(routes.map(r=>[r.id,r])),rows=new Map();
  for(const [kind,entries] of [['existing',p?.objectives||[]],['review',p?.storyReviewCandidates||[]],['gym',p?.gymMilestones||[]]])for(const x of entries){
  if(x.areaId.split(':')[0]!==key)continue;
  const route=areas.get(x.areaId),missing=(x.targets||[]).filter(([k,id])=>!route?.[k]?.some(t=>t.id===id));
- rows.set(x.id,{id:x.id,kind,areaId:x.areaId,area:route?.name||x.areaId,available:!!route,missing:missing.length,note:x.note||'Existing badge checklist reference, not an enforced gym order.',classification:x.classification||'badge-reference',proposedClassification:x.proposedClassification||null,visitStage:x.visitStage||null,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean),previous:[],requirements:[]});
+ rows.set(x.id,{id:x.id,kind,areaId:x.areaId,area:route?.name||x.areaId,available:!!route,missing:missing.length,note:guideStoryNote(x),classification:x.classification||'badge-reference',proposedClassification:x.proposedClassification||null,visitStage:x.visitStage||null,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean),previous:[],requirements:[]});
  }
  for(const e of p?.storySequence||[])if(rows.has(e.after)&&rows.has(e.before))rows.get(e.after).previous.push({id:e.before,areaId:rows.get(e.before).areaId});
  for(const e of p?.storyRequirements||[])if(rows.has(e.objectiveId))rows.get(e.objectiveId).requirements.push(e.note);
@@ -1649,6 +1680,34 @@ function areaObjectives(run,route,checks,tools,access=null){
  rows.push(...unboundStory(run,route));
  return {rows,selected:rows.filter(x=>x.state==='selected'),unresolved:rows.filter(x=>['classification-review','identity-review','choice-review','choice-conflict','access-review','story-review','visit-review','visit-evidence-review'].includes(x.state))};
 }
+// Display canonical acquisition context without changing access, objective status,
+// or quantity of completion credit. Common and alternative field requirements
+// remain distinct; an uncertainty flag is not proof of access.
+function guideObjectiveNote(entry,kind,fallback=''){
+ const parts=[entry?.floor,entry?.location,entry?.note].filter(Boolean);
+ if(kind==='items'&&entry){
+  const text=parts.join(' · '),clean=x=>String(x).normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
+  const plain=clean(text),literal=x=>String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const q=entry.quantity;
+  if(Number.isSafeInteger(q)&&q>1){
+   const name=typeof entry.name==='string'?clean(entry.name):'';
+   const listed=new RegExp('(?:\\b(?:listed )?quantity\\s*[:=]\\s*'+q+'\\b|(?:×|\\bx)\\s*'+q+'\\b'+(name?'|\\b'+q+'\\s+(?:×\\s*)?'+literal(name)+'(?:s)?\\b':'')+')','i');
+   if(!listed.test(plain))parts.push('Listed quantity: '+q);
+  }
+  const valid=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.trim().length>0);
+  const common=valid(entry.requires)?[...new Set(entry.requires.map(x=>x.trim()))]:[];
+  const alt=entry.alternativeRequires,hasAlt=alt!==undefined;
+  const validAlt=Array.isArray(alt)&&alt.length>0&&alt.every(a=>valid(a)&&a.length>0);
+  const options=(validAlt?alt:[[]]).map(a=>[...new Set([...common,...a.map(x=>x.trim())])]).filter(a=>a.length);
+  const field=options.map(a=>a.join(' + ')).join(' OR ');
+  // Do not suppress an actual requirement just because a landmark happens
+  // to contain the move name (for example "Rock Climb path").
+  if(field&&!plain.includes(clean('Listed field access: '+field))&&!plain.includes(clean('Requires '+field))&&!plain.includes(clean('Requires: '+field)))parts.push('Listed field access: '+field);
+  const uncertain=entry.requirementsUnknown===true||hasAlt&&(!validAlt||!valid(entry.requires));
+  if(uncertain&&!/\b(?:requirements?|field access)\b[^.;·]{0,55}\b(?:unknown|unverified|not (?:established|confirmed|verified|known))\b/i.test(text))parts.push(field?'Additional requirements unverified':'Requirements unverified');
+ }
+ return parts.join(' · ')||fallback;
+}
 // Full-completion pages are current-visit, run-scoped, one-time checkpoints.
 function guideCompletionSteps(run,route,objectives,tools,used=new Set(),blocked=new Set()){
  if(run.rules.mode!=='completion')return [];
@@ -1657,7 +1716,7 @@ function guideCompletionSteps(run,route,objectives,tools,used=new Set(),blocked=
   const hit=tools.checkpoint([route],x.key),entry=hit?.entry;
   if(!entry||entry.repeat||entry.identityUnknown||entry.stageUnresolved||entry.reportedUnavailable===true||entry.choiceGroup)return [];
   const done=x.state==='done',action=!done&&!blocked.has(x.key)?{kind:x.kind,key:x.key}:null;
-  return [{title:x.name,note:[entry.floor,entry.location,entry.note].filter(Boolean).join(' · ')||'Exact landmark not yet reviewed.',done,action,keys:[x.key]}];
+  return [{title:x.name,note:guideObjectiveNote(entry,x.kind,'Exact landmark not yet reviewed.'),done,action,keys:[x.key]}];
  });
 }
 
@@ -1911,5 +1970,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapArrivalHint,guideMapArrivalReference,guideMapStepLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapArrivalReference,guideMapStepLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

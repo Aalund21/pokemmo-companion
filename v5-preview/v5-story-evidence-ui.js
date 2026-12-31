@@ -88,7 +88,7 @@ document.addEventListener('click',e=>{
   if(run()!==active||route()?.id!==r.id)throw Error('Choose the same area and active run');
   const at=Date.now(),old=history(),next=A.record(old,active,r,R,C,{kind:'story-action',objective:key,result:q.result,at,confirmed:true,actionCompleted:true,evidence:'Player confirmed this exact walkthrough action just completed.'},at);
   if(next===old)return alert('Already recorded');
-  V().drafts.storyEvidenceV5=next;save();rerender();
+  V().drafts.storyEvidenceV5=next;globalThis.v5ClearGuideArrivalHint?.();save();rerender();
  }catch(err){alert(err.message)}
 });
 function commitEvidence(r,active,input,now,quick=false){
@@ -105,7 +105,7 @@ function commitEvidence(r,active,input,now,quick=false){
  let nextRun=active,nextChecks=V().routeChecksV5||{};
  if(input.kind==='story-action'){if(!C.guideActionTarget(r,input.objective))nextRun=C.reviewStory(active,r,{key:input.objective,at:input.at,confirmed:true,evidence:input.evidence},now);}
  else {const hit=R.checkpoint([r],input.objective);nextChecks=R.setCompletion(r,hit.kind,hit.entry.id,nextChecks,true)}
- V().drafts.storyEvidenceV5=next;V().drafts.challengeV5.run=nextRun;V().routeChecksV5=nextChecks;save();if(quick)window.v5GuideShowNext?.();rerender();
+ V().drafts.storyEvidenceV5=next;V().drafts.challengeV5.run=nextRun;V().routeChecksV5=nextChecks;globalThis.v5ClearGuideArrivalHint?.();save();if(quick)window.v5GuideShowNext?.();rerender();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-guide-undo]');if(!b||sub!=='Playthrough')return;
@@ -117,6 +117,7 @@ document.addEventListener('click',e=>{
   if(!confirm('Undo “'+mark.name+'” in this run? Other steps and the character checklist stay unchanged.'))return;
   if(run()!==active||route()?.id!==area||history()!==old)return;
   V().drafts.storyEvidenceV5=A.undoMark(old,active,r,key,at);
+  globalThis.v5ClearGuideArrivalHint?.();
   save();window.v5GuideShowNext?.();rerender();
   document.querySelector('.guide-pages [data-guide-confirm], .guide-pages [data-guide-page]:not([disabled])')?.focus({preventScroll:true});
  }catch(err){alert(err.message)}
@@ -162,7 +163,7 @@ function commitLeagueEvent(r,active,f,now,quick=false){
  const next=L.apply(old,active,r,{...f,eventId},now);let evidence=history(),nextChecks=V().routeChecksV5||{};
  const completed=L.completed(next,active,r,now);
  if(completed){evidence=A.recordLeagueCompletion(evidence,next,active,r,now);for(const w of completed.wins)nextChecks=R.setCompletion(r,'trainers',w.id,nextChecks,true)}
- V().drafts.leagueAttemptsV5=next;V().drafts.storyEvidenceV5=evidence;V().routeChecksV5=nextChecks;save();if(quick)window.v5GuideShowNext?.();rerender();
+ V().drafts.leagueAttemptsV5=next;V().drafts.storyEvidenceV5=evidence;V().routeChecksV5=nextChecks;globalThis.v5ClearGuideArrivalHint?.();save();if(quick)window.v5GuideShowNext?.();rerender();
 }
 document.addEventListener('submit',e=>{
  const kind=e.target.dataset.v5LeagueEvent;if(!kind)return;e.preventDefault();try{

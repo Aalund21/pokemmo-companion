@@ -42,6 +42,13 @@
       "name": "Bell Tower",
       "direction": "NE approach",
       "requires": null
+    },
+    {
+      "name": "Bellchime Trail",
+      "direction": "city approach",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "note": "Story approach after obtaining the Clear Bell and Rainbow Wing; no unconditional access inferred."
     }
   ],
   "items": [

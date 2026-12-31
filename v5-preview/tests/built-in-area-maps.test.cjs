@@ -108,15 +108,15 @@ test('active map room reports only the actual displayed reference floor',()=>{
  a.equal(M.activeRoom(ice.id,'ice-2',atlas,ice).floor,undefined);
 });
 test('map layers lazily calculate only selected references and retain unknown floors',()=>{
- const fs=require('node:fs'),path=require('node:path'),atlas=require('../v5-atlas.js'),relic=require('../routes/unova-relic-castle.json'),r8=require('../routes/unova-route-8.json'),source=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8');
- const start=source.indexOf('const mapReferenceModes='),end=source.indexOf("document.addEventListener('click'",start);
- a.ok(start>=0&&end>start);
- let indexes=0,reads=0;
- const render=new Function('card','esc','checks','V5CommunityHistoricalReference','rs','V5BuiltInAreaMaps','V5Atlas','V5AreaMap','A','V5Challenge','V',source.slice(start,end)+'return mapReferenceLayers;')((t,b)=>b,String,()=>{reads++;return{}},{alphaAreaIndex:()=>{indexes++;return{byArea:new Map([[r8.id,[{row:{species:'Jynx',zone:'Route 8'}}]]])}}},[relic,r8],M,atlas,require('../v5-area-map.js'),require('../v5-route-tools.js'),require('../v5-challenge.js'),()=>({drafts:{}}));
+ const atlas=require('../v5-atlas.js'),relic=require('../routes/unova-relic-castle.json'),r8=require('../routes/unova-route-8.json'),R=require('../v5-route-tools.js'),challenge=require('../v5-challenge.js'),map=require('../v5-area-map.js');
+ let indexes=0,reads=0,statusReads=0;
+ const render=require('../v5-atlas-reference-view.js').mapReferenceLayers({card:(t,b)=>b,esc:String,checks:()=>{reads++;return{}},getClassifications:()=>[],activeRoom:(r,selected)=>M.activeRoom(r.id,selected,atlas,r),referenceStatus:(r,k,x,c,records)=>{statusReads++;return map.referenceStatus(r,k,x,c,R,challenge,records)},alphaRows:r=>{indexes++;return r.id===r8.id?[{row:{species:'Jynx',zone:'Route 8'}}]:[]}}).mapReferenceLayers;
  a.match(render(relic,{}),/Map only/);a.equal(indexes,0);a.equal(reads,0);
  const h=render(relic,{referenceLayer:'both',floorOnly:true,selected:'rc-c-b1-revive'});
  a.match(h,/Trainer references/);a.match(h,/Collectible references/);a.match(h,/Other listed floors/);a.match(h,/Requirement unknown|Story required|Optional/);a.match(h,/Show all floors/);a.equal(indexes,0);
  a.doesNotMatch(render(r8,{referenceLayer:'items',floorOnly:true}),/data-map-reference-floor/);
+ const total=relic.trainers.length+relic.items.length,selected=relic.trainers.concat(relic.items).filter(x=>x.floor?.trim().toLowerCase()==='b1f').length;statusReads=0;
+ const explicit=render(relic,{referenceLayer:'both',listedFloor:'floor:b1f'});a.ok(selected<total);a.equal(statusReads,selected);a.doesNotMatch(explicit,/Other listed floors/);
  const before=reads,alpha=render(r8,{referenceLayer:'alpha',floorOnly:true});
  a.match(alpha,/Jynx/);a.match(alpha,/Not live sightings/);a.doesNotMatch(alpha,/data-map-reference-key|data-map-reference-floor/);a.equal(indexes,1);a.equal(reads,before);
 });
@@ -321,10 +321,10 @@ test('final Sinnoh references preserve unavailable features and unverified maze 
 test('every bundled area has a classified reference without claiming missing geometry',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
- a.equal(routes.length,390);a.equal(new Set(routes.map(r=>r.id)).size,routes.length);
+ a.equal(routes.length,398);a.equal(new Set(routes.map(r=>r.id)).size,routes.length);
  const counts={diagram:0,section:0};
  for(const route of routes){const kind=M.referenceKind(route.id,Atlas,route);a.ok(kind==='diagram'||kind==='section',route.id);a.equal(M.available(route.id,Atlas,route),true,route.id);counts[kind]++;}
- a.deepEqual(counts,{diagram:251,section:139});
+ a.deepEqual(counts,{diagram:251,section:147});
  for(const id of ['sinnoh:pal-park','sinnoh:battle-frontier','sinnoh:distortion-world','kanto:tanoby-ruins']){const route=routes.find(r=>r.id===id);a.equal(M.referenceKind(id,Atlas,route),'section');a.doesNotMatch(M.render(id,{},Atlas,route),/data-starter-map|data-builtin-layer="landmarks"/);}
  a.equal(M.referenceKind('sinnoh:unknown-fixture',Atlas,null),null);
 });
@@ -342,7 +342,7 @@ test('Embedded Anville map actions stay scoped to the current character and map 
  const ui=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-library-ui.js'),'utf8'),route=require('../routes/unova-anville-town.json'),aAssert=a;
 
  const slice=(start,end)=>{const a=ui.indexOf(start),b=ui.indexOf(end,a+start.length);aAssert.ok(a>=0&&b>a);return ui.slice(a,b)};
- const context=slice('const embeddedMapPrefs=','// Source-listed reference layers:');
+ const context=slice('const embeddedMapPrefs=','// The controller owns saved state, active map selection and UI actions.');
  const prefsFn=slice('function builtInMapPrefs(','function mapPassageEvidence(');
  const handler=slice("document.addEventListener('click',e=>{\n const b=e.target.closest('[data-builtin-room]","// Source-listed neighbors");
  const pilot=id=>({id,focusMode:'map'}),character=()=>({ui:{mapEmbeddedAreaV5:pilot(route.id),routeLibraryV5:pilot('unova:striaton-city')},routeChecksV5:{}});
@@ -414,7 +414,7 @@ test('Explicit map-search returns clear only the current character stale embedde
 test('Direct map pilot expands only to established diagrams and isolates characters and fallback navigation',()=>{
  const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-library-ui.js'),'utf8'),aAssert=a;
  const rows=['unova-anville-town','unova-route-8','unova-celestial-tower','hoenn-mirage-tower','hoenn-mt-pyre','unova-relic-castle','unova-dragonspiral-tower'].map(id=>require('../routes/'+id+'.json'));
- const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// Source-listed reference layers:',start);
+ const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// The controller owns saved state, active map selection and UI actions.',start);
  const openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
  aAssert.ok(start>=0&&end>start&&openStart>=0&&openEnd>openStart);
  const first={ui:{routeLibraryV5:{id:'unova:striaton-city'}},routeChecksV5:{}},second={ui:{}};
@@ -437,7 +437,7 @@ test('Direct map pilot expands only to established diagrams and isolates charact
 test('Catalog direct inspection covers every canonical diagram without promoting section-only references',()=>{
  const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  const source=read('v5-route-library-ui.js'),rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
- const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// Source-listed reference layers:',start),openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
+ const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// The controller owns saved state, active map selection and UI actions.',start),openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
  const first={ui:{routeLibraryV5:{id:'unova:striaton-city'},atlasV5:{zoom:125}},routeChecksV5:{}},second={ui:{}};
  let current=first,saves=0,renders=0,focus=0,scroll=0;const window={scrollTo:()=>scroll++},document={querySelector:()=>({focus:()=>focus++})};
  const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map research';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext,setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,rows,M,Atlas,window,document,()=>saves++,()=>renders++,String,r=>M.render(r.id,{},Atlas,r));
@@ -454,7 +454,7 @@ test('Catalog direct inspection covers every canonical diagram without promoting
   }
   counts[kind]++;
  }
- a.deepEqual(counts,{diagram:251,section:139});
+ a.deepEqual(counts,{diagram:251,section:147});
  a.equal(window.v5OpenEmbeddedAreaMap('invalid:unknown',true),false);
  a.equal(window.v5OpenEmbeddedAreaMap('kanto:pallet-town'),false,'Unfiltered atlas flow remains intact');
  const prior=JSON.stringify(first);current=second;a.equal(window.v5EmbeddedAreaMapPanel(),'');a.equal(window.v5OpenEmbeddedAreaMap('kanto:pallet-town',true),true);a.equal(JSON.stringify(first),prior);
@@ -489,8 +489,8 @@ test('Every directional sketch has readable source-backed selectable landmarks w
 test('Map reference scope filters derive floor choices from exact records across the catalog',()=>{
  const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js');
  const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
- const start=source.indexOf('const mapReferenceModes='),end=source.indexOf("document.addEventListener('click'",start);
- const api=new Function(source.slice(start,end)+'return {mapReferenceFloorOptions,mapReferenceRows,mapReferenceScopeMatches};')();
+ const api=require('../v5-atlas-reference-view.js').mapReferenceLayers({});
+ a.match(source,/V5AtlasReferenceView\.mapReferenceLayers\(/);
  let areas=0,floorAreas=0,multi=0,records=0;
  for(const r of rows){
   const all=[...api.mapReferenceRows(r,'trainers'),...api.mapReferenceRows(r,'items')],options=api.mapReferenceFloorOptions(r,'both'),expected=new Set(all.map(x=>typeof x.floor==='string'&&x.floor.trim()?'floor:'+x.floor.trim().toLowerCase():'unknown'));
@@ -513,7 +513,7 @@ test('Map reference scope filters derive floor choices from exact records across
 test('All section-only locations open explicitly without becoming diagrams or tile maps',()=>{
  const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js');
  const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
- const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// Source-listed reference layers:',start),openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
+ const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// The controller owns saved state, active map selection and UI actions.',start),openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
  const character={ui:{},routeChecksV5:{}},window={scrollTo(){}},document={querySelector:()=>({focus(){}})};let writes=0;
  const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map research';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext};')(()=>character,()=>({}),rows,M,Atlas,window,document,()=>writes++,()=>{},String,r=>M.render(r.id,{},Atlas,r));
  let sections=0;
@@ -525,13 +525,14 @@ test('All section-only locations open explicitly without becoming diagrams or ti
    a.equal(env.mapActionContext({closest:()=>({dataset:{mapEmbeddedArea:r.id}})}),character.ui.mapEmbeddedAreaV5);sections++;
   }else{a.equal(window.v5OpenEmbeddedAreaMap(r.id,true,'section'),false,r.id);a.equal(writes,prior);}
  }
- a.equal(sections,139);a.deepEqual(character.routeChecksV5,{});
+ a.equal(sections,147);a.deepEqual(character.routeChecksV5,{});
 });
 test('Reviewed source panel metadata is visible from map inspection without publishing images',()=>{
  const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js');
  const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
- const render=new Function('esc','details',slice('function panelEvidence(v)','function landmarkQueue')+slice('function visualEvidence(r)','function evidenceAuditPanel')+slice('function mapSourceEvidencePanel','function builtInMapPanel')+'return mapSourceEvidencePanel;')(String,(title,body)=>title+body);
+ const details=(title,body)=>title+body,view=require('../v5-atlas-reference-view.js').routeEvidence({esc:String,details});
+ const render=new Function('details','visualEvidence',slice('function mapSourceEvidencePanel','function builtInMapPanel')+'return mapSourceEvidencePanel;')(details,view.visualEvidence);
  let reviewed=0,panels=0;
  for(const r of rows){const html=render(r),v=r.visualMapEvidence;if(!v&&!r.layoutReferences?.length){a.equal(html,'');continue;}
   a.match(html,/Source panel observations/);a.doesNotMatch(html,/<img|data:image|<iframe/);
@@ -549,12 +550,12 @@ test('Map exit references preserve every source-listed direction and access requ
  for(const r of rows){
   const edges=A.connections(rows).edges.filter(e=>e.from===r.id),h=render(r);
   a.equal((h.match(/data-map-exit-row/g)||[]).length,edges.length,r.id);
-  a.equal((h.match(/data-map-exit-target=/g)||[]).length,edges.filter(e=>e.to).length,r.id);
+  a.equal((h.match(/data-map-exit-target=/g)||[]).length,edges.filter(e=>e.to||e.referenceTargetId).length,r.id);
   a.match(h,/No exact exit tiles, reverse passage, or current traversability inferred/);
   for(const e of edges){a.ok(h.includes(e.direction),r.id);a.ok(h.includes(e.status),r.id);if(e.requires===null)a.match(h,/Requirements unknown/);else if(e.requires.length)a.ok(h.includes(e.requires.join(', ')),r.id);}
   if(edges.length)areas++;total+=edges.length;linked+=edges.filter(e=>e.to).length;missing+=edges.filter(e=>!e.to).length;
  }
- a.deepEqual([areas,total,linked,missing],[385,816,805,11]);
+ a.deepEqual([areas,total,linked,missing],[397,849,827,22]);
 });
 
 test('Route library map exits inspect all resolved neighbors without changing progress or accepting unrelated targets',()=>{
@@ -567,9 +568,9 @@ test('Route library map exits inspect all resolved neighbors without changing pr
  new Function('rs','A','document','mapActionContext','openArea','sub',slice('let areaIndexConnectionCache;','function areaIndexRow')+source.slice(start,end))(rows,A,document,()=>u,(id,opts)=>{opened=[id,opts]},'Route library');
  const click=(target,attr='data-map-exit-target')=>{opened=null;handler({target:{closest:()=>({dataset:{mapExitTarget:target},hasAttribute:x=>x===attr})}});return opened};
  const graph=A.connections(rows);let n=0;
- for(const e of graph.edges){u.id=e.from;if(e.to){a.deepEqual(click(e.to),[e.to,{focusMode:'map'}]);n++;}else a.equal(click('not-a-real-area'),null);}
- for(const r of rows){u.id=r.id;a.equal(click(r.id),null);a.equal(click('not-a-real-area'),null);const unrelated=rows.find(x=>x.id!==r.id&&!graph.edges.some(e=>e.from===r.id&&e.to===x.id));if(unrelated)a.equal(click(unrelated.id),null);a.equal(click(r.id,'data-map-embedded-back'),null);}
- a.equal(n,805);a.equal(focused,n);
+ for(const e of graph.edges){u.id=e.from;if(e.to||e.referenceTargetId){const id=e.to??e.referenceTargetId;a.deepEqual(click(id),[id,{focusMode:'map'}]);n++;}else a.equal(click('not-a-real-area'),null);}
+ for(const r of rows){u.id=r.id;a.equal(click(r.id),null);a.equal(click('not-a-real-area'),null);const unrelated=rows.find(x=>x.id!==r.id&&!graph.edges.some(e=>e.from===r.id&&(e.to??e.referenceTargetId)===x.id));if(unrelated)a.equal(click(unrelated.id),null);a.equal(click(r.id,'data-map-embedded-back'),null);}
+ a.equal(n,838);a.equal(focused,n);
 });
 
 test('Directional sketch viewport controls cover every positioned starter diagram and never create section geometry',()=>{

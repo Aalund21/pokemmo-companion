@@ -5,13 +5,14 @@ const kinds=['alpha','swarm','pheno','rotation'],phenomenonTypes=['Dust','Grass'
 const trim=(s,n)=>typeof s==='string'?s.trim().slice(0,n):'';
 const publicSource='https://alpha.pokemmotools.org/';
 const phenoMapId=s=>typeof s==='string'&&/^[A-Za-z0-9]{5,10}$/.test(s)?s:'';
+function unknownLocation(area){return typeof area==='string'&&/^\(?unknown\)?$/i.test(area.trim())}
 function alphapediaLocationUrl(report){
  const r=report||{},area=trim(r.area,120),region=trim(r.region,30),species=trim(r.species,80);
  // Reuse verified public filters, not a Discord timestamp or an inferred exact spawn.
  if(r.kind==='alpha'||r.kind==='swarm'){
   if(!area||!species||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(region))return '';
   const result=new URL(r.kind==='alpha'?'alpha-list':'swarm-list',publicSource);
-  result.search=new URLSearchParams({pokemon:species,region,location:area}).toString();
+  result.search=new URLSearchParams({pokemon:species,region,...(unknownLocation(area)?{}:{location:area})}).toString();
   return result.href;
  }
  if(r.kind==='pheno'&&r.publicReport===true&&area&&phenomenonTypes.includes(r.phenomenonType)){
@@ -20,6 +21,61 @@ function alphapediaLocationUrl(report){
   return result.href;
  }
  return '';
+}
+// Source-observed Alphapedia labels and exact existing canonical route IDs.
+// No fuzzy matching, no widening to another region. Named submaps and
+// compound places resolve only to their reviewed area-level approach.
+const reportAreaAliases=Object.freeze({
+ 'kanto':Object.freeze({
+  'pokemon mansion':['kanto:pokemon-mansion','Pokémon Mansion'],
+  'pokemon tower':['kanto:pokemon-tower','Pokémon Tower'],
+  'six island, outcast island':['kanto:outcast-island','Outcast Island'],
+  'tanoby chambers':['kanto:tanoby-ruins','Tanoby Ruins']
+ }),
+ 'johto':Object.freeze({'lighthouse':['johto:glitter-lighthouse','Glitter Lighthouse']}),
+ 'sinnoh':Object.freeze({
+  'pokemon mansion':['sinnoh:pokemon-mansion','Pokémon Mansion'],
+  "turnback cave, giratina's room":['sinnoh:turnback-cave','Turnback Cave']
+ }),
+ 'unova':Object.freeze({
+  'pinwheel forrest':['unova:pinwheel-forest','Pinwheel Forest'],
+  'guidance chamber':['unova:mistralton-cave','Mistralton Cave','Guidance Chamber']
+ })
+});
+const norm=s=>typeof s==='string'?s.normalize('NFKC').replace(/[‘’]/g,"'").trim().replace(/\s+/g,' ').toLowerCase():'';
+function areaAlias(report){
+ const region=norm(report?.region),name=norm(report?.area);
+ const aliases=Object.hasOwn(reportAreaAliases,region)?reportAreaAliases[region]:null;
+ return ['alpha','swarm'].includes(report?.kind)&&aliases&&Object.hasOwn(aliases,name)?aliases[name]:null;
+}
+function exactArea(report,routes){
+ const region=norm(report?.region),name=norm(report?.area);
+ if(!region||!name||unknownLocation(name)||!Array.isArray(routes))return null;
+ const alias=areaAlias(report);
+ const matches=routes.filter(a=>norm(a.region)===region&&(norm(a.name)===name||alias&&norm(a.name)===norm(alias[1])));
+ if(matches.length!==1)return null;
+ const area=matches[0];
+ // A malformed/duplicate canonical ID or newly ambiguous alias cannot
+ // silently choose the wrong route. Exact direct labels stay unchanged.
+ if(alias&&(area.id!==alias[0]||area.name!==alias[1]||routes.filter(a=>a.id===alias[0]).length!==1))return null;
+ return area;
+}
+function areaMapUrl(area){
+ if(!area||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(area.region)||typeof area.name!=='string'||!area.name.trim())return '';
+ return './unova-local-review.html?'+new URLSearchParams({region:area.region,area:area.name});
+}
+function sightingDestination(report,routes){
+ if(!['alpha','swarm'].includes(report?.kind))return null;
+ const area=exactArea(report,routes);
+ if(!area||typeof area.id!=='string'||area.referenceOnly===true||!areaMapUrl(area))return null;
+ const reportedArea=exactArea({...report,area:report.reportedArea},routes)===area?trim(report.reportedArea,120):trim(report.area,120);
+ const alias=areaAlias({...report,area:reportedArea});
+ return {id:area.id,region:area.region,area:area.name,reportedArea,...(alias?.[2]?{mapArea:alias[2]}:{}),kind:report.kind,species:trim(report.species,80),approach:trim(report.approach,180),hm:trim(report.hm,160),
+  observedAt:Number.isSafeInteger(report.observedAt)?report.observedAt:null,
+  expiresAt:Number.isSafeInteger(report.expiresAt)?report.expiresAt:null};
+}
+function historyUrl(kind){
+ return ['alpha','swarm'].includes(kind)?new URL(kind==='alpha'?'history':'swarm-history',publicSource).href:'';
 }
 function reportFacts(r){
  const facts=[];
@@ -86,5 +142,5 @@ function choosePhenomena(rows,prior,now){
  }
  return state;
 }
-return {clean,choose,choosePhenomena,compare,alphapediaLocationUrl,phenoMapId,reportFacts,alphaWindow};
+return {clean,choose,choosePhenomena,compare,alphapediaLocationUrl,phenoMapId,reportFacts,alphaWindow,exactArea,areaMapUrl,sightingDestination,historyUrl,unknownLocation};
 });

@@ -22,6 +22,13 @@
       "name": "Route 10",
       "direction": "connection reported by Route 10 source",
       "requires": null
+    },
+    {
+      "name": "Cerulean City",
+      "direction": "west; return approach",
+      "requires": null,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/kanto-route-9",
+      "note": "The westward approach is listed separately from the eastern outward route. Ledges and the Cut approach can restrict movement; do not assume unrestricted reverse travel."
     }
   ],
   "items": [

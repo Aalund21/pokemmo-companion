@@ -10,7 +10,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -433,5 +436,15 @@
   "coverage": {
     "items": "14 table rows, one conflicting identity with prose; alternate Rock Smash or Surf access retained",
     "trainers": "12 source cards; night-only Officer; rematch stages not supplied"
-  }
+  },
+  "honeyTrees": [
+    {
+      "id": "honey-tree-east",
+      "sector": "East",
+      "landmark": "North of the path on the Sunyshore side.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    }
+  ]
 }

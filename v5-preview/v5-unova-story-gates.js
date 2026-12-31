@@ -26,15 +26,13 @@ function assess(from,to,context={}){
  });
  return {status:scoped?(missing.length?'checkpoints-unconfirmed':'documented-checkpoints-met'):'choose-character-and-run',routeEligible:false,geometryReviewed:false,missing,reference:row};
 }
-function annotations(routes,context={}){
+function annotations(routes,context={},match){
  if(!Array.isArray(routes))throw Error('Canonical area records required');
- const unique=id=>routes.filter(a=>a.id===id&&a.region==='Unova');
+ match??=(typeof module==='object'&&module.exports?require('./v5-progression-gates.js'):globalThis.V5ProgressionGates).canonicalMatcher(routes);
  return list().flatMap(r=>{
-  const from=unique(r.from),to=unique(r.to);
-  if(from.length!==1||to.length!==1||to[0].name!==r.target)return [];
-  const links=(from[0].connections||[]).filter(c=>c.name===r.target);
-  if(links.length!==1)return [];
-  return [{from:r.from,to:r.to,direction:links[0].direction,...assess(r.from,r.to,context)}];
+  const link=match('Unova',r);
+  if(!link)return [];
+  return [{from:r.from,to:r.to,direction:link.direction,...assess(r.from,r.to,context)}];
  });
 }
 return {list,assess,annotations};

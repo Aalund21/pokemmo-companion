@@ -10,7 +10,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected numerical facts and independently phrased location notes; no artwork. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Barry on 2026-12-02; current-game validation pending.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -441,5 +444,15 @@
   "coverage": {
     "items": "Partial source review; further checkpoints unknown",
     "trainers": "Partial source review; further battles unknown"
-  }
+  },
+  "honeyTrees": [
+    {
+      "id": "honey-tree-main",
+      "sector": "Route",
+      "landmark": "Past the water bridges on the Hearthome side.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    }
+  ]
 }

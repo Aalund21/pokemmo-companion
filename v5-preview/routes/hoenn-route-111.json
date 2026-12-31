@@ -48,9 +48,9 @@
     {
       "name": "Desert Ruins",
       "direction": "southern desert",
-      "requires": [
-        "Go-Goggles"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "note": "The southern desert landmark is listed with Go-Goggles; entry to the ruins is not established."
     }
   ],
   "items": [

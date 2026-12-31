@@ -15,7 +15,11 @@
       "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
       "https://forums.pokemmo.com/index.php?/topic/10855-storyline-guide-sevii-island-walkthrough/",
       "https://forums.pokemmo.com/index.php?/topic/183757-halloween-2024-wisp-locations-and-more-community-updated/",
-      "https://pokemmo.fandom.com/wiki/Sevii_Islands"
+      "https://pokemmo.fandom.com/wiki/Sevii_Islands",
+      "https://www.pikammo.fr/Pokemmo/pokedex/unown",
+      "https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/",
+      "https://forums.pokemmo.com/index.php?%2Ftopic%2F96467-alphabet-soup-thursday-june-20th%2F=&comment=1608938&do=findComment",
+      "https://bulbapedia.bulbagarden.net/wiki/Tanoby_Chambers"
     ]
   },
   "map": {
@@ -28,6 +32,55 @@
       "name": "Sevault Canyon",
       "direction": "north",
       "requires": null
+    },
+    {
+      "name": "Monean Chamber",
+      "direction": "chamber entrance",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/",
+      "note": "Historical PokeMMO event names this chamber; original-game reference places it in Tanoby Ruins. Exact doorway, terrain and current entry requirements unverified."
+    },
+    {
+      "name": "Liptoo Chamber",
+      "direction": "chamber entrance",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/",
+      "note": "Historical PokeMMO event names this chamber; original-game reference places it in Tanoby Ruins. Exact doorway, terrain and current entry requirements unverified."
+    },
+    {
+      "name": "Weepth Chamber",
+      "direction": "chamber entrance",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/",
+      "note": "Historical PokeMMO event names this chamber; original-game reference places it in Tanoby Ruins. Exact doorway, terrain and current entry requirements unverified."
+    },
+    {
+      "name": "Dilford Chamber",
+      "direction": "chamber entrance",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/",
+      "note": "Historical PokeMMO event names this chamber; original-game reference places it in Tanoby Ruins. Exact doorway, terrain and current entry requirements unverified."
+    },
+    {
+      "name": "Scufib Chamber",
+      "direction": "chamber entrance",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/",
+      "note": "Historical PokeMMO event names this chamber; original-game reference places it in Tanoby Ruins. Exact doorway, terrain and current entry requirements unverified."
+    },
+    {
+      "name": "Rixy Chamber",
+      "direction": "chamber entrance",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/",
+      "note": "Historical PokeMMO event names this chamber; original-game reference places it in Tanoby Ruins. Exact doorway, terrain and current entry requirements unverified."
+    },
+    {
+      "name": "Viapois Chamber",
+      "direction": "chamber entrance",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/",
+      "note": "Historical PokeMMO event names this chamber; original-game reference places it in Tanoby Ruins. Exact doorway, terrain and current entry requirements unverified."
     }
   ],
   "items": [
@@ -121,8 +174,8 @@
     }
   ],
   "navigationNotes": [
-    "Historical event guide and Sevii area index list this name; individual chambers and access unresolved.",
-    "No verified coordinates or current event availability. Local imported Pokédex remains primary."
+    "Seven distinct chambers are listed in a historical PokeMMO event and the community Unown location directory. Each has its own encounter reference; exact doors, geometry and current access remain unverified.",
+    "Historical Tanoby Key puzzle in Sevault Canyon uses Strength boulders to enable Unown encounters. No current unlock or walking line is asserted."
   ],
   "coverage": {
     "items": "4 source-listed item or gift records; current exact placement remains unverified",

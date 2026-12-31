@@ -177,17 +177,18 @@ function sightingDetails(e){
   (r.moves?.length?'<p><b>Reported moves:</b> '+esc(r.moves.join(', '))+'</p>':'')+
   (nextAlpha?'<p><b>Reported next Alpha window:</b> '+esc(timeText(nextAlpha.from)+' – '+timeText(nextAlpha.to))+' · Estimate only</p>':'')+
   (r.notes?'<p>'+esc(r.notes)+'</p>':'')+'</details>':'';
- const normalized=x=>String(x||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
- const matches=r.region&&r.area&&typeof V5Routes!=='undefined'?V5Routes.filter(a=>normalized(a.region)===normalized(r.region)&&normalized(a.name)===normalized(r.area)):[];
- const areaId=matches.length===1&&typeof window.v5ShowLocalAreaImage==='function'?matches[0].id:null;
+ const encounter=typeof V5Routes!=='undefined'?globalThis.V5LatestWorldReports?.sightingDestination({...r,kind:type},V5Routes):null;
+ const route=typeof V5Routes!=='undefined'?globalThis.V5LatestWorldReports?.exactArea({...r,kind:type},V5Routes):null;
+ const areaId=!encounter?.mapArea&&route&&typeof window.v5ShowLocalAreaImage==='function'?route.id:null;
+ const encounterActions=encounter?'<div class="calendar-manage-actions"><a data-cal-native-map href="'+esc(globalThis.V5LatestWorldReports.areaMapUrl({region:encounter.region,name:encounter.mapArea||encounter.area}))+'">Open area map</a><button data-cal-sighting-directions type="button">Directions</button></div><small>Reported area only; exact encounter tile unverified.</small>'+(encounter.mapArea?'<small>Directions reach '+esc(encounter.area)+'; final chamber access is unverified.</small>':''):'';
  const locationLink=e.community?globalThis.v5CommunityProviderLocationLink?.(r)||'':'';
  const exactLink=e.community&&(r.hasRouteIllustration||r.hasReportMedia)?globalThis.v5CalendarCommunityReportLink?.(r,'Original illustration')||'':'';
- const map=areaId||locationLink||exactLink?'<section class="cal-sighting-map-section"><h4>Map</h4>'+
+ const map=areaId||locationLink||exactLink||encounterActions?'<section class="cal-sighting-map-section"><h4>Map</h4>'+encounterActions+
   (locationLink||exactLink?'<p class="cal-sighting-source">'+[locationLink,exactLink].filter(Boolean).join(' · ')+'</p>':'')+
   (areaId?'<details class="cal-sighting-extra" data-cal-sighting-map><summary>Preview local map</summary><div hidden aria-live="polite"></div></details>':'')+'</section>':'';
  const line=e.community&&e.current===false?'Last reported · current status unverified':r.endedAt?'Marked ended':e.until>Date.now()?'Within reported window · verify in game':Number.isFinite(r.expiresAt)||Number.isFinite(r.resetAt)?'Reported window ended · recheck in game':'No end time reported';
  const link=e.community?window.v5CalendarCommunityReportLink?.(r)||'':'';
- return {areaId,markup:'<article class="cal-sighting-detail" data-cal-sighting="'+type+'"><p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Private observation'))+'</p>'+
+ return {areaId,encounter,markup:'<article class="cal-sighting-detail" data-cal-sighting="'+type+'"><p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Private observation'))+'</p>'+
   (location?'<p class="cal-sighting-location">'+esc(location)+'</p>':'')+
   '<p class="cal-sighting-status">'+esc(line)+'</p><dl class="cal-sighting-times">'+when('Observed',e.at)+
   (Number.isFinite(r.endedAt)?when('Marked ended',r.endedAt):r.resetAt?when('Entered reset',r.resetAt):Number.isFinite(r.expiresAt)?when(r.expirySource==='directly-entered'?'Reported end':'Estimated end',r.expiresAt):'')+'</dl>'+
@@ -204,6 +205,7 @@ function detail(trigger,e){
    const map=win.querySelector('[data-cal-sighting-map]');
    map.addEventListener('toggle',()=>{const target=map.querySelector('div');target.hidden=!map.open;if(map.open)window.v5ShowLocalAreaImage?.(body.areaId,target);else target.replaceChildren();});
   }
+  if(body.encounter)win.querySelector('[data-cal-sighting-directions]')?.addEventListener('click',()=>{if(window.V5FlyNavigation?.openSighting?.(body.encounter))win.close()});
   detailEntry.set(win,e);return;
  }
  const meta=e.meta;

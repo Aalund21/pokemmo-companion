@@ -1,6 +1,6 @@
 /* Source-linked puzzle reference index; not live position or a tile solver.
  * Official badge changes are distinct from historical community guides. */
-(function(root,factory){const a=factory(typeof module==='object'&&module.exports?require('./v5-puzzle-walkthrough-ui.js'):root.V5PuzzleWalkthroughUI);if(typeof module==='object'&&module.exports)module.exports=a;else root.V5PuzzleReferences=a})(globalThis,function(U){
+(function(root,factory){const a=factory(typeof module==='object'&&module.exports?require('./v5-puzzle-walkthrough-ui.js'):root.V5PuzzleWalkthroughUI,typeof module==='object'&&module.exports?require('./reference/challenge-reference.json'):typeof V5ChallengeReference!=='undefined'?V5ChallengeReference:null);if(typeof module==='object'&&module.exports)module.exports=a;else root.V5PuzzleReferences=a})(globalThis,function(U,referencePack){
 'use strict';
 const official='https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/';
 const story='https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/';
@@ -8,9 +8,14 @@ const unova='https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-g
 const johto='https://pokemmo.wiki/guides/pokemmo-johto-walkthrough';
 const rerun='https://forums.pokemmo.com/index.php?/topic/145742-gym-guidebeginner-to-veteran-gym-rerun-teams-and-routes/';
 const rows=[
+ ['kanto:pewter-city','Brock Gym approach',null,'gym'],
+ ['kanto:cerulean-city','Misty Gym approach',null,'gym'],
+ ['kanto:cinnabar-island','Secret Key and quiz or trainer rooms',null,'gym'],
+ ['kanto:viridian-city','Seven-badge gate and directional arrows',null,'gym'],
  ['kanto:celadon-city','Tree barriers','Rainbow'],
  ['kanto:saffron-city','Warp maze','Marsh'],
  ['kanto:fuchsia-city','Hidden walls','Soul'],
+ ['hoenn:rustboro-city','Roxanne Gym approach',null,'gym'],
  ['hoenn:petalburg-city','Room sequence','Balance'],
  ['hoenn:lavaridge-town','Floor maze','Heat'],
  ['hoenn:mossdeep-city','Warp maze','Mind'],
@@ -21,22 +26,35 @@ const rows=[
  ['unova:icirrus-city','Ice and rotating guides',null],
  ['unova:opelucid-city','Dragon-head switches',null],
  ['johto:mahogany-town','Sliding ice',null],
- ['johto:goldenrod-city','Underground colored switches',null],
+ ['johto:violet-city','Falkner Gym approach',null,'gym'],
+ ['johto:goldenrod-city','Whitney Gym raised walkway',null,'gym'],
+ ['johto:goldenrod-tunnel','Underground colored switches',null,'dungeon'],
+ ['johto:olivine-city','Lighthouse medicine handoff and Jasmine Gym',null,'gym'],
  ['kanto:silph-co','Warp panels and Card Key',null,'dungeon'],
  ['kanto:rocket-game-corner','Poster, spinner maze and elevator',null,'dungeon'],
+ ['kanto:safari-zone','Gold Teeth and Secret House',null,'dungeon'],
  ['johto:ice-path','Ice slides and boulder holes',null,'dungeon'],
  ['johto:team-rocket-hq','Passwords and security traps',null,'dungeon'],
  ['johto:ruins-of-alph','Picture puzzles and chamber walls',null,'dungeon'],
  ['sinnoh:solaceon-ruins','Inscription and stairway maze',null,'dungeon'],
  ['sinnoh:distortion-world','Layout and story implementation need review',null,'dungeon'],
- ['hoenn:sky-pillar','Tower floor navigation needs review',null,'dungeon'],
+ ['hoenn:granite-cave','Hiker, cave stairs and Steven letter',null,'dungeon'],
+ ['hoenn:mt-pyre','Exterior ascent and summit story',null,'dungeon'],
+ ['hoenn:fiery-path','Southern entrance and northern exit',null,'dungeon'],
+ ['hoenn:meteor-falls','First story scene and Route 115 exit',null,'dungeon'],
+ ['hoenn:rusturf-tunnel','Later Rock Smash crossing and Strength receipt',null,'dungeon'],
+ ['hoenn:route-112','Mt. Chimney cable car trip',null,'route'],
+ ['hoenn:sky-pillar','First-story tower ascent and return',null,'dungeon'],
  ['unova:victory-road','Directed slopes and cave exits',null,'dungeon'],
+ ['unova:n-s-castle','Castle ascent, story capture and finale',null,'dungeon'],
  ['kanto:seafoam-islands','Currents and boulder route needs review',null,'dungeon'],
  ["kanto:victory-road","Strength and floor navigation",null,"dungeon"],
  ["johto:victory-road","Floor and ladder navigation",null,"dungeon"],
  ["hoenn:victory-road","Field-move and floor gates",null,"dungeon"],
  ["sinnoh:victory-road","Field-move gates and postgame passage",null,"dungeon"],
  ["johto:bell-tower","Stairs, warps and story prerequisites",null,"dungeon"],
+ ["sinnoh:galactic-warehouse","Storage Key and basement access",null,"dungeon"],
+ ["sinnoh:team-galactic-hq","Galactic Key, meeting room and laboratory",null,"dungeon"],
  ["johto:whirl-islands","Four entrances and water crossings",null,"dungeon"],
  ["johto:mt-mortar","Multiple entrances and field-move gates",null,"dungeon"],
  ["hoenn:abandoned-ship","Hidden room keys and Dive access",null,"dungeon"],
@@ -44,44 +62,52 @@ const rows=[
  ["hoenn:new-mauville","Basement Key and generator switches",null,"dungeon"],
  ["sinnoh:mt-coronet","Summit and northern story gates",null,"dungeon"],
  ["sinnoh:turnback-cave","Foggy room maze",null,"dungeon"],
+ ['unova:wellspring-cave','Cheren rescue and cave return',null,'dungeon'],
+ ['unova:pinwheel-forest','Dragon Skull chase and bridge gate',null,'dungeon'],
  ["unova:chargestone-cave","Magnetic stone mechanisms",null,"dungeon"],
  ["unova:dragonspiral-tower","Pillars, raised surfaces and ledges",null,"dungeon"],
+ ["unova:twist-mountain","Seasonal quarry doorways",null,"dungeon"],
  ["unova:relic-castle","Sand traps and story-dependent maze",null,"dungeon"],
+ ["sinnoh:oreburgh-city","Roark mine and Gym approach",null,"gym"],
  ["sinnoh:canalave-city","Gym lifts and moving platforms",null,"gym"],
- ["sinnoh:eterna-city","Galactic building Cut gate",null,"gym"],
+ ["sinnoh:eterna-city","Gardenia trainer sequence and Galactic building Cut gate",null,"gym"],
  ["sinnoh:hearthome-city","Gym lighting and door choices",null,"gym"],
  ["hoenn:mauville-city","Gym switches and electric dividers",null,"gym"],
- ["johto:blackthorn-city","Gym access and Dragon's Den progression",null,"gym"],
+ ["johto:blackthorn-city","Rotating platforms and Dragon's Den progression",null,"gym"],
  ["kanto:pokemon-mansion","Statue switches and directed floor drops",null,"dungeon"],
  ["kanto:icefall-cave","Ice puzzles and floor drops",null,"dungeon"],
  ["kanto:rocket-warehouse","Directional floor puzzle and Sapphire",null,"dungeon"],
  ["kanto:pokemon-tower","Silph Scope and ghost story gate",null,"dungeon"],
+ ["kanto:viridian-forest","South-to-north forest passage",null,"dungeon"],
+ ["kanto:mt-moon","Cave ladders and fossil choice",null,"dungeon"],
+ ["kanto:s-s-anne","Ship corridors and captain’s Cut",null,"dungeon"],
+ ["kanto:rock-tunnel","Darkness and four-ladder passage",null,"dungeon"],
  ["hoenn:seafloor-cavern","Strength and Rock Smash puzzles",null,"dungeon"],
  ["hoenn:shoal-cave","Tide-dependent floor access",null,"dungeon"],
  ["hoenn:dewford-town","Gym darkness and trainer-dependent visibility",null,"gym"],
  ["johto:ilex-forest","Farfetch'd and noisy sticks",null,"dungeon"],
  ["johto:goldenrod-radio-tower","Story takeover and floor access",null,"dungeon"],
- ["johto:azalea-town","Kurt story gate and lower well access",null,"gym"],
+ ["johto:azalea-town","Kurt story gate and Gym platforms",null,"gym"],
  ["johto:ecruteak-city","Dark gym path and trainer-dependent layout",null,"gym"],
- ["johto:cianwood-city","Gym and post-gym reward",null,"gym"],
+ ["johto:cianwood-city","Waterfall valve and post-gym reward",null,"gym"],
  ["sinnoh:wayward-cave","Hidden entrance and field-move routes",null,"dungeon"],
  ["sinnoh:snowpoint-temple","Ice sliding and basement floors",null,"dungeon"],
- ["sinnoh:snowpoint-city","Gym layout verification",null,"gym"],
- ["sinnoh:pastoria-city","Gym layout verification",null,"gym"],
- ["sinnoh:veilstone-city","Galactic locked doors and story access",null,"gym"],
- ["sinnoh:sunyshore-city","Lighthouse and gym story access",null,"gym"],
+ ["sinnoh:snowpoint-city","Gym ice-slide sequence",null,"gym"],
+ ["sinnoh:pastoria-city","Gym water-level switches",null,"gym"],
+ ["sinnoh:veilstone-city","Gym punching bags and separate Galactic story access",null,"gym"],
+ ["sinnoh:sunyshore-city","Lighthouse and Gym colored gears",null,"gym"],
  ["unova:nimbasa-city","Roller coaster gym and Strength gift",null,"gym"],
- ["unova:driftveil-city","Cold Storage story gate",null,"gym"],
+ ["unova:driftveil-city","Cold Storage story gate and mine lifts",null,"gym"],
  ["unova:nacrene-city","Library clue puzzle",null,"gym"],
- ["unova:castelia-city","Gym and building navigation coverage",null,"gym"],
+ ["unova:castelia-city","Honey-wall floor switches",null,"gym"],
  ["unova:striaton-city","Gym and post-gym Cut gift",null,"gym"]
 ];
-const by=new Map(rows.map(([id,mechanism,badge,type])=>[id,{id,mechanism,badge,type:type|| (id==='johto:goldenrod-city'?'dungeon':'gym')}]));
+const by=new Map(rows.map(([id,mechanism,badge,type])=>[id,{id,mechanism,badge,type:type||'gym'}]));
 // Source facts from the existing reviewed area records, not new tile geometry.
 const checkpoints={
  'kanto:silph-co':{source:'https://pokemmo.shoutwiki.com/wiki/Silph_Co.',steps:['On 5F, locate the Card Key in the south corridor.','Look for the rival and Lapras employee on 7F.','A healing NPC is recorded in the southwest of 9F.','Giovanni and the president are on 11F. Finish optional objectives before defeating Giovanni if desired.'],limit:'Exact warp links and mandatory battle order are not verified.'},
- 'kanto:rocket-game-corner':{source:'https://pokemmo.shoutwiki.com/wiki/Rocket_Game_Corner',steps:['Defeat the guard on the ground floor and inspect the poster to uncover the entrance.','Locate the grunt who drops the Lift Key.','Use the elevator access to reach the B4F office.','Defeat Giovanni and collect the Silph Scope.'],limit:'Spinner-tile directions are not established.'},
- 'johto:ice-path':{source:'https://pokemmo.shoutwiki.com/wiki/Ice_Path',steps:['Enter from Route 44.','Find HM Waterfall on 1F south of the NPC, beyond the entrance sliding puzzle.','Review the Strength boulder puzzle before descending.','Continue toward Blackthorn City.'],limit:'Exact slides, boulder arrangement and reset behavior are not verified.'},
+ 'kanto:rocket-game-corner':{source:'https://pokemmo.shoutwiki.com/wiki/Rocket_Game_Corner',steps:['Defeat the guard on the ground floor and inspect the poster to uncover the entrance.','Locate the grunt who drops the Lift Key.','Use the elevator access to reach the B4F office.','Defeat Giovanni and collect the Silph Scope.'],limit:'Lift Key floor sources conflict; exact spinner tiles and current state are not verified.'},
+ 'johto:ice-path':{source:'https://pokemmo.shoutwiki.com/wiki/Ice_Path',steps:['Enter from Route 44.','Find HM Waterfall on 1F south of the NPC, beyond the entrance sliding puzzle.','Review the Strength boulder puzzle before descending.','Continue toward Blackthorn City.'],limit:'Exact slide tiles, boulder arrangement and reset behavior are not verified.'},
  'johto:team-rocket-hq':{source:'https://pokemmo.shoutwiki.com/wiki/Team_Rocket_HQ',steps:['Locate the hideout under Just a Souvenir Shop.','Collect the story passwords from the appropriate grunts.','Complete the signal shutdown; check Lance for Whirlpool afterward.'],limit:'Password order and exact trap route are not established.'},
  'johto:ruins-of-alph':{source:'https://pokemmo.shoutwiki.com/wiki/Ruins_of_Alph',steps:['Kabuto chamber: try Escape Rope at the back wall.','Aerodactyl chamber: cross the southern pond and use Flash at the wall.','Ho-Oh chamber: approach via Union Cave basement; interact with the wall after the storyline Ho-Oh defeat.','Omanyte chamber: approach via Union Cave basement boulder; use a Water Stone while facing the wall and select a party Pokemon.'],limit:'These are separate chamber objectives, not a mandatory ordered route; picture assembly and live gates remain unverified.'},
  'sinnoh:solaceon-ruins':{source:'https://pokemmo.shoutwiki.com/wiki/Solaceon_Ruins',steps:['Begin at the entrance inscription.','Use the staircase located in the upper-right part of the room.','Use the staircase in the lower-left part of the next room.','Use the staircase in the upper-right part of the next room.','Use the staircase in the upper-left part of the next room.','Use the staircase in the upper-left part of the next room again.','Use the staircase in the lower-left part of the final room.'],landmarks:['upper-right','lower-left','upper-right','upper-left','upper-left','lower-left'],limit:'These are staircase locations within rooms, not diagonal movement commands. Walk only up, down, left or right. Exact tile steps are not established; the source-listed staircase order is not independently gameplay verified. Other chambers are separate objectives.'},
@@ -120,7 +146,7 @@ const checkpoints={
  "sinnoh:sunyshore-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Sunyshore_City","steps":["Check Volkner at Vista Lighthouse before attempting the gym.","Use the elevator and observation deck in the far southeast as location references.","After Volkner's defeat, check Jasmine at the beach for HM Waterfall."],"limit":"Exact gym mechanisms and routes are unverified."},
  "unova:nimbasa-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Nimbasa_City","steps":["Locate the roller coaster gym separately from the subway and stadiums.","HM Strength is listed from an Ace Trainer in the northwest residential building."],"limit":"Exact coaster boarding order, switches and return paths are unverified."},
  "unova:driftveil-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Driftveil_City","steps":["Check the Cold Storage storyline before attempting gym access.","HM Fly is a separate source-listed Bianca battle reward."],"limit":"Exact gym lift or floor mechanism is not established."},
- "unova:nacrene-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Nacrene_City","steps":["Read the library clues in the gym before selecting the next bookshelf.","Treat the museum fossil restoration service separately from the gym puzzle."],"limit":"Exact clue text, bookshelf sequence and trainer prerequisites remain unverified."},
+ "unova:nacrene-city":{"source":story,"steps":["After N, enter the Museum and take the north door to the library; speak to the Gym guide for Fresh Water.","Follow the library clues in the reported order: lower-left, middle-left, upper-left, lower-right, then middle-right bookshelf. Battle the library trainers when prompted.","When the puzzle reveals the stairs, descend to Lenora. After winning, let the museum theft scene finish before pursuing Team Plasma.","Fossil restoration at the Museum reception is separate and optional."],"limit":"Historical community walkthrough order; exact clue text, book interaction tiles, trainer prerequisites and current activation are not independently gameplay verified."},
  "unova:striaton-city":{"source":"https://pokemmo.shoutwiki.com/wiki/Striaton_City","steps":["After gym victory, check Fennel for HM Cut."],"limit":"Exact gym puzzle and starter-specific access remain unverified."}
 };
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -144,18 +170,166 @@ function profileProgress(areaId,checks,regionData){
  if(value!==true&&value!==false)return {};
  return {region:region.toLowerCase(),badges:value?[ref.badge]:[]};
 }
+// Pre-index static canonical puzzle records. Duplicate exact identities fail
+// closed; only the explicitly scoped story-route rows are used below.
+const puzzleRowsByArea=new Map(),storyRowsById=new Map(),canonicalRowsById=new Map();
+for(const x of [...(referencePack?.objectives||[]),...(referencePack?.storyReviewCandidates||[]),...(referencePack?.gymMilestones||[])]){
+ canonicalRowsById.set(x.id,canonicalRowsById.has(x.id)?null:x);
+ if(x.firstVisitPuzzle)puzzleRowsByArea.set(x.areaId,puzzleRowsByArea.has(x.areaId)?null:x.firstVisitPuzzle);
+ if(x.storyRouteDirections)storyRowsById.set(x.id,storyRowsById.has(x.id)?null:x);
+}
+const storyRouteOrder={
+ 'unova:dragonspiral-tower':['dragonspiral-jump-room','dragonspiral-ring-room'],
+ 'unova:relic-castle':['relic-plasma-b1f','relic-plasma-b2f','relic-plasma-b3f','relic-plasma-b4f'],
+ 'unova:twist-mountain':['twist-surf'],
+ 'johto:ice-path':['johto-waterfall','johto-ice-first-ladder','johto-ice-boulder-ladder','johto-ice-center-ladder','johto-ice-kimono'],
+ 'kanto:rocket-game-corner':['hideout-lift-key','hideout-giovanni','hideout-scope'],
+ 'kanto:pokemon-mansion':['mansion-basement-stairs','mansion-secret-key'],
+ 'johto:ilex-forest':['ilex-cut'],
+ 'kanto:safari-zone':['safari-teeth','safari-surf'],
+ 'johto:team-rocket-hq':['hq-passwords','johto-hq-petrel','johto-hq-ariana','hq-signal','hq-whirlpool'],
+ 'kanto:pokemon-tower':['tower-gary','tower-ghost','tower-rocket-rescue'],
+ 'johto:victory-road':['johto-rock-climb','johto-league-rival'],
+ 'kanto:rock-tunnel':['kanto-rock-tunnel-cross'],
+ 'kanto:viridian-forest':['kanto-forest-north'],
+ 'kanto:mt-moon':['kanto-mtmoon-fossil-nerd','mt-moon-fossil-choice'],
+ 'kanto:s-s-anne':['ss-anne-gary','ss-anne-cut'],
+ 'sinnoh:mt-coronet':['sinnoh-coronet-summit'],
+ 'sinnoh:distortion-world':['sinnoh-distortion-puzzle','distortion-cyrus','distortion-giratina'],
+ 'hoenn:granite-cave':['hoenn-granite-flash','granite-letter'],
+ 'hoenn:mt-pyre':['hoenn-pyre-aqua','pyre-magma-emblem'],
+ 'hoenn:fiery-path':['hoenn-fiery-cross'],
+ 'hoenn:meteor-falls':['hoenn-meteor-falls-scene'],
+ 'hoenn:rusturf-tunnel':['hoenn-rusturf-strength'],
+ 'hoenn:route-112':['hoenn-cable-car'],
+ 'unova:wellspring-cave':['wellspring-rescue'],
+ 'unova:pinwheel-forest':['pinwheel-skull'],
+ 'unova:chargestone-cave':['chargestone-n']
+};
+const storyRouteSourceIds={'johto:ilex-forest':'johto-ice-radio-2018','kanto:safari-zone':'kanto-bill-walkthrough','johto:team-rocket-hq':'johto-ice-radio-2018','kanto:pokemon-tower':'kanto-tower-historical','sinnoh:mt-coronet':'sinnoh-multi-region-guide','sinnoh:distortion-world':'sinnoh-multi-region-guide','hoenn:granite-cave':'hoenn-multi-region-guide','hoenn:mt-pyre':'hoenn-multi-region-guide','hoenn:fiery-path':'hoenn-multi-region-guide','hoenn:meteor-falls':'hoenn-multi-region-guide','hoenn:rusturf-tunnel':'hoenn-multi-region-guide','hoenn:route-112':'hoenn-multi-region-guide','unova:wellspring-cave':'unova-farm-walkthrough-2022','unova:pinwheel-forest':'unova-farm-walkthrough-2022','unova:chargestone-cave':'unova-farm-walkthrough-2022'};
+function storyRouteCheckpoint(areaId,base){
+ const ids=storyRouteOrder[areaId];if(!ids)return null;
+ const records=ids.map(id=>storyRowsById.get(id)),sourceId=storyRouteSourceIds[areaId]||'playthrough';
+ if(records.some(x=>!x||x.areaId!==areaId||x.storyRouteDirections.sourceId!==sourceId||!x.sourceIds.includes(sourceId)))return null;
+ const source=referencePack?.sources?.[sourceId]?.url;if(!source)return null;
+ const sections=records.map(x=>x.storyRouteDirections.steps.map((step,i)=>(i===0?x.storyRouteDirections.phase+': ':'')+step));
+ const old=base?.steps||[];
+ // Keep the earlier landmark and collection facts in story order; the
+ // season alternatives are independent choices, not a single ordered walk.
+ const steps=areaId==='unova:dragonspiral-tower'?[old[0],old[1],...sections[0],old[2],...sections[1],old[3]]:
+  areaId==='unova:relic-castle'?[old[0],old[3],old[1],...sections.flat(),old[2]]:
+  areaId==='johto:ice-path'?[old[0],...sections[0],old[1],...sections[1],old[2],...sections[2],...sections[3],...sections[4],old[3]]:
+  areaId==='kanto:rocket-game-corner'?[old[0],...sections[0],old[1],...sections[1],old[2],old[3],...sections[2]]:
+  areaId==='kanto:pokemon-mansion'?[old[0],old[1],...sections[0],old[2],...sections[1],old[3]]:
+  areaId==='johto:ilex-forest'?[old[0],...sections[0].slice(0,3),old[1],...sections[0].slice(3),old[2]]:
+  areaId==='johto:team-rocket-hq'?[old[0],old[1],...sections.slice(0,4).flat(),old[2],...sections[4]]:
+  areaId==='johto:victory-road'?[old[0],...sections[0],old[1],...sections[1],old[2]]:
+  areaId==='sinnoh:mt-coronet'?[old[0],old[1],sections[0].join(' '),old[2],old[3]]:
+  areaId==='kanto:pokemon-tower'?[...sections[0],old[0],old[1],...sections[1],old[2],...sections[2],old[3]]:sections.flat();
+ return {source:base?.source||source,steps,limit:(base?.limit?base.limit+' ':'')+records[0].storyRouteDirections.limit,...((areaId==='unova:twist-mountain'||areaId==='sinnoh:mt-coronet')?{unordered:true}:{})};
+}
+// Reuse existing ordered Guide phases for story traversals rather than storing
+// a second copy of their directions. A missing/duplicate record, wrong area,
+// unsupported source or non-story row leaves the earlier area reference intact.
+const canonicalPhaseRoutes={
+ 'kanto:victory-road':{sourceId:'playthrough',ids:['victory-road-first-ladder','victory-road-second-ladder','victory-road-boulder-drop','victory-road-return-ladder','victory-road-final-ladder','kanto-victory-road-cross']},
+ 'hoenn:victory-road':{sourceId:'hoenn-multi-region-guide',ids:['hoenn-victory-wally','hoenn-vr-first-ladder','hoenn-vr-second-ladder','hoenn-vr-waterfall-room','hoenn-vr-final-ladder','hoenn-victory-cross']},
+ 'sinnoh:victory-road':{sourceId:'sinnoh-multi-region-guide',ids:['sinnoh-vr-first-stairs','sinnoh-vr-boulder-stairs','sinnoh-vr-basement-room','sinnoh-vr-waterfall-stairs','sinnoh-victory-cross']},
+ 'unova:victory-road':{sourceId:'unova-guide',ids:['unova-vr-first-stair','unova-vr-east-cave-stair','unova-vr-dwayne-stair','unova-vr-west-cave-stair','unova-vr-doctor-stair','unova-vr-fifth-floor','unova-vr-sixth-floor','unova-vr-final-stair','victory-road-ascent']},
+ 'kanto:silph-co':{sourceId:'playthrough',ids:['silph-card-panel-out','silph-card-panel-back','silph-card-key','silph-card-exit-panel','silph-card-return-panel','silph-rival-panel','silph-gary','silph-boardroom-panel','silph-giovanni']},
+ 'johto:goldenrod-radio-tower':{sourceId:'playthrough',ids:['johto-radio-first-up-1','johto-radio-first-up-2','johto-radio-first-up-3','johto-radio-first-up-4','radio-petrel','johto-basement-key','johto-radio-return-up-1','johto-radio-return-up-2','johto-radio-return-east','johto-radio-proton','johto-radio-east-up-5','johto-radio-ariana','radio-archer','johto-rainbow-wing']},
+ 'hoenn:sky-pillar':{sourceId:'playthrough',ids:['sky-pillar-exit-cave','sky-pillar-enter-tower','sky-pillar-up-1f','sky-pillar-up-2f','sky-pillar-first-up-3f','sky-pillar-drop-4f','sky-pillar-second-up-3f','sky-pillar-up-4f','sky-pillar-up-5f','sky-pillar-rayquaza']},
+ 'unova:n-s-castle':{sourceId:'unova-guide',sourceOverrides:{'n-castle-story-zekrom':'unova-farm-walkthrough-2022'},ids:['castle-main-entrance','castle-main-stair-1','castle-main-stair-2','castle-main-stair-3','castle-throne-door','n-castle-story-zekrom','castle-n-battle','castle-ghetsis-battle']},
+ 'johto:bell-tower':{sourceId:'playthrough',ids:['bell-tower-up-1f','bell-tower-up-2f','bell-tower-up-3f','bell-tower-up-4f','bell-tower-up-5f','bell-tower-up-6f','bell-tower-up-7f','bell-tower-8f-south-panel','bell-tower-9f-west-panel','bell-tower-8f-central-panel','bell-tower-up-9f','bell-tower-up-10f','bell-tower-ho-oh']},
+ 'sinnoh:galactic-warehouse':{sourceId:'sinnoh-multi-region-guide',ids:['warehouse-east-stairs','warehouse-up-b1f','warehouse-west-panel','warehouse-next-panel','warehouse-up-1f','warehouse-2f-west-panel','warehouse-down-2f','warehouse-down-to-key','sinnoh-galactic-key']},
+ 'sinnoh:team-galactic-hq':{sourceId:'sinnoh-multi-region-guide',ids:['hq-enter-2f','hq-meeting-panel','sinnoh-hq-looker','hq-hall-west-panel','hq-rest-room-stairs','hq-3f-west-panel','hq-cyrus-stairs','sinnoh-hq-cyrus','hq-lab-panel','hq-control-room-door','sinnoh-hq-saturn']}
+};
+function canonicalPhaseCheckpoint(areaId,base){
+ const plan=canonicalPhaseRoutes[areaId];if(!plan)return null;
+ const source=referencePack?.sources?.[plan.sourceId]?.url;
+ const records=plan.ids.map(id=>canonicalRowsById.get(id));
+ const sourceIds=plan.ids.map(id=>plan.sourceOverrides?.[id]||plan.sourceId);
+ if(!source||records.some((x,i)=>!x||x.areaId!==areaId||!referencePack.sources[sourceIds[i]]?.url||!x.sourceIds?.includes(sourceIds[i])||
+  (x.classification==='unknown'?x.proposedClassification:x.classification)!=='mandatory'||
+  !['story-action','battle','collect','temporary-capture'].includes(x.kind)||typeof x.note!=='string'||!x.note.trim()))return null;
+ const notes=records.map(x=>x.note.replace(/ Original-map reference only; exact walking tiles and current access unverified\.$/,''));
+ const warning='Historical community directions, not gameplay verified. Steps are manual references, not automatic progression or verified walking tiles.';
+ const result=(steps,limit=base?.limit||'')=>({source:base?.source||source,steps,limit:(limit?limit+' ':'')+warning});
+ if(areaId==='kanto:silph-co'){
+  const gift=canonicalRowsById.get('kanto-silph-master-ball');
+  // Do not promote the president's optional gift to an occupation objective.
+  const optional=gift?.areaId===areaId&&gift.kind==='collect'&&gift.classification==='unknown'&&gift.proposedClassification==='optional'&&gift.sourceIds?.includes(plan.sourceId)&&typeof gift.note==='string'&&gift.note.trim()?['Optional: '+gift.note]:[];
+  return result([...notes,...optional,'Optional healing: southwest of 9F. The Lapras employee is on 7F.']);
+ }
+ if(areaId==='johto:goldenrod-radio-tower'){
+  // The two visits must not imply a direct transition across the locked shutter.
+  notes.splice(6,0,'Leave the tower and visit Goldenrod Tunnel separately. Follow its warehouse route to rescue the Director and obtain the Card Key before returning here.');
+  return result([...(base?.steps||[]),...notes]);
+ }
+ if(areaId==='hoenn:sky-pillar')return result(['First story visit after Wallace opens the tower; not the later Mach Bike puzzle.',...notes], 'The exact cracked-floor drop and current floor access are not verified.');
+ if(areaId==='unova:n-s-castle'){
+  const captureIndex=plan.ids.indexOf('n-castle-story-zekrom');
+  // The canonical capture note also contains a pre-throne optional checklist.
+  // Preserve its exact text, but place it before the door, not after entering.
+  const capture=notes[captureIndex],marker='Catch Zekrom in N’s Castle';
+  const boundary=capture.indexOf(marker);
+  if(!capture.startsWith('Optional collect-everything sweep')||boundary<=0)return null;
+  notes[captureIndex]=capture.slice(boundary);
+  notes.splice(captureIndex-1,0,capture.slice(0,boundary).trim());
+  return result(notes,'Only after the consecutive initial Elite Four attempt; the capture and battles are separate. The castle is reported to close after Ghetsis.');
+ }
+ if(areaId==='sinnoh:galactic-warehouse'){
+  const prereq=canonicalRowsById.get('sinnoh-hq-storage-key');
+  if(!prereq||prereq.areaId!=='sinnoh:veilstone-city'||prereq.kind!=='story-action'||(prereq.classification==='unknown'?prereq.proposedClassification:prereq.classification)!=='mandatory'||!prereq.sourceIds?.includes(plan.sourceId)||typeof prereq.note!=='string'||!prereq.note.trim())return null;
+  return result([prereq.note,'Enter the warehouse for the later Galactic Key route, not the earlier HM Fly pickup.',...notes,'Return to Veilstone and use the separate Team Galactic HQ entrance.'], 'The warehouse and headquarters are separate visits. The exact portal and staircase interaction tiles are unverified.');
+ }
+ if(areaId==='sinnoh:team-galactic-hq')return result(notes,'This is the separate HQ visit after the warehouse Galactic Key receipt, not the earlier warehouse route.');
+ if(!base)return null;
+ if(areaId==='johto:bell-tower')return result([...base.steps.slice(0,2),...notes]);
+ // The Unova final observation is a recap of the prior eight steps. Keep its
+ // actual exit instruction in the Wiki rather than showing the whole route twice.
+ if(areaId==='unova:victory-road')notes[notes.length-1]=base.steps[2]+' Confirm only when actually through; optional Surf and Strength detours are separate.';
+ const after=areaId==='sinnoh:victory-road'?base.steps.slice(3):[];
+ return result([...base.steps.slice(0,2),...notes,...after]);
+}
+function goldenrodTunnelCheckpoint(areaId){
+ if(areaId!=='johto:goldenrod-tunnel')return null;
+ const ids=['johto-tunnel-basement-stairs','johto-tunnel-rival','johto-tunnel-warehouse-door','johto-tunnel-card'];
+ const records=ids.map(id=>(referencePack?.storyReviewCandidates||[]).filter(x=>x.id===id&&x.areaId===areaId));
+ if(records.some(xs=>xs.length!==1||!xs[0].sourceIds.includes('playthrough')))return null;
+ const source=referencePack?.sources?.playthrough?.url;if(!source)return null;
+ return {source,steps:records.map(xs=>xs[0].note),limit:'Separate late Rocket takeover, not the Whitney Gym. Exact switch states, interaction tiles and current layout not gameplay verified.'};
+}
 function reference(areaId,progress={}){
  const r=by.get(areaId);if(!r)return null;
  const region=areaId.split(':')[0];
  const guides=[{title:'Community storyline walkthrough (historical)',url:story,authority:'community',phase:'first-visit',exactSolutionVerified:false}];
  if(region==='unova')guides.push({title:'Unova storyline guide (historical)',url:unova,authority:'community',phase:'first-visit',exactSolutionVerified:false});
  if(region==='johto')guides.push({title:'Johto storyline guide',url:johto,authority:'community',phase:'first-visit',exactSolutionVerified:false});
- if(r.type==='gym')guides.push({title:'Community gym rerun reference (historical)',url:rerun,authority:'community',phase:'revisit',exactSolutionVerified:false});
+ if(areaId==='hoenn:dewford-town')guides.push({title:'Dewford darkness and visibility reference',url:checkpoints[areaId].source,authority:'community',phase:'first-visit',exactSolutionVerified:false});
+ if(r.type==='gym'&&areaId!=='kanto:viridian-city'&&!(region==='johto'&&puzzleRowsByArea.has(areaId)))guides.push({title:'Community gym rerun reference (historical)',url:rerun,authority:'community',phase:'revisit',exactSolutionVerified:false});
  const badges=progress?.region===region&&Array.isArray(progress.badges)?progress.badges:null;
  const badgeStatus=!r.badge?'not-listed':badges===null?'unknown':badges.includes(r.badge)?'earned':'not-recorded';
  const bypass=r.badge?{badge:r.badge,status:badgeStatus,rule:'Badge unlocks an alternate way past the puzzle on a later visit.',source:official,sourceDate:'2026-07-29',exactPathVerified:false}:null;
- const checkpoint=checkpoints[areaId]||null;
- return {...r,bypass,guides,checkpoint:checkpoint?{...checkpoint,authority:'community',gameplayVerified:false,steps:checkpoint.steps.slice(),landmarks:checkpoint.landmarks?.map(label=>({kind:'room-landmark',label,movement:null}))||[],routable:false}:null,tracking:'manual-only',solutionVerified:false,routable:false};
+ // Use the exact canonical first-visit facts already supplied to the Guide.
+ const puzzle=puzzleRowsByArea.get(areaId)||null;
+ const source=puzzle&&referencePack.sources[puzzle.sourceId];
+ const followUp={
+  'unova:nimbasa-city':'Separate gift: HM Strength from an Ace Trainer in the northwest residential building.',
+  'unova:driftveil-city':'Separate reward: Bianca’s battle after the gym gives HM Fly.',
+  'unova:striaton-city':'After gym victory, check Fennel for HM Cut.'
+ }[areaId];
+ const shared=puzzle&&source?{source:source.url,steps:puzzle.steps.concat(followUp?[followUp]:[]),limit:puzzle.limit+' N/E/S/W refer to map directions; NE, NW, SE and SW indicate landmark areas, not diagonal movement inputs.'}:null;
+ const phaseDungeon=canonicalPhaseCheckpoint(areaId,checkpoints[areaId]);
+ const dungeon=storyRouteCheckpoint(areaId,checkpoints[areaId]);
+ if(dungeon)guides.push({title:'Historical PokeMMO story traversal',url:referencePack.sources[storyRouteSourceIds[areaId]||'playthrough'].url,authority:'community',phase:'story',exactSolutionVerified:false});
+ if(phaseDungeon){
+  const plan=canonicalPhaseRoutes[areaId];
+  for(const sourceId of new Set([plan.sourceId,...Object.values(plan.sourceOverrides||{})]))guides.push({title:'Historical PokeMMO story traversal',url:referencePack.sources[sourceId].url,authority:'community',phase:'story',exactSolutionVerified:false});
+ }
+ const checkpoint=shared||dungeon||phaseDungeon||goldenrodTunnelCheckpoint(areaId)||checkpoints[areaId]||null;
+ const cityContext=region==='sinnoh'&&shared&&checkpoints[areaId]?checkpoints[areaId]:null;
+ return {...r,bypass,guides,...(cityContext?{cityContext:{source:cityContext.source,steps:cityContext.steps.slice(),limit:cityContext.limit,gameplayVerified:false,routable:false}}:{}),checkpoint:checkpoint?{...checkpoint,authority:'community',gameplayVerified:false,steps:checkpoint.steps.slice(),landmarks:checkpoint.landmarks?.map(label=>({kind:'room-landmark',label,movement:null}))||[],routable:false}:null,tracking:'manual-only',solutionVerified:false,routable:false};
 }
 function catalog(routes){
  if(!Array.isArray(routes)||routes.length>2000)throw Error('Choose bounded area collection');
@@ -164,7 +338,7 @@ function catalog(routes){
 }
 function render(areaId,progress={}){
  const q=reference(areaId,progress);if(!q)return '';
- return '<section aria-label="Puzzle walkthrough references"><h3>Puzzle walkthrough references</h3><p>'+esc(q.mechanism)+' · Manual guide; no player movement detection. Walking uses only up, down, left and right.</p>'+(q.bypass?'<p><b>Return visit:</b> '+esc(q.bypass.badge)+' Badge unlocks a bypass. '+esc(q.bypass.status==='earned'?'Badge recorded on this character; check the return-visit shortcut before replaying the puzzle.':q.bypass.status==='not-recorded'?'Badge not recorded; use the first-visit reference unless your actual game state differs.':'Badge status unknown; confirm your actual visit and badge before choosing.')+' Exact path not yet verified. <a href="'+esc(q.bypass.source)+'" target="_blank" rel="noopener noreferrer">Official July 29, 2026 update</a></p>':'<p>No badge bypass rule recorded here; do not assume it is unavailable or unlocked.</p>')+(q.checkpoint?'<h4>Source-listed manual '+(q.id==='johto:ruins-of-alph'?'chamber objectives':'checkpoints')+'</h4><p>Not independently gameplay verified. Read as reference; no movement tracking.</p>'+U.readingChecklist(q.checkpoint,(q.id==='johto:ruins-of-alph'||q.checkpoint.unordered===true))+'<p>'+esc(q.checkpoint.limit)+'</p><a href="'+esc(q.checkpoint.source)+'" target="_blank" rel="noopener noreferrer">Area source</a>':'')+'<p>External guides are historical community references, not verified current tile-by-tile solutions. Confirm the in-game layout and use the correct visit phase.</p><ul>'+q.guides.map(g=>'<li><a href="'+esc(g.url)+'" target="_blank" rel="noopener noreferrer">'+esc(g.title)+'</a> · '+esc(g.phase)+'</li>').join('')+'</ul></section>';
+ return '<section aria-label="Puzzle walkthrough references"><h3>Puzzle walkthrough references</h3><p>'+esc(q.mechanism)+' · Manual guide; no player movement detection. Walking uses only up, down, left and right.</p>'+(q.bypass?'<p><b>Return visit:</b> '+esc(q.bypass.badge)+' Badge unlocks a bypass. '+esc(q.bypass.status==='earned'?'Badge recorded on this character; check the return-visit shortcut before replaying the puzzle.':q.bypass.status==='not-recorded'?'Badge not recorded; use the first-visit reference unless your actual game state differs.':'Badge status unknown; confirm your actual visit and badge before choosing.')+' Exact path not yet verified. <a href="'+esc(q.bypass.source)+'" target="_blank" rel="noopener noreferrer">Official July 29, 2026 update</a></p>':'<p>No badge bypass rule recorded here; do not assume it is unavailable or unlocked.</p>')+(q.checkpoint?'<h4>Source-listed manual '+(q.id==='johto:ruins-of-alph'?'chamber objectives':'checkpoints')+'</h4><p>Not independently gameplay verified. Read as reference; no movement tracking.</p>'+U.readingChecklist(q.checkpoint,(q.id==='johto:ruins-of-alph'||q.checkpoint.unordered===true))+'<p>'+esc(q.checkpoint.limit)+'</p><a href="'+esc(q.checkpoint.source)+'" target="_blank" rel="noopener noreferrer">Area source</a>':'')+(q.cityContext?'<h4>Separate city and story references</h4><ul>'+q.cityContext.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ul><p>'+esc(q.cityContext.limit)+'</p><a href="'+esc(q.cityContext.source)+'" target="_blank" rel="noopener noreferrer">City reference source</a>':'')+'<p>External guides are historical community references, not verified current tile-by-tile solutions. Confirm the in-game layout and use the correct visit phase.</p><ul>'+q.guides.map(g=>'<li><a href="'+esc(g.url)+'" target="_blank" rel="noopener noreferrer">'+esc(g.title)+'</a> · '+esc(g.phase)+'</li>').join('')+'</ul></section>';
 }
 return {reference,catalog,render,profileProgress};
 });

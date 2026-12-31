@@ -3,7 +3,7 @@ const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{c
 const password='synthetic-calendar-test-only',server=createServer({password}),engine=process.env.V5_CALENDAR_TEST_ENGINE||'chromium';
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const origin='http://127.0.0.1:'+server.address().port,browser=await (engine==='webkit'?webkit:chromium).launch();
+ const origin='http://127.0.0.1:'+server.address().port,browser=await (engine==='webkit'?webkit:chromium).launch(engine==='webkit'&&process.env.WEBKIT_EXECUTABLE?{executablePath:process.env.WEBKIT_EXECUTABLE}:{});
  const now=Date.parse('2026-12-08T17:00:00Z');
  async function fits(locator,label){
   a.equal(await locator.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollLeft===0),true,label);
@@ -26,13 +26,13 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
  try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
   const context=await browser.newContext({viewport:{width,height:780},isMobile:width<500,hasTouch:width<500,timezoneId:'America/Chicago',httpCredentials:{username:'beta',password}});
   const page=await context.newPage(),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(8000);
+  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
   await page.clock.setFixedTime(new Date(now));
   await page.route('**/*',r=>{
    const u=r.request().url();
    if(u===origin+'/api/discord-world-feed')return r.fulfill({json:{enabled:true,status:{alpha:{last:now,supported:true,configured:true},swarm:{last:now},pheno:{last:now}},reports:[
-    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Qwilfish',area:'Route 18',region:'Unova',hm:'Strength, Surf',moves:['Aqua Jet','Poison Jab','Bounce','Swords Dance'],maleRatio:50,eggGroup:'Water B',ability:'Intimidate',shinyTier:'2',hasRouteIllustration:true,nextAlphaWindow:{from:now+3600000,to:now+5*3600000},observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
-    {id:'123456789012345679',kind:'swarm',title:'Fixture Swarm',species:'Pikachu',region:'Kanto',area:'Viridian Forest',observedAt:now-600000,expiresAt:now+3600000},
+    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Qwilfish',area:'Guidance Chamber',region:'Unova',hm:'Strength, Surf',moves:['Aqua Jet','Poison Jab','Bounce','Swords Dance'],maleRatio:50,eggGroup:'Water B',ability:'Intimidate',shinyTier:'2',hasRouteIllustration:true,nextAlphaWindow:{from:now+3600000,to:now+5*3600000},observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
+    {id:'123456789012345679',kind:'swarm',title:'Fixture Swarm',species:'Pikachu',region:'Kanto',area:'Pokemon Mansion',observedAt:now-600000,expiresAt:now+3600000},
     {id:'123456789012345680',kind:'pheno',title:'Fixture Dust Cloud',region:'Unova',area:'Route 4',observedAt:now-500000,expiresAt:now+3600000},
     {id:'123456789012345681',kind:'swarm',title:'Expired fixture',area:'Route 2',region:'Unova',observedAt:now-700000,expiresAt:now-1000},
     {id:'123456789012345682',kind:'rotation',sections:[{name:'Trophy Garden',value:'Happiny'},{name:'Legendary Roamers',value:'Not a timeline entry'}],observedAt:now-300000,expiresAt:null}]}});
@@ -78,8 +78,8 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   a.deepEqual((await cal.locator('[data-cal-track]').evaluateAll(xs=>xs.map(x=>x.dataset.calTrack))).slice(0,3),['sighting','reset','personal']);
   const dialog=page.getByRole('dialog');
   for(const [event,detail] of [
-   [/Fixture Alpha/,/Route 18[\s\S]*Strength, Surf[\s\S]*Intimidate[\s\S]*Water B[\s\S]*50%[\s\S]*Shiny tier[\s\S]*Aqua Jet[\s\S]*Estimate only/],
-   [/Fixture Swarm/,/Viridian Forest/],
+   [/Fixture Alpha/,/Guidance Chamber[\s\S]*Strength, Surf[\s\S]*Intimidate[\s\S]*Water B[\s\S]*50%[\s\S]*Shiny tier[\s\S]*Aqua Jet[\s\S]*Estimate only/],
+   [/Fixture Swarm/,/Pokemon Mansion/],
    [/Fixture Dust Cloud/,/Route 4/],
    [/Fixture Phenomenon/,/Route 2[\s\S]*Channel\s+3/]
   ]){
@@ -92,10 +92,15 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
    a.equal(await dialog.locator('.cal-sighting-detail').count(),1);
    a.equal(await page.evaluate(()=>sub),'Overview');
    a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+   if(['Fixture Alpha','Fixture Swarm'].includes(event.source)){
+    const href=event.source==='Fixture Alpha'?'./unova-local-review.html?region=Unova&area=Guidance+Chamber':'./unova-local-review.html?region=Kanto&area=Pok%C3%A9mon+Mansion';
+    a.equal(await dialog.locator('[data-cal-native-map]').getAttribute('href'),href);
+    a.equal(await dialog.getByRole('button',{name:'Directions',exact:true}).count(),1);
+   }
    if(event.source==='Fixture Alpha'){
     a.match(await dialog.getByRole('link',{name:'Original Discord report'}).getAttribute('href'),/123456789012345678$/);
     const map=dialog.locator('.cal-sighting-map-section');
-    a.equal(await map.getByRole('link',{name:'Open location and map on Alphapedia'}).getAttribute('href'),'https://alpha.pokemmotools.org/alpha-list?pokemon=Qwilfish&region=Unova&location=Route+18');
+    a.equal(await map.getByRole('link',{name:'Open location and map on Alphapedia'}).getAttribute('href'),'https://alpha.pokemmotools.org/alpha-list?pokemon=Qwilfish&region=Unova&location=Guidance+Chamber');
     a.equal(await map.locator('img').count(),0,'No provider image is loaded in the app');
     a.equal(await map.getByRole('link',{name:'Original illustration'}).isVisible(),true);
    }
@@ -115,6 +120,15 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
    a.match(await dialog.innerText(),detail);a.doesNotMatch(await dialog.innerText(),/Not a timeline entry/);
    await tapBackdrop(page,dialog,width);
   }
+  await cal.getByRole('button',{name:/Fixture Alpha/}).click();
+  await dialog.getByRole('button',{name:'Directions',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  a.equal(await page.evaluate(()=>sub),'Walking & Fly');
+  a.equal(await page.locator('[data-sighting-destination-map]').getAttribute('href'),'./unova-local-review.html?region=Unova&area=Guidance+Chamber');
+  a.match(await page.locator('[data-sighting-directions]').innerText(),/Strength, Surf/);
+  a.match(await page.locator('[data-sighting-directions]').innerText(),/Final chamber access is unverified/);
+  a.equal(await page.locator('form[data-fly-approach="plan"] [name="to"]').inputValue(),await page.evaluate(()=>V5PathGraph.key('Unova','Mistralton Cave')));
+  await page.evaluate(()=>go('Dashboard','Overview'));
   await cal.getByRole('button',{name:'Tuesday, December 8',exact:true}).click();
   a.equal(await cal.getByRole('button',{name:'Daily',exact:true}).getAttribute('aria-pressed'),'true');
   a.equal(await cal.locator('.calendar-tick').count(),8);

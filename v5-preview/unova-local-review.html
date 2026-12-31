@@ -5,12 +5,15 @@ body.guide-embed{padding:0}body.guide-embed>main>header,body.guide-embed #mapOpt
 body.guide-embed #hostedAreaViewport{min-height:0!important;height:calc(100dvh - 38px)!important;display:grid;place-items:center}
 body.guide-embed #hostedAreaViewport[data-interior-fit]{display:block;overflow-anchor:none}
 body.guide-embed #mapGuideFloor[hidden]~#hostedAreaViewport{height:100dvh!important}
+body.guide-embed #hostedAreaViewport[data-scene-preview]{height:calc(100dvh - 82px)!important}
+body.guide-embed #mapGuideFloor[hidden]~#hostedAreaViewport[data-scene-preview]{height:calc(100dvh - 44px)!important}
 body.guide-embed #hostedAreaViewport[hidden]{display:none}
 body.guide-embed:has(#hostedAreaViewport:not([hidden])) #status,body.guide-embed:has(#hostedAreaViewport:not([hidden])) #guideMapFallback{display:none}
+body.guide-embed:has([data-guide-scene-group-preview]:not([hidden])) #status,body.guide-embed:has([data-guide-scene-group-preview]:not([hidden])) #guideMapFallback{display:none}
 body.guide-embed #status,body.guide-embed #guideMapFallback{margin:8px;font-size:13px}
 body.guide-embed #mapGuideFloor[hidden]{display:none}
 #guideReferenceCorridor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
-#guideNextMapPin{position:absolute;z-index:2;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #14273b;background:#ffdc75;box-shadow:0 0 0 2px #ffdc75;pointer-events:none}
+#guideNextMapPin,[data-guide-gate-arrival],[data-guide-cave-arrival]{position:absolute;z-index:2;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #14273b;background:#ffdc75;box-shadow:0 0 0 2px #ffdc75;pointer-events:none}
 [data-connection-label]{position:absolute;left:0;top:0;width:max-content;max-width:136px;padding:0;border:0;background:transparent;color:#faf6dd;font:600 10px/1.2 system-ui,sans-serif;text-align:center;text-shadow:-1px 0 #23352b,1px 0 #23352b,0 -1px #23352b,0 1px #23352b;overflow-wrap:anywhere;pointer-events:none;user-select:none}
 body.guide-embed select{display:block;max-width:100%;margin:3px auto;background:#173040;color:inherit;border:1px solid #486473;border-radius:6px}
 body.map-embed{padding:0}body.map-embed>main{max-width:none}body.map-embed>main>header,body.map-embed #mapOptions:not([open]),body.map-embed [data-map-research]{display:none!important}
@@ -20,12 +23,19 @@ body.map-embed #hostedAreaViewport{height:calc(100dvh - 140px)!important;min-hei
 body.map-embed #status{margin:4px 8px;font-size:12px}
 body.map-embed #status:empty{display:none}
 body.map-embed #hostedPlayerMap>.file{margin:0;padding:4px 8px}
-</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-raid-reference.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
+[data-reference-fallback]{padding:8px;min-width:0}
+[data-reference-fallback] h2{margin:8px 0;font-size:19px}
+[data-reference-fallback] .flex,[data-reference-fallback] .file{display:flex;gap:5px;flex-wrap:wrap}
+[data-reference-fallback] button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+[data-reference-fallback] select{min-width:0;background:#173040;color:inherit;border:1px solid #486473;border-radius:6px}
+[data-reference-fallback] details{margin:8px 0}
+</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-raid-reference.js"></script><script src="./v5-map-request.js"></script><script src="./v5-map-interior-references.js"></script><script src="./v5-guide-arrival-references.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
 'use strict';
 const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831},'bfc84b260b01e8a3e526a8b11bc7db28fb19817be03903e59852e3cc74980a28':{version:'v110',bytes:65166832},'69808367babb22e30477395347c682da3b39d7c76b52f10d46391acf95348b83':{version:'v115',bytes:65169108},'ed6e3df9638b57eb8903ce60b072792d7168271a304bdf17efc4489fdb48ee28':{version:'v118',bytes:65647312},'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7':{version:'v122',bytes:65971279}});
 const mapEmbed=window.parent!==window&&new URLSearchParams(location.search).get('map')==='1';
 if(mapEmbed)document.body.classList.add('map-embed');
 const guideEmbed=window.parent!==window&&new URLSearchParams(location.search).get('guide')==='1';
+const locateQuery=new URLSearchParams(location.search),locationLookup=!guideEmbed&&locateQuery.get('locate')==='1'&&['items','trainers','npcs'].includes(window.V5MapNpcCard?.parseGuideObjective?.(locateQuery.get('goal'))?.[1]);
 if(guideEmbed){
  document.body.classList.add('guide-embed');
  const u=new URL(location.href);u.searchParams.delete('guide');
@@ -33,6 +43,25 @@ if(guideEmbed){
 }
 const MAX_BYTES=100*1024*1024;
 const input=document.getElementById('archive'),host=document.getElementById('host'),status=document.getElementById('status'),clear=document.getElementById('clear');
+// Keep source directions and availability visible for this explicit Wiki
+// lookup, independently of the rest of the map's camera and navigation state.
+let lookupRecord=null,lookupStatus=null;
+function showLookupRecord(record){
+ if(!locationLookup||!record)return;
+ lookupRecord=record;
+ refreshLookupStatus();
+}
+function refreshLookupStatus(){
+ if(!lookupStatus)return;
+ const pin=host.querySelector('[data-wiki-location-pin]'),room=host.querySelector('[data-wiki-location-room]');
+ const location=lookupRecord?[lookupRecord.name,lookupRecord.floor,lookupRecord.location].filter(Boolean).join(' · ')+'. ':'';
+ lookupStatus.textContent=location+(pin?'Marked original-map reference; exact current placement and walking route unverified.':room?'Original reference room only; exact interaction position and walking route unverified.':'No individual marker shown on this view. Use the source-listed directions or choose a section; no walking route is inferred.');
+}
+if(locationLookup){
+ lookupStatus=document.createElement('p');lookupStatus.dataset.wikiMapLookup='';lookupStatus.className='muted';lookupStatus.setAttribute('role','status');status.after(lookupStatus);
+ refreshLookupStatus();new MutationObserver(refreshLookupStatus).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['data-wiki-location-pin','data-wiki-location-room']});
+}
+
 // Report what this Guide actually rendered, not what the requested descriptor
 // might support. The parent owns all wording and progress; no map click marks
 // an objective completed. Only the current same-origin Guide receives a state.
@@ -48,7 +77,8 @@ if(guideEmbed){
    const scene=[...host.querySelectorAll('[data-guide-scene-appearance]')].find(visible);
    const room=[...host.querySelectorAll('[data-guide-room-reference]')].find(visible);
    const trigger=[...host.querySelectorAll('[data-guide-scene-trigger]')].find(visible);
-   const state=line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':room?'room':'unavailable';
+   const arrival=[...host.querySelectorAll('[data-guide-gate-arrival],[data-guide-cave-arrival]')].find(visible);
+   const state=line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):room?'room':'unavailable';
    if(state===prior)return;prior=state;
    window.parent.postMessage({type:'pokemmo:guide-map-presentation-v1',query:location.search,state},location.origin);
   };
@@ -105,11 +135,14 @@ function loadHostedRegionPack(){
   for(const version of ['v69','v30']){
    if(controller.signal.aborted)return null;
    try{
-    const response=await fetch('/api/private-region-pack/'+version,{credentials:'same-origin',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(60000)])});
-    if(response.status===401||response.status===403||response.status===429){await response.body?.cancel().catch(()=>{});return null}
-    const html=await readHostedRegionPack(response,version==='v30');
+    const result=await V5MapRequest.withDeadline(controller.signal,60000,async signal=>{
+     const response=await fetch('/api/private-region-pack/'+version,{credentials:'same-origin',redirect:'error',signal});
+     if(response.status===401||response.status===403||response.status===429){await response.body?.cancel().catch(()=>{});return {limited:true}}
+     return {html:await readHostedRegionPack(response,version==='v30')};
+    });
     if(controller.signal.aborted)return null;
-    if(html!==null)return {html,version};
+    if(result.limited)return {limited:true};
+    if(result.html!==null)return {html:result.html,version};
    }catch(e){if(controller.signal.aborted)return null}
   }
   return null;
@@ -117,7 +150,7 @@ function loadHostedRegionPack(){
  return request.promise;
 }
 function cancelHostedRegionPack(){const request=hostedPackRequest;hostedPackRequest=null;request?.controller.abort()}
-async function restorePrivateRegion(name){
+async function restorePrivateRegion(name,target=null){
  const revision=++packRevision,id=sequence;
  let savedInvalid=false;status.textContent='Checking saved private preview…';
  try{
@@ -128,8 +161,61 @@ async function restorePrivateRegion(name){
  status.textContent='Opening hosted regional preview…';
  const result=await loadHostedRegionPack();
  if(revision!==packRevision||id!==sequence)return;
- if(result){regionPack=result.html;packSaved=false;hostedRegionVersion=result.version;showPrivateRegion(name);return}
+ if(result?.html){regionPack=result.html;packSaved=false;hostedRegionVersion=result.version;showPrivateRegion(name);return}
+ // Authentication/rate-limit responses and Guide objectives retain the
+ // existing explicit fallback. No schematic may masquerade as a Guide path.
+ if(!result?.limited&&!guideEmbed){
+  if(await openBundledReference(name,target,revision,id))return;
+  if(revision!==packRevision||id!==sequence)return;
+ }
  promptRegionPack(name,(savedInvalid?'Saved preview unavailable or invalid. ':'')+'Hosted preview unavailable; offline fallback.');
+}
+
+// Only load the existing bundled reference modules if native and optional
+// hosted map delivery are unavailable. No private import or assets required.
+const bundledReferenceScripts=new Map();
+function referenceScript(file){
+ if(bundledReferenceScripts.has(file))return bundledReferenceScripts.get(file);
+ const promise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='./'+file;
+  script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('Bundled reference unavailable'))};
+  document.head.append(script);
+ }).catch(err=>{bundledReferenceScripts.delete(file);throw err});
+ bundledReferenceScripts.set(file,promise);return promise;
+}
+async function bundledLookupRecord(region,area,signal){
+ if(!locationLookup||lookupRecord||signal?.aborted||locateQuery.get('region')!==region||locateQuery.get('area')!==area)return;
+ try{
+  await referenceScript('v5-route-data.js');
+  if(signal?.aborted||lookupRecord||typeof V5Routes==='undefined')return;
+  const matches=V5Routes.filter(r=>r.region===region&&r.name===area);
+  if(matches.length===1)showLookupRecord(window.V5MapNpcCard?.wikiMapRecord(matches[0],locateQuery.get('goal'),region,area));
+  else if(matches.length===0&&region==='Unova'&&area==='Guidance Chamber'){
+   const parents=V5Routes.filter(r=>r.region==='Unova'&&r.name==='Mistralton Cave'&&r.id==='unova:mistralton-cave');
+   if(parents.length===1)showLookupRecord(window.V5MapNpcCard?.wikiMapRecord({...parents[0],requestedArea:area},locateQuery.get('goal'),region,area));
+  }
+ }catch{/* Source directions unavailable; no target or walk inferred. */}
+}
+async function openBundledReference(name,target,revision,id){
+ try{
+  await Promise.all([referenceScript('v5-route-data.js'),referenceScript('v5-directional-sketch-data.js'),referenceScript('v5-honey-tree-references.js'),referenceScript('v5-map-reference-fallback.js')]);
+  await referenceScript('v5-directional-sketch.js');
+  if(revision!==packRevision||id!==sequence)return false;
+  if(typeof V5Routes==='undefined'||!window.V5DirectionalSketch||!window.V5MapReferenceFallback)return false;
+  if(locationLookup&&locateQuery.get('region')===name&&locateQuery.get('area')===target?.name){
+   const scoped=V5Routes.filter(r=>r.region===name&&r.name===target.name);
+   if(scoped.length===1)showLookupRecord(window.V5MapNpcCard?.wikiMapRecord(scoped[0],locateQuery.get('goal'),name,target.name));
+  }
+  const next=beginLoad('Native '+name+' map unavailable · bundled references');
+  const options=document.getElementById('mapOptions');
+  try{
+   V5MapReferenceFallback.mount({host,region:name,routes:V5Routes,sketch:V5DirectionalSketch,requested:target?.name,onBack:openHosted,onRetry:area=>openSelectiveRegion(name,area?{name:area}:null),onOptions:()=>{options.open=true;options.scrollIntoView({block:'start'})}});
+   options.open=false;input.disabled=false;hosted.disabled=false;return true;
+  }catch{
+   if(sequence===next){input.disabled=false;hosted.disabled=false;promptRegionPack(name,'Bundled references unavailable.');return true}
+   return false;
+  }
+ }catch{return false}
 }
 
 // Only the active verified sandbox may request an exact region/area reference.
@@ -162,17 +248,61 @@ function clearSelective(){selectiveAttempt?.abort();selectiveAttempt=null;select
 // not prevent the map itself opening.
 async function loadGuideTargets(region,area,signal){
  const card=window.V5MapNpcCard,q=new URLSearchParams(location.search),goal=q.get('goal');
- if(!guideEmbed||q.get('region')!==region||q.get('area')!==area||!card?.parseGuideObjective?.(goal))return null;
+ const priorKey=q.get('fromGoal'),exit=q.get('nextExit'),gate=window.V5GuideArrivalReferences;
+ const directExit=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&['nextExit','region','area'].every(k=>q.getAll(k).length===1)&&gate?.unovaDirectHandoff(area,exit);
+ const departure=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&q.get('hasPrior')==='1'&&
+  ['fromGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&gate?.unovaHandoff(area,exit)&&card?.parseGuideObjective?.(priorKey);
+ if(!(guideEmbed||locationLookup)||q.get('region')!==region||q.get('area')!==area||(!directExit&&!departure&&!card?.parseGuideObjective?.(goal)))return null;
  try{
   const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area}):'/api/map-npc-references?'+new URLSearchParams({region,area});
   const res=await fetch(endpoint,{credentials:'same-origin',redirect:'error',signal});
-  if(!res.ok)return null;
+  if(!res.ok){if(locationLookup&&![401,403,429].includes(res.status))await bundledLookupRecord(region,area,signal);return null;}
   const ref=await readHostedCatalog(res);if(ref.region!==region||ref.area!==area&&ref.requestedArea!==area)return null;
+  if(directExit){
+   if(!gate.unovaDirectExit(area,exit,ref))return null;
+   const prior=departure?card.guideObjectiveDescriptor(ref,priorKey):null;
+   return {directExit:true,...(prior&&gate.unovaDirectDeparture(area,exit,priorKey,ref,prior)?{gateDeparture:prior,hasPrior:true}:{})};
+  }
+  if(departure){
+   const prior=card.guideObjectiveDescriptor(ref,priorKey);
+   return gate.unovaGateDeparture(area,exit,priorKey,ref,prior)?{gateDeparture:prior,hasPrior:true}:null;
+  }
+  if(locationLookup){
+   if(signal.aborted)return null;
+   const record=card.wikiMapRecord(ref,goal,region,area);if(!record)return null;
+   showLookupRecord(record);
+   const destination=card.wikiMapDescriptor(ref,goal,region,area);
+   return destination&&['items','trainers','rooms','npcs'].includes(destination.kind)?{goal:destination,prior:null,hasPrior:true,lookupOnly:true,roomAppearances:card.roomAppearanceRefs?.(ref,destination)||null}:null;
+  }
   const destination=card.guideObjectiveDescriptor(ref,goal);
   if(!destination)return null;
-  const targets={goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal')),hasPrior:q.get('hasPrior')==='1'||q.has('fromGoal')};
+  const targets={goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal')),hasPrior:q.get('hasPrior')==='1'||q.has('fromGoal'),roomAppearances:card.roomAppearanceRefs?.(ref,destination)||null};
+  // Map-only first-visit Museum references are scoped to the exact canonical
+  // Guide target/prior. A direct Wiki lookup, a conflicting parameter or
+  // another previously completed objective cannot masquerade as N's battle.
+  if(guideEmbed&&region==='Unova'&&area==='Nacrene City'&&q.get('hasPrior')==='1'&&['region','area','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['nextExit','approach','room','arrivalFrom','arrivalGoal'].some(k=>q.has(k))&&destination.id==='npc:unova:nacrene-city:gym-leader-lenora'&&targets.prior?.id==='npc:unova:nacrene-city:n'){
+   targets.nacreneGymRoles={
+    museum:card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs','interaction:unova:nacrene-city:fossil-restorer'])),
+    library:card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs','interaction:unova:nacrene-city:gym-guide-water']))
+   };
+  }
+  if(destination.pairTrainerId)targets.pairedTrainerRef=ref;
+  if(card.reviewedRoomBattleContext?.(destination,goal,ref)){targets.roomBattleRef=ref;targets.roomBattleObjective=goal;}
+  if(destination.kind==='rooms'&&['late-rival-scene','winstrate-family-scene'].includes(destination.id))targets.trainerVisitRef=ref;
   if(region==='Sinnoh'&&q.get('leagueEntry')==='1'&&!q.has('fromGoal')&&destination.kind==='trainers'&&destination.id==='npc:sinnoh:pokemon-league:elite-four-aaron')targets.leagueEntry=true;
   const source=q.get('arrivalFrom'),arrivalKey=q.get('arrivalGoal'),parsed=card.parseGuideObjective(arrivalKey);
+  if(region==='Unova'&&!targets.hasPrior&&!targets.prior){
+   if(gate?.unovaGateGoal(source,arrivalKey,destination))targets.gateArrival=source;
+   else if(['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)&&!q.has('nextExit')&&!q.has('approach')&&!q.has('room')){
+    const direct=gate?.unovaDirectHandoff(source,area);
+    if(direct&&arrivalKey===JSON.stringify([direct.source,'exits','handoff:'+direct.destination])){
+     // If the canonical handoff or native doorway is unavailable, never
+     // replace the requested entrance cue with a moving story actor pin.
+     if(gate.unovaDirectRescue(destination))targets.directRescueRequested=true;
+     if(gate.unovaDirectGoal(source,arrivalKey,destination,ref))targets.directArrival=source;
+    }
+   }
+  }
   if(region!=='Unova'&&!targets.prior&&!q.has('fromGoal')&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&window.V5IncrementalMapViewer?.guideArrivalCandidate(region,source,parsed[2],destination)){
    try{
     const r=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:source}),{credentials:'same-origin',redirect:'error',signal});
@@ -180,30 +310,36 @@ async function loadGuideTargets(region,area,signal){
    }catch{/* No arrival reference if the source map is unavailable. */}
   }
   return targets;
- }catch{return null}
+ }catch{await bundledLookupRecord(region,area,signal);return null}
 }
 async function openSelectiveRegion(name,target=null){
  if(!Object.hasOwn(privateRegions,name))return;
+ const originalLookupTarget=locationLookup&&locateQuery.get('region')===name&&locateQuery.get('area')===target?.name?target:null;
  controller?.abort();controller=null;packRevision++;cancelHostedRegionPack();
  status.textContent='Opening '+name+'…';
- const viewer=window.V5IncrementalMapViewer;if(!viewer){showPrivateRegion(name);return}
+ const viewer=window.V5IncrementalMapViewer;if(!viewer){showPrivateRegion(name,target);return}
  selectiveAttempt?.abort();const attempt=new AbortController();selectiveAttempt=attempt;
  const id=sequence;const live=()=>!attempt.signal.aborted&&selectiveAttempt===attempt&&sequence===id;
  const client=viewer.createClient(fetch);let next=null;
  try{
-  const signal=AbortSignal.any([attempt.signal,AbortSignal.timeout(30000)]);
-  const [{release,directory},loadedGuideTargets]=await Promise.all([client.start(viewer.codes[name],signal),loadGuideTargets(name,target?.name,signal)]);if(!live())return;
-  const variantSections=viewer.guideVariantSections(directory,loadedGuideTargets?.goal);
-  let guideTargets=variantSections?{...loadedGuideTargets,variantSections}:loadedGuideTargets?.goal?.section&&Object.hasOwn(directory.names,loadedGuideTargets.goal.section)?loadedGuideTargets:null;
+  await V5MapRequest.withDeadline(attempt.signal,30000,async signal=>{
+  const [{release,directory},loadedGuideTargets]=await Promise.all([client.start(viewer.codes[name],signal),loadGuideTargets(name,target?.name,signal)]);if(!live()||signal.aborted)return;
+  const resolvedGuideTargets=loadedGuideTargets?.goal?.directionalExit?await viewer.resolveGuideDirectionalExit({client,region:viewer.codes[name],release,directory,targets:loadedGuideTargets,signal}):loadedGuideTargets;
+  const variantSections=viewer.guideVariantSections(directory,resolvedGuideTargets?.goal);
+  let guideTargets=variantSections?{...resolvedGuideTargets,variantSections}:resolvedGuideTargets?.goal?.section&&Object.hasOwn(directory.names,resolvedGuideTargets.goal.section)?resolvedGuideTargets:null;
   if(guideTargets?.goal?.kind==='rooms'){
    const room=viewer.guideRoomSection(directory,guideTargets.goal);
-   guideTargets=room?{...guideTargets,prior:null,roomRelease:release}:null;
+   // For a shared scripted battle, a second recorded opponent belongs to
+   // the same scene, not a second coordinate event or another walking leg.
+   const previous=guideTargets.prior,goal=guideTargets.goal;
+   const sceneContinued=goal.sharedTrigger===true&&previous?.kind==='rooms'&&previous.id===goal.id&&previous.routeId===goal.routeId&&previous.section===goal.section;
+   guideTargets=room?{...guideTargets,prior:null,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
-  else if(guideTargets?.goal?.kind==='exits')guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.prior&&guideTargets.goal.kind!=='rooms'&&!variantSections){
+  else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+  if(!guideTargets?.lookupOnly&&guideTargets?.prior&&guideTargets.goal.kind!=='rooms'&&!variantSections){
    const portalJourney=await viewer.planGuidePortalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
-  }else if(guideTargets&&guideTargets.goal.kind!=='exits'&&guideTargets.goal.kind!=='rooms'&&!variantSections){
+  }else if(guideTargets&&!guideTargets.lookupOnly&&guideTargets.goal.kind!=='exits'&&guideTargets.goal.kind!=='rooms'&&!variantSections){
    const arrivalJourney=guideTargets.arrival?await viewer.planGuideArrivalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal}):null;
    if(arrivalJourney)guideTargets={...guideTargets,arrivalJourney};
    else if(!guideTargets.hasPrior||guideTargets.leagueEntry){
@@ -211,25 +347,27 @@ async function openSelectiveRegion(name,target=null){
     if(entranceJourney)guideTargets={...guideTargets,entranceJourney};
    }
   }
-  if(!live())return;
-  if(guideTargets){const id=variantSections?(variantSections.includes(target?.id)&&target.release===release?target.id:variantSections[0]):guideTargets.portalJourney?.from||guideTargets.goal.section;target={name:directory.names[id],id,release};}
+  if(!live()||signal.aborted)return;
+  if(guideTargets?.lookupOnly&&variantSections){target={name:target?.name||guideTargets.goal.area,chooseSection:true};}
+  else if(guideTargets){const id=variantSections?(variantSections.includes(target?.id)&&target.release===release?target.id:variantSections[0]):guideTargets.portalJourney?.from||guideTargets.goal.section;target={name:directory.names[id],id,release};}
   selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
-  selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,guideTargets,onBack:openHosted,onLegacy:()=>showPrivateRegion(name),onStatus:message=>{if(sequence===next)status.textContent=message}});
+  selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,guideTargets,onBack:openHosted,onLegacy:()=>showPrivateRegion(name,originalLookupTarget||target),onStatus:message=>{if(sequence===next)status.textContent=message}});
   input.disabled=false;hosted.disabled=false;
   const starter={Kanto:'Pallet Town',Hoenn:'Littleroot Town',Johto:'New Bark Town',Sinnoh:'Twinleaf Town'}[name];
   const found=Object.entries(directory.names).find(([,label])=>label===starter);
   if(!target&&found&&!selectiveView.hasOverview)void selectiveView.open(found[0]);
+  });
  }catch(e){
   if(!live()&&!(next!==null&&sequence===next))return;
   selectiveAttempt=null;
   if([401,403,429].includes(e.status)){status.textContent='Map access is limited. Please try again later.';return}
-  showPrivateRegion(name);
+  showPrivateRegion(name,originalLookupTarget||target);
  }
 }
-function showPrivateRegion(name){
+function showPrivateRegion(name,target=null){
  if(!Object.hasOwn(privateRegions,name))return;
  clearSelective();requestedRegion=name;
- if(!regionPack){restorePrivateRegion(name);return}
+ if(!regionPack){restorePrivateRegion(name,target);return}
  beginLoad('Opening private '+name+' preview…');
  const back=document.createElement('button');back.type='button';back.textContent='↑ World map';back.onclick=openHosted;
  const frame=document.createElement('iframe');frame.title='Private regional map preview';frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';
@@ -678,12 +816,14 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   featureDialog.showModal();return true;
  }
  featureButton.onclick=()=>openFeatures();
+ const appearanceStrip=el('div','',section);appearanceStrip.hidden=true;appearanceStrip.dataset.guideSceneGroupPreview='';appearanceStrip.setAttribute('aria-label','Original NPC appearance reference');
+ appearanceStrip.style.cssText='display:flex;align-items:center;gap:6px;height:44px;padding:2px 6px;max-width:100%;overflow:hidden;background:#14242f;color:#d6e8e9';
  const viewport=el('div','',section);viewport.id='hostedAreaViewport';viewport.tabIndex=0;viewport.setAttribute('aria-label','Area map: drag to pan, pinch to zoom');viewport.style.cssText='overflow:auto;height:calc(100dvh - 220px);min-height:240px;border:1px solid #486473;border-radius:8px;background:#0b1220;touch-action:none;overscroll-behavior:contain;cursor:grab';
  const surface=el('div','',viewport);surface.style.cssText='position:relative;width:max-content;max-width:none';
  const art=el('div','',surface);art.style.position='relative';
  const canvas=el('canvas','',art);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const exitLayer=el('div','',art);exitLayer.setAttribute('aria-label','Map connections');exitLayer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
- const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area'),guideTo=guideQuery?.get('nextExit'),guideApproach=guideFrom==='Nuvema Town'&&['bianca-house','lab','mom'].includes(guideQuery?.get('approach'))?guideQuery.get('approach'):null;
+ const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area')||(locationLookup?locateQuery.get('area'):null),guideTo=guideQuery?.get('nextExit'),guideApproach=guideFrom==='Nuvema Town'&&['bianca-house','lab','mom'].includes(guideQuery?.get('approach'))?guideQuery.get('approach'):null;
  const guideLayer=guideFrom&&(guideTo&&guideTo.length<=100||guideApproach||guideTargets?.goal)?el('div','',art):null;
  if(guideLayer)guideLayer.style.cssText='position:absolute;inset:0;pointer-events:none';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
@@ -754,36 +894,14 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  // Only the two source-reviewed ordinary route gates; never invent a
  // shortcut or infer a new gate from a name. Both reciprocal pairs must
  // still match the approved catalog, including their entire door footprint.
- function reviewedGuideGate(catalog,from,to){
-  if(catalog.version!=='v122')return null;
-  const gates=[
-   [['Route 3',321,'0','321:0',6.5,54.5],['Nacrene Gate',27,null,'27:0',15.5,4.5],['Nacrene Gate',27,null,'27:1',1.5,4.5],['Nacrene City',16,'0','16:10',63.5,22.5]],
-   [['Accumula Town',397,'0','397:5',.5,7.5],['Accumula Gate',320,null,'320:0',15.5,4.5],['Accumula Gate',320,null,'320:1',1.5,4.5],['Route 2',319,'0','319:0',25.5,39.5]]
-  ];
-  const match=gates.find(g=>g[0][0]===from&&g[3][0]===to||g[3][0]===from&&g[0][0]===to);
-  if(!match)return null;
-  const ends=match[0][0]===from?match:[...match].reverse();
-  const find=([name,zone,matrix,key,x,y])=>{
-   const areas=catalog.areas.filter(a=>a.name===name);if(areas.length!==1)return null;
-   const views=areas[0].views.filter(v=>v.kind==='native'&&v.zone===zone&&(v.matrix??null)===matrix);if(views.length!==1)return null;
-   const v=views[0],markers=(v.markers||[]).filter(m=>m.key===key);if(markers.length!==1)return null;
-   const m=markers[0];
-   if(m.type!=='warp'||m.conditional||m.oneWay||m.x!==x/32||m.y!==y/32||m.footprint?.length!==2||m.footprint[0]!==1||m.footprint[1]!==3)return null;
-   if(![0,1,2].every(j=>{const px=m.x-.5/32,py=m.y-.5/32+j/32;return px>=0&&py>=0&&px<v.w&&py<v.h&&v.cells?.some(c=>px>=c.x&&py>=c.y&&px<c.x+c.size&&py<c.y+c.size)}))return null;
-   return {area:areas[0],v,m};
-  };
-  const rows=ends.map(find);if(rows.some(x=>!x)||rows[1].v!==rows[2].v)return null;
-  const connected=(a,b)=>{
-   const d=a.m.destination;
-   if(!d||d.name!==b.area.name||d.zone!==b.v.zone||(d.matrix??null)!==(b.v.matrix??null)&&d.matrix!=null||a.m.arrivalKey!==b.m.key||d.arrival?.length!==2||d.arrival[0]!==b.m.x||d.arrival[1]!==b.m.y)return false;
-   const matches=b.area.views.filter(v=>v.zone===d.zone&&(d.matrix==null||v.matrix===d.matrix));
-   return matches.length===1&&matches[0]===b.v;
-  };
-  if(!connected(rows[0],rows[1])||!connected(rows[1],rows[0])||!connected(rows[2],rows[3])||!connected(rows[3],rows[2]))return null;
-  return {first:rows[0],second:rows[2]};
- }
+ function reviewedGuideGate(catalog,from,to){return window.V5GuideArrivalReferences?.reviewedGuideGate(catalog,from,to)||null;}
+ function reviewedGuideDirect(catalog,from,to){return window.V5GuideArrivalReferences?.reviewedGuideDirect(catalog,from,to)||null;}
  function guideExitMarks(a,v){
   if(!guideLayer||v?.kind!=='native')return [];
+  if(window.V5GuideArrivalReferences?.unovaDirectHandoff(guideFrom,guideTo)){
+   const direct=guideTargets?.directExit&&reviewedGuideDirect(catalog,guideFrom,guideTo);
+   return direct&&direct.first.area===a&&direct.first.v===v?[direct.first.m]:[];
+  }
   const direct=a?.name===guideFrom?(v.markers||[]).filter(m=>!m.conditional&&m.destination?.name===guideTo&&
    (m.type==='warp'||(m.type==='adjacent'&&m.walkable===true))&&resolveConnection(m)&&
    Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h):[];
@@ -886,7 +1004,12 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    if(seasonal.length===1)return seasonal[0];
   }
   if(!guideApproach&&!guideTo){
+   if(a.name===guideFrom&&guideTargets?.directRescueRequested){
+    const cave=reviewedGuideDirect(catalog,guideTargets.directArrival,a.name);
+    if(cave&&cave.destination.area===a)return a.views.indexOf(cave.destination.v);
+   }
    if(a.name===guideFrom){const room=window.V5MapNpcCard?.unovaGuideRoomIndex?.(guideTargets?.goal,a.views,catalog.version);if(Number.isInteger(room))return room;}
+   const gym=nacreneGym(a);if(gym?.entry)return a.views.indexOf(gym.entry.view);
    const journey=meshJourney(a);if(journey)return journey.from.i;
    const goals=guideGoalHits(a);
    if(goals.length===1)return goals[0].i;
@@ -921,9 +1044,40 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const ref=hits[0];if(!Array.isArray(ref.points)||ref.points.length<2||ref.points.length>512)return null;
   const path=ref.from===prior.key?ref.points:[...ref.points].reverse();
   if(!path.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isFinite(x)&&x%1===.5)&&p[0]>=0&&p[0]<v.w*32&&p[1]>=0&&p[1]<v.h*32))return null;
-  const near=(p,m)=>Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===1;
+  const near=(p,m)=>Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===(m.type==='boundary'?0:1);
   if(!near(path[0],prior)||!near(path.at(-1),goal)||!path.slice(1).every((p,i)=>Math.abs(p[0]-path[i][0])+Math.abs(p[1]-path[i][1])===1))return null;
   return {points:path.map(p=>p.join(',')).join(' '),label:'Original-map mesh reference walk; exact PokeMMO walking tiles and current position not verified'};
+ }
+ // A gate mesh may be cached with a different terrain or marker revision.
+ // Reject any tile not covered by this exact native view or now occupied.
+ function gateMeshSegment(v,prior,goal){
+  const ref=meshSegment(v,prior,goal);if(!ref)return null;
+  if(!ref.points.split(' ').every(pair=>{
+   const [x,y]=pair.split(',').map(Number);
+   return v.cells?.some(c=>x/32>=c.x&&y/32>=c.y&&x/32<c.x+c.size&&y/32<c.y+c.size)&&!(v.markers||[]).some(m=>{
+    if(!['actor','interactable','warp'].includes(m.type)||!Number.isFinite(m.x)||!Number.isFinite(m.y))return false;
+    const [w,h]=m.type==='warp'&&Array.isArray(m.footprint)?m.footprint:[1,1];
+    return x>=m.x*32&&x<m.x*32+w&&y>=m.y*32&&y<m.y*32+h;
+   });
+  }))return null;
+  return ref;
+ }
+ function meshGateDeparture(gate,a,v,goal){
+  // Do not reuse the source pickup after entering the gate, on another
+  // floor, or when the source's original marker is ambiguous.
+  const prior=guideTargets?.gateDeparture,card=window.V5MapNpcCard;
+  if(!prior||!gate||gate.first.area!==a||gate.first.v!==v||gate.first.m!==goal||!card)return null;
+  const marker=card.guideObjectiveMarker(prior,v.zone,v.markers||[]);
+  if(!marker||marker.conditional||marker.oneWay||marker.referenceMapOnly||!Number.isFinite(marker.x)||!Number.isFinite(marker.y)||
+    !v.cells?.some(c=>marker.x>=c.x&&marker.y>=c.y&&marker.x<c.x+c.size&&marker.y<c.y+c.size)||
+    a.views.filter(w=>card.guideObjectiveMarker(prior,w.zone,w.markers||[])).length!==1)return null;
+  return gateMeshSegment(v,marker,goal);
+ }
+ function meshGateArrival(a,v,goal){
+  if(!(guideTargets?.gateArrival||guideTargets?.directArrival)||guideTargets.hasPrior||guideTargets.prior||guideTargets.lookupOnly||guideApproach||guideTo||a.name!==guideFrom)return null;
+  const gate=guideTargets.directArrival?reviewedGuideDirect(catalog,guideTargets.directArrival,a.name):reviewedGuideGate(catalog,guideTargets.gateArrival,a.name);
+  if(!gate||gate.destination.v!==v||guideTargets.directArrival&&goal&&(goal.conditional||goal.oneWay||goal.referenceMapOnly))return null;
+  return goal?gateMeshSegment(v,gate.destination.m,goal):gate.destination.m;
  }
  function meshReference(a,v,goal){
   if(catalog.version!=='v122'||a?.name!==guideFrom||!guideTargets?.prior)return null;
@@ -938,6 +1092,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   }
   if(pairs.length!==1)return null;
   return pairs[0];
+ }
+ function nacreneGym(a){
+  if(!guideTargets?.nacreneGymRoles||guideTargets.lookupOnly||guideApproach||guideTo||a?.name!==guideFrom)return null;
+  return window.V5MapNpcCard?.nacreneGymDoors(catalog,guideTargets.goal,guideTargets.prior,guideTargets.nacreneGymRoles)||null;
  }
  function meshJourney(a){
   if(catalog.version!=='v122'||a?.name!==guideFrom||guideApproach||guideTo||!guideTargets?.prior)return null;
@@ -970,11 +1128,23 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  }
  function drawGuideExit(v,failures){
   if(!guideLayer)return;
-  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-room-reference');
+  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');
   if(failures)return;
+  if(!guideTo&&!guideApproach&&area?.name===guideFrom&&guideTargets?.directRescueRequested){
+   const entry=meshGateArrival(area,v,null);
+   if(entry){
+    const pin=el('div','',guideLayer);pin.dataset.guideCaveArrival='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original Wellspring Cave entrance reference, not Cheren’s position');pin.style.background='transparent';pin.style.width='10px';pin.style.height='10px';pin.style.left=entry.x/v.w*100+'%';pin.style.top=entry.y/v.h*100+'%';
+   }
+   return entry?'Original cave entrance marked. Cheren’s position and the rescue walking route are unverified.':'Exact cave entrance reference unavailable; follow the written rescue directions.';
+  }
   if(!guideTo&&!guideApproach&&area?.name===guideFrom){
    const room=window.V5MapNpcCard?.unovaGuideRoomIndex?.(guideTargets?.goal,area.views,catalog.version);
-   if(Number.isInteger(room)&&area.views[room]===v){guideLayer.dataset.guideRoomReference='';return guideTargets.goal.message;}
+   if(Number.isInteger(room)&&area.views[room]===v){guideLayer.dataset.guideRoomReference='';if(guideTargets.lookupOnly)guideLayer.dataset.wikiLocationRoom='';
+    const entry=meshGateArrival(area,v,null);
+    if(entry&&guideTargets.goal.id==='mmo-unova-gift-319-mom-shoes'){
+     const pin=el('div','',guideLayer);pin.dataset.guideGateArrival='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original Accumula gate arrival reference, not Mom’s position');pin.style.background='transparent';pin.style.width='10px';pin.style.height='10px';pin.style.left=entry.x/v.w*100+'%';pin.style.top=entry.y/v.h*100+'%';
+    }
+    return guideTargets.goal.message;}
   }
   if(guideApproach==='mom'){
    if(area?.name!==guideFrom)return;
@@ -983,6 +1153,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    return;
   }
   if(!guideTo&&guideTargets?.goal){
+   const gym=nacreneGym(area),gymDoor=gym&&[gym.entry,gym.library,gym.stairs].find(r=>r?.view===v);
+   if(gymDoor){
+    const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideGymDoor=gymDoor.stage;pin.setAttribute('role','img');pin.setAttribute('aria-label',gymDoor.note);pin.style.background='transparent';pin.style.width='10px';pin.style.height='10px';pin.style.left=gymDoor.marker.x/v.w*100+'%';pin.style.top=gymDoor.marker.y/v.h*100+'%';return gymDoor.note;
+   }
    const journey=meshJourney(area),departing=journey?.from.v===v,arriving=journey?.to.v===v;
    const m=departing?journey.door:guideGoalMarker(area,v);
    if(m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h){
@@ -990,9 +1164,9 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     // room (Bianca's house) the same selected Guide step now pins the actor.
     if(guideApproach){const approaches=approachMarks(area,v);if(approaches.length===1)drawReferenceCorridor(approachReference(catalog.version,guideFrom,guideApproach,v,approaches[0]));}
     else if(departing||arriving){const ref=departing?journey.first:journey.last;if(ref)drawReferenceCorridor({...ref,label:ref.label+(journey.partial?'; partial journey, other segment unavailable':'')},v);}
-    else drawReferenceCorridor(meshReference(area,v,m)||meshEntrance(area,v,m),v);
-    const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';
-    pin.setAttribute('role','img');pin.setAttribute('aria-label',departing?'Next room · original-map doorway, current access unverified':'Next objective · original-map reference location, current placement unverified');
+    else if(!guideTargets.lookupOnly)drawReferenceCorridor(meshReference(area,v,m)||meshGateArrival(area,v,m)||(gym?.basement.view===v&&gym.basement.back&&gym.basement.marker===m?gateMeshSegment(v,gym.basement.back,m):null)||meshEntrance(area,v,m),v);
+    const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';if(guideTargets.lookupOnly)pin.dataset.wikiLocationPin='';
+    pin.setAttribute('role','img');pin.setAttribute('aria-label',guideTargets.lookupOnly?'Selected original-map reference location, current placement unverified':departing?'Next room · original-map doorway, current access unverified':'Next objective · original-map reference location, current placement unverified');
     if(m.guideStoryLandmark){pin.dataset.guideStoryLandmark='';pin.setAttribute('aria-label','Original story landmark; exact battle tile unverified');}
     const sameInteraction=catalog.version==='v122'&&!journey&&!guideApproach&&v.kind==='native'&&window.V5MapNpcCard?.guideSameInteraction?.(guideTargets.prior,guideTargets.goal,v.zone,v.markers||[]);
     if(sameInteraction){pin.dataset.guideSameInteraction='';pin.setAttribute('aria-label','Same original interaction reference as preceding objective; current position unverified');}
@@ -1008,11 +1182,15 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const hits=guideApproach?approachMarks(area,v):guideExitMarks(area,v);
   if(hits.length!==1)return;
   const m=hits[0],ref=guideApproach?approachReference(catalog.version,guideFrom,guideApproach,v,m):referenceCorridor(catalog.version,guideFrom,guideTo,v,m);
-  drawReferenceCorridor(ref);
+  const gate=!guideApproach&&(reviewedGuideGate(catalog,guideFrom,guideTo)||guideTargets?.directExit&&reviewedGuideDirect(catalog,guideFrom,guideTo));
+  const gateWalk=gate?.second?.v===v&&gate.second.m===m?gateMeshSegment(v,gate.entry.m,m):meshGateDeparture(gate,area,v,m);
+  drawReferenceCorridor(ref||gateWalk,gateWalk?v:null);
   const pin=el('div','',guideLayer);pin.id='guideNextMapPin';
   const targetName=guideApproach?ref.name:m.destination.name;
-  pin.setAttribute('role','img');pin.setAttribute('aria-label',(guideApproach?'Next building: ':'Next exit: ')+targetName);
+  pin.setAttribute('role','img');pin.setAttribute('aria-label',(m.type==='boundary'?'Original-map boundary reference: ':guideApproach?'Next building: ':'Next exit: ')+targetName);
+  if(m.type==='boundary'){pin.dataset.guideBoundary='';pin.style.background='transparent';pin.style.width='10px';pin.style.height='10px';}
   pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+  if(m.type==='boundary')return 'Original-map boundary reference to '+targetName+'. Actual crossing and player position unverified.';
   if(!guideApproach&&(area?.name!==guideFrom||targetName!==guideTo))return 'Next exit: '+targetName+'. Original-map doorway reference; exact walking path unverified.';
  }
  function layoutExits(){
@@ -1101,7 +1279,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
 
  async function draw(preserveCamera=false,restoredCamera=null){
   const savedCamera=restoredCamera??(preserveCamera?[viewport.scrollLeft,viewport.scrollTop]:[0,0]);
-  const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;layers.hidden=!v;details.hidden=!v;shownMarkers=[];selected=null;exitMarkers=[];exitLayoutKey='';exitLayer.replaceChildren();guideLayer?.replaceChildren();markerDetail.replaceChildren();records.replaceChildren();
+  const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;layers.hidden=!v;details.hidden=!v;shownMarkers=[];selected=null;exitMarkers=[];exitLayoutKey='';exitLayer.replaceChildren();guideLayer?.replaceChildren();guideLayer?.removeAttribute('data-guide-room-reference');guideLayer?.removeAttribute('data-wiki-location-room');appearanceStrip.replaceChildren();appearanceStrip.hidden=true;viewport.removeAttribute('data-scene-preview');markerDetail.replaceChildren();records.replaceChildren();
   interiorFit=null;viewport.removeAttribute('data-interior-fit');
   if(!v){info.textContent='No reviewed terrain available.';return}
   seams.parentElement.hidden=!v.cells?.some(c=>Number.isInteger(c.previewId));
@@ -1159,10 +1337,16 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(!failures){interiorFit=indoorBounds(ctx,v);if(interiorFit){viewport.setAttribute('data-interior-fit','');scale();[viewport.scrollLeft,viewport.scrollTop]=savedCamera;}}
   const itemKind=m=>globalThis.V5MapNpcCard?.itemKind?.(m);
   const goalMarker=guideGoalMarker(area,v);
-  const markerRows=(v.markers||[]).filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&
+  // Only exact source-linked group actors in the selected reviewed room.
+  // Their original staging coordinates are not the current battle target.
+  const sceneActors=!failures&&area?.name===guideFrom?window.V5MapNpcCard?.unovaRoomAppearanceActors?.(guideTargets?.goal,guideTargets?.roomAppearances,area.views,v,catalog.version)||[]:[];
+  const sceneActorSet=new Set(sceneActors);
+  const hasSprite=m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000;
+
+  const markerRows=(v.markers||[]).filter(m=>!sceneActorSet.has(m)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&
    (m===goalMarker||(itemKind(m)?itemsLayer.checked:(!m.conditional||conditional.checked||(!guideEmbed&&m.referenceCandidate===true))&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:(m.type==='warp'||m.type==='adjacent')?warps.checked&&!!resolveConnection(m):landmarks.checked))));
   const sprites=new Map();
-  await Promise.all([...new Set(markerRows.filter(m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000).map(m=>m.sprite))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>{onImageError();resolve()};im.src=imageUrl(s)})));
+  await Promise.all([...new Set([...markerRows,...sceneActors].filter(hasSprite).map(m=>m.sprite))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>{onImageError();resolve()};im.src=imageUrl(s)})));
   if(id!==sequence||token!==drawId)return;
   const presentedGroups=new Set(),landmarkRows=[];
   for(const m of markerRows){const x=m.x*px,y=m.y*px,tile=px/32,group=window.V5MapNpcCard?.referenceObjectGroupKey?.(m);ctx.save();ctx.globalAlpha=m.conditional?.65:1;let hit=[x-tile*.36,y-tile*.36,x+tile*.36,y+tile*.36];
@@ -1182,6 +1366,27 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   summary.textContent='Map landmarks ('+landmarkRows.length+')';
   for(const m of landmarkRows){const b=el('button',m.label+(m.referenceCandidate?' · reference':m.conditional?' · conditional':''),records);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{if(openConnection(m))return;if(npcCard&&(m.type==='actor'||m.type==='interactable')){npcCard.open(area.name,shownMarkers.find(x=>x.key===m.key)||m);return}const x=m.x*px/canvas.width*canvas.getBoundingClientRect().width,y=m.y*px/canvas.height*canvas.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);inspectLandmark(m)}};
   info.textContent=(guideNote?guideNote+' ':'')+(v.kind==='diagnostic'?(canvas.hasAttribute('data-high-density')?'Higher-resolution diagnostic terrain preview; materials, objects and access remain unverified.':'Low-resolution diagnostic terrain preview; materials and objects are missing.'):'Original-ROM terrain with restored NPC and landmark references. PokeMMO-specific placement remains unverified.')+' '+canvas.width+' × '+canvas.height+' rendered pixels · '+markerRows.length+' visible records.'+(v.matrix==='175'?' Winter map variant; seasonal traversal unverified.':useWinterArtwork&&v.cells.some(c=>Number.isInteger(c.winterId))?' Estimated winter terrain preview; seasonal traversal unverified.':'')+(failures?' '+failures+' images unavailable.':'');
+  const battleContext=!guideTargets?.lookupOnly&&guideLayer?.hasAttribute('data-guide-room-reference')&&!failures&&area?.name===guideFrom?window.V5MapNpcCard?.reviewedRoomBattleContext?.(guideTargets?.goal,guideTargets?.roomBattleObjective,guideTargets?.roomBattleRef):null;
+  const roomBattle=battleContext?.requiresGroupActors&&!sceneActors.length?null:battleContext;
+  if(npcCard&&roomBattle){
+   const button=el('button',roomBattle.trainers.length===1?'View battle reference':'View battle references',appearanceStrip);button.type='button';button.dataset.guideRoomBattleCard='';button.style.flex='none';
+   button.onclick=()=>void npcCard.open(roomBattle.cardArea,{type:'guide-room-battle',sectionId:String(v.zone),room:roomBattle.room,objective:roomBattle.raw});
+   if(!sceneActors.some(actor=>hasSprite(actor)&&sprites.has(actor.sprite))){const note=el('small','Source-listed battle context · no walking position',appearanceStrip);note.style.cssText='font-size:11px;line-height:1.2;min-width:0';}
+   appearanceStrip.hidden=false;viewport.dataset.scenePreview='';scale();
+  }
+  if(sceneActors.length){
+   const unique=new Map();
+   for(const actor of sceneActors)if(hasSprite(actor)&&sprites.has(actor.sprite)&&!unique.has(actor.sprite))unique.set(actor.sprite,sprites.get(actor.sprite));
+   if(unique.size){
+    for(const im of [...unique.values()].slice(0,3)){
+     im.alt=guideTargets.roomAppearances.label+' · original appearance reference';im.dataset.guideSceneAppearance='';im.style.cssText='object-fit:contain;width:30px;height:38px;flex:none;image-rendering:pixelated';appearanceStrip.append(im);
+    }
+    const note=el('small','Original appearance examples · position unverified',appearanceStrip);note.style.cssText='font-size:11px;line-height:1.2;min-width:0';
+    appearanceStrip.hidden=false;viewport.dataset.scenePreview='';scale();
+
+   }
+  }
+
  }
  search.oninput=names;select.onchange=()=>{areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=null;zoom=0;draw()};minus.onclick=()=>stepZoom(1/1.5);plus.onclick=()=>stepZoom(1.5);reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
@@ -1244,14 +1449,13 @@ async function openHosted(){
  let unova=null,unovaRows=[],otherRows=[],other=null,failures=new Set(),pending=0,disposed=false;
  const searchController=new AbortController();
  const alive=()=>id===sequence&&!disposed;
- const signal=()=>AbortSignal.any([searchController.signal,AbortSignal.timeout(30000)]);
  async function getCatalog(){
-  if(!unova)unova=(async()=>{
-   if(client)return client.initial(signal());
-   const res=await fetch('/api/unova-map/v122/catalog',{credentials:'same-origin',redirect:'error',signal:signal()});
+  if(!unova)unova=V5MapRequest.withDeadline(searchController.signal,30000,async signal=>{
+   if(client)return client.initial(signal);
+   const res=await fetch('/api/unova-map/v122/catalog',{credentials:'same-origin',redirect:'error',signal});
    if(!res.ok)throw Error('Map unavailable');
    return readUnovaHostedCatalog(res);
-  })().catch(err=>{unova=null;throw err});
+  }).catch(err=>{unova=null;throw err});
   return unova;
  }
  async function enterUnova(name){
@@ -1260,7 +1464,7 @@ async function openHosted(){
   const request=new AbortController();controller?.abort();controller=request;
   status.textContent='Opening Unova…';
   try{
-   const [catalog,guideTargets]=await Promise.all([getCatalog(),loadGuideTargets('Unova',name,AbortSignal.any([request.signal,AbortSignal.timeout(30000)]))]);
+   const [catalog,guideTargets]=await Promise.all([getCatalog(),V5MapRequest.withDeadline(request.signal,30000,signal=>loadGuideTargets('Unova',name,signal))]);
    if(!alive()||request.signal.aborted||controller!==request)return;
    controller=null;
    const next=beginLoad('Opening Unova…');
@@ -1291,7 +1495,7 @@ async function openHosted(){
   }
   if(!unovaRows.length)track('unova',getCatalog().then(c=>{unovaRows=c.areas.map(a=>({region:'Unova',name:a.name}))}));
   if(api&&!other){
-   other=api.createClient(fetch).places(signal()).then(rows=>{otherRows=rows}).catch(e=>{other=null;throw e});
+   other=V5MapRequest.withDeadline(searchController.signal,30000,signal=>api.createClient(fetch).places(signal)).then(rows=>{otherRows=rows}).catch(e=>{other=null;throw e});
    track('regional',other);
   }
   drawResults();

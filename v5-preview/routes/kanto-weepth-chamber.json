@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:weepth-chamber",
+  "region": "Kanto",
+  "name": "Weepth Chamber",
+  "source": {
+    "title": "PokeMMO Unown location listings and historical Tanoby Chambers event",
+    "url": "https://www.pikammo.fr/Pokemmo/en/locations/weepth-chamber",
+    "reviewed": "2026-12-30",
+    "license": "PikaMMO original text CC BY 4.0 per legal notice; forum and original-game references cited for facts only. No copied prose or artwork.",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Independent chamber identities, historical puzzle and surrounding-area references only; no map geometry, encounter percentages or current access inferred.",
+    "authority": "Community encounter reference and historical player event; original-game geography only as secondary context",
+    "additionalSources": [
+      "https://www.pikammo.fr/Pokemmo/pokedex/unown",
+      "https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/",
+      "https://forums.pokemmo.com/index.php?%2Ftopic%2F96467-alphabet-soup-thursday-june-20th%2F=&comment=1608938&do=findComment",
+      "https://bulbapedia.bulbagarden.net/wiki/Tanoby_Chambers",
+      "https://www.pikammo.fr/en/mentions-legales"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://www.pikammo.fr/Pokemmo/en/locations/weepth-chamber",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Tanoby Ruins",
+      "direction": "chamber exit",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/",
+      "note": "Historical PokeMMO event names this chamber; original-game reference places it in Tanoby Ruins. Exact doorway, terrain and current entry requirements unverified."
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "One of seven Tanoby chambers. Historical PokeMMO reports describe a Strength boulder puzzle in Tanoby Key, Sevault Canyon, to enable Unown encounters; that is not proof of current access or verified walking tiles.",
+    "Retains dated Unown encounter references without inferring aggregate form rates or current availability."
+  ],
+  "coverage": {
+    "items": "No current chamber item pickups independently verified.",
+    "trainers": "No current chamber trainer roster independently verified."
+  }
+}

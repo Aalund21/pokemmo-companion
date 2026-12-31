@@ -5,7 +5,7 @@ function makeTargetIndex(routes,key){
  if(!Array.isArray(routes)||typeof key!=='function')throw Error('Invalid target catalog');
  const nodes=new Map();
  function add(region,area){const id=key(region,area);if(!nodes.has(id))nodes.set(id,{id,region,area});}
- for(const r of routes){add(r.region,r.name);for(const c of r.connections||[])add(r.region,c.name)}
+ for(const r of routes){add(r.region,r.name);for(const c of r.connections||[])if(c.referenceOnly!==true)add(r.region,c.name)}
  function resolve(region,area){if(typeof region!=='string'||typeof area!=='string'||!region.trim()||!area.trim())return null;try{return nodes.get(key(region,area))||null}catch{return null}}
  function grouped(rows){
   const matched=new Map(),unmatched=new Map();

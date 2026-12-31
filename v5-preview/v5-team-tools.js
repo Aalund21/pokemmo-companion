@@ -49,9 +49,26 @@ function opponentCoverage(slots,species,moves,filters={}){
 }
 function teammateCandidates(slots,species,moves,{tier='',obtainable=true,ownedIds=null}={}){
  const b=coverage(slots,species,moves),gaps=b.defense.filter(x=>x.weak>0&&!x.resist&&!x.immune),existing=new Set(slots.filter(Boolean).map(x=>x.speciesId)),mv=new Map(moves.map(m=>[m.id,m])),rows=[];
- for(const p of species){if(existing.has(p.id)||obtainable&&p.obtainable!==true||tier&&!(p.tiers||[]).includes(tier)||ownedIds&&!ownedIds.includes(p.id)||!Array.isArray(p.types)||!p.types.length||p.types.length>2||p.types.some(t=>!D.types.includes(t)))continue;const patches=gaps.filter(x=>D.match(x.type,p.types)<1).map(x=>x.type),worsens=gaps.filter(x=>D.match(x.type,p.types)>1).map(x=>x.type);
- const available=new Set((p.moves||[]).map(x=>x.id)),learned=[...available].map(id=>mv.get(id)).filter(m=>m&&['Physical','Special'].includes(m.skill_damage_type)&&m.base_power>0&&D.types.includes(m.type)),uncovered=b.uncovered.slice(),chosen=[];while(chosen.length<4&&uncovered.length){let best=null;for(const m of learned){if(chosen.some(x=>x.id===m.id))continue;const covers=uncovered.filter(t=>D.match(m.type,[t])>1);if(covers.length&&(!best||covers.length>best.covers.length||covers.length===best.covers.length&&m.base_power>best.move.base_power))best={move:m,covers}}if(!best)break;chosen.push(best.move);for(const x of best.covers)uncovered.splice(uncovered.indexOf(x),1)}
- const covers=b.uncovered.filter(x=>!uncovered.includes(x));rows.push({id:p.id,name:p.name,types:p.types,patches,worsens,covers,moveIds:chosen.map(x=>x.id),moves:chosen.map(x=>x.name),score:patches.length*3+covers.length-worsens.length*2})}
+ // Type-chart results depend on types, not the individual species or move.
+ // Cache within a recommendation only, retaining learnset order and move-power tie breaks.
+ const defenseProfiles=new Map(),attackProfiles=new Map();
+ const defenseProfile=types=>{
+  const key=[...new Set(types)].sort().join('/');
+  if(!defenseProfiles.has(key)){const patches=[],worsens=[];for(const {type} of gaps){const value=D.match(type,types);if(value<1)patches.push(type);else if(value>1)worsens.push(type)}defenseProfiles.set(key,{patches,worsens})}
+  return defenseProfiles.get(key);
+ };
+ const attackProfile=type=>{
+  if(!attackProfiles.has(type))attackProfiles.set(type,new Set(b.uncovered.filter(t=>D.match(type,[t])>1)));
+  return attackProfiles.get(type);
+ };
+ for(const p of species){
+  if(existing.has(p.id)||obtainable&&p.obtainable!==true||tier&&!(p.tiers||[]).includes(tier)||ownedIds&&!ownedIds.includes(p.id)||!Array.isArray(p.types)||!p.types.length||p.types.length>2||p.types.some(t=>!D.types.includes(t)))continue;
+  const profile=defenseProfile(p.types),patches=profile.patches.slice(),worsens=profile.worsens.slice();
+  const available=new Set((p.moves||[]).map(x=>x.id)),learned=[...available].map(id=>mv.get(id)).filter(m=>m&&['Physical','Special'].includes(m.skill_damage_type)&&m.base_power>0&&D.types.includes(m.type)).map(move=>({move,coverage:attackProfile(move.type)}));
+  const uncovered=b.uncovered.slice(),chosen=[];
+  while(chosen.length<4&&uncovered.length){let best=null;for(const {move,coverage} of learned){if(chosen.some(x=>x.id===move.id))continue;const covers=uncovered.filter(t=>coverage.has(t));if(covers.length&&(!best||covers.length>best.covers.length||covers.length===best.covers.length&&move.base_power>best.move.base_power))best={move,covers}}if(!best)break;chosen.push(best.move);for(const x of best.covers)uncovered.splice(uncovered.indexOf(x),1)}
+  const covers=b.uncovered.filter(x=>!uncovered.includes(x));rows.push({id:p.id,name:p.name,types:p.types,patches,worsens,covers,moveIds:chosen.map(x=>x.id),moves:chosen.map(x=>x.name),score:patches.length*3+covers.length-worsens.length*2})
+ }
  rows.sort((a,b)=>b.score-a.score||b.patches.length-a.patches.length||b.covers.length-a.covers.length||a.id-b.id);return {rows:rows.slice(0,20),considered:rows.length,gaps:gaps.map(x=>x.type)};
 }
 // Compare individual owned replacements using only the imported moves, not hypothetical learnsets.
@@ -77,29 +94,62 @@ function ownedPartySwaps(records,species,moves,{cap=null,consumedIds=[],reserved
   storage.push(model(p));
  }
  if(party.length>6)throw Error('Imported party has more than six unique Pokémon; refresh the snapshot');
- const evaluate=team=>{
-  const active=team.filter(p=>!p.aboveCap&&Number.isInteger(p.level)&&p.level>=1&&p.level<=100),unknown=active.filter(p=>!p.types.length).length;
-  const gaps=D.types.filter(t=>active.some(p=>p.types.length&&D.match(t,p.types)>1)&&!active.some(p=>p.types.length&&D.match(t,p.types)<1));
-  const noNeutral=D.types.filter(t=>!active.some(p=>p.attackTypes.some(a=>D.match(a,[t])>=1)));
-  const noSuper=D.types.filter(t=>!active.some(p=>p.attackTypes.some(a=>D.match(a,[t])>1)));
-  return {gaps,noNeutral,noSuper,unknown,above:team.filter(p=>p.aboveCap).length};
+ // Compute each distinct defensive and known-move type profile once per
+ // review. OR-ing flags preserves the original any-member coverage rules.
+ const weak=1,resist=2,neutralHit=4,superHit=8,defenseCache=new Map(),attackCache=new Map();
+ const cached=(cache,types,build)=>{
+  const key=JSON.stringify([...new Set(types)].sort());
+  if(!cache.has(key))cache.set(key,D.types.map(t=>build(t,types)));
+  return cache.get(key);
  };
- const base=evaluate(party),slots=party.map((p,i)=>({index:i,member:p}));if(party.length<6)slots.push({index:party.length,member:null});
+ const addMember=(summary,p)=>{
+  if(p.aboveCap)summary.above++;
+  if(p.aboveCap||!Number.isInteger(p.level)||p.level<1||p.level>100)return;
+  if(!p.types.length)summary.unknown++;
+  const defense=cached(defenseCache,p.types,(t,types)=>{
+   if(!types.length)return 0;
+   const m=D.match(t,types);return m>1?weak:m<1?resist:0;
+  });
+  const attack=cached(attackCache,p.attackTypes,(t,types)=>{
+   const best=Math.max(0,...types.map(a=>D.match(a,[t])));
+   return best>1?neutralHit|superHit:best>=1?neutralHit:0;
+  });
+  for(let i=0;i<D.types.length;i++)summary.flags[i]|=defense[i]|attack[i];
+ };
+ const summarize=team=>{
+  const result={flags:D.types.map(()=>0),unknown:0,above:0};
+  for(const p of team)addMember(result,p);
+  return result;
+ };
+ const evaluate=({flags,unknown,above})=>({
+  gaps:D.types.filter((_,i)=>(flags[i]&weak)&&!(flags[i]&resist)),
+  noNeutral:D.types.filter((_,i)=>!(flags[i]&neutralHit)),
+  noSuper:D.types.filter((_,i)=>!(flags[i]&superHit)),unknown,above
+ });
+ const base=evaluate(summarize(party)),slots=party.map((p,i)=>({index:i,member:p}));if(party.length<6)slots.push({index:party.length,member:null});
  if(slot!==null&&(!Number.isInteger(slot)||!slots.some(x=>x.index===slot)))throw Error('Choose an existing party slot or empty slot');
- const rows=[];for(const p of storage)for(const x of slots){if(slot!==null&&slot!==x.index)continue;
-  const next=party.slice();next[x.index]=p;const q=evaluate(next),delta=(a,b)=>a.filter(t=>!b.includes(t)),patched=delta(base.gaps,q.gaps),newGaps=delta(q.gaps,base.gaps),offense=delta(base.noSuper,q.noSuper),lostOffense=delta(q.noSuper,base.noSuper),neutral=delta(base.noNeutral,q.noNeutral),lostNeutral=delta(q.noNeutral,base.noNeutral);
+ const selectedSlots=slots.filter(x=>slot===null||slot===x.index).map(x=>({...x,summary:summarize(party.filter((_,i)=>i!==x.index))}));
+ const rows=[];for(const p of storage)for(const x of selectedSlots){
+  const summary={...x.summary,flags:x.summary.flags.slice()};addMember(summary,p);
+  const q=evaluate(summary),delta=(a,b)=>a.filter(t=>!b.includes(t)),patched=delta(base.gaps,q.gaps),newGaps=delta(q.gaps,base.gaps),offense=delta(base.noSuper,q.noSuper),lostOffense=delta(q.noSuper,base.noSuper),neutral=delta(base.noNeutral,q.noNeutral),lostNeutral=delta(q.noNeutral,base.noNeutral);
   rows.push({candidate:p,slot:x.index,outgoing:x.member,patched,newGaps,offense,lostOffense,neutral,lostNeutral,after:q,score:4*(base.above-q.above)+3*(patched.length-newGaps.length)+2*(neutral.length-lostNeutral.length)+offense.length-lostOffense.length});
  }
  rows.sort((a,b)=>b.score-a.score||b.candidate.level-a.candidate.level||a.candidate.id.localeCompare(b.candidate.id)||a.slot-b.slot);
  return {party,base,rows:rows.slice(0,100),considered:storage.length,comparisons:rows.length,excluded,cap,notice:'Type-only comparison using imported individual moves. Above-cap party members are excluded from coverage; unknown cap means eligibility is unverified. No live data, battle predictions, move purchases, EV training or party changes. Reserved breeding parents and consumed records are excluded; protected Pokémon may be used for battles.'};
 }
 // Individual counter review. Opponent stats are explicitly hypothetical, never inferred from a trainer listing.
-function ownedTrainerCounters(trainer,starter,records,species,moves,P,{cap=null,consumedIds=[],reservedIds=[],scenario=false,partyOnly=false,candidateLimit=20}={}){
+function prepareOwnedCounterPool(trainer,starter,records,species,moves,P,{cap=null,consumedIds=[],reservedIds=[],scenario=false,partyOnly=false,candidateLimit=20}={},collectStats=true,reusePool=null){
  if(!Number.isInteger(candidateLimit)||candidateLimit<1||candidateLimit>480)throw Error('Invalid candidate limit');
  if(cap!==null&&(!Number.isInteger(cap)||cap<1||cap>100))throw Error('Confirm regional cap');
  if(!Array.isArray(records)||records.length>20000)throw Error('Invalid imported roster');
- const base=trainerPreparation(trainer,starter,[],species,moves);if(base.specialFormat)return {rows:[],requiresStarter:false,rosterIssue:base.rosterIssue,specialFormat:true,cap,excluded:{consumed:0,reserved:0,cap:0,reference:0,invalid:0},considered:0,scenario:false,notice:base.rosterIssue};
- const by=new Map(species.map(p=>[p.id,p])),mv=new Map(moves.map(m=>[m.id,m])),used=new Set(consumedIds),reserved=new Set(reservedIds),seen=new Set(),pool=[],excluded={consumed:0,reserved:0,cap:0,reference:0,invalid:0};
+ const base=trainerPreparation(trainer,starter,[],species,moves);if(base.specialFormat)return {special:{rows:[],requiresStarter:false,rosterIssue:base.rosterIssue,specialFormat:true,cap,excluded:{consumed:0,reserved:0,cap:0,reference:0,invalid:0},considered:0,scenario:false,notice:base.rosterIssue}};
+ const options={cap,consumedIds,reservedIds,partyOnly};
+ const data=reusePool?reusePool(options):collectOwnedCounterPool(records,species,moves,P,options,collectStats);
+ return {base,...data,cap,scenario,candidateLimit};
+}
+// Eligibility, known moves and owned stats depend on the roster, not the opponent.
+function collectOwnedCounterPool(records,species,moves,P,{cap,consumedIds,reservedIds,partyOnly},collectStats){
+const by=new Map(species.map(p=>[p.id,p])),mv=new Map(moves.map(m=>[m.id,m])),used=new Set(consumedIds),reserved=new Set(reservedIds),seen=new Set(),pool=[],excluded={consumed:0,reserved:0,cap:0,reference:0,invalid:0};
  for(const p of records){
   if(typeof p.object_id!=='string'||!p.object_id||seen.has(p.object_id))continue;seen.add(p.object_id);
   if(partyOnly&&p.location!=='party'&&!list(p.locations).includes('party'))continue;
@@ -109,9 +159,14 @@ function ownedTrainerCounters(trainer,starter,records,species,moves,P,{cap=null,
   if(cap!==null&&p.level>cap){excluded.cap++;continue}
   const spec=by.get(p.species_id);if(p.form_id!==0||!spec?.types?.length||spec.types.length>2||spec.types.some(x=>!D.types.includes(x))){excluded.reference++;continue}
   const known=[...new Set(list(p.moves).map(x=>x.move_id))].slice(0,4).map(id=>mv.get(id)).filter(m=>m&&['Physical','Special'].includes(m.skill_damage_type)&&Number.isInteger(m.base_power)&&m.base_power>0&&m.base_power<=1000&&D.types.includes(m.type));
-  let stats=null,projected=null;try{stats=P.calculatedStats(spec,{level:p.level,iv:p.iv,ev:p.ev,nature:p.nature_name}).stats;if(cap!==null)projected=P.calculatedStats(spec,{level:cap,iv:p.iv,ev:p.ev,nature:p.nature_name}).stats}catch{}
+  let stats=null,projected=null;if(collectStats)try{stats=P.calculatedStats(spec,{level:p.level,iv:p.iv,ev:p.ev,nature:p.nature_name}).stats;if(cap!==null)projected=P.calculatedStats(spec,{level:cap,iv:p.iv,ev:p.ev,nature:p.nature_name}).stats}catch{}
   pool.push({p,spec,known,stats,projected,inParty:p.location==='party'||list(p.locations).includes('party')});
  }
+ return {by,pool,excluded};
+}
+function rankOwnedCounterPool(prepared,P,pool=prepared.pool,candidateLimit=prepared.candidateLimit){
+ if(prepared.special)return prepared.special;
+ const {base,by,excluded,cap,scenario}=prepared;
  const rows=base.rows.map(o=>{
   if(o.status!=='Reference type matchup')return {...o,candidates:[],considered:0};
   let target=null;if(scenario&&Number.isInteger(o.level)&&o.level>=1&&o.level<=100)try{target=P.calculatedStats(by.get(o.speciesId),{level:o.level,iv:Array(6).fill(15),ev:Array(6).fill(0),nature:'Hardy'}).stats}catch{}
@@ -126,20 +181,45 @@ function ownedTrainerCounters(trainer,starter,records,species,moves,P,{cap=null,
  });
  return {rows,requiresStarter:base.requiresStarter,cap,excluded,considered:pool.length,scenario,notice:'Source-listed opponent species and level only. Type comparisons use already known moves and opposing species types, not actual opposing attacks. Optional damage scenario assumes opponent 15 IVs in every stat, zero EVs, neutral Hardy nature, no held items, abilities, weather, critical hits or other modifiers. Listed move power is treated as fixed; special move mechanics are not modeled. This is not a battle simulation or win prediction.'};
 }
+function ownedTrainerCounters(trainer,starter,records,species,moves,P,opts={}){
+ return rankOwnedCounterPool(prepareOwnedCounterPool(trainer,starter,records,species,moves,P,opts),P);
+}
+// The type-only trainer team suggestion uses the same eligible pool for both
+// passes. Detailed numerical stats are not consumed by the resulting team.
+function suggestOwnedCounterTeam(trainer,starter,records,species,moves,P,{cap=null,consumedIds=[],reservedIds=[],partyOnly=false,size=6}={}){
+ const prepared=prepareOwnedCounterPool(trainer,starter,records,species,moves,P,{cap,consumedIds,reservedIds,partyOnly},false);
+ const initial=rankOwnedCounterPool(prepared,P),ids=new Set(initial.rows.flatMap(o=>o.candidates.map(c=>c.id)));
+ const pool=prepared.pool?.filter(x=>ids.has(x.p.object_id));
+ const ranked=rankOwnedCounterPool(prepared,P,pool,Math.min(480,Math.max(1,ids.size)));
+ return suggestCounterTeam(ranked,{size,partyOnly});
+}
 // Build a bounded team recommendation from ranked individual counter lists.
 function suggestCounterTeam(review,{size=6,partyOnly=false,resilience=false,fixedIds=null}={}){
  if(!Number.isInteger(size)||size<1||size>6||!Array.isArray(review?.rows)||review.rows.length>48)throw Error('Choose up to six team members and a supported opposing roster');
  const known=review.rows.map((o,i)=>({o,i})).filter(x=>x.o.status==='Reference type matchup'),pool=new Map();
  for(const {o,i} of known)for(const c of o.candidates||[]){if(partyOnly&&!c.inParty)continue;if(!pool.has(c.id))pool.set(c.id,{id:c.id,name:c.name,level:c.level,inParty:c.inParty,types:c.types,matches:new Map()});pool.get(c.id).matches.set(i,c)}
  const quality=c=>{const t=c?.best?.type??0;return t>1?3:t===1?2:t>0?1:0};
- const score=team=>known.reduce((z,{i})=>{const rows=team.map(p=>p.matches.get(i)).filter(Boolean),q=Math.max(0,...rows.map(quality)),safe=rows.some(c=>quality(c)>=2&&c.incoming<=1);return z+q*10+(safe?3:0)+(resilience&&rows.filter(c=>quality(c)>=2).length>=2?5:0)},0);
+ // Score only the change contributed by a candidate. The state is local
+ // to this recommendation and updated only when a member is selected.
+ const coverage=new Map(known.map(({i})=>[i,{quality:0,safe:false,neutral:0}]));
+ const gainFor=(p,update=false)=>{
+  let gain=0;
+  for(const [i,c] of p.matches){
+   const state=coverage.get(i),q=quality(c),safe=q>=2&&c.incoming<=1;
+   gain+=Math.max(0,q-state.quality)*10;
+   if(safe&&!state.safe)gain+=3;
+   if(resilience&&q>=2&&state.neutral===1)gain+=5;
+   if(update){state.quality=Math.max(state.quality,q);state.safe=state.safe||safe;if(q>=2)state.neutral++;}
+  }
+  return gain;
+ };
  const chosen=[];let current=0;
  if(fixedIds!==null){
   if(!Array.isArray(fixedIds)||!fixedIds.length||fixedIds.length>size||new Set(fixedIds).size!==fixedIds.length||fixedIds.some(id=>typeof id!=='string'||!id))throw Error('Invalid locked league roster');
-  for(const id of fixedIds){const p=pool.get(id);if(!p)throw Error('Locked individual unavailable; review imported roster before continuing');chosen.push(p)}current=score(chosen);
+  for(const id of fixedIds){const p=pool.get(id);if(!p)throw Error('Locked individual unavailable; review imported roster before continuing');chosen.push(p);current+=gainFor(p,true)}
  }
- while(fixedIds===null&&chosen.length<size){let best=null;for(const c of pool.values()){if(chosen.some(x=>x.id===c.id))continue;const value=score([...chosen,c]),gain=value-current;if(gain<=0)continue;if(!best||gain>best.gain||gain===best.gain&&(Number(c.inParty)>Number(best.c.inParty)||c.inParty===best.c.inParty&&(c.level>best.c.level||c.level===best.c.level&&c.id.localeCompare(best.c.id)<0)))best={c,gain,value}}
-  if(!best)break;chosen.push(best.c);current=best.value;
+ while(fixedIds===null&&chosen.length<size){let best=null;for(const c of pool.values()){if(chosen.some(x=>x.id===c.id))continue;const gain=gainFor(c);if(gain<=0)continue;if(!best||gain>best.gain||gain===best.gain&&(Number(c.inParty)>Number(best.c.inParty)||c.inParty===best.c.inParty&&(c.level>best.c.level||c.level===best.c.level&&c.id.localeCompare(best.c.id)<0)))best={c,gain}}
+  if(!best)break;chosen.push(best.c);current+=gainFor(best.c,true);
  }
  const rows=review.rows.map((o,i)=>{const options=chosen.flatMap(p=>{const c=p.matches.get(i);return c&&quality(c)>0?[{id:c.id,name:c.name,level:c.level,inParty:c.inParty,incoming:c.incoming,move:c.best,hits:c.hits||[]}]:[]}).sort((a,b)=>b.move.type-a.move.type||a.incoming-b.incoming||Number(b.inParty)-Number(a.inParty));
   return {index:i,name:o.name,level:o.level,status:o.status!=='Reference type matchup'?'Opponent unresolved':options.some(x=>x.move.type>1)?'Super-effective known move':options.some(x=>x.move.type===1)?'Neutral known move':options.length?'Resisted moves only':'No confirmed damaging move',options};
@@ -577,8 +657,15 @@ function leagueTeam(stages,starter,records,species,moves,P,opts={}){
  if(!Array.isArray(stages)||stages.length<1||stages.length>8)throw Error('Choose a bounded league segment');
  const fixed=opts.fixedIds??null;
  if(fixed!==null&&(!Array.isArray(fixed)||!fixed.length||fixed.length>6||new Set(fixed).size!==fixed.length||fixed.some(id=>typeof id!=='string'||!id)))throw Error('Invalid locked league roster');
- const first=fixed===null?stages.map(x=>x.trainer?ownedTrainerCounters(x.trainer,starter&&x.trainer.teamVariants?.length?starter:'',records,species,moves,P,{...opts,candidateLimit:10}):null):[],ids=new Set(fixed??first.flatMap(q=>q?.rows.flatMap(o=>o.candidates.map(c=>c.id))||[])),shortlist=records.filter(p=>ids.has(p.object_id));
- const all=stages.map(x=>x.trainer?ownedTrainerCounters(x.trainer,starter&&x.trainer.teamVariants?.length?starter:'',shortlist,species,moves,P,{...opts,candidateLimit:Math.max(1,Math.min(480,ids.size))}):null);
+ // Each pass prepares its roster once, lazily after trainer/option validation.
+ // Stats are useful only for an explicit numerical scenario; never cache across runs.
+ const reviewStages=(roster,candidateLimit)=>{
+  let shared;
+  const reusePool=options=>shared??=collectOwnedCounterPool(roster,species,moves,P,options,!!opts.scenario);
+  return stages.map(x=>x.trainer?rankOwnedCounterPool(prepareOwnedCounterPool(x.trainer,starter&&x.trainer.teamVariants?.length?starter:'',roster,species,moves,P,{...opts,candidateLimit},!!opts.scenario,reusePool),P):null);
+ };
+ const first=fixed===null?reviewStages(records,10):[],ids=new Set(fixed??first.flatMap(q=>q?.rows.flatMap(o=>o.candidates.map(c=>c.id))||[])),shortlist=records.filter(p=>ids.has(p.object_id));
+ const all=reviewStages(shortlist,Math.max(1,Math.min(480,ids.size)));
  const rows=all.flatMap((q,i)=>q?.rows.length?q.rows.map(o=>({...o,stage:i})): [{name:null,level:null,status:'Opponent roster missing',candidates:[],stage:i}]);
  const result=suggestCounterTeam({rows,cap:opts.cap??null},{size:opts.size??6,partyOnly:opts.partyOnly===true,resilience:true,fixedIds:fixed});
  const battles=stages.map((s,i)=>{const members=result.rows.filter((_,j)=>rows[j].stage===i),unresolved=members.filter(x=>x.status==='Opponent unresolved').length;return {id:s.id,name:s.name,rows:members,unresolved,neutral:members.filter(x=>['Super-effective known move','Neutral known move'].includes(x.status)).length,backupGaps:members.filter(x=>x.options.filter(y=>y.move.type>=1).length<2).length}});
@@ -885,6 +972,6 @@ function trainerPreparation(trainer,starter,slots,species,moves){
  });
  return {rows,requiresStarter:variants.length>0&&!chosen,rosterIssue:reason,known:rows.filter(r=>r.status==='Reference type matchup').length,unknown:rows.filter(r=>r.status!=='Reference type matchup').length,teamSize:base.members.length};
 }
-return {specialTrainerFormat,leagueStarterScope,leagueContextKey,storyBattleScope,doublesDamageReference,battleRulesRevision,battleRules,battleDiscrepancyPatterns,battleControlPlan,battleReplayAudit,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
+return {specialTrainerFormat,leagueStarterScope,leagueContextKey,storyBattleScope,doublesDamageReference,battleRulesRevision,battleRules,battleDiscrepancyPatterns,battleControlPlan,battleReplayAudit,battleEvidenceReplay,battleEvidenceContext,battleEvidenceReview,battleEvidenceGroups,battleHPObservation,leagueAfterAttack,leagueMultiHitScenario,leagueSetupMoves,leagueSetupScenario,battleStageMultiplier,leagueDamageScenario,abilityOffense,abilityDefense,leagueAbilityReview,leagueHeldReview,leagueCheckpoint,leagueCheckpointRestore,leagueCheckpointHistory,leagueStatuses,leagueCures,leagueHPInventory,leaguePPInventory,leagueRosterLock,leagueResourceRoute,leagueHPBudget,leaguePPBudget,leagueStages,leagueTeam,leagueAttempt,suggestCounterTeam,suggestOwnedCounterTeam,ownedTrainerCounters,ownedPartySwaps,search,coverage,opponentCoverage,teammateCandidates,trainerPreparation};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-detail.js'):V5DexDetail);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TeamTools;

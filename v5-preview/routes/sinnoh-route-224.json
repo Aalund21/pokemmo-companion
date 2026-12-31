@@ -27,7 +27,9 @@
     {
       "name": "Seabreak Path",
       "direction": "north; availability unverified",
-      "requires": null
+      "requires": null,
+      "referenceOnly": true,
+      "note": "The northern event destination is listed; current PokeMMO access is not established."
     }
   ],
   "items": [

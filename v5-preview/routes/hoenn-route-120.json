@@ -32,7 +32,9 @@
     {
       "name": "Ancient Tomb",
       "direction": "side path",
-      "requires": null
+      "requires": null,
+      "referenceOnly": true,
+      "note": "The source lists the side landmark, but current interior access is not established."
     },
     {
       "name": "Scorched Slab",

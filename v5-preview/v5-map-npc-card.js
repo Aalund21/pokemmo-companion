@@ -241,6 +241,14 @@ function regionalInteractionCandidate(m,ref){
  if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||(!Number.isInteger(m.script)&&m.script!=='unresolved'))return null;
  const link=ref?.mapInteractionLinks?.[m.sectionId+':'+m.key];
  if(link?.kind!=='interaction'||link.script!==m.script||!Array.isArray(link.giftIds)||(!link.giftIds.length&&!link.trainerId&&!link.npcId&&!link.tradeId&&!link.shopName)||!Array.isArray(ref.gifts))return null;
+ // Johto's shared League room identity must be carried from the verified
+ // directory and exact native actor, not inferred by a generic trainer name
+ // or by falling back to an area with the same display name.
+ if(link.johtoFinaleReference===true||m.referenceJohtoFinale===true||johtoFinaleCardSlot(ref.region,m.sectionId,m.key)){
+  const exact=johtoFinaleMapReference(ref.region,m.sectionId,m),trainer=johtoFinaleTrainerIdentity(ref,link.trainerId);
+  if(!exact||trainer!==exact||m.johtoFinaleScope!==true||link.johtoFinaleReference!==true||link.name!==exact.name||link.source!==exact.source||link.giftIds.length||link.npcId||link.tradeId||link.shopName)return null;
+ }
+
  let npc=null,tradeRef=null,shops=[];
  if(link.npcId){
   if(m.referenceNpc!==true||link.trainerId||link.giftIds.length||link.shopName||!Array.isArray(ref.npcs))return null;
@@ -451,6 +459,35 @@ function parseGuideObjective(raw){
  if(typeof raw!=='string'||raw.length>500)return null;
  try{const a=JSON.parse(raw);return Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&a[0].length<=160&&['items','trainers','npcs','exits','rooms'].includes(a[1])&&typeof a[2]==='string'&&a[2].length>0&&a[2].length<=200&&JSON.stringify(a)===raw?a:null}catch{return null}
 }
+// Guidance Chamber has a distinct native map name but its five pickups
+// retain the exact canonical Mistralton Cave keys (not duplicate objectives).
+const guidanceChamberSpecs=Object.freeze({revive:['335:actor:3',7102,'item','Revive'],dusk:['335:actor:4',7101,'item','Dusk Stone'],rare:['335:actor:5',7103,'item','Rare Candy'],carbos:['335:interactable:0',8155,'hidden','Carbos'],'great-guidance':['335:interactable:1',8059,'hidden','Great Ball']});
+function guidanceChamberRow(item,id){
+ const spec=Object.hasOwn(guidanceChamberSpecs,id)&&guidanceChamberSpecs[id];
+ return !!spec&&!!item&&item.id===id&&item.floor==='Guidance Chamber'&&item.kind===spec[2]&&item.name===spec[3]&&!item.repeat&&!item.choiceGroup&&!item.identityUnknown&&!item.stageUnresolved&&!item.reportedUnavailable&&!item.derived;
+}
+// Strict identity lookup for a Wiki-selected trainer, item or NPC, including when
+// no native map is available. Never use name/floor fuzzy matching.
+function wikiMapRecord(ref,raw,region,area){
+ const goal=parseGuideObjective(raw);
+ if(!goal||!['items','trainers','npcs'].includes(goal[1])||ref?.region!==region||(ref.routeId||ref.id)!==goal[0])return null;
+ const chamber=region==='Unova'&&area==='Guidance Chamber'&&ref.requestedArea===area&&(ref.area||ref.name)==='Mistralton Cave'&&goal[0]==='unova:mistralton-cave'&&goal[1]==='items';
+ if(!chamber&&(ref.area||ref.name)!==area)return null;
+ if(ref.requestedArea&&ref.requestedArea!==area)return null;
+ const rows=goal[1]==='trainers'?ref.trainers:goal[1]==='npcs'?ref.npcs:(Array.isArray(ref.items)?ref.items:[...(ref.collectibles||[]),...(ref.gifts||[])]);
+ const hits=Array.isArray(rows)?rows.filter(x=>x?.id===goal[2]):[];
+ if(hits.length!==1||typeof hits[0].name!=='string')return null;
+ const r=hits[0];
+ if(chamber&&!guidanceChamberRow(r,goal[2]))return null;
+ if(goal[1]==='items'&&(r.identityUnknown||r.reportedUnavailable===true||r.stageUnresolved||r.derived===true||!r.name.trim()||[...(ref.trainers||[]),...(ref.npcs||[])].some(x=>x?.id===goal[2])))return null;
+ if(goal[1]==='npcs'&&(r.derived===true||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable===true||!r.name.trim()||typeof r.source!=='string'||!r.source.startsWith('https://')||[...(ref.items||[]),...(ref.collectibles||[]),...(ref.gifts||[]),...(ref.trainers||[])].some(x=>x?.id===goal[2])))return null;
+ return {name:r.name,floor:typeof r.floor==='string'?r.floor:'',location:typeof r.location==='string'?r.location:''};
+}
+function wikiMapDescriptor(ref,raw,region,area){
+ if(!wikiMapRecord(ref,raw,region,area))return null;
+ const d=guideObjectiveDescriptor(ref,raw);
+ return d&&!(parseGuideObjective(raw)[1]==='npcs'&&(d.sharedMembers||d.sharedGuideTarget))?d:null;
+}
 // Original named story scenes with moving/staged actors. Their recorded
 // object tiles are NOT the interaction position. Open the reviewed room
 // without a destination pin, path, active-state inference or progress credit.
@@ -499,8 +536,8 @@ const reviewedFloorGroups=Object.freeze([
  {"routeId":"hoenn:magma-hideout","region":"Hoenn","area":"Magma Hideout","section":"24_91","group":"Magma Hideout","label":"Magma Hideout · 4F","room":"reviewed-battles-24-91","source":"https://pokemmo.shoutwiki.com/wiki/Magma_Hideout","trainers":[{"id":"npc:hoenn:magma-hideout:team-magma-grunt-14","name":"Team Magma Grunt","floor":"B4F","source":null},{"id":"npc:hoenn:magma-hideout:team-magma-grunt-15","name":"Team Magma Grunt","floor":"B4F","source":null},{"id":"npc:hoenn:magma-hideout:team-magma-grunt-16","name":"Team Magma Grunt","floor":"B4F","source":null}],"roles":[{"key":"24_91:object1","script":"unresolved","npcId":"map-battle-role:bpee:24_91:object1","name":"Team Magma Grunt (original battle reference)","source":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/","roleKind":"Battle reference","location":"Magma Hideout · 4F"},{"key":"24_91:object2","script":"unresolved","npcId":"map-battle-role:bpee:24_91:object2","name":"Team Magma Grunt (original battle reference)","source":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/","roleKind":"Battle reference","location":"Magma Hideout · 4F"},{"key":"24_91:object3","script":"unresolved","npcId":"map-battle-role:bpee:24_91:object3","name":"Team Magma Grunt (original battle reference)","source":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/","roleKind":"Battle reference","location":"Magma Hideout · 4F"}],"itemAnchors":[{"id":"revive-7","section":"24_91","key":"object7","name":"Revive","floor":"B4F"}],"note":"Source labels this B4F; the Revive beside Tabitha identifies original 4F."},
  {"routeId":"hoenn:seafloor-cavern","region":"Hoenn","area":"Seafloor Cavern","section":"24_28","group":"Seafloor Cavern","label":"Seafloor Cavern · Room 1","room":"reviewed-battles-24-28","source":"https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern","trainers":[{"id":"npc:hoenn:seafloor-cavern:team-aqua-grunt-1","name":"Team Aqua Grunt","floor":"Room 1","source":null},{"id":"npc:hoenn:seafloor-cavern:team-aqua-grunt-2","name":"Team Aqua Grunt","floor":"Room 1","source":null}],"roles":[{"key":"24_28:object3","script":"unresolved","npcId":"map-battle-role:bpee:24_28:object3","name":"Team Aqua Grunt (original battle reference)","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","roleKind":"Battle reference","location":"Seafloor Cavern · Room 1"},{"key":"24_28:object4","script":"unresolved","npcId":"map-battle-role:bpee:24_28:object4","name":"Team Aqua Grunt (original battle reference)","source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/","roleKind":"Battle reference","location":"Seafloor Cavern · Room 1"}],"itemAnchors":[],"note":""}
 ]);
-const sharedStoryTrainerScenes=Object.freeze([{"routeId":"sinnoh:veilstone-city","region":"Sinnoh","area":"Veilstone City","source":"https://pokemmo.shoutwiki.com/wiki/Veilstone_City","room":"veilstone-dex-grunts-scene","section":"132","trainers":[{"id":"npc:sinnoh:veilstone-city:galactic-grunt-1","name":"Team Galactic Grunt"},{"id":"npc:sinnoh:veilstone-city:galactic-grunt-2","name":"Team Galactic Grunt"}]},{"routeId":"hoenn:mt-chimney","region":"Hoenn","area":"Mt. Chimney","source":"https://pokemmo.shoutwiki.com/wiki/Mt._Chimney","room":"chimney-grunts-scene","section":"24_12","trainers":[{"id":"npc:hoenn:mt-chimney:team-magma-grunt-a","name":"Team Magma Grunt A","floor":"First visit"},{"id":"npc:hoenn:mt-chimney:team-magma-grunt-b","name":"Team Magma Grunt B","floor":"First visit"}]},{"routeId":"sinnoh:spear-pillar","region":"Sinnoh","area":"Spear Pillar","source":"https://pokemmo.shoutwiki.com/wiki/Spear_Pillar","room":"spear-grunts-scene","section":"220","trainers":[{"id":"npc:sinnoh:spear-pillar:galactic-grunt-1","name":"Galactic Grunt 1"},{"id":"npc:sinnoh:spear-pillar:galactic-grunt-2","name":"Galactic Grunt 2"}]}]);
-const sharedStoryTrainerIndex=new Map(sharedStoryTrainerScenes.flatMap(s=>s.trainers.map(t=>[s.routeId+"|"+t.id,s])));
+const sharedStoryTrainerScenes=Object.freeze([{"routeId":"sinnoh:jubilife-city","region":"Sinnoh","area":"Jubilife City","source":"https://pokemmo.shoutwiki.com/wiki/Jubilife_City","room":"jubilife-galactic-scene","section":"3","trainers":[{"id":"npc:sinnoh:jubilife:grunt-1","name":"Galactic Grunt","location":"North city","notes":"Coal Badge story event"},{"id":"npc:sinnoh:jubilife:grunt-2","name":"Galactic Grunt","location":"North city","notes":"Coal Badge story event"}]},{"routeId":"sinnoh:veilstone-city","region":"Sinnoh","area":"Veilstone City","source":"https://pokemmo.shoutwiki.com/wiki/Veilstone_City","room":"veilstone-dex-grunts-scene","section":"132","trainers":[{"id":"npc:sinnoh:veilstone-city:galactic-grunt-1","name":"Team Galactic Grunt"},{"id":"npc:sinnoh:veilstone-city:galactic-grunt-2","name":"Team Galactic Grunt"}]},{"routeId":"hoenn:mt-chimney","region":"Hoenn","area":"Mt. Chimney","source":"https://pokemmo.shoutwiki.com/wiki/Mt._Chimney","room":"chimney-grunts-scene","section":"24_12","trainers":[{"id":"npc:hoenn:mt-chimney:team-magma-grunt-a","name":"Team Magma Grunt A","floor":"First visit"},{"id":"npc:hoenn:mt-chimney:team-magma-grunt-b","name":"Team Magma Grunt B","floor":"First visit"}]},{"routeId":"sinnoh:spear-pillar","region":"Sinnoh","area":"Spear Pillar","source":"https://pokemmo.shoutwiki.com/wiki/Spear_Pillar","room":"spear-grunts-scene","section":"220","trainers":[{"id":"npc:sinnoh:spear-pillar:galactic-grunt-1","name":"Galactic Grunt 1"},{"id":"npc:sinnoh:spear-pillar:galactic-grunt-2","name":"Galactic Grunt 2"}]}]);
+const sharedStoryTrainerIndex=new Map(sharedStoryTrainerScenes.filter(s=>s.routeId!=="sinnoh:jubilife-city").flatMap(s=>s.trainers.map(t=>[s.routeId+"|"+t.id,s])));
 const reviewedFloorRoomIndex=new Map(),reviewedFloorTrainerIndex=new Map();
 for(const s of reviewedFloorGroups){
  const key=s.routeId+'|'+s.room;
@@ -622,7 +659,11 @@ const guideRoomReferences=Object.freeze({
  // https://github.com/pret/pokeplatinum/blob/main/res/field/maps/jubilife_city/events.json
  // https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/
  "kanto:route-22|late-rival-scene":{"region":"Kanto","area":"Route 22","section":"3_41","group":"Route 22","label":"Route 22","roomOnly":true,"appearanceKey":"object0","appearanceScript":"unresolved","appearanceGraphics":72,"appearanceX":25,"appearanceZ":4,"appearanceName":"Rival Gary","appearanceMovement":10,"appearanceFlag":79,"message":"After the eighth badge, meet Gary in the northwest of Route 22. The earlier optional battle is separate; current trigger and walking tiles are unverified."},
- "sinnoh:jubilife-city|jubilife-galactic-scene":{"region":"Sinnoh","area":"Jubilife City","section":"3","group":"Jubilife City","label":"Jubilife City","roomOnly":true,"appearanceKey":"o17","appearanceScript":0,"appearanceGraphics":124,"appearanceX":174,"appearanceZ":739,"appearanceMovement":17,"appearanceFlag":412,"appearanceName":"Galactic Grunt","alternateKey":"o18","alternateScript":0,"alternateGraphics":124,"alternateX":174,"alternateZ":740,"alternateName":"Galactic Grunt","message":"After the Coal Badge, go to the north of Jubilife City for the Galactic encounter. The two original actor appearances identify the group, not individual opponents or a current trigger tile."},
+ // Original trigger identities from pinned public factual event/script metadata:
+ // https://github.com/pret/pokeplatinum/blob/e57ce1b02786345c7f8f21adde44befb5820a96d/res/field/maps/jubilife_city/events.json
+ // https://github.com/pret/pokeplatinum/blob/e57ce1b02786345c7f8f21adde44befb5820a96d/res/field/maps/spear_pillar/events.json
+ // ScriptEntry IDs (1-based) and map-state variables from generated/vars_flags.txt.
+ "sinnoh:jubilife-city|jubilife-galactic-scene":{"region":"Sinnoh","area":"Jubilife City","section":"3","group":"Jubilife City","label":"Jubilife City","roomOnly":true,"appearanceKey":"o17","appearanceScript":0,"appearanceGraphics":124,"appearanceX":174,"appearanceZ":739,"appearanceMovement":17,"appearanceFlag":412,"appearanceName":"Galactic Grunt","alternateKey":"o18","alternateScript":0,"alternateGraphics":124,"alternateX":174,"alternateZ":740,"alternateName":"Galactic Grunt","message":"After the Coal Badge, go to the north of Jubilife City for the Galactic encounter. The two original actor appearances identify the group. The documented original approach strip starts the partner encounter; current activation and placement are unverified.","sharedTrigger":true,"triggerKey":"c1","triggerScript":4,"triggerVariable":16503,"triggerValue":3,"triggerX":173,"triggerZ":743,"triggerWidth":3,"triggerLength":1},
 
  // Ho-Oh's original rooftop actor is not the PokeMMO interaction trigger.
  "johto:bell-tower|ho-oh-roof-scene":{"region":"Johto","area":"Bell Tower","section":"340","group":"Bell Tower","label":"Bell Tower · Roof","roomOnly":true,"appearanceKey":"o0","appearanceScript":2,"appearanceGraphics":232,"appearanceX":15,"appearanceZ":18,"appearanceMovement":0,"appearanceFlag":580,"appearanceName":"Kimono Girl","message":"On the roof, speak to the Kimono Girls to start the Ho-Oh story boss scene. Exact current activation and walking tiles are not confirmed."},
@@ -638,8 +679,8 @@ const guideRoomReferences=Object.freeze({
  // PokeMMO storyline corroboration: https://seviichamp.blogspot.com/2019/08/guia-pokemmo-detonado-pokemon-platinum-sinnoh.html
  "kanto:cerulean-city|route24-rival-scene":{"region":"Kanto","area":"Cerulean City","section":"3_3","group":"Cerulean City","label":"Cerulean City","roomOnly":true,"message":"Approach the north bridge from Cerulean City to meet Gary before the Nugget Bridge trainers. His original actor is on the city side of the boundary; current position and encounter trigger are not certified.","appearanceKey":"object7","appearanceScript":"unresolved","appearanceGraphics":72,"appearanceX":22,"appearanceZ":0,"appearanceName":"Rival Gary"},
  "sinnoh:pokemon-league|league-barry-scene":{"region":"Sinnoh","area":"Pokémon League","section":"175","group":"Pokémon League","label":"Pokémon League · North Pokémon Center 1F","roomOnly":true,"message":"Meet Barry in the north Pokémon Center before starting the League attempt. In the original scene he enters from a doorway and moves to the player; the sprite is an appearance reference, not his live position.","appearanceKey":"o5","appearanceScript":0,"appearanceGraphics":148,"appearanceX":11,"appearanceZ":11,"appearanceName":"Rival Barry"},
- "sinnoh:spear-pillar|spear-grunts-scene":{"region":"Sinnoh","area":"Spear Pillar","section":"220","group":"Spear Pillar","label":"Spear Pillar · section 220","roomOnly":true,"message":"The two entrance guards belong to the same documented double battle. These are their original scene appearances; do not infer a separate route or battle for each actor.","appearanceKey":"o0","appearanceScript":6,"appearanceGraphics":125,"appearanceX":30,"appearanceZ":48,"appearanceName":"Galactic Grunt (female)","alternateKey":"o3","alternateScript":6,"alternateGraphics":124,"alternateX":32,"alternateZ":48,"alternateName":"Galactic Grunt (male)"},
- "sinnoh:spear-pillar|spear-commanders-scene":{"region":"Sinnoh","area":"Spear Pillar","section":"220","group":"Spear Pillar","label":"Spear Pillar · section 220","roomOnly":true,"message":"Fight Mars and Jupiter together with Barry before entering the Distortion World. The original commander appearances are not current battle positions.","appearanceKey":"o2","appearanceScript":8,"appearanceGraphics":121,"appearanceX":33,"appearanceZ":32,"appearanceName":"Commander Mars","alternateKey":"o4","alternateScript":7,"alternateGraphics":123,"alternateX":29,"alternateZ":32,"alternateName":"Commander Jupiter"},
+ "sinnoh:spear-pillar|spear-grunts-scene":{"region":"Sinnoh","area":"Spear Pillar","section":"220","group":"Spear Pillar","label":"Spear Pillar · section 220","roomOnly":true,"message":"The two entrance guards belong to the same documented double battle. The original approach tile starts the pair encounter; do not infer a separate route or battle for each actor.","appearanceKey":"o0","appearanceScript":6,"appearanceGraphics":125,"appearanceX":30,"appearanceZ":48,"appearanceName":"Galactic Grunt (female)","alternateKey":"o3","alternateScript":6,"alternateGraphics":124,"alternateX":32,"alternateZ":48,"alternateName":"Galactic Grunt (male)","sharedTrigger":true,"triggerKey":"c0","triggerScript":3,"triggerVariable":16536,"triggerValue":0,"triggerX":31,"triggerZ":48,"triggerWidth":1,"triggerLength":1},
+ "sinnoh:spear-pillar|spear-commanders-scene":{"region":"Sinnoh","area":"Spear Pillar","section":"220","group":"Spear Pillar","label":"Spear Pillar · section 220","roomOnly":true,"message":"Fight Mars and Jupiter together with Barry before entering the Distortion World. The original approach strip starts the partner encounter. The commander appearances are not current battle positions.","appearanceKey":"o2","appearanceScript":8,"appearanceGraphics":121,"appearanceX":33,"appearanceZ":32,"appearanceName":"Commander Mars","alternateKey":"o4","alternateScript":7,"alternateGraphics":123,"alternateX":29,"alternateZ":32,"alternateName":"Commander Jupiter","sharedTrigger":true,"triggerKey":"c1","triggerScript":5,"triggerVariable":16536,"triggerValue":1,"triggerX":30,"triggerZ":32,"triggerWidth":3,"triggerLength":1},
  "sinnoh:veilstone-city|veilstone-dex-grunts-scene":{"region":"Sinnoh","area":"Veilstone City","section":"132","group":"Veilstone City","label":"Veilstone City","roomOnly":true,"message":"After Maylene, meet Rowan’s assistant by the northwest warehouse to recover the Pokédex from the two Galactic Grunts in one documented partner battle. Both original scene actors are shown; no individual card-to-tile assignment is implied.","appearanceKey":"o7","appearanceScript":11,"appearanceGraphics":124,"appearanceX":697,"appearanceZ":595,"appearanceName":"Galactic Grunt","alternateKey":"o20","alternateScript":12,"alternateGraphics":124,"alternateX":697,"alternateZ":597,"alternateName":"Galactic Grunt"},
 
  // Original scene-only references. No live actor position, active phase, or walking path implied.
@@ -701,8 +742,58 @@ function pairedTrainerRoom(ref,id,kind){
  if(links.length!==2||![[r.appearanceKey,r.appearanceScript],[r.alternateKey,r.alternateScript]].every(([k,script])=>links.filter(([key,m])=>key===r.section+':'+k&&m.kind==='interaction'&&m.script===script&&m.name===r.pairTrainerName).length===1))return null;
  return {...r,kind:'rooms',id,routeId:ref.routeId};
 }
+// Exact original-game reference identities, not current PokeMMO state.
+// https://github.com/pret/pokeheartgold/blob/8b64f1e27998b3fd16611f1b8a2c31e0fc5796fa/include/constants/maps.h
+// The first object in the six source event tables provides the appearance.
+// Will–Karen are fixed-facing scripted interactions. Lance/Silver instead
+// have a coordinate event that begins the original battle, not a stand tile.
+// See the pinned event and script references in the Johto finale source review.
+const johtoFinaleRooms=Object.freeze([
+ ['indigo-plateau','elite-four-will-1','Elite Four Will','301','Will','https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Johto)',true,360,2,6,10,15,0,true,null,'272_T10R0201'],
+ ['indigo-plateau','elite-four-koga-2','Elite Four Koga','302','Koga','https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Johto)',true,361,2,6,11,15,0,true,null,'273_T10R0301'],
+ ['indigo-plateau','elite-four-bruno-3','Elite Four Bruno','303','Bruno','https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Johto)',true,362,2,6,10,15,0,true,null,'274_T10R0401'],
+ ['indigo-plateau','elite-four-karen-4','Elite Four Karen','304','Karen','https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Johto)',true,363,2,6,10,15,0,true,null,'275_T10R0501'],
+ ['indigo-plateau','champion-lance-5','Champion Lance','305','Lance','https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Johto)',true,364,0,6,6,15,0,false,[16583,5,10],'276_T10R0601'],
+ ['victory-road','rival-silver','Rival Silver','179','3F','https://pokemmo.shoutwiki.com/wiki/Victory_Road_(Johto)',false,148,2,33,29,0,522,false,[16581,37,21],'172_D43R0103']
+].map(([areaId,trainer,name,section,room,source,rematchListed,graphics,script,x,z,movement,flag,landmark,trigger,eventFile])=>{
+ const area=areaId==='indigo-plateau'?'Indigo Plateau':'Victory Road',routeId='johto:'+areaId;
+ const appearance={appearanceKey:'o0',appearanceScript:script,appearanceGraphics:graphics,appearanceX:x,appearanceZ:z,appearanceMovement:movement,appearanceFlag:flag,appearanceName:name};
+ const cue=landmark?{appearanceLandmark:true}:trigger?{triggerRequiresAppearance:true,triggerKey:'c0',triggerScript:1,triggerVariable:trigger[0],triggerValue:0,triggerX:trigger[1],triggerZ:trigger[2],triggerWidth:3,triggerLength:1}:{};
+ return Object.freeze({routeId,trainerId:'npc:'+routeId+':'+trainer,name,section,room,source,rematchListed,area,region:'Johto',roomId:'johto-finale-'+trainer,...appearance,...cue,originalSceneSource:'https://github.com/pret/pokeheartgold/blob/8b64f1e27998b3fd16611f1b8a2c31e0fc5796fa/files/fielddata/eventdata/zone_event/'+eventFile+'.json'});
+}));
+// Derive native map-card associations from the same reviewed Guide metadata.
+// These map-only records are not new trainers, live encounter positions or
+// pathfinding stops. No copied coordinate/identity table on the server.
+const johtoFinaleActorRole='Native object — role unverified';
+function johtoFinaleActorRecords(){
+ return johtoFinaleRooms.map(r=>({code:'IPKE',section:r.section,area:r.area,key:r.appearanceKey,type:'object',role:johtoFinaleActorRole,script:r.appearanceScript,graphics:r.appearanceGraphics,x:r.appearanceX,z:r.appearanceZ,movement:r.appearanceMovement,flag:r.appearanceFlag,name:r.name,kind:'interaction',giftIds:[],trainerId:r.trainerId,source:r.source,originalRoleSource:r.originalSceneSource,mapOnly:true,johtoFinaleReference:true,evidence:'Original source-linked trainer reference only. Exact current placement, battle activation and walking route are unverified.'}));
+}
+function johtoFinaleCardSlot(region,section,key){
+ return region==='Johto'?johtoFinaleRooms.find(r=>r.section===String(section)&&r.appearanceKey===key)||null:null;
+}
+function johtoFinaleMapReference(region,section,m){
+ const r=johtoFinaleCardSlot(region,section,m?.key);
+ const type=m?.type==='regional'?m.nativeMarkerType:m?.type;
+ return r&&m.referenceJohtoFinale===true&&m.referenceCandidate===true&&m.referenceTrainer===true&&m.referenceMapOnly===true&&m.referenceKind==='interaction'&&m.referenceArea===r.area&&m.referenceSource===r.source&&(m.referenceLabel??m.label)===r.name&&
+  type==='object'&&m.role===johtoFinaleActorRole&&m.script===r.appearanceScript&&m.graphics===r.appearanceGraphics&&m.x===r.appearanceX&&m.z===r.appearanceZ&&m.movement===r.appearanceMovement&&m.flag===r.appearanceFlag&&!m.nativeTrainerName&&!m.nativeItemName?r:null;
+}
+function johtoFinaleTrainerIdentity(ref,id){
+ const r=johtoFinaleRooms.find(x=>x.trainerId===id);
+ const rows=Array.isArray(ref?.trainers)?ref.trainers.filter(t=>t.id===id):[],t=rows[0];
+ return r&&ref?.region===r.region&&(ref.routeId??ref.id)===r.routeId&&(ref.area??ref.name)===r.area&&(ref.requestedArea===undefined||ref.requestedArea===r.area)&&ref.source?.url===r.source&&rows.length===1&&t.name===r.name&&t.rematchListed===r.rematchListed&&!t.identityUnknown&&!t.stageUnresolved&&!t.reportedUnavailable?r:null;
+}
+function johtoFinaleRoomSpec(spec){
+ const league=spec.area==='Indigo Plateau';
+ const {appearanceKey,appearanceScript,appearanceGraphics,appearanceX,appearanceZ,appearanceMovement,appearanceFlag,appearanceName,originalSceneSource}=spec;
+ const cue=spec.appearanceLandmark?{appearanceLandmark:true}:spec.triggerRequiresAppearance?{triggerRequiresAppearance:true,triggerKey:spec.triggerKey,triggerScript:spec.triggerScript,triggerVariable:spec.triggerVariable,triggerValue:spec.triggerValue,triggerX:spec.triggerX,triggerZ:spec.triggerZ,triggerWidth:spec.triggerWidth,triggerLength:spec.triggerLength}:{};
+ return {region:'Johto',area:spec.area,section:spec.section,group:spec.area,label:spec.area+' · '+(league?spec.room+'’s room':spec.room),roomOnly:true,johtoFinaleRoom:true,
+  appearanceKey,appearanceScript,appearanceGraphics,appearanceX,appearanceZ,appearanceMovement,appearanceFlag,appearanceName,originalSceneSource,...cue,
+  message:league?'Enter '+spec.name+'’s original reference room. '+(spec.appearanceLandmark?'Look for the original trainer reference. ':'The original approach strip begins the champion encounter. ')+'Confirm the actual victory in the current League attempt.':'Look for Rival Silver near the League-side exit on the original third floor. The original approach strip begins the rival encounter. Confirm the actual battle before proceeding.',kind:'rooms',id:spec.roomId,routeId:spec.routeId};
+}
 function guideRoomReference(ref,goal){
  if(!ref||!goal||goal[1]!=='rooms'||goal[0]!==ref.routeId)return null;
+ const finale=johtoFinaleRooms.find(r=>r.routeId===goal[0]&&r.roomId===goal[2]);
+ if(finale)return ref.region===finale.region&&ref.area===finale.area?johtoFinaleRoomSpec(finale):null;
  const key=goal[0]+'|'+goal[2],floor=reviewedFloorRoomIndex.get(key),spec=Object.hasOwn(guideRoomReferences,key)?guideRoomReferences[key]:Object.hasOwn(pairedTrainerRooms,key)?pairedTrainerRooms[key]:floor?reviewedFloorRoom(floor):null;
  return spec&&ref.region===spec.region&&ref.area===spec.area&&(!['unova:dragonspiral-tower|dragonspiral-jump-room','unova:dragonspiral-tower|dragonspiral-ring-room'].includes(key)||ref.source?.url===spec.source||(ref.kind==='rooms'&&ref.source===spec.source))?{...spec,kind:'rooms',id:goal[2],routeId:goal[0]}:null;
 }
@@ -763,6 +854,103 @@ function unovaGuideRoomIndex(d,views,version){
  }
  return v.kind==='native'&&v.matrix==null&&v.label===r.label&&v.w===1&&v.h===1&&Array.isArray(v.cells)&&v.cells.length===1&&c?.x===0&&c.y===0&&c.size===1?i:null;
 }
+// The hosted original-map annotations are source-linked only when their
+// original key, script, sprite and anchor all agree (beta-map-content-links).
+// Match the selected *group room*, never assign a battle card to one Grunt.
+function unovaAppearanceGroup(d){
+ if(!d||d.region!=='Unova'||d.kind!=='rooms'||!guideRoomMatch(d))return null;
+ const groups=Object.hasOwn(plasmaTrainerRooms,d.routeId)?plasmaTrainerRooms[d.routeId]:[];
+ const group=groups.find(s=>s.room===d.id&&String(s.zone)===d.section);
+ if(group)return {id:group.groupId,keys:group.actorKeys,source:group.source};
+ const gift=reviewedUnovaCollectibleAreas.find(s=>s.routeId===d.routeId&&s.room===d.id&&s.section===d.section&&s.groupLinks?.length);
+ if(gift?.role&&gift.groupLinks.every(a=>a.id===gift.role.id&&a.source===gift.groupLinks[0].source))return {id:gift.role.id,keys:gift.groupLinks.map(a=>a.key),source:gift.groupLinks[0].source};
+ if(d.routeId==='unova:marvelous-bridge'&&d.id==='shadow-triad-orbs'&&d.section==='263')return {id:orbScene.id,keys:orbScene.keys,source:orbScene.source};
+ // The available Chargestone basement image is partial. These are the
+ // existing reviewed group-link identities, not invented battle positions.
+ if(d.routeId==='unova:chargestone-cave'&&d.id==='mmo-unova-196'&&d.section==='196'){
+  const s=reviewedMmoTrainerAreas.find(x=>x.routeId===d.routeId&&x.room===d.id);
+  const source=s?.view?.anchors?.find(a=>a.key==='196:actor:4')?.referenceSource;
+  return source?{id:'interaction:unova:chargestone-cave:plasma-b1f-story',keys:[3,4,5,6,7,10,11].map(n=>'196:actor:'+n),source}:null;
+ }
+ return null;
+}
+function unovaRoomAppearanceRefs(ref,d){
+ const group=unovaAppearanceGroup(d);
+ if(!group||ref?.region!==d.region||ref.routeId!==d.routeId||ref.area!==d.area||ref.requestedArea&&ref.requestedArea!==ref.area)return null;
+ // Recheck the canonical room from the source record so absent, stale or
+ // ambiguous battle/gift records cannot introduce an appearance by themselves.
+ const canonical=guideObjectiveDescriptor(ref,JSON.stringify([d.routeId,'rooms',d.id]));
+ if(!canonical||!guideRoomMatch(canonical)||canonical.id!==d.id||canonical.section!==d.section)return null;
+ const roles=Array.isArray(ref.npcs)?ref.npcs.filter(n=>n?.id===group.id):[],role=roles[0];
+ if(roles.length!==1||role.source!==group.source||typeof role.name!=='string'||role.identityUnknown||role.stageUnresolved||role.reportedUnavailable)return null;
+ const links=Object.entries(ref.mapInteractionLinks||{}).filter(([,r])=>r?.id===group.id);
+ if(links.length!==group.keys.length||!group.keys.every(key=>links.filter(([k,r])=>k===key&&r.kind==='interaction'&&r.source===group.source&&r.name===role.name&&Number.isSafeInteger(r.script)&&!r.trainerId).length===1))return null;
+ return Object.freeze({routeId:d.routeId,room:d.id,section:d.section,groupId:group.id,source:group.source,label:role.name,actors:Object.freeze(group.keys.map(key=>Object.freeze({key,script:ref.mapInteractionLinks[key].script})))});
+}
+function unovaRoomAppearanceActors(d,proof,views,view,version){
+ const group=unovaAppearanceGroup(d);
+ if(!group||!proof||proof.routeId!==d.routeId||proof.room!==d.id||proof.section!==d.section||proof.groupId!==group.id||proof.source!==group.source||typeof proof.label!=='string'||!Array.isArray(proof.actors)||proof.actors.length!==group.keys.length||!group.keys.every(k=>proof.actors.filter(a=>a?.key===k&&Number.isSafeInteger(a.script)).length===1))return [];
+ const index=unovaGuideRoomIndex(d,views,version);
+ if(!Number.isInteger(index)||views[index]!==view||!Array.isArray(view.markers))return [];
+ const matches=[];
+ for(const expected of proof.actors){
+  const hits=view.markers.filter(m=>m?.key===expected.key);
+  // Some reviewed artwork omits a chunk. Missing actors remain unknown;
+  // any competing or inconsistent *present* actor fails the group closed.
+  if(!hits.length)continue;
+  if(hits.length!==1)return [];
+  const m=hits[0];
+  if(m.type!=='actor'||m.script!==expected.script||m.label!==proof.label||m.referenceSource!==group.source||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceMapOnly!==true||!Number.isFinite(m.x)||!Number.isFinite(m.y)||!view.cells.some(c=>m.x>=c.x&&m.y>=c.y&&m.x<c.x+c.size&&m.y<c.y+c.size))return [];
+  matches.push(m);
+ }
+ return matches;
+}
+// Four-region generic battle rooms. Reuse the existing source-listed role
+// keys: they identify original actor appearances, not individual MMO battles.
+function regionalAppearanceRoles(d){
+ if(!d||!['Kanto','Johto','Hoenn','Sinnoh'].includes(d.region)||d.kind!=='rooms'||!guideRoomMatch(d))return null;
+ const floor=reviewedFloorRoomIndex.get(d.routeId+'|'+d.id);
+ if(floor&&floor.region===d.region&&floor.section===d.section)return floor.roles;
+ const group=Object.hasOwn(regionalGroupedTrainerRooms,d.routeId)?regionalGroupedTrainerRooms[d.routeId]:null;
+ if(group&&group.region===d.region&&group.room===d.id&&group.roleKeys.every(k=>k.startsWith(d.section+':')))return group.roleKeys.map((key,i)=>({key,npcId:group.roleIds[i],source:group.roleSource}));
+ // Four source-linked generic Grunts in Magma Hideout's reviewed original
+ // chamber. Do not infer the historical table's individual battle mapping.
+ if(d.routeId==='hoenn:magma-hideout'&&d.id==='mmo-floor-24_87'&&d.section==='24_87'){
+  return [0,1,2,3].map(n=>({key:'24_87:object'+n,npcId:'map-battle-role:bpee:24_87:object'+n,source:'https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/'}));
+ }
+ return null;
+}
+function regionalRoomAppearanceRefs(ref,d){
+ const roles=regionalAppearanceRoles(d);
+ if(!roles?.length||ref?.region!==d.region||ref.routeId!==d.routeId||ref.area!==d.area||ref.requestedArea&&ref.requestedArea!==ref.area||!Array.isArray(ref.npcs))return null;
+ // The complete original room source (including source anchor items, where
+ // applicable) must still validate before its generic roles can be shown.
+ const canonical=guideObjectiveDescriptor(ref,JSON.stringify([d.routeId,'rooms',d.id]));
+ if(!canonical||!guideRoomMatch(canonical)||canonical.id!==d.id||canonical.section!==d.section)return null;
+ const actors=[];
+ for(const role of roles){
+  const l=ref.mapInteractionLinks?.[role.key],matches=ref.npcs.filter(n=>n?.id===role.npcId),n=matches[0];
+  if(!l||l.kind!=='interaction'||l.npcId!==role.npcId||l.source!==role.source||l.trainerId||!Array.isArray(l.giftIds)||l.giftIds.length||typeof l.name!=='string'||!(l.script==='unresolved'||Number.isSafeInteger(l.script))||(role.script!==undefined&&l.script!==role.script)||(role.name!==undefined&&l.name!==role.name)||matches.length!==1||n.kind!==(role.roleKind||'Battle reference')||n.source!==role.source||n.name!==l.name||n.itemIds?.length!==0||n.identityUnknown||n.stageUnresolved||n.reportedUnavailable)return null;
+  actors.push(Object.freeze({key:role.key.slice(d.section.length+1),npcId:role.npcId,script:l.script,source:role.source,label:l.name}));
+ }
+ return Object.freeze({routeId:d.routeId,room:d.id,section:d.section,actors:Object.freeze(actors)});
+}
+function regionalRoomAppearanceActors(d,proof,sectionId,s,unit){
+ const roles=regionalAppearanceRoles(d);
+ if(!roles?.length||!proof||proof.routeId!==d.routeId||proof.room!==d.id||proof.section!==d.section||String(sectionId)!==d.section||s?.complete_terrain!==true||![1,32].includes(unit)||!Array.isArray(s.markers)||!Array.isArray(s.cells)||!Array.isArray(s.bounds)||s.bounds.length!==4||!s.bounds.every(Number.isFinite)||!Array.isArray(proof.actors)||proof.actors.length!==roles.length||!roles.every(r=>proof.actors.filter(a=>a?.key===r.key.slice(d.section.length+1)&&a.npcId===r.npcId&&a.source===r.source&&(r.script===undefined||a.script===r.script)&&(r.name===undefined||a.label===r.name)).length===1))return [];
+ const [x,z,x1,z1]=s.bounds,matches=[];
+ for(const expected of proof.actors){
+  const hits=s.markers.filter(m=>m?.key===expected.key);if(!hits.length)continue;
+  if(hits.length!==1)return [];
+  const m=hits[0];
+  // Older generic-role annotations need not include referenceMapOnly, but
+  // must identify an exact source NPC role, never a linked trainer or gift.
+  if(m.type!=='object'||m.role!=='Trainer encounter'||m.script!==expected.script||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceNpc!==true||m.referenceTrainer===true||m.referenceGift===true||m.referenceArea!==d.area||m.referenceLabel!==expected.label||m.referenceSource!==expected.source||!Number.isSafeInteger(m.graphics)||typeof m.nativeTrainerName!=='string'||!m.nativeTrainerName||typeof m.nativeTrainerClass!=='string'||!m.nativeTrainerClass||!Number.isSafeInteger(m.x)||!Number.isSafeInteger(m.z)||m.x<x*unit||m.z<z*unit||m.x>=x1*unit||m.z>=z1*unit||!s.cells.some(c=>m.x>=c.x*unit&&m.z>=c.z*unit&&m.x<(c.x+(c.w||1))*unit&&m.z<(c.z+(c.h||1))*unit))return [];
+  matches.push(m);
+ }
+ return matches;
+}
+function roomAppearanceRefs(ref,d){return d?.region==='Unova'?unovaRoomAppearanceRefs(ref,d):regionalRoomAppearanceRefs(ref,d);}
 // A verified original actor identity can supply an appearance preview only.
  // Its staging coordinate is never exposed as the objective position.
 function guideRoomAppearance(descriptor,section,markers){
@@ -786,6 +974,10 @@ function guideRoomTrigger(descriptor,section,markers){
   return actor(r.sourceActorKey,r.sourceActorGraphics,r.sourceActorX,r.sourceActorZ)&&actor(r.sourceBikeKey,r.sourceBikeGraphics,r.sourceBikeX,r.sourceBikeZ)?{type:'coordinate',x:r.triggerX,z:r.triggerZ,width:r.triggerWidth,length:r.triggerLength,sourceReviewedOnly:true}:null;
  }
  if(!r.triggerKey)return null;
+ // Shared script scenes require both exact original actors as well as the
+ // coordinate event. A partial or conflicting native payload is not enough.
+ if(r.sharedTrigger&&(!guideRoomAppearance(descriptor,section,markers)||!guideRoomAlternateAppearance(descriptor,section,markers)))return null;
+ if(r.triggerRequiresAppearance&&!guideRoomAppearance(descriptor,section,markers))return null;
  const hits=markers.filter(m=>m?.key===r.triggerKey);
  if(hits.length!==1)return null;
  const m=hits[0];
@@ -800,6 +992,215 @@ function guideRoomAlternateAppearance(descriptor,section,markers){
  if(hits.length!==1)return null;
  const m=hits[0];
  return m.type==='object'&&m.script===r.alternateScript&&m.graphics===r.alternateGraphics&&m.x===r.alternateX&&m.z===r.alternateZ&&(r.alternateNativeTrainerName===undefined||m.nativeTrainerName===r.alternateNativeTrainerName&&m.nativeTrainerClass===r.alternateNativeTrainerClass)?m:null;
+}
+// Two original appearances of one canonical joint battle. Reuse the normal
+// map interaction candidate and exact canonical links; a partial or mixed
+// pair never authorizes a Guide card, and neither actor becomes a walk pin.
+// Context cards for separate visits and consecutive battles, not joint
+// trainers. Match the sole reviewed original actor; never place later members.
+// Reviewed room-only battle objectives carry identity, not actor placement.
+// Anonymous role groups are room references only. Reuse the canonical
+// objective and appearance-role validators instead of assigning trainers
+// to any original actor. The source URL is the reviewed area's own listing.
+function anonymousRoomBattleContext(room,key,raw,ref){
+ if(!room||!key||key[0]!==room.routeId||ref?.routeId!==room.routeId||ref.region!==room.region||ref.area!==room.area||ref.requestedArea!==room.area||
+  !Array.isArray(ref.trainers)||!Array.isArray(ref.npcs)||!ref.mapInteractionLinks||typeof ref.mapInteractionLinks!=='object'||Array.isArray(ref.mapInteractionLinks))return null;
+ const plasma=room.region==='Unova'&&(plasmaTrainerRooms[room.routeId]||[]).find(s=>s.room===room.id);
+ const regional=Object.hasOwn(regionalGroupedTrainerRooms,room.routeId)?regionalGroupedTrainerRooms[room.routeId]:null;
+ const spec=plasma||regional?.room===room.id&&regional;
+ if(!spec||ref.source?.url!=='https://pokemmo.shoutwiki.com/wiki/'+spec.area.replaceAll(' ','_'))return null;
+ const ids=spec.trainerIds;
+ if(!(key[1]==='rooms'&&key[2]===room.id||key[1]==='trainers'&&ids.includes(key[2])))return null;
+ if(ref.trainers.some(t=>!t||typeof t!=='object')||ref.npcs.some(n=>!n||typeof n!=='object')||Object.values(ref.mapInteractionLinks).some(l=>!l||typeof l!=='object'||ids.includes(l.trainerId)))return null;
+ const rows=ids.map(id=>{
+  const matches=ref.trainers.filter(t=>t.id===id),t=matches[0];
+  if(matches.length!==1||t.identityUnknown||t.stageUnresolved||t.reportedUnavailable||t.availabilityDisputed||t.repeat||
+   (t.additionalSources!==undefined&&!Array.isArray(t.additionalSources)))return null;
+  const d=guideObjectiveDescriptor(ref,JSON.stringify([room.routeId,'trainers',id]));
+  return guideRoomMatch(d)&&d.id===room.id&&d.section===room.section?t:null;
+ });
+ if(rows.some(t=>!t))return null;
+ const canonical=guideObjectiveDescriptor(ref,raw);
+ if(!guideRoomMatch(canonical)||canonical.id!==room.id||canonical.section!==room.section||!roomAppearanceRefs(ref,room))return null;
+ return {room,raw,cardArea:room.area,trainers:key[1]==='trainers'?[rows[ids.indexOf(key[2])]]:rows,requiresGroupActors:true};
+}
+// Bell Tower's original rooftop actor is not the story activation tile.
+ // Expose the independently listed boss card as room context; preserve both
+ // phases, not a single combined roster or a card attached to a Kimono Girl.
+function roofBossRoomContext(room,key,raw,ref){
+ const id='npc:johto:bell-tower:roof-ho-oh-boss-encounter',source='https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/';
+ if(room?.routeId!=='johto:bell-tower'||room.id!=='ho-oh-roof-scene'||!key||key[0]!==room.routeId||!(key[1]==='trainers'&&key[2]===id||key[1]==='rooms'&&key[2]===room.id)||ref?.region!=='Johto'||ref.routeId!==room.routeId||ref.area!=='Bell Tower'||ref.requestedArea!==room.area||ref.source?.url!=='https://pokemmo.shoutwiki.com/wiki/Bell_Tower'||!Array.isArray(ref.trainers)||!ref.mapInteractionLinks||typeof ref.mapInteractionLinks!=='object'||Array.isArray(ref.mapInteractionLinks))return null;
+ const links=Object.entries(ref.mapInteractionLinks).filter(([,l])=>l?.trainerId===id),link=ref.mapInteractionLinks['340:o5'];
+ if(links.length!==1||links[0][0]!=='340:o5'||link.kind!=='interaction'||link.script!==1||link.source!==source||link.name!=='Ho-Oh boss encounter'||link.npcId||!Array.isArray(link.giftIds)||link.giftIds.length)return null;
+ const rows=ref.trainers.filter(t=>t?.id===id),t=rows[0],d=guideObjectiveDescriptor(ref,JSON.stringify([room.routeId,'trainers',id]));
+ if(rows.length!==1||!guideRoomMatch(d)||d.id!==room.id||d.section!==room.section||t.reportedUnavailable||t.availabilityDisputed||t.repeat||t.rematchListed!==false||!Array.isArray(t.battlePhases)||t.battlePhases.length!==2||!['First Phase','Second Phase'].every((name,i)=>t.battlePhases[i]?.name===name&&Array.isArray(t.battlePhases[i].team)&&t.battlePhases[i].team.length>0))return null;
+ return {room,raw,cardArea:room.area,trainers:[t],requiresSceneActor:true};
+}
+function reviewedRoomBattleContext(goal,raw,ref){
+ const room=guideRoomMatch(goal),key=parseGuideObjective(raw);
+ const group=room&&reviewedTrainerGroupScenes.find(s=>s.room===room.id&&s.routeId===room.routeId&&s.room!=='winstrate-family-scene');
+ const mmo=room&&reviewedMmoTrainerAreas.find(s=>s.room===room.id&&s.routeId===room.routeId);
+ const floor=room&&reviewedFloorRoomIndex.get(room.routeId+'|'+room.id);
+ const spec=group||mmo||floor;
+ if(!spec)return roofBossRoomContext(room,key,raw,ref)||anonymousRoomBattleContext(room,key,raw,ref);
+ if(!key||key[0]!==spec.routeId)return null;
+ const expected=group?group.ids.map((id,i)=>({id,name:group.names[i],floor:group.floor,source:group.trainerSource,rematchListed:false})):spec.trainers;
+ const ids=expected.map(t=>t.id),cardArea=spec.mapArea||spec.area;
+ if(!(key[1]==='rooms'&&key[2]===spec.room||key[1]==='trainers'&&ids.includes(key[2]))||
+  ref?.region!==spec.region||ref.area!==spec.area||ref.requestedArea!==cardArea||ref.routeId!==spec.routeId||ref.source?.url!==spec.source||!Array.isArray(ref.trainers)||!ref.mapInteractionLinks||typeof ref.mapInteractionLinks!=='object'||Array.isArray(ref.mapInteractionLinks))return null;
+ if(floor&&!reviewedFloorGroup(ref,floor))return null;
+ const canonical=guideObjectiveDescriptor(ref,raw);
+ if(!canonical||!guideRoomMatch(canonical)||canonical.id!==room.id||canonical.routeId!==room.routeId)return null;
+ // Any new individual map binding takes precedence over a room-only card.
+ if(Object.values(ref.mapInteractionLinks).some(l=>ids.includes(l?.trainerId)))return null;
+ const rows=expected.map(e=>{
+  const matches=ref.trainers.filter(t=>t?.id===e.id),t=matches[0];
+  if(matches.length!==1||t.name!==e.name||(!floor&&(t.rematchListed??null)!==(e.rematchListed??null))||t.identityUnknown||t.stageUnresolved||t.reportedUnavailable||t.availabilityDisputed||t.repeat||(t.floor??null)!==(e.floor??null)||(t.source??null)!==(e.source??null))return null;
+  const d=guideObjectiveDescriptor(ref,JSON.stringify([spec.routeId,'trainers',e.id]));
+  return guideRoomMatch(d)&&d.id===spec.room?t:null;
+ });
+ if(rows.some(t=>!t))return null;
+ return {room,raw,cardArea,trainers:key[1]==='trainers'?[rows[ids.indexOf(key[2])]]:rows};
+}
+function reviewedRoomBattleCandidate(m,ref,region){
+ if(m?.type!=='guide-room-battle'||m.sectionId!==m.room?.section||m.room?.region!==region)return null;
+ return reviewedRoomBattleContext(m.room,m.objective,ref);
+}
+function trainerVisitScene(region,section,markers,goal,ref){
+ const room=guideRoomMatch(goal);
+ const phase=room?.id==='late-rival-scene'&&room.routeId==='kanto:route-22',sequence=room?.id==='winstrate-family-scene'&&room.routeId==='hoenn:route-111';
+ if(!(phase||sequence)||room.region!==region||room.section!==String(section)||ref?.region!==region||ref?.routeId!==room.routeId||ref?.area!==room.area||ref?.requestedArea!==room.area||!Array.isArray(markers))return null;
+ const source=phase?'https://pokemmo.shoutwiki.com/wiki/Gary':'https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111';
+ if(ref.source?.url!==(phase?'https://pokemmo.shoutwiki.com/wiki/Kanto_Route_22':source)||!guideRoomMatch(guideObjectiveDescriptor(ref,JSON.stringify([room.routeId,'rooms',room.id]))))return null;
+ const hits=markers.filter(m=>m?.key==='object0'),m=hits[0],link=ref.mapInteractionLinks?.[room.section+':object0'];
+ if(hits.length!==1||!link||m.type!=='object'||m.role!=='Native object — role unverified'||m.script!=='unresolved'||m.graphics!==(phase?72:19)||m.x!==(phase?25:13)||m.z!==(phase?4:114)||phase&&guideRoomAppearance(room,section,markers)!==m||m.referenceCandidate!==true||m.referenceTrainer!==true||m.referenceKind!=='interaction'||m.referenceArea!==room.area||m.referenceLabel!==(phase?'Rival Gary (Route 22)':'Winstrate Victor')||m.referenceSource!==source||link.source!==source||m.referenceEvidence!==link.evidence||typeof link.evidence!=='string'||!link.evidence.trim()||m.nativeItemName||m.referenceNpc||m.referenceGift||m.referenceTrade||m.referenceShop||m.referenceSharedTilePhase||link.npcId||link.tradeId||link.shopName||link.giftIds?.length)return null;
+ if(phase?(m.referenceMapOnly!==true||link.trainerPhaseId!=='kanto-route22-rival'||link.trainerSequenceId):(m.referenceMapOnly===true||link.trainerSequenceId!=='hoenn-winstrate-family'||link.trainerPhaseId))return null;
+ const interaction=regionalInteractionCandidate({...m,type:'regional',sectionId:room.section},ref),rows=phase?interaction?.trainerPhases:interaction?.trainerSequence;
+ if(!rows||rows.length!==(phase?2:4)||interaction.gifts.length||rows.some(t=>t.identityUnknown||t.stageUnresolved||t.reportedUnavailable||t.repeat))return null;
+ // One source link starts the encounter; later members cannot silently
+ // acquire another independent map location from an outdated catalogue.
+ const scoped=Object.entries(ref.mapInteractionLinks||{}).filter(([,l])=>rows.some(t=>t.id===l.trainerId)||l.trainerPhaseId===link.trainerPhaseId&&!!link.trainerPhaseId||l.trainerSequenceId===link.trainerSequenceId&&!!link.trainerSequenceId);
+ if(scoped.length!==1||scoped[0][0]!==room.section+':object0')return null;
+ return {room,actor:m,interaction,phase:!!phase};
+}
+function trainerVisitSceneCandidate(m,ref){
+ if(m?.visitGuideScope!==true||m.type!=='regional'||m.nativeMarkerType!=='object')return null;
+ const hit=trainerVisitScene(ref?.region,m.sectionId,m.visitGuideActors,m.visitGuideRoom,ref);
+ if(!hit||!['key','role','script','graphics','x','z','movement','flag','referenceArea','referenceLabel','referenceSource','referenceEvidence','referenceCandidate','referenceTrainer','referenceKind','referenceMapOnly','referenceGift','referenceNpc','referenceShop','referenceTrade','referenceSharedTilePhase'].every(k=>hit.actor[k]===m[k])||m.nativeItemName)return null;
+ return hit.interaction;
+}
+function pairedTrainerScene(region,section,markers,goal,ref){
+ const room=guideRoomMatch(goal);
+ if(!room?.pairTrainerId||room.region!==region||String(section)!==room.section||ref?.requestedArea!==room.area||ref?.area!==room.area||ref?.region!==region||ref?.routeId!==room.routeId||!pairedTrainerRoom(ref,room.pairTrainerId,'trainers'))return null;
+ const actors=[guideRoomAppearance(room,section,markers),guideRoomAlternateAppearance(room,section,markers)];
+ if(!actors.every(Boolean)||actors[0]===actors[1])return null;
+ const interactions=actors.map(m=>{
+  const link=ref.mapInteractionLinks[room.section+':'+m.key];
+  if(m.role!=='Trainer encounter'||m.referenceCandidate!==true||m.referenceTrainer!==true||m.referenceKind!=='interaction'||m.referenceArea!==room.area||m.referenceLabel!==room.pairTrainerName||m.referenceSource!==link.source||typeof link.source!=='string'||!link.source||m.referenceEvidence!==link.evidence||typeof link.evidence!=='string'||!link.evidence||m.nativeItemName||m.referenceNpc||m.referenceGift||m.referenceShop||m.referenceTrade||m.referenceSharedTilePhase||link.npcId||link.tradeId||link.shopName)return null;
+  const match=regionalInteractionCandidate({...m,type:'regional',sectionId:room.section},ref);
+  return match?.trainer?.id===room.pairTrainerId&&!match.trainer.identityUnknown&&!match.trainer.stageUnresolved&&!match.trainer.reportedUnavailable&&!match.trainerSequence&&!match.trainerPhases?match:null;
+ });
+ if(interactions.some(x=>!x)||interactions[0].trainer!==interactions[1].trainer||JSON.stringify(interactions[0].giftIds)!==JSON.stringify(interactions[1].giftIds))return null;
+ return {room,actors,interactions};
+}
+function pairedTrainerSceneCandidate(m,ref){
+ if(m?.pairedGuideScope!==true||m.type!=='regional'||m.nativeMarkerType!=='object')return null;
+ const hit=pairedTrainerScene(ref?.region,m.sectionId,m.pairedGuideActors,m.pairedGuideRoom,ref);
+ if(!hit)return null;
+ const index=hit.actors.findIndex(a=>a.key===m.key);
+ if(index<0)return null;
+ const a=hit.actors[index];
+ if(!['role','script','graphics','x','z','referenceArea','referenceLabel','referenceSource','referenceEvidence','referenceCandidate','referenceTrainer','referenceKind','referenceMapOnly','referenceGift','referenceNpc','referenceShop','referenceTrade','referenceSharedTilePhase'].every(k=>a[k]===m[k])||m.nativeItemName)return null;
+ return hit.interactions[index];
+}
+// A paired encounter is one shared reference, not a sprite-to-roster binding.
+ // Reuse the original room evidence; keep the trainer identities in the
+ // existing source catalog. No individual trainer map link is created.
+function sharedSinnohScene(region,section,markers){
+ if(region!=='Sinnoh'||!Array.isArray(markers))return null;
+ const scene=sharedStoryTrainerScenes.find(s=>s.region===region&&s.section===String(section));
+ if(!scene)return null;
+ const room=guideRoomReference(scene,[scene.routeId,'rooms',scene.room]);
+ if(!room)return null;
+ const actors=[guideRoomAppearance(room,section,markers),guideRoomAlternateAppearance(room,section,markers)];
+ if(!actors.every(m=>m&&!m.nativeTrainerName&&!m.nativeItemName&&!m.referenceCandidate&&!m.referenceTrainer&&!m.referenceNpc&&!m.referenceGift&&!m.referenceShop&&!m.referenceTrade))return null;
+ return {room,actors};
+}
+function sharedSinnohSceneCandidate(m,ref){
+ if(m?.type!=='regional'||m.nativeMarkerType!=='object'||m.sharedSceneScope!==true)return null;
+ const hit=sharedSinnohScene(ref?.region,m.sectionId,m.sharedSceneActors);
+ if(!hit||hit.room.id!==m.sharedSceneRoom||ref.area!==hit.room.area||ref.requestedArea!==ref.area||ref.routeId!==hit.room.routeId)return null;
+ const actor=hit.actors.find(a=>a.key===m.key);
+ if(!actor||!['script','graphics','x','z','movement','flag'].every(k=>actor[k]===m[k])||m.referenceCandidate||m.nativeTrainerName||m.nativeItemName)return null;
+ const spec=sharedStoryTrainerScenes.find(s=>s.routeId===ref.routeId&&s.room===hit.room.id);
+ if(!spec||ref.source?.url!==spec.source||!Array.isArray(ref.trainers))return null;
+ const trainers=spec.trainers.map(t=>{
+  const rows=ref.trainers.filter(r=>r.id===t.id),r=rows[0];
+  return rows.length===1&&r.name===t.name&&r.floor===t.floor&&r.location===t.location&&r.notes===t.notes&&
+   !r.identityUnknown&&!r.stageUnresolved&&!r.reportedUnavailable&&!r.repeat&&r.rematchListed===false&&
+   (!r.source||r.source===spec.source)&&!Object.values(ref.mapInteractionLinks||{}).some(l=>l.trainerId===r.id)?r:null;
+ });
+ return trainers.every(Boolean)?{name:'Galactic Grunts · shared encounter',trainers,source:spec.source}:null;
+}
+// Source-reviewed moving trainer previews. Room geometry is owned by
+// guideRoomReferences; existing map links and canonical rosters remain
+// authoritative. Cerulean is the one explicit cross-area display binding.
+const sceneTrainerRefs=Object.freeze({
+ 'kanto:cerulean-city|route24-rival-scene':{cardArea:'Route 24',cardRoute:'kanto:route-24',trainerId:'npc:kanto:route-24:rival-gary',name:'Rival Gary',source:'https://pokemmo.shoutwiki.com/wiki/Kanto_Route_24',variantSource:'https://pokemmo.shoutwiki.com/wiki/Gary',starters:['Squirtle','Bulbasaur','Charmander'],crossArea:true,movement:8,flag:60},
+ 'kanto:pokemon-tower|tower-gary-scene':{trainerId:'npc:kanto:pokemon-tower:rival-gary-area',name:'Rival Gary',source:'https://pokemmo.shoutwiki.com/wiki/Pokémon_Tower',linkSource:'https://pokemmo.shoutwiki.com/wiki/Gary',variantSource:'https://pokemmo.shoutwiki.com/wiki/Gary',starters:['Squirtle','Bulbasaur','Charmander']},
+ 'sinnoh:pokemon-league|league-barry-scene':{trainerId:'npc:sinnoh:pokemon-league:rival-barry',name:'Rival Barry',source:'https://pokemmo.shoutwiki.com/wiki/Sinnoh_Pok%C3%A9mon_League',linkSource:'https://pokemmo.shoutwiki.com/wiki/Sinnoh_Pok%C3%A9mon_League',variantSource:'https://pokemmo.shoutwiki.com/wiki/Sinnoh_Pok%C3%A9mon_League',starters:['Piplup','Turtwig','Chimchar']},
+ 'sinnoh:floaroma-meadow|meadow-grunt-first':{trainerId:'npc:sinnoh:floaroma-meadow:galactic-grunt-a',name:'Galactic Grunt A',source:'https://pokemmo.shoutwiki.com/wiki/Floaroma_Meadow',linkSource:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html',trainerSource:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648'},
+ 'sinnoh:floaroma-meadow|meadow-grunt-second':{trainerId:'npc:sinnoh:floaroma-meadow:galactic-grunt-b',name:'Galactic Grunt B',source:'https://pokemmo.shoutwiki.com/wiki/Floaroma_Meadow',linkSource:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html',trainerSource:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648'},
+ 'johto:ecruteak-city|ecruteak-rocket-scene':{trainerId:'npc:johto:ecruteak-city:rocket-grunt',name:'Rocket Grunt',source:'https://pokemmo.shoutwiki.com/wiki/Ecruteak_City',linkSource:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1940726',trainerSource:'https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945'},
+ 'hoenn:slateport-city|slateport-aqua-first':{trainerId:'npc:hoenn:slateport-city:grunt-1',name:'Team Aqua Grunt',linkName:'Team Aqua Grunt · first museum battle',source:'https://pokemmo.shoutwiki.com/wiki/Slateport_City',linkSource:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html',trainerSource:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648'},
+ 'hoenn:slateport-city|slateport-aqua-second':{trainerId:'npc:hoenn:slateport-city:grunt-2',name:'Team Aqua Grunt',linkName:'Team Aqua Grunt · second museum battle',source:'https://pokemmo.shoutwiki.com/wiki/Slateport_City',linkSource:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html',trainerSource:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648'},
+ 'hoenn:seafloor-cavern|seafloor-archie-scene':{trainerId:'npc:hoenn:seafloor-cavern:aqua-admin-archie-deepest-room',name:'Aqua Admin Archie',source:'https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern',linkSource:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html'}
+});
+const ceruleanRivalScene='kanto:cerulean-city|route24-rival-scene';
+function sceneTrainerRoom(key){
+ const spec=Object.hasOwn(sceneTrainerRefs,key)?sceneTrainerRefs[key]:null;
+ const r=spec&&guideRoomReferences[key];
+ if(!r)return null;
+ const [routeId,id]=key.split('|'),room=guideRoomReference({...r,routeId},[routeId,'rooms',id]);
+ return room?{room,spec,cardArea:spec.cardArea||room.area,cardRoute:spec.cardRoute||room.routeId,key}:null;
+}
+function sceneTrainerActor(hit,section,markers){
+ const {room,spec}=hit,actor=guideRoomAppearance(room,section,markers);
+ if(!actor||actor.role!=='Native object — role unverified'||actor.nativeTrainerName||actor.nativeItemName)return null;
+ if(spec.crossArea){
+  // Original named LOCALID_CERULEAN_RIVAL: movement 8 and hide flag 0x03C.
+  // Unresolved native script plus exact original metadata is the only bind.
+  if(actor.movement!==spec.movement||actor.flag!==spec.flag||actor.referenceCandidate||actor.referenceTrainer||actor.referenceGift||actor.referenceNpc||actor.referenceTrade||actor.referenceShop||actor.referenceMapOnly)return null;
+ }else if(actor.referenceCandidate!==true||actor.referenceTrainer!==true||actor.referenceMapOnly!==true||actor.referenceKind!=='interaction'||actor.referenceArea!==room.area||actor.referenceLabel!==(spec.linkName||spec.name)||actor.referenceSource!==spec.linkSource||actor.referenceGift||actor.referenceNpc||actor.referenceTrade||actor.referenceShop)return null;
+ return actor;
+}
+function individualStoryScene(region,section,markers,goal=null){
+ // Only the city-side Gary association is new in ordinary Map. All other
+ // entries are already mapped and gain a preview only for the exact goal.
+ const key=goal?goal.routeId+'|'+goal.id:ceruleanRivalScene,hit=sceneTrainerRoom(key);
+ if(!hit||hit.room.region!==region||String(section)!==hit.room.section||goal&&!guideRoomMatch(goal))return null;
+ const actor=sceneTrainerActor(hit,section,markers);
+ return actor?{...hit,actor}:null;
+}
+function individualStorySceneReference(region,m){
+ if(m?.type!=='regional'||m.nativeMarkerType!=='object'||m.sceneTrainerScope!==true)return null;
+ const hit=sceneTrainerRoom(m.sceneTrainerKey);
+ if(!hit||hit.room.region!==region||m.sectionId!==hit.room.section)return null;
+ return sceneTrainerActor(hit,m.sectionId,[{...m,type:m.nativeMarkerType}])?hit:null;
+}
+function individualStorySceneCandidate(m,ref){
+ const hit=individualStorySceneReference(ref?.region,m);
+ if(!hit||ref.area!==hit.cardArea||ref.requestedArea!==hit.cardArea||ref.routeId!==hit.cardRoute||ref.source?.url!==hit.spec.source||!Array.isArray(ref.trainers))return null;
+ const {spec}=hit,rows=ref.trainers.filter(t=>t.id===spec.trainerId),t=rows[0];
+ if(rows.length!==1||t.name!==spec.name||t.identityUnknown||t.stageUnresolved||t.reportedUnavailable||t.repeat||t.rematchListed!==false||(t.source||null)!==(spec.trainerSource||null))return null;
+ if(spec.variantSource&&(t.variantSource!==spec.variantSource||!Array.isArray(t.teamVariants)||t.teamVariants.length!==spec.starters.length||!spec.starters.every(starter=>t.teamVariants.filter(v=>v.starter===starter&&Array.isArray(v.team)&&v.team.length&&v.team.every(p=>typeof p.species==='string'&&p.species&&Number.isInteger(p.level))).length===1)))return null;
+ if(spec.crossArea){
+  if(Object.values(ref.mapInteractionLinks||{}).some(l=>l.trainerId===spec.trainerId))return null;
+ }else{
+  const linked=regionalInteractionCandidate(m,ref);
+  if(!linked||linked.trainerId!==spec.trainerId||linked.trainer!==t||linked.source!==spec.linkSource||linked.name!==(spec.linkName||spec.name)||linked.gifts.length||linked.trainerSequence||linked.trainerPhases||linked.npc||linked.trade||linked.shopName)return null;
+ }
+ return {...hit,trainer:t};
 }
 // Source-reviewed alternate native sections for the SAME canonical pickup.
 // Never infer which version is active, or use a cross-variant walking path.
@@ -869,13 +1270,23 @@ function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
  const [,kind,id]=goal,unova=ref.region==='Unova';
+ const finale=johtoFinaleRooms.find(r=>r.routeId===ref.routeId&&(kind==='trainers'&&r.trainerId===id||kind==='rooms'&&r.roomId===id));
+ if(finale){
+  const hits=(ref.trainers||[]).filter(t=>t?.id===finale.trainerId),t=hits[0];
+  return ref.region===finale.region&&ref.area===finale.area&&ref.requestedArea===finale.area&&ref.source?.url===finale.source&&hits.length===1&&t.name===finale.name&&t.rematchListed===finale.rematchListed&&!t.identityUnknown&&!t.stageUnresolved&&!t.reportedUnavailable?johtoFinaleRoomSpec(finale):null;
+ }
+ // The source-listed crossing has two Route 27 mouths. Resolve their exact
+ // identities in the pinned native release, not from guessed coordinates.
+ if(kind==='exits'&&id==='johto-tohjo-east-exit'){
+  return ref.region==='Johto'&&ref.routeId==='johto:tohjo-falls'&&ref.area==='Tohjo Falls'&&ref.requestedArea===ref.area&&ref.source?.url==='https://pokemmo.shoutwiki.com/wiki/Tohjo_Falls'?{kind,id,area:ref.area,region:ref.region,routeId:ref.routeId,section:null,directionalExit:'east-route27',referenceMapOnly:true}:null;
+ }
  // The chamber has its own map name, but markers retain the canonical cave
  // reference area. Require the exact five reviewed records on this alias.
  if(unova&&ref.routeId==='unova:mistralton-cave'&&kind==='items'){
-  const specs={revive:['335:actor:3',7102,'item','Revive'],dusk:['335:actor:4',7101,'item','Dusk Stone'],rare:['335:actor:5',7103,'item','Rare Candy'],carbos:['335:interactable:0',8155,'hidden','Carbos'],'great-guidance':['335:interactable:1',8059,'hidden','Great Ball']};
+  const specs=guidanceChamberSpecs;
   if(Object.hasOwn(specs,id)){
-   const [key,script,expected,name]=specs[id],rows=(ref.collectibles||[]).filter(i=>i?.id===id),hits=(ref.mapObjectiveItemLinks||[]).filter(r=>r?.id===id),item=rows[0],link=hits[0];
-   return ref.area==='Mistralton Cave'&&ref.requestedArea==='Guidance Chamber'&&rows.length===1&&item.floor==='Guidance Chamber'&&item.kind===expected&&item.name===name&&!item.identityUnknown&&!item.stageUnresolved&&!item.reportedUnavailable&&hits.length===1&&link.section==='335'&&link.key===key&&link.script===script&&link.kind===expected?{section:'335',key,script,expected,id,kind,area:ref.area,region:ref.region}:null;
+   const [key,script,expected]=specs[id],rows=(ref.collectibles||[]).filter(i=>i?.id===id),hits=(ref.mapObjectiveItemLinks||[]).filter(r=>r?.id===id),item=rows[0],link=hits[0];
+   return ref.area==='Mistralton Cave'&&ref.requestedArea==='Guidance Chamber'&&rows.length===1&&guidanceChamberRow(item,id)&&hits.length===1&&link.section==='335'&&link.key===key&&link.script===script&&link.kind===expected?{section:'335',key,script,expected,id,kind,area:ref.area,region:ref.region}:null;
   }
   if(ref.requestedArea==='Guidance Chamber')return null;
  }
@@ -1073,7 +1484,7 @@ function guideObjectiveDescriptor(ref,raw){
   return rows.every(row=>row?.variantSource==='https://pokemmo.shoutwiki.com/wiki/Gary'&&Array.isArray(row.teamVariants)&&row.teamVariants.length===3&&['Squirtle','Bulbasaur','Charmander'].every(starter=>row.teamVariants.filter(v=>v.starter===starter).length===1))?guideRoomReference(ref,[ref.routeId,'rooms','late-rival-scene']):null;
  }
  if(kind==='trainers'&&ref.routeId==='sinnoh:jubilife-city'&&['npc:sinnoh:jubilife:grunt-1','npc:sinnoh:jubilife:grunt-2'].includes(id)){
-  const ids=['npc:sinnoh:jubilife:grunt-1','npc:sinnoh:jubilife:grunt-2'],rows=(ref.trainers||[]).filter(t=>ids.includes(t.id));
+  const ids=sharedStoryTrainerScenes.find(s=>s.routeId===ref.routeId).trainers.map(t=>t.id),rows=(ref.trainers||[]).filter(t=>ids.includes(t.id));
   return rows.length===2&&ids.every(k=>rows.filter(t=>t.id===k).length===1)&&rows.every(t=>t.name==='Galactic Grunt'&&t.location==='North city'&&t.notes==='Coal Badge story event'&&!t.identityUnknown&&!t.stageUnresolved)?guideRoomReference(ref,[ref.routeId,'rooms','jubilife-galactic-scene']):null;
  }
  if(kind==='trainers'&&ref.routeId==='johto:bell-tower'&&id==='npc:johto:bell-tower:roof-ho-oh-boss-encounter'){
@@ -1225,6 +1636,52 @@ function guideObjectiveMarker(descriptor,section,markers){
  });
  return hits.length===1?(descriptor.giftNpcAlias===true?{...hits[0],referenceMapOnly:true}:hits[0]):null;
 }
+// After the exact N landmark, the source-listed first-visit Gym route
+// begins at the already reviewed Museum entrance. The library puzzle and
+// basement staircase are reference landmarks only, never a state unlock.
+// The middle door has no stored native key: require one reciprocal current
+// original pair in the source-described north direction and exact room
+// role anchors. No proximity-based door matching or invented tile corridor.
+function nacreneGymDoors(catalog,goal,prior,roles){
+ const name='Nacrene City',routeId='unova:nacrene-city';
+ if(catalog?.version!=='v122'||goal?.area!==name||goal.region!=='Unova'||goal.kind!=='trainers'||goal.id!=='npc:unova:nacrene-city:gym-leader-lenora'||goal.section!=='19'||goal.key!=='19:actor:0'||goal.script!==2||goal.expected!=='interaction'||prior?.routeId!==routeId||prior.id!=='npc:unova:nacrene-city:n'||!storyLandmarkSpec(prior))return null;
+ const areas=(catalog.areas||[]).filter(a=>a.name===name);if(areas.length!==1)return null;
+ const area=areas[0],view=(zone,matrix)=>{const hits=area.views.filter(v=>v.zone===zone&&(v.matrix??null)===matrix&&v.kind==='native');return hits.length===1?hits[0]:null;};
+ const outside=view(16,'0'),museum=view(17,null),library=view(18,null),basement=view(19,null);
+ if(!outside||!museum||!basement||!guideStoryLandmarkView(prior,outside)||!guideStoryLandmarkView(prior,museum,true))return null;
+ const covered=(v,m)=>{
+  const width=m?.footprint?.[0]??1,height=m?.footprint?.[1]??1;
+  if(!m||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>32||height>32||
+   ![m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5)||m.x<0||m.y<0||m.x+(width-.5)/32>v.w||m.y+(height-.5)/32>v.h)return false;
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(v.cells?.filter(c=>c.size===1&&m.x+x/32>=c.x&&m.x+x/32<c.x+1&&m.y+y/32>=c.y&&m.y+y/32<c.y+1).length!==1)return false;
+  return true;
+ };
+ const actor=(d,v,key,script,x,y)=>{const m=v&&guideObjectiveMarker(d,v.zone,v.markers||[]);return m?.key===key&&m.script===script&&m.type==='actor'&&m.x===x/32&&m.y===y/32&&m.referenceMapOnly!==true&&m.conditional!==true&&covered(v,m)?m:null;};
+ const leader=actor(goal,basement,'19:actor:0',2,5.5,10.5);if(!leader)return null;
+ const f=guideObjectiveMarker(prior,outside.zone,outside.markers||[]),b=guideStoryLandmarkBack(prior,museum.zone,museum.markers||[]);
+ const to=(v,t)=>(v.markers||[]).filter(m=>m.type==='warp'&&m.destination?.name===name&&m.destination.zone===t.zone&&(m.destination.matrix??null)===(t.matrix??null));
+ if(!f||!b||!covered(outside,f)||!covered(museum,b)||to(outside,museum).length!==1||to(museum,outside).length!==1)return null;
+ const entry={view:outside,marker:f,stage:'museum',note:'Museum entrance reference. Enter after defeating N; your position and actual access are unverified.'};
+ const result={entry,library:null,stairs:null,basement:{view:basement,marker:leader,back:null}};
+ const museumActor=actor(roles?.museum,museum,'17:actor:10',10280,15.5,25.5),guideActor=actor(roles?.library,library,'18:actor:1',4,11.5,26.5);
+ if(!library||!museumActor||!guideActor)return result;
+ const unit=m=>!m.footprint||Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint[0]===1&&m.footprint[1]===1;
+ const pair=(a,z,keys)=>{
+  const left=to(a,z),right=to(z,a);
+  if(left.length!==1||right.length!==1)return null;
+  const [m]=left,[n]=right;
+  const valid=(v,p,t,q)=>p.conditional===false&&!p.oneWay&&unit(p)&&typeof p.key==='string'&&p.key.startsWith(v.zone+':')&&/^\d+:\d+$/.test(p.key)&&v.markers.filter(o=>o.key===p.key).length===1&&p.arrivalKey===q.key&&Array.isArray(p.destination.arrival)&&p.destination.arrival.length===2&&p.destination.arrival[0]===q.x&&p.destination.arrival[1]===q.y&&covered(v,p);
+  return (!keys||m.key===keys[0]&&n.key===keys[1])&&valid(a,m,z,n)&&valid(z,n,a,m)?[m,n]:null;
+ };
+ const north=pair(museum,library,null);
+ if(north&&north[0].y<b.y)result.library={view:museum,marker:north[0],stage:'library',note:'North door to the Gym library. Solve the bookshelf clues before descending.'};
+ const stair=pair(library,basement,['18:1','19:0']);
+ if(stair){
+  result.stairs={view:library,marker:stair[0],stage:'stairs',note:'Original basement stairs reference. Use only after the bookshelf puzzle reveals the stairs; actual activation and walking tiles are unverified.'};
+  result.basement.back=stair[1];
+ }
+ return result;
+}
 // Reusable farming references are scoped to named locations only. A native
 // berry-tree actor is not proof of the current PokeMMO plot or crop; do not
 // create plot IDs, coordinates, timers or character-access claims here.
@@ -1274,11 +1731,18 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
 
  function roster(p,team){if(!Array.isArray(team)||!team.length){note(p,'Roster not established.');return}const grid=el('div','',p);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px';for(const mon of team){const b=el('div','',grid);b.style.cssText='border:1px solid #334b59;border-radius:7px;padding:7px;min-width:0;overflow-wrap:anywhere';el('strong',mon.species||'Unknown Pokémon',b);note(b,mon.level!=null?'Lv '+mon.level:mon.levelRange?'Lv '+mon.levelRange.min+'–'+mon.levelRange.max:'Level unknown');fact(b,'Moves',mon.moves);fact(b,'Ability',mon.ability);fact(b,'Held item',mon.heldItem);fact(b,'Hidden Power',mon.hiddenPowerType)}}
  function reward(n){return Number.isInteger(n)?'¥'+n.toLocaleString('en-US'):'Unknown'}
- function trainer(p,t,ref,heading='Battle'){
+ function trainer(p,t,ref,heading='Battle',preferHistorical=false){
   el('h3',heading,p);fact(p,'Location',t.location||t.floor);fact(p,'Requirements',t.requires);fact(p,'Listed reward',reward(t.listedReward));fact(p,'Rematch',t.rematchListed===true?'Listed':t.rematchListed===false?'Not listed':'Unknown');note(p,t.teamStatus);if(t.stageUnresolved)note(p,'Source-listed roster; initial versus rematch stage is unverified.');note(p,t.rewardStatus);note(p,t.note||t.notes);
+  if(Array.isArray(t.battlePhases)&&t.battlePhases.length){
+   note(p,'Source-listed phases of one encounter; not separate battles or catches.');
+   for(const [i,phase] of t.battlePhases.entries()){
+    el('h4',phase?.name||'Phase '+(i+1),p);roster(p,phase?.team);source(p,phase?.source||t.source||ref.source);
+   }
+   return;
+  }
   const stages=[{...t,stage:t.stageUnresolved?'Source-listed roster · stage unverified':'Initial / listed battle'},...(t.teamVariants||[]).map(v=>({...v,stage:'Starter: '+(v.starter||'unknown')+(v.opponent?' · '+v.opponent:'')})),...(t.conditionalStoryRosters||[]).map(v=>({...v,stage:v.stage||v.condition||v.label||'Conditional story roster'})),...(t.rematchStages||[])];
   const select=el('select','',p);select.setAttribute('aria-label','NPC battle stage');select.style.cssText='font:inherit;width:100%;max-width:100%;padding:7px;margin:4px 0';stages.forEach((st,i)=>{const o=el('option',val(st.stage||'Listed battle '+(i+1)),select);o.value=String(i)});select.hidden=stages.length===1;
-  const stageBody=el('div','',p);const render=()=>{const st=stages[Number(select.value)||0];stageBody.replaceChildren();fact(stageBody,'Format',st.format);fact(stageBody,'Scaling',st.scaling||'Exact scaling not established');fact(stageBody,'Condition',st.condition||st.requirements||st.requires);if(st!==stages[0])fact(stageBody,'Listed reward',reward(st.listedReward));fact(stageBody,'Trainer items',st.trainerItems);note(stageBody,st.rotation);roster(stageBody,st.team);if(Array.isArray(st.partnerTeam)&&st.partnerTeam.length){el('h4','Paired opponent · source-listed team',stageBody);roster(stageBody,st.partnerTeam)}source(stageBody,st.source||t.source||ref.source)};select.onchange=render;render();
+  const stageBody=el('div','',p);const render=()=>{const st=stages[Number(select.value)||0];stageBody.replaceChildren();fact(stageBody,'Format',st.format);fact(stageBody,'Scaling',st.scaling||'Exact scaling not established');fact(stageBody,'Condition',st.condition||st.requirements||st.requires);if(st!==stages[0])fact(stageBody,'Listed reward',reward(st.listedReward));fact(stageBody,'Trainer items',st.trainerItems);note(stageBody,st.rotation);roster(stageBody,st.team);if(Array.isArray(st.partnerTeam)&&st.partnerTeam.length){el('h4','Paired opponent · source-listed team',stageBody);roster(stageBody,st.partnerTeam)}source(stageBody,st.source||t.source||ref.source)};select.onchange=render;if(preferHistorical&&(!Array.isArray(t.team)||!t.team.length)&&stages.length===2&&stages[1].source===t.source)select.value='1';render();
   const leads=ref?.trainerRematchRewards;
   if(leads&&Object.hasOwn(leads,t.id)&&Array.isArray(leads[t.id])){
    const rows=leads[t.id].filter(r=>r?.stage==='rematch-unverified'&&typeof r.name==='string'&&r.name.trim()&&typeof r.note==='string'&&r.note.trim()&&typeof r.source==='string'&&r.source.trim());
@@ -1306,6 +1770,34 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  function paint(name,m,ref){
   body.replaceChildren();
+  if(m.type==='guide-room-battle'){
+   const match=reviewedRoomBattleCandidate(m,ref,region);
+   title.textContent=match?.trainers.length===1?match.trainers[0].name:match?'Listed battles':'Interaction';
+   if(!match){note(body,'What happens here hasn’t been verified yet.');return;}
+   note(body,'Source-listed battle context. Current availability, individual position and walking path are unverified.');
+   note(body,match.room.message);
+   for(const [i,t] of match.trainers.entries()){
+    const heading=match.trainers.length===1?'Battle reference':'Listed reference '+(i+1)+' · '+t.name;
+    trainer(body,t,ref,heading,match.room.id==='stark-commanders-scene');
+   }
+   return;
+  }
+  if(m.sceneTrainerScope===true){
+   const match=individualStorySceneCandidate(m,ref);
+   title.textContent=match?(match.spec.linkName||match.trainer.name):'Interaction';
+   if(!match){note(body,'What happens here hasn’t been verified yet.');return;}
+   note(body,'Original story encounter reference. Current placement, roster and battle state are unverified.');
+   if(match.spec.crossArea)note(body,'This original appearance is on the Cerulean City side. The source-listed battle and progress remain in Route 24.');
+   trainer(body,match.trainer,ref);return;
+  }
+  if(m.sharedSceneScope===true){
+   const shared=sharedSinnohSceneCandidate(m,ref);
+   title.textContent=shared?.name||'Interaction';
+   if(!shared){note(body,'What happens here hasn’t been verified yet.');return;}
+   note(body,'Two source-listed opponents in one documented encounter. Neither original map actor identifies an individual opponent. Current placement, roster and battle state are unverified.');
+   for(const [i,t] of shared.trainers.entries())trainer(body,t,ref,'Listed opponent '+(i+1)+' · '+t.name);
+   return;
+  }
   const kind=itemKind(m);
   if(kind){
    const match=regionalItemCandidate(m,ref);
@@ -1334,10 +1826,10 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    return;
   }
   if(region!=='Unova'){
-   const match=regionalCandidate(m.nativeTrainerName,ref),interaction=regionalInteractionCandidate(m,ref);
+   const paired=m.pairedGuideScope===true,visit=m.visitGuideScope===true,match=paired||visit||johtoFinaleCardSlot(region,m.sectionId,m.key)||m.referenceJohtoFinale===true?null:regionalCandidate(m.nativeTrainerName,ref),interaction=visit?trainerVisitSceneCandidate(m,ref):paired?pairedTrainerSceneCandidate(m,ref):regionalInteractionCandidate(m,ref);
    title.textContent=interaction?.name||match?.name||'Interaction';
    if(interaction){
-    note(body,'Interaction reference matched to this native marker. Current placement and behavior are unverified.');
+    note(body,visit?(interaction.trainerPhases?'Guide context: the required late visit follows eight badges. The optional early visit is a separate battle.':'Guide context: speak to Victor to start the family sequence; later members have no separate reviewed map position.'):paired?'One source-listed joint encounter. Both original appearances open this same battle card. Current placement, roster and battle state are unverified.':'Interaction reference matched to this native marker. Current placement and behavior are unverified.');
     note(body,interaction.evidence);source(body,interaction.source);
     if(interaction.storyRole){fact(body,'Story interaction',interaction.storyRole.role);note(body,interaction.storyRole.verification);if(interaction.storyRole.source!==interaction.source)source(body,interaction.storyRole.source);}
     if(interaction.trainerSequence){
@@ -1416,7 +1908,10 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    // server-annotated actor may point to its canonical area, but never let a
    // generic gate name or an unrelated role identify a different character.
    const linkedArea=m.referenceCandidate===true&&typeof m.referenceArea==='string'&&((region==='Unova'&&m.type==='actor'&&m.referenceKind==='interaction')||(region!=='Unova'&&(m.type==='regional'||itemKind(m))))?m.referenceArea:null;
-   let ref=await loadReference(linkedArea||name,request.signal);
+   const scene=individualStorySceneReference(region,m);
+   // The exact room binding above, never a raw area parameter, permits the
+   // city-side Route 24 card request. Invalid scope cannot fetch another area.
+   let ref=await loadReference(scene?.cardArea||linkedArea||name,request.signal);
    if(region==='Unova'&&linkedArea&&linkedArea!==name){
     const role=ref?.mapInteractionLinks?.[m.key];
     ref=role?.kind===m.referenceKind&&role.script===m.script?{...ref,scriptLinks:{},roleLinks:{}}:null;
@@ -1440,6 +1935,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction};
-else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,trainerSignatureMatch,guideSameInteraction};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
+else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
 })(globalThis);

@@ -10,7 +10,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual checkpoints and independently worded notes; no images.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -275,5 +278,15 @@
   "coverage": {
     "items": "Source-listed checkpoints, not exhaustive or game-verified",
     "trainers": "Source-listed battles; exact tiles and unresolved species require review"
-  }
+  },
+  "honeyTrees": [
+    {
+      "id": "honey-tree-exterior",
+      "sector": "Exterior",
+      "landmark": "The exterior bypass rather than the main forest interior.",
+      "approach": "Cut is reported along this path.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    }
+  ]
 }

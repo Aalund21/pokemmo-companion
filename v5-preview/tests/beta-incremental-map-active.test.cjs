@@ -2,10 +2,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {createActiveMapApi}=require('../beta-incremental-map-active.cjs');
 const prefix='/api/incremental-map/v1',hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-function fixture(){
+function fixture({report=()=>{},withFallback=true}={}){
  const objects=new Map(),save=(kind,value)=>{const raw=Buffer.from(JSON.stringify(value)),sha256=hash(raw);objects.set(sha256,raw);return {sha256,bytes:raw.length,kind}},idx=children=>save('index',{schema:1,children}),data=v=>save('data',v);
  const root=(label,codes=['IPKE','CPUE','BPEE','BPRE'])=>idx({regions:idx(Object.fromEntries(codes.map(code=>[code,idx({index:data({names:{'1':label},groups:{}})})]))) });
- const a=root('Old'),b=root('New'),incomplete=root('Incomplete',['BPRE']);let time=0,reads=0,objectReads=0,pointer=null;const api=createActiveMapApi({fallbackRoot:a,readObject:async key=>{objectReads++;return objects.get(key.split('/').at(-1))},readPointer:async()=>{reads++;return pointer},now:()=>time,refreshMs:1000});
+ const a=root('Old'),b=root('New'),incomplete=root('Incomplete',['BPRE']);let time=0,reads=0,objectReads=0,pointer=null;const api=createActiveMapApi({fallbackRoot:withFallback?a:null,report,readObject:async key=>{objectReads++;return objects.get(key.split('/').at(-1))},readPointer:async()=>{reads++;if(pointer instanceof Error)throw pointer;return pointer},now:()=>time,refreshMs:1000});
  return {a,b,incomplete,api,objects,advance:()=>{time+=1001},set:r=>{pointer=r?Buffer.from(JSON.stringify(r)):null},setRaw:r=>{pointer=r},reads:()=>reads,objectReads:()=>objectReads};
 }
 const release=async f=>JSON.parse((await f.api(prefix+'/release','')).data).release;
@@ -36,4 +36,22 @@ test('single-request region and search indexes follow release changes, failures 
  assert.equal(JSON.parse((await f.api(places,'')).data).places.IPKE[1],'New');
  f.advance();f.set(f.incomplete);assert.equal(JSON.parse((await f.api(base,'')).data).release,id(f.b));
  f.advance();f.set(f.a);assert.equal((await f.api(base,'')).etag,a.etag);
+});
+
+test('active release diagnostics distinguish cold storage, bad pointers, conflicts and rejected directories',async()=>{
+ const events=[],f=fixture({report:x=>events.push(x),withFallback:false});
+ assert.equal((await f.api(prefix+'/release','')).status,503);
+ assert.deepEqual(events.splice(0),['active-release-unavailable','active-release-pointer-unavailable-no-root']);
+ f.set(f.b);f.advance();assert.equal(await release(f),id(f.b));
+ assert.deepEqual(events.splice(0),['active-release-verified']);
+ const n=f.objectReads();f.set({...f.b,bytes:f.b.bytes+1});f.advance();
+ assert.equal(await release(f),id(f.b));assert.equal(f.objectReads(),n);
+ assert.deepEqual(events.splice(0),['active-release-unavailable','active-release-pointer-conflict-retained-root']);
+ f.setRaw(Buffer.from('malformed'));f.advance();assert.equal(await release(f),id(f.b));
+ assert.deepEqual(events.splice(0),['active-release-unavailable','active-release-pointer-invalid-retained-root']);
+ f.setRaw(Error('https://private.example/signed?credential=fixture-secret'));f.advance();assert.equal(await release(f),id(f.b));
+ assert.deepEqual(events.splice(0),['active-release-unavailable','active-release-pointer-read-retained-root']);
+ f.set(f.incomplete);f.advance();assert.equal(await release(f),id(f.b));
+ assert.deepEqual(events.splice(0),['active-release-unavailable','active-release-directory-verification-retained-root']);
+ f.set(f.a);f.advance();assert.equal(await release(f),id(f.a));assert.deepEqual(events,['active-release-verified']);
 });

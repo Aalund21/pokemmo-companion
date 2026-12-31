@@ -1,0 +1,111 @@
+[
+  {
+    "fixture": "unova",
+    "room": "plasma-wellspring-room",
+    "routeId": "unova:wellspring-cave",
+    "ids": [
+      "npc:unova:team-plasma-grunt-1",
+      "npc:unova:team-plasma-grunt-2",
+      "npc:unova:team-plasma-grunt-3"
+    ]
+  },
+  {
+    "fixture": "unova",
+    "room": "plasma-pinwheel-room",
+    "routeId": "unova:pinwheel-forest",
+    "ids": [
+      "npc:unova:pinwheel-forest:grunt1",
+      "npc:unova:pinwheel-forest:grunt2",
+      "npc:unova:pinwheel-forest:grunt3",
+      "npc:unova:pinwheel-forest:grunt4"
+    ]
+  },
+  {
+    "fixture": "unova",
+    "room": "plasma-4f-room",
+    "routeId": "unova:dragonspiral-tower",
+    "ids": [
+      "npc:unova:dragonspiral-tower:grunt-1",
+      "npc:unova:dragonspiral-tower:grunt-2",
+      "npc:unova:dragonspiral-tower:grunt-3",
+      "npc:unova:dragonspiral-tower:grunt-4",
+      "npc:unova:dragonspiral-tower:grunt-5"
+    ]
+  },
+  {
+    "fixture": "unova",
+    "room": "plasma-6f-room",
+    "routeId": "unova:dragonspiral-tower",
+    "ids": [
+      "npc:unova:dragonspiral-tower:grunt-6",
+      "npc:unova:dragonspiral-tower:grunt-7",
+      "npc:unova:dragonspiral-tower:grunt-8",
+      "npc:unova:dragonspiral-tower:grunt-9"
+    ]
+  },
+  {
+    "fixture": "unova",
+    "room": "plasma-b1f-room",
+    "routeId": "unova:relic-castle",
+    "ids": [
+      "npc:unova:relic-castle:team-plasma-grunt-3"
+    ]
+  },
+  {
+    "fixture": "unova",
+    "room": "plasma-b2f-room",
+    "routeId": "unova:relic-castle",
+    "ids": [
+      "npc:unova:relic-castle:team-plasma-grunt-4",
+      "npc:unova:relic-castle:team-plasma-grunt-5"
+    ]
+  },
+  {
+    "fixture": "unova",
+    "room": "plasma-b3f-room",
+    "routeId": "unova:relic-castle",
+    "ids": [
+      "npc:unova:relic-castle:team-plasma-grunt-6",
+      "npc:unova:relic-castle:team-plasma-grunt-7"
+    ]
+  },
+  {
+    "fixture": "unova",
+    "room": "plasma-b4f-room",
+    "routeId": "unova:relic-castle",
+    "ids": [
+      "npc:unova:relic-castle:team-plasma-grunt-8",
+      "npc:unova:relic-castle:team-plasma-grunt-9"
+    ]
+  },
+  {
+    "fixture": "unova",
+    "room": "plasma-container-room",
+    "routeId": "unova:cold-storage",
+    "ids": [
+      "npc:unova:cold-storage:grunt-1",
+      "npc:unova:cold-storage:grunt-2",
+      "npc:unova:cold-storage:grunt-3",
+      "npc:unova:cold-storage:grunt-4"
+    ]
+  },
+  {
+    "fixture": "regional",
+    "room": "rocket-moon-b2f-room",
+    "routeId": "kanto:mt-moon",
+    "ids": [
+      "npc:kanto:mt-moon:grunt-3",
+      "npc:kanto:mt-moon:grunt-4"
+    ]
+  },
+  {
+    "fixture": "regional",
+    "room": "rocket-well-b1f-room",
+    "routeId": "johto:slowpoke-well",
+    "ids": [
+      "npc:johto:slowpoke-well:grunt-1",
+      "npc:johto:slowpoke-well:grunt-2",
+      "npc:johto:slowpoke-well:grunt-3"
+    ]
+  }
+]

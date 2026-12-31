@@ -128,3 +128,41 @@ test('empty encounter audit exactly matches the current public directory and run
  a.equal(index.unmatched.size,0);
  a.equal(index.ambiguous.size,0);
 });
+
+test('exact encounter handoff distinguishes public National identity and imported internal ID, requires evidence and rejects duplicate keys',()=>{
+ const publicRow={id:null,nationalId:95,name:'Onix',referenceOnly:true,rows:[{source:'Public encounter snapshot · 2026-07-31',sources:['https://example.org/encounter']}]};
+ const importedRow={id:9095,name:'Onix',rows:[{source:'Imported Pokédex'}]};
+ const pseudo={id:null,name:'Onix',nationalId:95,rows:[{source:'Area source — lure reference'}]};
+ const q={pokemon:[publicRow,importedRow,pseudo]};
+ const pub=L.dexEncounterReferenceKey({id:95,name:'Onix',locations:[]}),imp=L.dexEncounterReferenceKey({id:95,name:'Onix',locations:[{}],imported:{id:9095,name:'Onix'}});
+ a.deepEqual(JSON.parse(pub),['public',95,'Onix']);a.deepEqual(JSON.parse(imp),['imported',9095,'Onix']);
+ a.equal(L.resolveEncounterReference(q,pub),publicRow);a.equal(L.resolveEncounterReference(q,imp),importedRow);
+ a.equal(L.resolveEncounterReference(q,'["imported",95,"Onix"]'),null);
+ a.equal(L.resolveEncounterReference(q,'["public",95,"onix"]'),null);
+ a.equal(L.resolveEncounterReference({pokemon:[publicRow,{...publicRow}]},pub),null);
+ a.equal(L.resolveEncounterReference({pokemon:[pseudo]},pub),null);
+ a.equal(L.resolveEncounterReference({pokemon:[{...publicRow,rows:[{source:'Public reviewed encounter reference',sources:[]}]}]},pub),null);
+ a.equal(L.resolveEncounterReference({pokemon:[{...importedRow,rows:[{source:'Area source — lure reference'}]}]},imp),null);
+ a.equal(L.resolveEncounterReference({pokemon:[{...importedRow,referenceOnly:true}]},imp),null);
+ a.equal(L.dexEncounterReferenceKey({id:95,name:'Onix',locations:[{}]}),null);
+ a.equal(L.areaEncounterReferenceKey({id:null,nationalId:95,name:'Onix',referenceOnly:true,rows:{}}),null);
+ a.equal(L.resolveEncounterReference({pokemon:{}},pub),null);
+});
+test('all actual encounter-only public species pairs resolve their exact reviewed row without creating a local dex ID',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const root=path.join(__dirname,'..'),read=n=>fs.readFileSync(path.join(root,n),'utf8');
+ const routes=vm.runInNewContext(read('v5-route-data.js')+';V5Routes'),html=read('index.html'),start=html.indexOf('const names=`')+13,end=html.indexOf('`',start);
+ const names=html.slice(start,end).trim().split(/\s+/).map(n=>n.replace(/_/g,' '));
+ const dex=require('../v5-starter-dex.js'),browser=require('../v5-area-browser.js'),snapshot=require('../v5-kanto-encounter-snapshot.js');
+ const all=browser.areaBrowseRoutes(routes,L,snapshot),I=dex.build(names,[],routes),reference=L.publicAreaEncounterIndex(all,I,dex);
+ const directory=all.filter(r=>r.referenceOnly);let count=0;
+ for(const r of directory){
+  const q=L.mergePublicAreaReferences({pokemon:[],ot:0,seen:0,items:[]},r,reference);
+  for(const row of q.pokemon){
+   const key=L.dexEncounterReferenceKey(I.get(row.nationalId));a.ok(key,r.id+' '+row.name);
+   a.equal(L.resolveEncounterReference(q,key),row);
+   a.equal(row.id,null);a.equal(row.ot,false);count++;
+  }
+ }
+ a.equal(directory.length,3);a.equal(count,25);
+});

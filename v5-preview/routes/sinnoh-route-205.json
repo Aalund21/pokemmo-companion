@@ -11,7 +11,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Structured factual reference; independently phrased notes; no images.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -425,6 +428,24 @@
       "kind": "Story dialogue",
       "itemIds": [],
       "verification": "Community PokeMMO walkthrough and reviewed original-map actor; current story state and exact interaction location not certified."
+    }
+  ],
+  "honeyTrees": [
+    {
+      "id": "honey-tree-north",
+      "sector": "North",
+      "landmark": "Northern sector on the Eterna City side.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    },
+    {
+      "id": "honey-tree-south",
+      "sector": "South",
+      "landmark": "Near the bridge on the Floaroma approach.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
     }
   ]
 }

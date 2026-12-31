@@ -10,7 +10,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual data, independently worded; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -234,5 +237,15 @@
   "coverage": {
     "items": "17 source rows; same-location Honey rows retained as distinct pending exact tiles; flower-sector Surf assignments need verification",
     "trainers": "Two distinct story grunts; suffixes distinguish records"
-  }
+  },
+  "honeyTrees": [
+    {
+      "id": "honey-tree-main",
+      "sector": "Meadow",
+      "landmark": "Near the meadow house.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    }
+  ]
 }

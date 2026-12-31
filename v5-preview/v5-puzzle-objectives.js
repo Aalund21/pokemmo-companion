@@ -34,7 +34,7 @@ function choices(route){
  }
  // A connection is a reference target, not necessarily an accessible exit.
  const cs=Array.isArray(route.connections)?route.connections:[];
- for(let n=0;n<cs.length;n++){const x=cs[n];if(typeof x?.name==='string')rows.push({id:'connection:'+n,kind:'connection',name:x.name,floor:null,location:x.direction||null,requires:Array.isArray(x.requires)?x.requires.slice():null,choiceGroup:null});}
+ for(let n=0;n<cs.length;n++){const x=cs[n];if(x?.referenceOnly!==true&&typeof x?.name==='string')rows.push({id:'connection:'+n,kind:'connection',name:x.name,floor:null,location:x.direction||null,requires:Array.isArray(x.requires)?x.requires.slice():null,choiceGroup:null});}
  return rows;
 }
 // A checkpoint is a previously recorded acquisition, not proof that the key
@@ -203,7 +203,7 @@ function accessFor(route,target,context){
  const tools=context?.tools;
  if(typeof tools?.requirementStatus!=='function')return null;
  const entries=target.kind==='connection'?[route.connections?.[Number(target.id.slice(11))]]:(route[target.kind==='item'?'items':'trainers']||[]).filter(x=>x.id===target.id.slice(target.kind.length+1));
- if(entries.length!==1||!entries[0])return null;
+ if(entries.length!==1||!entries[0]||target.kind==='connection'&&entries[0].referenceOnly===true)return null;
  const snapshot=context.snapshot??null,available=snapshot===null?null:snapshot.byRegion?.[route.region]||[];
  const access=tools.requirementStatus(entries[0],available);
  const refs=Array.isArray(context.hmEntries)?context.hmEntries:[];

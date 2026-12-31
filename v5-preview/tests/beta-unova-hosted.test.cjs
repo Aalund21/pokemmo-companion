@@ -158,7 +158,7 @@ test('reviewed Guide gate chains require both reciprocal three-tile door pairs',
  const html=await fs.readFile(path.join(__dirname,'../unova-local-review.html'),'utf8');
  const start=html.indexOf(' function reviewedGuideGate('),end=html.indexOf(' function guideExitMarks(',start);
  assert.ok(start>=0&&end>start);
- const gate=new Function(html.slice(start,end)+';return reviewedGuideGate;')();
+ const gate=new Function('window',html.slice(start,end)+';return reviewedGuideGate;')({V5GuideArrivalReferences:require('../v5-guide-arrival-references.js')});
  const endpoints=[
   ['Route 3',321,'0','321:0',6.5,54.5],['Nacrene Gate',27,null,'27:0',15.5,4.5],['Nacrene Gate',27,null,'27:1',1.5,4.5],['Nacrene City',16,'0','16:10',63.5,22.5],
   ['Accumula Town',397,'0','397:5',.5,7.5],['Accumula Gate',320,null,'320:0',15.5,4.5],['Accumula Gate',320,null,'320:1',1.5,4.5],['Route 2',319,'0','319:0',25.5,39.5]

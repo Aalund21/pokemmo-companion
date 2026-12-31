@@ -26,7 +26,7 @@
   const unique=a=>byName.get(norm(a.name))?.length===1&&byId.get(a.id)?.length===1;
   const startUnique=unique(start);
   // The name-based graph must not silently merge distinct area IDs or create phantom intermediate areas.
-  const safe=regional.filter(unique).map(r=>({...r,connections:validSource(sourceOf(r))?(r.connections||[]).filter(c=>knownRequirements(c)&&norm(c.name)!==norm(r.name)&&byName.get(norm(c.name))?.length===1&&unique(byName.get(norm(c.name))[0])):[]}));
+  const safe=regional.filter(unique).map(r=>({...r,connections:validSource(sourceOf(r))?(r.connections||[]).filter(c=>c.referenceOnly!==true&&knownRequirements(c)&&norm(c.name)!==norm(r.name)&&byName.get(norm(c.name))?.length===1&&unique(byName.get(norm(c.name))[0])):[]}));
   const graph=graphApi.graph(safe),startNode=graphApi.key(start.region,start.name),gates=new Set(unlocked.map(norm));
   const results=rows.map(r=>{
    const itemKnown=knownRequirements(r),missing=(Array.isArray(r.requires)?r.requires:[]).filter(x=>typeof x==="string"&&norm(x)&&!gates.has(norm(x)));
