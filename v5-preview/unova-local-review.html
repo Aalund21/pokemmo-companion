@@ -252,14 +252,21 @@ async function loadGuideTargets(region,area,signal){
  const directExit=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&['nextExit','region','area'].every(k=>q.getAll(k).length===1)&&gate?.unovaDirectHandoff(area,exit);
  const departure=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&q.get('hasPrior')==='1'&&
   ['fromGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&gate?.unovaHandoff(area,exit)&&card?.parseGuideObjective?.(priorKey);
+ const openingScene=guideEmbed&&!locationLookup&&region==='Unova'&&area==='Nuvema Town'&&q.get('storyScene')==='nuvema-opening'&&q.get('room')==='bedroom'&&
+  ['region','area','storyScene','room'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','nextExit','approach','arrivalFrom','arrivalGoal','departureGoal','originArea'].some(k=>q.has(k));
  const exitPriorKey=q.get('departureGoal'),ordinaryDeparture=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('fromGoal')&&q.get('hasPrior')==='1'&&
   ['departureGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','approach','room','originArea'].some(k=>q.has(k))&&exit?.length>0&&exit.length<=100&&card?.parseGuideObjective?.(exitPriorKey);
- if(!(guideEmbed||locationLookup)||q.get('region')!==region||q.get('area')!==area||(!directExit&&!departure&&!ordinaryDeparture&&!card?.parseGuideObjective?.(goal)))return null;
+ if(!(guideEmbed||locationLookup)||q.get('region')!==region||q.get('area')!==area||(!openingScene&&!directExit&&!departure&&!ordinaryDeparture&&!card?.parseGuideObjective?.(goal)))return null;
  try{
   const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area}):'/api/map-npc-references?'+new URLSearchParams({region,area});
   const res=await fetch(endpoint,{credentials:'same-origin',redirect:'error',signal});
   if(!res.ok){if(locationLookup&&![401,403,429].includes(res.status))await bundledLookupRecord(region,area,signal);return null;}
   const ref=await readHostedCatalog(res);if(ref.region!==region||ref.area!==area&&ref.requestedArea!==area)return null;
+  if(openingScene){
+   if(ref.routeId!=='unova:nuvema-town')return null;
+   const actors=['npc:unova:nuvema-town:bianca-first','npc:unova:nuvema-town:cheren-first'].map(id=>card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',id])));
+   return actors.every(d=>d?.region==='Unova'&&d.area===area&&d.section==='391'&&d.expected==='interaction')?{openingScene:actors}:null;
+  }
   if(directExit){
    if(!gate.unovaDirectExit(area,exit,ref))return null;
    const prior=departure?card.guideObjectiveDescriptor(ref,priorKey):null;
@@ -313,13 +320,14 @@ async function loadGuideTargets(region,area,signal){
   if(destination.kind==='rooms'&&['late-rival-scene','winstrate-family-scene'].includes(destination.id))targets.trainerVisitRef=ref;
   if(region==='Sinnoh'&&q.get('leagueEntry')==='1'&&!q.has('fromGoal')&&destination.kind==='trainers'&&destination.id==='npc:sinnoh:pokemon-league:elite-four-aaron')targets.leagueEntry=true;
   const source=q.get('arrivalFrom'),arrivalKey=q.get('arrivalGoal'),parsed=card.parseGuideObjective(arrivalKey);
+  if(!targets.hasPrior&&!targets.prior&&q.get('navigationArrival')==='1'&&q.getAll('navigationArrival').length===1&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&parsed[2]==='handoff:'+ref.routeId&&['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)){
+   try{
+    const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area:source}):'/api/map-npc-references?'+new URLSearchParams({region,area:source});
+    const r=await fetch(endpoint,{credentials:'same-origin',redirect:'error',signal});
+    if(r.ok){const previous=await readHostedCatalog(r);if(previous.region===region&&previous.routeId===parsed[0]&&(previous.area===source||previous.requestedArea===source))targets.navigationArrival=source;}
+   }catch{/* No unverified arrival origin. */}
+  }
   if(region==='Unova'&&!targets.hasPrior&&!targets.prior){
-   if(q.get('navigationArrival')==='1'&&q.getAll('navigationArrival').length===1&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&parsed[2]==='handoff:'+ref.routeId&&['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)){
-    try{
-     const r=await fetch('/api/unova-map/v122/npc-references?'+new URLSearchParams({area:source}),{credentials:'same-origin',redirect:'error',signal});
-     if(r.ok){const previous=await readHostedCatalog(r);if(previous.region==='Unova'&&previous.routeId===parsed[0]&&(previous.area===source||previous.requestedArea===source))targets.navigationArrival=source;}
-    }catch{/* No unverified arrival origin. */}
-   }
    if(gate?.unovaGateGoal(source,arrivalKey,destination))targets.gateArrival=source;
    else if(['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)&&!q.has('nextExit')&&!q.has('approach')&&!q.has('room')){
     const direct=gate?.unovaDirectHandoff(source,area);
@@ -370,12 +378,16 @@ async function openSelectiveRegion(name,target=null){
   }else if(guideTargets&&!guideTargets.lookupOnly&&guideTargets.goal.kind!=='exits'&&guideTargets.goal.kind!=='rooms'&&!variantSections){
    const arrivalJourney=guideTargets.arrival?await viewer.planGuideArrivalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal}):null;
    if(arrivalJourney)guideTargets={...guideTargets,arrivalJourney};
-   else if(!guideTargets.hasPrior||guideTargets.leagueEntry){
+   else if(!guideTargets.navigationArrival&&(!guideTargets.hasPrior||guideTargets.leagueEntry)){
     const entranceJourney=await viewer.planGuideEntranceConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
     if(entranceJourney)guideTargets={...guideTargets,entranceJourney};
    }
   }
-  if(guideTargets&&!guideTargets.lookupOnly&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued){
+  if(guideTargets?.navigationArrival&&!guideTargets.lookupOnly&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.sceneContinued){
+   const portalJourney=await viewer.planRegionalNavigationArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(portalJourney)guideTargets={...guideTargets,portalJourney};
+  }
+  if(guideTargets&&!guideTargets.lookupOnly&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival){
    const portalJourney=await viewer.planGuideDoorwayApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
@@ -892,7 +904,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  const canvas=el('canvas','',art);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const exitLayer=el('div','',art);exitLayer.setAttribute('aria-label','Map connections');exitLayer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
  const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area')||(locationLookup?locateQuery.get('area'):null),guideTo=guideQuery?.get('nextExit'),guideApproach=guideFrom==='Nuvema Town'&&['bianca-house','lab','mom'].includes(guideQuery?.get('approach'))?guideQuery.get('approach'):null;
- const guideLayer=guideFrom&&(guideTo&&guideTo.length<=100||guideApproach||guideTargets?.goal)?el('div','',art):null;
+ const guideLayer=guideFrom&&(guideTo&&guideTo.length<=100||guideApproach||guideTargets?.goal||guideTargets?.openingScene)?el('div','',art):null;
  if(guideLayer)guideLayer.style.cssText='position:absolute;inset:0;pointer-events:none';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
  const details=el('details','',section),summary=el('summary','Map landmarks',details),markerDetail=el('div','',details),records=el('div','',details);markerDetail.setAttribute('aria-live','polite');
@@ -1520,7 +1532,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const goalMarker=guideGoalMarker(area,v);
   // Only exact source-linked group actors in the selected reviewed room.
   // Their original staging coordinates are not the current battle target.
+  const openingRivals=!failures&&guideEmbed&&guideTargets?.openingScene&&area?.name==='Nuvema Town'&&catalog.version==='v122'&&guideRoom(area,v)==='Player’s room · 2F'&&v.w===1&&v.h===1&&v.cells.length===1&&v.cells[0].x===0&&v.cells[0].y===0&&v.cells[0].size===1&&area.views.filter(q=>q.zone===391&&q.matrix==null).length===1?
+   guideTargets.openingScene.map(d=>window.V5MapNpcCard?.guideObjectiveMarker?.(d,v.zone,v.markers||[])).filter(Boolean):[];
   const sceneActors=!failures&&area?.name===guideFrom?window.V5MapNpcCard?.unovaRoomAppearanceActors?.(guideTargets?.goal,guideTargets?.roomAppearances,area.views,v,catalog.version)||[]:[];
+  if(openingRivals.length===2)sceneActors.push(...openingRivals);
   const sceneActorSet=new Set(sceneActors);
   const hasSprite=m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000;
 
@@ -1541,6 +1556,30 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    ctx.restore();shownMarkers.push({...m,cx:x,cy:y,hit});
   }
   const guideNote=drawGuideExit(v,failures);
+  // Illustrate the active story setup on the actual reviewed room, using
+  // the existing original sprites and only source-linked staging records.
+  // This transparent reference layer has no hit tests or walking targets.
+  let temporaryCount=0;
+  const continuedScene=guideTargets?.goal?.kind==='rooms'&&guideTargets?.prior?.kind==='rooms'&&guideTargets.goal.routeId===guideTargets.prior.routeId&&guideTargets.goal.id===guideTargets.prior.id&&guideTargets.goal.section===guideTargets.prior.section;
+  if(guideEmbed&&!guideTargets?.lookupOnly&&guideLayer){
+   const activeScene=!continuedScene&&(guideLayer.hasAttribute('data-guide-room-reference')||openingRivals.length===2)?sceneActors:[];
+   const direct=goalMarker?.type==='actor'&&goalMarker.referenceCandidate===true&&(goalMarker.conditional||goalMarker.referenceMapOnly)&&markerRows.includes(goalMarker)?goalMarker:null;
+   const placements=window.V5MapNpcCard?.temporaryStoryActorPlacements?.([...activeScene,...(direct?[direct]:[])],v,'Unova')||[];
+   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+   svg.setAttribute('viewBox','0 0 '+v.w*32+' '+v.h*32);svg.setAttribute('preserveAspectRatio','none');
+   svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible';
+   for(const {actor:m,x,y} of placements){
+    if(!sprites.has(m.sprite))continue;
+    const g=document.createElementNS(ns,'g');g.dataset.guideTemporaryStoryNpc='';g.setAttribute('role','img');
+    g.setAttribute('aria-label',(m.label||'Story NPC')+' · temporary original scene reference; current position unverified');
+    const ring=document.createElementNS(ns,'ellipse');
+    for(const [k,val] of Object.entries({cx:x,cy:y+.18,rx:'.42',ry:'.18',fill:'none',stroke:'#87eac5','stroke-dasharray':'2 2','stroke-width':'1.5','vector-effect':'non-scaling-stroke'}))ring.setAttribute(k,val);
+    const im=document.createElementNS(ns,'image'),w=m.sw/16,h=m.sh/16;
+    for(const [k,val] of Object.entries({x:x-w/2,y:y+.5-h,width:w,height:h,href:imageUrl(m.sprite),opacity:'.88'}))im.setAttribute(k,val);
+    g.append(ring);if(m!==direct)g.append(im);svg.append(g);temporaryCount++;
+   }
+   if(temporaryCount)guideLayer.append(svg);
+  }
   exitMarkers=shownMarkers.filter(m=>resolveConnection(m));
   if(Array.isArray(arrival)&&arrival.length===2&&arrival.every(Number.isFinite)&&arrival[0]>=0&&arrival[0]<v.w&&arrival[1]>=0&&arrival[1]<v.h){const [ax,ay]=arrival;if(!preserveCamera&&!interiorFit){viewport.scrollLeft=ax/v.w*canvas.clientWidth-viewport.clientWidth/2;viewport.scrollTop=ay/v.h*canvas.clientHeight-viewport.clientHeight/2}}
   exitLayoutKey='';layoutExits();
@@ -1560,9 +1599,9 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    for(const actor of sceneActors)if(hasSprite(actor)&&sprites.has(actor.sprite)&&!unique.has(actor.sprite))unique.set(actor.sprite,sprites.get(actor.sprite));
    if(unique.size){
     for(const im of [...unique.values()].slice(0,3)){
-     im.alt=guideTargets.roomAppearances.label+' · original appearance reference';im.dataset.guideSceneAppearance='';im.style.cssText='object-fit:contain;width:30px;height:38px;flex:none;image-rendering:pixelated';appearanceStrip.append(im);
+     im.alt=(guideTargets.roomAppearances?.label||'Nuvema opening rivals')+' · original appearance reference';im.dataset.guideSceneAppearance='';im.style.cssText='object-fit:contain;width:30px;height:38px;flex:none;image-rendering:pixelated';appearanceStrip.append(im);
     }
-    const note=el('small','Original appearance examples · position unverified',appearanceStrip);note.style.cssText='font-size:11px;line-height:1.2;min-width:0';
+    const note=el('small',temporaryCount?'Temporary story NPCs · original scene positions, current position unverified':continuedScene?'Continue encounter · remaining NPC positions unverified':'Original appearance examples · position unverified',appearanceStrip);note.style.cssText='font-size:11px;line-height:1.2;min-width:0';
     appearanceStrip.hidden=false;viewport.dataset.scenePreview='';scale();
 
    }

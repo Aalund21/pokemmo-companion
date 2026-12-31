@@ -950,6 +950,33 @@ function regionalRoomAppearanceActors(d,proof,sectionId,s,unit){
  }
  return matches;
 }
+// Temporary Guide story sprites use only the selected, already-validated
+// original scene actors. Do not place a ghost on a competing source tile,
+// uncovered artwork, or an alternate actor's staging position. The caller
+// still owns the scene's current objective and must not use these as path
+// targets, completion evidence or a live player/NPC location.
+function temporaryStoryActorPlacements(actors,view,region,unit=32){
+ if(!Array.isArray(actors)||actors.length>100||!Array.isArray(view?.markers)||!Array.isArray(view.cells))return [];
+ const unova=region==='Unova';
+ if(unova?view.kind!=='native':view.complete_terrain!==true||![1,32].includes(unit)||!Array.isArray(view.bounds)||view.bounds.length!==4||!view.bounds.every(Number.isFinite))return [];
+ const [ox,oz,x1,z1]=unova?[0,0,view.w,view.h]:view.bounds;
+ if(![ox,oz,x1,z1].every(Number.isFinite)||x1<=ox||z1<=oz)return [];
+ const xy=m=>unova?[m?.x,m?.y]:[m?.x,m?.z];
+ const onTile=(n,a,b)=>{const [x,y]=xy(n);return x===a&&y===b;};
+ const out=[];
+ for(const m of [...new Set(actors)]){
+  if(!m||!view.markers.includes(m)||m.type!==(unova?'actor':'object')||typeof m.key!=='string'||view.markers.filter(n=>n?.key===m.key).length!==1)continue;
+  const [a,b]=xy(m);
+  if(![a,b].every(Number.isFinite)||(unova?!(a*32%1===.5&&b*32%1===.5):![a,b].every(Number.isSafeInteger)))continue;
+  const x=unova?a*32:a-ox*unit+.5,y=unova?b*32:b-oz*unit+.5;
+  const areaWidth=(x1-ox)*(unova?32:unit),areaHeight=(z1-oz)*(unova?32:unit);
+  if(x<0||y<0||x>=areaWidth||y>=areaHeight||!view.cells.some(c=>unova?a>=c.x&&b>=c.y&&a<c.x+c.size&&b<c.y+c.size:a>=c.x*unit&&b>=c.z*unit&&a<(c.x+(c.w||1))*unit&&b<(c.z+(c.h||1))*unit))continue;
+  if(view.markers.some(n=>n!==m&&['actor','object','interactable','warp'].includes(n.type)&&onTile(n,a,b)))continue;
+  if(unova&&(!Number.isInteger(m.sprite)||m.sprite<0||m.sprite>=3000||![m.sw,m.sh].every(n=>Number.isFinite(n)&&n>0&&n<=128))||!unova&&(!Number.isSafeInteger(m.graphics)||m.graphics<0))continue;
+  out.push({actor:m,x,y});
+ }
+ return out;
+}
 function roomAppearanceRefs(ref,d){return d?.region==='Unova'?unovaRoomAppearanceRefs(ref,d):regionalRoomAppearanceRefs(ref,d);}
 // A verified original actor identity can supply an appearance preview only.
  // Its staging coordinate is never exposed as the objective position.
@@ -1935,6 +1962,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
-else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
+else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
 })(globalThis);

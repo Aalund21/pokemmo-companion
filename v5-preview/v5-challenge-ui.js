@@ -729,7 +729,7 @@ function activeGuide(r,run,o,ctx,q,g){
   const event=C.guideActionTarget(r,walkTarget)||V5ChallengeReference.storyReviewCandidates.find(x=>
    x.areaId===r.id&&x.targets.some(([kind,id])=>JSON.stringify([r.id,kind,id])===walkTarget));
   if(['nuvema-starter','nuvema-bianca','nuvema-cheren'].includes(event?.id))mapQuery.set('room','bedroom');
-  starterMapCue=event?.id==='nuvema-starter';
+  starterMapCue=event?.id==='nuvema-starter';if(starterMapCue)mapQuery.set('storyScene','nuvema-opening');
   if(event?.id==='nuvema-xtransceiver'){mapQuery.set('room','bedroom');mapQuery.set('approach','mom');}
   if(event?.id==='nuvema-looker-dialogue')mapQuery.set('room','downstairs');
   if(event?.id==='nuvema-dex')mapQuery.set('room','lab');
@@ -778,7 +778,7 @@ const guidePresentationNotes=Object.freeze({
  'gym-door':'Original Gym doorway marked. Follow the bookshelf clues; actual access and walking path unverified.',
  'same-interaction':'Same interaction reference as the preceding objective. No separate walking segment; current position unverified.',
  landmark:'Original story landmark marked. Exact battle tile and walking path unavailable.',
- scene:'Look for the shown NPC appearance. Exact position and walk unverified.',
+ scene:'Temporary story NPCs are shown when original scene placement is available. Exact current position and walk unverified.',
  room:'Story reference room shown. Exact objective tile and walking path unavailable.',
  'gate-arrival':'Gate arrival marked. Mom’s exact location and walking path are unverified.',
  'cave-arrival':'Cave entrance marked. Cheren’s exact location and walking path are unverified.',

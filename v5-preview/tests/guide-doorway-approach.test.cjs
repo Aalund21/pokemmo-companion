@@ -54,3 +54,20 @@ test('ordinary arrival requires a unique source path and real user-selected tab 
  assert.equal(C.guideMapNavigationHint(run,{...source,connections:[{...source.connections[0],conditional:true}]},dest,key,2),null);
  assert.equal(C.guideMapNavigationHint(run,source,dest,key,0),null);
 });
+test('ordinary regional arrival starts on the destination side and follows its next interior door',async()=>{
+ const f=fixture(),{a,b,c,dir,sections,goal,args}=f;
+ dir.groups={'Source Town':[a],'Synthetic Town':[b,c]};dir.names[a]='Source Town';Object.assign(sections[c].markers[1],{referenceCandidate:true,referenceKind:'item',itemRefId:'target',nativeItemName:'Potion'});
+ const targets={goal,navigationArrival:'Source Town'};
+ const p=await V.planRegionalNavigationArrival({...args,targets});assert(p);assert.equal(p.from,b);assert.equal(p.to,c);assert.equal(p.arrivalFrom,'Source Town');
+ assert.deepEqual(p.rooms.map(r=>[r.section,r.entry?.key,r.exit?.key]),[[b,'r1','d2'],[c,'r2',undefined]]);assert(p.rooms.every(r=>r.walkSupported));
+ const saved=sections[b].markers[0];sections[b].markers[0]={...saved,conditional:true};assert.equal(await V.planRegionalNavigationArrival({...args,targets}),null);sections[b].markers[0]=saved;
+ sections[a].markers.push({key:'second-crossing',type:'warp',status:'linked',x:1,z:1,target:c,arrival:[10,1]});sections[c].markers.push({key:'second-back',type:'warp',status:'linked',x:10,z:1,target:a,arrival:[1,1]});assert.equal(await V.planRegionalNavigationArrival({...args,targets}),null);
+});
+test('ordinary arrival hints extend to source-backed canonical relationships in four other regions',()=>{
+ const C=require('../v5-challenge.js'),run={id:'r',startedAt:1};
+ for(const [a,b] of [['kanto-pallet-town','kanto-route-1'],['johto-new-bark-town','johto-route-29'],['hoenn-littleroot-town','hoenn-route-101'],['sinnoh-sandgem-town','sinnoh-route-202']]){
+  const source=require('../routes/'+a+'.json'),dest=require('../routes/'+b+'.json'),key=JSON.stringify([source.id,'exits','handoff:'+dest.id]);
+  assert(C.guideMapNavigationHint(run,source,dest,key,2)?.navigationOnly,a);
+  assert.equal(C.guideMapNavigationHint(run,source,{...dest,connections:dest.connections.map(e=>e.name===source.name?{...e,requires:['Surf']}:e)},key,2),null);
+ }
+});
