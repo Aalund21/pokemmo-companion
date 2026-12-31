@@ -1911,6 +1911,37 @@
   const lab=rooms.at(-1)?.openingOutdoor?kantoLabPortalPair(sections[2],sections[3],directory):null;
   return {release,from:up,to:outside,sourceLeg:false,destinationLeg:false,partial:true,ordered:true,entranceCorridor:true,rooms,...(lab?{scriptedLab:{from:outside,to:kantoLabId,door:openingPortalIdentity(lab[0]),back:openingPortalIdentity(lab[1])}}:{})};
  }
+ // Pallet lab departure after the actual first rival or Pokédex action.
+ // The canonical next area is Route 1, but the original lab doorway leads
+ // only to Pallet Town. Never convert that room portal into a Route 1 warp.
+ function kantoLabDepartureScope(region,release,directory,targets){
+  const p=targets?.prior,g=targets?.goal;
+  const kind=p?.kind==='trainers'&&p.id==='npc:kanto:pallet-gary-first'&&p.key==='object7'?'rival':p?.kind==='items'&&p.id==='oak-dex'&&p.key==='object3'?'dex':null;
+  if(region!=='BPRE'||!validRelease(release)||targets?.kantoLabDeparture!==true||targets.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.originArea||targets.navigationArrival||targets.leagueEntry||!kind||!kantoLabDirectory(directory)||directory.names['3_0']!=='Pallet Town'||referenceGroup(directory,'3_0')?.name!=='Pallet Town'||directory.groups['Pallet Town'].filter(id=>String(id)==='3_0').length!==1||p.region!=='Kanto'||p.area!=='Pallet Town'||p.section!==kantoLabId||p.script!=='unresolved'||p.expected!=='interaction'||g?.id!==p.id||g?.kind!==p.kind||g?.section!==p.section||g?.key!==p.key||g?.script!==p.script||g?.region!==p.region||g?.area!==p.area)return null;
+  return kind;
+ }
+ async function planKantoLabDeparture({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const kind=kantoLabDepartureScope(region,release,directory,targets);
+  if(!kind||!matcher||signal?.aborted)return null;
+  try{
+   const [out,lab]=await Promise.all(['3_0',kantoLabId].map(id=>client.section(region,id,release,signal)));
+   if(signal?.aborted)return null;
+   const a=lab.section,b=out.section,pair=kantoLabPortalPair(b,a,directory),actor=kantoLabActor(a,kantoLabActors[kind==='rival'?1:0]);
+   if(!pair||!actor||matcher(targets.prior,kantoLabId,a.markers)!==actor)return null;
+   // Gary moves during the scripted battle, so his original staging tile
+   // cannot determine the player's last position. For the source-linked
+   // Pokédex gift, use the existing conservative fixed/unique approach.
+   const walk=kind==='dex'?guideReferenceWalk(a,1,actor,pair[1],{portalEndpoints:true}):null;
+   return {release,from:kantoLabId,to:'3_0',door:openingPortalIdentity(pair[1]),back:openingPortalIdentity(pair[0]),sourceLeg:!!(walk?.length>1),destinationLeg:false,partial:true,kantoLabDeparture:true,departureKind:kind};
+  }catch{return null;}
+ }
+ function kantoLabNorthApproach(section,entry,directory){
+  if(!entry||entry.type!=='warp'||entry.status!=='linked'||entry.key!=='w2'||entry.x!==16||entry.z!==13||String(entry.target)!==kantoLabId||entry.arrival?.[0]!==6||entry.arrival?.[1]!==12||!unconditionalGuideDoor(entry)||!warpHitBox(entry,section,directory.names,1)||!coveredOriginalTriggerTiles(section,kantoOakTriggers))return null;
+  // The original north-grass tiles are a source-backed approach landmark,
+  // NOT an active Oak event after this stage, nor measured border crossing.
+  const walks=kantoOakTriggers.map(([x,z],i)=>referenceWalkBetween(section,1,entry,{key:'reviewed-north-grass-'+i,x,z},true,false,true)).filter(p=>p?.length>1);
+  return {tiles:kantoOakTriggers,walk:walks.sort((a,b)=>a.length-b.length)[0]||null};
+ }
  async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,to=goal?.section;
   if(!matcher||!to||['exits','rooms'].includes(goal.kind)||targets.prior)return null;
@@ -2154,7 +2185,8 @@
   componentPicker.onchange=()=>renderOverview(Number(componentPicker.value));
   const explore=el('details','');explore.hidden=true;
   const summary=el('summary','Explore this area',explore);summary.style.cssText='cursor:pointer;padding:8px 0;color:#a8e4da';
-  const floors=el('select','',guideTargets?.goal||doc.body?.classList.contains('guide-embed')?panel:explore);floors.setAttribute('aria-label','Browse sections in this area');floors.style.cssText='font:inherit;max-width:100%;padding:7px;margin-bottom:6px';
+  const sightingPreview=doc.body?.classList.contains('sighting-embed');
+  const floors=el('select','',guideTargets?.goal||doc.body?.classList.contains('guide-embed')||sightingPreview?panel:explore);if(sightingPreview)floors.dataset.sightingFloor='';floors.setAttribute('aria-label','Browse sections in this area');floors.style.cssText='font:inherit;max-width:100%;padding:7px;margin-bottom:6px';
   floors.onchange=()=>{if(floors.value)void open(floors.value)};
   const categories=el('div','',explore);categories.style.cssText='display:flex;flex-wrap:wrap;gap:4px';
   const points=el('div','',explore);points.style.cssText='display:grid;max-height:25dvh;overflow:auto;overscroll-behavior:contain;gap:4px;padding:6px 0';
@@ -2229,6 +2261,7 @@
   const info=el('div','');info.style.cssText='margin:5px 0;font-size:14px';info.setAttribute('role','status');
   const links=el('div','');links.style.cssText='display:flex;gap:5px;flex-wrap:wrap';
   const retry=button('Retry visible terrain',()=>{retry.hidden=true;redraw(true)});retry.hidden=true;
+  if(sightingPreview){view.dataset.sightingView='';for(const node of [toolbar,searchPanel,title,componentPicker,explore,links])node.dataset.sightingHide='';}
   function guidePresentation(found){
    if(!found){previousExitMap.hidden=true;delete view.dataset.guidePreviousRoom;}
    if(!guideTargets?.goal||guideTargets.lookupOnly)return;
@@ -2584,11 +2617,15 @@
    const portalMarker=desc=>{if(!desc)return null;const m=root.V5MapNpcCard?.guideWarpMarker?.(desc,nativeMarkers);return m&&guideDoorCovered(m,s,directory.names,unit,threeTileDoor(desc))&&unconditionalGuideDoor(m,threeTileDoor(desc))?m:null};
    const departurePortal=portalMarker(outgoing),arrivalPortal=portalMarker(incoming);
    const portalValid=(!departing||!!departurePortal)&&(!arriving||!!arrivalPortal);
+   const leavingLab=doc.body?.classList.contains('guide-embed')&&guideTargets?.kantoLabDeparture===true&&!guideTargets.lookupOnly&&kantoLabDepartureScope(region,release,directory,guideTargets);
+   const labDepartureActor=leavingLab&&id===kantoLabId?kantoLabActor(s,kantoLabActors[leavingLab==='rival'?1:0]):null;
+   const labDepartureSourceValid=labDepartureActor&&root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.prior,id,nativeMarkers)===labDepartureActor;
+   const labDepartureOutdoor=leavingLab&&journey?.kantoLabDeparture===true&&id==='3_0'&&portalValid&&arrivalPortal&&entry?.from===kantoLabId&&root.V5MapNpcCard?.guideWarpMarker?.(journey.door,[entry.marker]);
    if(journey?.navigationArrival&&arriving&&!departing&&portalValid){
     guidePresentation(true);
     draw('circle',{cx:arrivalPortal.x-x*unit+.5,cy:arrivalPortal.z-z*unit+.5,r:'.35',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original entrance reference from '+journey.arrivalFrom+'; current player position unverified','data-guide-navigation-arrival':''});
    }
-   let goal=orderedSkip||openingOutdoor||starterLab||rivalLab?null:departing?(portalValid?departurePortal:null):exitValid?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers):null;
+   let goal=orderedSkip||openingOutdoor||starterLab||rivalLab||leavingLab&&(!departing||!labDepartureSourceValid)?null:departing?(portalValid?departurePortal:null):exitValid?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.goal,id,nativeMarkers):null;
    if(guideTargets?.lookupOnly&&goal&&root.V5MapNpcCard?.regionalAreaName(regionName,markerReferenceArea(regionName,id,group,label(id),goal,directory))!==guideTargets.goal.area)goal=null;
    const reviewedPriorExit=guideTargets?.priorExitEntry;
    const priorExitCandidate=exit&&exitValid&&reviewedPriorExit?.release===release&&reviewedPriorExit.section===id?portalMarker(reviewedPriorExit.entry):null;
@@ -2639,6 +2676,17 @@
      else if(guideTargets?.goal?.directionalExit==='east-route27')info.textContent='Eastern Route 27 cave mouth · original reciprocal door reference. Surf/Waterfall access and exact walking path unverified.';
      else if(journey?.partial&&(departing||arriving))info.textContent+=' Partial journey: '+(points?'other room’s walking segment unavailable.':'no supported walking segment on this floor.');
     }
+   }
+   if(leavingLab&&id===kantoLabId){
+    guidePresentation(true);
+    info.textContent=departing&&goal&&portalValid?'Leave Professor Oak’s laboratory by the marked doorway, then go north toward Route 1.'+(journey.sourceLeg?' Original reference approach only; actual position and traversal unverified.':' The previous scene does not establish your exact walking start.'): 'Last completed laboratory scene retained. The door connection is unavailable; leave through the actual lab exit before continuing north.';
+   }
+   if(labDepartureOutdoor){
+    guidePresentation(true);
+    const approach=kantoLabNorthApproach(s,arrivalPortal,directory);
+    if(approach?.walk)drawReferencePath(approach.walk,'Original-map reference walk from the laboratory doorway to the north-grass approach; current position, traversal and crossing unverified');
+    if(approach)draw('rect',{x:approach.tiles[0][0]-x+.1,y:approach.tiles[0][1]-z+.1,width:1.8,height:.8,rx:'.12',fill:'#ffdc7525',stroke:'#ffdc75','stroke-width':'2','stroke-dasharray':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original north-grass approach to Route 1; exact boundary crossing unverified','data-guide-north-approach':''});
+    info.textContent='Continue north out of Pallet Town to Route 1.'+(approach?.walk?' Original grass approach marked; exact boundary crossing and actual traversal unverified.':approach?' North-grass reference marked; exact walking path and border crossing unavailable.':' Exact north approach and boundary crossing unavailable.');
    }
    if(openingOutdoor&&activeGuide&&portalValid){
     guidePresentation(true);
@@ -2827,7 +2875,7 @@
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(orderedSkip){if(chainRoom?.openingUnavailable){guidePresentation(true);info.textContent=chainRoom.storyMessage;}else info.textContent=chainRoom?'The original reference walk is unavailable on this passage.':'Several passages share this floor. Start at the Guide entrance or use a reviewed staircase.';}
-   else if(arrival&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!((departing||arriving)&&goal)){
+   else if(arrival&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -2847,6 +2895,7 @@
     const [p,movingAppearance]=await Promise.all([withDeadline(controller.signal,35000,signal=>client.section(region,id,release,signal)),moving]);
     if(closed||serial!==generation)return;
     render(id,p,prior,entry,movingAppearance);
+    if(sightingPreview){view.hidden=false;view.dataset.sightingReady='';}
     if(prior)history.pop();
     else if(remember&&before&&before.id!==id){history.push(before);if(history.length>64)history.shift()}
     selected=id;back.hidden=!history.length;
@@ -2855,6 +2904,7 @@
     if(closed||serial!==generation)return;
     if(e.status===409){setStatus('Map update available. Checking for the new release…');onStale();return}
     requested=selected;
+    if(sightingPreview&&selected===null){view.hidden=true;floors.hidden=true;info.textContent='Native area preview unavailable. Open the full map to retry.';setStatus('Area map unavailable.');return;}
     if(overview)renderOverview(overview.component,regionCamera);
     else if(selected===null&&overviewData?.components.length)renderOverview();
     if(selected===null&&!overview)toggleSearch(true);
@@ -2869,6 +2919,8 @@
    const component=overviewData?.components.findIndex(c=>c.cells?.some(t=>t.id===initial.area));
    if(component>=0){componentPicker.value=String(component);regionCamera={component}}
    title.textContent=presentLabel(initial.area);void open(initial.area);
+  }else if(sightingPreview){
+   view.hidden=true;floors.hidden=true;info.textContent='No matching native area map in this release.';setStatus('Area map unavailable.');
   }else{
    if(overviewData?.components.length)renderOverview(overviewData.components[initial?.component]?initial.component:0);
    else setStatus(regionName+' · '+rows.length+' cataloged sections; choose an area.');
@@ -2876,6 +2928,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

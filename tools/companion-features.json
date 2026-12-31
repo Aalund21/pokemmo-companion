@@ -154,6 +154,7 @@
   "guide-walk": {
     "description": "Adventure Guide walking routes, floor transitions and five-region story coverage",
     "sources": [
+      "v5-preview/tests/kanto-lab-departure-fixtures.cjs",
       "v5-preview/tests/kanto-lab-scene-fixtures.cjs",
       "v5-preview/tests/kanto-opening-fixtures.cjs",
       "v5-preview/tests/sinnoh-shared-scene-trigger-fixtures.cjs",
@@ -192,6 +193,7 @@
       "v5-preview/v5-area-browser.js"
     ],
     "tests": [
+      "v5-preview/tests/kanto-lab-departure.test.cjs",
       "v5-preview/tests/kanto-lab-scene.test.cjs",
       "v5-preview/tests/kanto-opening.test.cjs",
       "tests/v5-guide-walk-audit.test.cjs",
@@ -233,6 +235,9 @@
       "v5-preview/tests/compact-area-search.test.cjs"
     ],
     "browser": [
+      "v5-preview/tests/guide-one-tap-browser.cjs",
+      "v5-preview/tests/guide-one-tap-special-actions-browser.cjs",
+      "v5-preview/tests/kanto-lab-departure-browser.cjs",
       "v5-preview/tests/kanto-lab-scene-browser.cjs",
       "v5-preview/tests/kanto-opening-browser.cjs",
       "v5-preview/tests/guide-walk-browser.cjs",
@@ -323,6 +328,7 @@
       "v5-preview/tests/source-only-connections-browser.cjs",
       "v5-preview/tests/context-approach-browser.cjs",
       "v5-preview/tests/world-feed-integration-browser.cjs",
+      "v5-preview/tests/sighting-inline-map-browser.cjs",
       "v5-preview/tests/sevii-connection-review-browser.cjs",
       "v5-preview/tests/honey-tree-site-browser.cjs",
       "v5-preview/tests/interior-navigation-browser.cjs"

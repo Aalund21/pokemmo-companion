@@ -96,6 +96,7 @@ function commitEvidence(r,active,input,now,quick=false){
  if(input.kind==='story-action'&&prior){
   const row=C.areaObjectives(A.reviewedRun(old,active),r,A.checks(old,active),R,null).rows.find(x=>x.kind==='story'&&x.key===input.objective);
   if(row?.scope!==undefined&&prior.scope!==row.scope){
+   if(quick)throw Error('Review this changed checkpoint in Run tools before marking it done.');
    if(!confirm('Re-review this exact story action? The saved checkpoint scope no longer matches. Only confirm an actual observed outcome.'))return;
    input.replaceScope=true;
   }
@@ -134,7 +135,7 @@ document.addEventListener('click',e=>{
   const hit=type==='items'||type==='trainers'?R.checkpoint([r],key):null;
   const fossilChoice=type==='items'&&r.id==='kanto:mt-moon'&&hit?.entry?.choiceGroup==='fossil-choice'&&['dome','helix'].includes(hit.entry.id)&&C.storySequenceEvidence(active,r.region,V5Routes,history(),null,null,now).some(x=>x.id==='kanto-mtmoon-fossil-nerd'&&x.evidenceState==='observed');
   if((!guide&&!hit&&!capture)||hit?.entry?.choiceGroup&&!fossilChoice||A.routingContext(history(),active,r).blockedObjectives.some(x=>x.key===key))throw Error('Open run tools to review this step before marking it done.');
-  if(!confirm('Did you just '+(type==='trainers'?'win this story battle: ':type==='items'?'collect ': 'complete this action: ')+(guide?.name||(capture?'Catch Zekrom for the story (temporary)':hit.entry.name))+'?'))return;
+  // The explicit Guide step tap is the completion confirmation.
   if(run()!==active||route()?.id!==r.id)return;
   const at=Date.now();
   commitEvidence(r,active,{objective:key,at,confirmed:true,evidence:'Player confirmed completion in the area walkthrough.',kind:guide||capture?'story-action':type==='trainers'?'trainer-victory':'item-collected',result:guide?.result||(capture?'capture':type==='trainers'?'victory':null),stage:type==='trainers'?'story':null,actionCompleted:true},at,true);
@@ -178,7 +179,7 @@ document.addEventListener('click',e=>{
   if(!active||active.id!==id||r?.id!==area||!['unova:pokemon-league','kanto:indigo-plateau','johto:indigo-plateau','hoenn:ever-grande-city','sinnoh:pokemon-league'].includes(area)||!window.v5PlaythroughRunOpen?.())throw Error('Choose the current League run.');
   const name=r.trainers.find(x=>x.id===opponent)?.name;
   const question=kind==='start'?'Start a first-story Elite Four attempt? Confirm you reviewed the opponents and the reset-on-loss rule.':kind==='victory'?'Confirm you defeated '+name+' in this attempt?':kind==='loss'?'Confirm you lost to '+name+'? This attempt ends and the next starts at zero.':'Confirm you abandoned this attempt? The next starts at zero.';
-  if(!confirm(question)||run()!==active||route()?.id!==area)return;
+  if((kind!=='victory'&&!confirm(question))||run()!==active||route()?.id!==area)return;
   const at=Date.now();
   commitLeagueEvent(r,active,{kind,opponent,at,note:'Player confirmed actual Elite Four event in the Guide.',confirmed:true,rosterConfirmed:kind==='start'},at,true);
  }catch(err){alert(err.message)}

@@ -57,8 +57,7 @@ function reportLink(r,label='Original Discord report'){return typeof r.messageUr
 function providerLocationLink(r){
  const url=V5LatestWorldReports.alphapediaLocationUrl(r);
  if(!url)return '';
- const map=r.hasRouteIllustration===true||r.hasReportMedia===true||!!V5LatestWorldReports.phenoMapId(r.phenoMapId);
- return L(url,V5LatestWorldReports.unknownLocation(r.area)?'Possible locations on Alphapedia (spawn unconfirmed)':map?'Open location and map on Alphapedia':'Open location on Alphapedia');
+ return L(url,V5LatestWorldReports.unknownLocation(r.area)?'Alphapedia possible-location source':'Alphapedia source');
 }
 // Completion belongs to the exact message and encounter identity, never the species alone.
 function eventIdentity(r){return JSON.stringify([r.id,r.kind,r.species,r.region,r.area,r.observedAt])}
@@ -113,6 +112,10 @@ function row(r,featured=false,embedded=false){
  const tierBadge=!pheno&&typeof V5ShinyTiers!=='undefined'?V5ShinyTiers.alertBadge(r.kind==='alpha'?'Alpha':'Swarm',r.species):'';
  const detail=[...V5LatestWorldReports.reportFacts(r).map(([k,v])=>(k==='Shiny tier'?'Provider-reported shiny tier':k)+': '+v),r.notes].filter(Boolean);
  const mapButton=destination&&!embedded?'<a class="discord-native-map" data-discord-native-map href="'+esc(V5LatestWorldReports.areaMapUrl({region:destination.region,name:destination.mapArea||destination.area}))+'">Area map</a>':area&&!embedded&&pheno?'<button type="button" data-discord-area="'+esc(area.id)+'" data-discord-area-mode="overview">Map</button>':'';
+ const localMapArea=destination?{region:destination.region,name:destination.mapArea||destination.area}:area&&!area.referenceOnly?area:null;
+ const previewUrl=V5LatestWorldReports.sightingMapUrl(localMapArea);
+ const mapPreview=previewUrl?'<div class="sighting-inline-map" data-discord-inline-map><iframe loading="lazy" title="'+esc(localMapArea.name+' area map')+'" src="'+esc(previewUrl)+'"></iframe><small>Area map · exact encounter spot unverified</small></div>':'';
+ const mapPanel=mapPreview?(featured||embedded?mapPreview:'<details class="discord-map-disclosure"><summary>Show area map</summary>'+mapPreview+'</details>'):'<small class="sighting-map-unavailable">Exact area not matched; no local map available.</small>';
  const reportedImage=r.hasRouteIllustration||r.hasReportMedia?reportLink(r,'Original illustration'):'';
  const providerMap=providerLocationLink(r);
  const location='<div class="discord-spot-preview" data-discord-spot="area-only"><b>'+esc(r.area)+'</b>'+
@@ -125,8 +128,7 @@ function row(r,featured=false,embedded=false){
   (publicReport?L(source+'pheno-list','Alphapedia Phenomena'):reportLink(r))+(gallery?'<small>'+L(gallery,'External official artwork gallery')+'</small>':'')+
   (art?'<small>Artwork © The Pokémon Company · PokéAPI'+(r.kind==='alpha'?' · Illustrative Alpha aura':'')+'</small>':'')+(hunt&&!embedded?'<div class="discord-optional-action">'+hunt+'</div>':'')+'</details>';
  const type=pheno?(r.phenomenonType?r.phenomenonType+' phenomenon':'Phenomenon'):r.kind==='swarm'?'Swarm':'Alpha';
- const place=[r.region,r.area].filter(Boolean).join(' · '),main=mapButton||
-  (publicReport?L(source+'pheno-list','View Phenomena'):!pheno&&providerMap?providerMap:'');
+ const place=[r.region,r.area].filter(Boolean).join(' · '),main=mapButton;
  return '<article class="discord-encounter" data-discord-kind="'+esc(r.kind)+'" data-discord-report="'+esc(r.id)+'"><div class="discord-card-labels"><span class="discord-kind-chip">'+V5ReferenceIcons.icon(r.kind)+esc(type)+'</span>'+
   (done?'<span class="discord-completed" role="status">✓ Completed</span>':'<span class="discord-timing-chip" data-discord-timing="'+esc(state.timing)+'">'+esc(badge)+'</span>')+'</div>'+
   '<div class="discord-encounter-main">'+(art?'<div class="discord-encounter-art">'+art+'</div>':'')+'<div class="discord-encounter-summary"><b class="discord-title">'+esc(r.title)+'</b>'+tierBadge+
@@ -134,7 +136,7 @@ function row(r,featured=false,embedded=false){
   (active&&!done?clockMarkup(r.expiresAt):'')+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+'</div></div>'+
   (embedded?'':'<div class="discord-card-actions">'+main+(destination?'<button type="button" data-discord-travel="'+esc(r.id)+'">Directions</button>':'')+
   (!pheno?'<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button>':'')+'</div>')+
-  fullDetails+'</article>';
+  mapPanel+fullDetails+'</article>';
 }
 function rotation(r){
  const active=isCurrent(r)&&r.expiresAt>Date.now();

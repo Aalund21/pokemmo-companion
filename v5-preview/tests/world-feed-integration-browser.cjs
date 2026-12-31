@@ -36,8 +36,8 @@ async function run(page,origin){
  if(u.origin===origin&&u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['CPUE','IPKE','BPRE','BPEE']}});
  if(u.origin===origin&&u.pathname==='/api/incremental-map/v1/regions/CPUE/sections/312')return r.fulfill({json:{schema:1,region,release,sectionId:'312',payload:{region,sectionId:'312',section:{bounds:[0,0,1,1],cells:[{x:0,z:0}],complete_terrain:true,markers:[]},images:{},sprites:{}}}});
  if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/(?:master\/sprites\/pokemon\/other\/official-artwork\/(?:shiny\/)?\d+|d7b009d97244ac1454f6ef44ed808ad5b9f8edab\/sprites\/items\/[a-z0-9-]+)\.png$/.test(r.request().url()))return r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="475" height="475"><rect width="475" height="475" fill="#999"/></svg>'});const url=r.request().url();if(!url.startsWith(origin+'/')&&!url.startsWith('blob:'+origin+'/')){external.push(url);return r.abort()}return r.continue()});
- await page.goto(origin+'/',{waitUntil:'load'});
- await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:60000});
+ await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready',null,{timeout:60000});
  await page.evaluate(()=>go('Dashboard','Timers'));
  assert.equal(await page.evaluate(()=>sub),'Overview');
  assert.deepEqual(await page.locator('[data-local-sighting-kind]').evaluateAll(xs=>xs.map(x=>x.dataset.localSightingKind)),['alpha','swarm','pheno','rotation']);
@@ -98,7 +98,7 @@ async function run(page,origin){
  assert.equal(await swarm.getByText(/© The Pokémon Company/).isVisible(),true);
  const spot=swarm.locator('[data-discord-spot="area-only"]');
  assert.match(await spot.innerText(),/Iron Island[\s\S]*Exact spot not verified/);
- assert.equal(await spot.getByRole('link',{name:'Open location and map on Alphapedia'}).getAttribute('href'),'https://alpha.pokemmotools.org/swarm-list?pokemon=Lucario&region=Sinnoh&location=Iron+Island');
+ assert.equal(await spot.getByRole('link',{name:'Alphapedia source'}).getAttribute('href'),'https://alpha.pokemmotools.org/swarm-list?pokemon=Lucario&region=Sinnoh&location=Iron+Island');
  assert.match(await spot.getByRole('link',{name:/Original illustration/}).getAttribute('href'),new RegExp('/'+swarmId+'$'));
  assert.equal(await secondSwarm.getByRole('link',{name:/Original illustration/}).count(),0);
  const preview=spot.getByRole('button',{name:'Preview local map',exact:true}),local=spot.locator('.discord-local-map');
@@ -139,8 +139,8 @@ async function run(page,origin){
  await page.getByRole('group',{name:'Map viewport, drag to pan or pinch to zoom'}).waitFor();
  await page.getByRole('heading',{name:/Iron Island · 312$/}).waitFor();
  assert.equal(await page.locator('[data-guide-objective-pin],[data-guide-reference-path]').count(),0);
- await page.goBack({waitUntil:'load'});
- await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
+ await page.goBack({waitUntil:'domcontentloaded',timeout:60000});
+ await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready',null,{timeout:60000});
  await page.evaluate(()=>go('World','Sightings'));
  await alpha.getByRole('button',{name:'Mark done',exact:true}).click();
  assert.equal(await alpha.isVisible(),true);
@@ -211,7 +211,7 @@ async function run(page,origin){
  assert.equal(await secondSwarm.locator('.discord-completed').count(),0);
  assert.equal(await pastSwarm.isVisible(),false);
  assert.match(await coverage.textContent(),/1 open estimated window · 0 uncertain or stale · 2 past or completed/);
- await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
+ await page.reload({waitUntil:'domcontentloaded',timeout:60000});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready',null,{timeout:60000});
  await page.evaluate(()=>go('World','Sightings'));await page.locator('[data-discord-refresh]').click();
  await swarm.waitFor();
  assert.equal(await alpha.isVisible(),true);

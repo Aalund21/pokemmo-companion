@@ -3,6 +3,10 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {createServer}=require('../beta-server.cjs');
 
+// Wait for app initialization rather than incidental image/frame load events.
+async function openReady(page,origin){await page.goto(origin,{waitUntil:'domcontentloaded',timeout:60000});await page.waitForFunction(()=>typeof v5ReadState!=='undefined'&&v5ReadState.status==='ready',undefined,{timeout:60000});}
+async function reloadReady(page){await page.reload({waitUntil:'domcontentloaded',timeout:60000});await page.waitForFunction(()=>typeof v5ReadState!=='undefined'&&v5ReadState.status==='ready',undefined,{timeout:60000});}
+
 async function enterRun(page){
  const next=page.getByRole('button',{name:'Continue',exact:true});
  if(await next.count()&&await next.isEnabled())await next.click();
@@ -24,7 +28,7 @@ async function workflow(page,origin){
   if(d.type()==='prompt'&&d.message()==='Trainer name')await d.accept('Synthetic second character');
   else {problems.push(d.message());await d.dismiss()}
  });
- await page.goto(origin,{waitUntil:'load'});
+ await openReady(page,origin);
  await page.evaluate(()=>{V().ui['detail:v5-guide-run-tools']=true;V().ui['detail:v5-guide-story-tools']=true});
  const open=tab=>page.evaluate(tab=>go('Adventure',tab),tab);
  const form=key=>page.locator('form[data-challenge="'+key+'"]');
@@ -140,7 +144,7 @@ async function workflow(page,origin){
  await openRules(page);
  assert.equal(await form('rules').locator('[name=mode]').inputValue(),'collector');
 
- await page.reload();
+ await reloadReady(page);
  await open('Playthrough');
  await enterRun(page);
  await visible('Exception: coverage · Synthetic waiver on Kanto Route 1');
@@ -174,7 +178,7 @@ async function storyEvidenceScopeWorkflow(page,origin){
  let dialogMode='dismiss', dialogs=[], errors=[];
  page.on('pageerror', e=>errors.push(e.message));
  page.on('dialog',async d=>{dialogs.push(d.message());await d[dialogMode]()});
- await page.goto(origin,{waitUntil:'load'});
+ await openReady(page,origin);
  await page.evaluate(()=>{V().ui['detail:v5-guide-run-tools']=true;V().ui['detail:v5-guide-story-tools']=true});
  const open=()=>page.evaluate(()=>{
  const r=V5Routes.find(x=>x.id==='unova:dreamyard');r.trainers=r.trainers.filter(t=>t.id!=='npc:unova:dreamyard:grunt-2');
@@ -204,14 +208,14 @@ async function storyEvidenceScopeWorkflow(page,origin){
  const history=()=>page.evaluate(()=>V().drafts.storyEvidenceV5);
  await submit('Synthetic grunt victory','2025-01-02T00:00');
  let [initial]=await history(); assert.equal(typeof initial.scope,'string'); assert.deepEqual(dialogs,[]);
- await page.reload(); await open();await enterRun(page); assert.deepEqual(await history(),[initial]);
+ await reloadReady(page); await open();await enterRun(page); assert.deepEqual(await history(),[initial]);
  assert.equal(await form.locator('[name=objective] option').evaluateAll((ns,k)=>ns.some(n=>n.value===k),key),false);
  await page.evaluate(()=>{delete V().drafts.storyEvidenceV5[0].scope;save();rerender()});
  await submit('Synthetic legacy re-review','2025-01-02T00:01');
  assert.match(dialogs.at(-1),/Re-review this exact story action/);assert.equal((await history())[0].scope,undefined);
  dialogMode='accept';await submit('Synthetic accepted re-review','2025-01-02T00:01');
  const h=await history();assert.equal(h.length,1);assert.equal(h[0].scope,initial.scope);assert.match(h[0].evidence,/accepted/);
- await page.reload();await open();await enterRun(page);assert.deepEqual(await history(),h); assert.deepEqual(errors,[]);
+ await reloadReady(page);await open();await enterRun(page);assert.deepEqual(await history(),h); assert.deepEqual(errors,[]);
  console.log('Dreamyard story evidence save, reload, legacy cancel, confirm, and reload passed at '+page.viewportSize().width+' px');
  
 }
@@ -222,7 +226,7 @@ async function progressionWorkflow(page,origin){
   if(d.type()==='confirm'&&d.message().startsWith('Import species for '))await d.accept();
   else {problems.push(d.message());await d.dismiss()}
  });
- await page.goto(origin,{waitUntil:'load'});
+ await openReady(page,origin);
  await page.evaluate(()=>{V().ui['detail:v5-guide-run-tools']=true;V().ui['detail:v5-guide-story-tools']=true});
  const form=key=>page.locator('form[data-challenge="'+key+'"]');
  const submit=async key=>{await form(key).evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});await form(key).locator('button[type=submit]').click()};
@@ -314,7 +318,7 @@ async function leagueLossWorkflow(page,origin){
  const problems=[];
  page.on('pageerror',e=>problems.push(e.message));
  page.on('dialog',async d=>{problems.push(d.message());await d.dismiss()});
- await page.goto(origin,{waitUntil:'load'});
+ await openReady(page,origin);
  await page.evaluate(()=>{V().ui['detail:v5-guide-run-tools']=true;V().ui['detail:v5-guide-story-tools']=true});
  const open=()=>page.evaluate(()=>go('Adventure','Playthrough'));
  await open();
@@ -356,7 +360,7 @@ async function leagueLossWorkflow(page,origin){
  await credit(0);
  await page.getByText('Restart required',{exact:true}).waitFor();
  assert.equal(await event('victory').count(),0);
- await page.reload();await open();await enterRun(page);
+ await reloadReady(page);await open();await enterRun(page);
  await credit(0);
  assert.equal((await state()).attempts[0].status,'failed');
  assert.equal((await state()).attempts[0].wins.length,1);
@@ -369,7 +373,7 @@ async function leagueLossWorkflow(page,origin){
  assert.equal(done.evidence.filter(x=>x.kind==='league-attempt').length,1);
  await page.getByText('Regional finale evidence pending',{exact:true}).waitFor();
  assert.equal(await page.locator('form[data-v5-regional-finale]').count(),0);
- await page.reload();await open();await enterRun(page);
+ await reloadReady(page);await open();await enterRun(page);
  await credit(4);
  assert.deepEqual(await state(),done);
  assert.deepEqual(problems,[]);
@@ -379,7 +383,7 @@ async function leagueLossWorkflow(page,origin){
 // Synthetic reviewed grid, real browser form and actual routing engine. No game data or network.
 async function mappedOrderWorkflow(page,origin){
  const errors=[],dialogs=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',async d=>{dialogs.push(d.message());await d.dismiss()});
- await page.goto(origin,{waitUntil:'load'});
+ await openReady(page,origin);
  await page.evaluate(()=>{V().ui['detail:v5-guide-run-tools']=true;V().ui['detail:v5-guide-story-tools']=true});
  await page.waitForFunction(()=>v5ReadState.status==='ready');
  await page.evaluate(async()=>{
@@ -397,7 +401,7 @@ async function mappedOrderWorkflow(page,origin){
   v.drafts.atlasRegionalAccessV5={enabled:true,region:'Kanto',records:[],flyMaps:[]};
   v.ui.atlasV5={selected:m.id,layers:{},zoom:100,mode:'none'};save();
  });
- await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5ReadState.status==='ready');
+ await reloadReady(page);
  await page.evaluate(()=>{
   const r=V5Routes.find(x=>x.id==='kanto:route-1');r.items.push({id:'synthetic-order-second',name:'Synthetic second objective',kind:'item',requires:[]});
   go('Adventure','Map atlas');
@@ -441,7 +445,7 @@ async function mappedOrderWorkflow(page,origin){
 }
 
 async function simpleGameWorkflow(page,origin){
- await page.goto(origin);
+ await openReady(page,origin);
  const guide=page.locator('#vsub').getByRole('button',{name:'Guide',exact:true});
  await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
  assert.equal(await guide.getAttribute('aria-current'),'page');
@@ -524,11 +528,10 @@ async function simpleGameWorkflow(page,origin){
  const footer=await steps.boundingBox();
  assert.ok(footer.y+footer.height<page.viewportSize().height-50,JSON.stringify(footer));
  assert.equal(await main.locator('[data-vdetails="v5-guide-run-tools"]').getAttribute('open'),null);
- page.once('dialog',d=>d.accept());
- await steps.getByRole('button',{name:'Mark done',exact:true}).click();
+ await main.locator('[data-guide-step-tap]').click();
  assert.match(await status.innerText(),/Bianca/);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.filter(x=>x.kind==='story-action').length),1);
- await page.reload();
+ await reloadReady(page);
  await resume.click();
  assert.match(await status.innerText(),/Bianca/);
  await steps.getByRole('button',{name:'Previous',exact:true}).click();
@@ -542,13 +545,11 @@ async function simpleGameWorkflow(page,origin){
  assert.match(await status.innerText(),/Starter selected/);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.filter(x=>x.kind==='story-action').length),0);
  await steps.getByRole('button',{name:'Mark done',exact:true}).waitFor();
- page.once('dialog',d=>d.accept());
  await steps.getByRole('button',{name:'Mark done',exact:true}).click();
  assert.match(await status.innerText(),/Bianca/);
  // Area handoffs require actual evidence from this run, not page review or a saved character check.
  const nextArea=name=>steps.getByRole('button',{name:'Open '+name,exact:true});
  const mark=async()=>{
-  page.once('dialog',d=>d.accept());
   await steps.getByRole('button',{name:'Mark done',exact:true}).click();
  };
  assert.equal(await nextArea('Route 1').count(),0);
@@ -716,11 +717,8 @@ async function simpleGameWorkflow(page,origin){
  await markStep(/Cheren/);
  const badge=steps.getByRole('button',{name:'Confirm badge',exact:true});
  await findPage(()=>badge.isVisible());
- page.once('dialog',d=>d.dismiss());
  await badge.click();
- assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits?.length??0),0);
- page.once('dialog',d=>d.accept());
- await badge.click();
+ assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits?.length??0),1);
  // Confirming the badge is a newer visit boundary, not a coordinate at
  // Cheren’s earlier encounter. Do not route from that old completed step.
  const cutMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
@@ -939,7 +937,7 @@ async function simpleGameWorkflow(page,origin){
  await findPage(async()=>/Unova storyline complete/.test(await currentStep.innerText()));
  await page.evaluate(()=>window.v5OpenRunArea('unova:route-1'));
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
- await page.reload();
+ await reloadReady(page);
  await resume.click();
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
  // The Guide offers challenge actions from a page, not only in tool forms.
@@ -981,7 +979,7 @@ async function simpleGameWorkflow(page,origin){
 }
 
 async function kantoCorridorWorkflow(page,origin){
- await page.goto(origin);
+ await openReady(page,origin);
  await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
  await page.getByRole('button',{name:'New Game',exact:true}).click();
  await page.locator('#content').getByRole('button',{name:'Kanto',exact:true}).click();
@@ -995,16 +993,15 @@ async function kantoCorridorWorkflow(page,origin){
  };
  const mark=async(pattern)=>{
   assert.match(await status.innerText(),pattern);
-  page.once('dialog',d=>d.accept());
   await steps.getByRole('button',{name:'Mark done',exact:true}).click();
  };
  await mark(/Starter selected/);await mark(/Rival Gary/);await open('Route 1');await open('Viridian City');await mark(/Oak's Parcel/);
  await open('Route 1');await open('Pallet Town');assert.match(await status.innerText(),/Return to Oak/);
- page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+ await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
  await mark(/Pokédex/);await open('Route 1');await open('Viridian City');await open('Route 2');await open('Viridian Forest');
  await mark(/north exit/);await open('Route 2');await open('Pewter City');await mark(/Brock/);await open('Route 3');await open('Mt. Moon');
  await mark(/Super Nerd Miguel/);assert.match(await status.innerText(),/Choose one fossil/);
- page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Dome Fossil',exact:true}).click();
+ await steps.getByRole('button',{name:'Dome Fossil',exact:true}).click();
  assert.equal(await steps.getByRole('button',{name:'Helix Fossil',exact:true}).count(),0);
  await open('Route 4');await open('Cerulean City');
  await mark(/Misty/);await open('Route 24');
@@ -1088,7 +1085,7 @@ async function kantoCorridorWorkflow(page,origin){
 }
 
 async function hoennOpeningWorkflow(page,origin){
- await page.goto(origin);
+ await openReady(page,origin);
  await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
  await page.getByRole('button',{name:'New Game',exact:true}).click();
  await page.locator('#content').getByRole('button',{name:'Hoenn',exact:true}).click();
@@ -1102,7 +1099,7 @@ async function hoennOpeningWorkflow(page,origin){
  };
  const mark=async pattern=>{
   assert.match(await status.innerText(),pattern);
-  page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Mark done',exact:true}).click();
+  await steps.getByRole('button',{name:'Mark done',exact:true}).click();
  };
  await mark(/bedroom clock/);await mark(/neighbor upstairs/);await open('Route 101');await mark(/Starter selected/);
  await open('Oldale Town');await open('Route 103');await mark(/Rival Brendan/);
@@ -1113,7 +1110,7 @@ async function hoennOpeningWorkflow(page,origin){
  await open('Route 104');await open('Rustboro City');await mark(/Cut/);await mark(/Roxanne/);
  await open('Route 116');await open('Rusturf Tunnel');await mark(/Team Aqua Grunt/);await mark(/Devon Goods/);
  await open('Route 116');await open('Rustboro City');assert.match(await status.innerText(),/Return to Devon/);
- page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+ await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
  await mark(/Great Ball/);await mark(/Letter/);await mark(/PokeNav/);await open('Route 104');
  await mark(/boat passage with Briney/);await open('Dewford Town');await mark(/Brawly/);
  await open('Route 106');await open('Granite Cave');await mark(/Flash/);await mark(/Deliver Devon letter/);
@@ -1130,7 +1127,7 @@ async function hoennOpeningWorkflow(page,origin){
  await mark(/Team Magma Grunt A/);await mark(/Team Magma Grunt B/);await mark(/Tabitha/);await mark(/Maxie/);await mark(/Meteorite/);
  await open('Jagged Pass');await open('Route 112');await open('Lavaridge Town');await mark(/Flannery/);await mark(/Go-Goggles/);
  await open('Route 112');await open('Route 111');await open('Mauville City');await open('Route 117');await open('Verdanturf Town');await open('Rusturf Tunnel');await open('Route 116');await open('Rustboro City');await open('Route 104');await open('Petalburg City');
- await mark(/Norman/);await mark(/Facade/);assert.match(await status.innerText(),/Balance Badge/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm badge',exact:true}).click();
+ await mark(/Norman/);await mark(/Facade/);assert.match(await status.innerText(),/Balance Badge/);await steps.getByRole('button',{name:'Confirm badge',exact:true}).click();
  const surfMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
  assert.equal(surfMap.get('fromGoal'),null);assert.equal(surfMap.get('hasPrior'),'1');
  await mark(/Surf/);await open('Route 102');await open('Oldale Town');await open('Route 103');await open('Route 110');await open('Mauville City');await open('Route 118');await open('Route 119');await open('Weather Institute');
@@ -1149,7 +1146,7 @@ async function hoennOpeningWorkflow(page,origin){
  }
  await mark(/Reach Matt/);await mark(/Aqua Admin Matt/);
  await open('Lilycove City');await open('Route 124');await open('Mossdeep City');await mark(/Tate and Liza/);await open('Mossdeep Space Center');await mark(/Space Center battle/);await open('Mossdeep City');
- assert.match(await status.innerText(),/Return to Mossdeep/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();await mark(/Dive/);
+ assert.match(await status.innerText(),/Return to Mossdeep/);await steps.getByRole('button',{name:'Confirm return',exact:true}).click();await mark(/Dive/);
  await open('Route 127');await open('Route 128');await open('Seafloor Cavern');
  const seafloorSteps=[["Enter the first Seafloor Cavern chamber", "seafloor-enter-room1"], ["Clear the first rock and boulder puzzle", "seafloor-rock-smash-room1"], ["Take the northwest passage from Room 2", "seafloor-strength-room2"], ["Navigate the water currents in Room 6", "seafloor-current-room6"], ["Reach the final boulder chamber", "seafloor-north-room3"], ["Reach Archie in Seafloor Cavern", "hoenn-seafloor-approach"]];
  let priorSea=null;
@@ -1217,7 +1214,7 @@ async function hoennOpeningWorkflow(page,origin){
  console.log('Hoenn Guide through Champion Wallace passed at '+page.viewportSize().width+' px');
 }
 async function sinnohStoryWorkflow(page,origin){
- await page.goto(origin);
+ await openReady(page,origin);
  await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
  await page.getByRole('button',{name:'New Game',exact:true}).click();
  await page.locator('#content').getByRole('button',{name:'Sinnoh',exact:true}).click();
@@ -1234,8 +1231,7 @@ async function sinnohStoryWorkflow(page,origin){
    await main.getByRole('heading',{name:'Current area: '+name,exact:true}).waitFor();
    assert.equal(await count(),n,'Opening an area must not record progress.');
   }else if(event.action==='visit'){
-   const n=await count();page.once('dialog',d=>d.accept());
-   await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+   const n=await count();await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
    assert.equal(await count(),n,'Returning must not record a separate story action.');
    assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits.at(-1).stageId),event.id);
   }else{
@@ -1244,12 +1240,12 @@ async function sinnohStoryWorkflow(page,origin){
    if(["warehouse-east-stairs","warehouse-up-b1f","warehouse-west-panel","warehouse-next-panel","warehouse-up-1f","warehouse-2f-west-panel","warehouse-down-2f","warehouse-down-to-key","hq-enter-2f","hq-meeting-panel","hq-hall-west-panel","hq-rest-room-stairs","hq-3f-west-panel","hq-cyrus-stairs","hq-lab-panel","hq-control-room-door"].includes(event.id)){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,'exits',event.id]));const prior={"warehouse-up-b1f":"warehouse-east-stairs","warehouse-west-panel":"warehouse-up-b1f","warehouse-next-panel":"warehouse-west-panel","warehouse-up-1f":"warehouse-next-panel","warehouse-2f-west-panel":"warehouse-up-1f","warehouse-down-2f":"warehouse-2f-west-panel","warehouse-down-to-key":"warehouse-down-2f","hq-rest-room-stairs":"hq-hall-west-panel","hq-cyrus-stairs":"hq-3f-west-panel"}[event.id];if(prior)assert.equal(query.get('fromGoal'),JSON.stringify([area,'exits',prior]));}
    if(event.id.startsWith('sinnoh-vr-')){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,event.id==='sinnoh-vr-basement-room'?'rooms':'exits',event.id]));}
    if(event.id==='sinnoh-parcel'){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,'rooms','sinnoh-parcel']));assert.match(await main.locator('.guide-step').innerText(),/Barry’s mother/);}
-   page.once('dialog',d=>d.accept());await button.click();
+   await button.click();
    assert.equal(await count(),n+1,event.id);
   }
  }
  const n=await count();assert.equal(n,101);
- const start=steps.getByRole('button',{name:'Start attempt',exact:true}),mark=async pattern=>{assert.match(await status.innerText(),pattern);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Mark done',exact:true}).click();};
+ const start=steps.getByRole('button',{name:'Start attempt',exact:true}),mark=async pattern=>{assert.match(await status.innerText(),pattern);await steps.getByRole('button',{name:'Mark done',exact:true}).click();};
  page.once('dialog',d=>d.accept());await start.click();await mark(/Aaron/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();assert.equal(await count(),n);
  page.once('dialog',d=>d.accept());await start.click();
  const leagueNames=[/Aaron/,/Bertha/,/Flint/,/Lucian/,/Champion Cynthia/],leagueIds=["elite-four-aaron", "elite-four-bertha", "elite-four-flint", "elite-four-lucian", "champion-cynthia"];
@@ -1268,7 +1264,7 @@ async function sinnohStoryWorkflow(page,origin){
  console.log('Sinnoh Guide through Champion Cynthia passed at '+page.viewportSize().width+' px');
 }
 async function johtoOpeningWorkflow(page,origin){
- await page.goto(origin);
+ await openReady(page,origin);
  await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
  await page.getByRole('button',{name:'New Game',exact:true}).click();
  await page.locator('#content').getByRole('button',{name:'Johto',exact:true}).click();
@@ -1282,7 +1278,6 @@ async function johtoOpeningWorkflow(page,origin){
  };
  const mark=async(pattern)=>{
   assert.match(await status.innerText(),pattern);
-  page.once('dialog',d=>d.accept());
   await steps.getByRole('button',{name:'Mark done',exact:true}).click();
  };
  await mark(/Starter selected/);await mark(/Pokégear/);await open('Route 29');await open('Cherrygrove City');
@@ -1304,7 +1299,7 @@ async function johtoOpeningWorkflow(page,origin){
  await mark(/SecretPotion/);await mark(/Chuck/);await mark(/Fly/);
  await open('Route 41');await open('Route 40');await open('Olivine City');await open('Glitter Lighthouse');
  assert.match(await status.innerText(),/Return to Jasmine/);
- page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+ await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
  await mark(/Deliver medicine to Jasmine/);await open('Olivine City');await mark(/Jasmine/);
  await open('Route 39');await open('Route 38');await open('Ecruteak City');await open('Route 42');await mark(/Strength/);await open('Mahogany Town');await open('Route 43');await open('Lake of Rage');
  await mark(/Red Gyarados story boss/);await mark(/Lake of Rage story and meet Lance/);await open('Route 43');await open('Mahogany Town');await open('Team Rocket HQ');
@@ -1312,7 +1307,7 @@ async function johtoOpeningWorkflow(page,origin){
  await open('Mahogany Town');await mark(/Pryce/);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),45);
  await open('Route 42');await open('Ecruteak City');await open('Route 37');await open('Route 36');await open('National Park');await open('Route 35');await open('Goldenrod City');
- assert.match(await status.innerText(),/Rocket takeover/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+ assert.match(await status.innerText(),/Rocket takeover/);await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
  const disguiseMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin);
  assert.equal(disguiseMap.searchParams.get('area'),'Goldenrod Tunnel');assert.equal(disguiseMap.searchParams.get('goal'),JSON.stringify(['johto:goldenrod-tunnel','npcs','interaction:johto:goldenrod-tunnel:rocket-uniform-grunt']));assert.equal(disguiseMap.searchParams.get('originArea'),'Goldenrod City');assert.equal(disguiseMap.searchParams.get('fromGoal'),null);
  await main.getByRole('heading',{name:'Current area: Goldenrod City',exact:true}).waitFor();
@@ -1322,7 +1317,7 @@ async function johtoOpeningWorkflow(page,origin){
  await open('Goldenrod City');await open('Route 35');await open('National Park');await open('Route 36');await open('Route 37');await open('Ecruteak City');await open('Route 42');await open('Mahogany Town');await open('Route 44');await open('Ice Path');await mark(/Waterfall/);await johtoPassages([["Descend Ice Path’s northeast ladder","johto:ice-path","johto-ice-first-ladder"],["Prepare the boulder puzzle and descend to B2F","johto:ice-path","johto-ice-boulder-ladder"],["Reach the central ladder on the lower ice","johto:ice-path","johto-ice-center-ladder"],["Climb the eastern ladder from B3F","johto:ice-path","johto-ice-east-ladder"],["Return to the southern side of B1F","johto:ice-path","johto-ice-return-b1"],["Climb to the Blackthorn-side exit level","johto:ice-path","johto-ice-final-ladder"]]);await mark(/Kimono Girl off the ice/);
  await open('Blackthorn City');await mark(/Clair/);await open("Dragon's Den");await mark(/shrine trial/);await mark(/Rising Badge/);await open('Blackthorn City');await open('Route 45');await open('Route 46');await open('Route 29');await open('New Bark Town');await mark(/Master Ball/);
  await open('Route 29');await open('Cherrygrove City');await open('Route 30');await open('Route 31');await open('Violet City');await open('Route 36');await open('Route 37');await open('Ecruteak City');
- assert.match(await status.innerText(),/Kimono Girl challenge/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+ assert.match(await status.innerText(),/Kimono Girl challenge/);await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
  await mark(/complete Kimono Girl challenge/);await mark(/Clear Bell/);await open('Bellchime Trail');await open('Bell Tower');
  const bellSteps=[
   ['Climb from Bell Tower 1F','bell-tower-up-1f'],['Climb from Bell Tower 2F','bell-tower-up-2f'],['Cross the ramps on 3F','bell-tower-up-3f'],['Take the northwest ladder on 4F','bell-tower-up-4f'],['Cross the 5F jumping platforms','bell-tower-up-5f'],['Take the southwest ladder on 6F','bell-tower-up-6f'],['Reach the 8F warp-panel maze','bell-tower-up-7f'],['Enter the southern 8F warp panel','bell-tower-8f-south-panel'],['Use the western warp panel on 9F','bell-tower-9f-west-panel'],['Use the north-central warp panel on 8F','bell-tower-8f-central-panel'],['Take the final 9F ladder','bell-tower-up-9f'],['Cross the last bridge to the roof','bell-tower-up-10f']
