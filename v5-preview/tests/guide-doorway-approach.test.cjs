@@ -148,3 +148,64 @@ test('ordinary Unova departure retains a prior alias only in the same canonical 
  const route='unova:route-6',r=R.routes.get(route),key=JSON.stringify([route,'guide-action','route6-clay-clearance']);assert(C.guideMapPriorLocation(r,key));assert.equal(C.guideMapDeparturePriorLocation(r,key),null,'do not route back from another canonical area');
  assert.equal(C.guideMapDeparturePriorLocation(R.routes.get('sinnoh:eterna-city'),JSON.stringify(['sinnoh:eterna-city','trainers','npc:sinnoh:eterna-city:commander-jupiter'])),null);
 });
+test('bounded previous-step route keeps an exact reciprocal three-tile door, rejects stale or overlapping apertures',async()=>{
+ const Q=require('../v5-map-npc-card.js'),f=fixture(),{a,b,c,sections,args}=f;
+ const door=sections[a].markers[0];
+ Object.assign(door,{footprint:[3,1]});
+ Object.assign(sections[a].markers[1],{referenceCandidate:true,referenceKind:'item',itemRefId:'prior',nativeItemName:'Potion'});
+ Object.assign(sections[c].markers[1],{referenceCandidate:true,referenceKind:'item',itemRefId:'target',nativeItemName:'Antidote'});
+ const p=await V.planGuideDoorwayApproach(args);assert(p);assert.deepEqual(p.rooms.map(r=>r.section),[a,b,c]);assert.deepEqual(p.rooms[0].exit.footprint,[3,1]);assert(p.rooms.every(r=>r.walkSupported));
+ assert.equal(Q.guideWarpMarker(p.rooms[0].exit,sections[a].markers),door);
+ assert.equal(Q.guideWarpMarker({...p.rooms[0].exit,footprint:undefined},sections[a].markers),null,'wide aperture must be explicitly verified');
+ for(const invalid of [undefined,[1,1],[2,1],[1,3]]){const altered={...door,footprint:invalid};assert.equal(Q.guideWarpMarker(p.rooms[0].exit,[altered]),null);}
+ door.conditional=true;assert.equal(await V.planGuideDoorwayApproach(args),null);door.conditional=false;
+ const overlapping={...door,key:'same-destination-overlap',x:door.x-1,footprint:[2,1]};
+ sections[a].markers.push(overlapping);assert.equal(await V.planGuideDoorwayApproach(args),null);sections[a].markers.pop();
+ door.footprint=[3,1];sections[a].cells=[{x:0,z:0,w:6,h:12}];assert.equal(await V.planGuideDoorwayApproach(args),null,'entire width must be covered by actual terrain');
+});
+
+test('Goldenrod recorded Bicycle, Radio Card, Whitney and SquirtBottle visits retain the street between buildings',async()=>{
+ const Q=require('../v5-map-npc-card.js'),L=require('../beta-map-content-links.cjs'),R=require('./regional-room-appearance-fixtures.cjs'),ref=R.read('Goldenrod City','Johto');
+ const objectives=['bike','radio','npc:johto:goldenrod-city:gym-leader-whitney','squirt'].map((id,i)=>Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,i===2?'trainers':'items',id])));
+ assert(objectives.every(Boolean));
+ const dir={unit:32,names:{76:'Goldenrod City',182:'Bike Shop',112:'Radio Tower · 1F',137:'Goldenrod City · Gym',184:'Flower Shop',186:'Radio Tower · 2F',208:'Goldenrod City · section 208'},groups:{'Goldenrod City':[76,182,137,184,208],'Radio Tower':[112,186]}};
+ const warp=(key,x,z,target,arrival)=>({type:'warp',status:'linked',footprint:[1,1],key,x,z,target,arrival});
+ const room=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h,image:'terrain'}],markers}};
+ // Synthetic walk grids and non-Radio door coordinates test actual planner
+ // behavior; they do not certify Goldenrod gameplay or real spawn positions.
+ const locations=[['182','o0',8,12,338,345,'bike'],['112','o2',2,14,342,349,'w7'],['137','o0',13,13,350,350,'gym'],['184','o0',3,12,346,354,'flowers']];
+ const sections={'76':room([10,10,12,12],locations.map(([id,k,x,z,tx,tz,key])=>warp(key,tx,tz,id,[x,z])))};
+ for(const [id,key,x,z,tx,tz] of locations){
+  const raw=L.regionalActorRecords.find(r=>r.code==='IPKE'&&r.section===id&&r.key===key);
+  sections[id]=room([0,0,1,1],[warp('w0',x,z,'76',[tx,tz]),L.regionalMarkerAnnotation('IPKE',id,{...raw,movement:0,nativeRecordedFacing:'south'})]);
+ }
+ const args={client:{async section(_,id){assert(sections[id],'must not load the unrelated floors');return{section:sections[id]}}},region:'IPKE',release,directory:dir,matcher:Q.guideObjectiveMarker,areaResolver:Q.regionalAreaName,roomMatcher:Q.guideRoomMatch};
+ const plan=(prior,goal,extra={})=>V.planGuideDoorwayApproach({...args,targets:{prior,goal,hasPrior:true,...extra}});
+ // No last completed goal: show the exact exterior doorway, not the
+ // interior quiz actor; no presumed player position in the street.
+ const first=await V.planGuideDoorwayApproach({...args,targets:{goal:objectives[1]}});
+ assert.deepEqual(first.rooms.map(r=>r.section),['76','112']);assert.equal(first.sourceLeg,false);assert(first.destinationLeg);
+ assert.equal(await V.planGuideDoorwayApproach({...args,targets:{goal:objectives[1],hasPrior:true}}),null);
+ dir.names['42']='Route 34';dir.groups['Route 34']=['42'];
+ sections['42']=room([0,0,1,1],[warp('w0',4,5,'76',[321,322])]);
+ sections['76'].markers.push(warp('arrival',321,322,'42',[4,5]));
+ const arriving=await V.planRegionalNavigationArrival({...args,targets:{goal:objectives[1],navigationArrival:'Route 34'}});
+ assert.deepEqual(arriving.rooms.map(r=>r.section),['76','112']);assert(arriving.navigationArrival&&arriving.sourceLeg&&arriving.destinationLeg);
+ sections['42'].markers[0].conditional=true;
+ const advisory=await V.planRegionalNavigationArrival({...args,targets:{goal:objectives[1],navigationArrival:'Route 34'}});
+ assert(advisory&&!advisory.navigationArrival&&!advisory.sourceLeg&&advisory.destinationLeg);
+ delete sections['42'];const unavailable=await V.planRegionalNavigationArrival({...args,targets:{goal:objectives[1],navigationArrival:'Route 34'}});
+ assert(unavailable&&!unavailable.sourceLeg);
+ assert.equal(await V.planRegionalNavigationArrival({...args,targets:{goal:objectives[1],navigationArrival:'Wrong place'}}),null);
+ sections['76'].markers.pop();delete dir.names['42'];delete dir.groups['Route 34'];
+
+ for(const [i,j] of [[0,1],[1,2],[2,3],[1,0]]){const p=await plan(objectives[i],objectives[j]);assert(p);assert.deepEqual(p.rooms.map(r=>r.section),[objectives[i].section,'76',objectives[j].section]);assert(p.rooms.every(r=>r.walkSupported));}
+ assert.equal(await plan(objectives[0],objectives[1],{hasPrior:false}),null);
+ assert.equal(await plan(objectives[0],objectives[1],{originArea:'Wrong place'}),null);
+ const radio=sections['112'].markers[1];sections['112'].markers[1]={...radio,x:14};assert.equal(await plan(objectives[0],objectives[1]),null);sections['112'].markers[1]=radio;
+ const flower=sections['184'].markers[1];sections['184'].markers[1]={...flower,referenceGift:false};assert.equal(await plan(objectives[2],objectives[3]),null);sections['184'].markers[1]=flower;
+ dir.names['182']='Unreviewed shop';assert.equal(await plan(objectives[0],objectives[1]),null);dir.names['182']='Bike Shop';
+ dir.groups.Other=['112'];assert.equal(await plan(objectives[0],objectives[1]),null);delete dir.groups.Other;
+ sections['76'].markers.push({...sections['76'].markers[1],key:'second',conditional:true});assert.equal(await plan(objectives[0],objectives[1]),null);sections['76'].markers.pop();
+ sections['76'].markers[1].key='changed';assert.equal(await plan(objectives[0],objectives[1]),null);
+});

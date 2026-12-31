@@ -452,7 +452,10 @@ const guideCrossingRefs=Object.freeze({
 function guideWarpMarker(expected,markers){
  if(!expected||!Array.isArray(markers)||markers.filter(m=>m?.key===expected.key).length!==1)return null;
  const m=markers.find(m=>m.key===expected.key);
- if(expected.strictReciprocal&&(m.reciprocal===false||m.conditional||m.oneWay||m.requires!==undefined&&(!Array.isArray(m.requires)||m.requires.length)||m.footprint!==undefined&&(!Array.isArray(m.footprint)||m.footprint.length!==2||m.footprint[0]!==1||m.footprint[1]!==1)))return null;
+ const expectedWide=Array.isArray(expected.footprint)&&expected.footprint.length===2&&expected.footprint[0]===3&&expected.footprint[1]===1;
+ const exactFootprint=expectedWide?Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint[0]===3&&m.footprint[1]===1:
+  expected.footprint===undefined&&(m.footprint===undefined||Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint[0]===1&&m.footprint[1]===1);
+ if(expected.strictReciprocal&&(m.reciprocal===false||m.conditional||m.oneWay||m.requires!==undefined&&(!Array.isArray(m.requires)||m.requires.length)||!exactFootprint))return null;
  return m.type==='warp'&&m.status==='linked'&&m.x===expected.x&&m.z===expected.z&&String(m.target)===String(expected.target)&&(expected.target_warp===undefined||m.target_warp===expected.target_warp)&&Array.isArray(m.arrival)&&m.arrival.length===2&&m.arrival.every((n,i)=>n===expected.arrival[i])?m:null;
 }
 function parseGuideObjective(raw){

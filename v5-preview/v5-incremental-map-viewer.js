@@ -886,7 +886,8 @@
   grid[idx(a)]=0;grid[idx(b)]=0;
   const near=p=>[[p[0]-1,p[1]],[p[0]+1,p[1]],[p[0],p[1]-1],[p[0],p[1]+1]].filter(q=>inside(q)&&grid[idx(q)]);
   function approaches(m,p){
-   const candidates=near(p);
+   const candidates=portalEndpoints&&m.type==='warp'&&threeTileDoor(m)?
+    [...new Map([[-1,0],[3,0],[0,-1],[1,-1],[2,-1],[0,1],[1,1],[2,1]].map(([dx,dz])=>[p[0]+dx,p[1]+dz]).filter(q=>inside(q)&&grid[idx(q)]).map(q=>[idx(q),q])).values()]:near(p);
    // Only callers with a checked exact reciprocal portal may choose among
    // its original walkable adjacent tiles. This is one reference approach,
    // never a measured spawn point or movement across the portal itself.
@@ -912,9 +913,22 @@
   return null;
  }
  // Unknown/conditional portal state cannot establish a walking leg.
- const unconditionalGuideDoor=m=>m&&(m.footprint===undefined||Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint[0]===1&&m.footprint[1]===1)&&m.reciprocal!==false&&!m.conditional&&!m.oneWay&&(m.requires===undefined||Array.isArray(m.requires)&&m.requires.length===0);
- function reciprocalGuideDoors(a,b,from,to,directory,unit){
-  const isPortal=(m,s,dest)=>m?.type==='warp'&&m.status==='linked'&&m.reciprocal!==false&&String(m.target)===dest&&(!m.footprint||m.footprint[0]===1&&m.footprint[1]===1)&&Array.isArray(m.arrival)&&m.arrival.length===2&&m.arrival.every(Number.isSafeInteger)&&!!warpHitBox(m,s,directory.names,unit);
+ const oneTileDoor=m=>m&&(m.footprint===undefined||Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint[0]===1&&m.footprint[1]===1);
+ const threeTileDoor=m=>Array.isArray(m?.footprint)&&m.footprint.length===2&&m.footprint[0]===3&&m.footprint[1]===1;
+ const unconditionalGuideDoor=(m,allowWide=false)=>m&&(oneTileDoor(m)||allowWide===true&&threeTileDoor(m))&&m.reciprocal!==false&&!m.conditional&&!m.oneWay&&(m.requires===undefined||Array.isArray(m.requires)&&m.requires.length===0);
+ function guideDoorCovered(m,s,names,unit,allowWide=false){
+  if(!warpHitBox(m,s,names,unit))return false;
+  if(!allowWide||!threeTileDoor(m))return true;
+  // For a wide reference route, no other original warp may overlap the
+  // aperture even when it leads to the same destination. Recheck on display.
+  return !s.markers.some(n=>{
+   if(n===m||n.type!=='warp'||!Number.isSafeInteger(n.x)||!Number.isSafeInteger(n.z))return false;
+   const f=Array.isArray(n.footprint)&&n.footprint.length===2&&n.footprint.every(k=>Number.isSafeInteger(k)&&k>0&&k<=32)?n.footprint:[1,1];
+   return n.x<m.x+3&&n.x+f[0]>m.x&&n.z<m.z+1&&n.z+f[1]>m.z;
+  });
+ }
+ function reciprocalGuideDoors(a,b,from,to,directory,unit,{allowWide=false}={}){
+  const isPortal=(m,s,dest)=>m?.type==='warp'&&m.status==='linked'&&m.reciprocal!==false&&String(m.target)===dest&&(oneTileDoor(m)||allowWide&&threeTileDoor(m))&&Array.isArray(m.arrival)&&m.arrival.length===2&&m.arrival.every(Number.isSafeInteger)&&guideDoorCovered(m,s,directory.names,unit,allowWide);
   const candidates=[];
   for(const door of a.markers.filter(m=>isPortal(m,a,to))){
    const returns=b.markers.filter(m=>isPortal(m,b,from)&&m.x===door.arrival[0]&&m.z===door.arrival[1]&&m.arrival[0]===door.x&&m.arrival[1]===door.z);
@@ -922,7 +936,7 @@
   }
   if(candidates.length!==1)return null;
   const [door,back]=candidates[0];
-  if(a.markers.filter(m=>m.key===door.key).length!==1||b.markers.filter(m=>m.key===back.key).length!==1||!unconditionalGuideDoor(door)||!unconditionalGuideDoor(back))return null;
+  if(a.markers.filter(m=>m.key===door.key).length!==1||b.markers.filter(m=>m.key===back.key).length!==1||!unconditionalGuideDoor(door,allowWide)||!unconditionalGuideDoor(back,allowWide))return null;
   return [door,back];
  }
  // Shared exact portal loader for source-reviewed ordered corridors.
@@ -1169,7 +1183,7 @@
  // Kanto League rooms live under a separate original directory group.
  // Accept only the source-reviewed consecutive forward pairs.
  const reviewedKantoLeagueDoors=Object.freeze([{"sections":["1_75","1_76"],"labels":["Pokémon League · Lorelei’s room","Pokémon League · Bruno’s room"],"pair":["npc:kanto:indigo-plateau:elite-four-lorelei-area","npc:kanto:indigo-plateau:elite-four-bruno-area"],"doors":[["w1",6,2],["w0",6,12]]},{"sections":["1_76","1_77"],"labels":["Pokémon League · Bruno’s room","Pokémon League · Agatha’s room"],"pair":["npc:kanto:indigo-plateau:elite-four-bruno-area","npc:kanto:indigo-plateau:elite-four-agatha-area"],"doors":[["w1",6,2],["w0",6,12]]},{"sections":["1_77","1_78"],"labels":["Pokémon League · Agatha’s room","Pokémon League · Lance’s room"],"pair":["npc:kanto:indigo-plateau:elite-four-agatha-area","npc:kanto:indigo-plateau:elite-four-lance-area"],"doors":[["w1",6,2],["w0",23,13]]},{"sections":["1_78","1_79"],"labels":["Pokémon League · Lance’s room","Pokémon League · Champion’s room"],"pair":["npc:kanto:indigo-plateau:elite-four-lance-area","npc:kanto:indigo-plateau:champion-gary-area"],"doors":[["w1",6,5],["w0",6,19]]}]);
- const portalIdentity=m=>({key:m.key,x:m.x,z:m.z,target:m.target,arrival:[...m.arrival],strictReciprocal:true});
+ const portalIdentity=(m,allowWide=false)=>({key:m.key,x:m.x,z:m.z,target:m.target,arrival:[...m.arrival],strictReciprocal:true,...(allowWide&&threeTileDoor(m)?{footprint:[3,1]}:{})});
  function reviewedCorridorSpec(region,unit,targets,from,to,group,directory){
   const hits=[];
   for(const spec of reviewedCorridors){
@@ -1290,6 +1304,97 @@
    return {release,from,to,sourceLeg,destinationLeg,partial:!(sourceLeg&&destinationLeg),door:portalIdentity(door),back:portalIdentity(back)};
   }catch{return null}
  }
+ // These exact Goldenrod objectives have source-identified actors in
+ // separate buildings. Use the street as a reviewed intermediary, not the
+ // entire Radio Tower / city group (which contains unrelated gated floors).
+ // The native room label and actor identity must still match the catalog.
+ const goldenrodGuideStops=Object.freeze({
+  bike:['items','182','o0',1,8,6,328,'Bike Shop owner','Goldenrod City','Bike Shop','referenceGift'],
+  radio:['items','112','o2',3,13,12,427,'Radio quiz receptionist','Radio Tower','Radio Tower · 1F','referenceGift'],
+  'npc:johto:goldenrod-city:gym-leader-whitney':['trainers','137','o0',1,13,4,354,'Gym Leader Whitney','Goldenrod City',null,'referenceTrainer'],
+  squirt:['items','184','o0',1,3,5,325,'Flower shop woman','Goldenrod City','Flower Shop','referenceGift']
+ });
+ function goldenrodGuideStop(d){
+  if(d?.region!=='Johto'||d.area!=='Goldenrod City'||d.expected!=='interaction'||!own(goldenrodGuideStops,d.id))return null;
+  const spec=goldenrodGuideStops[d.id];
+  return d.kind===spec[0]&&d.section===spec[1]&&d.key===spec[2]&&d.script===spec[3]?spec:null;
+ }
+ function goldenrodStopDirectory(directory,spec){
+  const [,id,,,,,,,group,label]=spec;
+  const found=Object.entries(directory.groups||{}).filter(([,ids])=>Array.isArray(ids)&&ids.filter(v=>String(v)===id).length>0);
+  if(found.length!==1||found[0][0]!==group||found[0][1].filter(v=>String(v)===id).length!==1)return false;
+  return label?directory.names[id]===label:referenceGroup(directory,id)?.name===group;
+ }
+ function goldenrodStopMarker(d,spec,section,directory,matcher){
+  const [,id,key,script,x,z,graphics,label,group,,flag]=spec,m=matcher(d,id,section.markers);
+  if(!m||m.type!=='object'||m.key!==key||m.script!==script||m.x!==x||m.z!==z||m.graphics!==graphics||m.referenceLabel!==label||m[flag]!==true||m.referenceCandidate!==true||m.referenceArea!=='Goldenrod City'||m.referenceMapOnly||m.conditional)return null;
+  // Standalone Bike/Flower Shop labels are accepted here only for their
+  // individually reviewed source markers, not for general map navigation.
+  if(spec[9]&&markerReferenceArea('Johto',id,referenceGroup(directory,id),directory.names[id],m,directory)!=='Goldenrod City')return null;
+  return m;
+ }
+ // A second raw entrance can be the real story route even if only one
+ // pair has enough reciprocal metadata. Do not pick one in that case.
+ function uniqueGoldenrodPair(a,b,from,to,directory){
+  return a.markers.filter(m=>m.type==='warp'&&String(m.target)===to).length===1&&b.markers.filter(m=>m.type==='warp'&&String(m.target)===from).length===1?reciprocalGuideDoors(a,b,from,to,directory,32,{allowWide:true}):null;
+ }
+ function goldenrodRadioDoor(pair){
+  return pair&&pair[0].key==='w7'&&pair[0].x===342&&pair[0].z===349&&pair[1].key==='w0'&&pair[1].x===2&&pair[1].z===14;
+ }
+ const goldenrodStreetDirectory=directory=>directory.unit===32&&directory.names['76']==='Goldenrod City'&&referenceGroup(directory,'76')?.name==='Goldenrod City';
+ // The first Radio Card step must begin on the street (not inside the
+ // tower). Without a verified arrival, point at the real reviewed doorway
+ // but don't fabricate the player's starting tile or outdoor walking line.
+ async function planGoldenrodFirstRadio({client,region,release,directory,targets,signal,matcher,areaResolver}){
+  const goal=targets.goal,spec=goldenrodGuideStop(goal),source=targets.navigationArrival;
+  if(region!=='IPKE'||goal.id!=='radio'||!spec||targets.hasPrior||targets.prior||targets.originArea||targets.arrival||source&&!['Route 34','Route 35'].includes(source)||!goldenrodStreetDirectory(directory)||!goldenrodStopDirectory(directory,spec))return null;
+  const from='76',to=spec[1],unit=32;
+  try{
+   const [p,q]=await Promise.all([client.section(region,from,release,signal),client.section(region,to,release,signal)]),a=p.section,b=q.section;
+   if(signal?.aborted||[a,b].some(v=>v?.complete_terrain!==true||!Array.isArray(v.markers)))return null;
+   const last=goldenrodStopMarker(goal,spec,b,directory,matcher),door=uniqueGoldenrodPair(a,b,from,to,directory);
+   if(!last||!goldenrodRadioDoor(door))return null;
+   let arrival=null;
+   if(source&&typeof areaResolver==='function')try{
+    const groups=Object.keys(directory.groups||{}).filter(n=>areaResolver('Johto',n)===source),raw=groups.length===1&&directory.groups[groups[0]],ids=Array.isArray(raw)?raw.map(String):null;
+    // Load source metadata only when the catalog identifies a small unique
+    // group. Ordinary outdoor adjacency without a reciprocal portal is not
+    // enough to imply where the player entered the town.
+    if(Array.isArray(ids)&&ids.length>0&&ids.length<=10&&new Set(ids).size===ids.length&&ids.every(id=>validId(id)&&referenceGroup(directory,id)?.name===groups[0])){
+     const read=await Promise.all(ids.map(id=>client.section(region,id,release,signal)));
+     if(!signal?.aborted&&read.every(p=>p.section?.complete_terrain===true&&Array.isArray(p.section.markers))){
+      const rawA=read.flatMap((p,i)=>p.section.markers.filter(m=>m.type==='warp'&&String(m.target)===from).map(m=>({section:p.section,id:ids[i]})));
+      const rawB=a.markers.filter(m=>m.type==='warp'&&ids.includes(String(m.target)));
+      if(rawA.length===1&&rawB.length===1){const pair=uniqueGoldenrodPair(rawA[0].section,a,rawA[0].id,from,directory);if(pair)arrival=pair[1];}
+     }
+    }
+   }catch{/* Keep only the reviewed town doorway if source metadata is unavailable. */}
+   if(signal?.aborted)return null;
+   const sourceWalk=arrival&&guideReferenceWalk(a,unit,arrival,door[0],{portalEndpoints:true}),destWalk=guideReferenceWalk(b,unit,door[1],last,{portalEndpoints:true});
+   const sourceLeg=!!sourceWalk&&sourceWalk.length>1,destinationLeg=!!destWalk&&destWalk.length>1;
+   return {release,from,to,rooms:[{section:from,entry:arrival?portalIdentity(arrival,true):null,exit:portalIdentity(door[0],true),next:to,walkSupported:sourceLeg},{section:to,entry:portalIdentity(door[1],true),exit:null,next:null,walkSupported:destinationLeg}],sourceLeg,destinationLeg,partial:!sourceLeg||!destinationLeg,doorwayApproach:true,...(arrival?{navigationArrival:true,arrivalFrom:source}:{})};
+  }catch{return null}
+ }
+ async function planGoldenrodGuideStreet({client,region,release,directory,targets,signal,matcher}){
+  const goal=targets.goal,prior=targets.prior,a=goldenrodGuideStop(prior),b=goldenrodGuideStop(goal);
+  if(region!=='IPKE'||directory.unit!==32||!a||!b||a===b||targets.hasPrior!==true||targets.originCanonicalArea&&targets.originCanonicalArea!=='Goldenrod City'||targets.originArea&&targets.originArea!=='Goldenrod City'&&targets.originArea!==a[8]||!goldenrodStopDirectory(directory,a)||!goldenrodStopDirectory(directory,b)||!goldenrodStreetDirectory(directory))return null;
+  const from=a[1],to=b[1],street='76',ids=[from,street,to],unit=32;
+  try{
+   const read=await Promise.all(ids.map(id=>client.section(region,id,release,signal)));
+   if(signal?.aborted||read.some(p=>p.section?.complete_terrain!==true||!Array.isArray(p.section.markers)))return null;
+   const sections=read.map(p=>p.section),first=goldenrodStopMarker(prior,a,sections[0],directory,matcher),last=goldenrodStopMarker(goal,b,sections[2],directory,matcher);
+   if(!first||!last)return null;
+   const out=uniqueGoldenrodPair(sections[0],sections[1],from,street,directory),into=uniqueGoldenrodPair(sections[1],sections[2],street,to,directory);if(!out||!into)return null;
+   const radioPair=a[1]==='112'?[out[1],out[0]]:b[1]==='112'?into:null;
+   if(radioPair&&!goldenrodRadioDoor(radioPair))return null;
+   const rooms=ids.map((id,i)=>{
+    const entry=i===1?out[1]:i===2?into[1]:null,exit=i===0?out[0]:i===1?into[0]:null;
+    const points=guideReferenceWalk(sections[i],unit,entry||first,exit||last,{portalEndpoints:true});
+    return {section:id,entry:entry?portalIdentity(entry,true):null,exit:exit?portalIdentity(exit,true):null,next:exit?ids[i+1]:null,walkSupported:!!points&&points.length>1};
+   });
+   return {release,from,to,rooms,sourceLeg:rooms[0].walkSupported,destinationLeg:rooms[2].walkSupported,partial:rooms.some(r=>!r.walkSupported),doorwayApproach:true};
+  }catch{return null}
+ }
  // When a richer reviewed walk is unavailable, keep the Guide on the
  // previous original room (or its unique outdoor approach) and expose a
  // sequence of exact reciprocal doorways. This is reference navigation,
@@ -1298,6 +1403,9 @@
   const goal=targets?.goal,prior=targets?.prior,to=goal?.section,unit=directory.unit===1?1:32;
   if(!validRelease(release)||!matcher||!to||targets.lookupOnly||targets.leagueEntry||prior?.kind==='exits'||targets.arrival||codes[goal.region]!==region||signal?.aborted)return null;
   if(goal.kind==='exits'&&(!prior||targets.exitRelease!==release||!goal.directHandoff||goal.referenceMapOnly))return null;
+  if(region==='IPKE'&&!prior&&goal.id==='radio'&&goldenrodGuideStop(goal))return planGoldenrodFirstRadio({client,region,release,directory,targets,signal,matcher,areaResolver});
+  if(region==='IPKE'&&goldenrodGuideStop(prior)&&goldenrodGuideStop(goal)&&prior.section!==to)
+   return planGoldenrodGuideStreet({client,region,release,directory,targets,signal,matcher});
   const group=referenceGroup(directory,to);
   const gated=g=>/League|Silph Co\.|Rocket Hideout|Ice Path|Solaceon Ruins|Victory Road|Distortion World/i.test(g.name);
   // Cycle Shop is an independently named physical group, not a general
@@ -1349,7 +1457,7 @@
    const first=prior&&prior.kind!=='rooms'?matcher(prior,from,sections.get(from).markers):null,last=goal.kind!=='rooms'?matcher(goal,to,sections.get(to).markers):null;
    if(prior&&prior.kind!=='rooms'&&!first||goal.kind!=='rooms'&&!last||goal.kind==='exits'&&(!unconditionalGuideDoor(last)||!warpHitBox(last,sections.get(to),directory.names,unit)))return null;
    if(cycleShop&&(!last||last.type!=='object'||last.referenceGift!==true||last.referenceLabel!=='Cycle shop owner'||last.graphics!==15||markerReferenceArea(goal.region,to,group,directory.names[to],last,directory)!==goal.area))return null;
-   const edge=(a,b)=>reciprocalGuideDoors(sections.get(a),sections.get(b),a,b,directory,unit);
+   const edge=(a,b)=>reciprocalGuideDoors(sections.get(a),sections.get(b),a,b,directory,unit,{allowWide:true});
    const direct=edge(from,to);
    let chain=direct?[{from,to,pair:direct}]:null;
    if(!chain){
@@ -1363,7 +1471,7 @@
    const ids=[from,...chain.map(r=>r.to)],rooms=ids.map((id,i)=>{
     const entry=i?chain[i-1].pair[1]:null,exit=i<chain.length?chain[i].pair[0]:null;
     const walk=guideReferenceWalk(sections.get(id),unit,entry||first,exit||last,{portalEndpoints:true});
-    return {section:id,entry:entry?portalIdentity(entry):null,exit:exit?portalIdentity(exit):null,next:exit?ids[i+1]:null,walkSupported:!!walk&&walk.length>1};
+    return {section:id,entry:entry?portalIdentity(entry,true):null,exit:exit?portalIdentity(exit,true):null,next:exit?ids[i+1]:null,walkSupported:!!walk&&walk.length>1};
    });
    return {release,from,to,rooms,sourceLeg:rooms[0].walkSupported,destinationLeg:rooms.at(-1).walkSupported,partial:rooms.some(r=>!r.walkSupported),doorwayApproach:true};
   }catch{return null}
@@ -1376,6 +1484,7 @@
  async function planRegionalNavigationArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
   const goal=targets?.goal,to=goal?.section,source=targets?.navigationArrival,unit=directory.unit===1?1:32;
   if(!validRelease(release)||!matcher||!to||!source||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.leagueEntry||codes[goal.region]!==region||signal?.aborted)return null;
+  if(region==='IPKE'&&goal.id==='radio'&&goldenrodGuideStop(goal))return planGoldenrodFirstRadio({client,region,release,directory,targets,signal,matcher,areaResolver});
   if(goal.kind==='exits'&&(targets.exitRelease!==release||!goal.directHandoff||goal.referenceMapOnly))return null;
   if(goal.kind==='rooms'&&guideRoomSection(directory,goal,roomMatcher)!==to)return null;
   const destination=referenceGroup(directory,to);
@@ -2108,7 +2217,7 @@
    const outgoing=journey?.rooms?chainRoom?.exit:journey?.from===id?journey.door:null;
    const incoming=journey?.rooms?chainRoom?.entry:journey?.to===id?journey.back:null;
    const departing=!!outgoing,arriving=!!incoming,nextRoom=chainRoom?.next||journey?.to;
-   const portalMarker=desc=>{if(!desc)return null;const m=root.V5MapNpcCard?.guideWarpMarker?.(desc,nativeMarkers);return m&&warpHitBox(m,s,directory.names,unit)&&unconditionalGuideDoor(m)?m:null};
+   const portalMarker=desc=>{if(!desc)return null;const m=root.V5MapNpcCard?.guideWarpMarker?.(desc,nativeMarkers);return m&&guideDoorCovered(m,s,directory.names,unit,threeTileDoor(desc))&&unconditionalGuideDoor(m,threeTileDoor(desc))?m:null};
    const departurePortal=portalMarker(outgoing),arrivalPortal=portalMarker(incoming);
    const portalValid=(!departing||!!departurePortal)&&(!arriving||!!arrivalPortal);
    if(journey?.navigationArrival&&arriving&&!departing&&portalValid){
