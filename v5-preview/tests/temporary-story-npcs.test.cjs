@@ -50,3 +50,30 @@ test('inactive story staging uses exact reviewed named actors, never permanent o
  const bill=Q.guideObjectiveDescriptor(R.read('Route 25','Kanto'),JSON.stringify(['kanto:route-25','rooms','bill-ticket'])),transformed=actor(bill),restored={type:'object',key:bill.alternateKey,script:bill.alternateScript,graphics:bill.alternateGraphics,x:bill.alternateX,z:bill.alternateZ};
  assert.deepEqual(Q.guideStoryStagingActors('Kanto',bill.section,[transformed,restored]),[transformed]);
 });
+test('Psyduck group and subsequent Cynthia scene expose only exact source-backed actors',()=>{
+ const ref=R.read('Route 210','Sinnoh'),L=require('../beta-map-content-links.cjs'),id='interaction:sinnoh:route-210:psyduck-roadblock',goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',id]));
+ const actors=L.regionalActorRecords.filter(r=>r.npcId===id).map(r=>L.regionalMarkerAnnotation(r.code,r.section,r));
+ const raw=L.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section==='362'&&r.key==='o20'),cynthia=L.regionalMarkerAnnotation(raw.code,raw.section,raw),all=[...actors,cynthia];
+ assert.equal(Q.guidePsyduckGroupMarkers(goal,'362',all).length,4);
+ assert.equal(Q.guideObjectiveMarker(goal,'362',all).key,'o19');
+ assert.equal(Q.guidePsyduckCynthiaMarker('Sinnoh','362',all),cynthia);
+ assert.equal(Q.temporaryStoryActorPlacements(Q.guidePsyduckGroupMarkers(goal,'362',all),R.sectionFor(all,32),'Sinnoh',32).length,4);
+ for(const invalid of [actors.slice(1),[...actors,actors[0]],[{...actors[0],x:actors[0].x+1},...actors.slice(1)],[{...actors[0],referenceMapOnly:false},...actors.slice(1)]])assert.deepEqual(Q.guidePsyduckGroupMarkers(goal,'362',invalid),[]);
+ assert.deepEqual(Q.guidePsyduckGroupMarkers(goal,'363',all),[]);
+ for(const invalid of [{...cynthia,graphics:0},{...cynthia,x:562},{...cynthia,referenceGift:false},{...cynthia,referenceSource:'different'},null])assert.equal(Q.guidePsyduckCynthiaMarker('Sinnoh','362',invalid?[...actors,invalid]:actors),null);
+ assert.equal(Q.guidePsyduckCynthiaMarker('Sinnoh','362',[...all,cynthia]),null);
+});
+test('all four other reviewed same-scene regional groups keep their distinct original participants together',()=>{
+ const L=require('../beta-map-content-links.cjs'),cases=[['johto:burned-tower','beasts-scene',3],['johto:team-rocket-hq','electrode-signal',3],['johto:team-rocket-hq','password-grunts',2],['hoenn:mt-pyre','aqua-summit-approach',4]];
+ let count=0;
+ for(const [route,suffix,n] of cases){
+  const r=R.routes.get(route),ref=R.read(r.name,r.region),id='interaction:'+route+':'+suffix,goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([route,'npcs',id]));
+  const rows=L.regionalActorRecords.filter(m=>m.npcId===id),markers=rows.map(m=>L.regionalMarkerAnnotation(m.code,m.section,m)),unit=r.region==='Hoenn'?1:32;
+  assert.equal(rows.length,n,suffix);assert.equal(Q.guideRegionalSceneGroupMarkers(goal,goal.section,markers).length,n,suffix);
+  assert.equal(Q.temporaryStoryActorPlacements(Q.guideRegionalSceneGroupMarkers(goal,goal.section,markers),R.sectionFor(markers,unit),r.region,unit).length,n,suffix);
+  for(const invalid of [markers.slice(1),[...markers,markers[0]],[{...markers[0],referenceMapOnly:false},...markers.slice(1)],[{...markers[0],x:markers[0].x+1},...markers.slice(1)]])assert.deepEqual(Q.guideRegionalSceneGroupMarkers(goal,goal.section,invalid),[],suffix);
+  assert.deepEqual(Q.guideRegionalSceneGroupMarkers(goal,'wrong',markers),[],suffix);
+  count+=n;
+ }
+ assert.equal(count,12);
+});
