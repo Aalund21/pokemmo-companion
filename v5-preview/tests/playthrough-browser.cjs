@@ -979,7 +979,7 @@ async function kantoCorridorWorkflow(page,origin){
  await open('Route 10');await open('Lavender Town');await open('Route 8');await open('Underground Route 7-8');await open('Route 7');await open('Celadon City');
  await mark(/Erika/);await mark(/Tea/);await open('Rocket Game Corner');await mark(/Team Rocket Grunt/);
  const posterMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin);
- assert.equal(posterMap.searchParams.get('area'),'Celadon City');assert.equal(posterMap.searchParams.get('goal'),JSON.stringify(['kanto:celadon-city','npcs','interaction:kanto:celadon-city:game-corner-poster']));assert.equal(posterMap.searchParams.get('fromGoal'),null);
+ assert.equal(posterMap.searchParams.get('area'),'Celadon City');assert.equal(posterMap.searchParams.get('goal'),JSON.stringify(['kanto:celadon-city','npcs','interaction:kanto:celadon-city:game-corner-poster']));assert.equal(posterMap.searchParams.get('originArea'),'Rocket Game Corner');assert.equal(posterMap.searchParams.get('fromGoal'),JSON.stringify(['kanto:rocket-game-corner','trainers','npc:kanto:rocket-game-corner:team-rocket-grunt-1']));
  await main.getByRole('heading',{name:'Current area: Rocket Game Corner',exact:true}).waitFor();
  await mark(/Reveal Rocket Hideout stairs/);
  await mark(/Lift Key/);await mark(/Giovanni/);await mark(/Silph Scope/);await open('Celadon City');
@@ -1266,7 +1266,7 @@ async function johtoOpeningWorkflow(page,origin){
  await open('Route 42');await open('Ecruteak City');await open('Route 37');await open('Route 36');await open('National Park');await open('Route 35');await open('Goldenrod City');
  assert.match(await status.innerText(),/Rocket takeover/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
  const disguiseMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin);
- assert.equal(disguiseMap.searchParams.get('area'),'Goldenrod Tunnel');assert.equal(disguiseMap.searchParams.get('goal'),JSON.stringify(['johto:goldenrod-tunnel','npcs','interaction:johto:goldenrod-tunnel:rocket-uniform-grunt']));assert.equal(disguiseMap.searchParams.get('fromGoal'),null);
+ assert.equal(disguiseMap.searchParams.get('area'),'Goldenrod Tunnel');assert.equal(disguiseMap.searchParams.get('goal'),JSON.stringify(['johto:goldenrod-tunnel','npcs','interaction:johto:goldenrod-tunnel:rocket-uniform-grunt']));assert.equal(disguiseMap.searchParams.get('originArea'),'Goldenrod City');assert.equal(disguiseMap.searchParams.get('fromGoal'),null);
  await main.getByRole('heading',{name:'Current area: Goldenrod City',exact:true}).waitFor();
  const johtoPassages=async rows=>{for(const [title,route,id] of rows){assert.match(await status.innerText(),new RegExp(title));const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([route,'exits',id]));await mark(new RegExp(title));}};
  await mark(/Rocket disguise/);await open('Goldenrod Radio Tower');await johtoPassages([["Climb the first Radio Tower staircase","johto:goldenrod-radio-tower","johto-radio-first-up-1"],["Climb the western stairs from 2F","johto:goldenrod-radio-tower","johto-radio-first-up-2"],["Take the west-side staircase to 4F","johto:goldenrod-radio-tower","johto-radio-first-up-3"],["Climb to Petrel’s office","johto:goldenrod-radio-tower","johto-radio-first-up-4"]]);await mark(/Petrel/);await mark(/Basement Key/);

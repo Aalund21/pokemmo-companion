@@ -20,11 +20,11 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
  const browser=await chromium.launch();
  try{for(const width of [390,1280]){
   const page=await browser.newPage({viewport:{width,height:844}}),base='http://127.0.0.1:9875',errors=[],requests=[];
-  const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64),d='d'.repeat(64),e='e'.repeat(64);let release=a,failCatalog=false,removeFloor=false,duplicateFloor=false,connections=false,reorder=false;
+  const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64),d='d'.repeat(64),e='e'.repeat(64);let release=a,failCatalog=false,removeFloor=false,duplicateFloor=false,connections=false,reorder=false,highDensity=false,holdImage=null;
   const fixture=()=>makeCatalog(release,{removeFloor,duplicateFloor,connections,reorder});
   page.on('pageerror',e=>errors.push(e.message));await page.clock.install();
   if(width===390)await page.addInitScript(()=>{delete AbortSignal.any;delete AbortSignal.timeout;delete AbortSignal.prototype.throwIfAborted});
-  await page.route(base+'/**',route=>{
+  await page.route(base+'/**',async route=>{
    const u=new URL(route.request().url());requests.push(u.pathname+u.search);
    if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:read('unova-local-review.html')});
    if(['/v5-unova-map-refresh.js','/v5-map-npc-card.js','/v5-map-request.js','/v5-guide-arrival-references.js','/v5-incremental-map-viewer.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:read(u.pathname.slice(1))});
@@ -32,7 +32,7 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
    if(u.pathname==='/api/unova-map/v122/catalog'){const {release:_,...fallback}=fixture();return route.fulfill({json:fallback});}
    if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="green"/></svg>'});
    if(u.pathname==='/api/unova-map/current/release')return route.fulfill({json:{release}});
-   if(u.pathname.startsWith('/api/unova-map/current/image/'))return u.searchParams.get('release')!==release?route.fulfill({status:409,body:'stale'}):route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="'+(release===a?'red':'blue')+'"/></svg>'});
+   if(u.pathname.startsWith('/api/unova-map/current/image/')){if(holdImage)await holdImage;return u.searchParams.get('release')!==release?route.fulfill({status:409,body:'stale'}):route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+(highDensity?1024:512)+'" height="'+(highDensity?1024:512)+'"><rect width="100%" height="100%" fill="'+(release===a?'red':'blue')+'"/></svg>'})}
    return route.fulfill({status:404,body:'not found'});
   });
   await page.goto(base+'/unova-local-review.html?area=Synthetic%20Town');
@@ -46,15 +46,41 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
   await host.getByRole('dialog',{name:'NPC card'}).waitFor();
   assert.match(await host.getByRole('dialog',{name:'NPC card'}).locator('img').getAttribute('src'),new RegExp('release='+a+'$'));
   await host.getByRole('button',{name:'Close NPC card'}).click();
+  // A successful background refresh must not zoom out a player inspecting
+  // the same floor, or move the visible portion of that map.
+  const camera=()=>host.locator('#hostedAreaViewport').evaluate(v=>[v.querySelector('canvas').clientWidth,v.scrollLeft,v.scrollTop]);
+  await host.getByRole('button',{name:'Original image size'}).click();
+  await host.getByRole('button',{name:'Zoom in'}).click();
+  await host.locator('#hostedAreaViewport').evaluate(v=>{v.scrollLeft=93;v.scrollTop=83});
+  const priorCamera=await camera();assert.equal(priorCamera[0],768);assert.ok(priorCamera[2]>0);
   release=b;failCatalog=true;await page.clock.runFor(31000);
   assert.equal(await host.getAttribute('data-map-release'),a);assert.equal(await select.inputValue(),'1');
   failCatalog=false;await page.clock.runFor(30000);
   await page.waitForFunction(d=>document.getElementById('hostedPlayerMap')?.dataset.mapRelease===d,b);
   await host.getByText('Map landmarks (1)',{exact:true}).click();
   await host.getByText('Fixture NPC',{exact:true}).waitFor();assert.equal(await select.inputValue(),'1');
+  assert.deepEqual(await camera(),priorCamera,'same geometry retains zoom and pan');
   await host.getByText('Fixture NPC',{exact:true}).click();await host.getByRole('dialog',{name:'NPC card'}).waitFor();
   assert.match(await host.getByRole('dialog',{name:'NPC card'}).locator('img').getAttribute('src'),new RegExp('release='+b+'$'));
   await host.getByRole('button',{name:'Close NPC card'}).click();
+  // New backing density invalidates the saved camera even if the logical
+  // floor matches. Default fit must not inherit a stale scroll offset.
+  release='f'.repeat(64);highDensity=true;await page.clock.runFor(31000);
+  await page.waitForFunction(d=>document.getElementById('hostedPlayerMap')?.dataset.mapRelease===d,release);
+  await host.getByText('Map landmarks (1)',{exact:true}).waitFor();
+  assert.equal(await host.locator('#hostedMapCanvas').evaluate(c=>c.width),1024);
+  assert.equal((await camera())[2],0);assert.ok((await camera())[0]<priorCamera[0]);
+  highDensity=false;
+  // If the player changes the camera while new terrain is still in flight,
+  // the snapshot must not overwrite that input when the images finish.
+  await host.getByRole('button',{name:'Original image size'}).click();
+  let finishImage;holdImage=new Promise(resolve=>{finishImage=resolve});
+  release='9'.repeat(64);await page.clock.runFor(31000);
+  await page.waitForFunction(d=>document.getElementById('hostedPlayerMap')?.dataset.mapRelease===d,release);
+  try{await host.getByRole('button',{name:'Fit map'}).click()}finally{finishImage();holdImage=null}
+  await host.getByText('Map landmarks (1)',{exact:true}).waitFor();
+  assert.equal(await host.getByRole('button',{name:'Original image size'}).getAttribute('aria-pressed'),'false');
+  assert.equal((await camera())[2],0);
   // Even when the original first area row still has the selected floor, a
   // competing same-name/section/matrix row must not silently win restoration.
   release=c;duplicateFloor=true;await page.clock.runFor(31000);
@@ -104,6 +130,6 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
   await door.click();await host.getByRole('heading',{name:'Synthetic Cave',exact:true}).waitFor();
   assert.equal(await select.inputValue(),'1','must open the unique exact section in the refreshed catalog');
   assert.equal(await select.locator('option:checked').innerText(),'Entrance');
-  assert.deepEqual(errors,[]);await page.close();console.log('Unova live release, duplicate-floor rejection, reindexed doorway and oversized legacy fallback passed at '+width+'px');
+  assert.deepEqual(errors,[]);await page.close();console.log('Unova live release, compatible camera restoration, density reset, duplicate-floor rejection, reindexed doorway and oversized legacy fallback passed at '+width+'px');
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

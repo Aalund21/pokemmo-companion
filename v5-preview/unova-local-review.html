@@ -78,7 +78,7 @@ if(guideEmbed){
    const room=[...host.querySelectorAll('[data-guide-room-reference]')].find(visible);
    const trigger=[...host.querySelectorAll('[data-guide-scene-trigger]')].find(visible);
    const arrival=[...host.querySelectorAll('[data-guide-gate-arrival],[data-guide-cave-arrival]')].find(visible);
-   const state=line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):room?'room':'unavailable';
+   const state=pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):room?'room':'unavailable';
    if(state===prior)return;prior=state;
    window.parent.postMessage({type:'pokemmo:guide-map-presentation-v1',query:location.search,state},location.origin);
   };
@@ -277,6 +277,21 @@ async function loadGuideTargets(region,area,signal){
   const destination=card.guideObjectiveDescriptor(ref,goal);
   if(!destination)return null;
   const targets={goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal')),hasPrior:q.get('hasPrior')==='1'||q.has('fromGoal'),roomAppearances:card.roomAppearanceRefs?.(ref,destination)||null};
+  // A separately named building/scene may still belong to the current
+  // Guide step. Resolve the previous area's exact objective independently.
+  // An unrecognised origin cannot grant a path or a player position.
+  const originArea=q.get('originArea');
+  if(guideEmbed&&originArea&&originArea!==area&&originArea.length<=160&&q.getAll('originArea').length===1&&q.getAll('fromGoal').length<=1&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')){
+   try{
+    const sourceEndpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area:originArea}):'/api/map-npc-references?'+new URLSearchParams({region,area:originArea});
+    const r=await fetch(sourceEndpoint,{credentials:'same-origin',redirect:'error',signal});
+    if(r.ok){const previous=await readHostedCatalog(r);
+     if(previous.region===region&&(previous.area===originArea||previous.requestedArea===originArea)){
+      targets.originArea=originArea;targets.prior=card.guideObjectiveDescriptor(previous,priorKey)||null;
+     }
+    }
+   }catch{/* The source map may not be available. */}
+  }
   // Map-only first-visit Museum references are scoped to the exact canonical
   // Guide target/prior. A direct Wiki lookup, a conflicting parameter or
   // another previously completed objective cannot masquerade as N's battle.
@@ -333,7 +348,7 @@ async function openSelectiveRegion(name,target=null){
    // the same scene, not a second coordinate event or another walking leg.
    const previous=guideTargets.prior,goal=guideTargets.goal;
    const sceneContinued=goal.sharedTrigger===true&&previous?.kind==='rooms'&&previous.id===goal.id&&previous.routeId===goal.routeId&&previous.section===goal.section;
-   guideTargets=room?{...guideTargets,prior:null,sceneContinued,roomRelease:release}:null;
+   guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
   if(!guideTargets?.lookupOnly&&guideTargets?.prior&&guideTargets.goal.kind!=='rooms'&&!variantSections){
@@ -346,6 +361,10 @@ async function openSelectiveRegion(name,target=null){
     const entranceJourney=await viewer.planGuideEntranceConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
     if(entranceJourney)guideTargets={...guideTargets,entranceJourney};
    }
+  }
+  if(guideTargets&&!guideTargets.lookupOnly&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued){
+   const portalJourney=await viewer.planGuideDoorwayApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
   if(!live()||signal.aborted)return;
   if(guideTargets?.lookupOnly&&variantSections){target={name:target?.name||guideTargets.goal.area,chooseSection:true};}
@@ -876,7 +895,14 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  });
 
 
- let area=null,zoom=1,drawId=0,interiorFit=null;
+ let area=null,zoom=1,drawId=0,interiorFit=null,completedDraw=0,cameraInput=0;
+ // Refresh restores only a visual camera on the same exact native map.
+ // Release-specific image IDs may change; the geometry must not.
+ const cameraGeometry=v=>JSON.stringify([v.kind,v.w,v.h,v.cells.map(c=>[c.x,c.y,c.size].join(',')).sort()]);
+ const cameraDimensions=()=>[canvas.width,canvas.height,viewport.offsetWidth,viewport.offsetHeight];
+ const manualCamera=()=>{cameraInput++};
+ for(const event of ['pointerdown','wheel','keydown'])viewport.addEventListener(event,manualCamera,{capture:true,passive:true});
+ tools.addEventListener('click',manualCamera,{capture:true});
  // Fit only compact native indoor sections, never outdoor terrain or diagnostic
  // previews. Identify uniform image padding from the rendered terrain before
  // drawing markers; the original canvas coordinate system is unchanged.
@@ -900,7 +926,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   return {x,y,w:Math.min(w,r+padding)-x,h:Math.min(h,b+padding)-y};
  }
  function names(){const q=search.value.trim().toLowerCase();list.replaceChildren();for(const a of catalog.areas.filter(a=>a.name.toLowerCase().includes(q))){const b=el('button',a.name,list);b.style.cssText='text-align:left;white-space:normal;overflow-wrap:anywhere';b.setAttribute('aria-pressed',String(a===area));b.onclick=()=>choose(a)}if(!list.childNodes.length)el('p','No matching areas.',list)}
- function choose(a,destination=null,preferredMatrix=null,preferredIndex=null,prior=null){closeCollection();closeFeatures();areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=prior?.arrival??destination?.arrival??null;area=a;const featureCount=scopedFeatures(a).length;featureButton.hidden=guideEmbed||!featureCount;featureButton.textContent='PokeMMO area references ('+featureCount+')';heading.textContent=a.name;section.hidden=false;stage.element.hidden=true;toolbar.hidden=true;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const duplicate=a.views.filter(x=>x.label===v.label).length>1,variant=a.views.filter(x=>x.label===v.label&&x.zone===v.zone).length>1;const matrixLabel=catalog.regional?.find(m=>m.matrix===v.matrix)?.season||('Matrix '+v.matrix);const label=guideRoom(a,v)||v.label;const o=el('option',label+(duplicate?' · section '+v.zone:'')+(variant&&v.matrix!=null?' · '+matrixLabel:''),select);o.value=String(i)});select.hidden=a.views.length<=1;if(Number.isInteger(preferredIndex)&&a.views[preferredIndex])select.value=String(preferredIndex);else if(destination){const exact=a.views.findIndex(v=>v.zone===destination.zone&&(destination.matrix==null||v.matrix===destination.matrix));if(exact>=0)select.value=String(exact)}else if(preferredMatrix!=null){const matches=a.views.map((v,i)=>v.matrix===preferredMatrix?i:-1).filter(i=>i>=0);if(matches.length===1)select.value=String(matches[0])}zoom=prior?.zoom??0;names();draw(Boolean(prior),prior?.camera);heading.scrollIntoView({block:'nearest'})}
+ function choose(a,destination=null,preferredMatrix=null,preferredIndex=null,prior=null,refreshCamera=null){closeCollection();closeFeatures();areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=prior?.arrival??destination?.arrival??null;area=a;const featureCount=scopedFeatures(a).length;featureButton.hidden=guideEmbed||!featureCount;featureButton.textContent='PokeMMO area references ('+featureCount+')';heading.textContent=a.name;section.hidden=false;stage.element.hidden=true;toolbar.hidden=true;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const duplicate=a.views.filter(x=>x.label===v.label).length>1,variant=a.views.filter(x=>x.label===v.label&&x.zone===v.zone).length>1;const matrixLabel=catalog.regional?.find(m=>m.matrix===v.matrix)?.season||('Matrix '+v.matrix);const label=guideRoom(a,v)||v.label;const o=el('option',label+(duplicate?' · section '+v.zone:'')+(variant&&v.matrix!=null?' · '+matrixLabel:''),select);o.value=String(i)});select.hidden=a.views.length<=1;if(Number.isInteger(preferredIndex)&&a.views[preferredIndex])select.value=String(preferredIndex);else if(destination){const exact=a.views.findIndex(v=>v.zone===destination.zone&&(destination.matrix==null||v.matrix===destination.matrix));if(exact>=0)select.value=String(exact)}else if(preferredMatrix!=null){const matches=a.views.map((v,i)=>v.matrix===preferredMatrix?i:-1).filter(i=>i>=0);if(matches.length===1)select.value=String(matches[0])}zoom=prior?.zoom??0;names();draw(Boolean(prior),prior?.camera,refreshCamera);heading.scrollIntoView({block:'nearest'})}
  function fitScale(){return Math.min(interiorFit?4:1,Math.max(1,viewport.clientWidth-6)/Math.max(1,interiorFit?.w??canvas.width),Math.max(1,viewport.clientHeight-6)/Math.max(1,interiorFit?.h??canvas.height))}
  function scale(){
   const factor=zoom||fitScale();canvas.style.width=Math.round(canvas.width*factor)+'px';canvas.style.height='auto';
@@ -1029,6 +1055,8 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const hits=guideGoalHits(a);return hits.length===1&&hits[0].v===v?hits[0].marker:null;
  }
  function guideEntryIndex(a){
+  const approach=doorwayApproach(a);
+  if(approach?.from.area===a)return approach.rooms[0].i;
   if(guideApproach&&guideApproach!=='mom'){
    const found=a.views.flatMap((v,i)=>approachMarks(a,v).length===1?[i]:[]);
    if(found.length===1)return found[0];
@@ -1115,11 +1143,11 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(catalog.version!=='v122'||a?.name!==guideFrom||!guideTargets?.prior)return null;
   return meshSegment(v,window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.prior,v.zone,v.markers||[]),goal);
  }
- function meshPortalPair(a,from,to){
-  const valid=(m,v,target)=>m.type==='warp'&&!m.conditional&&!m.oneWay&&m.destination?.name===a.name&&m.destination.zone===target.zone&&(m.destination.matrix??null)===(target.matrix??null)&&typeof m.arrivalKey==='string'&&(!m.footprint||m.footprint[0]===1&&m.footprint[1]===1)&&Array.isArray(m.destination.arrival)&&v.markers.filter(x=>x.key===m.key).length===1&&!!resolveConnection(m);
+ function meshPortalPair(a,from,to,b=a){
+  const valid=(m,v,target,destination)=>m.type==='warp'&&!m.conditional&&!m.oneWay&&m.destination?.name===destination.name&&m.destination.zone===target.zone&&(m.destination.matrix??null)===(target.matrix??null)&&typeof m.arrivalKey==='string'&&(!m.footprint||m.footprint[0]===1&&m.footprint[1]===1)&&Array.isArray(m.destination.arrival)&&v.markers.filter(x=>x.key===m.key).length===1&&!!resolveConnection(m);
   const pairs=[];
-  for(const door of from.markers.filter(m=>valid(m,from,to))){
-   const hits=to.markers.filter(m=>valid(m,to,from)&&m.key===door.arrivalKey&&m.arrivalKey===door.key&&m.x===door.destination.arrival[0]&&m.y===door.destination.arrival[1]&&m.destination.arrival[0]===door.x&&m.destination.arrival[1]===door.y);
+  for(const door of from.markers.filter(m=>valid(m,from,to,b))){
+   const hits=to.markers.filter(m=>valid(m,to,from,a)&&m.key===door.arrivalKey&&m.arrivalKey===door.key&&m.x===door.destination.arrival[0]&&m.y===door.destination.arrival[1]&&m.destination.arrival[0]===door.x&&m.destination.arrival[1]===door.y);
    if(hits.length===1)pairs.push([door,hits[0]]);
   }
   if(pairs.length!==1)return null;
@@ -1137,6 +1165,54 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const pair=meshPortalPair(a,from.v,to.v);if(!pair)return null;
   const [door,back]=pair,first=meshSegment(from.v,from.marker,door),last=meshSegment(to.v,back,to.marker);
   return first||last?{from,to,door,back,first,last,partial:!(first&&last)}:null;
+ }
+ // Start on the completed objective's original floor, not the destination
+ // floor. Missing collision traces do not erase a reciprocal doorway cue.
+ const doorwayApproaches=new Map();
+ function doorwayApproach(a){
+  if(doorwayApproaches.has(a))return doorwayApproaches.get(a);
+  const compute=()=>{
+   if(!guideEmbed||catalog.version!=='v122'||guideTargets?.lookupOnly||guideTargets?.directRescueRequested||guideTo||guideApproach==='mom'||!guideTargets?.goal)return null;
+   const Q=window.V5MapNpcCard,goal=guideTargets.goal,prior=guideTargets.prior,origin=guideTargets.originArea||guideFrom;
+   if(![origin,guideFrom].includes(a?.name))return null;
+   const areas=name=>catalog.areas.filter(x=>x.name===name),sources=areas(origin),destinations=areas(guideFrom);
+   if(sources.length!==1||destinations.length!==1)return null;
+   const source=sources[0],destination=destinations[0];
+   if(nacreneGym(destination))return null;
+   const resolved=(where,d)=>{
+    if(!d)return null;
+    const room=Q?.unovaGuideRoomIndex?.(d,where.views,catalog.version);
+    if(Number.isInteger(room))return {area:where,i:room,v:where.views[room],marker:null};
+    const hits=where.views.flatMap((v,i)=>{const marker=Q?.guideObjectiveMarker?.(d,v.zone,v.markers||[]);return marker?[{area:where,i,v,marker}]:[]});
+    return hits.length===1?hits[0]:null;
+   };
+   const hits=guideGoalHits(destination),to=hits.length===1?{...hits[0],area:destination}:resolved(destination,goal);
+   if(!to||to.v.kind!=='native')return null;
+   let from=resolved(source,prior);
+   if(!from&&!prior&&(!guideTargets.hasPrior||source!==destination)&&!guideQuery?.has('room')){
+    const base=source.views.flatMap((v,i)=>v.kind==='native'&&['Outdoor map','Town map'].includes(v.label)?[{area:source,i,v,marker:null}]:[]);
+    if(base.length===1)from=base[0];
+   }
+   if(!from||from.v===to.v||from.v.kind!=='native')return null;
+   // Preserve richer existing local reference walks where they exist.
+   if(source===destination&&!guideApproach&&meshJourney(destination))return null;
+   const owner=new Map([...new Set([source,destination])].flatMap(x=>x.views.map(v=>[v,x])));
+   const nodes=[...owner.keys()].filter(v=>v.kind==='native'&&Array.isArray(v.markers)&&Array.isArray(v.cells));
+   if(nodes.length>24)return null;
+   const edge=(x,y)=>{
+    const pair=meshPortalPair(owner.get(x),x,y,owner.get(y));
+    const valid=(m,v)=>m&&!m.referenceMapOnly&&(!m.requires||Array.isArray(m.requires)&&!m.requires.length)&&
+     [m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5)&&v.cells.some(c=>m.x>=c.x&&m.x<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size)&&
+     v.markers.filter(o=>o.type==='warp'&&o.x===m.x&&o.y===m.y).length===1;
+    return pair&&valid(pair[0],x)&&valid(pair[1],y)?pair:null;
+   };
+   const chain=window.V5GuideArrivalReferences?.uniqueDoorChain(nodes,from.v,to.v,edge);
+   if(!chain?.length)return null;
+   return {from,to,rooms:[from.v,...chain.map(r=>r.to)].map((v,i)=>({
+    v,area:owner.get(v),i:owner.get(v).views.indexOf(v),entry:i?chain[i-1].pair[1]:null,exit:i<chain.length?chain[i].pair[0]:null,next:i<chain.length?chain[i].to:null,nextArea:i<chain.length?owner.get(chain[i].to):null
+   }))};
+  };
+  const plan=compute();doorwayApproaches.set(a,plan);return plan;
  }
  function meshEntrance(a,v,goal){
   if(catalog.version!=='v122'||a?.name!==guideFrom||guideTargets?.hasPrior||guideTargets?.prior||v.kind!=='native'||!goal?.key)return null;
@@ -1162,6 +1238,17 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(!guideLayer)return;
   guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');
   if(failures)return;
+  const approach=doorwayApproach(area),approachRoom=approach?.rooms.find(r=>r.v===v);
+  if(approachRoom?.exit){
+   const m=approachRoom.exit,knownStart=approachRoom.entry||approach.from.marker;
+   const road=guideApproach&&approachReference(catalog.version,guideFrom,guideApproach,v,m);
+   const walk=road||meshSegment(v,knownStart,m);
+   if(walk)drawReferenceCorridor(walk,road?null:v);
+   const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';pin.dataset.guideDoorwayApproach='';
+   pin.setAttribute('role','img');pin.setAttribute('aria-label','Next doorway: '+(guideRoom(approachRoom.nextArea,approachRoom.next)||approachRoom.nextArea.name+' · '+approachRoom.next.label)+' · original map reference; current access unverified');
+   pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+   return 'Next doorway: '+(guideRoom(approachRoom.nextArea,approachRoom.next)||approachRoom.nextArea.name+' · '+approachRoom.next.label)+'. Tap the doorway when reached. '+(walk?'Reference walking segment; actual traversal unverified.':'Exact walking segment unavailable.');
+  }
   if(!guideTo&&!guideApproach&&area?.name===guideFrom&&guideTargets?.directRescueRequested){
    const entry=meshGateArrival(area,v,null);
    if(entry){
@@ -1194,9 +1281,9 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    if(m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h){
     // Preserve the reviewed outdoor building approach. In the actual target
     // room (Bianca's house) the same selected Guide step now pins the actor.
-    if(guideApproach){const approaches=approachMarks(area,v);if(approaches.length===1)drawReferenceCorridor(approachReference(catalog.version,guideFrom,guideApproach,v,approaches[0]));}
+    if(guideApproach){const approaches=approachMarks(area,v);if(approaches.length===1)drawReferenceCorridor(approachReference(catalog.version,guideFrom,guideApproach,v,approaches[0]));else if(approachRoom?.entry)drawReferenceCorridor(meshSegment(v,approachRoom.entry,m),v);}
     else if(departing||arriving){const ref=departing?journey.first:journey.last;if(ref)drawReferenceCorridor({...ref,label:ref.label+(journey.partial?'; partial journey, other segment unavailable':'')},v);}
-    else if(!guideTargets.lookupOnly)drawReferenceCorridor(meshReference(area,v,m)||meshGateArrival(area,v,m)||(gym?.basement.view===v&&gym.basement.back&&gym.basement.marker===m?gateMeshSegment(v,gym.basement.back,m):null)||meshEntrance(area,v,m),v);
+    else if(!guideTargets.lookupOnly)drawReferenceCorridor(meshSegment(v,approachRoom?.entry,m)||meshReference(area,v,m)||meshGateArrival(area,v,m)||(gym?.basement.view===v&&gym.basement.back&&gym.basement.marker===m?gateMeshSegment(v,gym.basement.back,m):null)||meshEntrance(area,v,m),v);
     const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';if(guideTargets.lookupOnly)pin.dataset.wikiLocationPin='';
     pin.setAttribute('role','img');pin.setAttribute('aria-label',guideTargets.lookupOnly?'Selected original-map reference location, current placement unverified':departing?'Next room · original-map doorway, current access unverified':'Next objective · original-map reference location, current placement unverified');
     if(m.guideStoryLandmark){pin.dataset.guideStoryLandmark='';pin.setAttribute('aria-label','Original story landmark; exact battle tile unverified');}
@@ -1309,7 +1396,8 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  viewport.addEventListener('wheel',e=>{e.preventDefault();if(section.hidden||viewport.hidden||!Number.isFinite(e.deltaY)||e.deltaY===0||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;const factor=zoom||fitScale();if(e.deltaY>0&&factor<=fitScale()*1.01){if(!guideEmbed){backToRegion();return}if(!interiorFit)return}changeZoom(factor*(e.deltaY<0?1.22:.82),e.clientX,e.clientY)},{passive:false});
  viewport.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();stepZoom(1.5)}else if(e.key==='-'){e.preventDefault();stepZoom(1/1.5)}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();viewport.scrollLeft+=(e.key==='ArrowRight'?80:e.key==='ArrowLeft'?-80:0);viewport.scrollTop+=(e.key==='ArrowDown'?80:e.key==='ArrowUp'?-80:0)}});
 
- async function draw(preserveCamera=false,restoredCamera=null){
+ async function draw(preserveCamera=false,restoredCamera=null,refreshCamera=null){
+  const cameraRevision=cameraInput;
   const savedCamera=restoredCamera??(preserveCamera?[viewport.scrollLeft,viewport.scrollTop]:[0,0]);
   const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;layers.hidden=!v;details.hidden=!v;shownMarkers=[];selected=null;exitMarkers=[];exitLayoutKey='';exitLayer.replaceChildren();guideLayer?.replaceChildren();guideLayer?.removeAttribute('data-guide-room-reference');guideLayer?.removeAttribute('data-wiki-location-room');appearanceStrip.replaceChildren();appearanceStrip.hidden=true;viewport.removeAttribute('data-scene-preview');markerDetail.replaceChildren();records.replaceChildren();
   interiorFit=null;viewport.removeAttribute('data-interior-fit');
@@ -1418,24 +1506,34 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
 
    }
   }
-
+  if(!failures){
+   completedDraw=token;
+   if(refreshCamera&&!guideEmbed&&!locationLookup&&v.kind==='native'&&cameraRevision===cameraInput&&
+      refreshCamera.geometry===cameraGeometry(v)&&refreshCamera.dimensions.join(",")===cameraDimensions().join(",")){
+    zoom=refreshCamera.zoom;scale();
+    [viewport.scrollLeft,viewport.scrollTop]=refreshCamera.offset;layoutExits();
+   }
+  }
  }
  search.oninput=names;select.onchange=()=>{areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=null;zoom=0;draw()};minus.onclick=()=>stepZoom(1/1.5);plus.onclick=()=>stepZoom(1.5);reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
  if(restore?.entry){
   const hits=catalog.areas.filter(a=>a.name===restore.entry);
-  if(hits.length===1)choose(hits[0],null,null,guideEntryIndex(hits[0]));
+  if(hits.length===1){const approach=doorwayApproach(hits[0]);if(approach)choose(approach.from.area,null,null,approach.from.i);else choose(hits[0],null,null,guideEntryIndex(hits[0]));}
   else{stage.openRegion();search.value=restore.entry;names();find.click();status.textContent='Choose a matching Unova area or change your search.'}
  }else if(restore){
   if(restore.area){
    // A removed or ambiguous section must not silently select another floor.
    // Check every exact name/section/matrix match, including duplicate area rows.
    const target=mapIndex.restore(restore.area);
-   if(target)choose(target.area,null,null,target.index);
+   if(target)choose(target.area,null,null,target.index,null,restore.camera);
    else stage.openRegion();
   }else if(restore.mode==='region')stage.openRegion();
  }
- return {selection(){const v=!section.hidden&&area?.views[Number(select.value)];return {mode:stage.mode(),area:v?{name:area.name,zone:v.zone,matrix:v.matrix??null}:null}},dispose(){drawId++;closeCollection();npcCard?.close();stage.dispose();areaObserver?.disconnect()}};
+ return {selection(){const v=!section.hidden&&area?.views[Number(select.value)];
+  const camera=v?.kind==='native'&&!guideEmbed&&!locationLookup&&zoom>0&&completedDraw===drawId&&!areaPointers.size?
+   {geometry:cameraGeometry(v),dimensions:cameraDimensions(),zoom,offset:[viewport.scrollLeft,viewport.scrollTop]}:null;
+  return {mode:stage.mode(),area:v?{name:area.name,zone:v.zone,matrix:v.matrix??null}:null,camera}},dispose(){drawId++;closeCollection();npcCard?.close();stage.dispose();areaObserver?.disconnect()}};
 }
 // Proxies and HTTP compression may omit Content-Length. Bound decoded bytes, not headers.
 async function readHostedCatalog(response,limit=1024*1024){

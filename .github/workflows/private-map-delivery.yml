@@ -74,6 +74,7 @@ on:
       - 'v5-preview/tests/*map*.test.cjs'
       - 'v5-preview/tests/incremental-map-refresh-browser.cjs'
       - 'v5-preview/tests/unova-map-refresh-browser.cjs'
+      - 'v5-preview/tests/guide-doorway-approach-browser.cjs'
       - 'v5-preview/tests/unova-player-view-browser.cjs'
       - 'v5-preview/tests/map-npc-marker-browser.cjs'
       - 'v5-preview/beta-map-content-links.cjs'
@@ -123,6 +124,7 @@ jobs:
         run: |
           node tests/incremental-map-refresh-browser.cjs
           node tests/unova-map-refresh-browser.cjs
+          node tests/guide-doorway-approach-browser.cjs
           node tests/unova-player-view-browser.cjs
           node tests/map-npc-marker-browser.cjs
           node tests/atlas-tile-actions-browser.cjs

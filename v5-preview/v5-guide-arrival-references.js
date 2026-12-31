@@ -214,5 +214,25 @@ function reviewedGuideGate(catalog,from,to){
   return {first:rows[0],entry:rows[1],second:rows[2],destination:rows[3]};
  }
 
-return Object.freeze({rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
+// Find a unique shortest chain in a small, already validated doorway graph.
+// Edges are references, not proof that a player can currently traverse them.
+// Never pick between equally short alternatives or silently skip floors.
+function uniqueDoorChain(nodes,from,to,edge){
+ if(!Array.isArray(nodes)||nodes.length<2||nodes.length>24||new Set(nodes).size!==nodes.length||!nodes.includes(from)||!nodes.includes(to)||from===to)return null;
+ const queue=[from],distance=new Map([[from,0]]),ways=new Map([[from,1]]),parent=new Map();
+ for(let i=0;i<queue.length;i++){
+  const a=queue[i],n=distance.get(a)+1;
+  if(distance.has(to)&&n>distance.get(to))break;
+  for(const b of nodes){
+   if(a===b||distance.has(b)&&distance.get(b)<n)continue;
+   const pair=edge(a,b);if(!pair)continue;
+   if(!distance.has(b)){distance.set(b,n);ways.set(b,ways.get(a));parent.set(b,{from:a,to:b,pair});queue.push(b)}
+   else if(distance.get(b)===n)ways.set(b,Math.min(2,ways.get(b)+ways.get(a)));
+  }
+ }
+ if(ways.get(to)!==1)return null;
+ const result=[];for(let b=to;b!==from;){const row=parent.get(b);if(!row)return null;result.unshift(row);b=row.from}
+ return result.length<=8?result:null;
+}
+return Object.freeze({uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
 });
