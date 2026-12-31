@@ -16,10 +16,31 @@ async function verify(browser,origin,password,width){
       dir.names[id]=label;dir.groups[group]=[id];
      }
     }
+    if(current.dropSpec&&code==='BPRE'){
+     const d=current.dropSpec;dir.names[d.id]=d.label;dir.names[d.target]=d.targetLabel;
+     if(d.returnGoal)dir.names[d.returnGoal.target]=d.returnGoal.exitName;
+     dir.groups[d.area]=[...new Set([...(dir.groups[d.area]||[]),d.id,d.target,...(d.returnGoal?[d.returnGoal.target]:[])])];
+    }
     if(invalid==='directory')dir={...dir,names:{...dir.names,[current.section]:'Wrong'}};return r.fulfill({json:{schema:1,region:code,release,payload:dir}})}
   if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['CPUE','IPKE','BPRE','BPEE']}});
   const found=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/(\w+)\/sections\/([\d_]+)$/);
   if(found){const [,code,id]=found;
+   if(code==='BPRE'&&current.dropSpec?.id===id){
+    const d=current.dropSpec,markers=d.warps.map(([key,x,z,target_warp,ax,az])=>({key,type:'warp',status:'linked',x,z,target:d.target,target_warp,arrival:[ax,az]}));
+    if(d.boulder)markers.push(d.boulder);if(invalid==='drop-marker')markers[0].target_warp++;
+    if(d.returnGoal?.target===id)markers.push({...d.returnGoal.reciprocal,reciprocal:true});
+    return r.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{region:code,sectionId:id,section:{bounds:[0,0,60,50],complete_terrain:true,cells:[{x:0,z:0,w:60,h:50}],markers},images:{},sprites:{}}}});
+   }
+
+   if(code==='BPRE'&&current.dropSpec?.returnGoal){
+    const d=current.dropSpec,g=d.returnGoal,markers=[];
+    if(id===d.target){
+     const rows=d.room==='mansion-west-drop'?[['w7',19,22,3,18,18],['w8',20,22,4,19,18]]:[['w8',34,19,4,34,18]];
+     markers.push(...rows.map(([key,x,z,target_warp,ax,az])=>({key,type:'warp',status:'linked',x,z,target:d.id,target_warp,arrival:[ax,az]})));
+     if(invalid==='drop-arrival')markers[0].arrival=[0,0];markers.push({...g.goal,reciprocal:true});
+    }else if(id===g.target)markers.push({...g.reciprocal,reciprocal:true});
+    if(markers.length)return r.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{region:code,sectionId:id,section:{bounds:[0,0,60,50],cells:[{x:0,z:0,w:60,h:50}],complete_terrain:true,markers},images:{},sprites:{}}}});
+   }
    if(code==='CPUE'&&['220','308'].includes(id)){
     const L=require('../beta-map-content-links.cjs'),raw=L.regionalActorRecords.find(x=>x.code===code&&x.section===id&&x.key===(id==='220'?'o4':'o0'));
     const m=L.regionalMarkerAnnotation(code,id,{key:raw.key,type:raw.type,script:raw.script,role:raw.role,graphics:raw.graphics,x:raw.x,z:raw.z});
@@ -195,6 +216,28 @@ async function verify(browser,origin,password,width){
    route5=await westGate(true);await route5.locator('[data-guide-objective-pin]').waitFor({timeout:15000});assert.equal(await route5.locator('[data-guide-navigation-arrival],#guideReferenceCorridor').count(),0);
   }
   invalid=null;console.log(width,'Elesa gym to northwest gate to Route 5, exact scoped arrival and stale suppression PASS');
+  for(const d of [
+   {area:'Pokémon Mansion',routeId:'kanto:pokemon-mansion',room:'mansion-west-drop',id:'1_61',label:'Pokémon Mansion · 3F',target:'1_59',targetLabel:'Pokémon Mansion · 1F',warps:[['w3',18,18,7,19,22],['w4',19,18,8,20,22],['w6',20,18,8,20,22]],note:/western drop/},
+   {area:'Victory Road',routeId:'kanto:victory-road',room:'victory-road-boulder-drop',id:'1_41',label:'Victory Road · 3F',target:'1_40',targetLabel:'Victory Road · 2F',warps:[['w4',34,18,8,34,19]],boulder:{key:'object7',type:'object',graphics:97,x:33,z:18},note:/boulder drop/}
+  ]){
+   const c={region:'Kanto',area:d.area,code:'BPRE',section:d.id,room:d.room,routeId:d.routeId,dropSpec:d},key=JSON.stringify([d.routeId,'rooms',d.room]);
+   const f=await guide(c,key);const cue=f.locator('[data-guide-puzzle-drop]');await cue.waitFor({timeout:15000});assert.match(await cue.getAttribute('aria-label'),d.note);
+   assert.equal(await f.locator('[data-guide-objective-pin],[data-guide-reference-path]').count(),0);
+   invalid='drop-marker';const stale=await guide(c,key);await stale.locator('[data-guide-room-reference]').waitFor();assert.equal(await stale.locator('[data-guide-puzzle-drop],[data-guide-reference-path]').count(),0);invalid=null;
+   console.log(width,d.room,'source-matched original drop only; stale proof rejected PASS');
+   const Q=require('../v5-map-npc-card.js'),R=require('./regional-room-appearance-fixtures.cjs'),exitId=d.room==='mansion-west-drop'?'mansion-basement-stairs':'victory-road-return-ladder',exitKey=JSON.stringify([d.routeId,'exits',exitId]),returnGoal=Q.guideObjectiveDescriptor(R.read(d.area,'Kanto'),exitKey);
+   async function afterDrop(){
+    current={...c,dropSpec:{...d,returnGoal}};const u=new URL('/unova-local-review.html',origin);
+    for(const [k,v] of Object.entries({region:'Kanto',area:d.area,guide:'1',goal:exitKey,fromGoal:key,hasPrior:'1'}))u.searchParams.set(k,v);
+    await page.goto(origin+'/synthetic-mmo-room-battle-host.html',{waitUntil:'domcontentloaded'});await page.locator('iframe').evaluate((f,src)=>f.src=src,u.href);return page.frameLocator('iframe');
+   }
+   const arrival=await afterDrop();await arrival.locator('[data-guide-drop-arrival]').first().waitFor({timeout:15000});assert.equal(await arrival.locator('[data-guide-drop-arrival]').count(),d.room==='mansion-west-drop'?2:1);
+   await arrival.locator('[data-guide-objective-pin]').waitFor({timeout:15000});assert.equal(await arrival.locator('[data-guide-reference-path]').count(),0);
+   invalid='drop-arrival';const bad=await afterDrop();await bad.locator('[data-guide-objective-pin]').waitFor({timeout:15000});assert.equal(await bad.locator('[data-guide-drop-arrival],[data-guide-reference-path]').count(),0);invalid=null;
+   console.log(width,d.room,'actual prior drop retains destination landing candidates; stale landing suppressed PASS');
+
+  }
+
 
 
 

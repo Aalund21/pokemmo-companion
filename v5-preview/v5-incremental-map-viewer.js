@@ -518,6 +518,61 @@
   const g=referenceGroup(directory,r.section);
   return g?.name===r.group&&g.ids.includes(r.section)&&directory.groups[r.group].filter(id=>String(id)===r.section).length===1?r.section:null;
  }
+ // Source-listed original FireRed drop landmarks, not live puzzle
+ // solutions. The west Mansion aperture is three original 1F warps; the
+ // eastern 2F drops must not be mistaken for it. Victory Road's hole is
+ // the documented boulder event's downward warp, not a current boulder.
+ // https://github.com/pret/pokefirered/blob/master/data/maps/PokemonMansion_3F/map.json
+ // https://github.com/pret/pokefirered/blob/master/data/maps/PokemonMansion_1F/map.json
+ // https://github.com/pret/pokefirered/blob/master/data/maps/VictoryRoad_3F/map.json
+ // https://github.com/pret/pokefirered/blob/master/data/maps/VictoryRoad_2F/map.json
+ const kantoDropScenes=Object.freeze({
+  'kanto:pokemon-mansion|mansion-west-drop':{
+   section:'1_61',target:'1_59',targetLabel:'Pokémon Mansion · 1F',group:'Pokémon Mansion',
+   warps:[['w3',18,18,7,19,22],['w4',19,18,8,20,22],['w6',20,18,8,20,22]],
+   x:18,z:18,w:3,h:1,note:'Original western drop to 1F; statue state and exact access unverified'
+  },
+  'kanto:victory-road|victory-road-boulder-drop':{
+   section:'1_41',target:'1_40',targetLabel:'Victory Road · 2F',group:'Victory Road',
+   warps:[['w4',34,18,8,34,19]],boulder:{key:'object7',graphics:97,x:33,z:18},
+   x:34,z:18,w:1,h:1,note:'Original boulder drop to 2F; switch state and current boulder position unverified'
+  }
+ });
+ function guideKantoDropCue(directory,region,id,section,goal,matcher=root.V5MapNpcCard?.guideRoomMatch){
+  const room=matcher?.(goal),spec=room&&kantoDropScenes[room.routeId+'|'+room.id];
+  if(region!=='Kanto'||directory?.unit!==1||!spec||!room.roomOnly||guideRoomSection(directory,goal,matcher)!==id||id!==spec.section||directory.names[spec.target]!==spec.targetLabel||referenceGroup(directory,spec.target)?.name!==spec.group||section?.complete_terrain!==true||!Array.isArray(section.markers))return null;
+  for(const [key,x,z,targetWarp,ax,az] of spec.warps){
+   const rows=section.markers.filter(m=>m?.key===key),m=rows[0];
+   if(rows.length!==1||m.type!=='warp'||m.status!=='linked'||m.x!==x||m.z!==z||String(m.target)!==spec.target||m.target_warp!==targetWarp||!Array.isArray(m.arrival)||m.arrival.length!==2||m.arrival[0]!==ax||m.arrival[1]!==az||m.referenceMapOnly===true||m.footprint!==undefined&&(!Array.isArray(m.footprint)||m.footprint.length!==2||m.footprint.some(n=>n!==1))||section.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length!==1||!warpHitBox(m,section,directory.names,1))return null;
+  }
+  if(spec.boulder){
+   const rows=section.markers.filter(m=>m?.key===spec.boulder.key),m=rows[0],b=spec.boulder;
+   if(rows.length!==1||m.type!=='object'||m.graphics!==b.graphics||m.x!==b.x||m.z!==b.z)return null;
+  }
+  return {x:spec.x,z:spec.z,width:spec.w,height:spec.h,note:spec.note};
+ }
+ // A recorded drop means the next view is its destination, not the
+ // 3F starting room. Mansion has two possible original landing tiles;
+ // display both as candidates rather than choosing a player position.
+ async function verifyKantoDropArrival({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
+  const prior=targets?.prior,goal=targets?.goal,room=roomMatcher?.(prior),spec=room&&kantoDropScenes[room.routeId+'|'+room.id];
+  if(region!=='BPRE'||directory?.unit!==1||!spec||targets?.hasPrior!==true||targets.arrival||targets.leagueEntry||!goal||goal.kind!=='exits'||goal.region!=='Kanto'||goal.routeId!==room.routeId||goal.area!==room.area||goal.section!==spec.target||goal.id!==(room.id==='mansion-west-drop'?'mansion-basement-stairs':'victory-road-return-ladder'))return null;
+  const fallback={release,section:spec.target,points:[],note:'Recorded drop; exact original landing unavailable. No walking line inferred.'};
+  try{
+   const [p,q]=await Promise.all([client.section(region,spec.section,release,signal),client.section(region,spec.target,release,signal)]),a=p.section,b=q.section;
+   if(signal?.aborted||!guideKantoDropCue(directory,'Kanto',spec.section,a,prior,roomMatcher)||b?.complete_terrain!==true||!Array.isArray(b.markers))return fallback;
+   // The reverse-direction marker is only original landing evidence, not
+   // proof the player can climb back through a dropped floor.
+   const landings=room.id==='mansion-west-drop'?[['w7',19,22,3,18,18],['w8',20,22,4,19,18]]:[['w8',34,19,4,34,18]];
+   const points=[];
+   for(const [key,x,z,targetWarp,ax,az] of landings){
+    const rows=b.markers.filter(m=>m?.key===key),m=rows[0];
+    if(rows.length!==1||m.type!=='warp'||m.status!=='linked'||m.x!==x||m.z!==z||String(m.target)!==spec.section||m.target_warp!==targetWarp||!Array.isArray(m.arrival)||m.arrival.length!==2||m.arrival[0]!==ax||m.arrival[1]!==az||m.referenceMapOnly===true||m.footprint!==undefined&&(!Array.isArray(m.footprint)||m.footprint.length!==2||m.footprint.some(n=>n!==1))||b.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length!==1||!warpHitBox(m,b,directory.names,1))return fallback;
+    points.push({key,x,z,target:m.target,target_warp:m.target_warp,arrival:m.arrival});
+   }
+   return {release,section:spec.target,points,note:points.length>1?'Original west-drop landing candidates; exact player tile unverified':'Original drop landing reference; current player position unverified'};
+  }catch{return fallback}
+ }
  // Some moving actors aren't in the currently reviewed room. Reuse only
  // the exact existing release-bound sprite identity from a known scene.
  // This is an appearance strip, never a map marker or a walking target.
@@ -655,7 +710,7 @@
  // Verify the inverse door in the same pinned private release before
  // pointing at an original crossing endpoint. Any drift fails closed, and
  // loss of the optional entrance verification never suppresses a valid exit.
- async function verifyGuideExitTargets({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker,objectiveMatcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+ async function verifyGuideExitTargets({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker,objectiveMatcher=root.V5MapNpcCard?.guideObjectiveMarker,roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
   const goal=targets?.goal;if(goal?.kind!=='exits')return targets;
   const match=matcher,unit=directory.unit===1?1:32;
   if(!match||!own(directory.names,goal.section)||!own(directory.names,goal.target))return null;
@@ -696,9 +751,10 @@
   if(reviewedPassage&&!goal.referenceMapOnly&&targets.hasPrior===true&&!targets.arrival&&!targets.leagueEntry&&goal.priorExitId&&expected&&prior?.kind==='exits'&&prior.id===goal.priorExitId&&prior.region===goal.region&&prior.area===goal.area&&prior.routeId===goal.routeId&&prior.section===expected.section&&prior.target===expected.target&&prior.target===goal.section&&prior.exitName===expected.exitName&&prior.sourceName===expected.sourceName&&directory.names[prior.section]===expected.sourceName&&directory.names[goal.section]===expected.exitName&&prior.key===expected.goal.key&&JSON.stringify(prior.goal)===JSON.stringify(expected.goal)&&JSON.stringify(prior.reciprocal)===JSON.stringify(expected.reciprocal)&&referenceGroup(directory,prior.section)?.name===reviewedPassage.group&&referenceGroup(directory,goal.section)?.name===reviewedPassage.group&&referenceGroup(directory,goal.target)?.name===(reviewedPassage.targetGroup||reviewedPassage.group)&&await inverse(expected.goal,expected.section)&&await inverse(expected.reciprocal,goal.section)&&!signal?.aborted){
    priorExitEntry={release,section:goal.section,entry:expected.reciprocal};
   }
-  const verified={...targets,exitRelease:release,entryVerified,...(priorExitEntry?{priorExitEntry}:{})};
+  const priorDropArrival=await verifyKantoDropArrival({client,region,release,directory,targets,signal,roomMatcher});
+  const verified={...targets,exitRelease:release,entryVerified,...(priorExitEntry?{priorExitEntry}:{}),...(priorDropArrival?{priorDropArrival}:{})};
   if(!priorExitEntry)delete verified.priorExitEntry;
-  const corridor=await planReviewedExitCorridor({client,region,release,directory,targets:verified,signal,matcher:match,objectiveMatcher});
+  const corridor=priorDropArrival?null:await planReviewedExitCorridor({client,region,release,directory,targets:verified,signal,matcher:match,objectiveMatcher});
   return signal?.aborted?null:corridor?{...verified,portalJourney:corridor}:verified;
  }
  // The private pack has independent, unregistered native elevator artwork.
@@ -2312,7 +2368,11 @@
    if(guideTargets?.lookupOnly&&goal&&root.V5MapNpcCard?.regionalAreaName(regionName,markerReferenceArea(regionName,id,group,label(id),goal,directory))!==guideTargets.goal.area)goal=null;
    const reviewedPriorExit=guideTargets?.priorExitEntry;
    const priorExitCandidate=exit&&exitValid&&reviewedPriorExit?.release===release&&reviewedPriorExit.section===id?portalMarker(reviewedPriorExit.entry):null;
-   const previous=arriving?(portalValid?arrivalPortal:null):priorExitCandidate|| (guideTargets?.prior?.kind!=='exits'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.prior,id,nativeMarkers):null);
+   const dropArrival=guideTargets?.priorDropArrival?.release===release&&guideTargets.priorDropArrival.section===id?guideTargets.priorDropArrival:null;
+   const dropMarkers=dropArrival?.points?.map(p=>{const hits=nativeMarkers.filter(m=>m.key===p.key),m=hits[0];return hits.length===1&&m.type==='warp'&&m.status==='linked'&&m.x===p.x&&m.z===p.z&&m.target===p.target&&m.target_warp===p.target_warp&&Array.isArray(m.arrival)&&m.arrival.length===2&&m.arrival.every((n,i)=>n===p.arrival[i])&&warpHitBox(m,s,directory.names,unit)?m:null;})||[];
+   const validDropMarkers=dropMarkers.every(Boolean)?dropMarkers:[];
+   if(dropArrival&&!guideTargets.lookupOnly)for(const m of validDropMarkers)draw('circle',{cx:m.x-x*unit+.5,cy:m.z-z*unit+.5,r:'.35',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':dropArrival.note,'data-guide-navigation-arrival':'','data-guide-drop-arrival':''});
+   const previous=arriving?(portalValid?arrivalPortal:null):priorExitCandidate||(validDropMarkers.length===1?validDropMarkers[0]:null)||(guideTargets?.prior?.kind!=='exits'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets?.prior,id,nativeMarkers):null);
    const entryCandidate=exit&&exitValid&&guideTargets.entryVerified&&!guideTargets.hasPrior&&!guideTargets.prior?root.V5MapNpcCard?.guideWarpMarker?.(guideTargets.goal.entry,nativeMarkers):null;
    const roomEntry=guideTargets?.entranceJourney;
    const roomCandidate=roomEntry?.release===release&&roomEntry.to===id&&(!guideTargets.hasPrior||guideTargets.leagueEntry===true&&roomEntry.leagueEntry===true)&&!guideTargets.prior?portalMarker(roomEntry.back):null;
@@ -2363,6 +2423,8 @@
     const tx=trigger?.x-x*unit,tz=trigger?.z-z*unit;
     const triggerVisible=!!trigger&&Number.isFinite(tx)&&Number.isFinite(tz)&&tx>=0&&tz>=0&&tx+trigger.width<=w&&tz+trigger.length<=h&&Array.from({length:trigger.width*trigger.length},(_,i)=>[tx+i%trigger.width,tz+Math.floor(i/trigger.width)]).every(([a,b])=>s.cells.some(c=>a>=(c.x-x)*unit&&a<(c.x-x+(c.w||1))*unit&&b>=(c.z-z)*unit&&b<(c.z-z+(c.h||1))*unit));
     if(triggerVisible&&!guideTargets.lookupOnly&&!guideTargets.sceneContinued)draw('rect',{x:tx+.1,y:tz+.1,width:trigger.width-.2,height:trigger.length-.2,rx:'.12',fill:'#ffdc7540',stroke:'#ffdc75','stroke-width':'2','stroke-dasharray':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original story trigger area; current event activation and walking path unverified','data-guide-scene-trigger':''});
+    const drop=!guideTargets.lookupOnly&&!guideTargets.sceneContinued?guideKantoDropCue(directory,regionName,id,s,guideTargets.goal):null;
+    if(drop)draw('rect',{x:drop.x-x*unit+.10,y:drop.z-z*unit+.10,width:drop.width-.20,height:drop.height-.20,rx:'.08',fill:'#ffdc7525',stroke:'#ffdc75','stroke-width':'1.5','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':drop.note,'data-guide-puzzle-drop':'','data-guide-scene-trigger':''});
     // Fixed original League actors are reference landmarks only. Keep
     // scenery, exact native actor identity and complete cell coverage as
     // independent guards. Never draw a walk through the trainer's tile or
@@ -2518,6 +2580,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
