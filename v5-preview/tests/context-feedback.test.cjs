@@ -76,7 +76,7 @@ test('Guide report retains only reviewed public map context and distinguishes ro
  const guide={region:'Hoenn',area:'Victory Road',mapArea:'Victory Road',step:'Cross the underground waterfalls',status:'room'},target={module:'Adventure',page:'Playthrough',kind:'control',path:[4,0],feature:'guide-map',guide};
  const row=A.create({...base,target:{...target,guide:{...guide,viewerUrl:'secret url',player:'secret person',runId:'secret run',tile:[1,2]}}},[],now)[0];
  assert.deepEqual(row.target,target);assert.deepEqual(A.exportReport(row).report.target.guide,guide);
- for(const status of ['walk','partial','pin','same-interaction','scene','room','landmark','trigger','unavailable','unconfirmed','local-reference'])assert.equal(A.guideContext({...guide,status}).status,status);
+ for(const status of ['walk','partial','pin','doorway-walk','doorway-pin','navigation-arrival','gate-arrival','cave-arrival','gym-door','boundary','same-interaction','scene','room','landmark','trigger','unavailable','unconfirmed','local-reference'])assert.equal(A.guideContext({...guide,status}).status,status);
  for(const bad of [{region:'Private'},{area:''},{step:'x'.repeat(201)},{status:'wrong'}])assert.throws(()=>A.context({...target,guide:{...guide,...bad}}));
  assert.throws(()=>A.context({...target,module:'Settings'}));
  assert.equal(A.context({...base.target,guide}).guide,undefined);

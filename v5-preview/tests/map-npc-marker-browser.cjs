@@ -2336,7 +2336,19 @@ const {chromium}=require('playwright');
      staticFacingStale=stale;
      for(const [query,lineLabel] of [[{guide:'1',region:'Sinnoh',area:'Oreburgh Gate',goal:gateGoal,arrivalFrom:'Route 203',arrivalGoal:gateArrival},'documented arrival from Route 203'],[{guide:'1',region:'Sinnoh',area:'Sandgem Town',goal:labGoal},'documented entrance']]){
       await page.goto(guideHost+'/?'+new URLSearchParams(query));await guideFrame.locator('[data-guide-objective-pin]').waitFor();
-      if(stale){assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);await page.locator('body[data-guide-presentation="pin"]').waitFor();}
+      if(stale){
+       assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+       if(query.area==='Sandgem Town'){
+        // The known exterior door remains useful even when Rowan's current
+        // facing/location cannot justify the interior walking segment.
+        await page.locator('body[data-guide-presentation="doorway-pin"]').waitFor();
+        assert.match(await guideFrame.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Sandgem Town/);
+        await guideFrame.locator('[data-native-exit]').click();
+        await guideFrame.locator('[data-guide-objective-pin]:not([data-guide-doorway-approach])').waitFor();
+        assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-doorway-approach]').count(),0);
+       }
+       await page.locator('body[data-guide-presentation="pin"]').waitFor();
+      }
       else {await guideFrame.locator('[data-guide-reference-path][aria-label*="'+lineLabel+'"] polyline').first().waitFor({state:'attached'});await page.locator('body[data-guide-presentation="walk"]').waitFor();}
      }
     }
@@ -2606,8 +2618,14 @@ const {chromium}=require('playwright');
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
     assert.equal(await guideFrame.locator('[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Giant Chasm',goal:giantGoal}));
+    // Start outside the cave instead of teleporting to the interior item.
+    await guideFrame.locator('[data-guide-doorway-approach]').waitFor();
+    assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'0');
+    assert.equal(await guideFrame.locator('#guideReferenceCorridor').count(),0);
+    await guideFrame.locator('[data-connection-pin="230:0"]').click();
     await guideFrame.locator('#guideReferenceCorridor[aria-label*="documented room entrance"]').waitFor();
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
+    assert.equal(await guideFrame.locator('[data-guide-doorway-approach]').count(),0);
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Giant Chasm',goal:giantGoal,hasPrior:'1'}));
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     assert.equal(await guideFrame.locator('#guideReferenceCorridor').count(),0);

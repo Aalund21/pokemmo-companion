@@ -709,17 +709,17 @@ function activeGuide(r,run,o,ctx,q,g){
  const mapLocation=C.guideMapStepLocation(r,target),mapGoal=mapLocation?.goal;
  if(mapGoal){
   mapQuery.set('goal',mapGoal);
-  if(mapLocation.crossArea){mapQuery.set('area',mapLocation.area);mapQuery.set('hasPrior','1');}
+  if(mapLocation.crossArea){mapQuery.set('area',mapLocation.area);mapQuery.set('originArea',r.name);mapQuery.set('hasPrior','1');}
   // Saved progress without an exact last objective must not masquerade
   // as a first arrival through the documented room entrance.
   if(hasPrior)mapQuery.set('hasPrior','1');
   const leaguePrior=target?.leagueEvent?.kind==='victory'?V5LeagueAttempts.guideReferencePrior(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent):null;
   const mapPrior=target?.leagueEvent?.kind==='victory'&&['hoenn:ever-grande-city','kanto:indigo-plateau','sinnoh:pokemon-league'].includes(r.id)?leaguePrior:prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
-  if(mapPrior&&!mapLocation.crossArea){mapQuery.set('fromGoal',mapPrior);mapQuery.set('hasPrior','1');}
+  if(mapPrior){mapQuery.set('fromGoal',mapPrior);mapQuery.set('hasPrior','1');}
   if(!mapPrior&&!mapLocation.crossArea&&target?.leagueEvent?.kind==='victory'&&V5LeagueAttempts.guideReferenceEntry(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent))mapQuery.set('leagueEntry','1');
   if(!mapPrior&&!mapLocation.crossArea){
    const arrival=C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r));
-   if(arrival){mapQuery.set('arrivalFrom',arrival.fromArea);mapQuery.set('arrivalGoal',arrival.key);}
+   if(arrival){mapQuery.set('arrivalFrom',arrival.fromArea);mapQuery.set('arrivalGoal',arrival.key);if(arrival.navigationOnly)mapQuery.set('navigationArrival','1');}
   }
  }
 
@@ -739,6 +739,10 @@ function activeGuide(r,run,o,ctx,q,g){
   mapQuery.set('nextExit',target.handoff.name);
   const departure=C.guideMapDepartureReference(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys);
   if(departure){mapQuery.set('fromGoal',departure);mapQuery.set('hasPrior','1');}
+  else if(!target.travelHandoff&&prior.length===1){
+   const origin=C.guideMapObjectiveKey(r,prior[0]);
+   if(origin){mapQuery.set('departureGoal',origin);mapQuery.set('hasPrior','1');}
+  }
  }
  const url='./unova-local-review.html?'+mapQuery;
  const map=(!mapLocation?.crossArea&&leg?.markup)||'<iframe title="'+esc((mapLocation?.area||r.name)+' area map')+'" src="'+esc(url)+'"></iframe>';
@@ -748,7 +752,8 @@ function activeGuide(r,run,o,ctx,q,g){
  const optionalKantoOrder=r.id==='kanto:cerulean-city'&&step?.handoff?.id==='kanto:route-24'||r.id==='kanto:pallet-town'&&step?.handoff?.id==='kanto:route-1';
  const exitPrior=prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
  const handoffEntry=step===target&&step?.handoff&&!step.advisoryHandoff&&!step.travelHandoff?
-  C.guideMapArrivalHint(run,r,step.handoff,exitPrior)||C.guideMapArrivalHint(run,r,step.handoff,C.guideMapStepKey(r,step)):null;
+  C.guideMapArrivalHint(run,r,step.handoff,exitPrior)||C.guideMapArrivalHint(run,r,step.handoff,C.guideMapStepKey(r,step))||
+  C.guideMapNavigationHint(run,r,step.handoff,JSON.stringify([r.id,'exits','handoff:'+step.handoff.id])):null;
  const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion'||optionalKantoOrder)?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'"'+(handoffEntry?' data-guide-arrival="'+esc(handoffEntry.key)+'"':'')+'>Open '+esc(step.handoff.name)+'</button>':'';
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
@@ -757,12 +762,15 @@ function activeGuide(r,run,o,ctx,q,g){
  // Report only public catalog context for the objective the map is showing,
  // not the player, run, private walk review, or iframe URL.
  const reportContext={region:r.region,area:r.name,mapArea:mapLocation?.area||r.name,step:target?.title||(steps.length?'Listed steps complete':'No reviewed steps listed'),status:leg?.markup?'local-reference':'unconfirmed'};
- return '<section class="guide-play" aria-label="Active playthrough" data-guide-report-context="'+esc(JSON.stringify(reportContext))+'"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small data-guide-map-note>'+esc((mapLocation?.crossArea?'Reference map: '+mapLocation.area+'. Use the step below; exact walking path not verified.':leg?.note)||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?(r.id==='unova:nuvema-town'&&target.handoff.id==='unova:route-1'?'After leaving Juniper’s lab, follow the dashed reference route when shown. Exact walking tiles not verified.':'Follow the map pin when available; walking path not verified.'):target?(mapQuery.get('approach')==='mom'?'Follow the line to the stairs, then follow the downstairs line to Mom. Reference route; exact walking tiles not verified.':mapQuery.has('approach')?'Follow the dashed reference route to the highlighted building when shown. Exact walking tiles not verified.':starterMapCue?'Use the gift box on the upstairs table. Exact walking path not verified.':'Exact walking path not verified. Use the landmark below.'):''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
+ return '<section class="guide-play" aria-label="Active playthrough" data-guide-report-context="'+esc(JSON.stringify(reportContext))+'"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small data-guide-map-note>'+esc((mapLocation?.crossArea?'Approach '+mapLocation.area+' from '+r.name+'. Follow marked doorways when available; exact walking path unverified.':leg?.note)||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?(r.id==='unova:nuvema-town'&&target.handoff.id==='unova:route-1'?'After leaving Juniper’s lab, follow the dashed reference route when shown. Exact walking tiles not verified.':'Follow the map pin when available; walking path not verified.'):target?(mapQuery.get('approach')==='mom'?'Follow the line to the stairs, then follow the downstairs line to Mom. Reference route; exact walking tiles not verified.':mapQuery.has('approach')?'Follow the dashed reference route to the highlighted building when shown. Exact walking tiles not verified.':starterMapCue?'Use the gift box on the upstairs table. Exact walking path not verified.':'Exact walking path not verified. Use the landmark below.'):''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
 // A rendered dashed reference or destination pin is not gameplay telemetry.
 // Accept only the active same-origin map iframe and its exact query; stale,
 // nested, foreign, or arbitrary messages cannot modify the Guide or saves.
 const guidePresentationNotes=Object.freeze({
+ 'doorway-walk':'Follow the line to the marked doorway, then tap it to open the next map. Reference walk; actual access unverified.',
+ 'doorway-pin':'Next doorway marked. Tap it when reached to open the next map. Exact walking segment unavailable.',
+ 'navigation-arrival':'Arrival reference marked. The remaining walk to this objective is not verified.',
  walk:'Dashed line: original-map reference walk. Current walking tiles unverified.',
  partial:'Dashed line: supported part of the reference walk. Other segments unavailable.',
  pin:'Destination marked. Exact walking path unavailable.',
@@ -894,7 +902,7 @@ function openRunArea(id,{objectives=false,arrival=null}={}){
  const d=store();
  if(!d.run||!V5Routes.some(r=>r.id===id))return false;
  view();runView='active';objectiveContext=objectives?{run:d.run.id,area:id}:null;
- if(d.area!==id){setGuideArrivalHint(C.guideMapArrivalHint(d.run,route(),V5Routes.find(r=>r.id===id),arrival),d.run);d.area=id;save()}
+ if(d.area!==id){setGuideArrivalHint(C.guideMapArrivalHint(d.run,route(),V5Routes.find(r=>r.id===id),arrival)||C.guideMapNavigationHint(d.run,route(),V5Routes.find(r=>r.id===id),arrival),d.run);d.area=id;save()}
  go('Adventure','Playthrough');
  if(objectives)document.querySelector('[data-guide-context-tools] [data-guide-objectives]')?.focus();
  return true;
