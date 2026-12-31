@@ -116,6 +116,7 @@
     "sources": [
       "v5-preview/v5-map-npc-card.js",
       "v5-preview/v5-native-map-landmark-data.js",
+      "v5-preview/v5-map-story-reference-data.js",
       "v5-preview/v5-incremental-map-viewer.js",
       "v5-preview/v5-map-interior-references.js",
       "scripts/audit-v5-map-connections.cjs",
@@ -197,6 +198,7 @@
     "tests": [
       "v5-preview/tests/kanto-lab-departure.test.cjs",
       "v5-preview/tests/native-map-landmark-data.test.cjs",
+      "v5-preview/tests/map-story-reference-data.test.cjs",
       "v5-preview/tests/sinnoh-gym-approach.test.cjs",
       "v5-preview/tests/kanto-lab-scene.test.cjs",
       "v5-preview/tests/kanto-opening.test.cjs",
