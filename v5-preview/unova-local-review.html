@@ -1118,7 +1118,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const ref=hits[0];if(!Array.isArray(ref.points)||ref.points.length<2||ref.points.length>512)return null;
   const path=ref.from===prior.key?ref.points:[...ref.points].reverse();
   if(!path.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isFinite(x)&&x%1===.5)&&p[0]>=0&&p[0]<v.w*32&&p[1]>=0&&p[1]<v.h*32))return null;
-  const near=(p,m)=>Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===(m.type==='boundary'?0:1);
+  const near=(p,m)=>Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===(m.type==='boundary'||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true?0:1);
   if(!near(path[0],prior)||!near(path.at(-1),goal)||!path.slice(1).every((p,i)=>Math.abs(p[0]-path[i][0])+Math.abs(p[1]-path[i][1])===1))return null;
   return {points:path.map(p=>p.join(',')).join(' '),label:'Original-map mesh reference walk; exact PokeMMO walking tiles and current position not verified'};
  }
@@ -1334,7 +1334,11 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     // room (Bianca's house) the same selected Guide step now pins the actor.
     if(guideApproach){const approaches=approachMarks(area,v);if(approaches.length===1)drawReferenceCorridor(approachReference(catalog.version,guideFrom,guideApproach,v,approaches[0]));else if(approachRoom?.entry)drawReferenceCorridor(meshSegment(v,approachRoom.entry,m),v);}
     else if(departing||arriving){const ref=departing?journey.first:journey.last;if(ref)drawReferenceCorridor({...ref,label:ref.label+(journey.partial?'; partial journey, other segment unavailable':'')},v);}
-    else if(!guideTargets.lookupOnly)drawReferenceCorridor(meshSegment(v,approachRoom?.entry||(navArrival?.v===v?navArrival.marker:null),m)||meshReference(area,v,m)||meshGateArrival(area,v,m)||(gym?.basement.view===v&&gym.basement.back&&gym.basement.marker===m?gateMeshSegment(v,gym.basement.back,m):null)||meshEntrance(area,v,m),v);
+    else if(!guideTargets.lookupOnly){
+     const entry=approachRoom?.entry||(navArrival?.v===v?navArrival.marker:null),fromEntry=meshSegment(v,entry,m);
+     if(fromEntry)fromEntry.label='Original-map mesh reference walk from the documented room entrance; exact PokeMMO walking tiles and current position not verified';
+     drawReferenceCorridor(fromEntry||meshReference(area,v,m)||meshGateArrival(area,v,m)||(gym?.basement.view===v&&gym.basement.back&&gym.basement.marker===m?gateMeshSegment(v,gym.basement.back,m):null)||meshEntrance(area,v,m),v);
+    }
     const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';if(guideTargets.lookupOnly)pin.dataset.wikiLocationPin='';
     pin.setAttribute('role','img');pin.setAttribute('aria-label',guideTargets.lookupOnly?'Selected original-map reference location, current placement unverified':departing?'Next room · original-map doorway, current access unverified':'Next objective · original-map reference location, current placement unverified');
     if(m.guideStoryLandmark){pin.dataset.guideStoryLandmark='';pin.setAttribute('aria-label','Original story landmark; exact battle tile unverified');}

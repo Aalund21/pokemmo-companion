@@ -10,6 +10,16 @@ const mark=id=>{
 const mom=mark('390:actor:0'),bianca=mark('392:actor:2'),juniper=mark('396:actor:0');
 const routeRef=read('Route 1','Unova'),routeRec=L.records.find(r=>r.area==='Route 1'&&r.key==='317:actor:4'),routeBianca={key:routeRec.key,type:routeRec.type,script:routeRec.script,x:(routeRec.anchor[2]+.5)/32,y:(routeRec.anchor[3]+.5)/32,...L.markerAnnotation(routeRec.area,routeRec.key,routeRec.type,{kind:routeRec.type,script:routeRec.script,sprite:routeRec.sprite,anchor:routeRec.anchor})};
 const routeGoal=JSON.stringify([routeRef.routeId,'npcs',routeRec.id]),arrivalKey=JSON.stringify([ref.routeId,'exits','handoff:'+routeRef.routeId]);
+const giantRef=read('Giant Chasm','Unova'),giantKey=JSON.stringify([giantRef.routeId,'items','cave-tinymushroom-4']),giantRec=L.records.find(r=>r.area==='Giant Chasm'&&r.id==='cave-tinymushroom-4');
+const giantMarker={type:giantRec.type,key:giantRec.key,script:giantRec.script,x:4.5/32,y:2.5/32,conditional:true,...L.markerAnnotation(giantRec.area,giantRec.key,giantRec.type,{kind:giantRec.type,script:giantRec.script,anchor:giantRec.anchor})};
+function giantArea(){
+ const giantDoor={type:'warp',key:'230:0',x:4.5/32,y:2.5/32,arrivalKey:'231:0',destination:{name:'Giant Chasm',zone:231,arrival:[.5/32,1.5/32]}};
+ const giantBack={type:'warp',key:'231:0',x:.5/32,y:1.5/32,arrivalKey:'230:0',destination:{name:'Giant Chasm',zone:230,arrival:[4.5/32,2.5/32]}};
+ const v=(zone,label,markers)=>({zone,label,kind:'native',w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers});
+ const cave=v(231,'Cave',[giantBack,giantMarker]),mesh={interiorNavigation:{zones:{231:{cells:{'0_0':1}}},models:{1:{points:{33:0,34:0,66:0,67:0},edges:[[33,34],[34,66],[66,67]]}}}};
+ cave.referenceWalks=require('../beta-map-catalog.cjs').referenceWalks(mesh,{...cave,origin:[0,0]},new Set(['231:0']));
+ assert.equal(cave.referenceWalks.length,1);return {name:'Giant Chasm',views:[v(230,'Outdoor map',[giantDoor]),cave]};
+}
 const billRef=read('Route 25','Kanto'),billKey=JSON.stringify([billRef.routeId,'rooms','bill-ticket']),bill=Q.guideObjectiveDescriptor(billRef,billKey),billOutside='9_9',middle='9_10';
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 const bDoor=(key,x,z,target,arrival)=>({key,x,z,target,arrival,type:'warp',status:'linked',footprint:[1,1]});
@@ -41,7 +51,7 @@ function fixture(bad=false){
  if(bad){outsideHome.conditional=true;south.conditional=true;}
 
  const view=(zone,label,matrix,markers,referenceWalks=[])=>({zone,label,kind:'native',matrix,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers,referenceWalks});
- return {version:'v122',release,areas:[{name:'Nuvema Town',views:[view(389,'Outdoor map','0',[outsideHome,outsideBianca,outsideLab,north]),view(390,'Section 390',null,[home,mom],[{from:mom.key,to:home.key,points:[[5.5,5.5],[5.5,6.5],[5.5,7.5],[5.5,8.5],[5.5,9.5],[5.5,10.5]]}]),view(392,'Bianca’s home',null,[insideBianca,bianca],[{from:insideBianca.key,to:bianca.key,points:[[4.5,10.5],[4.5,9.5],[4.5,8.5],[4.5,7.5],[4.5,6.5]]}]),view(396,'Juniper’s lab',null,[dexExit,juniper],[{from:juniper.key,to:dexExit.key,points:[[4.5,6.5],[4.5,7.5],[4.5,8.5],[4.5,9.5]]}])]},{name:'Route 1',views:[view(317,'Outdoor map','0',[south,routeBianca],[arrivalWalk])]}],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:'Nuvema Town'}],labels:[{name:'Nuvema Town',x:5.5,y:5.5}],access:[]}]};
+ return {version:'v122',release,areas:[{name:'Nuvema Town',views:[view(389,'Outdoor map','0',[outsideHome,outsideBianca,outsideLab,north]),view(390,'Section 390',null,[home,mom],[{from:mom.key,to:home.key,points:[[5.5,5.5],[5.5,6.5],[5.5,7.5],[5.5,8.5],[5.5,9.5],[5.5,10.5]]}]),view(392,'Bianca’s home',null,[insideBianca,bianca],[{from:insideBianca.key,to:bianca.key,points:[[4.5,10.5],[4.5,9.5],[4.5,8.5],[4.5,7.5],[4.5,6.5]]}]),view(396,'Juniper’s lab',null,[dexExit,juniper],[{from:juniper.key,to:dexExit.key,points:[[4.5,6.5],[4.5,7.5],[4.5,8.5],[4.5,9.5]]}])]},{name:'Route 1',views:[view(317,'Outdoor map','0',[south,routeBianca],[arrivalWalk])]},giantArea()],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:'Nuvema Town'}],labels:[{name:'Nuvema Town',x:5.5,y:5.5}],access:[]}]};
 }
 (async()=>{
  const browser=await chromium.launch();
@@ -49,7 +59,7 @@ function fixture(bad=false){
   const page=await browser.newPage({viewport:{width,height:844}}),errors=[];let bad=false;page.on('pageerror',e=>errors.push(e.message));
   await page.route(base+'/**',r=>{const u=new URL(r.request().url());
    if(u.pathname==='/host')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><iframe style="width:100%;height:700px;border:0"></iframe>'});
-   if(u.pathname==='/api/unova-map/v122/npc-references')return r.fulfill({json:u.searchParams.get('area')==='Route 1'?routeRef:ref});
+   if(u.pathname==='/api/unova-map/v122/npc-references')return r.fulfill({json:u.searchParams.get('area')==='Route 1'?routeRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:ref});
    if(u.pathname==='/api/map-npc-references')return r.fulfill({json:u.searchParams.get('area')==='Sandgem Town'?labRef:billRef});
    if(u.pathname==='/api/incremental-map/v1/current/BPRE')return r.fulfill({json:{schema:1,region:'BPRE',release,payload:billDir}});
    if(u.pathname==='/api/incremental-map/v1/current/CPUE')return r.fulfill({json:{schema:1,region:'CPUE',release,payload:labDir}});
@@ -85,6 +95,10 @@ function fixture(bad=false){
   f=await arrive();await f.locator('[data-guide-objective-pin]').waitFor();await f.locator('#guideReferenceCorridor').waitFor();assert.match(await f.locator('#guideReferenceCorridor').getAttribute('aria-label'),/not verified/);
   bad=true;await page.goto(base+'/host');f=await arrive();await f.locator('[data-guide-objective-pin]').waitFor();assert.equal(await f.locator('#guideReferenceCorridor').count(),0);
   bad=false;console.log(width,'Route 1 reciprocal arrival → original Bianca reference; conditional arrival rejected');
+  await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Unova',area:'Giant Chasm',guide:'1',goal:giantKey}));
+  f=page.frameLocator('iframe');await f.locator('[data-guide-doorway-approach]').waitFor();assert.equal(await f.getByLabel('Map section').inputValue(),'0');assert.equal(await f.locator('#guideReferenceCorridor').count(),0);
+  await f.locator('[data-connection-pin="230:0"]').click();await f.locator('#guideReferenceCorridor[aria-label*="documented room entrance"]').waitFor();assert.equal(await f.getByLabel('Map section').inputValue(),'1');
+  console.log(width,'Giant Chasm exterior then cave pickup; source mesh approach preserved');
   await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Kanto',area:'Route 25',guide:'1',goal:billKey}));
   f=page.frameLocator('iframe');await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Entry corridor/);assert.equal(await f.locator('[data-guide-reference-path]').count(),0);
   await f.locator('[data-native-exit]').click();await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/section 30_0/);await f.locator('[data-guide-reference-path]').waitFor();

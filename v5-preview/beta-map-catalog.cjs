@@ -10,7 +10,7 @@ const {markerAnnotation}=require('./beta-map-content-links.cjs');
 // processing. Never infer an edge from geometrically close points.
 function referenceWalks(d,v,portalKeys=new Set(),gatePairs=[]){
  if(v?.kind!=='native'||!Array.isArray(v.cells)||!Array.isArray(v.markers)||!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32)return [];
- const markers=[...v.markers,...(v.guideBoundary?[v.guideBoundary]:[])].filter(m=>m.referenceMapOnly!==true&&(m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)||['warp','boundary'].includes(m.type)&&portalKeys.has(m.key))&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
+ const markers=[...v.markers,...(v.guideBoundary?[v.guideBoundary]:[])].filter(m=>m.referenceMapOnly!==true&&(m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)||(['warp','boundary'].includes(m.type)||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true)&&portalKeys.has(m.key))&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
  if(markers.length<2||markers.filter(m=>m.type!=='boundary').length>40)return [];
  const index=m=>[m.x*32-.5,m.y*32-.5],coord=(x,y)=>y*v.w*32+x,inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<v.w*32&&y<v.h*32;
  const byKey=new Map(),points=new Map(),graph=new Map(),blocked=new Set();
@@ -50,7 +50,7 @@ function referenceWalks(d,v,portalKeys=new Set(),gatePairs=[]){
  function approaches(m){
   const [x,y]=index(m);
   if(!inside(x,y)||[...v.markers,...(v.guideBoundary?[v.guideBoundary]:[])].filter(o=>o.key===m.key).length!==1||markers.filter(o=>o.x===m.x&&o.y===m.y).length!==1)return [];
-  if(m.type==='boundary')return graph.has(coord(x,y))?[coord(x,y)]:[];
+  if(m.type==='boundary'||m.type==='adjacent'&&m.nativeSeam===true)return graph.has(coord(x,y))?[coord(x,y)]:[];
   const candidates=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>inside(a,b)&&graph.has(coord(a,b))).map(([a,b])=>coord(a,b));
   const pickup=typeof m.itemRefId==='string'&&typeof m.nativeItemName==='string'&&((m.referenceKind==='item'&&m.type==='actor')||(m.referenceKind==='hidden'&&m.type==='interactable'));
   return pickup||candidates.length===1?candidates:[];
@@ -69,6 +69,95 @@ function referenceWalks(d,v,portalKeys=new Set(),gatePairs=[]){
   }
  }
  return walks;
+}
+// Extend reference traces only between ordinary native doors whose exact
+// reciprocal room, marker key and arrival coordinates are independently
+// present in the approved catalog. Multiple competing doors are ambiguous.
+function ordinaryPortalReferences(areas,rawWarps={}){
+ const rows=areas.flatMap(a=>a.views.filter(v=>v.kind==='native').map(v=>({a,v}))),lookup=new Map(),pairs=new Map();
+ const id=(name,zone,matrix)=>JSON.stringify([name,zone,matrix??null]);
+ for(const r of rows){const k=id(r.a.name,r.v.zone,r.v.matrix),xs=lookup.get(k)||[];xs.push(r);lookup.set(k,xs);}
+ const valid=(r,m)=>m?.type==='warp'&&!m.conditional&&!m.oneWay&&!m.referenceMapOnly&&m.reciprocal!==false&&
+  (m.requires===undefined||Array.isArray(m.requires)&&m.requires.length===0)&&
+  (m.footprint===undefined||Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint.every(n=>n===1))&&
+  typeof m.key==='string'&&typeof m.arrivalKey==='string'&&Array.isArray(m.destination?.arrival)&&m.destination.arrival.length===2&&
+  [m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5)&&r.v.cells?.some(c=>m.x>=c.x&&m.x<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size)&&
+  r.v.markers.filter(o=>o.key===m.key||['warp','actor','interactable'].includes(o.type)&&o.x===m.x&&o.y===m.y).length===1;
+ for(const r of rows){
+  if(lookup.get(id(r.a.name,r.v.zone,r.v.matrix)).length!==1)continue;
+  const byTarget=new Map();
+  for(const m of r.v.markers||[]){
+   if(!valid(r,m))continue;
+   const hits=lookup.get(id(m.destination.name,m.destination.zone,m.destination.matrix));
+   if(hits?.length!==1||hits[0]===r)continue;
+   const q=hits[0],back=(q.v.markers||[]).filter(n=>valid(q,n)&&n.destination.name===r.a.name&&n.destination.zone===r.v.zone&&(n.destination.matrix??null)===(r.v.matrix??null)&&
+     n.key===m.arrivalKey&&n.arrivalKey===m.key&&n.x===m.destination.arrival[0]&&n.y===m.destination.arrival[1]&&n.destination.arrival[0]===m.x&&n.destination.arrival[1]===m.y);
+   if(back.length!==1)continue;
+   if(r.a!==q.a){
+    // Never weaken an explicitly reviewed gate or special direct-cave
+    // validator. Ordinary cross-area paths need explicit raw unit evidence
+    // on both endpoints in the already-authorized metadata.
+    if(reviewedGates.unovaHandoff(r.a.name,q.a.name)||reviewedGates.unovaGates.some(g=>[[g[0][0],g[1][0]],[g[2][0],g[3][0]]].some(p=>p.includes(r.a.name)&&p.includes(q.a.name))))continue;
+    const raw=(m,p,t)=>{
+     const w=rawWarps[m.key];return w?.zone===p.v.zone&&w.target_zone===t.v.zone&&w.reciprocal===true&&w.width===1&&w.height===1&&!w.conditional&&Number.isInteger(w.target_warp)&&m.arrivalKey===t.v.zone+':'+w.target_warp;
+    };
+    if(!raw(m,r,q)||!raw(back[0],q,r))continue;
+   }
+   const candidates=byTarget.get(q)||[];candidates.push(m);byTarget.set(q,candidates);
+  }
+  const doors=[...byTarget.values()].filter(xs=>xs.length===1).map(xs=>xs[0]);
+  if(!doors.length)continue;
+  // Large hubs still keep their existing catalog walks; do not explode the
+  // all-pairs payload just to add generic references.
+  const keys=new Set(doors.map(m=>m.key)),allowed=[];
+  if(doors.length<=12)for(let i=0;i<doors.length;i++)for(const n of doors.slice(i+1))allowed.push([doors[i].key,n.key]);
+  pairs.set(r.v,{keys,pairs:allowed});
+ }
+ return pairs;
+}
+// Reserve space for the pinned release ID and safety margin. New paths are
+// supplemental, not a reason to drop existing catalog references or fail
+// delivery. Allocate one new path per view each round, then repeat.
+function appendBoundedPortalWalks(catalog,extras,limit=4*1024*1024,allowance=512*1024){
+ if(!extras.some(x=>x.walks.length))return catalog;
+ let budget=Math.min(allowance,limit-1024-Buffer.byteLength(JSON.stringify(catalog)));
+ const queues=extras.filter(x=>x.walks.length).map(x=>({v:x.v,walks:x.walks.slice(0,32),i:0}));
+ while(budget>0&&queues.length){
+  for(let i=queues.length-1;i>=0;i--){
+   const q=queues[i],walk=q.walks[q.i++],cost=Buffer.byteLength(JSON.stringify(walk))+32;
+   if(cost<=budget){(q.v.referenceWalks??=[]).push(walk);budget-=cost;}
+   if(q.i>=q.walks.length)queues.splice(i,1);
+  }
+ }
+ return catalog;
+}
+// Nuvema's north marker is player-confirmed, but a reciprocal arrival may
+// be added only when the approved mesh holds the exact middle boundary tile
+// and its real north-neighbour edge. Spatial adjacency alone never qualifies.
+function nuvemaNorthArrival(d,areas){
+ const a=areas.get('Nuvema Town'),b=areas.get('Route 1'),nav=d.candidateNavigation;
+ if(!a||!b||!nav||!Array.isArray(nav.seams))return null;
+ const source=a.views.filter(v=>v.kind==='native'&&v.label==='Outdoor map'&&v.w===1&&v.h===1&&Array.isArray(v.origin)&&v.matrix==='0');
+ if(source.length!==1)return null;
+ const v=source[0],[cx,cy]=v.origin,marker=v.markers.filter(m=>m.key==='verified:nuvema-north'&&m.type==='adjacent'&&m.walkable===true&&m.x===20.5/32&&m.y===.5/32&&m.destination?.name===b.name&&m.destination.matrix===v.matrix);
+ if(marker.length!==1)return null;
+ const m=marker[0],target=b.views.filter(q=>q.kind==='native'&&q.zone===m.destination.zone&&q.matrix===v.matrix&&Array.isArray(q.origin)&&q.cells.some(c=>c.size===1&&c.x+q.origin[0]===cx&&c.y+q.origin[1]===cy-1));
+ if(target.length!==1)return null;
+ const q=target[0],left=v.matrix+'_'+cx+'_'+cy,right=q.matrix+'_'+cx+'_'+(cy-1),sourceTile=20,targetTile=31*32+20;
+ const hits=nav.seams.filter(s=>Array.isArray(s)&&s.length===4&&(s[0]===left&&s[1]===sourceTile&&s[2]===right&&s[3]===targetTile||s[0]===right&&s[1]===targetTile&&s[2]===left&&s[3]===sourceTile));
+ if(hits.length!==1)return null;
+ const level=(key,index,zone)=>{
+  const cell=nav.cells?.[key],model=nav.models?.[cell?.model],height=model?.points?.[index];
+  return cell?.zone===zone&&cell.status==='mesh-supported candidate'&&Number.isFinite(height)?height:null;
+ };
+ const z=level(left,sourceTile,v.zone),r=level(right,targetTile,q.zone);
+ if(z===null||r===null||z!==r)return null;
+ const x=cx-q.origin[0]+20.5/32,y=cy-1-q.origin[1]+31.5/32;
+ const occupied=(view,p)=>view.markers.some(n=>n!==p&&['actor','interactable','warp'].includes(n.type)&&n.x===p.x&&n.y===p.y);
+ if(occupied(v,m)||occupied(q,{x,y})||q.markers.some(n=>n.key==='verified:route1-south'||n.walkable===true&&n.destination?.name===a.name))return null;
+ const back={key:'verified:route1-south',type:'adjacent',walkable:true,nativeSeam:true,conditional:false,x,y,label:'Path to Nuvema Town',arrivalKey:m.key,destination:{name:a.name,zone:v.zone,matrix:v.matrix,arrival:[m.x,m.y]}};
+ m.nativeSeam=true;m.arrivalKey=back.key;m.destination.arrival=[x,y];q.markers.push(back);
+ return [{v,m},{v:q,m:back}];
 }
 async function readViewer(index){
  const raw=await inflate(index.viewer.data,{maxOutputLength:index.viewer.plainBytes});
@@ -361,6 +450,10 @@ async function buildCatalog(index){
    gatePortals.get(r.v).add(r.m.key);
   }
  }
+ const ordinary=ordinaryPortalReferences([...areas.values()],d.nativeWarps?.records||{}),extraWalks=[];
+ for(const {v,m} of nuvemaNorthArrival(d,areas)||[]){
+  const row=ordinary.get(v)||{keys:new Set(),pairs:[]};row.keys.add(m.key);ordinary.set(v,row);
+ }
  for(const a of areas.values()){
   const views=a.views.filter(v=>v.kind==='native'),portals=new Map(views.map(v=>[v,new Set()]));
   const eligible=m=>m.type==='warp'&&!m.conditional&&!m.oneWay&&m.destination?.name===a.name&&typeof m.arrivalKey==='string'&&(!m.footprint||m.footprint[0]===1&&m.footprint[1]===1)&&Array.isArray(m.destination.arrival);
@@ -373,7 +466,17 @@ async function buildCatalog(index){
    }
    if(pairs.length===1){const [door,back]=pairs[0];portals.get(from).add(door.key);portals.get(to).add(back.key);}
   }
-  for(const v of a.views){const walks=referenceWalks(d,v,new Set([...(portals.get(v)||[]),...(gatePortals.get(v)||[])]),gatePairs.get(v)||[]);if(walks.length)v.referenceWalks=walks;delete v.origin;}
+  for(const v of a.views){
+   const keys=new Set([...(portals.get(v)||[]),...(gatePortals.get(v)||[])]),oldPairs=gatePairs.get(v)||[],more=ordinary.get(v);
+   const walks=referenceWalks(d,v,keys,oldPairs);
+   if(walks.length)v.referenceWalks=walks;
+   if(more&&(more.pairs.length||[...more.keys].some(k=>!keys.has(k)))){
+    const all=referenceWalks(d,v,new Set([...keys,...more.keys]),[...oldPairs,...more.pairs]),existing=new Set(walks.map(w=>JSON.stringify([w.from,w.to])));
+    const supplemental=all.filter(w=>!existing.has(JSON.stringify([w.from,w.to])));
+    if(supplemental.length)extraWalks.push({v,walks:supplemental});
+   }
+   delete v.origin;
+  }
  }
  const priority=v=>v.label==='Town map'||v.label==='Outdoor map'?0:v.kind==='diagnostic'?1:2;
  // World navigation uses original regional chunk coordinates, not fabricated area positions.
@@ -389,7 +492,8 @@ async function buildCatalog(index){
    return {name,x,y};});
   return {matrix,season:matrix==='175'?'Winter variant':'Standard',cells,labels,access:buildRegionAccess(d,matrix)};
  });
- return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone),features:areaFeatureReferences(d,a)}))};
+ const catalog={version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone),features:areaFeatureReferences(d,a)}))};
+ return appendBoundedPortalWalks(catalog,extraWalks);
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,areaFeatureReferences,hiddenHeightAlias};
+module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,areaFeatureReferences,hiddenHeightAlias};

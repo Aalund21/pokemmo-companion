@@ -2618,8 +2618,14 @@ const {chromium}=require('playwright');
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
     assert.equal(await guideFrame.locator('[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Giant Chasm',goal:giantGoal}));
+    // Start outside the cave instead of teleporting to the interior item.
+    await guideFrame.locator('[data-guide-doorway-approach]').waitFor();
+    assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'0');
+    assert.equal(await guideFrame.locator('#guideReferenceCorridor').count(),0);
+    await guideFrame.locator('[data-connection-pin="230:0"]').click();
     await guideFrame.locator('#guideReferenceCorridor[aria-label*="documented room entrance"]').waitFor();
     assert.equal(await guideFrame.locator('#mapGuideFloor').inputValue(),'1');
+    assert.equal(await guideFrame.locator('[data-guide-doorway-approach]').count(),0);
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Giant Chasm',goal:giantGoal,hasPrior:'1'}));
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     assert.equal(await guideFrame.locator('#guideReferenceCorridor').count(),0);
