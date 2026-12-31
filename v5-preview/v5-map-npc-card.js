@@ -908,20 +908,36 @@ function unovaRoomAppearanceActors(d,proof,views,view,version){
  }
  return matches;
 }
-// Appearance-only reference for the moving rival in two source-listed
-// Driftveil steps (northwest Route 6 approach, then separate HM Fly gift).
-// The original Nuvema bedroom marker identifies the same Bianca sprite.
-// Never reuse its coordinates or place her on an unverified Driftveil tile.
-function driftveilBiancaAppearance(d,area,view,catalog){
- const room=guideRoomMatch(d);
- if(!room||room.routeId!=='unova:driftveil-city'||!['mmo-unova-96','mmo-unova-gift-96-fly'].includes(room.id)||area?.name!=='Driftveil City'||!Array.isArray(area.views)||catalog?.version!=='v122'||!Array.isArray(catalog.areas)||!catalog.areas.includes(area)||catalog.areas.filter(a=>a.name===area.name).length!==1||unovaGuideRoomIndex(d,area.views,catalog.version)!==area.views.indexOf(view)||!area.views.includes(view))return null;
+// Source-listed moving story scenes with a validated original room.
+ // Reuse only the exact source-linked identity, never its old coordinates.
+const movingStoryScenes=Object.freeze({
+ 'unova:driftveil-city|mmo-unova-96':['Driftveil City','Bianca','Look for Bianca near the northwest Route 6 approach'],
+ 'unova:driftveil-city|mmo-unova-gift-96-fly':['Driftveil City','Bianca','Receive HM Fly from Bianca in the same encounter'],
+ 'unova:castelia-city|castelia-bianca-gate':['Castelia Gate','Bianca','Look for Bianca in the gate toward Route 4'],
+ 'unova:route-2|mmo-unova-319':['Route 2','Bianca','Look for Bianca near the north end before Striaton City'],
+ 'unova:route-8|mmo-unova-345':['Route 8','Bianca','Look for Bianca on the approach to Tubeline Bridge'],
+ 'unova:route-8|mmo-unova-gift-345-restore':['Route 8','Bianca','Receive the Full Restore from Bianca after the battle'],
+ 'unova:route-3|mmo-unova-321':['Route 3','Cheren','Look for Cheren west of the preschool twins'],
+ 'unova:route-2|mmo-unova-gift-319-mom-shoes':['Route 2','Mom','Look for Mom just after the Accumula gate'],
+ 'unova:opelucid-city|mmo-unova-gift-120-master':['Opelucid City','Professor Juniper','Look for Professor Juniper outside the gym after the Legend Badge']
+});
+const movingStoryIdentity=Object.freeze({
+ Bianca:[391,'391:actor:1',8,134,9,2,'Rival Bianca','interaction',true,'https://pokemmo.shoutwiki.com/w/index.php?title=Nuvema_Town&oldid=65402'],
+ Cheren:[391,'391:actor:0',7,7,6,5,'Rival Cheren','interaction',true,'https://pokemmo.shoutwiki.com/w/index.php?title=Nuvema_Town&oldid=65402'],
+ Mom:[390,'390:actor:0',2,147,6,5,'Mom','gift',false,'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'],
+ 'Professor Juniper':[396,'396:actor:0',2,105,4,5,'Professor Juniper','interaction',false,'https://www.pikammo.fr/Pokemmo/en/locations/nuvema-town']
+});
+function movingStoryAppearance(d,area,view,catalog){
+ const room=guideRoomMatch(d),scene=room&&movingStoryScenes[room.routeId+'|'+room.id];
+ if(!scene||area?.name!==scene[0]||!Array.isArray(area.views)||catalog?.version!=='v122'||!Array.isArray(catalog.areas)||!catalog.areas.includes(area)||catalog.areas.filter(a=>a.name===area.name).length!==1||unovaGuideRoomIndex(d,area.views,catalog.version)!==area.views.indexOf(view)||!area.views.includes(view))return null;
+ const [zone,key,script,sprite,x,y,label,kind,trainer,source]=movingStoryIdentity[scene[1]];
  const matches=catalog.areas.filter(a=>a.name==='Nuvema Town');if(matches.length!==1||!Array.isArray(matches[0].views))return null;
- const rooms=matches[0].views.filter(v=>v.zone===391&&v.matrix==null);
+ const rooms=matches[0].views.filter(v=>v.zone===zone&&v.matrix==null);
  if(rooms.length!==1)return null;const bedroom=rooms[0],cell=bedroom.cells?.[0];
  if(bedroom.kind!=='native'||bedroom.w!==1||bedroom.h!==1||bedroom.cells?.length!==1||cell.x!==0||cell.y!==0||cell.size!==1||!Array.isArray(bedroom.markers))return null;
- const hits=bedroom.markers.filter(m=>m?.key==='391:actor:1'),m=hits[0];
- if(hits.length!==1||m.type!=='actor'||m.script!==8||m.sprite!==134||m.x!==9.5/32||m.y!==2.5/32||m.label!=='Rival Bianca'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceTrainer!==true||m.referenceSource!=='https://pokemmo.shoutwiki.com/w/index.php?title=Nuvema_Town&oldid=65402')return null;
- return {sprite:m.sprite,label:'Bianca',source:m.referenceSource};
+ const hits=bedroom.markers.filter(m=>m?.key===key),m=hits[0];
+ if(hits.length!==1||m.type!=='actor'||m.script!==script||m.sprite!==sprite||m.x!==(x+.5)/32||m.y!==(y+.5)/32||m.label!==label||m.referenceCandidate!==true||m.referenceKind!==kind||(m.referenceTrainer===true)!==trainer||m.referenceSource!==source)return null;
+ return {sprite:m.sprite,label:scene[1],source:m.referenceSource,note:scene[2]+' · exact position unverified'};
 }
 // Four-region generic battle rooms. Reuse the existing source-listed role
 // keys: they identify original actor appearances, not individual MMO battles.
@@ -2030,6 +2046,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,driftveilBiancaAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
-else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,driftveilBiancaAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,movingStoryAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
+else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,movingStoryAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
 })(globalThis);

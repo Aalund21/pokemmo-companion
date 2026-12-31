@@ -15,13 +15,12 @@ async function verify(browser,origin,password,width){
   const found=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/(\w+)\/sections\/([\d_]+)$/);
   if(found){const [,code,id]=found,c=cases.find(x=>x.code===code&&x.section===id);if(c){const gba=['BPRE','BPEE'].includes(c.code),bounds=gba?[0,0,150,150]:[0,0,32,32],cells=gba?[{x:0,z:0,w:150,h:150}]:[{x:0,z:0}];return r.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{region:code,sectionId:id,section:{bounds,cells,complete_terrain:invalid!=='incomplete',markers:[]},images:{},sprites:{}}}})}}
   if(/\/api\/unova-map\/(?:current|v122)\/catalog$/.test(u.pathname)){
-   const vs=views(current);if(invalid==='cells')vs[0].cells=vs[0].cells.slice(1);
+   const vs=views(current);if(current.area==='Castelia Gate')vs[0].markers=current.anchors;if(invalid==='cells')vs[0].cells=vs[0].cells.slice(1);
    const areas=[{name:current.area,views:vs}];
-   if(current.area==='Driftveil City'){
-    const L=require('../beta-map-content-links.cjs'),raw=L.records.find(r=>r.key==='391:actor:1');
-    const m={key:raw.key,type:raw.type,script:raw.script,sprite:raw.sprite,x:9.5/32,y:2.5/32,sw:16,sh:24,...L.markerAnnotation(raw.area,raw.key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})};
-    if(invalid==='appearance')m.sprite=135;
-    areas.push({name:'Nuvema Town',views:[{zone:391,kind:'native',matrix:null,label:'Section 391',w:1,h:1,cells:[{x:0,y:0,size:1,id:0}],markers:[m]}]});
+   if(['Driftveil City','Castelia Gate','Route 2','Route 3','Route 8','Opelucid City'].includes(current.area)){
+    const L=require('../beta-map-content-links.cjs');
+    const actor=key=>{const raw=L.records.find(r=>r.key===key);return {key,type:raw.type,script:raw.script,sprite:invalid==='appearance'?999:raw.sprite,x:(raw.anchor[2]+.5)/32,y:(raw.anchor[3]+.5)/32,sw:16,sh:24,...L.markerAnnotation(raw.area,key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})}};
+    areas.push({name:'Nuvema Town',views:[[390,['390:actor:0']],[391,['391:actor:0','391:actor:1']],[396,['396:actor:0']]].map(([zone,keys])=>({zone,kind:'native',matrix:null,label:'Section '+zone,w:1,h:1,cells:[{x:0,y:0,size:1,id:0}],markers:keys.map(actor)}))});
    }
    return r.fulfill({json:{version:'v122',release,areas,regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:current.area}],labels:[{name:current.area,x:5.5,y:5.5}],access:[]}]}});
   }
@@ -64,11 +63,35 @@ async function verify(browser,origin,password,width){
   for(const key of [JSON.stringify([drift.routeId,'trainers',drift.trainers[0].id]),JSON.stringify([drift.routeId,'items','fly'])]){
    const f=await guide(drift,key);
    const preview=f.locator('[data-guide-scene-appearance][alt*="Bianca"]');await preview.waitFor({timeout:15000});assert.equal(await preview.count(),1);
-   assert.match(await f.locator('[data-guide-scene-group-preview]').innerText(),/northwest Route 6 approach.*position unverified/);
+   assert.match(await f.locator('[data-guide-scene-group-preview]').innerText(),key.includes('fly')?/Receive HM Fly from Bianca in the same encounter.*position unverified/:/northwest Route 6 approach.*position unverified/);
    assert.equal(await f.locator('[data-guide-temporary-story-npc],[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
   }
   invalid='appearance';let noPreview=await guide(drift,JSON.stringify([drift.routeId,'items','fly']));await noPreview.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await noPreview.locator('[data-guide-scene-appearance]').count(),0);invalid=null;
   console.log(width,'Driftveil Bianca/Fly appearance-only preview and stale original source rejection passed');
+  const castelia={region:'Unova',area:'Castelia Gate',routeId:'unova:castelia-city',label:'Section 51',view:{zone:51,matrix:null,w:1,h:1,cells:[{x:0,y:0,size:1}],anchors:[]},anchors:[{key:'51:0',type:'warp',conditional:false,arrivalKey:'32:0',destination:{name:'Castelia City',zone:32}},{key:'51:1',type:'warp',conditional:false,arrivalKey:'326:1',destination:{name:'Route 4',zone:326}}]};
+  const casteliaKey=JSON.stringify([castelia.routeId,'trainers','npc:unova:castelia-city:rival-bianca']);
+  const gate=await guide(castelia,casteliaKey);await gate.locator('[data-guide-scene-appearance][alt*="Bianca"]').waitFor({timeout:15000});
+  assert.match(await gate.locator('[data-guide-scene-group-preview]').innerText(),/Look for Bianca in the gate toward Route 4.*position unverified/);
+  assert.equal(await gate.locator('[data-guide-temporary-story-npc],[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
+  invalid='appearance';const gone=await guide(castelia,casteliaKey);await gone.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await gone.locator('[data-guide-scene-appearance]').count(),0);invalid=null;
+  console.log(width,'Castelia Gate appearance and stale source rejection passed');
+  const opelucid={region:'Unova',area:'Opelucid City',routeId:'unova:opelucid-city',label:'Outdoor map',view:{zone:120,matrix:'0',w:2,h:2,cells:[{x:0,y:0,size:1},{x:0,y:1,size:1},{x:1,y:0,size:1},{x:1,y:1,size:1}],anchors:[]}};
+  for(const [room,kind,id,label,note] of [
+   ['mmo-unova-319','trainers',null,'Bianca',/north end before Striaton City/],
+   ['mmo-unova-319','items','mom-shoes','Mom',/just after the Accumula gate/],
+   ['mmo-unova-321','trainers',null,'Cheren',/west of the preschool twins/],
+   ['mmo-unova-345','trainers',null,'Bianca',/approach to Tubeline Bridge/],
+   ['mmo-unova-345','items','restore','Bianca',/Receive the Full Restore/],
+   ['mmo-unova-120','items','master','Professor Juniper',/outside the gym after the Legend Badge/]
+  ]){
+   const c=cases.find(x=>x.room===room)||opelucid;
+   const f=await guide(c,JSON.stringify([c.routeId,kind,id||c.trainers[0].id]));
+   await f.locator('[data-guide-scene-appearance][alt*="'+label+'"]').waitFor({timeout:15000});
+   assert.match(await f.locator('[data-guide-scene-group-preview]').innerText(),note);
+   assert.equal(await f.locator('[data-guide-temporary-story-npc],[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
+   console.log(width,room,id||label,'moving story appearance PASS');
+  }
+
   const c=cases.find(x=>x.mapArea);let f=await guide(c,JSON.stringify([c.routeId,'trainers',c.trainers[0].id]),false,c.area);assert.equal(await f.locator('[data-guide-room-battle-card]').count(),0);
   invalid='cells';const u=cases.find(x=>x.region==='Unova');f=await guide(u,JSON.stringify([u.routeId,'trainers',u.trainers[0].id]),false);
   await f.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await f.locator('[data-guide-room-battle-card]').count(),0);
