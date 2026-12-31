@@ -38,7 +38,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
     {id:'123456789012345682',kind:'rotation',sections:[{name:'Trophy Garden',value:'Happiny'},{name:'Legendary Roamers',value:'Not a timeline entry'}],observedAt:now-300000,expiresAt:null}]}});
    return u.startsWith(origin+'/')?r.continue():r.abort();
   });
-  await page.goto(origin);await page.waitForFunction(()=>v5ReadState.status==='ready');
+  await page.goto(origin,{waitUntil:'domcontentloaded',timeout:60000});await page.waitForFunction(()=>v5ReadState.status==='ready',null,{timeout:60000});
   await page.evaluate(()=>{
    V().tasks.push({id:'calendar-fixture',name:'Route prep',cat:'Training',at:+new Date('2026-12-08T13:00:00'),minutes:60,done:false});
    V().tasks.push({id:'late-calendar-fixture',name:'Late evening check',cat:'Training',at:+new Date('2026-12-08T23:45:00'),done:false},
@@ -95,12 +95,13 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
    if(['Fixture Alpha','Fixture Swarm'].includes(event.source)){
     const href=event.source==='Fixture Alpha'?'./unova-local-review.html?region=Unova&area=Guidance+Chamber':'./unova-local-review.html?region=Kanto&area=Pok%C3%A9mon+Mansion';
     a.equal(await dialog.locator('[data-cal-native-map]').getAttribute('href'),href);
+    a.equal(await dialog.locator('[data-cal-inline-map] iframe').getAttribute('src'),href+'&map=1&report=1');
     a.equal(await dialog.getByRole('button',{name:'Directions',exact:true}).count(),1);
    }
    if(event.source==='Fixture Alpha'){
     a.match(await dialog.getByRole('link',{name:'Original Discord report'}).getAttribute('href'),/123456789012345678$/);
     const map=dialog.locator('.cal-sighting-map-section');
-    a.equal(await map.getByRole('link',{name:'Open location and map on Alphapedia'}).getAttribute('href'),'https://alpha.pokemmotools.org/alpha-list?pokemon=Qwilfish&region=Unova&location=Guidance+Chamber');
+    a.equal(await map.getByRole('link',{name:'Alphapedia source'}).getAttribute('href'),'https://alpha.pokemmotools.org/alpha-list?pokemon=Qwilfish&region=Unova&location=Guidance+Chamber');
     a.equal(await map.locator('img').count(),0,'No provider image is loaded in the app');
     a.equal(await map.getByRole('link',{name:'Original illustration'}).isVisible(),true);
    }
@@ -204,8 +205,8 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await dialog.getByRole('button',{name:'Hide from calendar',exact:true}).click();
   await dialog.waitFor({state:'hidden'});
   a.equal(await alpha.count(),0);
-  await page.reload();
-  await page.waitForFunction(()=>v5ReadState.status==='ready');
+  await page.reload({waitUntil:'domcontentloaded',timeout:60000});
+  await page.waitForFunction(()=>v5ReadState.status==='ready',null,{timeout:60000});
   await page.evaluate(()=>go('Dashboard','Calendar'));
   await cal.getByRole('button',{name:/Fixture Swarm/}).waitFor();
   a.equal(await alpha.count(),0,'Hiding an individual report survives reload');

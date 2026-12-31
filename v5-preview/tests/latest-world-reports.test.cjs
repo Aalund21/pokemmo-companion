@@ -84,3 +84,18 @@ test('Alphapedia source spellings use explicit provider-scoped area identities, 
  a.equal(ordinary.reportedArea,'Route 6');a.equal(ordinary.mapArea,undefined);
  a.equal(R.exactArea({kind:'alpha',region:'constructor',area:'constructor'},routes),null);
 });
+
+test('qualified Oreburgh Gate report uses its own area map, without treating access as an exact encounter tile',()=>{
+ const routes=new Function(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8')+'\nreturn V5Routes')();
+ for(const kind of ['alpha','swarm']){
+  const r={kind,region:'Sinnoh',area:'Oreburgh Gate (Bike required)',species:'Floatzel',hm:'Rock Smash, Surf'};
+  const dest=R.sightingDestination(r,routes);
+  a.equal(dest.id,'sinnoh:oreburgh-gate');a.equal(dest.area,'Oreburgh Gate');a.equal(dest.reportedArea,r.area);a.equal(dest.hm,r.hm);
+  a.equal(R.sightingMapUrl({region:dest.region,name:dest.area}),'./unova-local-review.html?region=Sinnoh&area=Oreburgh+Gate&map=1&report=1');
+  a.deepEqual(R.sightingDestination(dest,routes),dest);
+  for(const area of ['Oreburgh Gate (B1F)','Oreburgh Gate (North)','Oreburgh Gate (Bike required) (Surf required)','(unknown)'])a.equal(R.sightingDestination({...r,area},routes),null);
+  a.equal(R.sightingDestination({...r,region:'Johto'},routes),null);
+  a.equal(R.sightingDestination(r,[...routes,{id:'duplicate',region:'Sinnoh',name:r.area}]),null);
+ }
+ a.equal(R.sightingMapUrl(null),'');
+});

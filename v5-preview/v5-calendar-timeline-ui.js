@@ -183,7 +183,10 @@ function sightingDetails(e){
  const encounterActions=encounter?'<div class="calendar-manage-actions"><a data-cal-native-map href="'+esc(globalThis.V5LatestWorldReports.areaMapUrl({region:encounter.region,name:encounter.mapArea||encounter.area}))+'">Open area map</a><button data-cal-sighting-directions type="button">Directions</button></div><small>Reported area only; exact encounter tile unverified.</small>'+(encounter.mapArea?'<small>Directions reach '+esc(encounter.area)+'; final chamber access is unverified.</small>':''):'';
  const locationLink=e.community?globalThis.v5CommunityProviderLocationLink?.(r)||'':'';
  const exactLink=e.community&&(r.hasRouteIllustration||r.hasReportMedia)?globalThis.v5CalendarCommunityReportLink?.(r,'Original illustration')||'':'';
- const map=areaId||locationLink||exactLink||encounterActions?'<section class="cal-sighting-map-section"><h4>Map</h4>'+encounterActions+
+ const localMapArea=encounter?{region:encounter.region,name:encounter.mapArea||encounter.area}:route&&!route.referenceOnly?route:null;
+ const previewUrl=globalThis.V5LatestWorldReports?.sightingMapUrl(localMapArea);
+ const preview=previewUrl?'<div class="sighting-inline-map" data-cal-inline-map><iframe loading="lazy" title="'+esc(localMapArea.name+' area map')+'" src="'+esc(previewUrl)+'"></iframe><small>Area map · exact encounter spot unverified</small></div>':'';
+ const map=areaId||locationLink||exactLink||encounterActions||preview?'<section class="cal-sighting-map-section"><h4>Map</h4>'+preview+encounterActions+
   (locationLink||exactLink?'<p class="cal-sighting-source">'+[locationLink,exactLink].filter(Boolean).join(' · ')+'</p>':'')+
   (areaId?'<details class="cal-sighting-extra" data-cal-sighting-map><summary>Preview local map</summary><div hidden aria-live="polite"></div></details>':'')+'</section>':'';
  const line=e.community&&e.current===false?'Last reported · current status unverified':r.endedAt?'Marked ended':e.until>Date.now()?'Within reported window · verify in game':Number.isFinite(r.expiresAt)||Number.isFinite(r.resetAt)?'Reported window ended · recheck in game':'No end time reported';

@@ -777,10 +777,14 @@ function activeGuide(r,run,o,ctx,q,g){
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
  const choiceButtons=step?.choiceActions?.map(x=>'<button type="button" class="primary" aria-label="'+esc(x.label)+'" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,'items',x.key]))+'">'+esc(x.label.replace(' Fossil',''))+'</button>').join(' ')||'';
  const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.sinnohVisit?'<button type="button" class="primary" data-guide-sinnoh-visit="'+esc(run.id)+'">Confirm return</button>':step?.hoennVisit?'<button type="button" class="primary" data-guide-hoenn-visit="'+esc(run.id)+'">'+(step.hoennVisit==='after-norman'?'Confirm badge':'Confirm return')+'</button>':step?.johtoVisit?'<button type="button" class="primary" data-guide-johto-visit="'+esc(run.id)+'">Confirm return</button>':step?.parcelVisit?'<button type="button" class="primary" data-guide-parcel-visit="'+esc(run.id)+'">Confirm return</button>':choiceButtons?choiceButtons:step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
+ // Clicking the step card activates its existing, exact completion control.
+ // Keep choices, review tools and attempt resets as explicit separate actions.
+ const tappable=step&&!step.done&&!step.choiceActions?.length&&!step.review&&!step.handoff&&(step.leagueEvent?.kind==='victory'||!step.leagueEvent&&(step.action||step.visit||step.sinnohVisit||step.hoennVisit||step.johtoVisit||step.parcelVisit));
+ const stepMarkup=step?tappable?'<button type="button" class="guide-step-tap" data-guide-step-tap aria-label="'+esc('Mark done: '+step.title)+'"><b>'+esc(step.title)+'</b><span class="guide-step-note">'+esc(step.note)+'</span></button>'+appearance:'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>';
  // Report only public catalog context for the objective the map is showing,
  // not the player, run, private walk review, or iframe URL.
  const reportContext={region:r.region,area:r.name,mapArea:mapLocation?.area||r.name,step:target?.title||(steps.length?'Listed steps complete':'No reviewed steps listed'),status:leg?.markup?'local-reference':'unconfirmed'};
- return '<section class="guide-play" aria-label="Active playthrough" data-guide-report-context="'+esc(JSON.stringify(reportContext))+'"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small data-guide-map-note>'+esc((mapLocation?.crossArea?'Approach '+mapLocation.area+' from '+r.name+'. Follow marked doorways when available; exact walking path unverified.':leg?.note)||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?(r.id==='unova:nuvema-town'&&target.handoff.id==='unova:route-1'?'After leaving Juniper’s lab, follow the dashed reference route when shown. Exact walking tiles not verified.':'Follow the map pin when available; walking path not verified.'):target?(mapQuery.get('approach')==='mom'?'Follow the line to the stairs, then follow the downstairs line to Mom. Reference route; exact walking tiles not verified.':mapQuery.get('approach')==='looker'?'After the ending, start in the upstairs bedroom. Go downstairs for Looker’s story dialogue. Exact walking tiles not verified.':mapQuery.has('approach')?'Follow the dashed reference route to the highlighted building when shown. Exact walking tiles not verified.':starterMapCue?'Use the gift box on the upstairs table. Exact walking path not verified.':'Exact walking path not verified. Use the landmark below.'):''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
+ return '<section class="guide-play" aria-label="Active playthrough" data-guide-report-context="'+esc(JSON.stringify(reportContext))+'"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small data-guide-map-note>'+esc((mapLocation?.crossArea?'Approach '+mapLocation.area+' from '+r.name+'. Follow marked doorways when available; exact walking path unverified.':leg?.note)||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?(r.id==='unova:nuvema-town'&&target.handoff.id==='unova:route-1'?'After leaving Juniper’s lab, follow the dashed reference route when shown. Exact walking tiles not verified.':'Follow the map pin when available; walking path not verified.'):target?(mapQuery.get('approach')==='mom'?'Follow the line to the stairs, then follow the downstairs line to Mom. Reference route; exact walking tiles not verified.':mapQuery.get('approach')==='looker'?'After the ending, start in the upstairs bedroom. Go downstairs for Looker’s story dialogue. Exact walking tiles not verified.':mapQuery.has('approach')?'Follow the dashed reference route to the highlighted building when shown. Exact walking tiles not verified.':starterMapCue?'Use the gift box on the upstairs table. Exact walking path not verified.':'Exact walking path not verified. Use the landmark below.'):''))+'</small></div><section class="guide-step" aria-label="Current step">'+stepMarkup+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
 // A rendered dashed reference or destination pin is not gameplay telemetry.
 // Accept only the active same-origin map iframe and its exact query; stale,
@@ -818,32 +822,41 @@ window.addEventListener('message',e=>{
 });
 window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{
+ const tap=e.target.closest('[data-guide-step-tap]');
+ if(tap&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
+  const box=tap.closest('.guide-play');
+  if(!tap.isConnected||box!==document.querySelector('.guide-play'))return;
+  const buttons=box?.querySelectorAll('.guide-pages button.primary:not([disabled])')||[];
+  const actions=[...buttons].filter(b=>b.matches('[data-guide-confirm],[data-guide-gym-visit],[data-guide-sinnoh-visit],[data-guide-hoenn-visit],[data-guide-johto-visit],[data-guide-parcel-visit]')||b.hasAttribute('data-guide-league-event')&&JSON.parse(b.dataset.guideLeagueEvent)[2]==='victory');
+  if(actions.length===1)actions[0].click();
+  return;
+ }
  const sinnoh=e.target.closest('[data-guide-sinnoh-visit]');
  if(sinnoh&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
   const r=route(),d=store(),run=d.run;if(!run||sinnoh.dataset.guideSinnohVisit!==run.id)return;
   const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null),stage=C.guideSinnohReturnVisit(run,r,plan);
-  if(stage&&confirm('Have you actually returned for this story visit in this run?')&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed actual return in the area walkthrough.'},at);setGuideArrivalHint(null);guidePage=null;save();rerender()}
+  if(stage&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed actual return in the area walkthrough.'},at);setGuideArrivalHint(null);guidePage=null;save();rerender()}
   return;
  }
  const hoenn=e.target.closest('[data-guide-hoenn-visit]');
  if(hoenn&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
   const r=route(),d=store(),run=d.run;if(!run||hoenn.dataset.guideHoennVisit!==run.id)return;
   const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null),stage=C.guideHoennReturnVisit(run,r,plan);
-  if(stage&&confirm(stage.id==='after-norman'?'Did you actually win the Balance Badge from Norman in this run?':stage.id==='after-space-center'?'Have you returned to Mossdeep after resolving the Space Center incident in this run?':'Have you returned to Devon in Rustboro with the recovered goods in this run?')&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:stage.id==='after-norman'?'Player confirmed actual Balance Badge victory.':stage.id==='after-space-center'?'Player confirmed actual return after the Space Center incident.':'Player confirmed actual return after the Rusturf rescue.'},at);setGuideArrivalHint(null);guidePage=null;save();rerender()}
+  if(stage&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:stage.id==='after-norman'?'Player confirmed actual Balance Badge victory.':stage.id==='after-space-center'?'Player confirmed actual return after the Space Center incident.':'Player confirmed actual return after the Rusturf rescue.'},at);setGuideArrivalHint(null);guidePage=null;save();rerender()}
   return;
  }
  const johto=e.target.closest('[data-guide-johto-visit]');
  if(johto&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
   const r=route(),d=store(),run=d.run;if(!run||johto.dataset.guideJohtoVisit!==run.id)return;
   const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null),stage=C.guideJohtoReturnVisit(run,r,plan);
-  if(stage&&confirm('Have you actually returned for this story visit in this run?')&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed actual return in the area walkthrough.'},at);setGuideArrivalHint(null);guidePage=null;save();rerender()}
+  if(stage&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed actual return in the area walkthrough.'},at);setGuideArrivalHint(null);guidePage=null;save();rerender()}
   return;
  }
  const parcel=e.target.closest('[data-guide-parcel-visit]');
  if(parcel&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
   const r=route(),d=store(),run=d.run;if(!run||parcel.dataset.guideParcelVisit!==run.id)return;
   const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null),stage=C.guidePalletParcelVisit(run,r,plan);
-  if(stage&&confirm('Have you returned to Oak’s laboratory with the parcel in this run?')&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed return with Oak’s Parcel in the area walkthrough.'},at);setGuideArrivalHint(null);guidePage=null;save();rerender()}
+  if(stage&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed return with Oak’s Parcel in the area walkthrough.'},at);setGuideArrivalHint(null);guidePage=null;save();rerender()}
   return;
  }
  const badge=e.target.closest('[data-guide-gym-visit]');
@@ -852,7 +865,7 @@ document.addEventListener('click',e=>{
   if(!run||badge.dataset.guideGymVisit!==run.id)return;
   const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null);
   const stage=C.guideStriatonGymVisit(run,r,plan);
-  if(stage&&confirm('Did you win the Striaton Gym badge in this run?')&&store().run===run&&route()?.id===r.id){
+  if(stage&&store().run===run&&route()?.id===r.id){
    const at=Date.now();
    d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed the gym badge in the area walkthrough.'},at);
    setGuideArrivalHint(null);guidePage=null;save();rerender();

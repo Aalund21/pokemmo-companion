@@ -43,26 +43,36 @@ const reportAreaAliases=Object.freeze({
  })
 });
 const norm=s=>typeof s==='string'?s.normalize('NFKC').replace(/[‘’]/g,"'").trim().replace(/\s+/g,' ').toLowerCase():'';
+// Ignore only documented access qualifiers, not floors, side rooms or vague names.
+function accessBase(area){
+ const name=norm(area);
+ return name.replace(/\s+\((?:bike|bicycle|surf|rock smash|strength|cut|waterfall|rock climb|dive|flash) required\)$/,'');
+}
 function areaAlias(report){
- const region=norm(report?.region),name=norm(report?.area);
+ const region=norm(report?.region),name=accessBase(report?.area);
  const aliases=Object.hasOwn(reportAreaAliases,region)?reportAreaAliases[region]:null;
  return ['alpha','swarm'].includes(report?.kind)&&aliases&&Object.hasOwn(aliases,name)?aliases[name]:null;
 }
 function exactArea(report,routes){
  const region=norm(report?.region),name=norm(report?.area);
  if(!region||!name||unknownLocation(name)||!Array.isArray(routes))return null;
- const alias=areaAlias(report);
- const matches=routes.filter(a=>norm(a.region)===region&&(norm(a.name)===name||alias&&norm(a.name)===norm(alias[1])));
+ const alias=areaAlias(report),base=accessBase(name);
+ const matches=routes.filter(a=>norm(a.region)===region&&(norm(a.name)===name||norm(a.name)===base||alias&&norm(a.name)===norm(alias[1])));
  if(matches.length!==1)return null;
  const area=matches[0];
  // A malformed/duplicate canonical ID or newly ambiguous alias cannot
  // silently choose the wrong route. Exact direct labels stay unchanged.
+ if(base!==name&&(typeof area.id!=='string'||routes.filter(a=>a.id===area.id).length!==1))return null;
  if(alias&&(area.id!==alias[0]||area.name!==alias[1]||routes.filter(a=>a.id===alias[0]).length!==1))return null;
  return area;
 }
 function areaMapUrl(area){
  if(!area||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(area.region)||typeof area.name!=='string'||!area.name.trim())return '';
  return './unova-local-review.html?'+new URLSearchParams({region:area.region,area:area.name});
+}
+function sightingMapUrl(area){
+ const url=areaMapUrl(area);
+ return url?url+'&map=1&report=1':'';
 }
 function sightingDestination(report,routes){
  if(!['alpha','swarm'].includes(report?.kind))return null;
@@ -142,5 +152,5 @@ function choosePhenomena(rows,prior,now){
  }
  return state;
 }
-return {clean,choose,choosePhenomena,compare,alphapediaLocationUrl,phenoMapId,reportFacts,alphaWindow,exactArea,areaMapUrl,sightingDestination,historyUrl,unknownLocation};
+return {clean,choose,choosePhenomena,compare,alphapediaLocationUrl,phenoMapId,reportFacts,alphaWindow,exactArea,areaMapUrl,sightingMapUrl,sightingDestination,historyUrl,unknownLocation};
 });

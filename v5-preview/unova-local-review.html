@@ -22,6 +22,20 @@ body.map-embed #worldMapStage svg{height:calc(100dvh - 52px)!important;min-heigh
 body.map-embed #hostedAreaViewport{height:calc(100dvh - 140px)!important;min-height:220px!important}
 body.map-embed #status{margin:4px 8px;font-size:12px}
 body.map-embed #status:empty{display:none}
+body.sighting-embed [data-sighting-hide]{display:none!important}
+body.sighting-embed [data-sighting-floor]{display:block;max-width:calc(100% - 12px);margin:3px auto;padding:4px;font-size:13px}
+body.sighting-embed [data-sighting-floor][hidden]{display:none!important}
+body.sighting-embed [data-sighting-view]{height:calc(100dvh - 36px)!important;min-height:0!important;border-radius:0!important}
+body.sighting-embed [data-sighting-floor][hidden]~[data-sighting-view]{height:100dvh!important}
+body.sighting-embed #hostedAreaViewport{height:calc(100dvh - 36px)!important;min-height:0!important;border-radius:0!important;display:grid;place-items:center}
+body.sighting-embed #hostedAreaViewport[data-interior-fit]{display:block;overflow-anchor:none}
+body.sighting-embed [data-sighting-floor][hidden]~#hostedAreaViewport{height:100dvh!important}
+body.sighting-embed #worldMapStage,body.sighting-embed #hostedPlayerMap>.file{display:none!important}
+
+body.sighting-embed #hostedAreaViewport[hidden]{display:none}
+body.sighting-embed:has([data-sighting-ready],#hostedAreaViewport:not([hidden])) #status{display:none}
+body.sighting-embed [data-sighting-view] button{min-width:32px!important;min-height:32px!important;padding:4px}
+
 body.map-embed #hostedPlayerMap>.file{margin:0;padding:4px 8px}
 [data-reference-fallback]{padding:8px;min-width:0}
 [data-reference-fallback] h2{margin:8px 0;font-size:19px}
@@ -34,6 +48,8 @@ body.map-embed #hostedPlayerMap>.file{margin:0;padding:4px 8px}
 const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831},'bfc84b260b01e8a3e526a8b11bc7db28fb19817be03903e59852e3cc74980a28':{version:'v110',bytes:65166832},'69808367babb22e30477395347c682da3b39d7c76b52f10d46391acf95348b83':{version:'v115',bytes:65169108},'ed6e3df9638b57eb8903ce60b072792d7168271a304bdf17efc4489fdb48ee28':{version:'v118',bytes:65647312},'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7':{version:'v122',bytes:65971279}});
 const mapEmbed=window.parent!==window&&new URLSearchParams(location.search).get('map')==='1';
 if(mapEmbed)document.body.classList.add('map-embed');
+const sightingEmbed=mapEmbed&&new URLSearchParams(location.search).get('report')==='1';
+if(sightingEmbed)document.body.classList.add('sighting-embed');
 const guideEmbed=window.parent!==window&&new URLSearchParams(location.search).get('guide')==='1';
 const locateQuery=new URLSearchParams(location.search),locationLookup=!guideEmbed&&locateQuery.get('locate')==='1'&&['items','trainers','npcs'].includes(window.V5MapNpcCard?.parseGuideObjective?.(locateQuery.get('goal'))?.[1]);
 if(guideEmbed){
@@ -314,6 +330,11 @@ async function loadGuideTargets(region,area,signal){
    const destination=card.wikiMapDescriptor(ref,goal,region,area);
    return destination&&['items','trainers','rooms','npcs'].includes(destination.kind)?{goal:destination,prior:null,hasPrior:true,lookupOnly:true,roomAppearances:card.roomAppearanceRefs?.(ref,destination)||null}:null;
   }
+  // Pallet's north boundary is a separate outdoor reference, not a warp in the lab.
+  if(guideEmbed&&region==='Kanto'&&area==='Pallet Town'&&ref.region===region&&ref.area===area&&ref.routeId==='kanto:pallet-town'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-1'])&&[JSON.stringify([ref.routeId,'trainers','npc:kanto:pallet-gary-first']),JSON.stringify([ref.routeId,'items','oak-dex'])].includes(priorKey)&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const prior=card.guideObjectiveDescriptor(ref,priorKey);
+   if(prior?.section==='4_3')return {goal:prior,prior,hasPrior:true,kantoLabDeparture:true};
+  }
   const destination=card.guideObjectiveDescriptor(ref,goal);
   if(!destination)return null;
   const targets={goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal')),hasPrior:q.get('hasPrior')==='1'||q.has('fromGoal'),roomAppearances:card.roomAppearanceRefs?.(ref,destination)||null};
@@ -423,7 +444,10 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(!guideTargets?.lookupOnly&&!guideTargets?.kantoLabRival&&guideTargets?.prior&&!guideTargets.priorDropArrival&&guideTargets.goal.kind!=='rooms'&&!variantSections){
+  if(guideTargets?.kantoLabDeparture){
+   const portalJourney=await viewer.planKantoLabDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(portalJourney)guideTargets={...guideTargets,portalJourney};
+  }else if(!guideTargets?.lookupOnly&&!guideTargets?.kantoLabRival&&guideTargets?.prior&&!guideTargets.priorDropArrival&&guideTargets.goal.kind!=='rooms'&&!variantSections){
    const portalJourney=await viewer.planGuidePortalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }else if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&guideTargets.goal.kind!=='exits'&&guideTargets.goal.kind!=='rooms'&&!variantSections){
@@ -438,7 +462,7 @@ async function openSelectiveRegion(name,target=null){
    const portalJourney=await viewer.planRegionalNavigationArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
-  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
+  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
    const portalJourney=await viewer.planGuideDoorwayApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
@@ -460,6 +484,7 @@ async function openSelectiveRegion(name,target=null){
   if(!live()&&!(next!==null&&sequence===next))return;
   selectiveAttempt=null;
   if([401,403,429].includes(e.status)){status.textContent='Map access is limited. Please try again later.';return}
+  if(sightingEmbed){host.replaceChildren();status.textContent='Native area preview unavailable. Open the full map to retry.';return;}
   showPrivateRegion(name,originalLookupTarget||target);
  }
 }
@@ -898,7 +923,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    renderItems();
   }catch(error){if(current())message.textContent='Item references could not load. Close and try again.'}
  };
- const select=el('select','',section);select.setAttribute('aria-label','Map section');if(guideEmbed)select.id='mapGuideFloor';select.style.cssText='max-width:100%;font:inherit';
+ const select=el('select','',section);select.setAttribute('aria-label','Map section');if(guideEmbed)select.id='mapGuideFloor';if(sightingEmbed)select.dataset.sightingFloor='';select.style.cssText='max-width:100%;font:inherit';
  const tools=el('div','',section);tools.className='file';tools.style.margin='8px 0';
  const minus=el('button','−',tools),reset=el('button','Fit',tools),native=el('button','Original size',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');reset.setAttribute('aria-label','Fit map');native.setAttribute('aria-label','Original image size');plus.setAttribute('aria-label','Zoom in');
  const layerMenu=el('details','',section);el('summary','Map layers',layerMenu);const layers=el('div','',layerMenu);layers.className='file';layers.style.margin='8px 0';
@@ -953,7 +978,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  featureButton.onclick=()=>openFeatures();
  const appearanceStrip=el('div','',section);appearanceStrip.hidden=true;appearanceStrip.dataset.guideSceneGroupPreview='';appearanceStrip.setAttribute('aria-label','Original NPC appearance reference');
  appearanceStrip.style.cssText='display:flex;align-items:center;gap:6px;height:44px;padding:2px 6px;max-width:100%;overflow:hidden;background:#14242f;color:#d6e8e9';
- const viewport=el('div','',section);viewport.id='hostedAreaViewport';viewport.tabIndex=0;viewport.setAttribute('aria-label','Area map: drag to pan, pinch to zoom');viewport.style.cssText='overflow:auto;height:calc(100dvh - 220px);min-height:240px;border:1px solid #486473;border-radius:8px;background:#0b1220;touch-action:none;overscroll-behavior:contain;cursor:grab';
+ const viewport=el('div','',section);viewport.id='hostedAreaViewport';if(sightingEmbed)viewport.dataset.sightingView='';viewport.tabIndex=0;viewport.setAttribute('aria-label','Area map: drag to pan, pinch to zoom');viewport.style.cssText='overflow:auto;height:calc(100dvh - 220px);min-height:240px;border:1px solid #486473;border-radius:8px;background:#0b1220;touch-action:none;overscroll-behavior:contain;cursor:grab';
  const surface=el('div','',viewport);surface.style.cssText='position:relative;width:max-content;max-width:none';
  const art=el('div','',surface);art.style.position='relative';
  const canvas=el('canvas','',art);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
@@ -966,6 +991,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  let shownMarkers=[],selected=null,suppressClickUntil=0,exitMarkers=[],exitLayoutKey='',arrival=null;
  const areaPointers=new Map();let pinch=null,areaMoved=false;
  if(guideEmbed)for(const x of [toolbar,search,list,stage.element,heading,returnToSearch,previousMap,oldMap,collect,tools,layerMenu,details,info])x.dataset.guideHide='';
+ if(sightingEmbed)for(const x of [toolbar,search,list,stage.element,heading,returnToSearch,previousMap,oldMap,collect,tools,layerMenu,details,info])x.dataset.sightingHide='';
  const npcCard=globalThis.V5MapNpcCard?.mount(p,readHostedCatalog,imageUrl,onImageError);
  canvas.addEventListener('click',e=>{
   if(areaPointers.size||Date.now()<suppressClickUntil)return;
@@ -987,7 +1013,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  // previews. Identify uniform image padding from the rendered terrain before
  // drawing markers; the original canvas coordinate system is unchanged.
  function indoorBounds(ctx,v){
-  if(!guideEmbed||v.kind!=='native'||v.matrix!=null||v.w!==1||v.h!==1||v.cells.length!==1)return null;
+  if(!(guideEmbed||sightingEmbed)||v.kind!=='native'||v.matrix!=null||v.w!==1||v.h!==1||v.cells.length!==1)return null;
   const w=canvas.width,h=canvas.height;
   let data;try{data=ctx.getImageData(0,0,w,h).data}catch{return null}
   const corners=[0,(w-1)*4,(h-1)*w*4,(h*w-1)*4];
@@ -1626,16 +1652,16 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   }
  }
  viewport.addEventListener('scroll',layoutExits,{passive:true});
- const areaObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{exitLayoutKey='';if(guideEmbed&&!zoom&&!viewport.hidden)scale();else layoutExits()}):null;areaObserver?.observe(viewport);
+ const areaObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{exitLayoutKey='';if((guideEmbed||sightingEmbed)&&!zoom&&!viewport.hidden)scale();else layoutExits()}):null;areaObserver?.observe(viewport);
  function center(){const r=viewport.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}}
  function anchorAt(x,y){const r=canvas.getBoundingClientRect();return {x:(x-r.left)/Math.max(1,r.width),y:(y-r.top)/Math.max(1,r.height)}}
  function changeZoom(factor,x,y,anchor=anchorAt(x,y),drill=false){
   if(section.hidden||viewport.hidden||!Number.isFinite(factor)||factor<=0||![x,y,anchor.x,anchor.y].every(Number.isFinite))return;
-  const fit=fitScale();if(!guideEmbed&&drill&&factor<fit*.78){suppressClickUntil=Date.now()+300;backToRegion();return}
+  const fit=fitScale();if(!guideEmbed&&!sightingEmbed&&drill&&factor<fit*.78){suppressClickUntil=Date.now()+300;backToRegion();return}
   zoom=Math.max(fit,Math.min(interiorFit?4:2,factor));scale();
   const r=canvas.getBoundingClientRect();viewport.scrollLeft+=r.left+anchor.x*r.width-x;viewport.scrollTop+=r.top+anchor.y*r.height-y;
  }
- function stepZoom(mult){const c=center(),factor=zoom||fitScale();if(mult<1&&factor<=fitScale()*1.01){if(!guideEmbed){backToRegion();return}if(!interiorFit)return}changeZoom(factor*mult,c.x,c.y)}
+ function stepZoom(mult){const c=center(),factor=zoom||fitScale();if(mult<1&&factor<=fitScale()*1.01){if(!guideEmbed&&!sightingEmbed){backToRegion();return}if(!interiorFit)return}changeZoom(factor*mult,c.x,c.y)}
  function startPinch(){
   const a=[...areaPointers.values()];if(a.length!==2){pinch=null;return}
   const x=(a[0].x+a[1].x)/2,y=(a[0].y+a[1].y)/2;
@@ -1660,7 +1686,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  });
  const finishAreaPointer=e=>{if(!areaPointers.has(e.pointerId))return;areaPointers.delete(e.pointerId);pinch=null;if(areaMoved)suppressClickUntil=Date.now()+300;if(!areaPointers.size)viewport.style.cursor='grab'};
  for(const name of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(name,finishAreaPointer);
- viewport.addEventListener('wheel',e=>{e.preventDefault();if(section.hidden||viewport.hidden||!Number.isFinite(e.deltaY)||e.deltaY===0||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;const factor=zoom||fitScale();if(e.deltaY>0&&factor<=fitScale()*1.01){if(!guideEmbed){backToRegion();return}if(!interiorFit)return}changeZoom(factor*(e.deltaY<0?1.22:.82),e.clientX,e.clientY)},{passive:false});
+ viewport.addEventListener('wheel',e=>{e.preventDefault();if(section.hidden||viewport.hidden||!Number.isFinite(e.deltaY)||e.deltaY===0||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;const factor=zoom||fitScale();if(e.deltaY>0&&factor<=fitScale()*1.01){if(!guideEmbed&&!sightingEmbed){backToRegion();return}if(!interiorFit)return}changeZoom(factor*(e.deltaY<0?1.22:.82),e.clientX,e.clientY)},{passive:false});
  viewport.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();stepZoom(1.5)}else if(e.key==='-'){e.preventDefault();stepZoom(1/1.5)}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();viewport.scrollLeft+=(e.key==='ArrowRight'?80:e.key==='ArrowLeft'?-80:0);viewport.scrollTop+=(e.key==='ArrowDown'?80:e.key==='ArrowUp'?-80:0)}});
 
  async function draw(preserveCamera=false,restoredCamera=null,refreshCamera=null){
@@ -1903,10 +1929,11 @@ async function openHosted(){
    const [catalog,guideTargets]=await Promise.all([getCatalog(),V5MapRequest.withDeadline(request.signal,30000,signal=>loadGuideTargets('Unova',name,signal))]);
    if(!alive()||request.signal.aborted||controller!==request)return;
    controller=null;
+   if(sightingEmbed&&(!name||catalog.areas.filter(a=>a.name===name).length!==1)){host.replaceChildren();status.textContent='No matching native area map in this release.';return;}
    const next=beginLoad('Opening Unova…');
    mountHostedCatalog(catalog,next,client,{mode:'region',entry:name||null},guideTargets);
   }catch{
-   if(alive()&&!request.signal.aborted){controller=null;status.textContent='Unova is unavailable. Tap to retry or choose another region.'}
+   if(alive()&&!request.signal.aborted){controller=null;if(sightingEmbed)host.replaceChildren();status.textContent=sightingEmbed?'Native area preview unavailable. Open the full map to retry.':'Unova is unavailable. Tap to retry or choose another region.'}
   }
  }
  function drawResults(){
