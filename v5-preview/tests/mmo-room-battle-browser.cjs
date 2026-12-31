@@ -32,6 +32,27 @@ async function verify(browser,origin,password,width){
   if(/\/api\/unova-map\/(?:current|v122)\/catalog$/.test(u.pathname)){
    const vs=views(current);if(current.area==='Castelia Gate')vs[0].markers=current.anchors;if(invalid==='cells')vs[0].cells=vs[0].cells.slice(1);
    const areas=[{name:current.area,views:vs}];
+   if(current.nimbasaChain){
+    // Synthetic reciprocal two-door metadata; not claimed native warp keys.
+    const door=(key,x,y,name,zone,matrix,arrivalKey,ax,ay)=>({key,type:'warp',conditional:false,x:x/32,y:y/32,arrivalKey,destination:{name,zone,...(matrix==null?{}:{matrix}),arrival:[ax/32,ay/32]}});
+    const view=(zone,matrix,markers,label='Outdoor map')=>({kind:'native',zone,matrix,label,w:1,h:1,cells:[{x:0,y:0,size:1,id:0}],markers});
+    const L=require('../beta-map-content-links.cjs'),raw=L.records.find(x=>x.key==='326:actor:11'),actor={key:raw.key,type:raw.type,script:raw.script,sprite:raw.sprite,x:14.5/32,y:8.5/32,sw:16,sh:24,...L.markerAnnotation(raw.area,raw.key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})};
+    vs[0].markers=[actor,door('326:7',18.5,2.5,'Nimbasa Gate',90,null,'90:1',5.5,11.5)];
+    const gateEntry=door('90:1',5.5,11.5,'Route 4',326,'0','326:7',18.5,2.5),gateExit=door('90:0',5.5,1.5,'Nimbasa City',62,'0','62:0',11.5,27.5),cityEntry=door('62:0',11.5,27.5,'Nimbasa Gate',90,null,invalid==='nimbasa-reciprocal'?'wrong':'90:0',5.5,1.5);
+    const eastExit=door('92:0',7.5,5.5,'Nimbasa City',62,'0','62:8',28.5,11.5),cityEast=door('62:8',28.5,11.5,'Nimbasa Gate',92,null,'92:0',7.5,5.5);
+    if(invalid==='nimbasa-ambiguous')vs[0].markers.push({...vs[0].markers[1],key:'326:8',x:20.5/32});
+    const rescue=['62:actor:8','62:actor:9','62:actor:10'].map((key,i)=>{const raw=L.records.find(x=>x.key===key),[x,y]=[[15,17],[16,18],[12,18]][i];return {key,type:raw.type,script:raw.script,sprite:invalid==='rescue-stale'&&i===1?999:raw.sprite,x:1+(x+.5)/32,y:1+(y+.5)/32,conditional:true,sw:16,sh:24,...L.markerAnnotation(raw.area,key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})}});
+    // Independent synthetic west-gate floor: code must discover it from
+    // the actual reciprocal pair, not assume a particular warp key.
+    const cityWest=door('62:9',2.5,4.5,'Nimbasa Gate',91,null,'91:0',10.5,5.5),westEntry=door('91:0',10.5,5.5,'Nimbasa City',62,'0','62:9',2.5,4.5),westExit=door('91:1',1.5,5.5,'Route 5',329,'0','329:1',28.5,5.5),route5Entry=door('329:1',28.5,5.5,'Nimbasa Gate',91,null,invalid==='west-reciprocal'?'wrong':'91:1',1.5,5.5);
+    const cityGym=door('62:3',20.5,14.5,'Nimbasa City',63,null,'63:0',4.5,20.5),gymExit=door('63:0',4.5,20.5,'Nimbasa City',62,'0','62:3',20.5,14.5);
+    const nativeActor=(key,x,y)=>{const raw=L.records.find(r=>r.key===key);return {key,type:raw.type,script:raw.script,sprite:raw.sprite,x:x/32,y:y/32,sw:16,sh:24,conditional:true,...L.markerAnnotation(raw.area,key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})}};
+    const elesa=nativeActor('63:actor:5',14.5,12.5),cheren=nativeActor('329:actor:10',20.5,5.5);
+    const city={...view(62,'0',[cityEntry,cityEast,cityWest,cityGym,...rescue]),w:2,h:2,cells:[{x:0,y:0,size:1,id:0},{x:0,y:1,size:1,id:0},{x:1,y:0,size:1,id:0},{x:1,y:1,size:1,id:0}]};
+    const west=view(91,null,[westEntry,westExit],'Section 91');
+    if(invalid==='west-ambiguous')west.markers.push({...westExit,key:'91:8',x:2.5/32});
+    areas.push({name:'Nimbasa Gate',views:[view(92,null,[eastExit],'Section 92'),view(90,null,[gateEntry,gateExit],'Section 90'),west]},{name:'Nimbasa City',views:[city,view(63,null,[gymExit,elesa],'Section 63')]},{name:'Route 5',views:[view(329,'0',[route5Entry,cheren])]});
+   }
    if(current.gateDeparture){
     const door=vs[0].markers.find(m=>m.key==='51:1');
     const back={type:'warp',key:'326:1',conditional:false,x:10.5/32,y:5.5/32,arrivalKey:invalid==='gate-departure'?'wrong':'51:1',destination:{name:'Castelia Gate',zone:51,arrival:[door.x,door.y]}};
@@ -124,6 +145,58 @@ async function verify(browser,origin,password,width){
   assert.equal(await entrance.locator('#guideReferenceCorridor').count(),0);
   invalid='gate-departure';const badArrival=await arriving();await badArrival.locator('[data-guide-objective-pin]').waitFor({timeout:15000});assert.equal(await badArrival.locator('[data-guide-navigation-arrival],#guideReferenceCorridor').count(),0);invalid=null;
   console.log(width,'Route 4 exact advisory entrance separate from Cheren target, stale reciprocal suppressed PASS');
+  const nimbasa={region:'Unova',area:'Route 4',routeId:'unova:route-4',label:'Outdoor map',view:{zone:326,matrix:'0',w:1,h:1,cells:[{x:0,y:0,size:1}],anchors:[]},nimbasaChain:true};
+  const cherenKey=JSON.stringify([nimbasa.routeId,'trainers','npc:unova:route-4:rival-cheren']);
+  async function northGate(arrival=false){
+   current=nimbasa;const u=new URL('/unova-local-review.html',origin);
+   const args=arrival?{region:'Unova',area:'Nimbasa City',guide:'1',goal:JSON.stringify(['unova:nimbasa-city','trainers','npc:unova:nimbasa-city:team-plasma-grunt']),arrivalFrom:'Nimbasa Gate',arrivalGoal:JSON.stringify([nimbasa.routeId,'exits','handoff:unova:nimbasa-city']),navigationArrival:'1'}:{region:'Unova',area:'Route 4',guide:'1',nextExit:'Nimbasa City',advisoryGateDeparture:'nimbasa',hasPrior:'1',departureGoal:cherenKey};
+   for(const [k,v] of Object.entries(args))u.searchParams.set(k,v);
+   await page.goto(origin+'/synthetic-mmo-room-battle-host.html',{waitUntil:'domcontentloaded'});await page.locator('iframe').evaluate((f,src)=>f.src=src,u.href);return page.frameLocator('iframe');
+  }
+  let north=await northGate();await north.locator('[data-guide-advisory-gate-departure]').waitFor({timeout:15000});assert.match(await north.locator('[data-guide-advisory-gate-departure]').getAttribute('aria-label'),/Nimbasa Gate/);assert.equal(await north.locator('#guideReferenceCorridor').count(),0);assert.equal(await north.locator('[data-guide-advisory-gate-start]').count(),1);
+  await north.locator('[data-connection-pin="326:7"]').click();await north.locator('[data-guide-advisory-gate-departure]').waitFor({timeout:15000});assert.match(await north.locator('[data-guide-advisory-gate-departure]').getAttribute('aria-label'),/Nimbasa City/);assert.equal(await north.locator('[data-guide-advisory-gate-start]').count(),1);
+  assert.equal(await north.locator('#guideReferenceCorridor').count(),0);
+  let city=await northGate(true);await city.locator('[data-guide-navigation-arrival]').waitFor({timeout:15000});assert.match(await city.locator('[data-guide-navigation-arrival]').getAttribute('aria-label'),/Nimbasa Gate/);
+  for(const bad of ['nimbasa-reciprocal','nimbasa-ambiguous']){
+   invalid=bad;north=await northGate();await north.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await north.locator('[data-guide-advisory-gate-departure],#guideReferenceCorridor').count(),0);
+   city=await northGate(true);await city.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await city.locator('[data-guide-navigation-arrival],#guideReferenceCorridor').count(),0);
+  }
+  invalid=null;console.log(width,'Route 4 Cheren passage through north Nimbasa gate and scoped city arrival, stale/ambiguous chain suppressed PASS');
+  city=await northGate(true);
+  await city.locator('[data-guide-temporary-story-npc]').first().waitFor({timeout:15000});
+  assert.equal(await city.locator('[data-guide-temporary-story-npc]').count(),3);
+  assert.match(await city.locator('[data-guide-scene-group-preview]').innerText(),/one required Grunt battle/);
+  assert.equal(await city.locator('[data-guide-navigation-arrival]').count(),1);assert.equal(await city.locator('#guideReferenceCorridor').count(),0);
+  async function rescueGift(ordinary=false){
+   current=nimbasa;const url=new URL('/unova-local-review.html',origin);
+   const params=ordinary?{region:'Unova',area:'Nimbasa City',map:'1'}:{region:'Unova',area:'Nimbasa City',guide:'1',goal:JSON.stringify(['unova:nimbasa-city','items','bike'])};
+   for(const [k,v] of Object.entries(params))url.searchParams.set(k,v);
+   await page.goto(origin+'/synthetic-mmo-room-battle-host.html',{waitUntil:'domcontentloaded'});await page.locator('iframe').evaluate((f,src)=>f.src=src,url.href);return page.frameLocator('iframe');
+  }
+  const giftScene=await rescueGift();await giftScene.locator('[data-guide-temporary-story-npc]').waitFor({timeout:15000});assert.equal(await giftScene.locator('[data-guide-temporary-story-npc]').count(),1);assert.match(await giftScene.locator('[data-guide-temporary-story-npc]').getAttribute('aria-label'),/Day-Care Man/);assert.match(await giftScene.locator('[data-guide-scene-group-preview]').innerText(),/after the battle/);
+  invalid='rescue-stale';const staleScene=await northGate(true);await staleScene.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await staleScene.locator('[data-guide-temporary-story-npc]').count(),0);invalid=null;
+  const ordinary=await rescueGift(true);await ordinary.locator('#hostedAreaViewport canvas').waitFor({state:'visible',timeout:15000});assert.equal(await ordinary.locator('[data-guide-temporary-story-npc]').count(),0);
+  console.log(width,'Nimbasa rescue original group, sole Bicycle giver, stale suppression and ordinary Map unchanged PASS');
+  async function westGate(arrival=false){
+   current=nimbasa;const u=new URL('/unova-local-review.html',origin);
+   const args=arrival?{region:'Unova',area:'Route 5',guide:'1',goal:JSON.stringify(['unova:route-5','trainers','npc:unova:route-5:rival-cheren']),arrivalFrom:'Nimbasa Gate',arrivalGoal:JSON.stringify(['unova:nimbasa-city','exits','handoff:unova:route-5']),navigationArrival:'1'}:{region:'Unova',area:'Nimbasa City',guide:'1',nextExit:'Route 5',advisoryGateDeparture:'nimbasa-west',hasPrior:'1',departureGoal:JSON.stringify(['unova:nimbasa-city','trainers','npc:unova:nimbasa-city:gym-leader-elesa'])};
+   for(const [k,v] of Object.entries(args))u.searchParams.set(k,v);
+   await page.goto(origin+'/synthetic-mmo-room-battle-host.html',{waitUntil:'domcontentloaded'});await page.locator('iframe').evaluate((f,src)=>f.src=src,u.href);return page.frameLocator('iframe');
+  }
+  let west=await westGate();await west.locator('[data-guide-doorway-approach]').waitFor({timeout:15000});await west.locator('[data-connection-pin="63:0"]').click();
+  await west.locator('[data-guide-advisory-gate-departure]').waitFor({timeout:15000});assert.match(await west.locator('[data-guide-advisory-gate-departure]').getAttribute('aria-label'),/Nimbasa Gate/);
+  assert.equal(await west.locator('[data-guide-advisory-gate-start]').count(),1);assert.equal(await west.locator('#guideReferenceCorridor').count(),0);
+  await west.locator('[data-connection-pin="62:9"]').click();await west.locator('[data-guide-advisory-gate-departure]').waitFor({timeout:15000});assert.match(await west.locator('[data-guide-advisory-gate-departure]').getAttribute('aria-label'),/Route 5/);
+  assert.equal(await west.locator('[data-guide-advisory-gate-start]').count(),1);assert.equal(await west.locator('#guideReferenceCorridor').count(),0);
+  let route5=await westGate(true);await route5.locator('[data-guide-navigation-arrival]').waitFor({timeout:15000});await route5.locator('[data-guide-objective-pin]').waitFor({timeout:15000});assert.equal(await route5.locator('#guideReferenceCorridor').count(),0);
+  for(const bad of ['west-reciprocal','west-ambiguous']){
+   invalid=bad;west=await westGate();await west.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await west.locator('[data-guide-advisory-gate-departure],[data-guide-doorway-approach],#guideReferenceCorridor').count(),0);
+   assert.match(await west.locator('#mapGuideFloor').inputValue(),/^1$/,'bad route keeps last Gym room');
+   route5=await westGate(true);await route5.locator('[data-guide-objective-pin]').waitFor({timeout:15000});assert.equal(await route5.locator('[data-guide-navigation-arrival],#guideReferenceCorridor').count(),0);
+  }
+  invalid=null;console.log(width,'Elesa gym to northwest gate to Route 5, exact scoped arrival and stale suppression PASS');
+
+
 
 
   const opelucid={region:'Unova',area:'Opelucid City',routeId:'unova:opelucid-city',label:'Outdoor map',view:{zone:120,matrix:'0',w:2,h:2,cells:[{x:0,y:0,size:1},{x:0,y:1,size:1},{x:1,y:0,size:1},{x:1,y:1,size:1}],anchors:[]}};

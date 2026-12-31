@@ -294,9 +294,12 @@ async function loadGuideTargets(region,area,signal){
    return {directExit:true,...(prior&&gate.unovaDirectDeparture(area,exit,priorKey,ref,prior)?{gateDeparture:prior,hasPrior:true}:{}),...(exitContext||{})};
   }
   if(q.has('advisoryGateDeparture')){
-   if(!ordinaryDeparture||q.getAll('advisoryGateDeparture').length!==1||q.get('advisoryGateDeparture')!=='1'||area!=='Castelia Gate'||exit!=='Route 4'||ref.area!=='Castelia City'||ref.requestedArea!==area||ref.routeId!=='unova:castelia-city'||exitPriorKey!==JSON.stringify([ref.routeId,'trainers','npc:unova:castelia-city:rival-bianca'])||departureArea)return null;
-   const prior=card.guideObjectiveDescriptor(ref,exitPriorKey);
-   return prior?.roomOnly===true&&prior.id==='castelia-bianca-gate'&&prior.section==='51'?{exitPrior:prior,hasPrior:true,advisoryGateDeparture:true}:null;
+   if(!ordinaryDeparture||q.getAll('advisoryGateDeparture').length!==1||departureArea)return null;
+   const gateKind=q.get('advisoryGateDeparture'),prior=card.guideObjectiveDescriptor(ref,exitPriorKey);
+   if(gateKind==='1'&&area==='Castelia Gate'&&exit==='Route 4'&&ref.area==='Castelia City'&&ref.requestedArea===area&&ref.routeId==='unova:castelia-city'&&exitPriorKey===JSON.stringify([ref.routeId,'trainers','npc:unova:castelia-city:rival-bianca'])&&prior?.roomOnly===true&&prior.id==='castelia-bianca-gate'&&prior.section==='51')return {exitPrior:prior,hasPrior:true,advisoryGateDeparture:true};
+   if(gateKind==='nimbasa'&&area==='Route 4'&&exit==='Nimbasa City'&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='unova:route-4'&&exitPriorKey===JSON.stringify([ref.routeId,'trainers','npc:unova:route-4:rival-cheren'])&&prior?.id==='npc:unova:route-4:rival-cheren'&&prior.section==='326'&&prior.key==='326:actor:11'&&prior.script===5)return {exitPrior:prior,hasPrior:true,advisoryGateDeparture:'nimbasa'};
+   if(gateKind==='nimbasa-west'&&area==='Nimbasa City'&&exit==='Route 5'&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='unova:nimbasa-city'&&exitPriorKey===JSON.stringify([ref.routeId,'trainers','npc:unova:nimbasa-city:gym-leader-elesa'])&&prior?.id==='npc:unova:nimbasa-city:gym-leader-elesa'&&prior.section==='63'&&prior.key==='63:actor:5'&&prior.script===1)return {exitPrior:prior,hasPrior:true,advisoryGateDeparture:'nimbasa-west'};
+   return null;
   }
   if(ordinaryDeparture)return await resolveExitPrior();
   if(departure){
@@ -364,9 +367,12 @@ async function loadGuideTargets(region,area,signal){
   const source=q.get('arrivalFrom'),arrivalKey=q.get('arrivalGoal'),parsed=card.parseGuideObjective(arrivalKey);
   if(!targets.hasPrior&&!targets.prior&&q.get('navigationArrival')==='1'&&q.getAll('navigationArrival').length===1&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&parsed[2]==='handoff:'+ref.routeId&&['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)){
    try{
-    const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area:source}):'/api/map-npc-references?'+new URLSearchParams({region,area:source});
+    const nimbasaAlias=region==='Unova'&&source==='Nimbasa Gate'&&area==='Nimbasa City'&&parsed[0]==='unova:route-4'&&ref.routeId==='unova:nimbasa-city';
+    const westAlias=region==='Unova'&&source==='Nimbasa Gate'&&area==='Route 5'&&parsed[0]==='unova:nimbasa-city'&&ref.routeId==='unova:route-5';
+    const referenceSource=nimbasaAlias?'Route 4':westAlias?'Nimbasa City':source;
+    const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area:referenceSource}):'/api/map-npc-references?'+new URLSearchParams({region,area:referenceSource});
     const r=await fetch(endpoint,{credentials:'same-origin',redirect:'error',signal});
-    if(r.ok){const previous=await readHostedCatalog(r);if(previous.region===region&&previous.routeId===parsed[0]&&(previous.area===source||previous.requestedArea===source))targets.navigationArrival=source;}
+    if(r.ok){const previous=await readHostedCatalog(r);if(previous.region===region&&previous.routeId===parsed[0]&&(previous.area===referenceSource||previous.requestedArea===referenceSource)&&(!(nimbasaAlias||westAlias)||previous.area===referenceSource&&previous.requestedArea===referenceSource))targets.navigationArrival=source;}
    }catch{/* No unverified arrival origin. */}
   }
   if(region==='Unova'&&!targets.hasPrior&&!targets.prior){
@@ -1021,9 +1027,46 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  // still match the approved catalog, including their entire door footprint.
  function reviewedGuideGate(catalog,from,to){return window.V5GuideArrivalReferences?.reviewedGuideGate(catalog,from,to)||null;}
  function reviewedGuideDirect(catalog,from,to){return window.V5GuideArrivalReferences?.reviewedGuideDirect(catalog,from,to)||null;}
+ // Route 4 → Nimbasa was observed through the Nimbasa Gate in the
+ // user's source review (Dec 03 clip A, reverse direction); section 90
+ // is the source-linked north gate, not the separate east gate (92).
+ // Require two actual reciprocal native portals in the current catalog.
+ const nimbasaGateMemo=new Map();
+ function reviewedNimbasaGate(west=false){
+  if(nimbasaGateMemo.has(west))return nimbasaGateMemo.get(west);
+  const compute=()=>{
+   if(catalog.version!=='v122')return null;
+   const exact=(name,zone,matrix)=>{const areas=catalog.areas.filter(x=>x.name===name),a=areas[0];if(areas.length!==1)return null;const views=a.views.filter(x=>x.kind==='native'&&x.zone===zone&&(x.matrix??null)===matrix);return views.length===1?{area:a,v:views[0]}:null;};
+   const source=west?exact('Nimbasa City',62,'0'):exact('Route 4',326,'0'),dest=west?exact('Route 5',329,'0'):exact('Nimbasa City',62,'0');
+   const gates=catalog.areas.filter(a=>a.name==='Nimbasa Gate');
+   if(!source||!dest||gates.length!==1)return null;
+   const gateArea=gates[0],gateViews=gateArea.views.filter(v=>v.kind==='native'&&v.matrix==null&&(west?![90,92].includes(v.zone):v.zone===90));
+   const strict=(m,v)=>m&&!m.referenceMapOnly&&m.reciprocal!==false&&(!m.requires||Array.isArray(m.requires)&&!m.requires.length)&&[m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5)&&v.cells.some(c=>m.x>=c.x&&m.x<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size)&&v.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length===1;
+   const outgoing=(area,other,zone=null)=>area.views.flatMap(v=>(v.markers||[]).filter(m=>m.type==='warp'&&m.destination?.name===other.name&&(zone==null||m.destination?.zone===zone)));
+   if(outgoing(source.area,dest.area).length||outgoing(dest.area,source.area).length)return null;
+   const chains=[];
+   for(const v of gateViews){
+    if(gateArea.views.filter(x=>x.zone===v.zone&&x.matrix==null).length!==1)continue;
+    const a=meshPortalPair(source.area,source.v,v,gateArea),b=meshPortalPair(gateArea,v,dest.v,dest.area);
+    if(!a||!b||a[1]===b[0]||a[1].key===b[0].key||!strict(a[0],source.v)||!strict(a[1],v)||!strict(b[0],v)||!strict(b[1],dest.v))continue;
+    if(!west&&(b[0].key!=='90:0'||b[1].key!=='62:0'))continue;
+    if(outgoing(source.area,gateArea,v.zone).length!==1||outgoing(dest.area,gateArea,v.zone).length!==1||v.markers.filter(m=>m.type==='warp'&&m.destination?.name===source.area.name).length!==1||v.markers.filter(m=>m.type==='warp'&&m.destination?.name===dest.area.name).length!==1)continue;
+    // The route-side gate must be unambiguous even if another floor has
+    // an additional malformed or competing native portal.
+    if(west?outgoing(dest.area,gateArea).length!==1||outgoing(gateArea,dest.area).length!==1:outgoing(source.area,gateArea).length!==1||outgoing(gateArea,source.area).length!==1)continue;
+    chains.push({first:{...source,m:a[0]},entry:{area:gateArea,v,m:a[1]},second:{area:gateArea,v,m:b[0]},destination:{...dest,m:b[1]}});
+   }
+   return chains.length===1?chains[0]:null;
+  };
+  const chain=compute();nimbasaGateMemo.set(west,chain);return chain;
+ }
+
  function guideExitMarks(a,v){
   if(!guideLayer||v?.kind!=='native')return [];
   if(guideQuery?.has('advisoryGateDeparture')){
+   if(['nimbasa','nimbasa-west'].includes(guideTargets?.advisoryGateDeparture)){
+    const g=reviewedNimbasaGate(guideTargets.advisoryGateDeparture==='nimbasa-west');return g?[g.first,g.second].filter(r=>r.area===a&&r.v===v).map(r=>r.m):[];
+   }
    if(!guideTargets?.advisoryGateDeparture||guideFrom!=='Castelia Gate'||guideTo!=='Route 4'||catalog.version!=='v122'||a?.name!==guideFrom||v.zone!==51||window.V5MapNpcCard?.unovaGuideRoomIndex?.(guideTargets.exitPrior,a.views,catalog.version)!==a.views.indexOf(v))return [];
    const gates=catalog.areas.filter(x=>x.name===guideFrom),destinations=catalog.areas.filter(x=>x.name===guideTo);
    if(gates.length!==1||gates[0]!==a||destinations.length!==1)return [];
@@ -1134,6 +1177,12 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  function guideEntryIndex(a){
   const approach=doorwayApproach(a);
   if(approach?.from.area===a)return approach.rooms[0].i;
+  // Do not jump to the town gate when the actual last Gym room is known
+  // but its exit sequence lacks reciprocal proof.
+  if(guideTargets?.advisoryGateDeparture==='nimbasa-west'&&a.name==='Nimbasa City'){
+   const rooms=a.views.flatMap((v,i)=>v.kind==='native'&&v.zone===63&&window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.exitPrior,v.zone,v.markers||[])?[i]:[]);
+   if(rooms.length===1)return rooms[0];
+  }
   const arrival=navigationArrival(a);if(arrival)return arrival.i;
   if(guideApproach&&guideApproach!=='mom'){
    const found=a.views.flatMap((v,i)=>approachMarks(a,v).length===1?[i]:[]);
@@ -1270,6 +1319,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const compute=()=>{
    const from=guideTargets?.navigationArrival;
    if(!from||guideTargets.hasPrior||guideTargets.prior||guideTargets.lookupOnly||guideApproach||guideTo||a?.name!==guideFrom||catalog.version!=='v122')return null;
+   if(from==='Nimbasa Gate'){
+    const g=a.name==='Nimbasa City'?reviewedNimbasaGate():a.name==='Route 5'?reviewedNimbasaGate(true):null;
+    return g?.destination.area===a?{area:a,i:a.views.indexOf(g.destination.v),v:g.destination.v,marker:g.destination.m}:null;
+   }
    const sources=catalog.areas.filter(x=>x.name===from),destinations=catalog.areas.filter(x=>x.name===a.name);
    if(sources.length!==1||destinations.length!==1||destinations[0]!==a)return null;
    const marker=(m,v,target)=>{
@@ -1442,7 +1495,15 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    if(!guideApproach)return;
   }
   const hits=guideApproach?approachMarks(area,v):guideExitMarks(area,v);
-  if(hits.length!==1)return;
+  if(hits.length!==1)return guideTargets?.advisoryGateDeparture==='nimbasa-west'&&area?.name==='Nimbasa City'&&v.zone===63?'Leave the Gym before heading to the northwest gate. Exact walking route unavailable.':undefined;
+  if(['nimbasa','nimbasa-west'].includes(guideTargets?.advisoryGateDeparture)){
+   const west=guideTargets.advisoryGateDeparture==='nimbasa-west',gate=reviewedNimbasaGate(west),m=hits[0],inside=gate?.entry.v===v&&gate.entry.area===area;
+   const start=inside?gate.entry.m:approachRoom?.entry||window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.exitPrior,v.zone,v.markers||[]),walk=meshSegment(v,start,m);
+   if(walk)drawReferenceCorridor(walk,v);
+   else if(start&&start!==m){const entry=el('div','',guideLayer);entry.dataset.guideAdvisoryGateStart='';entry.setAttribute('role','img');entry.setAttribute('aria-label',inside?'Original gate entrance; exact walking route unverified':'Original previous objective or doorway reference; current position and walking route unverified');entry.style.background='transparent';entry.style.border='2px solid #ffdc75';entry.style.left=start.x/v.w*100+'%';entry.style.top=start.y/v.h*100+'%';}
+   const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideAdvisoryGateDeparture='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original exit towards '+m.destination.name+'; current access and walking route unverified');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+   return (west?(inside?'Continue through the northwest gate to Route 5.':'After Elesa, use the northwest gate towards Route 5.'):(inside?'Continue through the north gate to Nimbasa City.':'After Cheren, use the northern gate towards Nimbasa City.'))+' Current access and exact walking route are unverified.';
+  }
   if(guideTargets?.advisoryGateDeparture){
    const m=hits[0],pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideAdvisoryGateDeparture='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original gate exit towards Route 4; current access and walking route unverified');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
    return 'After Bianca, use the gate exit towards Route 4. Current access and exact walking route are unverified.';
@@ -1616,12 +1677,15 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    guideTargets.openingScene.map(d=>window.V5MapNpcCard?.guideObjectiveMarker?.(d,v.zone,v.markers||[])).filter(Boolean):[];
   const sceneActors=!failures&&area?.name===guideFrom?window.V5MapNpcCard?.unovaRoomAppearanceActors?.(guideTargets?.goal,guideTargets?.roomAppearances,area.views,v,catalog.version)||[]:[];
   if(openingRivals.length===2)sceneActors.push(...openingRivals);
-  const sceneActorSet=new Set(sceneActors);
+  const rescueScene=!failures&&guideEmbed&&!guideTargets?.lookupOnly&&area?.name===guideFrom?window.V5MapNpcCard?.nimbasaRescueSceneActors?.(guideTargets?.goal,area,v,catalog.version):null;
+  if(rescueScene?.active.length)sceneActors.push(...rescueScene.active);
+  const sceneActorSet=new Set(sceneActors),rescueStaging=new Set(rescueScene?.all||[]);
+
   const movingAppearance=!failures&&guideEmbed&&!guideTargets?.lookupOnly&&area?.name===guideFrom?window.V5MapNpcCard?.movingStoryAppearance?.(guideTargets?.goal,area,v,catalog):null;
 
   const hasSprite=m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000;
 
-  const markerRows=(v.markers||[]).filter(m=>!sceneActorSet.has(m)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&
+  const markerRows=(v.markers||[]).filter(m=>(!sceneActorSet.has(m)&&!rescueStaging.has(m)||rescueScene&&m===goalMarker)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&
    (m===goalMarker||(itemKind(m)?itemsLayer.checked:(!m.conditional||conditional.checked||(!guideEmbed&&m.referenceCandidate===true))&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:(m.type==='warp'||m.type==='adjacent')?warps.checked&&!!resolveConnection(m):landmarks.checked))));
   const sprites=new Map();
   await Promise.all([...new Set([...markerRows,...sceneActors].filter(hasSprite).map(m=>m.sprite).concat(movingAppearance?[movingAppearance.sprite]:[]))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>{onImageError();resolve()};im.src=imageUrl(s)})));
@@ -1644,7 +1708,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   let temporaryCount=0;
   const continuedScene=guideTargets?.goal?.kind==='rooms'&&guideTargets?.prior?.kind==='rooms'&&guideTargets.goal.routeId===guideTargets.prior.routeId&&guideTargets.goal.id===guideTargets.prior.id&&guideTargets.goal.section===guideTargets.prior.section;
   if(guideEmbed&&!guideTargets?.lookupOnly&&guideLayer){
-   const activeScene=!continuedScene&&(guideLayer.hasAttribute('data-guide-room-reference')||openingRivals.length===2)?sceneActors:[];
+   const activeScene=!continuedScene&&(guideLayer.hasAttribute('data-guide-room-reference')||openingRivals.length===2||rescueScene?.active.length)?sceneActors:[];
    const direct=goalMarker?.type==='actor'&&goalMarker.referenceCandidate===true&&(goalMarker.conditional||goalMarker.referenceMapOnly)&&markerRows.includes(goalMarker)?goalMarker:null;
    const placements=window.V5MapNpcCard?.temporaryStoryActorPlacements?.([...activeScene,...(direct?[direct]:[])],v,'Unova')||[];
    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
@@ -1686,10 +1750,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const unique=new Map();
    for(const actor of sceneActors)if(hasSprite(actor)&&sprites.has(actor.sprite)&&!unique.has(actor.sprite))unique.set(actor.sprite,sprites.get(actor.sprite));
    if(unique.size){
-    for(const im of [...unique.values()].slice(0,3)){
-     im.alt=(guideTargets.roomAppearances?.label||'Nuvema opening rivals')+' · original appearance reference';im.dataset.guideSceneAppearance='';im.style.cssText='object-fit:contain;width:30px;height:38px;flex:none;image-rendering:pixelated';appearanceStrip.append(im);
+    for(const [sprite,im] of [...unique.entries()].slice(0,3)){
+     im.alt=(rescueScene?.note?sceneActors.find(actor=>actor.sprite===sprite)?.label||'Nimbasa rescue scene':guideTargets.roomAppearances?.label||'Nuvema opening rivals')+' · original appearance reference';im.dataset.guideSceneAppearance='';im.style.cssText='object-fit:contain;width:30px;height:38px;flex:none;image-rendering:pixelated';appearanceStrip.append(im);
     }
-    const note=el('small',temporaryCount?'Temporary story NPCs · original scene positions, current position unverified':continuedScene?'Continue encounter · remaining NPC positions unverified':'Original appearance examples · position unverified',appearanceStrip);note.style.cssText='font-size:11px;line-height:1.2;min-width:0';
+    const note=el('small',rescueScene?.note|| (temporaryCount?'Temporary story NPCs · original scene positions, current position unverified':continuedScene?'Continue encounter · remaining NPC positions unverified':'Original appearance examples · position unverified'),appearanceStrip);note.style.cssText='font-size:11px;line-height:1.2;min-width:0';
     appearanceStrip.hidden=false;viewport.dataset.scenePreview='';scale();
 
    }

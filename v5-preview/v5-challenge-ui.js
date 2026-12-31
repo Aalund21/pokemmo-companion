@@ -743,10 +743,10 @@ function activeGuide(r,run,o,ctx,q,g){
   if(event?.id==='nuvema-dex')mapQuery.set('room','lab');
   if(['nuvema-bianca-house','nuvema-cheren-lab'].includes(event?.id))mapQuery.set('approach',event.id==='nuvema-bianca-house'?'bianca-house':'lab');
  }
- const casteliaDeparture=prior.length===1?C.guideCasteliaGateDeparture(r,target,prior[0]):null;
- if(casteliaDeparture){
-  mapQuery.set('area',casteliaDeparture.area);mapQuery.set('nextExit',casteliaDeparture.exit);
-  mapQuery.set('departureGoal',casteliaDeparture.goal);mapQuery.set('hasPrior','1');mapQuery.set('advisoryGateDeparture','1');
+ const casteliaDeparture=prior.length===1?C.guideCasteliaGateDeparture(r,target,prior[0]):null,nimbasaDeparture=prior.length===1?C.guideNimbasaGateDeparture(r,target,prior[0]):null,westDeparture=prior.length===1?C.guideNimbasaWestDeparture(r,target,prior[0]):null,advisoryDeparture=casteliaDeparture||nimbasaDeparture||westDeparture;
+ if(advisoryDeparture){
+  mapQuery.set('area',advisoryDeparture.area);mapQuery.set('nextExit',advisoryDeparture.exit);
+  mapQuery.set('departureGoal',advisoryDeparture.goal);mapQuery.set('hasPrior','1');mapQuery.set('advisoryGateDeparture',casteliaDeparture?'1':nimbasaDeparture?'nimbasa':'nimbasa-west');
  }
  if(r.region==='Unova'&&target?.handoff&&!target.advisoryHandoff){
   mapQuery.set('nextExit',target.handoff.name);
@@ -758,13 +758,13 @@ function activeGuide(r,run,o,ctx,q,g){
   }
  }
  const url='./unova-local-review.html?'+mapQuery;
- const map=(!mapLocation?.crossArea&&leg?.markup)||'<iframe title="'+esc((casteliaDeparture?.area||mapLocation?.area||r.name)+' area map')+'" src="'+esc(url)+'"></iframe>';
+ const map=(!mapLocation?.crossArea&&leg?.markup)||'<iframe title="'+esc((advisoryDeparture?.area||mapLocation?.area||r.name)+' area map')+'" src="'+esc(url)+'"></iframe>';
  const label=target?'Next: '+target.title:steps.length?'Listed steps complete':'No reviewed steps listed';
  // A flexible Full Completion run can page past an unfinished optional stop.
  // Opening a map does not clear any objective or change the highlighted target.
  const optionalKantoOrder=r.id==='kanto:cerulean-city'&&step?.handoff?.id==='kanto:route-24'||r.id==='kanto:pallet-town'&&step?.handoff?.id==='kanto:route-1';
  const exitPrior=prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
- const handoffEntry=step===target&&step?.handoff&&(!step.advisoryHandoff||casteliaDeparture)&&!step.travelHandoff?
+ const handoffEntry=step===target&&step?.handoff&&(!step.advisoryHandoff||advisoryDeparture)&&!step.travelHandoff?
   C.guideMapArrivalHint(run,r,step.handoff,exitPrior)||C.guideMapArrivalHint(run,r,step.handoff,C.guideMapStepKey(r,step))||
   C.guideMapNavigationHint(run,r,step.handoff,JSON.stringify([r.id,'exits','handoff:'+step.handoff.id])):null;
  const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion'||optionalKantoOrder)?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'"'+(handoffEntry?' data-guide-arrival="'+esc(handoffEntry.key)+'"':'')+'>Open '+esc(step.handoff.name)+'</button>':'';

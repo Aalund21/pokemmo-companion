@@ -696,9 +696,12 @@ function guideMapNavigationHint(run,source,dest,key,now=Date.now()){
  if(forward.length!==1||reverse.length!==1||!safe(forward[0])||!safe(reverse[0]))return null;
  const biancaKey=JSON.stringify([source.id,'trainers','npc:unova:castelia-city:rival-bianca']);
  const casteliaGate=guideCasteliaGateDeparture(source,{handoff:dest,advisoryHandoff:true},biancaKey);
- // This is an explicit player-selected navigation reference only. The
- // history validation below requires the actual latest Bianca victory.
- if(casteliaGate)return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,casteliaGate:true};
+ const cherenKey=JSON.stringify([source.id,'trainers','npc:unova:route-4:rival-cheren']);
+ const nimbasaGate=guideNimbasaGateDeparture(source,{handoff:dest,advisoryHandoff:true},cherenKey);
+ const elesaKey=JSON.stringify([source.id,'guide-action','nimbasa-bolt-badge']),westGate=guideNimbasaWestDeparture(source,{handoff:dest,advisoryHandoff:true},elesaKey);
+ // An explicit player-selected navigation reference only. History below
+ // requires the actual latest corresponding victory.
+ if(casteliaGate||nimbasaGate||westGate)return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,...(casteliaGate?{casteliaGate:true}:nimbasaGate?{nimbasaGate:true}:{nimbasaWest:true})};
  if(!Array.isArray(reverse[0].requires)||reverse[0].requires.length)return null;
  const nuvema=source.id==='unova:nuvema-town'&&dest.id==='unova:route-1'&&forward[0].direction==='north'&&forward[0].requires===null;
  if(!nuvema&&(!Array.isArray(forward[0].requires)||forward[0].requires.length))return null;
@@ -713,9 +716,9 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const lookup=id=>{const a=routes.filter(r=>r.id===id);return a.length===1?a[0]:null};
  if(hint?.runId===run.id&&hint.area===route.id&&validTime(hint)&&hint.at>=latest&&hint.at>boundary&&!events.some(x=>x.areaId===route.id&&x.at>=hint.at)){
   const source=lookup(hint.source),valid=guideMapArrivalHint(run,source,route,hint.key,hint.at)||(hint.navigationOnly===true?guideMapNavigationHint(run,source,route,hint.key,hint.at):null);
-  if(valid?.casteliaGate===true){
-   const bianca=JSON.stringify([source.id,'trainers','npc:unova:castelia-city:rival-bianca']),last=events.filter(x=>x.at===latest),mark=last[0];
-   if(hint.casteliaGate===true&&last.length===1&&latest>boundary&&mark.areaId===source.id&&mark.objective===bianca&&mark.kind==='trainer-victory'&&mark.source==='manual-reviewed-observation'&&label(mark.evidence))return {fromArea:'Castelia Gate',key:valid.key,navigationOnly:true};
+  if(valid?.casteliaGate===true||valid?.nimbasaGate===true||valid?.nimbasaWest===true){
+   const castelia=valid.casteliaGate===true,west=valid.nimbasaWest===true,objective=JSON.stringify([source.id,west?'guide-action':'trainers',west?'nimbasa-bolt-badge':castelia?'npc:unova:castelia-city:rival-bianca':'npc:unova:route-4:rival-cheren']),last=events.filter(x=>x.at===latest),mark=last[0];
+   if(hint[castelia?'casteliaGate':west?'nimbasaWest':'nimbasaGate']===true&&last.length===1&&latest>boundary&&mark.areaId===source.id&&mark.objective===objective&&mark.kind===(west?'story-action':'trainer-victory')&&mark.source==='manual-reviewed-observation'&&label(mark.evidence))return {fromArea:castelia?'Castelia Gate':'Nimbasa Gate',key:valid.key,navigationOnly:true};
    return null;
   }
   if(valid)return {fromArea:source.name,key:valid.key,...(valid.navigationOnly?{navigationOnly:true}:{})};
@@ -795,6 +798,28 @@ function guideCasteliaGateDeparture(route,target,priorKey){
  if(route?.id!=='unova:castelia-city'||route.region!=='Unova'||route.name!=='Castelia City'||!target||target.done||target.action||target.travelHandoff||target.advisoryHandoff!==true||dest?.id!=='unova:route-4'||dest.region!=='Unova'||dest.name!=='Route 4'||priorKey!==JSON.stringify([route.id,'trainers','npc:unova:castelia-city:rival-bianca'])||scene?.area!=='Castelia Gate')return null;
  const edge=(a,b,direction)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region),e=rows[0];return rows.length===1&&e.direction===direction&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay;};
  return edge(route,dest,'north')&&edge(dest,route,'south')?{area:scene.area,goal:scene.goal,exit:dest.name}:null;
+}
+// The reviewed Route 4 storyline sends Cheren's player north through
+// Nimbasa Gate. Keep the connection advisory (requirements are unknown).
+function guideNimbasaGateDeparture(route,target,priorKey){
+ const dest=target?.handoff,key=JSON.stringify(['unova:route-4','trainers','npc:unova:route-4:rival-cheren']);
+ if(route?.id!=='unova:route-4'||route.region!=='Unova'||route.name!=='Route 4'||!target||target.done||target.action||target.travelHandoff||target.advisoryHandoff!==true||dest?.id!=='unova:nimbasa-city'||dest.region!=='Unova'||dest.name!=='Nimbasa City'||priorKey!==key)return null;
+ const trainers=(route.trainers||[]).filter(t=>t.id==='npc:unova:route-4:rival-cheren'),t=trainers[0];
+ if(trainers.length!==1||t.name!=='Rival Cheren'||t.rematchListed!==false||t.identityUnknown||t.stageUnresolved||t.reportedUnavailable)return null;
+ const edge=(a,b,direction)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region),e=rows[0];return rows.length===1&&e.direction===direction&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay;};
+ return edge(route,dest,'north')&&edge(dest,route,'south')?{area:route.name,goal:key,exit:dest.name}:null;
+}
+// The story guide explicitly sends players from Elesa's gym to the
+// northwest gate for Route 5. Native gate identity is independently
+// resolved by matching both portals, not by assuming a numbered floor.
+function guideNimbasaWestDeparture(route,target,priorKey){
+ const dest=target?.handoff,key=JSON.stringify(['unova:nimbasa-city','guide-action','nimbasa-bolt-badge']);
+ if(route?.id!=='unova:nimbasa-city'||route.region!=='Unova'||route.name!=='Nimbasa City'||!target||target.done||target.action||target.travelHandoff||target.advisoryHandoff!==true||dest?.id!=='unova:route-5'||dest.region!=='Unova'||dest.name!=='Route 5'||priorKey!==key||!guideActionTarget(route,key))return null;
+ const trainers=(route.trainers||[]).filter(t=>t.id==='npc:unova:nimbasa-city:gym-leader-elesa'),t=trainers[0];
+ if(trainers.length!==1||t.name!=='Gym Leader Elesa'||t.identityUnknown||t.stageUnresolved||t.reportedUnavailable)return null;
+ const edge=(a,b,direction)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region),e=rows[0];return rows.length===1&&e.direction===direction&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay;};
+ const goal=guideMapObjectiveKey(route,key);
+ return goal===JSON.stringify([route.id,'trainers','npc:unova:nimbasa-city:gym-leader-elesa'])&&edge(route,dest,'west')&&edge(dest,route,'east')?{area:route.name,goal,exit:dest.name}:null;
 }
 function guideMapPriorLocation(route,key){
  if(!route?.id||typeof key!=='string'||key.length>1000)return null;
@@ -2024,5 +2049,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideNimbasaGateDeparture,guideNimbasaWestDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
