@@ -335,6 +335,12 @@ async function loadGuideTargets(region,area,signal){
    const prior=card.guideObjectiveDescriptor(ref,priorKey);
    if(prior?.section==='4_3')return {goal:prior,prior,hasPrior:true,kantoLabDeparture:true};
   }
+  // Bill's ticket has a reviewed original room; the west road boundary
+  // is not a doorway. Start with the last completed cottage scene.
+  if(guideEmbed&&region==='Kanto'&&area==='Route 25'&&ref.region===region&&ref.area===area&&ref.routeId==='kanto:route-25'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-24'])&&priorKey===JSON.stringify([ref.routeId,'rooms','bill-ticket'])&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const prior=card.guideObjectiveDescriptor(ref,priorKey);
+   if(prior?.section==='30_0')return {goal:prior,prior,hasPrior:true,kantoBillDeparture:true};
+  }
   const destination=card.guideObjectiveDescriptor(ref,goal);
   if(!destination)return null;
   const targets={goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal')),hasPrior:q.get('hasPrior')==='1'||q.has('fromGoal'),roomAppearances:card.roomAppearanceRefs?.(ref,destination)||null};
@@ -444,7 +450,10 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoLabDeparture){
+  if(guideTargets?.kantoBillDeparture){
+   const portalJourney=await viewer.planKantoBillDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(portalJourney)guideTargets={...guideTargets,portalJourney};
+  }else if(guideTargets?.kantoLabDeparture){
    const portalJourney=await viewer.planKantoLabDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }else if(!guideTargets?.lookupOnly&&!guideTargets?.kantoLabRival&&guideTargets?.prior&&!guideTargets.priorDropArrival&&guideTargets.goal.kind!=='rooms'&&!variantSections){
@@ -462,7 +471,7 @@ async function openSelectiveRegion(name,target=null){
    const portalJourney=await viewer.planRegionalNavigationArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
-  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
+  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!guideTargets.kantoBillDeparture&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
    const portalJourney=await viewer.planGuideDoorwayApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }

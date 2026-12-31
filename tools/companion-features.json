@@ -157,6 +157,7 @@
     "description": "Adventure Guide walking routes, floor transitions and five-region story coverage",
     "sources": [
       "v5-preview/tests/kanto-lab-departure-fixtures.cjs",
+      "v5-preview/tests/kanto-bill-departure-fixtures.cjs",
       "v5-preview/tests/sinnoh-gym-approach-fixtures.cjs",
       "v5-preview/tests/kanto-lab-scene-fixtures.cjs",
       "v5-preview/tests/kanto-opening-fixtures.cjs",
@@ -197,6 +198,7 @@
     ],
     "tests": [
       "v5-preview/tests/kanto-lab-departure.test.cjs",
+      "v5-preview/tests/kanto-bill-departure.test.cjs",
       "v5-preview/tests/native-map-landmark-data.test.cjs",
       "v5-preview/tests/map-story-reference-data.test.cjs",
       "v5-preview/tests/sinnoh-gym-approach.test.cjs",
@@ -244,6 +246,7 @@
       "v5-preview/tests/guide-one-tap-browser.cjs",
       "v5-preview/tests/guide-one-tap-special-actions-browser.cjs",
       "v5-preview/tests/kanto-lab-departure-browser.cjs",
+      "v5-preview/tests/kanto-bill-departure-browser.cjs",
       "v5-preview/tests/sinnoh-gym-approach-browser.cjs",
       "v5-preview/tests/native-map-landmark-browser.cjs",
       "v5-preview/tests/kanto-lab-scene-browser.cjs",

@@ -626,6 +626,13 @@ function guideAdvisoryDoorKey(route,target){
 }
 function guideMapStepKey(route,target){
  if(!target||target.done)return null;
+ // Advisory road boundary after Bill: request the prior cottage map only.
+ // The viewer still requires the exact last confirmed ticket objective,
+ // reciprocal cottage doorway and compatible original boundary tiles.
+ if(route?.id==='kanto:route-25'&&route.region==='Kanto'&&route.name==='Route 25'&&target.advisoryHandoff===true&&!target.travelHandoff&&!target.action&&target.handoff?.id==='kanto:route-24'&&target.handoff.region==='Kanto'&&target.handoff.name==='Route 24'){
+  const exact=(rows,name,direction)=>{const a=(rows||[]).filter(x=>x.name===name);return a.length===1&&a[0].direction===direction&&a[0].requires===null&&!a[0].conditional&&!a[0].oneWay&&!a[0].referenceOnly};
+  if(exact(route.connections,'Route 24','west')&&exact(target.handoff.connections,'Route 25','east'))return JSON.stringify([route.id,'exits','handoff:kanto:route-24']);
+ }
  const advisoryDoor=guideAdvisoryDoorKey(route,target);if(advisoryDoor)return advisoryDoor;
  // Both alternatives are legitimate original reward balls; before the player
  // chooses, open their shared room rather than guessing which one to mark.
