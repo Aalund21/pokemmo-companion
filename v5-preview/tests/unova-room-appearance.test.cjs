@@ -38,11 +38,47 @@ test('Driftveil Bianca battle and separate Fly gift only reuse a reviewed origin
  const bedroom={zone:391,matrix:null,kind:'native',w:1,h:1,cells:[{x:0,y:0,size:1}],markers:[m]},home={name:'Nuvema Town',views:[bedroom]},catalog={version:'v122',areas:[area,home]};
  for(const id of ['mmo-unova-96','mmo-unova-gift-96-fly']){
   const d=Q.guideObjectiveDescriptor(ref,JSON.stringify([c.routeId,'rooms',id]));assert(d);
-  const appearance=Q.driftveilBiancaAppearance(d,area,view,catalog);assert.deepEqual(appearance,{sprite:134,label:'Bianca',source:raw.source});assert(!('x' in appearance||'y' in appearance));
-  for(const bad of [{script:9},{sprite:135},{label:'Other trainer'},{referenceSource:'unreviewed'},{x:10.5/32}]){bedroom.markers=[{...m,...bad}];assert.equal(Q.driftveilBiancaAppearance(d,area,view,catalog),null);}
-  bedroom.markers=[m,m];assert.equal(Q.driftveilBiancaAppearance(d,area,view,catalog),null);bedroom.markers=[m];
-  assert.equal(Q.driftveilBiancaAppearance(d,area,view,{...catalog,areas:[area,home,home]}),null);
-  assert.equal(Q.driftveilBiancaAppearance(d,area,view,{...catalog,version:'wrong'}),null);
-  assert.equal(Q.driftveilBiancaAppearance(d,area,{...view},catalog),null);
+  const appearance=Q.movingStoryAppearance(d,area,view,catalog);assert.deepEqual(appearance,{sprite:134,label:'Bianca',source:raw.source,note:id==='mmo-unova-96'?'Look for Bianca near the northwest Route 6 approach · exact position unverified':'Receive HM Fly from Bianca in the same encounter · exact position unverified'});assert(!('x' in appearance||'y' in appearance));
+  for(const bad of [{script:9},{sprite:135},{label:'Other trainer'},{referenceSource:'unreviewed'},{x:10.5/32}]){bedroom.markers=[{...m,...bad}];assert.equal(Q.movingStoryAppearance(d,area,view,catalog),null);}
+  bedroom.markers=[m,m];assert.equal(Q.movingStoryAppearance(d,area,view,catalog),null);bedroom.markers=[m];
+  assert.equal(Q.movingStoryAppearance(d,area,view,{...catalog,areas:[area,home,home]}),null);
+  assert.equal(Q.movingStoryAppearance(d,area,view,{...catalog,version:'wrong'}),null);
+  assert.equal(Q.movingStoryAppearance(d,area,{...view},catalog),null);
+ }
+});
+
+test('Castelia moving Bianca is appearance-only on the exact gate and not a general city marker',()=>{
+ const L=require('../beta-map-content-links.cjs'),R=require('./regional-room-appearance-fixtures.cjs');
+ const raw=L.records.find(r=>r.key==='391:actor:1'),m={key:raw.key,type:raw.type,script:raw.script,sprite:raw.sprite,x:9.5/32,y:2.5/32,...L.markerAnnotation(raw.area,raw.key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})};
+ const bedroom={zone:391,matrix:null,kind:'native',w:1,h:1,cells:[{x:0,y:0,size:1}],markers:[m]},home={name:'Nuvema Town',views:[bedroom]};
+ const anchors=[{key:'51:0',type:'warp',conditional:false,arrivalKey:'32:0',destination:{name:'Castelia City',zone:32}},{key:'51:1',type:'warp',conditional:false,arrivalKey:'326:1',destination:{name:'Route 4',zone:326}}];
+ const gate={zone:51,matrix:null,kind:'native',label:'Section 51',w:1,h:1,cells:[{x:0,y:0,size:1}],markers:anchors},area={name:'Castelia Gate',views:[gate]},catalog={version:'v122',areas:[area,home]};
+ const goal=Q.guideObjectiveDescriptor(R.read('Castelia Gate','Unova'),JSON.stringify(['unova:castelia-city','trainers','npc:unova:castelia-city:rival-bianca']));
+ assert(goal);assert.deepEqual(Q.movingStoryAppearance(goal,area,gate,catalog),{sprite:134,label:'Bianca',source:raw.source,note:'Look for Bianca in the gate toward Route 4 · exact position unverified'});
+ assert.equal(Q.guideObjectiveMarker(goal,goal.section,gate.markers),null);
+ for(const change of [{markers:[anchors[0]]},{markers:[...anchors,anchors[0]]},{zone:52},{label:'Wrong'}]){const v={...gate,...change},a={...area,views:[v]};assert.equal(Q.movingStoryAppearance(goal,a,v,{...catalog,areas:[a,home]}),null);}
+ assert.equal(Q.movingStoryAppearance({...goal,id:'wrong'},area,gate,catalog),null);
+ const city={...area,name:'Castelia City'};assert.equal(Q.movingStoryAppearance(goal,city,gate,{...catalog,areas:[city,home]}),null);
+ bedroom.markers=[{...m,sprite:135}];assert.equal(Q.movingStoryAppearance(goal,area,gate,catalog),null);
+});
+
+test('six additional mobile story encounters each reuse only their own original identity and current room',()=>{
+ const L=require('../beta-map-content-links.cjs'),M=require('./mmo-room-battle-fixtures.cjs'),R=require('./regional-room-appearance-fixtures.cjs');
+ const make=(key)=>{const raw=L.records.find(r=>r.key===key);return {key,type:raw.type,script:raw.script,sprite:raw.sprite,x:(raw.anchor[2]+.5)/32,y:(raw.anchor[3]+.5)/32,...L.markerAnnotation(raw.area,key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})};};
+ const home={name:'Nuvema Town',views:[[390,['390:actor:0']],[391,['391:actor:0','391:actor:1']],[396,['396:actor:0']]].map(([zone,keys])=>({zone,matrix:null,kind:'native',w:1,h:1,cells:[{x:0,y:0,size:1}],markers:keys.map(make)}))};
+ for(const [room,objective,key,label] of [
+  ['mmo-unova-319',null,'391:actor:1','Bianca'],
+  ['mmo-unova-319','mmo-unova-gift-319-mom-shoes','390:actor:0','Mom'],
+  ['mmo-unova-321',null,'391:actor:0','Cheren'],
+  ['mmo-unova-345',null,'391:actor:1','Bianca'],
+  ['mmo-unova-345','mmo-unova-gift-345-restore','391:actor:1','Bianca'],
+  ['mmo-unova-120','mmo-unova-gift-120-master','396:actor:0','Professor Juniper']
+ ]){
+  const c=M.cases.find(x=>x.room===room)||{area:'Opelucid City',routeId:'unova:opelucid-city',label:'Outdoor map',view:{zone:120,matrix:'0',w:2,h:2,cells:[{x:0,y:0,size:1},{x:0,y:1,size:1},{x:1,y:0,size:1},{x:1,y:1,size:1}],anchors:[]}};
+  const area={name:c.area,views:M.views(c)},view=area.views[0],ref=R.read(c.area,'Unova'),d=Q.guideObjectiveDescriptor(ref,JSON.stringify([c.routeId,'rooms',objective||c.room]));assert(d,room);
+  const current=home.views.find(v=>v.markers.some(m=>m.key===key)),marker=current.markers.find(m=>m.key===key),catalog={version:'v122',areas:[area,home]};
+  const appearance=Q.movingStoryAppearance(d,area,view,catalog);assert(appearance,room);assert.equal(appearance.label,label);assert.equal(appearance.sprite,marker.sprite);assert(!('x' in appearance||'y' in appearance));
+  const original=current.markers;current.markers=original.filter(m=>m!==marker);assert.equal(Q.movingStoryAppearance(d,area,view,catalog),null);current.markers=original;
+  assert.equal(Q.movingStoryAppearance(d,area,{...view},catalog),null);
  }
 });
