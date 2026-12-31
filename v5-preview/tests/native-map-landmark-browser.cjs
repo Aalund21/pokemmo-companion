@@ -14,7 +14,7 @@ const rows=[
    const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>r.request().url()==='http://fixture.local/'?r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'}):r.abort());
    await page.goto('http://fixture.local/');
-   for(const name of ['v5-native-map-landmark-data.js','v5-map-story-reference-data.js','v5-map-npc-card.js','v5-map-request.js','v5-guide-arrival-references.js','v5-incremental-map-viewer.js'])await page.addScriptTag({path:path.join(__dirname,'..',name)});
+   for(const name of ['v5-native-map-landmark-data.js','v5-map-story-reference-data.js','v5-map-crossing-reference-data.js','v5-map-npc-card.js','v5-map-request.js','v5-guide-arrival-references.js','v5-incremental-map-viewer.js'])await page.addScriptTag({path:path.join(__dirname,'..',name)});
    for(const [region,code,section,area,marker,title,bounds,unit,expected] of rows){
     await page.evaluate(({region,code,section,area,marker,bounds,unit})=>{
      window.landmarkView?.dispose();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:area},groups:{[area]:[section]},unit};
