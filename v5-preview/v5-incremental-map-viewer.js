@@ -1914,6 +1914,74 @@
   const moveService=centerMoveServiceReference(region,area);if(moveService)entries.push(moveService);
   return entries;
  }
+ // The documented story returns below are walks out of the same physical
+ // dungeon (not a scripted relocation like Mr. Fuji's rescue). If the
+ // reviewed door-chain planner cannot connect the last completed original
+ // scene to its verified exit, keep that exact prior floor visible instead.
+ // Source: PokeMMO five-region walkthrough topic 76529 (Sprout Tower,
+ // Granite Cave), Johto story guide Burned Tower basement, and topic 187806
+ // (Cave of Origin Wallace). A retained original floor is not player location.
+ const regionalDepartureOriginSpecs=Object.freeze({
+  'Johto|Sprout Tower|handoff:johto:violet-city':{section:'156',exit:'110',kind:'items',id:'flash',key:'o3',script:3},
+  'Johto|Burned Tower|handoff:johto:ecruteak-city':{section:'217',exit:'7',kind:'npcs',id:'interaction:johto:burned-tower:beasts-scene',count:3},
+  'Hoenn|Granite Cave|handoff:hoenn:route-106':{section:'24_10',exit:'24_7',kind:'items',id:'steel-wing',key:'object0',script:'unresolved'},
+  'Hoenn|Cave of Origin|handoff:hoenn:sootopolis-city':{section:'24_42',exit:'24_37',kind:'npcs',id:'interaction:hoenn:cave-of-origin:wallace-sky-pillar',key:'object0',script:'unresolved'}
+ });
+ function regionalDepartureOriginSpec(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.prior,spec=g&&regionalDepartureOriginSpecs[g.region+'|'+g.area+'|'+g.id];
+  if(!spec||codes[g.region]!==region||!validRelease(release)||targets.exitRelease!==release||g.kind!=='exits'||g.directHandoff!==true||g.section!==spec.exit||targets.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.leagueEntry||targets.portalJourney||targets.arrivalJourney||targets.entranceJourney||targets.priorDropArrival||!p||p.region!==g.region||p.area!==g.area||p.section!==spec.section||p.kind!==spec.kind||p.id!==spec.id||p.expected!=='interaction'||targets.originArea&&targets.originArea!==g.area||targets.originCanonicalArea&&targets.originCanonicalArea!==g.area)return null;
+  const a=referenceGroup(directory,p.section),b=referenceGroup(directory,g.section);
+  if(!a||!b||a.name!==g.area||b.name!==g.area||!a.ids.includes(g.section)||!b.ids.includes(p.section)||new Set(a.ids).size!==a.ids.length||directory.groups[a.name].filter(x=>String(x)===p.section).length!==1)return null;
+  if(spec.count?(!Array.isArray(p.sharedMembers)||p.sharedMembers.length!==spec.count||p.region!=='Johto'):p.key!==spec.key||p.script!==spec.script)return null;
+  return spec;
+ }
+ function regionalDepartureOriginProof(region,release,directory,targets,section,matcher=root.V5MapNpcCard?.guideObjectiveMarker,groupMatcher=root.V5MapNpcCard?.guideRegionalSceneGroupMarkers){
+  const spec=regionalDepartureOriginSpec(region,release,directory,targets);
+  const unit=directory.unit===1?1:32;
+  if(!spec||section?.complete_terrain!==true||!Array.isArray(section.markers)||!Array.isArray(section.cells)||!Array.isArray(section.bounds)||section.bounds.length!==4||section.bounds.some(n=>!Number.isSafeInteger(n))||section.bounds[2]<=section.bounds[0]||section.bounds[3]<=section.bounds[1])return null;
+  const candidates=spec.count?groupMatcher?.(targets.prior,spec.section,section.markers):[matcher?.(targets.prior,spec.section,section.markers)];
+  const covered=m=>m&&section.markers.includes(m)&&m.type==='object'&&typeof m.key==='string'&&section.markers.filter(x=>x.key===m.key).length===1&&Number.isSafeInteger(m.x)&&Number.isSafeInteger(m.z)&&m.x>=section.bounds[0]*unit&&m.z>=section.bounds[1]*unit&&m.x<section.bounds[2]*unit&&m.z<section.bounds[3]*unit&&section.cells.some(c=>m.x>=c.x*unit&&m.z>=c.z*unit&&m.x<(c.x+(c.w||1))*unit&&m.z<(c.z+(c.h||1))*unit);
+  if(!Array.isArray(candidates)||candidates.length!==(spec.count||1)||!candidates.every(covered)||new Set(candidates.map(m=>m.key)).size!==candidates.length)return null;
+  return {section:spec.section,roomOnly:!!spec.count,marker:spec.count?null:candidates[0]};
+ }
+ async function verifyRegionalDepartureOrigin({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,groupMatcher=root.V5MapNpcCard?.guideRegionalSceneGroupMarkers}){
+  const spec=regionalDepartureOriginSpec(region,release,directory,targets);
+  if(!spec||signal?.aborted)return null;
+  try{
+   const {section}=await client.section(region,spec.section,release,signal);
+   const proof=regionalDepartureOriginProof(region,release,directory,targets,section,matcher,groupMatcher);
+   return proof&&!signal?.aborted?{release,section:proof.section,roomOnly:proof.roomOnly,...(proof.marker?{key:proof.marker.key,x:proof.marker.x,z:proof.marker.z}:{})}:null;
+  }catch{return null}
+ }
+ // Source-linked Sinnoh story-only group appearances. The library helper
+ // can be Dawn or Lucas; the original Dawn staging sprite is labelled as
+ // such rather than assuming the player's version or current NPC position.
+ // The three captive Lake Pokémon are visual context for the existing
+ // release-switch objective, never separate fights, catches or marks.
+ const regionalDialogueSpecs=Object.freeze({
+  '40':{group:'Canalave Library',label:'Canalave Library · 3F',area:'Canalave City',
+   source:'https://pokemmo.shoutwiki.com/wiki/Canalave_City',
+   note:'Original library story scene · the professor’s assistant may be Dawn or Lucas; positions unverified.',
+   actors:[['o2',0,99,8,10,'Professor Rowan','interaction:sinnoh:canalave-city:rowan'],['o3',0,101,7,10,'Dawn','interaction:sinnoh:canalave-city:dawn-library'],['o4',0,148,2,3,'Barry','interaction:sinnoh:canalave-city:barry-library']]},
+  '494':{group:'Galactic HQ',label:'Galactic HQ · Control room',area:'Team Galactic HQ',
+   source:'https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/',
+   note:'Original containment scene · defeat Saturn, then use the release switch; no separate catches.',
+   switchKey:'b3',switchId:'interaction:sinnoh:team-galactic-hq:release-switch',
+   actors:[['o1',13,153,14,4,'Azelf (containment machine)','interaction:sinnoh:team-galactic-hq:captive-azelf'],['o2',12,152,2,4,'Mesprit (containment machine)','interaction:sinnoh:team-galactic-hq:captive-mesprit'],['o3',11,151,8,10,'Uxie (containment machine)','interaction:sinnoh:team-galactic-hq:captive-uxie']]}
+ });
+ function regionalDialogueSceneActors(directory,regionName,id,section,d,matcher=root.V5MapNpcCard?.guideObjectiveMarker,placements=root.V5MapNpcCard?.temporaryStoryActorPlacements){
+  const spec=regionalDialogueSpecs[id],g=referenceGroup(directory,id);
+  if(regionName!=='Sinnoh'||directory.unit!==32||!spec||directory.names[id]!==spec.label||g?.name!==spec.group||directory.groups[spec.group].filter(n=>String(n)===id).length!==1||section?.complete_terrain!==true||!Array.isArray(section.markers)||!matcher||!placements)return null;
+  const hits=spec.actors.map(([key,script,graphics,x,z,label,npcId])=>{
+   const m=matcher({section:id,key,script,expected:'interaction',id:npcId,kind:'npcs',area:spec.area,region:'Sinnoh'},id,section.markers);
+   return m&&m.type==='object'&&m.graphics===graphics&&m.x===x&&m.z===z&&m.referenceLabel===label&&m.referenceSource===spec.source&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceNpc===true?m:null;
+  });
+  const all=hits.filter(Boolean);
+  if(all.length!==spec.actors.length||placements(all,section,'Sinnoh',32).length!==all.length)return {all,active:[],note:''};
+  const selected=d?.region==='Sinnoh'&&d.area===spec.area&&d.section===id&&d.kind==='npcs'&&d.expected==='interaction'?matcher(d,id,section.markers):null;
+  const active=spec.switchId?d?.id===spec.switchId&&d.key===spec.switchKey&&d.script===10&&selected?.type==='background'&&selected.x===8&&selected.z===5&&selected.referenceSource===spec.source:all.includes(selected)&&spec.actors.some(([key,script,,,,,npcId])=>d.id===npcId&&d.key===key&&d.script===script);
+  return {all,active:active?all:[],note:active?spec.note:''};
+ }
  function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=null,onStale=()=>{},initial=null,guideTargets=null}){
   const region=codes[regionName];if(!region||!validRelease(release)||!dict(directory.names))throw Error('Invalid map preview');
   if(guideTargets?.goal?.kind==='rooms'&&(guideTargets.roomRelease!==release||guideRoomSection(directory,guideTargets.goal)!==guideTargets.goal.section))guideTargets=null;
@@ -2017,11 +2085,13 @@
   svg.style.cssText='display:block;width:100%;height:100%;touch-action:none;user-select:none;cursor:grab;image-rendering:pixelated';view.append(svg);
   const controls=el('div','',view);controls.style.cssText='position:absolute;top:9px;right:9px;display:flex;gap:5px;align-items:center';
   const minus=button('−',()=>scaleBy(1/1.6),controls),fit=button('Fit',()=>resetCamera(true),controls),plus=button('+',()=>scaleBy(1.6),controls);
+  const previousExitMap=button('Exit map',()=>{if(guideTargets?.goal?.kind==='exits')void open(guideTargets.goal.section)},controls);previousExitMap.hidden=true;previousExitMap.dataset.guidePreviousExitMap='';previousExitMap.style.minHeight='42px';
   for(const [b,name] of [[minus,'Zoom out'],[fit,'Fit map'],[plus,'Zoom in']]){b.setAttribute('aria-label',name);b.style.cssText='min-width:42px;min-height:42px;background:#142a38ef;box-shadow:0 1px 5px #08141e66'}
   const info=el('div','');info.style.cssText='margin:5px 0;font-size:14px';info.setAttribute('role','status');
   const links=el('div','');links.style.cssText='display:flex;gap:5px;flex-wrap:wrap';
   const retry=button('Retry visible terrain',()=>{retry.hidden=true;redraw(true)});retry.hidden=true;
   function guidePresentation(found){
+   if(!found){previousExitMap.hidden=true;delete view.dataset.guidePreviousRoom;}
    if(!guideTargets?.goal||guideTargets.lookupOnly)return;
    for(const node of [toolbar,searchPanel,title,componentPicker,explore,links]){
     if(found)node.dataset.guideHide='';else delete node.dataset.guideHide;
@@ -2225,6 +2295,8 @@
    // A directly selected objective still keeps its reviewed native marker.
    // The phase-specific filter is only presentation, not collision or routing.
    const selectedActor=activeGuide&&guideTargets.goal?.kind!=='rooms'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.goal,id,nativeMarkers):null;
+   const dialogueScene=activeGuide?regionalDialogueSceneActors(directory,regionName,id,s,guideTargets.goal):null;
+   if(dialogueScene)for(const actor of dialogueScene.all)stagedActors.add(actor);
    const lobbyWhitney=activeGuide?goldenrodLobbyWhitney(directory,regionName,id,nativeMarkers):null;
    const lobbyGuard=activeGuide?goldenrodLobbyActor(directory,regionName,id,nativeMarkers,'guard'):null;
    const lobbySilver=activeGuide?goldenrodLobbyActor(directory,regionName,id,nativeMarkers,'silver'):null;
@@ -2391,7 +2463,7 @@
      }
      // A directly matched conditional story actor is already rendered by
      // its original marker; mark it temporary without drawing a duplicate.
-     if(activeGuide&&!departing&&!exit&&goal.type==='object'&&goal.referenceCandidate===true&&(goal.conditional||goal.referenceMapOnly||goal.referenceSharedTilePhase||charmScene)){
+     if(activeGuide&&!dialogueScene?.active.length&&!departing&&!exit&&goal.type==='object'&&goal.referenceCandidate===true&&(goal.conditional||goal.referenceMapOnly||goal.referenceSharedTilePhase||charmScene)){
       const candidates=psyduckRequested?psyduckGroup:regionalGroupRequested?regionalGroup:[goal];
       const placements=root.V5MapNpcCard?.temporaryStoryActorPlacements?.(candidates,s,regionName,unit)||[];
       // A complete staged group is shown together, never a misleading
@@ -2415,6 +2487,31 @@
      else if(chainRoom?.destinationUnverified)info.textContent=chainRoom.storyMessage||'Steven is the marked original actor. Deliver the letter here; the exact current approach is unverified, so no walking line is drawn.';
      else if(guideTargets?.goal?.directionalExit==='east-route27')info.textContent='Eastern Route 27 cave mouth · original reciprocal door reference. Surf/Waterfall access and exact walking path unverified.';
      else if(journey?.partial&&(departing||arriving))info.textContent+=' Partial journey: '+(points?'other room’s walking segment unavailable.':'no supported walking segment on this floor.');
+    }
+   }
+   if(dialogueScene?.active.length&&goal&&!departing&&!exit){
+    const figures=root.V5MapNpcCard?.temporaryStoryActorPlacements?.(dialogueScene.active,s,regionName,unit)||[];
+    if(figures.length===dialogueScene.active.length){
+     for(const {actor:m,x:cx,y:cy} of figures){
+      const sp=spriteFor(m),label=m.referenceLabel==='Dawn'?'Professor’s assistant (original Dawn appearance; may be Lucas)':m.referenceLabel;
+      // The selected actor already has its native sprite and interaction.
+      // All other figures are non-clickable temporary original references.
+      const g=draw('g',{role:'img','aria-label':label+' · temporary original scene reference; current position unverified','pointer-events':'none','data-guide-temporary-story-npc':''});
+      if(m!==selectedActor&&sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:cx-sp.w/32,y:cy+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src,'pointer-events':'none'},g);
+      draw('ellipse',{cx,cy:cy+.18,rx:'.42',ry:'.18',fill:'none',stroke:'#87eac5','stroke-dasharray':'2 2','stroke-width':'1.5','vector-effect':'non-scaling-stroke'},g);
+     }
+     const note=el('small',dialogueScene.note,appearanceStrip);note.style.cssText='font-size:11px;line-height:1.2;min-width:0';appearanceStrip.hidden=false;view.dataset.scenePreview='';
+     if(doc.body?.classList.contains('guide-embed')){const top=Math.ceil(view.getBoundingClientRect().top);view.style.height='max(100px,calc(100dvh - '+Math.max(44,top+4)+'px))';}
+    }
+   }
+   const retained=guideTargets?.priorDepartureOrigin;
+   if(!goal&&!journey&&retained?.release===release&&retained.section===id&&!guideTargets.lookupOnly){
+    const proof=regionalDepartureOriginProof(region,release,directory,guideTargets,s);
+    if(proof&&proof.section===id&&proof.roomOnly===retained.roomOnly&&
+     (proof.roomOnly||proof.marker?.key===retained.key&&proof.marker.x===retained.x&&proof.marker.z===retained.z)){
+     guidePresentation(true);view.dataset.guidePreviousRoom='';previousExitMap.hidden=false;
+     if(proof.marker){const m=proof.marker;draw('circle',{id:'guideNextMapPin',cx:m.x-x*unit+.5,cy:m.z-z*unit+.5,r:'.35',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Last completed objective original reference; current position and next walking route unverified','data-guide-departure-origin':''});}
+     info.textContent='Last completed scene map retained. Use map connections to continue; exact next walking path unavailable. View the exit reference only when reached.';
     }
    }
    if(sceneRoom){
@@ -2580,6 +2677,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

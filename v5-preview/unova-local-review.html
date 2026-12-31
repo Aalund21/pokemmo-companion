@@ -440,9 +440,13 @@ async function openSelectiveRegion(name,target=null){
    const portalJourney=await viewer.planGuideDoorwayApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
+  if(guideTargets&&!guideTargets.lookupOnly&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.priorDropArrival){
+   const priorDepartureOrigin=await viewer.verifyRegionalDepartureOrigin({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(priorDepartureOrigin)guideTargets={...guideTargets,priorDepartureOrigin};
+  }
   if(!live()||signal.aborted)return;
   if(guideTargets?.lookupOnly&&variantSections){target={name:target?.name||guideTargets.goal.area,chooseSection:true};}
-  else if(guideTargets){const id=variantSections?(variantSections.includes(target?.id)&&target.release===release?target.id:variantSections[0]):guideTargets.portalJourney?.from||guideTargets.goal.section;target={name:directory.names[id],id,release};}
+  else if(guideTargets){const id=variantSections?(variantSections.includes(target?.id)&&target.release===release?target.id:variantSections[0]):guideTargets.portalJourney?.from||guideTargets.priorDepartureOrigin?.section||guideTargets.goal.section;target={name:directory.names[id],id,release};}
   selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
   selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,guideTargets,onBack:openHosted,onLegacy:()=>showPrivateRegion(name,originalLookupTarget||target),onStatus:message=>{if(sequence===next)status.textContent=message}});
   input.disabled=false;hosted.disabled=false;
