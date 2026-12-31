@@ -759,6 +759,15 @@ async function simpleGameWorkflow(page,origin){
  await markStep(/Team Plasma Grunt/);
  await markStep(/Insect Badge/);
  await markStep(/Bianca/);
+ const casteliaDeparture=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ // The actual bundled connection is advisory: no verified exit is inferred.
+ assert.match(await status.innerText(),/Reference map only/);assert.equal((await casteliaDeparture()).get('nextExit'),null);assert.equal((await casteliaDeparture()).get('departureArea'),null);
+ // Synthetic clear-access edge solely for testing the actual UI's already
+ // recorded Bianca prior. Never change the shipped route's unknown gate.
+ await page.evaluate(()=>{const edge=V5Routes.find(r=>r.id==='unova:castelia-city').connections.find(e=>e.name==='Route 4');if(edge.requires!==null)throw Error('Expected advisory fixture');edge.requires=[];rerender()});
+ const verifiedDeparture=await casteliaDeparture();assert.equal(verifiedDeparture.get('nextExit'),'Route 4');assert.equal(verifiedDeparture.get('departureArea'),'Castelia Gate');assert.equal(verifiedDeparture.get('departureGoal'),JSON.stringify(['unova:castelia-city','trainers','npc:unova:castelia-city:rival-bianca']));
+ await page.evaluate(()=>{V5Routes.find(r=>r.id==='unova:castelia-city').connections.find(e=>e.name==='Route 4').requires=null;rerender()});
+ assert.equal((await casteliaDeparture()).get('nextExit'),null);
  await openNext('Route 4');
  assert.equal(await nextArea('Nimbasa City').count(),0);
  await markStep(/Cheren/);
@@ -972,7 +981,10 @@ async function kantoCorridorWorkflow(page,origin){
  assert.equal(await steps.getByRole('button',{name:'Helix Fossil',exact:true}).count(),0);
  await open('Route 4');await open('Cerulean City');
  await mark(/Misty/);await open('Route 24');
- for(const name of [/Rival Gary/,/Bug Catcher Cale/,/Lass Ali/,/Youngster Timmy/,/Lass Reli/,/Camper Ethan/,/Team Rocket Grunt/])await mark(name);
+ await mark(/Rival Gary/);
+ const bridgePriorMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ assert.equal(bridgePriorMap.get('originArea'),'Cerulean City');assert.equal(bridgePriorMap.get('fromGoal'),JSON.stringify(['kanto:cerulean-city','rooms','route24-rival-scene']));assert.equal(bridgePriorMap.get('hasPrior'),'1');
+ for(const name of [/Bug Catcher Cale/,/Lass Ali/,/Youngster Timmy/,/Lass Reli/,/Camper Ethan/,/Team Rocket Grunt/])await mark(name);
  await open('Route 25');const billMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(billMap.get('goal'),JSON.stringify(['kanto:route-25','rooms','bill-ticket']));await mark(/S.S. Ticket/);await open('Route 24');await open('Cerulean City');await mark(/Team Rocket Grunt/);
  await open('Route 5');await open('Underground Route 5-6');await open('Route 6');await open('Vermilion City');
  assert.match(await status.innerText(),/Reference map only/);await open('S.S. Anne');
@@ -986,6 +998,8 @@ async function kantoCorridorWorkflow(page,origin){
  assert.equal(posterMap.searchParams.get('area'),'Celadon City');assert.equal(posterMap.searchParams.get('goal'),JSON.stringify(['kanto:celadon-city','npcs','interaction:kanto:celadon-city:game-corner-poster']));assert.equal(posterMap.searchParams.get('originArea'),'Rocket Game Corner');assert.equal(posterMap.searchParams.get('fromGoal'),JSON.stringify(['kanto:rocket-game-corner','trainers','npc:kanto:rocket-game-corner:team-rocket-grunt-1']));
  await main.getByRole('heading',{name:'Current area: Rocket Game Corner',exact:true}).waitFor();
  await mark(/Reveal Rocket Hideout stairs/);
+ const posterPriorMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ assert.equal(posterPriorMap.get('originArea'),'Celadon City');assert.equal(posterPriorMap.get('fromGoal'),JSON.stringify(['kanto:celadon-city','npcs','interaction:kanto:celadon-city:game-corner-poster']));
  await mark(/Lift Key/);await mark(/Giovanni/);await mark(/Silph Scope/);await open('Celadon City');
  await open('Route 7');await open('Underground Route 7-8');await open('Route 8');await open('Lavender Town');await open('Pokémon Tower');
  await mark(/Rival Gary/);await mark(/Resolve Pokémon Tower Marowak ghost/);

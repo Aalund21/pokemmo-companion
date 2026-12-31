@@ -71,3 +71,80 @@ test('ordinary arrival hints extend to source-backed canonical relationships in 
   assert.equal(C.guideMapNavigationHint(run,source,{...dest,connections:dest.connections.map(e=>e.name===source.name?{...e,requires:['Surf']}:e)},key,2),null);
  }
 });
+test('same canonical town can navigate between distinct original building groups via the verified outdoor group',async()=>{
+ const f=fixture(),{a,b,c,dir,sections,args,prior,goal}=f;
+ dir.groups={'Synthetic Annex':[a],'Synthetic Town':[b],'Synthetic Lab':[c]};
+ dir.names[a]='Synthetic Annex';dir.names[c]='Synthetic Lab';
+ const resolver=(_,n)=>['Synthetic Annex','Synthetic Lab'].includes(n)?'Synthetic Town':n;
+ Object.assign(sections[a].markers[1],{referenceCandidate:true,referenceKind:'item',itemRefId:'prior',nativeItemName:'Potion'});
+ Object.assign(sections[c].markers[1],{referenceCandidate:true,referenceKind:'item',itemRefId:'target',nativeItemName:'Antidote'});
+ const opts={...args,areaResolver:resolver,targets:{prior,goal,hasPrior:true}};
+ const p=await V.planGuideDoorwayApproach(opts);assert(p);assert.equal(p.from,a);assert.equal(p.to,c);
+ assert.deepEqual(p.rooms.map(r=>[r.section,r.entry?.key,r.exit?.key]),[[a,undefined,'d1'],[b,'r1','d2'],[c,'r2',undefined]]);assert(p.rooms.every(r=>r.walkSupported));
+ const fromAlias={...opts,targets:{...opts.targets,originArea:'Synthetic Annex',originCanonicalArea:'Synthetic Town'}};
+ assert.deepEqual((await V.planGuideDoorwayApproach(fromAlias)).rooms.map(r=>r.section),[a,b,c]);
+ assert.equal(await V.planGuideDoorwayApproach({...fromAlias,targets:{...fromAlias.targets,originArea:'Synthetic Lab'}}),null,'wrong physical source alias');
+ assert.equal(await V.planGuideDoorwayApproach({...opts,areaResolver:(_,n)=>n==='Synthetic Lab'?'Synthetic Town':n}),null,'source alias must independently match the canonical area');
+ sections[b].markers[1].conditional=true;assert.equal(await V.planGuideDoorwayApproach(opts),null,'no guessed gated crossing');
+ sections[b].markers[1].conditional=false;dir.groups['Other town']=[b];assert.equal(await V.planGuideDoorwayApproach(opts),null,'competing outdoor membership cannot create a route');
+ delete dir.groups['Other town'];dir.groups['Synthetic Town']=[b,'bad-key'];assert.equal(await V.planGuideDoorwayApproach(opts),null,'invalid intermediate directory');
+});
+test('Eterna Bicycle uses exact prior entrance and independently scoped Cycle Shop actor, not a broad alias',async()=>{
+ const Q=require('../v5-map-npc-card.js'),L=require('../beta-map-content-links.cjs'),R=require('./regional-room-appearance-fixtures.cjs'),ref=R.read('Eterna City','Sinnoh'),alias=R.read('T.G. Eterna Building','Sinnoh');
+ const prior=Q.guideObjectiveDescriptor(alias,JSON.stringify([ref.routeId,'trainers','npc:sinnoh:eterna-city:commander-jupiter'])),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','bike']));
+ const dir={unit:32,names:{72:'T.G. Eterna Building · 1F',65:'Eterna City',71:'Cycle Shop · section 71'},groups:{'T.G. Eterna Building':['72'],'Eterna City':['65'],'Cycle Shop':['71']}};
+ const d=(key,x,z,target,arrival)=>({key,x,z,target,arrival,type:'warp',status:'linked',footprint:[1,1]});
+ const room=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h,image:'terrain'}],markers}};
+ const bike=L.regionalMarkerAnnotation('CPUE','71',L.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section==='71'&&r.key==='o0'));
+ const sections={'72':room([0,0,1,1],[d('w0',7,15,65,[305,530])]),'65':room([9,16,10,17],[d('w0',305,530,72,[7,15]),d('w1',310,539,71,[5,9])]),'71':room([0,0,1,1],[d('w0',5,9,65,[310,539]),bike])};
+ const args={client:{async section(_,id){return{section:sections[id]}}},region:'CPUE',release,directory:dir,targets:{prior,goal,hasPrior:true},matcher:Q.guideObjectiveMarker,areaResolver:Q.regionalAreaName,roomMatcher:Q.guideRoomMatch};
+ const p=await V.planGuideDoorwayApproach(args);assert.deepEqual(p.rooms.map(r=>r.section),['72','65','71']);assert.equal(p.sourceLeg,false);assert.equal(p.rooms[1].walkSupported,true);
+ for(const modified of [{...bike,x:4},{...bike,graphics:16},{...bike,referenceGift:false},{...bike,referenceLabel:'Different person'}]){
+  sections['71'].markers[1]=modified;assert.equal(await V.planGuideDoorwayApproach(args),null);
+ }
+ sections['71'].markers[1]=bike;
+ assert.equal(await V.planGuideDoorwayApproach({...args,targets:{...args.targets,prior:null}}),null);
+ assert.equal(await V.planGuideDoorwayApproach({...args,targets:{...args.targets,goal:{...goal,id:'unrelated'}}}),null);
+ dir.names['71']='Cycle Shop · Wrong room';assert.equal(await V.planGuideDoorwayApproach(args),null);
+});
+test('recorded cross-map prior reuses the same exact actionable scene, preserving canonical keys only',()=>{
+ const C=require('../v5-challenge.js'),R=require('./regional-room-appearance-fixtures.cjs'),Q=require('../v5-map-npc-card.js');
+ const cases=[
+ ['sinnoh:eterna-city','trainers','npc:sinnoh:eterna-city:commander-jupiter','T.G. Eterna Building','72'],
+ ['kanto:route-24','trainers','npc:kanto:route-24:rival-gary','Cerulean City','3_3'],
+ ['unova:castelia-city','trainers','npc:unova:castelia-city:rival-bianca','Castelia Gate','51'],
+ ['unova:nimbasa-city','items','prop','Musical Theater','77'],
+ ['unova:nimbasa-city','items','echo','Musical Theater','77'],
+ ['unova:mistralton-cave','items','revive','Guidance Chamber','335'],
+ ['unova:mistralton-cave','items','dusk','Guidance Chamber','335'],
+ ['unova:mistralton-cave','items','rare','Guidance Chamber','335'],
+ ['unova:mistralton-cave','items','carbos','Guidance Chamber','335'],
+ ['unova:mistralton-cave','items','great-guidance','Guidance Chamber','335'],
+ ['sinnoh:hearthome-city','guide-action','sinnoh-hearthome-contest','Contest Hall','117'],
+ ['sinnoh:sunyshore-city','guide-action','sunyshore-lighthouse-volkner','Vista Lighthouse','164'],
+ ['johto:goldenrod-city','guide-action','radio-disguise','Goldenrod Tunnel','199'],
+ ['johto:route-29','guide-action','johto-route29-rival','Cherrygrove City','67'],
+ ['unova:route-6','guide-action','route6-clay-clearance','Chargestone Cave','194'],
+ ['sinnoh:veilstone-city','guide-action','veilstone-hq-resolution','Galactic HQ','494'],
+ ['sinnoh:veilstone-city','guide-action','sinnoh-warehouse-fly','Galactic Warehouse','143'],
+ ['hoenn:mossdeep-space-center','guide-action','hoenn-space-center','Mossdeep City','14_10'],
+ ['kanto:rocket-game-corner','guide-action','kanto-hideout-poster','Celadon City','10_14']
+ ];
+ for(const [route,kind,id,area,section] of cases){
+  const r=R.routes.get(route),key=JSON.stringify([route,kind,id]),p=C.guideMapPriorLocation(r,key);
+  assert(p,id);assert.equal(p.area,area);assert.equal(p.crossArea,true);
+  const d=Q.guideObjectiveDescriptor(R.read(area,r.region),p.goal);assert.equal(d.section,section,id);
+  assert.equal(C.guideMapPriorLocation(r,JSON.stringify([route,kind,id+'-unknown'])),null,id);
+  assert.equal(C.guideMapPriorLocation(r,JSON.stringify(['wrong',kind,id])),null,id);
+ }
+ assert.equal(C.guideMapPriorLocation(R.routes.get('sinnoh:eterna-city'),JSON.stringify(['sinnoh:eterna-city','items','bike'])),null);
+ assert.equal(C.guideMapPriorLocation(R.routes.get('sinnoh:eterna-city'),'invalid'),null);
+});
+test('ordinary Unova departure retains a prior alias only in the same canonical route',()=>{
+ const C=require('../v5-challenge.js'),R=require('./regional-room-appearance-fixtures.cjs');
+ for(const [route,kind,id,alias] of [['unova:castelia-city','trainers','npc:unova:castelia-city:rival-bianca','Castelia Gate'],['unova:nimbasa-city','items','prop','Musical Theater'],['unova:nimbasa-city','items','echo','Musical Theater'],...['revive','dusk','rare','carbos','great-guidance'].map(id=>['unova:mistralton-cave','items',id,'Guidance Chamber'])]){
+  const r=R.routes.get(route),key=JSON.stringify([route,kind,id]);assert.deepEqual(C.guideMapDeparturePriorLocation(r,key),{area:alias,goal:key,crossArea:true},id);
+ }
+ const route='unova:route-6',r=R.routes.get(route),key=JSON.stringify([route,'guide-action','route6-clay-clearance']);assert(C.guideMapPriorLocation(r,key));assert.equal(C.guideMapDeparturePriorLocation(r,key),null,'do not route back from another canonical area');
+ assert.equal(C.guideMapDeparturePriorLocation(R.routes.get('sinnoh:eterna-city'),JSON.stringify(['sinnoh:eterna-city','trainers','npc:sinnoh:eterna-city:commander-jupiter'])),null);
+});
