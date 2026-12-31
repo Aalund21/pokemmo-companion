@@ -53,6 +53,19 @@ const eternaRef=read('Eterna City','Sinnoh'),eternaAlias=read('T.G. Eterna Build
 const bike=L.regionalMarkerAnnotation('CPUE','71',L.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section==='71'&&r.key==='o0'));
 const eternaDir={unit:32,names:{72:'T.G. Eterna Building · 1F',65:'Eterna City',71:'Cycle Shop · section 71'},groups:{'T.G. Eterna Building':['72'],'Eterna City':['65'],'Cycle Shop':['71']}};
 const eternaSections=badAlias=>({'72':labRoom([0,0,1,1],[bDoor('w0',7,15,65,[305,530])]),'65':labRoom([9,16,10,17],[bDoor('w0',305,530,72,[7,15]),{...bDoor('w1',310,539,71,[5,9]),conditional:badAlias}]),'71':labRoom([0,0,1,1],[bDoor('w0',5,9,65,[310,539]),bike])});
+// Goldenrod exact source-linked gift/leader roles; synthetic walk grids and
+// non-Radio door geometry test rendering, not actual gameplay positions.
+const goldRef=read('Goldenrod City','Johto'),goldRoute34=read('Route 34','Johto'),goldKey=(kind,id)=>JSON.stringify([goldRef.routeId,kind,id]);
+const goldDir={unit:32,names:{42:'Route 34',76:'Goldenrod City',182:'Bike Shop',112:'Radio Tower · 1F',137:'Goldenrod City · Gym',184:'Flower Shop',186:'Radio Tower · 2F',208:'Goldenrod City · section 208'},groups:{'Route 34':[42],'Goldenrod City':[76,182,137,184,208],'Radio Tower':[112,186]}};
+const goldLocations=[['182','o0',8,12,338,345,'bike'],['112','o2',2,14,342,349,'w7'],['137','o0',13,13,350,350,'gym'],['184','o0',3,12,346,354,'flowers']];
+function goldSections(bad,arrivalBad=false){
+ const sections={'76':labRoom([10,10,12,12],[...goldLocations.map(([id,k,x,z,tx,tz,key])=>bDoor(key,tx,tz,id,[x,z])),bDoor('arrive',321,322,'42',[4,5])]),'42':labRoom([0,0,1,1],[{...bDoor('w0',4,5,'76',[321,322]),conditional:arrivalBad}])};
+ for(const [id,key,x,z,tx,tz] of goldLocations){
+  const raw=L.regionalActorRecords.find(r=>r.code==='IPKE'&&r.section===id&&r.key===key);
+  sections[id]=labRoom([0,0,1,1],[{...bDoor('w0',x,z,'76',[tx,tz]),conditional:bad&&id==='112'},L.regionalMarkerAnnotation('IPKE',id,{...raw,movement:0,nativeRecordedFacing:'south'})]);
+ }
+ return sections;
+}
 const johtoFrom=read('New Bark Town','Johto'),johtoRef=read('Route 29','Johto'),johtoGoal=JSON.stringify([johtoRef.routeId,'items','east-potion']),johtoArrival=JSON.stringify([johtoFrom.routeId,'exits','handoff:'+johtoRef.routeId]);
 const johtoRaw=L.regionalRecords.find(r=>r.code==='IPKE'&&r.section==='33'&&r.id==='east-potion'),johtoItem=L.regionalMarkerAnnotation('IPKE','33',{...johtoRaw,nativeItemName:johtoRaw.name});
 const johtoDir={unit:32,names:{900:'New Bark Town',33:'Route 29'},groups:{'New Bark Town':[900],'Route 29':[33]}};
@@ -78,19 +91,20 @@ function fixture(bad=false){
 (async()=>{
  const browser=await chromium.launch();
  try{for(const width of [390,1280]){
-  const page=await browser.newPage({viewport:{width,height:844}}),errors=[];let bad=false,eternaMode=false,theaterMode=false,aliasUnavailable=false,theaterOverlap=false;page.on('pageerror',e=>errors.push(e.message));
+  const page=await browser.newPage({viewport:{width,height:844}}),errors=[];let bad=false,eternaMode=false,theaterMode=false,aliasUnavailable=false,theaterOverlap=false,goldMode=false,goldArrivalBad=false;page.on('pageerror',e=>errors.push(e.message));
   await page.route(base+'/**',r=>{const u=new URL(r.request().url());
    if(u.pathname==='/host')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><iframe style="width:100%;height:700px;border:0"></iframe>'});
    if(u.pathname==='/api/unova-map/v122/npc-references'&&theaterMode){if(u.searchParams.get('area')==='Musical Theater'&&aliasUnavailable)return r.fulfill({status:404,body:'not found'});return r.fulfill({json:u.searchParams.get('area')==='Musical Theater'?theaterRef:nimbasaRef});}
    if(u.pathname==='/api/unova-map/v122/npc-references')return r.fulfill({json:u.searchParams.get('area')==='Route 1'?routeRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:ref});
+   if(u.pathname==='/api/map-npc-references'&&goldMode)return r.fulfill({json:u.searchParams.get('area')==='Route 34'?goldRoute34:goldRef});
    if(u.pathname==='/api/map-npc-references'&&eternaMode){if(u.searchParams.get('area')==='T.G. Eterna Building'&&aliasUnavailable)return r.fulfill({status:404,body:'not found'});return r.fulfill({json:u.searchParams.get('area')==='T.G. Eterna Building'?eternaAlias:eternaRef});}
    if(u.pathname==='/api/map-npc-references')return r.fulfill({json:u.searchParams.get('area')==='New Bark Town'?johtoFrom:u.searchParams.get('area')==='Route 29'?johtoRef:u.searchParams.get('area')==='Sandgem Town'?labRef:billRef});
    if(u.pathname==='/api/incremental-map/v1/current/BPRE')return r.fulfill({json:{schema:1,region:'BPRE',release,payload:billDir}});
    if(u.pathname==='/api/incremental-map/v1/current/CPUE')return r.fulfill({json:{schema:1,region:'CPUE',release,payload:eternaMode?eternaDir:labDir}});
-   if(u.pathname==='/api/incremental-map/v1/current/IPKE')return r.fulfill({json:{schema:1,region:'IPKE',release,payload:johtoDir}});
+   if(u.pathname==='/api/incremental-map/v1/current/IPKE')return r.fulfill({json:{schema:1,region:'IPKE',release,payload:goldMode?goldDir:johtoDir}});
    if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['BPRE','CPUE','IPKE']}});
    const jSection=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/([0-9]+)$/);
-   if(jSection&&johtoSections(bad)[jSection[1]])return r.fulfill({json:{schema:1,region:'IPKE',release,sectionId:jSection[1],payload:{region:'IPKE',sectionId:jSection[1],section:johtoSections(bad)[jSection[1]],images:{terrain:png},sprites:{}}}});
+   if(jSection&&(goldMode?goldSections(bad,goldArrivalBad):johtoSections(bad))[jSection[1]])return r.fulfill({json:{schema:1,region:'IPKE',release,sectionId:jSection[1],payload:{region:'IPKE',sectionId:jSection[1],section:(goldMode?goldSections(bad,goldArrivalBad):johtoSections(bad))[jSection[1]],images:{terrain:png},sprites:{}}}});
    const labSection=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/CPUE\/sections\/([0-9]+)$/);
    if(labSection&&(eternaMode?eternaSections(bad):labSections)[labSection[1]])return r.fulfill({json:{schema:1,region:'CPUE',release,sectionId:labSection[1],payload:{region:'CPUE',sectionId:labSection[1],section:(eternaMode?eternaSections(bad):labSections)[labSection[1]],images:{terrain:png},sprites:{}}}});
    const section=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/BPRE\/sections\/([A-Za-z0-9_]+)$/);
@@ -131,6 +145,17 @@ function fixture(bad=false){
   await f.locator('[data-native-exit]').click();await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/section 30_0/);await f.locator('[data-guide-reference-path]').waitFor();
   await f.locator('[data-native-exit]').last().click();await f.locator('[data-guide-room-reference]').waitFor({state:'attached'});assert.equal(await f.locator('[data-guide-doorway-approach]').count(),0);
   console.log(width,'Kanto outdoor approach → intermediate doorway corridor → Bill room');
+  // Synthetic three-tile aperture: exact reciprocal anchors still agree.
+  const wideDoor=billSections[billOutside].markers[0];wideDoor.footprint=[3,1];
+  const openWideBill=async()=>{await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Kanto',area:'Route 25',guide:'1',goal:billKey}));return page.frameLocator('iframe')};
+  f=await openWideBill();await f.locator('[data-guide-doorway-approach]').waitFor();
+  const wide=f.locator('[data-native-exit]');assert.equal(await wide.getAttribute('width'),'3');
+  const wideBox=await wide.boundingBox();assert(wideBox.width>3);await wide.click({position:{x:wideBox.width-1,y:wideBox.height/2}});
+  await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/section 30_0/);
+  billSections[billOutside].markers.push({...wideDoor,key:'overlap',x:wideDoor.x-1,footprint:[2,1]});
+  f=await openWideBill();await f.locator('[data-guide-room-reference]').waitFor({state:'attached'});assert.equal(await f.locator('[data-guide-doorway-approach],[data-guide-reference-path]').count(),0);
+  billSections[billOutside].markers.pop();delete wideDoor.footprint;
+  console.log(width,'exact three-tile Kanto doorway reference clickable across the aperture; overlapping same-target door rejected');
   // Reproduce the old stale-facing regression from CI: show a useful
   // exterior doorway, but never produce a line to the moving lab actor.
   await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Sinnoh',area:'Sandgem Town',guide:'1',goal:labKey}));
@@ -146,6 +171,31 @@ function fixture(bad=false){
   aliasUnavailable=true;for(const explicit of [false,true]){f=await openEterna(explicit);await f.locator('[data-guide-objective-pin]').waitFor();assert.equal(await f.locator('[data-guide-doorway-approach],[data-guide-reference-path]').count(),0);}aliasUnavailable=false;
   bad=true;f=await openEterna();await f.locator('[data-guide-objective-pin]').waitFor();assert.equal(await f.locator('[data-guide-doorway-approach],[data-guide-reference-path]').count(),0);bad=false;eternaMode=false;
   console.log(width,'Eterna completed Jupiter alias entrance → town → Cycle Shop, no guessed upper floor; stale alias/gated door fail closed');
+  goldMode=true;
+  const openGold=async(prior,goal)=>{await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Johto',area:'Goldenrod City',guide:'1',goal,fromGoal:prior,hasPrior:'1'}));return page.frameLocator('iframe')};
+  const goldWalk=async f=>{const line=f.locator('[data-guide-reference-path] polyline').last();await line.waitFor({state:'attached'});assert.ok(await line.evaluate(e=>e.getTotalLength()>0&&Number(getComputedStyle(e).strokeWidth.replace('px',''))>0));};
+  const openFirstRadio=async(arrival=false)=>{await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Johto',area:'Goldenrod City',guide:'1',goal:goldKey('items','radio'),...(arrival?{arrivalFrom:'Route 34',arrivalGoal:JSON.stringify([goldRoute34.routeId,'exits','handoff:'+goldRef.routeId]),navigationArrival:'1'}:{})}));return page.frameLocator('iframe')};
+  f=await openFirstRadio();await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Radio Tower/);assert.equal(await f.locator('[data-guide-reference-path]').count(),0);
+  await f.locator('[data-native-exit]').nth(1).click();await f.locator('[data-guide-objective-pin]:not([data-guide-doorway-approach])').waitFor();await goldWalk(f);
+  f=await openFirstRadio(true);await f.locator('[data-guide-doorway-approach]').waitFor();await goldWalk(f);
+  goldArrivalBad=true;f=await openFirstRadio(true);await f.locator('[data-guide-doorway-approach]').waitFor();assert.equal(await f.locator('[data-guide-reference-path]').count(),0);goldArrivalBad=false;
+  console.log(width,'First Radio Card: exterior doorway from missing/conditional arrival, actual reference walk only for reciprocal arrival');
+  const goldPair=[
+   [goldKey('items','bike'),goldKey('items','radio'),'w7','Radio Tower'],
+   [goldKey('items','radio'),goldKey('trainers','npc:johto:goldenrod-city:gym-leader-whitney'),'gym','Gym'],
+   [goldKey('trainers','npc:johto:goldenrod-city:gym-leader-whitney'),goldKey('items','squirt'),'flowers','Flower Shop']
+  ];
+  for(const [prior,goal,door,label] of goldPair){
+   f=await openGold(prior,goal);await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Goldenrod City/);
+   await goldWalk(f);
+   await f.locator('[data-native-exit]').click();await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),new RegExp(label));await goldWalk(f);
+   // The actual clickable terrain doorway is the same target as the pin.
+   // Prefer its visible native hitbox; the fixture order matches goldLocations.
+   await f.locator('[data-native-exit]').nth(goldLocations.findIndex(x=>x[6]===door)).click();
+   await f.locator('[data-guide-objective-pin]:not([data-guide-doorway-approach])').waitFor();await goldWalk(f);
+  }
+  bad=true;f=await openGold(goldPair[0][0],goldPair[0][1]);await f.locator('[data-guide-objective-pin]:not([data-guide-doorway-approach])').waitFor();assert.equal(await f.locator('[data-guide-doorway-approach],[data-guide-reference-path]').count(),0);bad=false;goldMode=false;
+  console.log(width,'Goldenrod recorded Bicycle → Radio Card → Whitney → SquirtBottle: every street handoff rendered; invalid radio doorway rejected');
   theaterMode=true;
   const openTheaterExit=async()=>{await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Unova',area:'Nimbasa City',guide:'1',nextExit:'Route 5',departureGoal:theaterPrior,departureArea:'Musical Theater',hasPrior:'1'}));return page.frameLocator('iframe')};
   f=await openTheaterExit();await f.locator('[data-guide-doorway-approach]').waitFor();assert.equal(await f.locator('#guideReferenceCorridor').count(),0);assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Nimbasa City/);

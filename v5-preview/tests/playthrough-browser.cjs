@@ -1265,7 +1265,10 @@ async function johtoOpeningWorkflow(page,origin){
  await open('Route 32');await open('Union Cave');await open('Route 33');await open('Azalea Town');await mark(/Kurt/);await open('Slowpoke Well');
  for(const n of [/Team Rocket Grunt 1/,/Team Rocket Grunt 2/,/Team Rocket Grunt 3/,/Proton/])await mark(n);
  await open('Azalea Town');await mark(/Bugsy/);await mark(/Rival Silver/);await open('Ilex Forest');await mark(/Cut/);
- await open('Route 34');await open('Goldenrod City');await mark(/Radio Card/);await mark(/Whitney/);await mark(/Plain Badge/);await mark(/SquirtBottle/);
+ await open('Route 34');await open('Goldenrod City');
+ const goldKey=(kind,id)=>JSON.stringify(['johto:goldenrod-city',kind,id]),radio=goldKey('items','radio'),whitney=goldKey('trainers','npc:johto:goldenrod-city:gym-leader-whitney'),squirt=goldKey('items','squirt');
+ const goldMap=async(goal,prior)=>{const q=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(q.get('area'),'Goldenrod City');assert.equal(q.get('goal'),goal);assert.equal(q.get('fromGoal'),prior);};
+ await goldMap(radio,null);await mark(/Radio Card/);await goldMap(whitney,radio);await mark(/Whitney/);await goldMap(whitney,whitney);await mark(/Plain Badge/);await goldMap(squirt,whitney);await mark(/SquirtBottle/);
  await open('Route 35');await open('National Park');await open('Route 36');await mark(/Sudowoodo/);await open('Route 37');await open('Ecruteak City');await mark(/Rocket Grunt/);await mark(/Surf/);
  await open('Burned Tower');await mark(/Rival Silver/);await mark(/beasts scene/);await open('Ecruteak City');await mark(/Morty/);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),30);
