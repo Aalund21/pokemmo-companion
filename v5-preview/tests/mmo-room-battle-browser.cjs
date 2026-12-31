@@ -16,7 +16,14 @@ async function verify(browser,origin,password,width){
   if(found){const [,code,id]=found,c=cases.find(x=>x.code===code&&x.section===id);if(c){const gba=['BPRE','BPEE'].includes(c.code),bounds=gba?[0,0,150,150]:[0,0,32,32],cells=gba?[{x:0,z:0,w:150,h:150}]:[{x:0,z:0}];return r.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{region:code,sectionId:id,section:{bounds,cells,complete_terrain:invalid!=='incomplete',markers:[]},images:{},sprites:{}}}})}}
   if(/\/api\/unova-map\/(?:current|v122)\/catalog$/.test(u.pathname)){
    const vs=views(current);if(invalid==='cells')vs[0].cells=vs[0].cells.slice(1);
-   return r.fulfill({json:{version:'v122',release,areas:[{name:current.area,views:vs}],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:current.area}],labels:[{name:current.area,x:5.5,y:5.5}],access:[]}]}});
+   const areas=[{name:current.area,views:vs}];
+   if(current.area==='Driftveil City'){
+    const L=require('../beta-map-content-links.cjs'),raw=L.records.find(r=>r.key==='391:actor:1');
+    const m={key:raw.key,type:raw.type,script:raw.script,sprite:raw.sprite,x:9.5/32,y:2.5/32,sw:16,sh:24,...L.markerAnnotation(raw.area,raw.key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})};
+    if(invalid==='appearance')m.sprite=135;
+    areas.push({name:'Nuvema Town',views:[{zone:391,kind:'native',matrix:null,label:'Section 391',w:1,h:1,cells:[{x:0,y:0,size:1,id:0}],markers:[m]}]});
+   }
+   return r.fulfill({json:{version:'v122',release,areas,regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:current.area}],labels:[{name:current.area,x:5.5,y:5.5}],access:[]}]}});
   }
   if(/\/api\/unova-map\/(?:current|v122)\/image\//.test(u.pathname))return r.fulfill({contentType:'image/png',body:Buffer.from(pixel.split(',')[1],'base64')});
   if(u.pathname==='/api/unova-map/current/release')return r.fulfill({json:{release}});
@@ -53,6 +60,15 @@ async function verify(browser,origin,password,width){
    const f=await guide(c,JSON.stringify([c.routeId,'rooms',c.room]));await inspect(f,c,c.trainers.map(t=>t.id));console.log(width,c.room,'room list PASS');
    if(c.room==='mmo-unova-196'){assert.ok(await f.locator('[data-guide-scene-appearance]').count()>0,'group appearance preserved');}
   }
+  const drift=cases.find(x=>x.room==='mmo-unova-96');
+  for(const key of [JSON.stringify([drift.routeId,'trainers',drift.trainers[0].id]),JSON.stringify([drift.routeId,'items','fly'])]){
+   const f=await guide(drift,key);
+   const preview=f.locator('[data-guide-scene-appearance][alt*="Bianca"]');await preview.waitFor({timeout:15000});assert.equal(await preview.count(),1);
+   assert.match(await f.locator('[data-guide-scene-group-preview]').innerText(),/northwest Route 6 approach.*position unverified/);
+   assert.equal(await f.locator('[data-guide-temporary-story-npc],[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
+  }
+  invalid='appearance';let noPreview=await guide(drift,JSON.stringify([drift.routeId,'items','fly']));await noPreview.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await noPreview.locator('[data-guide-scene-appearance]').count(),0);invalid=null;
+  console.log(width,'Driftveil Bianca/Fly appearance-only preview and stale original source rejection passed');
   const c=cases.find(x=>x.mapArea);let f=await guide(c,JSON.stringify([c.routeId,'trainers',c.trainers[0].id]),false,c.area);assert.equal(await f.locator('[data-guide-room-battle-card]').count(),0);
   invalid='cells';const u=cases.find(x=>x.region==='Unova');f=await guide(u,JSON.stringify([u.routeId,'trainers',u.trainers[0].id]),false);
   await f.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await f.locator('[data-guide-room-battle-card]').count(),0);

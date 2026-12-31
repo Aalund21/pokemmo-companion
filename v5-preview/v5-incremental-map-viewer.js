@@ -1333,6 +1333,36 @@
   if(spec[9]&&markerReferenceArea('Johto',id,referenceGroup(directory,id),directory.names[id],m,directory)!=='Goldenrod City')return null;
   return m;
  }
+ // Original Radio Tower transient lobby roles. Public source metadata
+ // (not game assets): pret/pokeheartgold zone_event/109_D23R0101.json,
+ // scr_seq_0029_D23R0101.s, constants/sprites.h and constants/flags.h.
+ // Whitney waits near quiz and leaves after the Card; guard and Silver
+ // belong to the later takeover. Silver's original staging tile is not
+ // a current interaction location or a source-backed PokeMMO spawn.
+ const goldenrodLobbyActors=Object.freeze({
+  whitney:['o7',11,354,15,12,0,0x318,'Whitney'],
+  guard:['o6',6,222,23,5,16,0x1bc,'Rocket guard'],
+  silver:['o5',0,148,26,25,0,0x1bd,'Rival Silver']
+ });
+ function goldenrodLobbyActor(directory,region,section,markers,role){
+  if(region!=='Johto'||directory.unit!==32||String(section)!=='112'||!Array.isArray(markers)||!own(goldenrodLobbyActors,role)||!goldenrodStopDirectory(directory,goldenrodGuideStops.radio))return null;
+  const [key,script,graphics,x,z,movement,flag,label]=goldenrodLobbyActors[role],hits=markers.filter(m=>m?.key===key),m=hits[0];
+  return hits.length===1&&m.type==='object'&&m.script===script&&m.graphics===graphics&&m.x===x&&m.z===z&&m.movement===movement&&m.flag===flag&&(!m.referenceCandidate||m.referenceLabel===label)?m:null;
+ }
+ const goldenrodLobbyWhitney=(directory,region,section,markers)=>goldenrodLobbyActor(directory,region,section,markers,'whitney');
+ // The later guard's exact original actor shares the first stair tile.
+ // This visual exception does not clear the portal, update progression,
+ // or remove the guard from collision/pathfinding metadata.
+ function goldenrodGuardAppearance(directory,region,section,view,descriptor,matcher){
+  const m=goldenrodLobbyActor(directory,region,section,view?.markers,'guard'),d=descriptor;
+  if(!m||d?.region!=='Johto'||d.area!=='Goldenrod Radio Tower'||d.routeId!=='johto:goldenrod-radio-tower'||d.kind!=='exits'||d.id!=='johto-radio-first-up-1'||d.section!=='112'||d.target!=='186'||d.johtoRadioPassage!==true||d.referenceMapOnly!==true||!matcher||directory.names['186']!=='Radio Tower · 2F'||referenceGroup(directory,'186')?.name!=='Radio Tower')return null;
+  const w=matcher(d.goal,view.markers);
+  if(!w||w.key!=='w1'||w.x!==23||w.z!==5||String(w.target)!=='186'||w.target_warp!==0||!Array.isArray(w.arrival)||w.arrival[0]!==23||w.arrival[1]!==5||!warpHitBox(w,view,directory.names,32))return null;
+  // Permit only the independently checked stair under this sprite, not a
+  // competing NPC or a second warp on the same tile.
+  if(view.markers.some(n=>{if(n===w||n.type!=='warp'||!Number.isSafeInteger(n.x)||!Number.isSafeInteger(n.z))return false;const f=Array.isArray(n.footprint)&&n.footprint.length===2&&n.footprint.every(k=>Number.isSafeInteger(k)&&k>0&&k<=32)?n.footprint:[1,1];return m.x>=n.x&&m.x<n.x+f[0]&&m.z>=n.z&&m.z<n.z+f[1];}))return null;
+  return {actor:m,view:{...view,markers:view.markers.filter(n=>n!==w)}};
+ }
  // A second raw entrance can be the real story route even if only one
  // pair has enough reciprocal metadata. Do not pick one in that case.
  function uniqueGoldenrodPair(a,b,from,to,directory){
@@ -2112,6 +2142,16 @@
    // A directly selected objective still keeps its reviewed native marker.
    // The phase-specific filter is only presentation, not collision or routing.
    const selectedActor=activeGuide&&guideTargets.goal?.kind!=='rooms'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.goal,id,nativeMarkers):null;
+   const lobbyWhitney=activeGuide?goldenrodLobbyWhitney(directory,regionName,id,nativeMarkers):null;
+   const lobbyGuard=activeGuide?goldenrodLobbyActor(directory,regionName,id,nativeMarkers,'guard'):null;
+   const lobbySilver=activeGuide?goldenrodLobbyActor(directory,regionName,id,nativeMarkers,'silver'):null;
+   for(const actor of [lobbyWhitney,lobbyGuard,lobbySilver])if(actor)stagedActors.add(actor);
+   const guardScene=activeGuide&&guideTargets.exitRelease===release&&lobbyGuard?goldenrodGuardAppearance(directory,regionName,id,s,guideTargets.goal,root.V5MapNpcCard?.guideWarpMarker):null;
+   // Keep Whitney's lobby appearance separate from her Gym battle and from
+   // the takeover. The receptionist remains the actual quest target.
+   const radioQuizScene=lobbyWhitney&&guideTargets.goal?.id==='radio'&&goldenrodGuideStop(guideTargets.goal)===goldenrodGuideStops.radio&&
+    goldenrodGuideStop(guideTargets.prior)!==goldenrodGuideStops.radio&&!!selectedActor&&selectedActor===goldenrodStopMarker(guideTargets.goal,goldenrodGuideStops.radio,s,directory,root.V5MapNpcCard?.guideObjectiveMarker);
+
    const psyduckRequested=activeGuide&&regionName==='Sinnoh'&&guideTargets.goal?.regionalScene==='sinnoh-route210-psyduck';
    const coveredPsyduck=descriptor=>{
     const group=root.V5MapNpcCard?.guidePsyduckGroupMarkers?.(descriptor,id,nativeMarkers)||[];
@@ -2211,6 +2251,23 @@
     draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':warp||m.referenceActorAliasGroup?'fill':'all',...(warp||m.referenceActorAliasGroup?{'stroke-width':0}:{}),...(warp?{'data-native-exit':'true'}:{})},g);
    }
    exploreArea(id,group,markers);
+   // Draw the active story role once. The ordinary Map retains all native
+   // records; the temporary sprite has no action and cannot block a tap.
+   const lobbyScene=radioQuizScene?{actor:lobbyWhitney,view:s,name:'Whitney',phase:'Radio Card'}:guardScene?{...guardScene,name:'Rocket guard',phase:'Radio Tower takeover'}:null;
+   if(lobbyScene){
+    const placement=root.V5MapNpcCard?.temporaryStoryActorPlacements?.([lobbyScene.actor],lobbyScene.view,regionName,unit)?.[0];
+    if(placement){
+     const {x:cx,y:cy}=placement,sp=spriteFor(lobbyScene.actor);
+     const g=draw('g',{'data-guide-temporary-story-npc':'','pointer-events':'none',role:'img','aria-label':lobbyScene.name+' · temporary original '+lobbyScene.phase+' scene reference; current position unverified'});
+     draw('title',{},g).textContent=lobbyScene.name+' · '+lobbyScene.phase+' scene reference';
+     if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:cx-sp.w/32,y:cy+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src},g);
+     else{
+      draw('circle',{cx,cy,r:'.24',fill:'#87eac5',stroke:'#173139','stroke-width':'.08'},g);
+      draw('text',{x:cx,y:cy-.5,'text-anchor':'middle','font-size':'.6',fill:'#e7f7ef',stroke:'#172f35','stroke-width':'.08','paint-order':'stroke'},g).textContent=lobbyScene.name;
+     }
+     draw('ellipse',{cx,cy:cy+.18,rx:'.42',ry:'.18',fill:'none',stroke:'#87eac5','stroke-dasharray':'2 2','stroke-width':'1.5','vector-effect':'non-scaling-stroke'},g);
+    }
+   }
    const exit=guideTargets?.goal?.kind==='exits';
    const exitValid=!exit||guideTargets.exitRelease===release;
 
@@ -2429,6 +2486,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
