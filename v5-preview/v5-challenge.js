@@ -693,7 +693,13 @@ function guideMapNavigationHint(run,source,dest,key,now=Date.now()){
  const edges=(a,b)=>(a.connections||[]).filter(e=>e.name===b.name&&(e.region||a.region)===a.region);
  const safe=e=>e&&!e.referenceOnly&&!e.conditional&&!e.oneWay;
  const forward=edges(source,dest),reverse=edges(dest,source);
- if(forward.length!==1||reverse.length!==1||!safe(forward[0])||!safe(reverse[0])||!Array.isArray(reverse[0].requires)||reverse[0].requires.length)return null;
+ if(forward.length!==1||reverse.length!==1||!safe(forward[0])||!safe(reverse[0]))return null;
+ const biancaKey=JSON.stringify([source.id,'trainers','npc:unova:castelia-city:rival-bianca']);
+ const casteliaGate=guideCasteliaGateDeparture(source,{handoff:dest,advisoryHandoff:true},biancaKey);
+ // This is an explicit player-selected navigation reference only. The
+ // history validation below requires the actual latest Bianca victory.
+ if(casteliaGate)return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,casteliaGate:true};
+ if(!Array.isArray(reverse[0].requires)||reverse[0].requires.length)return null;
  const nuvema=source.id==='unova:nuvema-town'&&dest.id==='unova:route-1'&&forward[0].direction==='north'&&forward[0].requires===null;
  if(!nuvema&&(!Array.isArray(forward[0].requires)||forward[0].requires.length))return null;
  return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true};
@@ -707,6 +713,11 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const lookup=id=>{const a=routes.filter(r=>r.id===id);return a.length===1?a[0]:null};
  if(hint?.runId===run.id&&hint.area===route.id&&validTime(hint)&&hint.at>=latest&&hint.at>boundary&&!events.some(x=>x.areaId===route.id&&x.at>=hint.at)){
   const source=lookup(hint.source),valid=guideMapArrivalHint(run,source,route,hint.key,hint.at)||(hint.navigationOnly===true?guideMapNavigationHint(run,source,route,hint.key,hint.at):null);
+  if(valid?.casteliaGate===true){
+   const bianca=JSON.stringify([source.id,'trainers','npc:unova:castelia-city:rival-bianca']),last=events.filter(x=>x.at===latest),mark=last[0];
+   if(hint.casteliaGate===true&&last.length===1&&latest>boundary&&mark.areaId===source.id&&mark.objective===bianca&&mark.kind==='trainer-victory'&&mark.source==='manual-reviewed-observation'&&label(mark.evidence))return {fromArea:'Castelia Gate',key:valid.key,navigationOnly:true};
+   return null;
+  }
   if(valid)return {fromArea:source.name,key:valid.key,...(valid.navigationOnly?{navigationOnly:true}:{})};
  }
  // A reviewed crossing may survive reloading the Guide. An ordinary last
@@ -776,6 +787,15 @@ function guideMapStepLocation(route,target){
 // same exact cross-area target that was displayed for that recorded step;
 // do not substitute a preceding display row, a nearest room or an arbitrary
 // route. Callers supply only guideMapProgressContext's last completed key.
+// After the moving Bianca battle, the next advisory handoff must keep
+// the physical gate visible. Unknown access stays advisory; only the
+// native reciprocal exit is referenced by the map viewer.
+function guideCasteliaGateDeparture(route,target,priorKey){
+ const dest=target?.handoff,scene=guideMapPriorLocation(route,priorKey);
+ if(route?.id!=='unova:castelia-city'||route.region!=='Unova'||route.name!=='Castelia City'||!target||target.done||target.action||target.travelHandoff||target.advisoryHandoff!==true||dest?.id!=='unova:route-4'||dest.region!=='Unova'||dest.name!=='Route 4'||priorKey!==JSON.stringify([route.id,'trainers','npc:unova:castelia-city:rival-bianca'])||scene?.area!=='Castelia Gate')return null;
+ const edge=(a,b,direction)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region),e=rows[0];return rows.length===1&&e.direction===direction&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay;};
+ return edge(route,dest,'north')&&edge(dest,route,'south')?{area:scene.area,goal:scene.goal,exit:dest.name}:null;
+}
 function guideMapPriorLocation(route,key){
  if(!route?.id||typeof key!=='string'||key.length>1000)return null;
  let parts;try{parts=JSON.parse(key)}catch{return null}
@@ -2004,5 +2024,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapArrivalReference,guideMapStepLocation,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

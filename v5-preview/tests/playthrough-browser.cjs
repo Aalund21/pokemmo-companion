@@ -760,15 +760,19 @@ async function simpleGameWorkflow(page,origin){
  await markStep(/Insect Badge/);
  await markStep(/Bianca/);
  const casteliaDeparture=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
- // The actual bundled connection is advisory: no verified exit is inferred.
- assert.match(await status.innerText(),/Reference map only/);assert.equal((await casteliaDeparture()).get('nextExit'),null);assert.equal((await casteliaDeparture()).get('departureArea'),null);
+ // Unknown access stays advisory, but after the actual Bianca encounter
+ // retain her physical gate and let the map verify only its exit.
+ assert.match(await status.innerText(),/Reference map only/);
+ const advisoryDeparture=await casteliaDeparture();assert.equal(advisoryDeparture.get('area'),'Castelia Gate');assert.equal(advisoryDeparture.get('nextExit'),'Route 4');assert.equal(advisoryDeparture.get('advisoryGateDeparture'),'1');assert.equal(advisoryDeparture.get('departureArea'),null);assert.equal(advisoryDeparture.get('departureGoal'),JSON.stringify(['unova:castelia-city','trainers','npc:unova:castelia-city:rival-bianca']));
  // Synthetic clear-access edge solely for testing the actual UI's already
  // recorded Bianca prior. Never change the shipped route's unknown gate.
  await page.evaluate(()=>{const edge=V5Routes.find(r=>r.id==='unova:castelia-city').connections.find(e=>e.name==='Route 4');if(edge.requires!==null)throw Error('Expected advisory fixture');edge.requires=[];rerender()});
  const verifiedDeparture=await casteliaDeparture();assert.equal(verifiedDeparture.get('nextExit'),'Route 4');assert.equal(verifiedDeparture.get('departureArea'),'Castelia Gate');assert.equal(verifiedDeparture.get('departureGoal'),JSON.stringify(['unova:castelia-city','trainers','npc:unova:castelia-city:rival-bianca']));
  await page.evaluate(()=>{V5Routes.find(r=>r.id==='unova:castelia-city').connections.find(e=>e.name==='Route 4').requires=null;rerender()});
- assert.equal((await casteliaDeparture()).get('nextExit'),null);
+ assert.equal((await casteliaDeparture()).get('advisoryGateDeparture'),'1');assert.equal((await casteliaDeparture()).get('area'),'Castelia Gate');
  await openNext('Route 4');
+ const route4Arrival=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ assert.equal(route4Arrival.get('arrivalFrom'),'Castelia Gate');assert.equal(route4Arrival.get('navigationArrival'),'1');assert.equal(route4Arrival.get('arrivalGoal'),JSON.stringify(['unova:castelia-city','exits','handoff:unova:route-4']));
  assert.equal(await nextArea('Nimbasa City').count(),0);
  await markStep(/Cheren/);
  await openNext('Nimbasa City');

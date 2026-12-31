@@ -10,13 +10,35 @@ async function verify(browser,origin,password,width){
   if(u.pathname==='/synthetic-mmo-room-battle-host.html')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}iframe{width:100%;height:90vh;border:0}</style><main><iframe></iframe></main>'});
   if(['/api/unova-map/v122/npc-references','/api/map-npc-references'].includes(u.pathname)){api.push([u.searchParams.get('region')||'Unova',u.searchParams.get('area')]);return r.continue();}
   const code=u.pathname.match(/^\/api\/incremental-map\/v1\/current\/(\w+)$/)?.[1],row=cases.find(c=>c.code===code);
-  if(row){let dir=directory(row);if(invalid==='directory')dir={...dir,names:{...dir.names,[current.section]:'Wrong'}};return r.fulfill({json:{schema:1,region:code,release,payload:dir}})}
+  if(row){let dir=directory(row);
+    if(code==='CPUE'){
+     for(const [id,group,label] of [['220','Spear Pillar','Spear Pillar · section 220'],['308','Galactic HQ','Galactic HQ · 4F'],['581','Distortion World','Distortion World · B7F']]){
+      dir.names[id]=label;dir.groups[group]=[id];
+     }
+    }
+    if(invalid==='directory')dir={...dir,names:{...dir.names,[current.section]:'Wrong'}};return r.fulfill({json:{schema:1,region:code,release,payload:dir}})}
   if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['CPUE','IPKE','BPRE','BPEE']}});
   const found=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/(\w+)\/sections\/([\d_]+)$/);
-  if(found){const [,code,id]=found,c=cases.find(x=>x.code===code&&x.section===id);if(c){const gba=['BPRE','BPEE'].includes(c.code),bounds=gba?[0,0,150,150]:[0,0,32,32],cells=gba?[{x:0,z:0,w:150,h:150}]:[{x:0,z:0}];return r.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{region:code,sectionId:id,section:{bounds,cells,complete_terrain:invalid!=='incomplete',markers:[]},images:{},sprites:{}}}})}}
+  if(found){const [,code,id]=found;
+   if(code==='CPUE'&&['220','308'].includes(id)){
+    const L=require('../beta-map-content-links.cjs'),raw=L.regionalActorRecords.find(x=>x.code===code&&x.section===id&&x.key===(id==='220'?'o4':'o0'));
+    const m=L.regionalMarkerAnnotation(code,id,{key:raw.key,type:raw.type,script:raw.script,role:raw.role,graphics:raw.graphics,x:raw.x,z:raw.z});
+    if(invalid==='regional-appearance')m.graphics+=1;
+    const cells=[{x:Math.floor(raw.x/32),z:Math.floor(raw.z/32)}];
+    return r.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{region:code,sectionId:id,section:{bounds:[0,0,2,2],cells,complete_terrain:true,markers:[m]},images:{},sprites:{[code]:{[raw.graphics]:{src:pixel,w:16,h:24}}}}}});
+   }
+   if(code==='CPUE'&&id==='581')return r.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{region:code,sectionId:id,section:{bounds:[0,0,1,1],cells:[{x:0,z:0}],complete_terrain:true,markers:[]},images:{},sprites:{}}}});
+   const c=cases.find(x=>x.code===code&&x.section===id);if(c){const gba=['BPRE','BPEE'].includes(c.code),bounds=gba?[0,0,150,150]:[0,0,32,32],cells=gba?[{x:0,z:0,w:150,h:150}]:[{x:0,z:0}];return r.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{region:code,sectionId:id,section:{bounds,cells,complete_terrain:invalid!=='incomplete',markers:[]},images:{},sprites:{}}}})}}
   if(/\/api\/unova-map\/(?:current|v122)\/catalog$/.test(u.pathname)){
    const vs=views(current);if(current.area==='Castelia Gate')vs[0].markers=current.anchors;if(invalid==='cells')vs[0].cells=vs[0].cells.slice(1);
    const areas=[{name:current.area,views:vs}];
+   if(current.gateDeparture){
+    const door=vs[0].markers.find(m=>m.key==='51:1');
+    const back={type:'warp',key:'326:1',conditional:false,x:10.5/32,y:5.5/32,arrivalKey:invalid==='gate-departure'?'wrong':'51:1',destination:{name:'Castelia Gate',zone:51,arrival:[door.x,door.y]}};
+    const L=require('../beta-map-content-links.cjs'),raw=L.records.find(x=>x.key==='326:actor:11'),actor={key:raw.key,type:raw.type,script:raw.script,sprite:raw.sprite,x:14.5/32,y:8.5/32,sw:16,sh:24,...L.markerAnnotation(raw.area,raw.key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})};
+    areas.push({name:'Route 4',views:[{kind:'native',zone:326,matrix:'0',label:'Outdoor map',w:1,h:1,cells:[{x:0,y:0,size:1,id:0}],markers:[back,actor]}]});
+   }
+
    if(['Driftveil City','Castelia Gate','Route 2','Route 3','Route 8','Opelucid City'].includes(current.area)){
     const L=require('../beta-map-content-links.cjs');
     const actor=key=>{const raw=L.records.find(r=>r.key===key);return {key,type:raw.type,script:raw.script,sprite:invalid==='appearance'?999:raw.sprite,x:(raw.anchor[2]+.5)/32,y:(raw.anchor[3]+.5)/32,sw:16,sh:24,...L.markerAnnotation(raw.area,key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})}};
@@ -75,6 +97,35 @@ async function verify(browser,origin,password,width){
   assert.equal(await gate.locator('[data-guide-temporary-story-npc],[data-guide-objective-pin],#guideReferenceCorridor').count(),0);
   invalid='appearance';const gone=await guide(castelia,casteliaKey);await gone.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await gone.locator('[data-guide-scene-appearance]').count(),0);invalid=null;
   console.log(width,'Castelia Gate appearance and stale source rejection passed');
+  // The prior completed Bianca encounter should stay in the original gate,
+  // not skip to Route 4. Exact reciprocal doors are required; no walking line
+  // from Bianca's unknown tile and no unlocked travel claim.
+  const departure={...castelia,gateDeparture:true,anchors:[{...castelia.anchors[0],x:8.5/32,y:12.5/32},{...castelia.anchors[1],x:5.5/32,y:2.5/32,destination:{name:'Route 4',zone:326,matrix:'0',arrival:[10.5/32,5.5/32]}}]};
+  async function departing(){
+   current=departure;const u=new URL('/unova-local-review.html',origin);
+   for(const [k,v] of Object.entries({region:'Unova',area:'Castelia Gate',guide:'1',nextExit:'Route 4',advisoryGateDeparture:'1',hasPrior:'1',departureGoal:casteliaKey}))u.searchParams.set(k,v);
+   await page.goto(origin+'/synthetic-mmo-room-battle-host.html',{waitUntil:'domcontentloaded'});
+   await page.locator('iframe').evaluate((f,src)=>f.src=src,u.href);return page.frameLocator('iframe');
+  }
+  let fGate=await departing();await fGate.locator('[data-guide-advisory-gate-departure]').waitFor({timeout:15000});
+  assert.equal(await fGate.locator('[data-guide-advisory-gate-departure]').count(),1);assert.match(await fGate.locator('[data-guide-advisory-gate-departure]').getAttribute('aria-label'),/access and walking route unverified/);
+  assert.equal(await fGate.locator('#guideReferenceCorridor,[data-guide-temporary-story-npc]').count(),0);
+  invalid='gate-departure';fGate=await departing();await fGate.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});
+  assert.equal(await fGate.locator('[data-guide-advisory-gate-departure],#guideReferenceCorridor').count(),0);invalid=null;
+  console.log(width,'Castelia last-scene advisory exit and stale reciprocal rejection PASS');
+  async function arriving(){
+   current=departure;const u=new URL('/unova-local-review.html',origin);
+   const goal=JSON.stringify(['unova:route-4','trainers','npc:unova:route-4:rival-cheren']),arrival=JSON.stringify(['unova:castelia-city','exits','handoff:unova:route-4']);
+   for(const [k,v] of Object.entries({region:'Unova',area:'Route 4',guide:'1',goal,arrivalFrom:'Castelia Gate',arrivalGoal:arrival,navigationArrival:'1'}))u.searchParams.set(k,v);
+   await page.goto(origin+'/synthetic-mmo-room-battle-host.html',{waitUntil:'domcontentloaded'});await page.locator('iframe').evaluate((f,src)=>f.src=src,u.href);return page.frameLocator('iframe');
+  }
+  const entrance=await arriving();await entrance.locator('[data-guide-navigation-arrival]').waitFor({timeout:15000});await entrance.locator('[data-guide-objective-pin]').waitFor({timeout:15000});
+  assert.match(await entrance.locator('[data-guide-navigation-arrival]').getAttribute('aria-label'),/Original-map arrival from Castelia Gate/);
+  assert.equal(await entrance.locator('#guideReferenceCorridor').count(),0);
+  invalid='gate-departure';const badArrival=await arriving();await badArrival.locator('[data-guide-objective-pin]').waitFor({timeout:15000});assert.equal(await badArrival.locator('[data-guide-navigation-arrival],#guideReferenceCorridor').count(),0);invalid=null;
+  console.log(width,'Route 4 exact advisory entrance separate from Cheren target, stale reciprocal suppressed PASS');
+
+
   const opelucid={region:'Unova',area:'Opelucid City',routeId:'unova:opelucid-city',label:'Outdoor map',view:{zone:120,matrix:'0',w:2,h:2,cells:[{x:0,y:0,size:1},{x:0,y:1,size:1},{x:1,y:0,size:1},{x:1,y:1,size:1}],anchors:[]}};
   for(const [room,kind,id,label,note] of [
    ['mmo-unova-319','trainers',null,'Bianca',/north end before Striaton City/],
@@ -92,6 +143,14 @@ async function verify(browser,origin,password,width){
    console.log(width,room,id||label,'moving story appearance PASS');
   }
 
+  const eterna=cases.find(x=>x.room==='eterna-jupiter-entrance-reference'),distortion={region:'Sinnoh',code:'CPUE',area:'Distortion World',routeId:'sinnoh:distortion-world',section:'581',room:'distortion-cyrus'};
+  for(const [c,key,label,cue] of [[eterna,JSON.stringify([eterna.routeId,'trainers',eterna.trainers[0].id]),'Commander Jupiter',/upstairs/],[distortion,JSON.stringify([distortion.routeId,'rooms',distortion.room]),'Cyrus',/lower platform/]]){
+   const f=await guide(c,key);await f.locator('[data-guide-scene-appearance][alt*="'+label+'"]').waitFor({timeout:15000});
+   assert.match(await f.locator('[data-guide-scene-group-preview]').innerText(),cue);
+   assert.equal(await f.locator('[data-guide-temporary-story-npc],[data-guide-objective-pin],[data-guide-reference-path],[data-guide-scene-trigger]').count(),0);
+   invalid='regional-appearance';const stale=await guide(c,key);await stale.locator('[data-guide-room-reference]').waitFor();assert.equal(await stale.locator('[data-guide-scene-appearance]').count(),0);invalid=null;
+   console.log(width,label,'regional appearance-only reference and stale rejection PASS');
+  }
   const c=cases.find(x=>x.mapArea);let f=await guide(c,JSON.stringify([c.routeId,'trainers',c.trainers[0].id]),false,c.area);assert.equal(await f.locator('[data-guide-room-battle-card]').count(),0);
   invalid='cells';const u=cases.find(x=>x.region==='Unova');f=await guide(u,JSON.stringify([u.routeId,'trainers',u.trainers[0].id]),false);
   await f.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await f.locator('[data-guide-room-battle-card]').count(),0);
