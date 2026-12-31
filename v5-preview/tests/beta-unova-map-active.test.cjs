@@ -246,3 +246,20 @@ test('Unova release diagnostics retain last verified bytes and reject a conflict
  ptr=b.raw;archive=b.buffer;
  const next=await read();assert.equal(next.release,b.pin.sha256);assert.deepEqual(events,['unova-active-release-verified']);
 });
+
+test('map publisher CI stages the same trusted reader dependencies as its container',()=>{
+ const fs=require('node:fs'),path=require('node:path'),root=path.resolve(__dirname,'../..');
+ const docker=fs.readFileSync(path.join(root,'tools/private-map-publisher/Dockerfile'),'utf8');
+ const workflow=fs.readFileSync(path.join(root,'.github/workflows/private-map-publisher.yml'),'utf8');
+ const readerLine=docker.split('\n').find(line=>line.startsWith('COPY ')&&line.endsWith(' /app/reader/'));
+ const preflight=workflow.match(/cp v5-preview\/\{([^}]+)\} "\$stage\/reader\//);
+ assert.ok(readerLine&&preflight,'both isolated reader copy declarations must exist');
+ const containerFiles=readerLine.split(/\s+/).filter(x=>x.startsWith('v5-preview/')).map(x=>x.slice('v5-preview/'.length)).sort();
+ const preflightFiles=preflight[1].split(',').sort();
+ assert.deepEqual(preflightFiles,containerFiles);
+ assert.ok(containerFiles.includes('v5-guide-arrival-references.js'),'catalog requires the shared arrival registry');
+ for(const name of containerFiles){
+  assert.ok(fs.existsSync(path.join(root,'v5-preview',name)),name);
+  assert.equal(workflow.split("'v5-preview/"+name+"'").length-1,2,name+' must trigger both publisher checks');
+ }
+});
