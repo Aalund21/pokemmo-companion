@@ -17,6 +17,9 @@ async function discordFetch(url){
    const page=await ctx.newPage(),errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>{const u=new URL(r.request().url());
     if(u.origin===origin&&u.pathname==='/api/incremental-map/v1/current/CPUE')return r.fulfill({json:{schema:1,region,release,payload:{unit:32,names:{258:'Oreburgh Gate · 1F',259:'Oreburgh Gate · B1F'},groups:{'Oreburgh Gate':['258','259']}}}});
+    if(u.origin===origin&&/\/api\/unova-map\/(?:current|v122)\/catalog$/.test(u.pathname))return r.fulfill({json:{version:'v122',release,regional:[],areas:[{name:'Wellspring Cave',views:[{label:'1F',kind:'native',zone:285,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]},{label:'B1F',kind:'native',zone:286,w:1,h:1,cells:[{x:0,y:0,id:1,size:1}],markers:[]}]}]}});
+    if(u.origin===origin&&/\/api\/unova-map\/(?:current|v122)\/image\/[01]$/.test(u.pathname))return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#24312d"/><rect x="30" y="40" width="180" height="180" fill="#ba8844"/></svg>'});
+    if(u.origin===origin&&u.pathname==='/api/unova-map/current/release')return r.fulfill({json:{release}});
     if(u.origin===origin&&u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['CPUE','IPKE','BPRE','BPEE']}});
     const section=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/CPUE\/sections\/(258|259)$/)?.[1];
     if(u.origin===origin&&section)return r.fulfill({json:{schema:1,region,release,sectionId:section,payload:{region,sectionId:section,section:{bounds:[0,0,1,1],cells:[{x:0,z:0,w:1,h:1,image:'terrain'}],complete_terrain:true,markers:[]},images:{terrain:image},sprites:{}}}});
@@ -54,8 +57,16 @@ async function discordFetch(url){
    await page.locator('[data-sighting-directions]').waitFor();
    a.equal(await page.locator('[data-sighting-destination-map]').getAttribute('href'),'./unova-local-review.html?region=Sinnoh&area=Oreburgh+Gate');
    a.match(await page.locator('[data-sighting-directions]').innerText(),/Reported location: Oreburgh Gate \(Bike required\)/);
+   // The original Unova renderer has different viewport CSS; verify it fills the embedded card too.
+   await page.evaluate(()=>{const f=document.createElement('iframe');f.id='synthetic-unova-inline';f.src='./unova-local-review.html?region=Unova&area=Wellspring+Cave&map=1&report=1';f.style.cssText='display:block;width:100%;height:300px;border:0';document.body.append(f);f.scrollIntoView();});
+   const unova=page.frameLocator('#synthetic-unova-inline'),viewport=unova.locator('#hostedAreaViewport');
+   await viewport.waitFor({timeout:60000});await unova.locator('#hostedMapCanvas').waitFor();
+   a.ok(await viewport.evaluate(el=>el.clientHeight>=innerHeight-42),'Native Unova map fills card height');
+   a.equal(await unova.getByLabel('Map section').locator('option').count(),2);
+   await unova.getByLabel('Map section').selectOption('1');
+   a.equal(await unova.locator('#worldMapStage').isVisible(),false);
    a.deepEqual(errors,[]);a.deepEqual(external,[]);
-   console.log(width+'px: qualified expired Alpha native map, no external navigation, unknown swarm, directions passed');
+   console.log(width+'px: qualified expired Alpha native map, no external navigation, unknown swarm, directions, and Unova viewport passed');
   }finally{await ctx.close()}
  }
 }finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

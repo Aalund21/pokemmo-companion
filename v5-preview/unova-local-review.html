@@ -27,6 +27,11 @@ body.sighting-embed [data-sighting-floor]{display:block;max-width:calc(100% - 12
 body.sighting-embed [data-sighting-floor][hidden]{display:none!important}
 body.sighting-embed [data-sighting-view]{height:calc(100dvh - 36px)!important;min-height:0!important;border-radius:0!important}
 body.sighting-embed [data-sighting-floor][hidden]~[data-sighting-view]{height:100dvh!important}
+body.sighting-embed #hostedAreaViewport{height:calc(100dvh - 36px)!important;min-height:0!important;border-radius:0!important;display:grid;place-items:center}
+body.sighting-embed #hostedAreaViewport[data-interior-fit]{display:block;overflow-anchor:none}
+body.sighting-embed [data-sighting-floor][hidden]~#hostedAreaViewport{height:100dvh!important}
+body.sighting-embed #worldMapStage,body.sighting-embed #hostedPlayerMap>.file{display:none!important}
+
 body.sighting-embed #hostedAreaViewport[hidden]{display:none}
 body.sighting-embed:has([data-sighting-ready],#hostedAreaViewport:not([hidden])) #status{display:none}
 body.sighting-embed [data-sighting-view] button{min-width:32px!important;min-height:32px!important;padding:4px}
@@ -1008,7 +1013,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  // previews. Identify uniform image padding from the rendered terrain before
  // drawing markers; the original canvas coordinate system is unchanged.
  function indoorBounds(ctx,v){
-  if(!guideEmbed||v.kind!=='native'||v.matrix!=null||v.w!==1||v.h!==1||v.cells.length!==1)return null;
+  if(!(guideEmbed||sightingEmbed)||v.kind!=='native'||v.matrix!=null||v.w!==1||v.h!==1||v.cells.length!==1)return null;
   const w=canvas.width,h=canvas.height;
   let data;try{data=ctx.getImageData(0,0,w,h).data}catch{return null}
   const corners=[0,(w-1)*4,(h-1)*w*4,(h*w-1)*4];
@@ -1647,16 +1652,16 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   }
  }
  viewport.addEventListener('scroll',layoutExits,{passive:true});
- const areaObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{exitLayoutKey='';if(guideEmbed&&!zoom&&!viewport.hidden)scale();else layoutExits()}):null;areaObserver?.observe(viewport);
+ const areaObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{exitLayoutKey='';if((guideEmbed||sightingEmbed)&&!zoom&&!viewport.hidden)scale();else layoutExits()}):null;areaObserver?.observe(viewport);
  function center(){const r=viewport.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}}
  function anchorAt(x,y){const r=canvas.getBoundingClientRect();return {x:(x-r.left)/Math.max(1,r.width),y:(y-r.top)/Math.max(1,r.height)}}
  function changeZoom(factor,x,y,anchor=anchorAt(x,y),drill=false){
   if(section.hidden||viewport.hidden||!Number.isFinite(factor)||factor<=0||![x,y,anchor.x,anchor.y].every(Number.isFinite))return;
-  const fit=fitScale();if(!guideEmbed&&drill&&factor<fit*.78){suppressClickUntil=Date.now()+300;backToRegion();return}
+  const fit=fitScale();if(!guideEmbed&&!sightingEmbed&&drill&&factor<fit*.78){suppressClickUntil=Date.now()+300;backToRegion();return}
   zoom=Math.max(fit,Math.min(interiorFit?4:2,factor));scale();
   const r=canvas.getBoundingClientRect();viewport.scrollLeft+=r.left+anchor.x*r.width-x;viewport.scrollTop+=r.top+anchor.y*r.height-y;
  }
- function stepZoom(mult){const c=center(),factor=zoom||fitScale();if(mult<1&&factor<=fitScale()*1.01){if(!guideEmbed){backToRegion();return}if(!interiorFit)return}changeZoom(factor*mult,c.x,c.y)}
+ function stepZoom(mult){const c=center(),factor=zoom||fitScale();if(mult<1&&factor<=fitScale()*1.01){if(!guideEmbed&&!sightingEmbed){backToRegion();return}if(!interiorFit)return}changeZoom(factor*mult,c.x,c.y)}
  function startPinch(){
   const a=[...areaPointers.values()];if(a.length!==2){pinch=null;return}
   const x=(a[0].x+a[1].x)/2,y=(a[0].y+a[1].y)/2;
@@ -1681,7 +1686,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  });
  const finishAreaPointer=e=>{if(!areaPointers.has(e.pointerId))return;areaPointers.delete(e.pointerId);pinch=null;if(areaMoved)suppressClickUntil=Date.now()+300;if(!areaPointers.size)viewport.style.cursor='grab'};
  for(const name of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(name,finishAreaPointer);
- viewport.addEventListener('wheel',e=>{e.preventDefault();if(section.hidden||viewport.hidden||!Number.isFinite(e.deltaY)||e.deltaY===0||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;const factor=zoom||fitScale();if(e.deltaY>0&&factor<=fitScale()*1.01){if(!guideEmbed){backToRegion();return}if(!interiorFit)return}changeZoom(factor*(e.deltaY<0?1.22:.82),e.clientX,e.clientY)},{passive:false});
+ viewport.addEventListener('wheel',e=>{e.preventDefault();if(section.hidden||viewport.hidden||!Number.isFinite(e.deltaY)||e.deltaY===0||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;const factor=zoom||fitScale();if(e.deltaY>0&&factor<=fitScale()*1.01){if(!guideEmbed&&!sightingEmbed){backToRegion();return}if(!interiorFit)return}changeZoom(factor*(e.deltaY<0?1.22:.82),e.clientX,e.clientY)},{passive:false});
  viewport.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();stepZoom(1.5)}else if(e.key==='-'){e.preventDefault();stepZoom(1/1.5)}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();viewport.scrollLeft+=(e.key==='ArrowRight'?80:e.key==='ArrowLeft'?-80:0);viewport.scrollTop+=(e.key==='ArrowDown'?80:e.key==='ArrowUp'?-80:0)}});
 
  async function draw(preserveCamera=false,restoredCamera=null,refreshCamera=null){
