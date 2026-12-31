@@ -21,7 +21,7 @@ async function verify(browser,origin,password,width){
    if(invalid==='missing')ms=ms.slice(1);
    if(invalid==='duplicate')ms.push({...ms[0]});
    if(invalid==='source')ms[0]={...ms[0],referenceSource:'https://example.test'};
-   const gba=directory(c).unit===1,bounds=gba?[0,0,100,100]:[0,0,32,32],cells=gba?[{x:0,z:0,w:100,h:100}]:[{x:0,z:0}];
+   const unit=directory(c).unit,{bounds,cells}=require('./regional-room-appearance-fixtures.cjs').sectionFor(ms,unit);
    const sprites=invalid==='noSprite'?{}:{[code]:Object.fromEntries(ms.map(m=>[m.graphics,sprite]))};
    return r.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{region:code,sectionId:id,section:{bounds,cells,complete_terrain:true,markers:ms},images:{},sprites}}});
   }}
@@ -50,6 +50,9 @@ async function verify(browser,origin,password,width){
   for(const c of cases){
    const f=await guide(c),buttons=f.getByRole('button',{name:/^Inspect .+ \(original appearance\)$/}),directions=await f.locator('[data-guide-room-reference]').innerText();
    assert.equal(await buttons.count(),2,c.id);
+   const temporary=f.locator('[data-guide-temporary-story-npc]');
+   assert.equal(await temporary.count(),2,c.id+' both participants on map');
+   for(const actor of await temporary.all()){assert.equal(await actor.locator('image').count(),1);assert.match(await actor.getAttribute('aria-label'),/temporary original scene reference; current position unverified/);}
    await inspect(f,c,buttons.nth(0));await inspect(f,c,buttons.nth(1));
    assert.equal(await f.locator('[data-guide-room-reference]').innerText(),directions);
    assert.equal(await f.locator('[data-guide-objective-pin],[data-guide-reference-path],[data-guide-scene-trigger]').count(),0,c.id);
@@ -57,7 +60,7 @@ async function verify(browser,origin,password,width){
   }
   const first=cases[0];
   for(const bad of ['missing','duplicate','source']){
-   invalid=bad;const f=await guide(first);assert.equal(await f.getByRole('button',{name:/^Inspect .+ \(original appearance\)$/}).count(),0,bad);assert.equal(await f.getByRole('button',{name:'View joint trainer card',exact:true}).count(),0,bad);
+   invalid=bad;const f=await guide(first);assert.equal(await f.getByRole('button',{name:/^Inspect .+ \(original appearance\)$/}).count(),0,bad);assert.equal(await f.getByRole('button',{name:'View joint trainer card',exact:true}).count(),0,bad);assert.equal(await f.locator('[data-guide-temporary-story-npc]').count(),0,bad);
   }
   invalid='noSprite';let f=await guide(first);await inspect(f,first,f.getByRole('button',{name:'View joint trainer card',exact:true}));assert.equal(await f.locator('[data-guide-scene-appearance]').count(),0);
   invalid=null;f=await guide(first,{goal:JSON.stringify([first.route,'rooms',first.id])});assert.equal(await f.getByRole('button',{name:/^Inspect .+ \(original appearance\)$/}).count(),2);

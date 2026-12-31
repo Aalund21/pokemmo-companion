@@ -1020,6 +1020,40 @@ function guideRoomAlternateAppearance(descriptor,section,markers){
  const m=hits[0];
  return m.type==='object'&&m.script===r.alternateScript&&m.graphics===r.alternateGraphics&&m.x===r.alternateX&&m.z===r.alternateZ&&(r.alternateNativeTrainerName===undefined||m.nativeTrainerName===r.alternateNativeTrainerName&&m.nativeTrainerClass===r.alternateNativeTrainerClass)?m:null;
 }
+// These source-reviewed actors are specifically documented in a transient
+// story scene. Their original staging tiles are not ordinary present-day NPC
+// locations. In Guide, omit the raw staging marker unless it is the selected
+// target; the existing scene overlay can show the exact reviewed appearance.
+// Do not apply broadly to every conditional original marker, moving trainer,
+// permanent gift giver, or alternate form (e.g. restored Bill).
+const guideTransientStoryRoles=Object.freeze([
+ ['kanto:route-22','late-rival-scene'],['kanto:cerulean-city','route24-rival-scene'],
+ ['kanto:pokemon-tower','tower-gary-scene'],['kanto:route-25','bill-ticket'],
+ ['johto:cherrygrove-city','johto-route29-rival'],['johto:ecruteak-city','ecruteak-rocket-scene'],
+ ['johto:goldenrod-radio-tower','johto-rainbow-wing'],['johto:dragon-s-den','johto-rising-badge'],
+ ['johto:team-rocket-hq','hq-ariana-scene',true],
+ ['hoenn:route-119','route119-fly-reward',true],['hoenn:lavaridge-town','lavaridge-go-goggles',true],
+ ['hoenn:sootopolis-city','wallace-waterfall'],['hoenn:slateport-city','slateport-aqua-first'],
+ ['hoenn:slateport-city','slateport-aqua-second'],['hoenn:seafloor-cavern','seafloor-archie-scene'],
+ ['sinnoh:jubilife-city','jubilife-galactic-scene',true],['sinnoh:spear-pillar','spear-grunts-scene',true],
+ ['sinnoh:spear-pillar','spear-commanders-scene',true],['sinnoh:veilstone-city','veilstone-dex-grunts-scene',true],
+ ['sinnoh:pokemon-league','league-barry-scene'],['sinnoh:twinleaf-town','sinnoh-parcel'],
+ ['sinnoh:lake-verity','sinnoh-lake-intro'],['sinnoh:floaroma-meadow','meadow-grunt-first'],
+ ['sinnoh:floaroma-meadow','meadow-grunt-second']
+]);
+function guideStoryStagingActors(region,section,markers){
+ if(!['Kanto','Johto','Hoenn','Sinnoh'].includes(region)||!Array.isArray(markers))return [];
+ const out=new Set();
+ for(const [routeId,id,alternate] of guideTransientStoryRoles){
+  const spec=guideRoomReferences[routeId+'|'+id];
+  if(spec?.region!==region||spec.section!==String(section))continue;
+  const d={...spec,kind:'rooms',id,routeId};
+  const primary=guideRoomAppearance(d,section,markers);
+  if(primary)out.add(primary);
+  if(alternate){const other=guideRoomAlternateAppearance(d,section,markers);if(other)out.add(other);}
+ }
+ return [...out];
+}
 // Two original appearances of one canonical joint battle. Reuse the normal
 // map interaction candidate and exact canonical links; a partial or mixed
 // pair never authorizes a Guide card, and neither actor becomes a walk pin.
@@ -1962,6 +1996,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
-else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
+else root.V5MapNpcCard={mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
 })(globalThis);
