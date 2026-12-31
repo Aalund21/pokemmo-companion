@@ -1592,12 +1592,14 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const sceneActors=!failures&&area?.name===guideFrom?window.V5MapNpcCard?.unovaRoomAppearanceActors?.(guideTargets?.goal,guideTargets?.roomAppearances,area.views,v,catalog.version)||[]:[];
   if(openingRivals.length===2)sceneActors.push(...openingRivals);
   const sceneActorSet=new Set(sceneActors);
+  const movingAppearance=!failures&&guideEmbed&&!guideTargets?.lookupOnly&&area?.name===guideFrom?window.V5MapNpcCard?.driftveilBiancaAppearance?.(guideTargets?.goal,area,v,catalog):null;
+
   const hasSprite=m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000;
 
   const markerRows=(v.markers||[]).filter(m=>!sceneActorSet.has(m)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&
    (m===goalMarker||(itemKind(m)?itemsLayer.checked:(!m.conditional||conditional.checked||(!guideEmbed&&m.referenceCandidate===true))&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:(m.type==='warp'||m.type==='adjacent')?warps.checked&&!!resolveConnection(m):landmarks.checked))));
   const sprites=new Map();
-  await Promise.all([...new Set([...markerRows,...sceneActors].filter(hasSprite).map(m=>m.sprite))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>{onImageError();resolve()};im.src=imageUrl(s)})));
+  await Promise.all([...new Set([...markerRows,...sceneActors].filter(hasSprite).map(m=>m.sprite).concat(movingAppearance?[movingAppearance.sprite]:[]))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>{onImageError();resolve()};im.src=imageUrl(s)})));
   if(id!==sequence||token!==drawId)return;
   const presentedGroups=new Set(),landmarkRows=[];
   for(const m of markerRows){const x=m.x*px,y=m.y*px,tile=px/32,group=window.V5MapNpcCard?.referenceObjectGroupKey?.(m);ctx.save();ctx.globalAlpha=m.conditional?.65:1;let hit=[x-tile*.36,y-tile*.36,x+tile*.36,y+tile*.36];
@@ -1647,6 +1649,12 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const button=el('button',roomBattle.trainers.length===1?'View battle reference':'View battle references',appearanceStrip);button.type='button';button.dataset.guideRoomBattleCard='';button.style.flex='none';
    button.onclick=()=>void npcCard.open(roomBattle.cardArea,{type:'guide-room-battle',sectionId:String(v.zone),room:roomBattle.room,objective:roomBattle.raw});
    if(!sceneActors.some(actor=>hasSprite(actor)&&sprites.has(actor.sprite))){const note=el('small','Source-listed battle context · no walking position',appearanceStrip);note.style.cssText='font-size:11px;line-height:1.2;min-width:0';}
+   appearanceStrip.hidden=false;viewport.dataset.scenePreview='';scale();
+  }
+  if(movingAppearance&&guideLayer?.hasAttribute('data-guide-room-reference')){
+   const im=sprites.get(movingAppearance.sprite);
+   if(im){im.alt=movingAppearance.label+' · original appearance reference';im.dataset.guideSceneAppearance='';im.style.cssText='object-fit:contain;width:30px;height:38px;flex:none;image-rendering:pixelated';appearanceStrip.append(im);}
+   const note=el('small','Look for Bianca near the northwest Route 6 approach · exact position unverified',appearanceStrip);note.style.cssText='font-size:11px;line-height:1.2;min-width:0';
    appearanceStrip.hidden=false;viewport.dataset.scenePreview='';scale();
   }
   if(sceneActors.length){

@@ -30,3 +30,19 @@ test('all 43 source-linked actors are scoped to twelve reviewed group-only rooms
  assert.equal(total,43);assert.equal(visible,37); // partial Chargestone artwork omits six known records
  const {ref,goal}=fixture(groups[0]);assert.equal(Q.unovaRoomAppearanceRefs(ref,{...goal,id:'unreviewed'}),null);
 });
+
+test('Driftveil Bianca battle and separate Fly gift only reuse a reviewed original appearance, never a location',()=>{
+ const Q=require('../v5-map-npc-card.js'),L=require('../beta-map-content-links.cjs'),M=require('./mmo-room-battle-fixtures.cjs'),R=require('./regional-room-appearance-fixtures.cjs');
+ const c=M.cases.find(x=>x.room==='mmo-unova-96'),area={name:c.area,views:M.views(c)},view=area.views[0],ref=R.read(c.area,'Unova');
+ const raw=L.records.find(r=>r.key==='391:actor:1'),m={key:raw.key,type:raw.type,script:raw.script,sprite:raw.sprite,x:9.5/32,y:2.5/32,...L.markerAnnotation(raw.area,raw.key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})};
+ const bedroom={zone:391,matrix:null,kind:'native',w:1,h:1,cells:[{x:0,y:0,size:1}],markers:[m]},home={name:'Nuvema Town',views:[bedroom]},catalog={version:'v122',areas:[area,home]};
+ for(const id of ['mmo-unova-96','mmo-unova-gift-96-fly']){
+  const d=Q.guideObjectiveDescriptor(ref,JSON.stringify([c.routeId,'rooms',id]));assert(d);
+  const appearance=Q.driftveilBiancaAppearance(d,area,view,catalog);assert.deepEqual(appearance,{sprite:134,label:'Bianca',source:raw.source});assert(!('x' in appearance||'y' in appearance));
+  for(const bad of [{script:9},{sprite:135},{label:'Other trainer'},{referenceSource:'unreviewed'},{x:10.5/32}]){bedroom.markers=[{...m,...bad}];assert.equal(Q.driftveilBiancaAppearance(d,area,view,catalog),null);}
+  bedroom.markers=[m,m];assert.equal(Q.driftveilBiancaAppearance(d,area,view,catalog),null);bedroom.markers=[m];
+  assert.equal(Q.driftveilBiancaAppearance(d,area,view,{...catalog,areas:[area,home,home]}),null);
+  assert.equal(Q.driftveilBiancaAppearance(d,area,view,{...catalog,version:'wrong'}),null);
+  assert.equal(Q.driftveilBiancaAppearance(d,area,{...view},catalog),null);
+ }
+});

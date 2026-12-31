@@ -77,3 +77,38 @@ test('all four other reviewed same-scene regional groups keep their distinct ori
  }
  assert.equal(count,12);
 });
+
+test('Radio Card lobby Whitney matches exact source actor and phase flag, never the gym identity or wrong room',()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js');
+ const directory={unit:32,names:{112:'Radio Tower · 1F'},groups:{'Radio Tower':[112]}};
+ const whitney={key:'o7',type:'object',script:11,graphics:354,x:15,z:12,movement:0,flag:0x318};
+ assert.equal(V.goldenrodLobbyWhitney(directory,'Johto','112',[whitney]),whitney);
+ for(const bad of [{key:'o0'},{script:1},{flag:0},{movement:1},{graphics:355},{x:16},{z:13},{referenceCandidate:true,referenceLabel:'Other actor'}])assert.equal(V.goldenrodLobbyWhitney(directory,'Johto','112',[{...whitney,...bad}]),null);
+ assert.equal(V.goldenrodLobbyWhitney(directory,'Johto','137',[whitney]),null);
+ assert.equal(V.goldenrodLobbyWhitney(directory,'Sinnoh','112',[whitney]),null);
+ assert.equal(V.goldenrodLobbyWhitney({...directory,unit:1},'Johto','112',[whitney]),null);
+ assert.equal(V.goldenrodLobbyWhitney({...directory,groups:{...directory.groups,'Other':[112]}},'Johto','112',[whitney]),null);
+ assert.equal(V.goldenrodLobbyWhitney(directory,'Johto','112',[whitney,{...whitney}]),null);
+ const section={complete_terrain:true,bounds:[0,0,1,1],cells:[{x:0,z:0,w:1,h:1}],markers:[whitney]};
+ assert.equal(Q.temporaryStoryActorPlacements([whitney],section,'Johto',32).length,1);
+ assert.equal(Q.temporaryStoryActorPlacements([whitney],{...section,markers:[whitney,{...whitney,key:'other'}]},'Johto',32).length,0);
+});
+
+test('Radio Tower takeover guard appears only at the reviewed first stair, with no movement/collision mutation and no staged rival pin',()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),R=require('./regional-room-appearance-fixtures.cjs');
+ const directory={unit:32,names:{112:'Radio Tower · 1F',186:'Radio Tower · 2F'},groups:{'Radio Tower':[112,186]}};
+ const ref=R.read('Goldenrod Radio Tower','Johto'),d=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits','johto-radio-first-up-1']));
+ const guard={key:'o6',type:'object',script:6,graphics:222,x:23,z:5,movement:16,flag:0x1bc},silver={key:'o5',type:'object',script:0,graphics:148,x:26,z:25,movement:0,flag:0x1bd},warp={...d.goal,footprint:[1,1]};
+ const view={complete_terrain:true,bounds:[0,0,1,1],cells:[{x:0,z:0,w:1,h:1}],markers:[guard,silver,warp]};
+ assert.equal(V.goldenrodLobbyActor(directory,'Johto','112',view.markers,'silver'),silver);
+ const scene=V.goldenrodGuardAppearance(directory,'Johto','112',view,d,Q.guideWarpMarker);
+ assert.equal(scene.actor,guard);assert.equal(Q.temporaryStoryActorPlacements([guard],scene.view,'Johto',32).length,1);
+ assert(view.markers.includes(warp),'original routing and collision remain unchanged');
+ assert.equal(Q.temporaryStoryActorPlacements([guard],view,'Johto',32).length,0,'ordinary overlap is still prohibited');
+ assert.equal(V.goldenrodGuardAppearance(directory,'Johto','112',view,{...d,id:'johto-radio-return-up-1'},Q.guideWarpMarker),null);
+ assert.equal(V.goldenrodGuardAppearance(directory,'Johto','112',{...view,markers:[{...guard,flag:0},silver,warp]},d,Q.guideWarpMarker),null);
+ assert.equal(V.goldenrodGuardAppearance(directory,'Johto','112',{...view,markers:[guard,silver,{...warp,conditional:true}]},d,Q.guideWarpMarker),null);
+ assert.equal(V.goldenrodGuardAppearance(directory,'Johto','112',{...view,markers:[guard,silver,warp,{...warp,key:'other',x:22,footprint:[3,1]}]},d,Q.guideWarpMarker),null);
+ const occupied=V.goldenrodGuardAppearance(directory,'Johto','112',{...view,markers:[guard,silver,warp,{...guard,key:'another'}]},d,Q.guideWarpMarker);
+ assert.equal(Q.temporaryStoryActorPlacements([guard],occupied.view,'Johto',32).length,0,'competing actor on stair cannot receive a temporary overlay');
+});
