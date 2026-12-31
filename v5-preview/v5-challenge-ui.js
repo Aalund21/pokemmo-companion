@@ -729,6 +729,7 @@ function activeGuide(r,run,o,ctx,q,g){
    const arrival=C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r));
    if(arrival){mapQuery.set('arrivalFrom',arrival.fromArea);mapQuery.set('arrivalGoal',arrival.key);if(arrival.navigationOnly)mapQuery.set('navigationArrival','1');}
   }
+  if(r.id==='kanto:pallet-town'&&mapGoal===JSON.stringify([r.id,'npcs','interaction:kanto:pallet-town:oak-starter-approach'])&&!hasPrior&&!mapPrior&&!mapLocation.crossArea&&!mapQuery.has('arrivalFrom'))mapQuery.set('storyScene','kanto-opening');
  }
 
  let starterMapCue=false;

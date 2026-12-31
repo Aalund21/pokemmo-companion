@@ -317,6 +317,7 @@ async function loadGuideTargets(region,area,signal){
   const destination=card.guideObjectiveDescriptor(ref,goal);
   if(!destination)return null;
   const targets={goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal')),hasPrior:q.get('hasPrior')==='1'||q.has('fromGoal'),roomAppearances:card.roomAppearanceRefs?.(ref,destination)||null};
+  if(guideEmbed&&region==='Kanto'&&area==='Pallet Town'&&ref.region===region&&ref.area===area&&ref.routeId==='kanto:pallet-town'&&q.get('storyScene')==='kanto-opening'&&goal===JSON.stringify([ref.routeId,'npcs','interaction:kanto:pallet-town:oak-starter-approach'])&&['region','area','guide','goal','storyScene'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k)))targets.kantoOpening=true;
   // A separately named building/scene may still belong to the current
   // Guide step. Resolve the previous area's exact objective independently.
   // An unrecognised origin cannot grant a path or a player position.
@@ -361,6 +362,7 @@ async function loadGuideTargets(region,area,signal){
     library:card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs','interaction:unova:nacrene-city:gym-guide-water']))
    };
   }
+  if(guideEmbed&&region==='Kanto'&&area==='Pallet Town'&&ref.region===region&&ref.area===area&&ref.routeId==='kanto:pallet-town'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:pallet-gary-first'])&&priorKey===JSON.stringify([ref.routeId,'npcs','interaction:kanto:pallet-town:oak-starter-approach'])&&q.get('hasPrior')==='1'&&targets.prior&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k)))targets.kantoLabRival=true;
   if(destination.pairTrainerId)targets.pairedTrainerRef=ref;
   if(card.reviewedRoomBattleContext?.(destination,goal,ref)){targets.roomBattleRef=ref;targets.roomBattleObjective=goal;}
   if(destination.kind==='rooms'&&['late-rival-scene','winstrate-family-scene'].includes(destination.id))targets.trainerVisitRef=ref;
@@ -421,10 +423,10 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(!guideTargets?.lookupOnly&&guideTargets?.prior&&!guideTargets.priorDropArrival&&guideTargets.goal.kind!=='rooms'&&!variantSections){
+  if(!guideTargets?.lookupOnly&&!guideTargets?.kantoLabRival&&guideTargets?.prior&&!guideTargets.priorDropArrival&&guideTargets.goal.kind!=='rooms'&&!variantSections){
    const portalJourney=await viewer.planGuidePortalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
-  }else if(guideTargets&&!guideTargets.lookupOnly&&guideTargets.goal.kind!=='exits'&&guideTargets.goal.kind!=='rooms'&&!variantSections){
+  }else if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&guideTargets.goal.kind!=='exits'&&guideTargets.goal.kind!=='rooms'&&!variantSections){
    const arrivalJourney=guideTargets.arrival?await viewer.planGuideArrivalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal}):null;
    if(arrivalJourney)guideTargets={...guideTargets,arrivalJourney};
    else if(!guideTargets.navigationArrival&&(!guideTargets.hasPrior||guideTargets.leagueEntry)){
@@ -436,7 +438,7 @@ async function openSelectiveRegion(name,target=null){
    const portalJourney=await viewer.planRegionalNavigationArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
-  if(guideTargets&&!guideTargets.lookupOnly&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
+  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
    const portalJourney=await viewer.planGuideDoorwayApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
