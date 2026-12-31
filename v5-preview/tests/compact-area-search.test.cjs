@@ -243,3 +243,62 @@ test('region-qualified area searches work before or after the name without overr
  a.equal(areaSearch(i,'Sinnoh').length,0);
  a.deepEqual(areaSearch(i,'Unova Route 1','Unova').map(x=>x.area.id),['unova:route-1']);
 });
+
+test('compact item card status distinguishes historical marks from current collection and mutually exclusive choices',()=>{
+ const {itemCardState}=require('../v5-area-browser.js'),R=require('../v5-route-tools.js');
+ const old={id:'old',name:'Ether',kind:'hidden',reportedUnavailable:true},now={id:'now',name:'Ether',kind:'hidden'},left={id:'left',name:'Helix',kind:'item',choiceGroup:'fossil'},right={id:'right',name:'Dome',kind:'item',choiceGroup:'fossil'};
+ const route={id:'fixture',items:[old,now,left,right]},key=JSON.stringify([route.id,'items',old.id]),check={[key]:true};
+ const view=(item,checks)=>itemCardState({item,...R.completion(route,'items',item,checks)});
+ a.deepEqual(view(old,{}),{historical:true,status:'Reported unavailable',canMark:false,canUndo:false});
+ a.deepEqual(view(old,check),{historical:true,status:'Prior mark recorded',canMark:false,canUndo:true});
+ a.deepEqual(view(now,check),{historical:false,status:'Not marked collected',canMark:true,canUndo:false});
+ a.equal(view(right,{[JSON.stringify([route.id,'items',left.id])]:true}).status,'Other choice selected');
+ a.equal(view(right,{[JSON.stringify([route.id,'items',left.id])]:true}).canMark,false);
+ a.deepEqual(check,{[key]:true});
+});
+
+test('all source-listed NPC reward and prerequisite links resolve only exact current compact item cards',()=>{
+ const fs=require('node:fs'),R=require('../v5-route-tools.js'),{resolveCompactCollectible}=require('../v5-area-browser.js');
+ const routes=JSON.parse(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const totals={npcLinks:0,exactNpcLinks:0,prerequisites:0,exactPrerequisites:0,rewardUses:0,exactRewardUses:0},unresolved=[];
+ for(const r of routes){
+  for(const n of R.npcInteractionCards(r))for(const i of n.linked){
+   totals.npcLinks++;const hit=resolveCompactCollectible(routes,i.key);
+   if(hit){totals.exactNpcLinks++;a.equal(hit.area,r);a.equal(hit.record.id,i.id);a.equal(hit.record.name,i.name);}
+   else unresolved.push([r.id,i.id]);
+  }
+  for(const i of r.items){
+   for(const x of R.npcRewardPrerequisites(routes,r.id,i.id,{})){
+    totals.prerequisites++;const hit=resolveCompactCollectible(routes,x.key);
+    a.ok(hit,x.key);a.equal(hit.area.id,x.areaId);a.equal(hit.record.name,x.name);totals.exactPrerequisites++;
+   }
+   for(const x of R.npcRewardUses(routes,r.id,i.id,{})){
+    totals.rewardUses++;const hit=resolveCompactCollectible(routes,x.key);
+    a.ok(hit,x.key);a.equal(hit.area.id,x.areaId);a.equal(hit.record.name,x.name);totals.exactRewardUses++;
+   }
+  }
+ }
+ a.deepEqual(totals,{npcLinks:456,exactNpcLinks:452,prerequisites:19,exactPrerequisites:19,rewardUses:19,exactRewardUses:19});
+ a.deepEqual(unresolved.sort(),[['hoenn:mauville-city','doll'],['kanto:pewter-city','museum-seismic'],['unova:route-15','max-elixir'],['unova:route-6','leaf-reward']].sort());
+ const r=routes.find(r=>r.id==='sinnoh:oreburgh-gate'),i=r.items.find(i=>i.id==='rock-smash'),key=JSON.stringify([r.id,'items',i.id]);
+ a.equal(resolveCompactCollectible(routes,key).record,i);
+ for(const bad of [JSON.stringify([r.id,'trainers',r.trainers[0].id]),JSON.stringify([r.id,'items',i.name]),' '+key,'not JSON',JSON.stringify(['johto:route-30','items',i.id])])a.equal(resolveCompactCollectible(routes,bad),null);
+ for(const patch of [{identityUnknown:true},{reportedUnavailable:true},{stageUnresolved:true},{derived:true}]){
+  a.equal(resolveCompactCollectible([{...r,items:[{...i,...patch}]}],key),null);
+ }
+ a.equal(resolveCompactCollectible([{...r,items:[i,i]}],key),null);
+ a.equal(resolveCompactCollectible([r,r],key),null);
+});
+
+test('coverage item references choose compact current identity or explicit unresolved source review',()=>{
+ const fs=require('node:fs'),R=require('../v5-route-tools.js'),{resolveCompactCollectible,checkpointReferenceLabel}=require('../v5-area-browser.js');
+ const routes=JSON.parse(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const counts={eligible:0,sourceReview:0};
+ for(const r of R.evidenceAudit(routes).rows)for(const issue of r.issues.filter(x=>x.category==='items')){
+  const target=R.checkpoint(routes,JSON.stringify([r.id,'items',issue.id]));a.ok(target);
+  const exact=resolveCompactCollectible(routes,target.key);
+  if(exact){counts.eligible++;a.equal(checkpointReferenceLabel(routes,target),'Open reference');a.equal(exact.record,target.entry);}
+  else{counts.sourceReview++;a.equal(checkpointReferenceLabel(routes,target),'Review source details');a.ok(target.entry.identityUnknown||target.entry.reportedUnavailable);}
+ }
+ a.deepEqual(counts,{eligible:2021,sourceReview:32});
+});

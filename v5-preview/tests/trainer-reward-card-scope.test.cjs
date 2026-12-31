@@ -34,7 +34,7 @@ test('reference-only preparation shares stage controls but skips matchup calcula
 });
 
 test('multiple roster sections reuse one render-local reference lookup; next render reads fresh imports',()=>{
- const a0=ui.indexOf('function rosterReferenceReader('),a1=ui.indexOf('function panelEvidence(',a0),b0=ui.indexOf('function rosterSectionMarkup('),b1=ui.indexOf('function dec03ItemPanel(',b0);
+ const a0=ui.indexOf('function rosterReferenceReader('),a1=ui.indexOf('const {landmarkQueue,',a0),b0=ui.indexOf('function rosterSectionMarkup('),b1=ui.indexOf('function dec03ItemPanel(',b0);
  const reads={species:0,moves:0,index:0},imports={species:[{name:'Pikachu',types:['ELECTRIC']}],moves:[{name:'Thunderbolt',type:'ELECTRIC',skill_damage_type:'Special'}]};
  const row={label:'Roster',kind:'team',team:[{species:'Pikachu',moves:['Thunderbolt'],level:12}]};
  const stages=[{id:'initial',stage:'Story'},{id:'rematch:Later',stage:'Later'}],routes={...A,battleStages:()=>stages,trainerRosterSections:()=>[row,row],trainerMoveIndex:rows=>{reads.index++;return A.trainerMoveIndex(rows)}};

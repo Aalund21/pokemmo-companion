@@ -23,7 +23,15 @@
     "url": "https://pokemmo.fandom.com/wiki/Treasure_Beach",
     "coordinates": null
   },
-  "connections": [],
+  "connections": [
+    {
+      "name": "One Island",
+      "direction": "north; water approach",
+      "requires": null,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/treasure-beach",
+      "note": "The townward approach is independently listed; exact current access and departure terrain remain unverified."
+    }
+  ],
   "items": [
     {
       "id": "ultra-ball-ne",

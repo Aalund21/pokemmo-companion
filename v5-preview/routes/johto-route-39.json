@@ -27,6 +27,13 @@
       "name": "Olivine City",
       "direction": "south",
       "requires": null
+    },
+    {
+      "name": "Moomoo Farm",
+      "direction": "farm entrance",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/74551-where-is-roost-and-drain-punch-please/",
+      "note": "Farm landmark on Route 39; the exterior approach is source-listed, not exact doorway evidence."
     }
   ],
   "items": [

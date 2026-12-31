@@ -21,71 +21,81 @@
     {
       "name": "Route 105",
       "direction": "Dive sector",
-      "requires": [
-        "Dive"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "hoenn:route-105",
+      "note": "Area context only. Dive is reported for a sector, not a travel route from generic Underwater."
     },
     {
       "name": "Route 124",
       "direction": "Dive sector",
-      "requires": [
-        "Dive"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "hoenn:route-124",
+      "note": "Area context only. Dive is reported for a sector, not a travel route from generic Underwater."
     },
     {
       "name": "Route 125",
       "direction": "Dive sector",
-      "requires": [
-        "Dive"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "hoenn:route-125",
+      "note": "Area context only. Dive is reported for a sector, not a travel route from generic Underwater."
     },
     {
       "name": "Route 126",
       "direction": "Dive sector",
-      "requires": [
-        "Dive"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "hoenn:route-126",
+      "note": "Area context only. Dive is reported for a sector, not a travel route from generic Underwater."
     },
     {
       "name": "Route 127",
       "direction": "Dive sector",
-      "requires": [
-        "Dive"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "hoenn:route-127",
+      "note": "Area context only. Dive is reported for a sector, not a travel route from generic Underwater."
     },
     {
       "name": "Route 128",
       "direction": "Dive sector",
-      "requires": [
-        "Dive"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "hoenn:route-128",
+      "note": "Area context only. Dive is reported for a sector, not a travel route from generic Underwater."
     },
     {
       "name": "Sootopolis City",
       "direction": "underwater approach",
-      "requires": [
-        "Dive"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "hoenn:sootopolis-city",
+      "note": "Area context only. Dive is reported for a sector, not a travel route from generic Underwater."
     },
     {
       "name": "Seafloor Cavern",
       "direction": "underwater approach",
-      "requires": [
-        "Dive"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "hoenn:seafloor-cavern",
+      "note": "Area context only. Dive is reported for a sector, not a travel route from generic Underwater."
     },
     {
       "name": "Abandoned Ship",
       "direction": "submerged section",
-      "requires": [
-        "Dive"
-      ]
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "hoenn:abandoned-ship",
+      "note": "Area context only. Dive is reported for a sector, not a travel route from generic Underwater."
     }
   ],
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Source lists dive patches on six routes and separate encounter tables for Routes 124 and 126. Underwater item descriptions substantially overlap existing route objectives; retain cross-references rather than duplicate objectives. Source Green Shard directions are self-referential; do not invent coordinates. Route 127 Heart Scale added to existing Route 127 record. Remaining ambiguous source rows need tile-level reconciliation."
+    "Source lists dive patches on six routes and separate encounter tables for Routes 124 and 126. Underwater item descriptions substantially overlap existing route objectives; retain cross-references rather than duplicate objectives. Source Green Shard directions are self-referential; do not invent coordinates. Route 127 Heart Scale added to existing Route 127 record. Remaining ambiguous source rows need tile-level reconciliation.",
+    "Choose the specific surface route or structure for local Dive access. This aggregate record does not establish a connected underwater travel network."
   ],
   "coverage": {
     "items": "Nine described pickups; Route 127 Heart Scale added separately; other rows cross-referenced or pending identity reconciliation",

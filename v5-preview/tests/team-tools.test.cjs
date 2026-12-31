@@ -378,3 +378,186 @@ test('Advanced Dex computes stat totals only when requested and preserves stable
  assert.equal(summaries,24);
  assert.deepEqual(A.search(rows,{q:'1',stat:'total',sort:'stat'}).map(x=>x.id),[1]);
 });
+
+test('owned trainer team uses type-only shared pool with exact legacy shortlist results',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js');
+ const stats={hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80},species=['FIRE','WATER','GRASS','NORMAL'].map((t,i)=>({id:i+1,name:t,types:[t],stats}));
+ const moves=species.map(s=>({id:s.id,name:s.name+' move',type:s.types[0],skill_damage_type:'Special',base_power:80,base_accuracy:100}));
+ const make=(i)=>({object_id:'p'+i,species_id:i%4+1,species_name:species[i%4].name,form_id:0,level:10+i%30,location:i%3===0?'party':'pc',locations:i%7===0?['party']:[],iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:i%4+1},{move_id:(i+1)%4+1}]});
+ const records=Array.from({length:96},(_,i)=>make(i));
+ // The first duplicate still governs eligibility, even when the later duplicate is valid.
+ records.unshift({...make(5),level:101},{...make(9),form_id:1},{...make(13),species_id:999});
+ records.push({...make(17),species_id:999},{...make(18),level:100},{...make(99),object_id:''});
+ const trainers=[{team:[{species:'FIRE',level:20},{species:'GRASS',level:21},{species:'WATER',level:20},{species:'Unknown',level:20}]},{team:[{species:null,level:20}],teamVariants:[{starter:'Grass',species:['FIRE']}]},{team:[{species:'NORMAL',level:10}]},{team:[],teamVariants:[]}];
+ const old=(trainer,starter,roster,opts)=>{
+  const q=A.ownedTrainerCounters(trainer,starter,roster,species,moves,P,opts),ids=new Set(q.rows.flatMap(o=>o.candidates.map(c=>c.id))),shortlist=roster.filter(x=>ids.has(x.object_id));
+  return A.suggestCounterTeam(A.ownedTrainerCounters(trainer,starter,shortlist,species,moves,P,{...opts,candidateLimit:Math.min(480,Math.max(1,ids.size))}),opts);
+ };
+ let statCalls=0;
+ const counted={...P,calculatedStats(...args){statCalls++;return P.calculatedStats(...args)}};
+ for(const trainer of trainers)for(const cap of [null,25,100])for(const partyOnly of [false,true])for(const size of [1,3,6]){
+  const opts={cap,partyOnly,size,consumedIds:['p0','p1'],reservedIds:['p2','p3']},starter=trainer.teamVariants?.length?'Grass':'';
+  const before=old(trainer,starter,records,opts);
+  assert.deepEqual(A.suggestOwnedCounterTeam(trainer,starter,records,species,moves,counted,opts),before);
+ }
+ assert.equal(statCalls,0,'type-only team suggestion never computes numerical stats');
+ const full=A.ownedTrainerCounters(trainers[0],'',records,species,moves,counted,{cap:25,scenario:true});
+ assert.ok(statCalls>0);assert.ok(full.rows[0].candidates.some(c=>c.stats&&c.best?.current));
+ assert.deepEqual(A.suggestOwnedCounterTeam(trainers[0],'',[],species,moves,counted,{}),old(trainers[0],'',[],{size:6,partyOnly:false}));
+ assert.throws(()=>A.suggestOwnedCounterTeam(trainers[0],'',records,species,moves,P,{cap:0}),/Confirm regional cap/);
+ assert.throws(()=>A.suggestOwnedCounterTeam(trainers[0],'',records,species,moves,P,{size:7}),/Choose up to six/);
+ assert.throws(()=>A.suggestOwnedCounterTeam(trainers[0],'',null,species,moves,P),/Invalid imported roster/);
+});
+test('trainer library delegates both rendered and previewed suggestions to the shared team helper',()=>{
+ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),src=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8');
+ const start=src.indexOf('function counterTeamData('),end=src.indexOf('function counterTeamPanel(',start),section=src.slice(start,end);
+ assert.match(section,/V5TeamTools\.suggestOwnedCounterTeam\(/);
+ assert.doesNotMatch(section,/ownedTrainerCounters\(|suggestCounterTeam\(/);
+ assert.match(src.slice(end),/const q=counterTeamData\(r,battle,starter,s,m\)/);
+ assert.match(src,/q=counterTeamData\(r,battle,starter,v5Data\('species'\)/);
+});
+
+test('league team shares roster preparation across stages without changing scenario or locked team results',()=>{
+ const assert=require('node:assert/strict'),P=require('../v5-planner.js');
+ const stats={hp:80,attack:80,defense:80,sp_attack:80,sp_defense:80,speed:80},species=['FIRE','WATER','GRASS','NORMAL'].map((t,i)=>({id:i+1,name:t,types:[t],stats}));
+ const moves=species.map(s=>({id:s.id,name:s.name+' move',type:s.types[0],skill_damage_type:'Special',base_power:80,base_accuracy:100}));
+ const make=i=>({object_id:'p'+i,species_id:i%4+1,species_name:species[i%4].name,form_id:0,level:10+i%30,location:i%3===0?'party':'pc',locations:i%7===0?['party']:[],iv:Array(6).fill(20),ev:Array(6).fill(0),nature_name:'Hardy',moves:[{move_id:i%4+1},{move_id:(i+1)%4+1}]});
+ const records=Array.from({length:88},(_,i)=>make(i));
+ records.unshift({...make(5),level:101},{...make(9),form_id:1},{...make(13),species_id:999});
+ records.push({...make(17),species_id:999},{...make(18),level:100},{...make(99),object_id:''});
+ const stages=[...['FIRE','WATER','GRASS','NORMAL'].map((s,i)=>({id:'b'+i,name:s,trainer:{team:[{species:s,level:22+i},{species:'Unknown',level:21}]}})),
+ {id:'rival',name:'Rival',trainer:{team:[{species:null,level:20}],teamVariants:[{starter:'Grass',species:['FIRE']}]}},
+ {id:'special',name:'Special',trainer:{battlePhases:[{}]}},{id:'missing',name:'Missing',trainer:null},{id:'invalid',name:'Invalid',trainer:{team:[]}}];
+ const legacy=(starter,roster,opts,planner)=>{
+  const fixed=opts.fixedIds??null,review=(input,candidateLimit)=>stages.map(x=>x.trainer?A.ownedTrainerCounters(x.trainer,starter&&x.trainer.teamVariants?.length?starter:'',input,species,moves,planner,{...opts,candidateLimit}):null);
+  const first=fixed===null?review(roster,10):[],ids=new Set(fixed??first.flatMap(q=>q?.rows.flatMap(o=>o.candidates.map(c=>c.id))||[])),shortlist=roster.filter(p=>ids.has(p.object_id));
+  const rows=review(shortlist,Math.max(1,Math.min(480,ids.size))).flatMap((q,i)=>q?.rows.length?q.rows.map(o=>({...o,stage:i})): [{name:null,level:null,status:'Opponent roster missing',candidates:[],stage:i}]);
+  return A.suggestCounterTeam({rows,cap:opts.cap??null},{size:opts.size??6,partyOnly:opts.partyOnly===true,resilience:true,fixedIds:fixed});
+ };
+ let calls=0;
+ const counted={...P,calculatedStats(...args){calls++;return P.calculatedStats(...args)}};
+ for(const scenario of [false,true])for(const starter of ['', 'Grass'])for(const cap of [null,25,100])for(const partyOnly of [false,true])for(const fixedIds of [null,['p6','p12']]){
+  const opts={scenario,cap,partyOnly,fixedIds,consumedIds:['p0','p1'],reservedIds:['p2','p3']};
+  calls=0;const expected=legacy(starter,records,opts,counted),oldCalls=calls;calls=0;
+  const {battles,load,notice,...team}=A.leagueTeam(stages,starter,records,species,moves,counted,opts);
+  assert.deepEqual({...team,notice:expected.notice},expected);
+  assert.equal(battles.length,8);assert.equal(battles[5].unresolved,1);assert.equal(battles[6].unresolved,1);
+  assert.ok(load.every(x=>team.members.some(m=>m.id===x.id)));
+  if(scenario){assert.ok(calls<oldCalls);assert.ok(team.rows.some(r=>r.options.some(x=>x.move.current)))}else assert.equal(calls,0);
+ }
+ assert.throws(()=>A.leagueTeam(stages,'',records,species,moves,P,{cap:0}),/Confirm regional cap/);
+ assert.throws(()=>A.leagueTeam(stages,'Other',records,species,moves,P),/Unknown starter variant/);
+ assert.throws(()=>A.leagueTeam(stages,'',records,species,moves,P,{fixedIds:['p5']}),/Locked individual unavailable/);
+ assert.throws(()=>A.leagueTeam(stages,'',records,species,moves,P,{fixedIds:['p6','p6']}),/Invalid locked league roster/);
+ assert.throws(()=>A.leagueTeam(stages,'',Array(20001).fill(records[3]),species,moves,P),/Invalid imported roster/);
+ // With only missing/special stages, do not inspect individual moves or compute stats.
+ const bad=[{object_id:'bad',get moves(){throw Error('unexpected move access')}}];
+ calls=0;assert.equal(A.leagueTeam(stages.slice(5,7),'',bad,species,moves,counted).unresolved,2);assert.equal(calls,0);
+ const before=A.leagueTeam(stages,'Grass',records,species,moves,P,{cap:25,fixedIds:['p6']});
+ const updated=records.map(p=>p.object_id==='p6'?{...p,level:23}:p);
+ const after=A.leagueTeam(stages,'Grass',updated,species,moves,P,{cap:25,fixedIds:['p6']});
+ assert.equal(before.members[0].level,16);assert.equal(after.members[0].level,23);
+});
+
+test('party swap coverage reuses type profiles while retaining complete scoring and eligibility',()=>{
+ const assert=require('node:assert/strict'),D=require('../v5-dex-detail.js');
+ const species=[{id:1,name:'Fire',types:['FIRE']},{id:2,name:'Ghost',types:['GHOST']},{id:3,name:'Water',types:['WATER']},{id:4,name:'Flying steel',types:['FLYING','STEEL']},{id:5,name:'Unknown',types:[]}];
+ const moves=species.slice(0,4).map(s=>({id:s.id,name:s.name+' attack',type:s.types[0],skill_damage_type:'Special',base_power:60}));
+ const make=(i,id,location='pc',level=20)=>({object_id:id,species_id:i,species_name:species[i-1].name,location,level,form_id:0,moves:[{move_id:i}]});
+ const records=[make(1,'f','party',80),make(2,'g','party'),make(5,'u','party'),make(3,'invalid','party',0),...Array.from({length:120},(_,i)=>make(i%4+1,'p'+i))];
+ records.push(make(3,'reserved'),make(3,'consumed'),make(3,'tooHigh','pc',99),{...make(3,'form'),form_id:1},make(5,'noReference'),make(3,'invalidStorage','pc',0),make(3,'other','trade'),{...make(3,'duplicate','pc',0)},make(3,'duplicate'));
+ const opts={cap:50,reservedIds:['reserved'],consumedIds:['consumed'],protectedIds:['p2']};
+ const original=D.match;let calls=0,result;
+ try{D.match=(...args)=>{calls++;return original(...args)};result=A.ownedPartySwaps(records,species,moves,opts)}finally{D.match=original}
+ assert.equal(result.comparisons,600);assert.equal(result.considered,120);assert.equal(result.base.above,1);assert.equal(result.base.unknown,1);
+ assert.ok(calls<=17*8,'each distinct defensive/offensive profile is computed once');
+ assert.deepEqual(result.excluded,{consumed:1,reserved:1,form:1,level:2,reference:1,cap:1,other:1});
+ const naive=team=>{
+  const active=team.filter(p=>!p.aboveCap&&Number.isInteger(p.level)&&p.level>=1&&p.level<=100);
+  return {gaps:D.types.filter(t=>active.some(p=>p.types.length&&D.match(t,p.types)>1)&&!active.some(p=>p.types.length&&D.match(t,p.types)<1)),noNeutral:D.types.filter(t=>!active.some(p=>p.attackTypes.some(a=>D.match(a,[t])>=1))),noSuper:D.types.filter(t=>!active.some(p=>p.attackTypes.some(a=>D.match(a,[t])>1))),unknown:active.filter(p=>!p.types.length).length,above:team.filter(p=>p.aboveCap).length};
+ };
+ assert.deepEqual(result.base,naive(result.party));
+ for(let slot=0;slot<=4;slot++){
+  const q=A.ownedPartySwaps(records,species,moves,{...opts,slot});
+  for(const row of q.rows){const next=q.party.slice();next[slot]=row.candidate;const expected=naive(next);assert.deepEqual(row.after,expected);
+   assert.equal(row.score,4*(q.base.above-expected.above)+3*(row.patched.length-row.newGaps.length)+2*(row.neutral.length-row.lostNeutral.length)+row.offense.length-row.lostOffense.length);
+  }
+ }
+ assert.throws(()=>A.ownedPartySwaps(records,species,moves,{...opts,slot:5}),/Choose an existing party slot/);
+ assert.equal(A.ownedPartySwaps([],species,moves,opts).comparisons,0);
+ assert.equal(A.ownedPartySwaps(records,species,moves,{...opts,cap:null}).base.above,0);
+});
+
+test('incremental counter scoring equals full roster recomputation, including sparse and duplicate candidates',()=>{
+ const assert=require('node:assert/strict');
+ let seed=9173;const random=n=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>8)%n;
+ const quality=c=>{const t=c?.best?.type??0;return t>1?3:t===1?2:t>0?1:0};
+ function oracle(review,opts){
+  const pool=new Map();
+  review.rows.forEach((o,i)=>{if(o.status!=='Reference type matchup')return;for(const c of o.candidates||[]){
+   if(opts.partyOnly&&!c.inParty)continue;
+   if(!pool.has(c.id))pool.set(c.id,{id:c.id,inParty:c.inParty,level:c.level,matches:new Map()});
+   pool.get(c.id).matches.set(i,c);
+  }});
+  const score=team=>review.rows.reduce((total,o,i)=>{
+   const rows=team.map(c=>c.matches.get(i)).filter(Boolean);
+   return total+Math.max(0,...rows.map(quality))*10+3*Number(rows.some(c=>quality(c)>=2&&c.incoming<=1))+5*Number(opts.resilience&&rows.filter(c=>quality(c)>=2).length>=2);
+  },0);
+  const chosen=(opts.fixedIds||[]).map(id=>pool.get(id));let current=score(chosen);
+  while(!opts.fixedIds&&chosen.length<opts.size){
+   const next=[...pool.values()].filter(c=>!chosen.includes(c)).map(c=>({c,value:score([...chosen,c])})).filter(v=>v.value>current)
+    .sort((a,b)=>b.value-a.value||Number(b.c.inParty)-Number(a.c.inParty)||b.c.level-a.c.level||a.c.id.localeCompare(b.c.id))[0];
+   if(!next)break;chosen.push(next.c);current=next.value;
+  }
+  return {ids:chosen.map(c=>c.id),score:current};
+ }
+ let comparisons=0;
+ for(let sample=0;sample<72;sample++){
+  const n=1+random(36),rows=Array.from({length:1+random(48)},(_,i)=>{
+   const status=random(7)?'Reference type matchup':'Unknown';
+   const candidates=Array.from({length:n},(_,j)=>{
+    const type=[0,.25,.5,1,2,4][random(6)],best=random(6)?{id:1+random(25),type}:null;
+    return {id:'p'+j,name:'P'+j,level:5+(j%8),inParty:j%3===0,types:['NORMAL'],incoming:[0,.5,1,2,4][random(5)],best,hits:best?[best]:[]};
+   }).filter(()=>random(4));
+   if(candidates.length&&sample%4===0)candidates.push({...candidates[0],best:{id:99,type:.5},hits:[{id:99,type:.5}]});
+   return {name:'Opponent '+i,status,candidates,level:30};
+  });
+  const review={rows,cap:42};
+  for(const partyOnly of [false,true])for(const resilience of [false,true]){
+   const size=1+random(6),opts={size,partyOnly,resilience},expected=oracle(review,opts),actual=A.suggestCounterTeam(review,opts);
+   assert.deepEqual({ids:actual.members.map(c=>c.id),score:actual.score},expected);comparisons++;
+   if(expected.ids.length){
+    const locked={...opts,fixedIds:expected.ids.slice().reverse()},lockedExpected=oracle(review,locked),lockedActual=A.suggestCounterTeam(review,locked);
+    assert.deepEqual({ids:lockedActual.members.map(c=>c.id),score:lockedActual.score},lockedExpected);comparisons++;
+   }
+  }
+ }
+ assert.ok(comparisons>=288);
+ assert.throws(()=>A.suggestCounterTeam({rows:[]},{fixedIds:['missing']}),/Locked individual unavailable/);
+ assert.throws(()=>A.suggestCounterTeam({rows:[]},{fixedIds:['same','same']}),/Invalid locked league roster/);
+});
+
+test('teammate suggestions cache type profiles without changing coverage, learnset ties or filters',()=>{
+ const assert=require('node:assert/strict'),D=require('../v5-dex-detail.js');
+ const moves=[{id:1,name:'Low Fire',type:'FIRE',skill_damage_type:'Special',base_power:40},{id:2,name:'High Fire',type:'FIRE',skill_damage_type:'Special',base_power:90},{id:3,name:'Equal Fire',type:'FIRE',skill_damage_type:'Physical',base_power:90},{id:4,name:'Water',type:'WATER',skill_damage_type:'Special',base_power:80},{id:5,name:'Ground',type:'GROUND',skill_damage_type:'Physical',base_power:80},{id:6,name:'Status',type:'ICE',skill_damage_type:'Status',base_power:0}];
+ const species=[{id:1,name:'Fire',types:['FIRE'],moves:[],obtainable:true},...['GRASS','GRASS','WATER','GROUND','BAD'].map((type,i)=>({id:i+2,name:'Candidate '+i,types:i===1?[type,type]:[type],obtainable:i!==3,tiers:[i%2===0?'OU':'NU'],moves:(i===1?[3,2,1,4,5,6,99]:[1,2,3,4,5,6,99,2]).map(id=>({id}))}))];
+ const slots=[{speciesId:1,moveIds:[]}];
+ const base=A.coverage(slots,species,moves);
+ const expected=(p)=>{
+  const remaining=base.uncovered.slice(),chosen=[],legal=p.moves.map(x=>moves.find(m=>m.id===x.id)).filter(m=>m&&m.base_power>0&&m.skill_damage_type!=='Status');
+  for(let step=0;step<4;step++){
+   const scored=legal.filter(m=>!chosen.includes(m.id)).map(m=>({m,hit:remaining.filter(t=>D.match(m.type,[t])>1)})).filter(x=>x.hit.length).sort((a,b)=>b.hit.length-a.hit.length||b.m.base_power-a.m.base_power);
+   if(!scored.length)break;chosen.push(scored[0].m.id);for(const t of scored[0].hit)remaining.splice(remaining.indexOf(t),1);
+  }
+  const patches=base.gaps.filter(t=>D.match(t,p.types)<1),worsens=base.gaps.filter(t=>D.match(t,p.types)>1),covers=base.uncovered.filter(t=>!remaining.includes(t));
+  return {id:p.id,name:p.name,types:p.types,patches,worsens,covers,moveIds:chosen,moves:chosen.map(id=>moves.find(m=>m.id===id).name),score:patches.length*3+covers.length-worsens.length*2};
+ };
+ for(const opts of [{},{obtainable:false},{tier:'OU'},{ownedIds:[3,4]}]){
+  const ref=species.slice(1).filter(p=>p.types.every(t=>D.types.includes(t))&&(opts.obtainable===false||p.obtainable)&&(!opts.tier||p.tiers.includes(opts.tier))&&(!opts.ownedIds||opts.ownedIds.includes(p.id))).map(expected).sort((a,b)=>b.score-a.score||b.patches.length-a.patches.length||b.covers.length-a.covers.length||a.id-b.id);
+  const actual=A.teammateCandidates(slots,species,moves,opts);assert.deepEqual(actual,{rows:ref,considered:ref.length,gaps:base.gaps});
+ }
+ const initial=A.teammateCandidates(slots,species,moves),a=initial.rows.find(x=>x.id===2),b=initial.rows.find(x=>x.id===3);
+ assert.notStrictEqual(a.patches,b.patches);assert.notStrictEqual(a.worsens,b.worsens);
+ a.patches.push('BAD');assert.ok(!b.patches.includes('BAD'));
+ assert.ok(!A.teammateCandidates(slots,species,moves).rows.find(x=>x.id===2).patches.includes('BAD'));
+});

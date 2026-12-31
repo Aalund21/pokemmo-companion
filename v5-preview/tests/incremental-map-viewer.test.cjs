@@ -1934,3 +1934,119 @@ test('Castelia Bianca opens only the original northern gate, not a Prime Pier sc
 test('Eterna Jupiter selects only the complete first-floor building reference, not a battle tile',()=>{
  const fs=require('node:fs'),Q=require('../v5-map-npc-card.js'),C=require('../v5-challenge.js'),V=require('../v5-incremental-map-viewer.js'),read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8')),s={"region":"Sinnoh","area":"Eterna City","mapArea":"T.G. Eterna Building","routeId":"sinnoh:eterna-city","section":"72","group":"T.G. Eterna Building","label":"T.G. Eterna Building · 1F","room":"eterna-jupiter-entrance-reference","message":"Enter the Team Galactic Eterna Building after Gardenia and field Cut. This is the complete original entrance floor only; the upper floors lack complete artwork. Continue upstairs to Commander Jupiter to free the Cycle Shop owner. No exact battle tile or walking route is available.","source":"https://pokemmo.shoutwiki.com/wiki/Eterna_City","communitySource":"https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html","exactRecord":true,"trainers":[{"id":"npc:sinnoh:eterna-city:commander-jupiter","name":"Commander Jupiter","source":"https://www.youtube.com/watch?v=szc-4-JF2xg&t=4765s","floor":null,"levels":[],"rematchListed":false,"location":"Inside the Team Galactic Eterna Building. After defeating Gardenia, use Cut for access and defeat Jupiter to free the Cycle Shop owner. Collect the Bicycle at the Cycle Shop afterward; it is not a battle reward.","reward":null}]};const r=require('../routes/sinnoh-eterna-city.json'),key=JSON.stringify([r.id,'trainers',s.trainers[0].id]),loc=C.guideMapStepLocation(r,{keys:[key],action:{key,kind:'trainers'}});assert.deepEqual(loc,{area:s.mapArea,goal:key,crossArea:true});const ref=read(loc.area,r.region),d=Q.guideObjectiveDescriptor(ref,loc.goal);assert(d?.roomOnly);assert.equal(d.section,'72');assert.equal(Q.guideObjectiveDescriptor(read(r.name,r.region),key),null);assert.equal(V.guideRoomSection({names:{72:s.label},groups:{[s.group]:[72]}},d,Q.guideRoomMatch),'72');assert.equal(Q.guideObjectiveMarker(d,d.section,[]),null);
 });
+
+test('Tohjo Falls east cave mouth requires both exact reciprocal Route 27 doors and never plots the waterfalls',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),M=require('../v5-map-npc-card.js'),C=require('../v5-challenge.js'),fs=require('node:fs');
+ const route=require('../routes/johto-tohjo-falls.json'),key=JSON.stringify([route.id,'guide-action','johto-tohjo-cross']);
+ const target={keys:[key],action:{kind:'guide',key}},location=C.guideMapStepLocation(route,target);
+ assert.deepEqual(location,{area:'Tohjo Falls',crossArea:false,goal:JSON.stringify([route.id,'exits','johto-tohjo-east-exit'])});
+ for(const altered of [{region:'Kanto'},{source:{url:'https://example.test'}},{connections:[]},{connections:[...route.connections,...route.connections]}])assert.equal(C.guideMapStepLocation({...route,...altered},target),null);
+ assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);
+ const ref=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'))('Tohjo Falls','Johto');
+ const goal=M.guideObjectiveDescriptor(ref,location.goal);
+ assert.equal(goal.directionalExit,'east-route27');
+ for(const altered of [{region:'Kanto'},{requestedArea:'Route 27'},{source:{url:'https://example.test'}}])assert.equal(M.guideObjectiveDescriptor({...ref,...altered},location.goal),null);
+ // Synthetic geometry, not measured PokeMMO coordinates.
+ const directory={unit:32,names:{'9001':'Tohjo Falls','9002':'Route 27','9003':'Tohjo Falls · Hidden room'},groups:{'Tohjo Falls':['9001','9003'],'Route 27':['9002']}};
+ const w=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,footprint:[1,1],reciprocal:true});
+ const section=markers=>({bounds:[0,0,1,1],cells:[{x:0,z:0,w:1,h:1}],complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(1024,1).toString('base64'),markers});
+ const original={'9001':section([w('east',24,24,'9002',[27,4]),w('west',4,24,'9002',[3,4])]),'9002':section([w('west-back',3,4,'9001',[4,24]),w('east-back',27,4,'9001',[24,24])]),'9003':section([])};
+ const execute=async(change=()=>{},dir=directory,region='IPKE')=>{
+  const data=structuredClone(original),calls=[];change(data);
+  const client={section:async(r,id,rel)=>{assert.equal(r,region);assert.equal(rel,release);calls.push(id);return {section:data[id]}}};
+  const resolved=await V.resolveGuideDirectionalExit({client,region,release,directory:dir,targets:{goal,prior:{kind:'npcs'},hasPrior:true},matcher:M.guideWarpMarker});
+  return {resolved,calls,data};
+ };
+ const {resolved,calls,data}=await execute();assert.deepEqual(calls,['9001','9003','9002']);
+ assert.equal(resolved.exitRelease,release);assert.equal(resolved.goal.section,'9001');assert.equal(resolved.goal.goal.key,'east');assert.equal(resolved.goal.reciprocal.key,'east-back');assert.equal(resolved.prior,null);assert.equal(resolved.hasPrior,true);
+ const pin=M.guideObjectiveMarker(resolved.goal,'9001',data['9001'].markers);
+ assert.equal(pin.key,'east');assert.equal(pin.referenceMapOnly,true);assert.equal(M.guideObjectiveMarker(resolved.goal,'9003',data['9003'].markers),null);
+ assert.equal(V.guideReferenceWalk(data['9001'],32,data['9001'].markers[1],pin,{portalEndpoints:true}),null);
+ for(const change of [
+  d=>d['9001'].markers.pop(),
+  d=>d['9001'].markers.push({...d['9001'].markers[0],key:'third',x:25}),
+  d=>d['9001'].markers[0].arrival=[2,4],
+  d=>d['9001'].markers[0].conditional=true,
+  d=>d['9001'].markers[0].reciprocal=false,
+  d=>d['9001'].markers[0].footprint=[2,1],
+  d=>d['9001'].markers[0].requires=['Surf'],
+  d=>d['9001'].markers[0].arrival='27,4',
+  d=>d['9001'].markers[0].x=4,
+  d=>d['9001'].markers[0].z=36,
+  d=>d['9002'].markers[1].arrival=[23,24],
+  d=>d['9002'].markers[1].oneWay=true,
+  d=>d['9002'].markers.push({...d['9002'].markers[0],key:'duplicate'}),
+  d=>d['9003'].complete_terrain=false,
+  d=>d['9002'].complete_terrain=false,
+  d=>{d['9003'].markers.push(d['9001'].markers.pop())}
+ ])assert.equal((await execute(change)).resolved,null,change.toString());
+ assert.equal((await execute(()=>{},directory,'CPUE')).resolved,null);
+ assert.equal((await execute(()=>{},{...directory,unit:1})).resolved,null);
+ assert.equal((await execute(()=>{},{...directory,groups:{...directory.groups,Other:['9001']}})).resolved,null);
+ assert.equal(await V.resolveGuideDirectionalExit({client:{section(){throw Error('stale')}},region:'IPKE',release,directory,targets:{goal},matcher:M.guideWarpMarker}),null);
+ const controller=new AbortController();controller.abort();assert.equal(await V.resolveGuideDirectionalExit({client:{section:async(r,id)=>({section:original[id]})},region:'IPKE',release,directory,targets:{goal},signal:controller.signal,matcher:M.guideWarpMarker}),null);
+});
+
+test('Johto final rival and five consecutive League opponents open only their source-identified native rooms',()=>{
+ const fs=require('node:fs'),M=require('../v5-map-npc-card.js'),C=require('../v5-challenge.js'),V=require('../v5-incremental-map-viewer.js');
+ const read=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const league=require('../routes/johto-indigo-plateau.json'),cave=require('../routes/johto-victory-road.json');
+ const leagueIds=['300','301','302','303','304','305','306'],caveIds=['124','178','179'];
+ const fixture=(group,ids,labels)=>({unit:32,names:Object.fromEntries(ids.map((id,i)=>[id,labels?group+' · '+labels[i]:group+' · section '+id])),groups:{[group]:ids}});
+ for(const [route,id,name,original] of [...league.trainers.map((t,i)=>[league,t.id,t.name,leagueIds[i+1]]),[cave,cave.trainers[0].id,'Rival Silver','179']]){
+  const isLeague=route===league,key=JSON.stringify([route.id,'trainers',id]);
+  const target=isLeague?{keys:[key],leagueEvent:{kind:'victory',opponent:id}}:{keys:[key],action:{kind:'trainers',key}};
+  const loc=C.guideMapStepLocation(route,target),ref=read(route.name,'Johto'),d=M.guideObjectiveDescriptor(ref,loc.goal);
+  assert.equal(d.section,original,name);assert.equal(d.kind,'rooms');assert.equal(d.roomOnly,true);
+  assert.equal(M.guideObjectiveMarker(d,d.section,[]),null);assert.equal(M.guideRoomMatch(d).section,original);
+  const groups=isLeague?['Indigo Plateau','Pokémon League']:['Victory Road'];
+  const ids=isLeague?leagueIds:caveIds,labels=isLeague?['Entrance','Will’s room','Koga’s room','Bruno’s room','Karen’s room','Lance’s room','Hall of Fame']:['1F','2F','3F'];
+  for(const group of groups){
+   for(const dir of [fixture(group,ids,labels),fixture(group,ids),{...fixture(group,ids),names:Object.fromEntries(ids.map(id=>[id,group]))}]){
+    assert.equal(V.guideRoomSection(dir,d,M.guideRoomMatch),original);
+    assert.equal(V.johtoFinaleDirectory(dir,route.name)[original],d.label);
+    assert.equal(V.guideRoomSection({...dir,unit:1},d,M.guideRoomMatch),null);
+    assert.equal(V.guideRoomSection({...dir,names:{...dir.names,[original]:group+' · wrong'}},d,M.guideRoomMatch),null);
+    assert.equal(V.guideRoomSection({...dir,groups:{...dir.groups,Elsewhere:[original]}},d,M.guideRoomMatch),null);
+    assert.equal(V.guideRoomSection({...dir,groups:{[group]:[...ids,original]}},d,M.guideRoomMatch),null);
+    assert.equal(V.guideRoomSection({...dir,groups:{[group]:ids.filter(x=>x!==(isLeague?'301':'124'))}},d,M.guideRoomMatch),null);
+    assert.equal(V.guideRoomSection(dir,{...d,section:ids[0]},M.guideRoomMatch),null);
+    if(isLeague)assert.equal(V.guideRoomSection({...dir,groups:{[group]:ids.filter(x=>x!=='300'&&x!=='306')},names:Object.fromEntries(Object.entries(dir.names).filter(([x])=>x!=='300'&&x!=='306'))},d,M.guideRoomMatch),original);
+   }
+  }
+  for(const altered of [{region:'Kanto'},{requestedArea:'Victory Road (Johto)'},{source:{url:'https://example.test'}},{trainers:[]},{trainers:[...ref.trainers,ref.trainers.find(t=>t.id===id)]},{trainers:ref.trainers.map(t=>t.id===id?{...t,name:'Wrong trainer'}:t)},{trainers:ref.trainers.map(t=>t.id===id?{...t,stageUnresolved:true}:t)}]){
+   assert.equal(M.guideObjectiveDescriptor({...ref,...altered},loc.goal),null);
+  }
+  assert.equal(C.guideMapStepLocation(route,{...target,done:true}),null);
+  if(isLeague){assert.equal(C.guideMapStepLocation(route,{keys:[key],leagueEvent:{kind:'loss',opponent:id}}),null);assert.equal(C.guideMapStepLocation(route,{keys:[key],leagueEvent:{kind:'victory',opponent:'other'}}),null);}
+ }
+});
+
+test('thirty original interior room names give exact search and deep links only in matching native groups',()=>{
+ const V=require('../v5-incremental-map-viewer.js'),I=require('../v5-map-interior-references.js');
+ assert.equal(I.interiorViews.length,30);
+ for(const [region,name,id,group,generic,display,named] of I.interiorViews){
+  const groups={[group]:[id,'other']};
+  for(const label of new Set([generic,named])){
+   const names={[id]:label,other:group+' · Other room'};
+   assert.equal(V.resolvePlace(names,{name},release,region,groups),id,name);
+   assert.equal(V.resolvePlace(names,{name:display},release,region,groups),id);
+   assert.equal(V.resolvePlace({...names,[id]:'Wrong room'},{name},release,region,groups),null);
+   assert.equal(V.resolvePlace({...names,duplicate:label},{name},release,region,groups),null);
+   assert.equal(V.resolvePlace(names,{name},release,region,{...groups,Wrong:[id]}),null);
+   assert.equal(V.resolvePlace(names,{name},release,region,{[group]:[id,id]}),null);
+   assert.equal(V.resolvePlace(names,{name},release,region==='Kanto'?'Johto':'Kanto',groups),null);
+   const rows=V.placeRows(region,names,groups),result=V.searchPlaces(rows,display)[0];
+   assert.equal(result.id,id);
+   const pinned={...result,release};assert.equal(V.resolvePlace(names,pinned,release,region,groups),id);
+   assert.equal(V.resolvePlace(names,pinned,'b'.repeat(64),region,groups),null);
+   assert.equal(V.resolvePlace(names,pinned,release,region,{Wrong:[id]}),null);
+   assert.equal(V.resolvePlace({...names,duplicate:label},pinned,release,region,groups),null);
+   assert.equal(V.placeRows(region,names,{Wrong:[id]}).find(r=>r.id===id).display,undefined);
+  }
+ }
+ const fs=require('node:fs'),p=require('node:path');
+ for(const [file,consumer] of [['index.html','v5-route-library-ui.js'],['unova-local-review.html','v5-incremental-map-viewer.js']]){
+  const html=fs.readFileSync(p.join(__dirname,'..',file),'utf8');assert(html.indexOf('v5-map-interior-references.js')>=0&&html.indexOf('v5-map-interior-references.js')<html.indexOf(consumer));
+ }
+});

@@ -28,6 +28,13 @@
       "name": "Altering Cave",
       "direction": "cave entrance",
       "requires": null
+    },
+    {
+      "name": "Green Path",
+      "direction": "south; water approach",
+      "requires": null,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/outcast-island",
+      "note": "The southern return to Green Path is listed. Surf is described in the outward walkthrough; exact return access remains unverified."
     }
   ],
   "items": [

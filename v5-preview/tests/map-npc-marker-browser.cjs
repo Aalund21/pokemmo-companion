@@ -394,6 +394,8 @@ const {chromium}=require('playwright');
     await read(/What happens here hasn’t been verified yet/);
     // Exercise actual map-marker rendering and click entry points, not a card-only shortcut.
     await page.evaluate(()=>document.querySelector('main').replaceChildren());
+    await page.addScriptTag({path:path.join(__dirname,'../v5-map-request.js')});
+    await page.addScriptTag({path:path.join(__dirname,'../v5-guide-arrival-references.js')});
     await page.addScriptTag({path:path.join(__dirname,'../v5-incremental-map-viewer.js')});
     await page.evaluate(()=>{
      const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'1':'Route 3'},groups:{'Route 3':['1']},unit:1};
@@ -1378,7 +1380,7 @@ const {chromium}=require('playwright');
       const sprite={src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=',w:16,h:16};
       const alt=goal.alternateKey?{key:goal.alternateKey,type:'object',script:goal.alternateScript,graphics:goal.alternateGraphics,x:goal.alternateX,z:goal.alternateZ,...(goal.alternateNativeTrainerName?{nativeTrainerName:goal.alternateNativeTrainerName,nativeTrainerClass:goal.alternateNativeTrainerClass}:{})}:null;
       const trigger=goal.triggerKey?{type:'coordinate',key:goal.triggerKey,script:goal.triggerScript,variable:goal.triggerVariable,value:goal.triggerValue,x:goal.triggerX,z:goal.triggerZ,width:goal.triggerWidth,length:goal.triggerLength}:null;
-      const markers=alt?[actor,alt]:trigger?[actor,trigger]:[actor],sprites={[goal.appearanceGraphics]:sprite,...(alt?{[goal.alternateGraphics]:sprite}:{})};
+      const markers=[actor,alt,trigger].filter(Boolean),sprites={[goal.appearanceGraphics]:sprite,...(alt?{[goal.alternateGraphics]:sprite}:{})};
       const soup=goal.appearanceGiftId||goal.id==='jubilife-galactic-scene'?{bounds:[4,23,6,25],cells:[{x:4,z:23},{x:5,z:23},{x:4,z:24},{x:5,z:24}]}:goal.triggerKey==='c1'?{bounds:[16,12,18,13],cells:[{x:16,z:12},{x:17,z:12}]}:goal.triggerKey==='c0'?{bounds:[0,0,2,2],cells:[{x:0,z:0},{x:1,z:0},{x:0,z:1},{x:1,z:1}]}:directory.unit===1?{bounds:[0,0,30,46],cells:[{x:0,z:0,w:30,h:46}]}:{bounds:[0,0,3,2],cells:[{x:0,z:0}]};
       const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{...soup,complete_terrain:true,markers},images:{},sprites:{[code]:sprites}}}));
       window.sceneRoomView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal,roomRelease:release},onBack:()=>{},onLegacy:()=>{}});return sceneRoomView.open(section);
@@ -1389,9 +1391,10 @@ const {chromium}=require('playwright');
      assert.equal(await page.locator('[data-guide-scene-appearance]').count(),goal.alternateName?2:1);
      if(goal.triggerKey){
       const band=page.locator('[data-guide-scene-trigger]');await band.waitFor();
-      assert.equal(await band.getAttribute('x'),goal.triggerKey==='c1'?'63.1':'12.1');
-      assert.equal(await band.getAttribute('y'),goal.triggerKey==='c1'?'14.1':'48.1');
-      assert.equal(await band.getAttribute('height'),goal.triggerKey==='c1'?'3.8':'0.8');
+      const origin=goal.id==='jubilife-galactic-scene'?[128,736]:goal.triggerKey==='c1'?[512,384]:[0,0];
+      assert.equal(Number(await band.getAttribute('x')),goal.triggerX-origin[0]+.1);
+      assert.equal(Number(await band.getAttribute('y')),goal.triggerZ-origin[1]+.1);
+      assert.equal(Number(await band.getAttribute('height')),goal.triggerLength-.2);
      }else assert.equal(await page.locator('[data-guide-scene-trigger]').count(),0);
 
      if(goal.alternateKey)assert.equal(await page.getByRole('button',{name:'Inspect '+goal.alternateKey,exact:true}).count(),0);
@@ -2260,7 +2263,7 @@ const {chromium}=require('playwright');
      const u=new URL(route.request().url());
      if(u.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><script>addEventListener("message",e=>{if(e.origin===location.origin&&e.source===document.querySelector("iframe")?.contentWindow&&e.data?.type==="pokemmo:guide-map-presentation-v1")document.body.dataset.guidePresentation=e.data.state})</script><iframe title="Guide map" style="width:100%;height:700px" src="/unova-local-review.html?'+u.searchParams.toString().replace(/&/g,'&amp;')+'"></iframe>'});
      if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../unova-local-review.html'),'utf8')});
-     if(['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js','/v5-raid-reference.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
+     if(['/v5-map-npc-card.js','/v5-map-request.js','/v5-guide-arrival-references.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js','/v5-raid-reference.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:lateVariant?lateCatalog():dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
      if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:lateVariant&&lateViews.has(u.searchParams.get('area'))?readFirst(u.searchParams.get('area'),'Unova'):Object.hasOwn(rescueRefs,u.searchParams.get('area'))?rescueRefs[u.searchParams.get('area')]:u.searchParams.get('area')==='Celestial Tower'?celestialRef:u.searchParams.get('area')==='Guidance Chamber'?chamberRef:u.searchParams.get('area')==='Marvelous Bridge'?orbRef:u.searchParams.get('area')==='Route 13'?route13Ref:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Relic Castle'?relicRef:u.searchParams.get('area')==='Cold Storage'?coldRef:u.searchParams.get('area')==='Victory Road'?unovaVictoryRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:u.searchParams.get('area')==='Route 7'?r7Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
      if(u.pathname==='/api/unova-map/v122/image/2997')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096"><rect width="4096" height="4096" fill="#709b67"/></svg>'});

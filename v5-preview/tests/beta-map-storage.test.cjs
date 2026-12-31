@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const {config,signGet,createBucketReader}=require('../beta-map-storage.cjs');
+const {config,signGet,createBucketReader,readActivePointer}=require('../beta-map-storage.cjs');
 const {createServer}=require('../beta-server.cjs');
 const env={BETA_MAP_BUCKET_ENDPOINT:'https://t3.storageapi.dev',BETA_MAP_BUCKET_NAME:'fixture-bucket',BETA_MAP_BUCKET_REGION:'auto',BETA_MAP_BUCKET_READ_KEY:'fixture-key',BETA_MAP_BUCKET_READ_SECRET:'fixture-secret'};
 const cfg=config(env),key='unova_overview_v122.zip';
@@ -84,4 +84,53 @@ test('four-region pack uses only the exact private object and requires authentic
  assert.equal((await fetch(base+'/api/private-region-pack/v30')).status,401);
  assert.equal((await fetch(base+'/api/private-region-pack/v30',{headers})).status,503);
  assert.deepEqual(calls,['https://fixture-bucket.t3.storageapi.dev/four_region_v69.html','https://fixture-bucket.t3.storageapi.dev/four_region_v30.html']);
+});
+
+test('active pointer transport diagnostics are bounded, omit signed URLs and distinguish transport failures',async()=>{
+ const statuses=[];
+ const report=x=>statuses.push(x),run=fetcher=>readActivePointer(cfg,{fetcher,report});
+ const good=Buffer.from('{"schema":1}');
+ assert.deepEqual(await run(async()=>new Response(good,{headers:{'content-length':String(good.length)}})),good);assert.deepEqual(statuses,[]);
+ assert.equal(await run(async()=>new Response('fixture-secret',{status:403})),null);
+ assert.equal(await run(async()=>new Response('x',{headers:{'content-length':'513'}})),null);
+ assert.equal(await run(async()=>new Response(Buffer.alloc(513))),null);
+ assert.equal(await run(async()=>new Response('x',{headers:{'content-length':'2'}})),null);
+ await assert.rejects(run(async()=>{throw Error('https://fixture-secret.example/signed')}),/fixture-secret/);
+ assert.deepEqual(statuses,['pointer-http-403','pointer-length-invalid','pointer-length-invalid','pointer-incomplete','pointer-fetch-failed']);
+ assert.doesNotMatch(statuses.join(' '),/fixture-key|fixture-secret|https:/);
+});
+test('active map HTTP diagnostics identify pointer denial and verified-root dependency failure without changing response privacy',async t=>{
+ const codes=[],calls=[],password='synthetic-test-password-123',Authorization='Basic '+Buffer.from('beta:'+password).toString('base64');
+ const root={sha256:'a'.repeat(64),bytes:200,kind:'index'};
+ const server=createServer({password,mapBucketConfig:cfg,incrementalAutoActivate:true,unovaAutoActivate:true,mapStatus:code=>codes.push(code),
+  mapFetch:async url=>{
+   calls.push(url);
+   if(url.endsWith('/maps/v1/active.json'))return new Response(JSON.stringify(root));
+   return new Response('fixture-secret',{status:403});
+  }});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r))});
+ const base='http://127.0.0.1:'+server.address().port;
+ assert.equal((await fetch(base+'/api/incremental-map/v1/release')).status,401);assert.deepEqual(calls,[]);
+ for(const p of ['/api/incremental-map/v1/release','/api/unova-map/current/catalog']){
+  const response=await fetch(base+p,{headers:{Authorization}});
+  assert.equal(response.status,503);assert.doesNotMatch(await response.text(),/fixture-secret|fixture-key|storageapi|pointer-http|directory-verification/);
+ }
+ for(const code of ['incremental-storage-http-403','active-release-unavailable','active-release-directory-verification-no-root','unova-pointer-http-403','unova-active-release-pointer-unavailable-no-snapshot','storage-http-403','unova-fallback-archive-unavailable-no-snapshot'])assert(codes.includes(code),JSON.stringify(codes));
+ assert.doesNotMatch(codes.join(' '),/fixture-secret|fixture-key|https:/);
+});
+test('Unova release object failure exposes only the fixed archive status and falls back',async t=>{
+ const codes=[],calls=[],password='synthetic-test-password-123',Authorization='Basic '+Buffer.from('beta:'+password).toString('base64');
+ const pin={sha256:'b'.repeat(64),bytes:128,kind:'unova-zip'};
+ const server=createServer({password,mapBucketConfig:cfg,unovaAutoActivate:true,mapStatus:code=>codes.push(code),
+  mapFetch:async url=>{
+   calls.push(url);
+   if(url.endsWith('/maps/v1/unova/active.json'))return new Response(JSON.stringify(pin));
+   return new Response('fixture-secret',{status:503});
+  }});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r))});
+ const base='http://127.0.0.1:'+server.address().port+'/api/unova-map/current/catalog';
+ const response=await fetch(base,{headers:{Authorization}});
+ assert.equal(response.status,503);assert.doesNotMatch(await response.text(),/fixture-secret|fixture-key|storageapi|archive-unavailable/);
+ assert.equal(calls.length,3);
+ assert.deepEqual(codes,['unova-archive-storage-http-503','unova-active-release-unavailable','unova-active-release-archive-unavailable-no-snapshot','storage-http-503','unova-fallback-unavailable','unova-fallback-archive-unavailable-no-snapshot']);
 });

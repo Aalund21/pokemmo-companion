@@ -304,15 +304,15 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,2091);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1499);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1443);
+ assert.equal(regionalActorRecords.length,2097);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1505);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1449);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
-  const native={key,type,role,script,x,z,graphics,...(r.nativeTrainerName!==undefined?{nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass}:{}),...(r.originalTrainerId!==undefined?{trainerId:r.originalTrainerId}:{})};
+  const native={key,type,role,script,x,z,graphics,...(r.johtoFinaleReference?{movement:r.movement,flag:r.flag}:{}),...(r.nativeTrainerName!==undefined?{nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass}:{}),...(r.originalTrainerId!==undefined?{trainerId:r.originalTrainerId}:{})};
   const anno=regionalMarkerAnnotation(r.code,r.section,native);
-  const m={...anno,type:'regional',sectionId:r.section};
+  const m={...anno,type:'regional',sectionId:r.section,...(r.johtoFinaleReference?{nativeMarkerType:type,johtoFinaleScope:true}:{})};
   const ref=lookup(r.area,regions[r.code]);
   assert.equal(anno.referenceLabel,r.name);
   assert.equal(anno.nativeItemName,undefined);
@@ -539,6 +539,10 @@ test('area-indexed actor links are identical to exact full-registry filtering, i
   for(const r of regionalActorRecords){
    if(r.serviceKind&&!services.some(n=>n.id===r.npcId))continue;
    if(r.code!==code||r.area!==route.name||(r.trainerId&&(route.trainers||[]).filter(t=>t.id===r.trainerId).length!==1)||!r.giftIds.every(id=>{const rows=(route.items||[]).filter(i=>i.id===id);if(rows.length!==1||rows[0].identityUnknown||rows[0].stageUnresolved||rows[0].reportedUnavailable===true)return false;const item=rows[0];return item.kind==='gift'||r.storyReward===true&&route.id==='kanto:lavender-town'&&id==='poke-flute'&&item.kind==='reward'&&item.name==='Poké Flute'&&item.location==='Mr. Fuji after completing Pokémon Tower';}))continue;
+   if(r.johtoFinaleReference){
+    const t=(route.trainers||[]).find(t=>t.id===r.trainerId);
+    if(route.id!==(r.area==='Indigo Plateau'?'johto:indigo-plateau':'johto:victory-road')||route.source?.url!==r.source||t?.name!==r.name||t.rematchListed!==(r.area==='Indigo Plateau')||t.identityUnknown||t.stageUnresolved||t.reportedUnavailable)continue;
+   }
    if(r.trainerSignature){const q=r.trainerSignature,ts=(route.trainers||[]).filter(t=>t.id.includes('grunt')&&(t.floor??null)===(q.floor??null)&&t.listedReward===q.reward&&JSON.stringify(t.team?.map(p=>p.level))===JSON.stringify(q.levels));if(ts.length!==1||ts[0].id!==r.trainerId||ts[0].name!==q.name)continue;}
    if(r.reviewedTrainerIdentity){const q=r.reviewedTrainerIdentity,ts=(route.trainers||[]).filter(t=>t.name===q.name&&(t.floor??null)===q.floor);if(ts.length!==1||ts[0].id!==r.trainerId||ts[0].identityUnknown||ts[0].stageUnresolved)continue;}
    if(r.npcId&&(r.trainerId||r.giftIds.length||r.shopName||areaNpcs.filter(n=>n.id===r.npcId&&n.name===r.name&&typeof n.role==='string'&&n.role.trim()&&typeof n.location==='string'&&n.location.trim()&&typeof n.source==='string'&&n.source===r.source&&Array.isArray(n.itemIds)&&n.itemIds.length===0).length!==1||areaNpcs.filter(n=>n.id===r.npcId).length!==1))continue;
@@ -549,7 +553,7 @@ test('area-indexed actor links are identical to exact full-registry filtering, i
    const directStock=r.directMartStock===true?sourceListedMartStock(route.region,route.name,'mart'):null;
    const sameId=areaNpcs.filter(n=>r.giftNpcAliasId&&n.id===r.giftNpcAliasId),n=sameId[0];
    const alias=sameId.length===1&&!r.npcId&&!r.trainerId&&!r.shopName&&!r.tradeId&&r.giftIds.length&&n.name===r.name&&n.source===r.giftNpcAliasSource&&Array.isArray(n.itemIds)&&JSON.stringify([...n.itemIds].sort())===JSON.stringify([...r.giftIds].sort())?n:null;
-   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId,...(r.trainerSignature?{trainerSignature:r.trainerSignature}:{}),...(r.reviewedTrainerIdentity?{reviewedTrainerIdentity:r.reviewedTrainerIdentity}:{})}:{}),...(r.trainerSequenceId?{trainerSequenceId:r.trainerSequenceId}:{}),...(r.trainerPhaseId?{trainerPhaseId:r.trainerPhaseId}:{}),...(r.npcId?{npcId:r.npcId}:{}),...(alias?{giftNpcAliasId:alias.id,giftNpcAliasSource:alias.source}:{}),...(trade?{tradeId:trade.id,tradeSource:trade.source,tradeInput:trade.input,tradeName:trade.name}:{}),...(shop?{shopName:r.shopName,shopFloor:r.shopFloor||null}:{}),...(directStock?{sourceListedStock:directStock}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
+   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId,...(r.trainerSignature?{trainerSignature:r.trainerSignature}:{}),...(r.reviewedTrainerIdentity?{reviewedTrainerIdentity:r.reviewedTrainerIdentity}:{})}:{}),...(r.trainerSequenceId?{trainerSequenceId:r.trainerSequenceId}:{}),...(r.trainerPhaseId?{trainerPhaseId:r.trainerPhaseId}:{}),...(r.johtoFinaleReference?{johtoFinaleReference:true}:{}),...(r.npcId?{npcId:r.npcId}:{}),...(alias?{giftNpcAliasId:alias.id,giftNpcAliasSource:alias.source}:{}),...(trade?{tradeId:trade.id,tradeSource:trade.source,tradeInput:trade.input,tradeName:trade.name}:{}),...(shop?{shopName:r.shopName,shopFloor:r.shopFloor||null}:{}),...(directStock?{sourceListedStock:directStock}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
   }
   return result;
  };
@@ -1867,7 +1871,7 @@ test('new Sinnoh chase, bridge and partner, Johto starter machine and story-hand
  ['sinnoh:route-213','sinnoh-grunt-chase','interaction:sinnoh:route-213:fleeing-grunt','373','o30','npcs'],
  ['sinnoh:canalave-city','sinnoh-canalave-barry','interaction:sinnoh:canalave-city:barry-bridge','33','o11','npcs'],
  ['sinnoh:valor-lakefront',null,'npc:sinnoh:valor-lakefront:galactic-grunt','336','o5','trainers'],
- ['sinnoh:spear-pillar','sinnoh-commander-pair','interaction:sinnoh:spear-pillar:barry-commanders-partner','220','o5','npcs'],
+ ['sinnoh:spear-pillar',null,'interaction:sinnoh:spear-pillar:barry-commanders-partner','220','o5','npcs'],
  ['johto:new-bark-town','elm-starter','interaction:johto:new-bark-town:elm-starter-machine','61','b9','npcs'],
  ['hoenn:sootopolis-city','sootopolis-resolution','interaction:hoenn:sootopolis-city:maxie-resolution','0_7','object15','npcs']
  ]){
@@ -2250,14 +2254,22 @@ test('Dojo choices open the shared room and individual reward balls without doub
 });
 
 
-test('isolated publisher reader can load the exact deployed Unova module set without regional card code',()=>{
+test('isolated publisher reader can load the exact deployed Unova module set without regional card code',async()=>{
  const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'unova-reader-module-set-'));
  try{
-  for(const name of ['beta-unova-map-active.cjs','beta-map-archive.cjs','beta-map-catalog.cjs','beta-map-content-links.cjs','beta-region-access.cjs'])fs.copyFileSync(path.join(__dirname,'..',name),path.join(dir,name));
+  for(const name of ['beta-unova-map-active.cjs','beta-map-archive.cjs','beta-map-catalog.cjs','beta-map-content-links.cjs','beta-region-access.cjs','v5-guide-arrival-references.js'])fs.copyFileSync(path.join(__dirname,'..',name),path.join(dir,name));
   assert.equal(fs.existsSync(path.join(dir,'v5-map-npc-card.js')),false);
   assert(require(path.join(dir,'beta-unova-map-active.cjs')));
   assert.equal(typeof require(path.join(dir,'beta-map-content-links.cjs')).markerAnnotation,'function');
+  const dockerfile=fs.readFileSync(path.join(__dirname,'../../tools/private-map-publisher/Dockerfile'),'utf8');
+  assert.match(dockerfile,/v5-preview\/v5-guide-arrival-references\.js \/app\/reader\//);
+  // Exercise the isolated reader's catalog builder, not just module import.
+  // The synthetic fixture has no real game data/artwork or decoded ROM.
+  const {rawFixture}=require('./unova-direct-cave-fixtures.cjs'),{deflateRawSync}=require('node:zlib');
+  const raw=Buffer.from('const D='+JSON.stringify(rawFixture())+';const $=id=>document.getElementById(id);');
+  const catalog=await require(path.join(dir,'beta-map-catalog.cjs')).buildCatalog({viewer:{data:deflateRawSync(raw),plainBytes:raw.length},manifest:{'synthetic.png':0}});
+  assert(require(path.join(dir,'v5-guide-arrival-references.js')).reviewedGuideDirect(catalog,'Route 3','Wellspring Cave'));
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 

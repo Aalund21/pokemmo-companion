@@ -1,8 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
 const src=fs.readFileSync(process.env.REGION_LOADER_SOURCE||require('node:path').join(__dirname,'../unova-local-review.html'),'utf8');
-const start=src.indexOf('async function readHostedRegionPack(response'),end=src.indexOf('async function restorePrivateRegion(name)',start);
-assert.ok(start>=0);const code=src.slice(start,end<0?undefined:end);
-const make=(fetch,verifyRegionPack)=>new Function('fetch','verifyRegionPack',code+';return {readHostedRegionPack,loadHostedRegionPack,cancelHostedRegionPack}')(fetch,verifyRegionPack);
+const start=src.indexOf('async function readHostedRegionPack(response'),end=src.indexOf('async function restorePrivateRegion(',start);
+assert.ok(start>=0&&end>start);const code=src.slice(start,end);
+const make=(fetch,verifyRegionPack)=>new Function('fetch','verifyRegionPack','V5MapRequest',code+';return {readHostedRegionPack,loadHostedRegionPack,cancelHostedRegionPack}')(fetch,verifyRegionPack,require('../v5-map-request.js'));
 const body=(n)=>new Response(new Uint8Array(n),{headers:{'content-type':'application/octet-stream'}});
 const missing=()=>new Response('missing',{status:503});
 test('coalesces concurrent downloads; uses older fallback only when preferred unavailable',async()=>{
@@ -10,7 +10,7 @@ test('coalesces concurrent downloads; uses older fallback only when preferred un
  const a=api.loadHostedRegionPack(),b=api.loadHostedRegionPack();assert.equal(a,b);assert.deepEqual(await a,{html:'verified',version:'v30'});assert.deepEqual(calls,['/api/private-region-pack/v69','/api/private-region-pack/v30']);
 });
 test('auth and rate failures never trigger fallback; failure retries',async()=>{
- for(const status of [401,403,429]){let calls=0;const api=make(async()=>{calls++;return new Response('denied',{status})},()=>assert.fail());assert.equal(await api.loadHostedRegionPack(),null);assert.equal(calls,1);assert.equal(await api.loadHostedRegionPack(),null);assert.equal(calls,2)}
+ for(const status of [401,403,429]){let calls=0;const api=make(async()=>{calls++;return new Response('denied',{status})},()=>assert.fail());assert.deepEqual(await api.loadHostedRegionPack(),{limited:true});assert.equal(calls,1);assert.deepEqual(await api.loadHostedRegionPack(),{limited:true});assert.equal(calls,2)}
 });
 test('wrong MIME, short bytes and oversized body never reach verifier',async()=>{
  const api=make(()=>assert.fail(),()=>assert.fail());assert.equal(await api.readHostedRegionPack(new Response('<html>error</html>')),null);await assert.rejects(api.readHostedRegionPack(body(1),true),/incomplete/);await assert.rejects(api.readHostedRegionPack(body(15097384),true),/exceeds/);

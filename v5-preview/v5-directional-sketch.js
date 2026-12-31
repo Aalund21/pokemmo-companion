@@ -1,11 +1,12 @@
 /* Directional sketch rendering; receives the existing shared HTML escaping helper. */
-(function(root,factory){const node=typeof module==='object'&&module.exports;const api=factory(node?require('./v5-directional-sketch-data.js'):root.V5DirectionalSketchData);if(node)module.exports=api;else root.V5DirectionalSketch=api})(globalThis,function(starterSketches){
+(function(root,factory){const node=typeof module==='object'&&module.exports;const api=factory(node?require('./v5-directional-sketch-data.js'):root.V5DirectionalSketchData,node?require('./v5-honey-tree-references.js'):root.V5HoneyTreeReferences);if(node)module.exports=api;else root.V5DirectionalSketch=api})(globalThis,function(starterSketches,H){
 'use strict';
 if(!starterSketches)throw Error('Directional sketch data must load before the renderer');
 function create(escape){
 function starterViews(areaId,route){
  if(route?.id!==areaId||!Object.hasOwn(starterSketches,areaId))return [];
- return starterSketches[areaId].map(([id,name,x,y,note])=>({id:'starter-'+id,name,x,y,note}));
+ const trees=H?.sketchRows(route)||[],treeIds=new Set(trees.map(v=>v[0]));
+ return [...starterSketches[areaId].filter(v=>!treeIds.has(v[0])),...trees].map(([id,name,x,y,note])=>({id:'starter-'+id,name,x,y,note}));
 }
 function starterLabelLines(name){
  const lines=[];let line='';

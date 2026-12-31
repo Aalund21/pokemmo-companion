@@ -12,6 +12,16 @@ test('Unova 2 exists only as an isolated prerelease namespace',()=>{
  assert.throws(()=>{R.regionById('unova2').status='live'},TypeError);
  assert.throws(()=>R.live.push(R.regionById('unova2')),TypeError);
 });
+test('live route and story catalogs contain only the five released regions',()=>{
+ const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..');
+ const allowed=new Set(R.live.map(r=>r.label));
+ const canonical=fs.readdirSync(path.join(root,'routes')).filter(f=>f.endsWith('.json')).map(f=>JSON.parse(fs.readFileSync(path.join(root,'routes',f),'utf8')));
+ const text=fs.readFileSync(path.join(root,'v5-route-data.js'),'utf8'),match=/^\s*const V5Routes\s*=\s*(\[[\s\S]*\])\s*;\s*$/.exec(text);
+ assert.ok(match,'expected live route catalog format');const hosted=JSON.parse(match[1]);
+ for(const rows of [canonical,hosted]){assert.deepEqual(new Set(rows.map(r=>r.region)),allowed);assert.ok(rows.every(r=>R.liveRegionByLabel(r.region)&&r.id.startsWith(R.liveRegionByLabel(r.region).id+':')));}
+ const ref=require('../reference/challenge-reference.json');
+ for(const row of [...ref.objectives,...ref.storyReviewCandidates,...ref.gymMilestones])assert.ok(typeof row.areaId==='string'&&R.liveRegionById(row.areaId.split(':')[0]),row.id);
+});
 test('same named areas, section IDs and objectives never collide',()=>{
  for(const a of ['route-1','route-4','castelia-city','driftveil-city','pokemon-league']){
   assert.equal(R.areaKey('unova',a),'unova:'+a);

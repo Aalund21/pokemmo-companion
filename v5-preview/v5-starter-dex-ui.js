@@ -110,12 +110,16 @@ document.addEventListener('submit',e=>{
  u.acquisitionRevisit=D.updateAcquisitionRevisit(u.acquisitionRevisit,{speciesId:x.id,target:u.travelReview.target,reason:formData(e.target).reason},rows);save();rerender();
 });
 // Exact national-name handoff; clear stale filters without marking any Pokédex entry.
+window.v5OpenNationalSpecies=function(id,name){
+ if(!Number.isSafeInteger(id)||typeof name!=='string')return false;
+ const x=index().get(id);if(!x||x.name!==name)return false;
+ const u=prefs();Object.assign(u,{query:x.name,generation:'all',region:'',method:'',evidence:'all',completion:'all',eggGroup:'',typeFirst:'',typeSecond:'',tier:'',page:0,selected:x.id});
+ openSpecies={owner:state.current,id:x.id};save();go('Adventure','Find Pokémon');return true;
+};
 window.v5OpenRequestedSpecies=function(name){
  if(typeof name!=='string'||!name.trim())return false;
  const matches=[...index().values()].filter(x=>D.norm(x.name)===D.norm(name));
- if(matches.length!==1)return false;
- const x=matches[0],u=prefs();Object.assign(u,{query:x.name,generation:'all',region:'',method:'',evidence:'all',completion:'all',eggGroup:'',typeFirst:'',typeSecond:'',tier:'',page:0,selected:x.id});
- openSpecies={owner:state.current,id:x.id};save();go('Adventure','Find Pokémon');return true;
+ return matches.length===1?window.v5OpenNationalSpecies(matches[0].id,matches[0].name):false;
 };
 function breedingPanel(x){
  const B=V5BreedingAbilityReference,q=B.reference(x.imported,v5Data('species')||[]);
@@ -317,13 +321,15 @@ function encounterPercentText(value){
  return m&&Number(m[1])<=100&&(m[2]===undefined||Number(m[2])<=100&&Number(m[1])<=Number(m[2]))?{text:value.trim(),upper:Number(m[2]??m[1])}:null;
 }
 let encounterDestination;
-function encounterMapLink(region,name,floor){
- encounterDestination??=D.createEncounterDestinationLookup(V5Routes,()=>window.v5CompactAreaDirectory?.(),(region,area)=>globalThis.V5Locations?.publicEncounterAreaAlias(region,area));
+function encounterMapLink(region,name,floor,species=null){
+ encounterDestination??=D.createEncounterDestinationLookup(V5Routes,()=>window.v5CompactAreaDirectory?.(),(region,area)=>V5Locations.publicEncounterAreaAlias(region,area));
  const destination=encounterDestination(region,name);
- if(destination?.kind==='reference'){
-  const r=destination.area;
-  if(!/^https:\/\//i.test(r.sourceURL||''))return esc(name);
-  return '<a href="'+esc(r.sourceURL)+'" data-dex-area-reference="'+esc(r.id)+'" aria-label="'+esc(name+' encounter reference, '+region)+'">'+esc(name)+' <small>Encounter reference</small></a>';
+ if(destination?.kind==='reference'||V5Locations.isPromotedEncounterArea(destination?.area?.id)){
+  const r=destination.area,sourceURL=r.sourceURL||r.source?.url;
+  if(!/^https:\/\//i.test(sourceURL||''))return esc(name);
+  const key=species?V5Locations.dexEncounterReferenceKey(species):null;
+  const internal=(!species||key)?' data-dex-area-reference="'+esc(r.id)+'"':'';
+  return '<a href="'+esc(sourceURL)+'"'+internal+(key?' data-dex-encounter-key="'+esc(key)+'"':'')+' aria-label="'+esc(name+' encounter reference, '+region)+'">'+esc(name)+' <small>Encounter reference</small></a>';
  }
  const r=destination?.area;
  floor=floor||destination?.overview;
@@ -332,6 +338,13 @@ function encounterMapLink(region,name,floor){
 document.addEventListener('click',e=>{
  const link=e.target.closest('[data-dex-area-reference]');
  if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||typeof window.v5OpenCompactArea!=='function')return;
+ const key=link.dataset.dexEncounterKey;
+ if(key){
+  // A stale dialog or changed import must not activate another species.
+  if(!openSpecies||openSpecies.owner!==state.current||V5Locations.dexEncounterReferenceKey(index().get(openSpecies.id))!==key){e.preventDefault();return;}
+  if(window.v5OpenCompactAreaEncounter?.(link.dataset.dexAreaReference,key)===true){e.preventDefault();dismissSpecies();}
+  return; // no exact row: preserve the original source hyperlink
+ }
  if(window.v5OpenCompactArea(link.dataset.dexAreaReference)===true){e.preventDefault();dismissSpecies();}
 });
 function rankedEncounterRows(x,f,snapshot){
@@ -367,7 +380,7 @@ function rankedEncounterRows(x,f,snapshot){
   const size=record.hordes.length?record.hordes.map(n=>n+'×').join(' / ')+' horde':l.is_horde===true&&!/horde/i.test(method||'')?'Horde':null;
   const levels=Number.isFinite(level)?String(level)+(l.max_level!=null&&Number(l.max_level)!==level?'–'+l.max_level:''):'—';
   return '<div class="dex-encounter-line" role="row" data-dex-encounter-row>'+
-   '<span role="cell">'+esc(region||'—')+'</span><strong role="cell" data-dex-map-place>'+encounterMapLink(region,g.area,l.floor_name??l.floor??/\b(?:B?\d+F|Floor \d+)\b/i.test(l.location_name_full??''))+'</strong>'+
+   '<span role="cell">'+esc(region||'—')+'</span><strong role="cell" data-dex-map-place>'+encounterMapLink(region,g.area,l.floor_name??l.floor??/\b(?:B?\d+F|Floor \d+)\b/i.test(l.location_name_full??''),x)+'</strong>'+
    '<span role="cell">'+esc(method||'—')+(size?'<small>'+esc(size)+'</small>':'')+'</span><span role="cell">'+esc(levels)+'</span>'+
    ['morning','day','night'].map(k=>'<span role="cell" data-dex-time="'+k+'" title="'+(time[k]?(safari?'Safari spawn rate, not catch rate':'Listed encounter rate'):'Rate not listed')+'">'+esc(time[k]?.text||'—')+'</span>').join('')+
    '<details class="dex-encounter-more" role="cell"><summary aria-label="Encounter conditions for '+esc(g.area)+'">Info</summary>'+encounterRequirements(l,record,setup,safari)+
@@ -715,12 +728,12 @@ document.addEventListener('click',e=>{
  d.addEventListener('close',()=>{d.remove();if(button.isConnected)button.focus({preventScroll:true});},{once:true});
  d.showModal();
 });
-function resultLocation(kind,spot,egg=null,detail=false){
+function resultLocation(kind,spot,egg=null,detail=false,species=null){
  const label=egg?'Egg Shiny':kind==='single'?'Single':'Multi';
  const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
  const regionName=['Kanto','Johto','Hoenn','Sinnoh','Unova'].find(r=>r.toLowerCase()===String(spot?.region||'').toLowerCase());
  const region=regionName&&!egg&&spot?.area?'<span class="dex-result-region" title="'+esc(regionName)+'">'+esc(regionName)+'</span>'+(detail?' · ':' '):'';
- const place=detail&&!egg&&regionName&&spot?.area?encounterMapLink(regionName,spot.area):esc(name);
+ const place=detail&&!egg&&regionName&&spot?.area?encounterMapLink(regionName,spot.area,null,species):esc(name);
  const safari=!!spot&&D.isSafariEncounter(spot),formLabel=D.encounterFormLabel(spot?.record),form=formLabel==='Form #0'?'':formLabel;
  const suffix=[spot?.rate?spot.rate.percent+'%'+(safari?' spawn':''):safari?'Safari':'',form].filter(Boolean);
  const extra=suffix.join(detail?' · ':' ');
@@ -800,7 +813,7 @@ function speciesEvYield(x,p,detail=false){
 function resultTraining(x,p,groups,detail=false){
  const places=resultEncounters(x),egg=resultEggOdds(x,groups,places.hasMulti);
  const evolution=resultEvolution(x);
- const single=resultLocation('single',places.single,null,detail),multi=resultLocation('multi',places.multi,egg,detail);
+ const single=resultLocation('single',places.single,null,detail,x),multi=resultLocation('multi',places.multi,egg,detail,x);
  return detail?'<span class="dex-detail-training dex-detail-evolution" data-dex-detail-training>'+single+multi+evolution+'</span>':
   '<span class="dex-result-training">'+speciesEvYield(x,p)+single+evolution+multi+'</span>';
 }

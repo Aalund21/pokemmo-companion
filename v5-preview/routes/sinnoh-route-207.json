@@ -11,7 +11,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual checkpoints and paraphrased navigation notes; no artwork copied.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -278,6 +281,16 @@
       ],
       "note": "Northbound access to lower cave approach requires slope ascent; verify portal.",
       "requirementMode": "unresolved"
+    }
+  ],
+  "honeyTrees": [
+    {
+      "id": "honey-tree-east",
+      "sector": "East side",
+      "landmark": "Near the bicycle slope.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
     }
   ]
 }

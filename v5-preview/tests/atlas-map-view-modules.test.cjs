@@ -51,3 +51,53 @@ test('browser factories load before atlas controller and return identical render
   else a.equal(b.referenceMapLandmarks({items:[{name:'Gift'}]}),n.referenceMapLandmarks({items:[{name:'Gift'}]}));
  }
 });
+
+test('farm renderers share route presentation while reading current private profile and results',()=>{
+ const P=require('../v5-plot-review.js'),{deps}=fixture(),m={id:'farm',title:'Farm <one>',region:'Unova',tileGrid:{cols:10,rows:6,revision:'r',start:{col:0,row:0},end:{col:0,row:5}}};
+ let i=0,profile='player-a',recognition=true,bedResult=null,playResult=null;
+ const plots=P.patchPlots([],{region:'Unova',location:'Farm <one>',patch:'Bed A',rows:2,columns:6,confirmed:true},()=>String(++i)).plots;
+ const data={plots,observations:[]},maps=[m],key=P.compactBeds(plots,'Unova')[0].key;
+ m.plotLinks=P.mapCompactBed(m,{key,col:1,row:1,along:'east',across:'south',spacing:1,rowSpacing:1,confirmed:true},plots);
+ Object.assign(deps,{gridMaps:()=>maps,farmData:()=>data,farmTargets:()=>P.mappedPlots(maps,data.plots,data.observations),getPlotReview:()=>P,hasRecognition:()=>recognition,getProfile:()=>profile,getBedVisualResult:()=>bedResult,getFarmPlayResult:()=>playResult});
+ const n=routeFactory(deps),browser=vm.runInContext(read('v5-atlas-route-view.js')+'\nV5AtlasRouteView;',vm.createContext({}))(deps);
+ const panels=['bedVisualPanel','farmBedPanel','farmRowPanel','multiFarmPanel','farmMapPanel'];
+ const parity=()=>{for(const k of panels)a.equal(browser[k](m),n[k](m),k)};
+ parity();
+ a.match(n.farmBedPanel(m),/data-atlas-form="farmBed"/);
+ a.match(n.farmRowPanel(m),/data-atlas-form="farmRow"/);
+ a.match(n.multiFarmPanel(),/data-atlas-form="multiFarm"/);
+ a.match(n.farmMapPanel(m),/12 valid mapped plots/);
+ a.match(n.farmMapPanel(m),/data-atlas-form="farmLink"/);
+ a.match(n.bedVisualPanel(m),/data-atlas-form="bedVisual"/);
+ recognition=false;a.equal(n.bedVisualPanel(m),'');parity();recognition=true;
+ bedResult={map:m,owner:profile,result:{total:1,counts:{soil:12,other:11,uncertain:0},candidates:[{col:0,row:1,along:'east',across:'south',meanDistance:0.1}]}};
+ a.match(n.bedVisualPanel(m),/data-bed-visual-draft="0"/);
+ a.doesNotMatch(n.bedVisualPanel({...m}),/data-bed-visual-draft/);
+ const result={status:'Complete',omitted:[],legs:[{label:'Stop <one>',steps:3}],segments:[{mapId:m.id}]},estimate={visits:12,seconds:60,moves:3,complete:true};
+ playResult={owner:profile,farm:true,multi:false,result,estimate};parity();
+ a.match(n.farmMapPanel(m),/data-farm-visit-copy/);
+ a.match(n.farmMapPanel(m),/Stop &lt;one>/);
+ a.doesNotMatch(n.multiFarmPanel(),/data-farm-visit-copy/);
+ playResult={...playResult,multi:true};parity();
+ a.match(n.multiFarmPanel(),/data-farm-visit-copy/);a.doesNotMatch(n.farmMapPanel(m),/data-farm-visit-copy/);
+ profile='player-b';parity();
+ a.doesNotMatch(n.bedVisualPanel(m),/data-bed-visual-draft/);
+ a.doesNotMatch(n.multiFarmPanel(),/data-farm-visit-copy/);
+ a.doesNotMatch(n.farmMapPanel(m),/data-farm-visit-copy/);
+ const previous=JSON.stringify(data);
+ for(const k of panels)n[k](m);
+ a.equal(JSON.stringify(data),previous);
+ data.plots=[];parity();
+ a.equal(n.farmBedPanel(m),'');a.equal(n.farmRowPanel(m),'');a.equal(n.multiFarmPanel(),'');
+ a.match(n.farmMapPanel(m),/No registered plots in this region/);
+});
+test('farm view extraction preserves existing startup asset and controller wiring',()=>{
+ const html=read('index.html'),controller=read('v5-atlas-ui.js'),routeView=read('v5-atlas-route-view.js');
+ a.equal((html.match(/src="v5-atlas-route-view.js"/g)||[]).length,1);
+ for(const k of ['bedVisualPanel','farmBedPanel','farmRowPanel','multiFarmPanel','farmMapPanel']){
+  a.doesNotMatch(controller,new RegExp('function '+k+'\\('));
+  a.match(routeView,new RegExp('function '+k+'\\('));
+  a.match(controller,new RegExp(k+'[,}]'));
+ }
+ for(const k of ['getBedVisualResult:()=>bedVisualResult','getFarmPlayResult:()=>playResult','getProfile:()=>state.current'])a.ok(controller.includes(k));
+});

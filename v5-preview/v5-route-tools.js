@@ -52,9 +52,11 @@ function connections(routes){
  const areaKey=(region,name)=>JSON.stringify([String(region),norm(name)]),byArea=new Map(),edges=[],missing=new Map(),byId=new Map(routes.map(r=>[r.id,r]));
  for(const r of routes){const k=areaKey(r.region,r.name),a=byArea.get(k)||[];a.push(r);byArea.set(k,a)}
  for(const r of routes)for(const c of r.connections||[]){
-  const region=c.region||r.region,key=areaKey(region,c.name),targets=byArea.get(key)||[],target=targets.length===1?targets[0]:null;
-  const edge={from:r.id,to:target?.id??null,region,name:c.name,direction:c.direction||'Unknown',requires:Array.isArray(c.requires)?[...new Set(c.requires)]:null,source:r.source?.revision||r.source?.url||null,status:target?'Source-listed':targets.length?'Ambiguous destination':'Destination not in library'};
-  edges.push(edge);if(!target){const gap=missing.get(key)||{region,name:c.name,status:edge.status,from:[]};gap.from.push({id:r.id,name:r.name,direction:edge.direction});missing.set(key,gap)}
+  const region=c.region||r.region,key=areaKey(region,c.name),targets=byArea.get(key)||[],target=c.referenceOnly!==true&&targets.length===1?targets[0]:null;
+  // A contextual destination can be inspected, never traversed. Require a unique exact canonical identity.
+  const contextual=c.referenceOnly===true&&typeof c.referenceTargetId==='string'&&region===r.region&&targets.length===1&&targets[0].name===c.name&&targets[0].id===c.referenceTargetId&&targets[0].id!==r.id&&!targets[0].referenceOnly&&routes.filter(x=>x.id===c.referenceTargetId).length===1?targets[0]:null;
+  const edge={from:r.id,to:target?.id??null,region,name:c.name,direction:c.direction||'Unknown',requires:c.referenceOnly!==true&&Array.isArray(c.requires)?[...new Set(c.requires)]:null,source:c.source||r.source?.revision||r.source?.url||null,status:contextual?'Area context only; not a travel route':c.referenceOnly===true?'Source-only landmark; access unverified':target?'Source-listed':targets.length?'Ambiguous destination':'Destination not in library',...(c.referenceOnly===true?{referenceOnly:true}:{}),...(contextual?{referenceTargetId:contextual.id}:{}),...(c.note?{note:c.note}:{})};
+  edges.push(edge);if(!target&&!contextual){const gap=missing.get(key)||{region,name:c.name,status:edge.status,from:[]};gap.from.push({id:r.id,name:r.name,direction:edge.direction});missing.set(key,gap)}
  }
  return {byId,edges,missing:[...missing.values()].sort((a,b)=>a.region.localeCompare(b.region)||a.name.localeCompare(b.name))};
 }
@@ -76,7 +78,7 @@ function connectionNeighborhood(routes){
 }
 function travelRequirements(routes){
  const values=new Map(),add=x=>{if(typeof x==='string'&&x.trim()){const k=abilityKey(x);values.set(k,k==='bike'?'Bike':x)}};
- for(const r of routes){for(const e of r.connections||[])for(const x of e.requires||[])add(x);for(const w of r.throughReview||[])for(const x of w.requires||[])add(x);for(const w of r.reviewedSectorCrossings||[])for(const x of w.requires||[])add(x)}
+ for(const r of routes){for(const e of r.connections||[])if(e.referenceOnly!==true)for(const x of e.requires||[])add(x);for(const w of r.throughReview||[])for(const x of w.requires||[])add(x);for(const w of r.reviewedSectorCrossings||[])for(const x of w.requires||[])add(x)}
  return [...values.values()].sort();
 }
 function recordedTravelRequirements(routes,checks={}){
@@ -720,7 +722,7 @@ function regionalInventory(routes,species,maps,regionData,hmEntries,T,includeInd
  for(const [region,d] of Object.entries(regionData))for(const name of d.places||[])add(region,name,'Milestone checklist');
  if(includeIndex)for(const [region,d] of Object.entries(regionalIndex)){for(const name of [...d.names.split('|'),...Array.from({length:d.routes[1]-d.routes[0]+1},(_,i)=>'Route '+(d.routes[0]+i))]){const r=add(region,name,'Community region index — candidate');if(r)r.indexSource=d.source}}
  for(const p of species||[])for(const l of p.locations||[]){const base=l.location_name||l.location_name_full,full=l.location_name_full||base,r=add(l.region_name,base,'Official encounters');if(!r)continue;if(full!==base&&!r.floors.includes(full))r.floors.push(full);if(!r.speciesIds.includes(p.id))r.speciesIds.push(p.id)}
- for(const r of routes){const z=add(r.region,r.name,'Route reference');if(z)z.routes.push(r.id);for(const e of r.connections||[])add(e.region||r.region,e.name,'Listed destination')}
+ for(const r of routes){const z=add(r.region,r.name,'Route reference');if(z)z.routes.push(r.id);for(const e of r.connections||[])add(e.region||r.region,e.name,e.referenceOnly===true?'Source-only landmark':'Listed destination')}
  for(const h of hmEntries||[]){const z=add(h.region,h.location,'HM acquisition reference');if(z)z.hm.push({ability:h.ability,status:h.status,badge:h.badgeName||null})}
  for(const m of maps||[]){const z=add(m.region,m.title,'Private atlas');if(!z)continue;let reviewed=0,total=0;try{const g=T.validate(m.tileGrid);total=g.cells.length;reviewed=g.cells.filter(x=>x!=='unknown').length}catch{}z.maps.push({id:m.id,floor:m.floor||'',reviewed,total})}
  const list=[...rows.values()].sort((a,b)=>a.region.localeCompare(b.region)||a.name.localeCompare(b.name)),regions=[];
@@ -865,7 +867,7 @@ function mappingWorkQueue(coverage,{privateRows=[],recordings=[],reconstruction=
 function progressionAudit(routes,hmEntries,records,checks,T,regionData){
  const snap=T.regionalAccess(records,checks),refs=new Map(hmEntries.map(x=>[JSON.stringify([x.region,abilityKey(x.ability)]),x])),rows=[];
  for(const region of Object.keys(regionData)){const required=new Map(),add=(x,where)=>{const key=abilityKey(x),a=required.get(key)||{ability:x,uses:[]};if(!a.uses.includes(where))a.uses.push(where);required.set(key,a)};
- for(const r of routes.filter(x=>x.region===region)){for(const e of r.connections||[])for(const x of e.requires||[])add(x,r.name+' → '+e.name);for(const i of r.items)for(const x of [...(i.requires||[]),...(i.alternativeRequires||[]).flat()])add(x,r.name+' / '+i.name);for(const w of r.throughReview||[])for(const x of w.requires||[])add(x,r.name+' / '+w.via)}
+ for(const r of routes.filter(x=>x.region===region)){for(const e of r.connections||[])if(e.referenceOnly!==true)for(const x of e.requires||[])add(x,r.name+' → '+e.name);for(const i of r.items)for(const x of [...(i.requires||[]),...(i.alternativeRequires||[]).flat()])add(x,r.name+' / '+i.name);for(const w of r.throughReview||[])for(const x of w.requires||[])add(x,r.name+' / '+w.via)}
  for(const h of hmEntries.filter(x=>x.region===region))add(h.ability,'HM reference');
  for(const [key,x] of required){const ref=refs.get(JSON.stringify([region,key])),actual=snap.status.find(s=>s.region===region&&abilityKey(s.ability)===key);rows.push({region,...x,reference:ref||null,available:actual?.available===true,status:actual?.available?'Player-confirmed available':actual?actual.missing.join(' / '):'No player-confirmed access rule',referenceStatus:ref?.status||'Missing acquisition reference'})}}
  return rows;

@@ -22,7 +22,7 @@ function graph(routes,manual=[]){
  if(edge.authority==='reviewed'){const gate=gates.get(JSON.stringify([from,to,edge.direction]));if(gate){edge.storyGate=gate;edge.requirementsUnknown=true;}}
  const id=JSON.stringify([from,to,requires.map(norm),edge.direction,edge.authority,edge.requirementsUnknown===true]);if(!edges.has(id))edges.set(id,edge);
  }
- for(const r of routes){node(r.region,r.name);for(const c of r.connections||[])add({fromRegion:r.region,from:r.name,toRegion:r.region,to:c.name,requires:c.requires??[],requirementsUnknown:c.requires==null||c.requirementsUnknown===true,direction:c.direction,source:r.source?.revision||r.source?.url,authority:'reviewed'})}
+ for(const r of routes){node(r.region,r.name);for(const c of r.connections||[])if(c.referenceOnly!==true)add({fromRegion:r.region,from:r.name,toRegion:r.region,to:c.name,requires:c.requires??[],requirementsUnknown:c.requires==null||c.requirementsUnknown===true,direction:c.direction,source:c.source||r.source?.revision||r.source?.url,authority:'reviewed'})}
  for(const x of manual){add({...x,authority:'manual'});if(x.bidirectional===true)add({...x,fromRegion:x.toRegion,from:x.to,toRegion:x.fromRegion,to:x.from,direction:'User-confirmed return',authority:'manual'})}
  return {nodes:[...nodes.values()].sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)),edges:[...edges.values()]};
 }
@@ -36,9 +36,10 @@ function find(g,from,to,unlocked=[],includeManual=true){
  const possible=search('known gates')??search('unreviewed');return possible===null?{status:'unknown',steps:[],missing:[]}:{status:'gated',steps:possible,missing:[...new Set(possible.flatMap(e=>[...e.requires.filter(r=>!abilities.has(norm(r))),...(e.requirementsUnknown===true?[unknownRequirements]:[])]))]};
 }
 function sightings(g,rows,now=Date.now()){
+ let ids;
  return rows.filter(s=>['Alpha','Swarm','Phenomenon','Legendary'].includes(s.kind)&&Number.isFinite(s.seen)&&s.seen<=now).map(s=>{
- let node=null;try{node=g.nodes.find(n=>n.id===key(s.region,s.location))||null}catch{}
- return {id:s.id,kind:s.kind,species:s.species,region:s.region,location:s.location,nodeId:node?.id??null,status:s.caught?'Caught':Number.isFinite(s.ends)&&s.ends>0?(s.ends<=now?'Expired':'Reported active'):'Expiry unknown',ends:Number.isFinite(s.ends)&&s.ends>0?s.ends:null}
+ let nodeId=null;try{const id=key(s.region,s.location);ids??=new Set(g.nodes.map(n=>n.id));if(ids.has(id))nodeId=id}catch{}
+ return {id:s.id,kind:s.kind,species:s.species,region:s.region,location:s.location,nodeId,status:s.caught?'Caught':Number.isFinite(s.ends)&&s.ends>0?(s.ends<=now?'Expired':'Reported active'):'Expiry unknown',ends:Number.isFinite(s.ends)&&s.ends>0?s.ends:null}
  }).sort((a,b)=>(a.ends??Infinity)-(b.ends??Infinity));
 }
 return {key,graph,find,sightings,unknownRequirements};

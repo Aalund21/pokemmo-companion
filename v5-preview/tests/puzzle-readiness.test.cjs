@@ -9,7 +9,7 @@ test('first-visit and badge bypass checks remain separate and conditional',()=>{
 });
 test('queue prioritizes existing evidence and does not treat checkpoint guides as complete solutions',()=>{
  const ship=route('hoenn:abandoned-ship','Abandoned Ship','Hoenn'),gym=route('kanto:saffron-city','Saffron City','Kanto'),q=Q.queue([gym,ship,icirrus]);
- assert.equal(q.total,3);assert.equal(q.rows[0].id,icirrus.id);assert.equal(q.rows[1].id,ship.id);assert.equal(q.sourceCheckpoints,1);assert.equal(q.existingEvidence,1);assert.equal(q.verifiedSolutions,0);assert.equal(Q.queue([ship,ship]).total,0);
+ assert.equal(q.total,3);assert.equal(q.rows[0].id,icirrus.id);assert.equal(q.rows[1].id,ship.id);assert.equal(q.sourceCheckpoints,3);assert.equal(q.rows.find(x=>x.id===gym.id).sourceCheckpoints,true);assert.equal(q.rows.find(x=>x.id===gym.id).exactSolutionVerified,false);assert.equal(q.rows[0].sourceCheckpoints,true);assert.equal(q.rows[0].observationCount,9);assert.equal(q.existingEvidence,1);assert.equal(q.verifiedSolutions,0);assert.equal(Q.queue([ship,ship]).total,0);
 });
 test('only indexed areas show readiness and markup exposes actual area navigation',()=>{
  assert.equal(Q.areaPanel(route('unknown','Unknown','Kanto')),'');assert.equal(Q.areaPanel(icirrus).includes('new footage is conditional'),true);

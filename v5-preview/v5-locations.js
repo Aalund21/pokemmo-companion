@@ -77,18 +77,31 @@ function createAreaCollectionReader(routes,species,links,dex,checks,tools){
 // or automatic challenge objectives from a dated public encounter snapshot.
 const publicAreaAliases=new Map([
  [JSON.stringify(['hoenn','altering cave']),{id:'hoenn:altering-cave-hoenn',name:'Altering Cave (Hoenn)'}], // routes/hoenn-altering-cave-hoenn.json
- [JSON.stringify(['sinnoh','ruin maniac cave']),{id:'sinnoh:maniac-tunnel',name:'Maniac Tunnel'}] // routes/sinnoh-maniac-tunnel.json: originally Ruin Maniac Cave
+ [JSON.stringify(['sinnoh','ruin maniac cave']),{id:'sinnoh:maniac-tunnel',name:'Maniac Tunnel'}], // routes/sinnoh-maniac-tunnel.json: originally Ruin Maniac Cave
+ [JSON.stringify(['kanto','viapos chamber']),{id:'kanto:viapois-chamber',name:'Viapois Chamber'}] // Exact historical export spelling; see source-linked chamber record.
 ]);
 function publicEncounterAreaAlias(region,name){
  const alias=publicAreaAliases.get(JSON.stringify([locationClean(region),locationClean(name)]));
  return alias?{...alias}:null;
 }
+// These previously encounter-only identities now have source-linked canonical
+// locations. Explicit allowlist: never treat arbitrary reference IDs as canonical.
+const promotedEncounterAreas=new Map([
+ ['reference:kanto:one-island','kanto:one-island'],
+ ...['monean','liptoo','weepth','dilford','scufib','rixy'].map(n=>['reference:kanto:'+n+'-chamber','kanto:'+n+'-chamber']),
+ ['reference:kanto:viapos-chamber','kanto:viapois-chamber']
+]);
+const promotedEncounterTargets=new Set(promotedEncounterAreas.values());
+const promotedEncounterAreaId=id=>promotedEncounterAreas.get(id)||id;
+const isPromotedEncounterArea=id=>promotedEncounterTargets.has(id);
 // Search-only area records from a dated public directory. Never add these to the
 // canonical route graph or manufacture map, trainer, item or access information.
 function publicReferenceAreas(routes,region,snapshot){
  const names=new Set(routes.filter(r=>locationClean(r.region)===locationClean(region)).map(r=>locationClean(r.name))),ids=new Set(routes.map(r=>r.id)),out=[];
  for(const name of snapshot?.areas||[]){
   if(typeof name!=='string'||!name.trim()||names.has(locationClean(name)))continue;
+  const alias=publicEncounterAreaAlias(region,name);
+  if(alias&&routes.filter(r=>r.id===alias.id&&locationClean(r.region)===locationClean(region)&&locationClean(r.name)===locationClean(alias.name)).length===1)continue;
   const id='reference:'+locationClean(region)+':'+locationClean(name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   if(ids.has(id))continue;
   names.add(locationClean(name));ids.add(id);
@@ -127,6 +140,26 @@ function mergePublicAreaReferences(q,route,reference){
  pokemon.sort((a,b)=>Number(a.ot)-Number(b.ot)||a.name.localeCompare(b.name));
  return {...q,pokemon,referenceSpecies:pokemon.filter(x=>x.referenceOnly).length};
 }
+// A National reference identity and the imported game's internal species ID
+// are separate namespaces. Only an actual encounter row can activate a link.
+function encounterReferenceKey(kind,id,name){
+ return ['public','imported'].includes(kind)&&Number.isSafeInteger(id)&&id>0&&typeof name==='string'&&name.trim()&&name.length<=100?JSON.stringify([kind,id,name]):null;
+}
+function dexEncounterReferenceKey(x){
+ if(!x)return null;
+ return x.locations?.length?encounterReferenceKey('imported',x.imported?.id,x.imported?.name):encounterReferenceKey('public',x.id,x.name);
+}
+function areaEncounterReferenceKey(x){
+ if(x?.referenceOnly===true&&x.id===null&&Array.isArray(x.rows)&&x.rows.some(e=>/^Public (?:encounter snapshot|reviewed encounter reference)/.test(e?.source)&&Array.isArray(e.sources)&&e.sources.some(url=>typeof url==='string'&&url.startsWith('https://'))))
+  return encounterReferenceKey('public',x.nationalId,x.name);
+ if(x?.referenceOnly!==true&&Array.isArray(x?.rows)&&x.rows.some(e=>e?.source==='Imported Pokédex'))return encounterReferenceKey('imported',x.id,x.name);
+ return null;
+}
+function resolveEncounterReference(q,key){
+ if(typeof key!=='string'||key.length>400||!Array.isArray(q?.pokemon))return null;
+ const hits=q.pokemon.filter(x=>areaEncounterReferenceKey(x)===key);
+ return hits.length===1?hits[0]:null;
+}
 function collectionReadiness(route,checks,tools,snapshot=null,hmEntries=[]){
  const available=snapshot===null?null:snapshot.byRegion?.[route.region]||[],groups=new Map(),clean=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^bicycle$/,'bike');
  const reference=ability=>{const k=clean(ability),actual=snapshot?.status?.find(x=>x.region===route.region&&clean(x.ability)===k),ref=hmEntries.find(x=>x.region===route.region&&clean(x.ability)===k);return {ability,missing:actual?.missing||['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null}};
@@ -154,7 +187,13 @@ function areaEncounterAudit(routes,species){
  const k=JSON.stringify([clean(region),clean(base),clean(full)]),x=locations.get(k)||{region,base,full,species:new Set(),rows:0,methods:new Set()};
  x.rows++;x.species.add(p.id);if(l.type)x.methods.add(l.type);locations.set(k,x);
  }
- const rows=[...locations.entries()].map(([key,x])=>{const candidates=[...new Set([x.base,x.full].filter(Boolean).flatMap(n=>index.get(JSON.stringify([clean(x.region),clean(n)]))||[]))];return {...x,key,species:x.species.size,methods:[...x.methods].sort(),candidates,status:candidates.length===1?'matched':candidates.length?'ambiguous':'unmatched'}});
+ const rows=[...locations.entries()].map(([key,x])=>{const candidates=[...new Set([x.base,x.full].filter(Boolean).flatMap(n=>index.get(JSON.stringify([clean(x.region),clean(n)]))||[]))];
+ // The old Viapos spelling names the same chamber, not its parent or neighboring ruins.
+ if(clean(x.region)==='kanto'&&[x.base,x.full].some(n=>clean(n)==='viapos chamber')){
+  const targets=index.get(JSON.stringify(['kanto','viapois chamber']))||[];
+  if(targets.length===1&&targets[0]==='kanto:viapois-chamber'&&!candidates.includes(targets[0]))candidates.push(targets[0]);
+ }
+ return {...x,key,species:x.species.size,methods:[...x.methods].sort(),candidates,status:candidates.length===1?'matched':candidates.length?'ambiguous':'unmatched'}});
  const counts={matched:0,ambiguous:0,unmatched:0};for(const x of rows)counts[x.status]++;
  return {imported:Array.isArray(species)&&species.length>0,invalid,counts,rows:rows.sort((a,b)=>a.region.localeCompare(b.region)||(a.full||a.base).localeCompare(b.full||b.base))};
 }
@@ -180,6 +219,6 @@ function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemSt
  return {pokemon,items:q.items.filter(x=>(!itemFloor||itemFloor==='@unknown'&&!x.item.floor||x.item.floor===itemFloor)&&(itemAccess==='all'||(ready.get(x.item.id)||'unevaluated')===itemAccess)&&(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
 }
 
- return {safariEncounterOrder,safariAreas,safariAreaInfo,browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink,publicEncounterAreaAlias,publicReferenceAreas,publicAreaEncounterIndex,mergePublicAreaReferences};
+ return {safariEncounterOrder,safariAreas,safariAreaInfo,browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink,publicEncounterAreaAlias,promotedEncounterAreaId,isPromotedEncounterArea,publicReferenceAreas,publicAreaEncounterIndex,mergePublicAreaReferences,dexEncounterReferenceKey,areaEncounterReferenceKey,resolveEncounterReference};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Locations;

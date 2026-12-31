@@ -28,6 +28,27 @@
       "name": "Route 35",
       "direction": "north",
       "requires": null
+    },
+    {
+      "name": "Goldenrod Radio Tower",
+      "direction": "street approach",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/page/8/",
+      "note": "Building northwest of the Pokémon Center. Tower story floors have separate requirements."
+    },
+    {
+      "name": "Goldenrod Tunnel",
+      "direction": "street approach",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "note": "Underground street entrance; disguise and basement doors are separate progression checks."
+    },
+    {
+      "name": "Global Terminal",
+      "direction": "building entrance",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/185326-ditto-box-bill%E2%80%99s-house/&do=findComment&comment=2205028",
+      "note": "Existing terminal building reference in Goldenrod; current opening and services not verified."
     }
   ],
   "items": [

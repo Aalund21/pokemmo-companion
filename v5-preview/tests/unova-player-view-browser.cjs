@@ -136,7 +136,7 @@ const boot=html.slice(start,end);
     const u=new URL(route.request().url());requests.push(u.pathname);
     if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:hostedFixture?itemPackHtml.replace('const bytes=19622499,','const bytes='+pack.length+','):u.searchParams.has('regionPackFixture')?itemPackHtml:html});
     if(u.pathname==='/api/private-region-pack/v69'&&hostedFixture)return route.fulfill({contentType:'application/octet-stream',body:pack});
-    if(u.pathname==='/v5-unova-map-refresh.js')return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'../v5-unova-map-refresh.js'),'utf8')});
+    if(['/v5-map-request.js','/v5-guide-arrival-references.js','/v5-unova-map-refresh.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
     if(u.pathname==='/v5-map-npc-card.js')return route.fulfill({contentType:'text/javascript',body:require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-map-npc-card.js'),'utf8')});
     if(u.pathname==='/api/unova-map/collectibles'){
      assert.equal(u.searchParams.get('area'),'Anville Town');

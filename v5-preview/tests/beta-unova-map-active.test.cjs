@@ -148,7 +148,7 @@ test('grown active and fallback catalogs remain available while oversized decode
  const read=createActiveUnova({readPointer:async()=>current.raw,readArchive:async()=>current.buffer,readFallback:async()=>grown.buffer,fallbackPin:grown.pin,now:()=>now,refreshMs:1000,report:x=>events.push(x)});
  const initial=await read();assert(initial,'grown catalog should activate');assert.equal(initial.release,grown.pin.sha256);assert.equal(initial.catalog.length,grownBytes);
  assert.equal((await initial.index.image(0)).data.toString(),'synthetic');
- current=huge;now=1001;assert.equal(await read(),initial);assert(events.includes('unova-active-release-unavailable'));
+ current=huge;now=1001;assert.equal(await read(),initial);assert(events.includes('unova-active-release-unavailable'));assert(events.includes('unova-active-release-catalog-size-retained-snapshot'));
  const fallback=createActiveUnova({readPointer:async()=>null,readArchive:async()=>null,readFallback:async()=>grown.buffer,fallbackPin:grown.pin});
  assert.equal((await fallback()).release,grown.pin.sha256);
  const rejected=createActiveUnova({readPointer:async()=>huge.raw,readArchive:async()=>huge.buffer,readFallback:async()=>huge.buffer,fallbackPin:huge.pin});
@@ -183,5 +183,83 @@ test('authenticated HTTP catalog and image endpoints serve the expanded Unova re
   assert.equal(catalog.release,version==='current'?grown.pin.sha256:undefined);
   const img=await fetch(base+'/'+version+'/image/0'+(version==='current'?'?release='+grown.pin.sha256:''),{headers:{Authorization}});
   assert.equal(img.status,200);assert.equal(await img.text(),'synthetic');
+ }
+});
+
+test('warm pinned Unova images remain responsive during a blocked archive refresh',async t=>{
+ let now=0,reads=0,unblock,started;
+ const blocked=new Promise(r=>unblock=r),entered=new Promise(r=>started=r);
+ const password='synthetic-test-password-123',Authorization='Basic '+Buffer.from('beta:'+password).toString('base64');
+ const server=createServer({password,unovaAutoActivate:true,now:()=>now,unovaPointerRead:async()=>now?b.raw:a.raw,unovaReleaseRead:async()=>{reads++;if(now){started();await blocked;return b.buffer}return a.buffer}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{unblock();server.closeAllConnections();return new Promise(r=>server.close(r))});
+ const url='http://127.0.0.1:'+server.address().port+'/api/unova-map/current';
+ const get=p=>fetch(url+p,{headers:{Authorization}}),img='/image/0?release=';
+ const initial=await (await get('/catalog')).json();assert.equal(initial.release,a.pin.sha256);
+ now=31000;const refresh=get('/release');await entered;
+ let timer;try{
+  const image=await Promise.race([get(img+a.pin.sha256),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Pinned image waited for blocked archive')),500)})]);
+  assert.equal(image.status,200);assert.equal(await image.text(),'old');assert.equal(reads,2);
+ }finally{clearTimeout(timer);unblock()}
+ const next=await (await refresh).json();assert.equal(next.release,b.pin.sha256);
+ assert.equal((await get(img+a.pin.sha256)).status,409);assert.equal(await (await get(img+b.pin.sha256)).text(),'new');
+});
+
+test('first matching Unova pin begins background verification and unknown pin waits',async()=>{
+ let now=0,reads=0,unblock;const blocked=new Promise(r=>unblock=r);
+ const read=createActiveUnova({now:()=>now,refreshMs:1000,readPointer:async()=>now?b.raw:a.raw,readArchive:async()=>{reads++;if(now){await blocked;return b.buffer}return a.buffer},readFallback:async()=>a.buffer,fallbackPin:a.pin});
+ const old=await read();now=1001;let timer;
+ try{
+  const pinned=await Promise.race([read(a.pin.sha256),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Matching pin blocked on archive')),500)})]);
+  assert.equal(pinned,old);assert.equal(reads,2);
+  const candidate=read(b.pin.sha256);let finished=false;candidate.then(()=>{finished=true});await new Promise(r=>setImmediate(r));assert.equal(finished,false);
+  unblock();assert.equal((await candidate).release,b.pin.sha256);assert.equal(reads,2);
+ }finally{clearTimeout(timer);unblock()}
+});
+
+test('Unova release diagnostics retain last verified bytes and reject a conflicting same-digest pointer without downloading',async()=>{
+ const events=[];let clock=0,ptr=null,archive=null,fallback=null,downloads=0;
+ const read=createActiveUnova({readPointer:async()=>{if(ptr instanceof Error)throw ptr;return ptr},
+  readArchive:async()=>{downloads++;if(archive instanceof Error)throw archive;return archive},
+  readFallback:async()=>fallback,fallbackPin:a.pin,now:()=>clock,refreshMs:1000,report:x=>events.push(x)});
+ const check=async (codes,snapshot)=>{assert.equal(await read(),snapshot);assert.deepEqual(events.splice(0),codes);clock+=1001};
+ await check(['unova-active-release-unavailable','unova-active-release-pointer-unavailable-no-snapshot','unova-fallback-unavailable','unova-fallback-archive-unavailable-no-snapshot'],null);
+ fallback=a.buffer;
+ const initial=await read();assert.equal(initial.release,a.pin.sha256);
+ assert.deepEqual(events.splice(0),['unova-active-release-unavailable','unova-active-release-pointer-unavailable-no-snapshot','unova-fallback-verified']);clock+=1001;
+ ptr=Buffer.from(JSON.stringify({...a.pin,bytes:a.pin.bytes+1}));
+ const n=downloads;
+ await check(['unova-active-release-unavailable','unova-active-release-pointer-conflict-retained-snapshot'],initial);
+ assert.equal(downloads,n,'same digest with conflicting length must not fetch archive bytes');
+ ptr=Buffer.from('{}');
+ await check(['unova-active-release-unavailable','unova-active-release-pointer-invalid-retained-snapshot'],initial);
+ ptr=Error('signed-url fixture-secret');
+ await check(['unova-active-release-unavailable','unova-active-release-pointer-read-retained-snapshot'],initial);
+ ptr=b.raw;archive=Error('fixture-secret');
+ await check(['unova-active-release-unavailable','unova-active-release-archive-read-retained-snapshot'],initial);
+ archive=null;
+ await check(['unova-active-release-unavailable','unova-active-release-archive-unavailable-retained-snapshot'],initial);
+ archive=a.buffer;
+ await check(['unova-active-release-unavailable','unova-active-release-archive-integrity-retained-snapshot'],initial);
+ const bad=Buffer.alloc(40),pin={sha256:sha(bad),bytes:bad.length,kind:'unova-zip'};
+ ptr=Buffer.from(JSON.stringify(pin));archive=bad;
+ await check(['unova-active-release-unavailable','unova-active-release-archive-index-retained-snapshot'],initial);
+ ptr=b.raw;archive=b.buffer;
+ const next=await read();assert.equal(next.release,b.pin.sha256);assert.deepEqual(events,['unova-active-release-verified']);
+});
+
+test('map publisher CI stages the same trusted reader dependencies as its container',()=>{
+ const fs=require('node:fs'),path=require('node:path'),root=path.resolve(__dirname,'../..');
+ const docker=fs.readFileSync(path.join(root,'tools/private-map-publisher/Dockerfile'),'utf8');
+ const workflow=fs.readFileSync(path.join(root,'.github/workflows/private-map-publisher.yml'),'utf8');
+ const readerLine=docker.split('\n').find(line=>line.startsWith('COPY ')&&line.endsWith(' /app/reader/'));
+ const preflight=workflow.match(/cp v5-preview\/\{([^}]+)\} "\$stage\/reader\//);
+ assert.ok(readerLine&&preflight,'both isolated reader copy declarations must exist');
+ const containerFiles=readerLine.split(/\s+/).filter(x=>x.startsWith('v5-preview/')).map(x=>x.slice('v5-preview/'.length)).sort();
+ const preflightFiles=preflight[1].split(',').sort();
+ assert.deepEqual(preflightFiles,containerFiles);
+ assert.ok(containerFiles.includes('v5-guide-arrival-references.js'),'catalog requires the shared arrival registry');
+ for(const name of containerFiles){
+  assert.ok(fs.existsSync(path.join(root,'v5-preview',name)),name);
+  assert.equal(workflow.split("'v5-preview/"+name+"'").length-1,2,name+' must trigger both publisher checks');
  }
 });

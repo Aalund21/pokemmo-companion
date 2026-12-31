@@ -81,20 +81,21 @@ function createUnovaReader(filePath,pin=UNOVA_PIN){
   const result=await pending;if(!result)pending=null;return result;
  };
 }
-function createServer({password='',username='beta',precompressed=false,assetCacheBytes=0,revalidateAssets=false,limits=null,now=Date.now,discordConfig=null,discordConfigError=false,discordFetch=fetch,discordStatus=()=>{},unovaArchivePath='',regionPackPath='',regionFallbackPath='',incrementalRoot=null,incrementalRead=null,incrementalAutoActivate=false,incrementalPointerRead=null,unovaAutoActivate=false,unovaPointerRead=null,unovaReleaseRead=null,mapBucketConfig=null,mapFetch=fetch,mapStatus=()=>{},verifyMapOnStart=false}={}){
+function createServer({password='',username='beta',precompressed=false,assetCacheBytes=0,revalidateAssets=false,limits=null,now=Date.now,discordConfig=null,discordConfigError=false,discordFetch=fetch,discordStatus=()=>{},unovaArchivePath='',regionPackPath='',regionFallbackPath='',incrementalRoot=null,incrementalRead=null,incrementalAutoActivate=false,incrementalPointerRead=null,unovaAutoActivate=false,unovaPointerRead=null,unovaReleaseRead=null,mapBucketConfig=null,mapFetch=fetch,mapStatus=()=>{},verifyMapOnStart=false,readerLiveEnabled=false,readerDesktopHtml=null}={}){
  if(password&&(typeof password!=='string'||password.length<20||password.length>256||/[\r\n]/.test(password)||typeof username!=='string'||!username||username.includes(':')))throw Error('Beta password must be 20–256 characters; valid username required');
  const expected=password?digest('Basic '+Buffer.from(username+':'+password).toString('base64')):null;
+ const liveBridge=expected&&readerLiveEnabled===true&&Buffer.isBuffer(readerDesktopHtml)&&readerDesktopHtml.length>0&&readerDesktopHtml.length<=8*1024*1024?require('./beta-live-reader-bridge.cjs').createLiveReaderBridge({now}):null;
  const discordFeed=expected&&discordConfig?DiscordFeed.createReader(discordConfig,{fetcher:discordFetch,now,onStatus:discordStatus}):null;
  const readLocalUnova=createUnovaReader(unovaArchivePath),readBucketUnova=MapStorage.createBucketReader(mapBucketConfig,{key:'unova_overview_v122.zip',pin:UNOVA_PIN,fetcher:mapFetch,now,report:mapStatus});
  const readUnova=mapBucketConfig?readBucketUnova:readLocalUnova;
  const readRegions=mapBucketConfig?MapStorage.createBucketReader(mapBucketConfig,{key:'four_region_v69.html',pin:REGION_PIN,fetcher:mapFetch,now,report:code=>mapStatus('regions-'+code)}):createUnovaReader(regionPackPath,REGION_PIN);
  const readFallbackRegions=mapBucketConfig?MapStorage.createBucketReader(mapBucketConfig,{key:'four_region_v30.html',pin:REGION_FALLBACK_PIN,fetcher:mapFetch,now,report:code=>mapStatus('regions-fallback-'+code)}):createUnovaReader(regionFallbackPath,REGION_FALLBACK_PIN);
- const objectRead=incrementalRead||(mapBucketConfig?async(key,bytes)=>MapStorage.createBucketReader(mapBucketConfig,{key,pin:{bytes,sha:key.split('/').at(-1)},fetcher:mapFetch,now,report:()=>{}})():null);
- const pointerRead=incrementalPointerRead||(mapBucketConfig?()=>MapStorage.readActivePointer(mapBucketConfig,{fetcher:mapFetch,now}):null);
+ const objectRead=incrementalRead||(mapBucketConfig?async(key,bytes)=>MapStorage.createBucketReader(mapBucketConfig,{key,pin:{bytes,sha:key.split('/').at(-1)},fetcher:mapFetch,now,report:code=>{if(code!=='object-verified')mapStatus('incremental-'+code)}})():null);
+ const pointerRead=incrementalPointerRead||(mapBucketConfig?()=>MapStorage.readActivePointer(mapBucketConfig,{fetcher:mapFetch,now,report:code=>mapStatus('incremental-'+code)}):null);
  const incrementalApi=incrementalAutoActivate&&objectRead&&pointerRead?ActiveMap.createActiveMapApi({fallbackRoot:incrementalRoot,readObject:objectRead,readPointer:pointerRead,now,report:mapStatus}):IncrementalMap.createMapApi(incrementalRoot,objectRead);
  const readIndex=MapArchive.createArchiveReader(readUnova),readCatalog=MapCatalog.createCatalogReader(readIndex);
- const unovaPointer=unovaPointerRead||(mapBucketConfig?()=>MapStorage.readActivePointer(mapBucketConfig,{key:'maps/v1/unova/active.json',fetcher:mapFetch,now}):null);
- const unovaRelease=unovaReleaseRead||(mapBucketConfig?pin=>MapStorage.createBucketReader(mapBucketConfig,{key:ActiveUnova.archiveKey(pin.sha256),pin:{bytes:pin.bytes,sha:pin.sha256},fetcher:mapFetch,now,report:()=>{}})():null);
+ const unovaPointer=unovaPointerRead||(mapBucketConfig?()=>MapStorage.readActivePointer(mapBucketConfig,{key:'maps/v1/unova/active.json',fetcher:mapFetch,now,report:code=>mapStatus('unova-'+code)}):null);
+ const unovaRelease=unovaReleaseRead||(mapBucketConfig?pin=>MapStorage.createBucketReader(mapBucketConfig,{key:ActiveUnova.archiveKey(pin.sha256),pin:{bytes:pin.bytes,sha:pin.sha256},fetcher:mapFetch,now,report:code=>{if(code!=='object-verified')mapStatus('unova-archive-'+code)}})():null);
  const readActiveUnova=unovaAutoActivate&&unovaPointer&&unovaRelease?ActiveUnova.createActiveUnova({readPointer:unovaPointer,readArchive:unovaRelease,readFallback:readUnova,fallbackPin:{bytes:UNOVA_PIN.bytes,sha256:UNOVA_PIN.sha},now,report:mapStatus}):null;
  // Opt-in one-time startup verification shares the same bounded, verified-only cache as requests.
  if(expected&&mapBucketConfig&&verifyMapOnStart){
@@ -107,22 +108,37 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  const validator=(data,encoding)=>{let tag=validators.get(data);if(!tag){tag='"'+(encoding||'identity')+'-'+digest(data).toString('hex')+'"';validators.set(data,tag)}return tag};
  const denied=limits?quota(limits.unauthorizedPerMinute,60000,now):null,requests=limits?quota(limits.requestsPerMinute,60000,now):null,egress=limits?quota(limits.bytesPerHour,3600000,now):null;
  return http.createServer(async(req,res)=>{
- const appPage=['/','/index.html','/api/discord-world-feed','/unova-local-review.html'].includes(String(req.url||'').split('?')[0]);
+ const requestPath=String(req.url||'').split('?')[0],livePage=requestPath==='/reader-live.html',liveView=requestPath==='/reader-live-viewer.html',liveAsset=requestPath==='/v5-live-reader-viewer.js';
+ const appPage=['/','/index.html','/api/discord-world-feed','/unova-local-review.html'].includes(requestPath)||!!liveBridge&&(livePage||liveView);
  const mapQuery=new URLSearchParams(String(req.url||'').split('?')[1]);
  const guideMap=String(req.url||'').split('?')[0]==='/unova-local-review.html'&&(mapQuery.get('guide')==='1'||mapQuery.get('map')==='1');
- const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':guideMap?'SAMEORIGIN':'DENY','Content-Security-Policy':"connect-src "+(discordFeed||expected&&appPage?"'self'":"'none'")+"; object-src 'none'; base-uri 'none'; frame-ancestors "+(guideMap?"'self'":"'none'")+"; form-action 'none'"};
+ const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':guideMap?'SAMEORIGIN':'DENY','Content-Security-Policy':"connect-src "+(liveBridge&&livePage?"'self' blob: data:":discordFeed||expected&&appPage?"'self'":"'none'")+"; object-src 'none'; base-uri 'none'; frame-ancestors "+(guideMap?"'self'":"'none'")+"; form-action 'none'"};
  const send=(code,body='',extra={})=>{res.writeHead(code,{...headers,'Content-Type':'text/plain; charset=utf-8',...extra});res.end(req.method==='HEAD'?undefined:body)};
  const limited=q=>send(429,'Beta request budget reached. Try again later.',{'Retry-After':String(q.retryAfter)});
  try{
  // Health checks remain cheap and independent of visitor quotas.
  const p=String(req.url||'').split('?')[0],readMethod=['GET','HEAD'].includes(req.method);
  if(p==='/healthz'&&readMethod)return send(200,'ok');
- if(expected&&!crypto.timingSafeEqual(digest(String(req.headers.authorization||'')),expected)){
+ const authenticated=!!expected&&crypto.timingSafeEqual(digest(String(req.headers.authorization||'')),expected);
+ if(p.startsWith('/api/reader/live/v1/')){
+  if(!liveBridge)return send(404,'Not found');
+  const q=requests?.(1);if(q&&!q.allowed)return limited(q);
+  const response=await liveBridge.handle(req,{authenticated});
+  const body=JSON.stringify(response.body),allowance=egress?.(Buffer.byteLength(body));if(allowance&&!allowance.allowed)return limited(allowance);
+  return send(response.code,body,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store',...(response.body.error==='beta-access-required'?{'WWW-Authenticate':'Basic realm="PokeMMO Companion beta", charset="UTF-8"'}:{})});
+ }
+ if((livePage||liveView||liveAsset)&&!liveBridge)return send(404,'Not found');
+ if(expected&&!authenticated){
   const q=denied?.(1);if(q&&!q.allowed)return limited(q);
   return send(401,'Beta access required',{'WWW-Authenticate':'Basic realm="PokeMMO Companion beta", charset="UTF-8"'});
  }
  const q=requests?.(1);if(q&&!q.allowed)return limited(q);
  if(!readMethod)return send(405,'Method not allowed',{'Allow':'GET, HEAD'});
+ if(livePage||liveView){
+  const data=livePage?readerDesktopHtml:await readAsset(path.join(root,'reader-live-viewer.html'));
+  const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
+  res.writeHead(200,{...headers,'Cache-Control':'private, no-store','Content-Type':'text/html; charset=utf-8','Content-Length':data.length});return res.end(req.method==='HEAD'?undefined:data);
+ }
  if(p==='/api/discord-world-feed'&&expected){if(req.method==='HEAD')return send(200,'',{'Content-Type':'application/json; charset=utf-8'});const disabledCode=discordConfigError?'configuration-invalid':'server-disabled';const body=JSON.stringify(discordFeed?await discordFeed():{enabled:false,code:disabledCode,reports:[],status:Object.fromEntries(['alpha','swarm','pheno','rotation'].map(kind=>[kind,{supported:kind!=='pheno',configured:false,last:0,stale:true,code:disabledCode}]))});const allowance=egress?.(Buffer.byteLength(body));if(allowance&&!allowance.allowed)return limited(allowance);return send(200,body,{'Content-Type':'application/json; charset=utf-8'})}
  if(p==='/api/unova-map/collectibles'||p==='/api/unova-map/v122/npc-references'||p==='/api/map-npc-references'){
   if(!expected)return send(404,'Not found');
@@ -138,7 +154,7 @@ function createServer({password='',username='beta',precompressed=false,assetCach
   if(!expected||!readActiveUnova)return send(404,'Not found');
   const params=new URL(req.url,'http://localhost').searchParams,requested=params.get('release');
   if(currentImage?(!requested||!(/^[a-f0-9]{64}$/).test(requested)||params.size!==1):params.size!==0)return send(400,'Invalid release request');
-  const snapshot=await readActiveUnova();if(!snapshot)return send(503,'Verified Unova release unavailable');
+  const snapshot=await readActiveUnova(currentImage?requested:null);if(!snapshot)return send(503,'Verified Unova release unavailable');
   if(currentImage&&requested!==snapshot.release)return send(409,'Map release changed');
   const image=currentImage?await snapshot.index.image(Number(currentImage[1])):null;
   const catalog=p.endsWith('/catalog'),compressed=catalog&&snapshot.catalogGzip&&acceptsGzip(req.headers['accept-encoding']);

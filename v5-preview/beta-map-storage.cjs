@@ -28,17 +28,27 @@ function signGet(cfg,key,date=new Date()){
  const signature=hmac(k,sts).toString('hex');
  return {url:'https://'+host+uri,headers:{'x-amz-content-sha256':empty,'x-amz-date':stamp,Authorization:'AWS4-HMAC-SHA256 Credential='+cfg.accessKey+'/'+scope+', SignedHeaders='+signed+', Signature='+signature}};
 }
-async function readActivePointer(cfg,{fetcher=fetch,now=Date.now,key='maps/v1/active.json'}={}){
+async function readActivePointer(cfg,{fetcher=fetch,now=Date.now,key='maps/v1/active.json',report=()=>{}}={}){
  if(!cfg)return null;
  if(!['maps/v1/active.json','maps/v1/unova/active.json'].includes(key))throw Error('Pointer key not allowlisted');
- const signed=signGet(cfg,key,new Date(now()));
- const response=await fetcher(signed.url,{method:'GET',headers:signed.headers,redirect:'error',signal:AbortSignal.timeout(10000)});
- const length=response.headers.get('content-length');
- if(!response.ok||!response.body||(length!==null&&(!/^\d+$/.test(length)||Number(length)<1||Number(length)>512))){await response.body?.cancel().catch(()=>{});return null}
- const reader=response.body.getReader(),data=Buffer.alloc(512);let offset=0;
- try{for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>512)return null;data.set(value,offset);offset+=value.length}
- return offset>0&&(length===null||Number(length)===offset)?data.subarray(0,offset):null;
- }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+ try{
+  const signed=signGet(cfg,key,new Date(now()));
+  const response=await fetcher(signed.url,{method:'GET',headers:signed.headers,redirect:'error',signal:AbortSignal.timeout(10000)});
+  const length=response.headers.get('content-length');
+  if(!response.ok){
+   report('pointer-http-'+(Number.isInteger(response.status)&&response.status>=100&&response.status<=599?response.status:'unknown'));
+   await response.body?.cancel().catch(()=>{});return null;
+  }
+  if(!response.body||(length!==null&&(!/^\d+$/.test(length)||Number(length)<1||Number(length)>512))){
+   report('pointer-length-invalid');await response.body?.cancel().catch(()=>{});return null;
+  }
+  const reader=response.body.getReader(),data=Buffer.alloc(512);let offset=0;
+  try{
+   for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>512){report('pointer-length-invalid');return null}data.set(value,offset);offset+=value.length}
+   if(offset<1||length!==null&&Number(length)!==offset){report('pointer-incomplete');return null}
+   return data.subarray(0,offset);
+  }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+ }catch(e){report('pointer-fetch-failed');throw e}
 }
 function createBucketReader(cfg,{key,pin,fetcher=fetch,now=Date.now,retryMs=15000,report=()=>{}}={}){
  let pending=null,nextRetry=0;

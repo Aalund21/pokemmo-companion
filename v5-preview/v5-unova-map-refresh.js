@@ -1,6 +1,7 @@
 /* Read-only Unova release client. Never mix numeric image IDs across archive releases. */
 (function(root){
  'use strict';
+ const {withDeadline,throwIfAborted}=typeof module==='object'&&module.exports?require('./v5-map-request.js'):root.V5MapRequest;
  const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),prefix='/api/unova-map/';
  function imageUrl(catalog,id){
   if(!Number.isSafeInteger(id)||id<0||id>=3000)throw Error('Invalid map image');
@@ -20,7 +21,7 @@
   const read=async(path,signal,active)=>{
    const res=await request(path,signal);
    if(!res.ok){await res.body?.cancel().catch(()=>{});const e=Error('Hosted map unavailable ('+res.status+').');e.status=res.status;throw e}
-   return validate(await readJson(res),active);
+   const catalog=validate(await readJson(res),active);throwIfAborted(signal);return catalog;
   };
   return {
    async initial(signal){
@@ -38,15 +39,12 @@
    if(closed||!visible())return Promise.resolve(false);
    if(pending)return pending;
    if(now()-last<1000)return Promise.resolve(false);
-   last=now();controller=new AbortController();const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]);
-   pending=(async()=>{
-    try{
-     const next=await client.release(signal);if(closed||signal.aborted||!visible()||next===current)return false;
-     const catalog=await client.catalog(signal);if(closed||signal.aborted||!visible()||catalog.release!==next)return false;
-     onChange(catalog);current=next;return true;
-    }catch{return false}
-    finally{pending=null;controller=null}
-   })();
+   last=now();controller=new AbortController();
+   pending=withDeadline(controller.signal,20000,async signal=>{
+    const next=await client.release(signal);if(closed||signal.aborted||!visible()||next===current)return false;
+    const catalog=await client.catalog(signal);if(closed||signal.aborted||!visible()||catalog.release!==next)return false;
+    onChange(catalog);current=next;return true;
+   }).catch(()=>false).finally(()=>{pending=null;controller=null});
    return pending;
   }
   const timer=pollMs>0?setInterval(()=>void refresh(),pollMs):null;

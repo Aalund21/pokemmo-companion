@@ -10,7 +10,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Structured factual records; paraphrased location notes; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -210,5 +213,15 @@
   "coverage": {
     "items": "Source-listed checkpoints, gameplay verification pending",
     "trainers": "Source-listed battles, exact tiles and species unverified"
-  }
+  },
+  "honeyTrees": [
+    {
+      "id": "honey-tree-north",
+      "sector": "North side",
+      "landmark": "Roadside verge on the Hearthome approach.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    }
+  ]
 }

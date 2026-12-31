@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:one-island",
+  "region": "Kanto",
+  "name": "One Island",
+  "source": {
+    "title": "One Island (town) — PikaMMO and historical PokeMMO walkthroughs",
+    "url": "https://www.pikammo.fr/Pokemmo/en/locations/one-island-town",
+    "reviewed": "2026-12-30",
+    "license": "CC BY 4.0 for PikaMMO original text per its legal notice; independently stated factual references only. Other guides cited for facts; no artwork or game assets.",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Independently phrased area, direction and historical travel notes; no roster or item access inferred.",
+    "authority": "community location reference; historical walkthrough for story context",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/10855-storyline-guide-sevii-island-walkthrough/",
+      "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648",
+      "https://www.pikammo.fr/en/mentions-legales"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://www.pikammo.fr/Pokemmo/en/locations/one-island-town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Kindle Road",
+      "direction": "east",
+      "requires": null,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/one-island-town",
+      "note": "Source lists the eastern approach; exact current field access remains unverified."
+    },
+    {
+      "name": "Treasure Beach",
+      "direction": "south; water approach",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648",
+      "note": "Historical walkthrough describes Surf from the town toward the beach. Current access remains unverified."
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "The town has a Pokémon Network Center and a ferry harbor. Historical PokeMMO walkthroughs describe Celio handling the Ruby and Sapphire and expanding ferry access. Current progression conditions require verification.",
+    "The town reference is independent from Kindle Road and Treasure Beach. Existing One Island encounter references are retained under this canonical area; no map tile, door, NPC, item or travel unlock is inferred."
+  ],
+  "coverage": {
+    "items": "No current town pickups independently verified; historical story gifts not marked as objectives.",
+    "trainers": "No current town trainer roster independently verified."
+  }
+}

@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const data=require('../v5-directional-sketch-data.js'),nodeMaps=require('../v5-built-in-area-maps.js');
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
-const scripts=['v5-directional-sketch-data.js','v5-directional-sketch.js','v5-built-in-area-maps.js'];
+const scripts=['v5-directional-sketch-data.js','v5-honey-tree-references.js','v5-directional-sketch.js','v5-built-in-area-maps.js'];
 test('directional sketch modules load in browser order and preserve the public map API',()=>{
  const html=read('index.html'),loaded=[...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1]);
  for(let i=0;i<scripts.length;i++){assert.ok(loaded.includes(scripts[i]),scripts[i]);if(i)assert.ok(loaded.indexOf(scripts[i-1])<loaded.indexOf(scripts[i]),scripts[i]);}

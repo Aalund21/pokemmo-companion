@@ -22,7 +22,7 @@
  function validate(input){
   const net=build(input.graph,input.timings,input.unlocked);
   if(!net.nodes.has(input.start)||!Array.isArray(input.sites)||!input.sites.length||input.sites.length>6)throw Error("Choose start and 1–6 farming sites");
-  const ids=new Set();for(const s of input.sites){if(typeof s.id!=="string"||!s.id||ids.has(s.id)||!net.nodes.has(s.node))throw Error("Invalid or duplicate site");ids.add(s.id);num(s.attempts,"attempts",1,1000,true);num(s.secondsPerAttempt,"attempt seconds",.001);num(s.supplyCost,"site supply cost");num(s.healUnits,"healing units",0,1000000,true);if(s.readyAfter!==null)num(s.readyAfter,"initial ready time");if(s.cooldown!==null)num(s.cooldown,"respawn cooldown");if(s.probability!==null)num(s.probability,"rate",0,1);if(s.itemsPerSuccess!==null)num(s.itemsPerSuccess,"yield",1);}
+  const sites=new Map();for(const s of input.sites){if(typeof s.id!=="string"||!s.id||sites.has(s.id)||!net.nodes.has(s.node))throw Error("Invalid or duplicate site");sites.set(s.id,s);num(s.attempts,"attempts",1,1000,true);num(s.secondsPerAttempt,"attempt seconds",.001);num(s.supplyCost,"site supply cost");num(s.healUnits,"healing units",0,1000000,true);if(s.readyAfter!==null)num(s.readyAfter,"initial ready time");if(s.cooldown!==null)num(s.cooldown,"respawn cooldown");if(s.probability!==null)num(s.probability,"rate",0,1);if(s.itemsPerSuccess!==null)num(s.itemsPerSuccess,"yield",1);}
   num(input.cycles,"cycles",1,20,true);
   if(!["center","field","items","none"].includes(input.healing?.mode))throw Error("Choose a healing mode");
   const h=input.healing;num(h.capacity,"healing capacity",1,1000000,true);num(h.initial,"initial capacity",0,h.capacity,true);
@@ -33,7 +33,9 @@
    if(h.mode==="field"){if(!Array.isArray(h.fieldStops)||!h.centers.length&&!h.fieldStops.length)throw Error("Provide reviewed field healing stops");const seen=new Set();for(const c of h.fieldStops){if(!net.nodes.has(c.node)||c.reviewed!==true||typeof c.id!=="string"||!c.id||seen.has(c.id)||typeof c.label!=="string"||!c.label)throw Error("Invalid reviewed field healer");seen.add(c.id);num(c.seconds,"field healing duration");num(c.cost,"field healing cost");}}
   }
   if(input.unitPrice!==null)num(input.unitPrice,"unit price");num(input.saleFeeRate,"sale fee",0,1);
-  return net;
+  let stops;
+  const healingStops=()=>stops??=[...h.centers.map(c=>({...c,kind:"heal-center",cost:0})),...(h.mode==="field"?h.fieldStops.map(c=>({...c,kind:"heal-field"})):[])];
+  return {net,sites,healingStops};
  }
  function bestHealingStop(stops,net,from,to,time,due){
   let best=null;
@@ -49,24 +51,27 @@
   }
   return best;
  }
- function simulate(input,order,net=validate(input)){
-  if(!Array.isArray(order)||order.length!==input.sites.length||new Set(order).size!==order.length||order.some(id=>!input.sites.some(s=>s.id===id)))throw Error("Order must include every selected site once");
+ function simulate(input,order){
+  const prepared=validate(input);
+  if(!Array.isArray(order)||order.length!==prepared.sites.size||new Set(order).size!==order.length||order.some(id=>!prepared.sites.has(id)))throw Error("Order must include every selected site once");
+  return simulateOrder(input,order,prepared);
+ }
+ function simulateOrder(input,order,{net,sites,healingStops}){
   let at=input.start,time=0,cost=0,items=0,known=true,budget=input.healing.initial;
-  const steps=[],ready=new Map(input.sites.map(s=>[s.id,s.readyAfter])),h=input.healing;
-  let stops;
+  const steps=[],ready=new Map(),h=input.healing;
+  for(const [id,site] of sites)ready.set(id,site.readyAfter);
   const fail=(reason,site)=>({status:"unresolved",reason,site,order:[...order],steps,totalSeconds:time,cost});
   function travel(to,p){if(p===null)return false;if(p.steps.length){steps.push({kind:"travel",from:at,to,start:time,end:time+p.seconds,cost:p.cost,edges:p.steps.map(edgeKey)});time+=p.seconds;cost+=p.cost;}at=to;return true;}
   for(let cycle=0;cycle<input.cycles;cycle++)for(const id of order){
-   const s=input.sites.find(s=>s.id===id),due=ready.get(id);
+   const s=sites.get(id),due=ready.get(id);
    if(due===null)return fail("Resource readiness or respawn unknown",id);
    if(s.healUnits>h.capacity)return fail("Site exceeds full healing capacity; split the visit",id);
    if(budget<s.healUnits){
     if(h.mode==="none")return fail("Insufficient remaining healing capacity",id);
     if(h.mode==="items"){steps.push({kind:"heal-items",node:at,start:time,end:time+h.seconds,cost:h.cost});time+=h.seconds;cost+=h.cost;budget=h.capacity;}
     else {
-     stops??=[...h.centers.map(c=>({...c,kind:"heal-center",cost:0})),...(h.mode==="field"?h.fieldStops.map(c=>({...c,kind:"heal-field"})):[])];
      // A healing detour that fits inside a known cooldown wait costs no additional farming time.
-     const x=bestHealingStop(stops,net,at,s.node,time,due);if(!x)return fail(h.mode==="field"?"No reachable reviewed and timed healing detour":"No reachable reviewed and timed Pokémon Center detour",id);
+     const x=bestHealingStop(healingStops(),net,at,s.node,time,due);if(!x)return fail(h.mode==="field"?"No reachable reviewed and timed healing detour":"No reachable reviewed and timed Pokémon Center detour",id);
      travel(x.c.node,x.inbound);steps.push({kind:x.c.kind,node:at,start:time,end:time+x.c.seconds,cost:x.c.cost,...(x.c.kind==="heal-field"?{healerId:x.c.id,label:x.c.label}:{})});time+=x.c.seconds;cost+=x.c.cost;budget=h.capacity;
     }
    }
@@ -81,9 +86,9 @@
   return {status:"planned",order:[...order],steps,totalSeconds:time,cost,expectedItems,itemsPerHour:known?items*3600/time:null,netProfit,netPerHour:netProfit===null?null:netProfit*3600/time,remainingHealing:budget};
  }
  function optimize(input){
-  const net=validate(input),ids=input.sites.map(s=>s.id);let best=null,tried=0,feasible=0,failures=new Map();
+  const prepared=validate(input),ids=[...prepared.sites.keys()];let best=null,tried=0,feasible=0,failures=new Map();
   function score(r){return r.netPerHour??r.itemsPerHour??-r.totalSeconds;}
-  function visit(prefix,left){if(left.length){for(const id of left)visit([...prefix,id],left.filter(x=>x!==id));return;}tried++;const r=simulate(input,prefix,net);if(r.status!=="planned"){failures.set(r.reason,(failures.get(r.reason)||0)+1);return;}feasible++;if(!best||score(r)>score(best)||(score(r)===score(best)&&r.totalSeconds<best.totalSeconds))best=r;}
+  function visit(prefix,left){if(left.length){for(const id of left)visit([...prefix,id],left.filter(x=>x!==id));return;}tried++;const r=simulateOrder(input,prefix,prepared);if(r.status!=="planned"){failures.set(r.reason,(failures.get(r.reason)||0)+1);return;}feasible++;if(!best||score(r)>score(best)||(score(r)===score(best)&&r.totalSeconds<best.totalSeconds))best=r;}
   visit([],ids);return {best,tried,feasible,failures:Object.fromEntries(failures),objective:input.sites.every(s=>s.probability!==null&&s.itemsPerSuccess!==null)?input.unitPrice!==null?"net-per-hour":"items-per-hour":"shortest-time",scope:"fixed visit sizes and repeated order; fastest timed paths and greedy healing stop selection"};
  }
  return {edgeKey,simulate,optimize};
