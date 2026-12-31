@@ -25,8 +25,12 @@
     },
     {
       "name": "Jagged Pass",
-      "direction": "northeast; downhill arrival",
-      "requires": null
+      "direction": "downhill arrival context",
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "hoenn:jagged-pass",
+      "note": "Conventional arrival descends from Mt. Chimney via Jagged Pass and Route 112; direct reverse ascent from Lavaridge is not established. For the conventional approach use Route 112 and the cable car; current gate conditions remain separate.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/"
     }
   ],
   "items": [
@@ -844,7 +848,8 @@
   ],
   "navigationNotes": [
     "Fourth gym: holes descend, geysers ascend; exact gym path unverified. Go-Goggles unlock Route 111 desert. Herb Shop sells Lava Cookies.",
-    "Gym revisit shortcut: after earning the Heat Badge, the floor puzzle can be skipped. This does not replace the first-visit approach."
+    "Gym revisit shortcut: after earning the Heat Badge, the floor puzzle can be skipped. This does not replace the first-visit approach.",
+    "Conventional arrival descends from Mt. Chimney via Jagged Pass and Route 112; direct reverse ascent from Lavaridge is not established. For the conventional approach use Route 112 and the cable car; current gate conditions remain separate."
   ],
   "coverage": {
     "items": "Six listed rows; egg label discrepancy retained",

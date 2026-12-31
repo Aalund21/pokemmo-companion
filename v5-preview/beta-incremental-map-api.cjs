@@ -13,10 +13,11 @@ function parseRoot(raw){
  if(!r||Array.isArray(r)||Object.keys(r).length!==3||r.kind!=='index'||typeof r.sha256!=='string'||!/^[a-f0-9]{64}$/.test(r.sha256)||!Number.isSafeInteger(r.bytes)||r.bytes<1||r.bytes>1048576)throw Error('Invalid incremental map root');
  return Object.freeze({sha256:r.sha256,bytes:r.bytes,kind:'index'});
 }
+function releaseId(root){return root?hash(JSON.stringify({sha256:root.sha256,bytes:root.bytes,kind:root.kind})):null}
 function createMapApi(root,read,{maxConcurrent=4,maxBytes=8*1048576,verifiedReader=null}={}){
  if(!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>16||!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>32*1048576)throw Error('Invalid API limits');
  const reader=root&&read?(verifiedReader||createReader(root,read)):null;
- const release=root?hash(JSON.stringify({sha256:root.sha256,bytes:root.bytes,kind:root.kind})):null;
+ const release=releaseId(root);
  // Only five keys per verified release. Coalesce concurrent cold-start requests.
  // Keep terrain and marker payloads out of the cross-region name index.
  const summaries=new Map();
@@ -85,4 +86,4 @@ function createMapApi(root,read,{maxConcurrent=4,maxBytes=8*1048576,verifiedRead
   }catch{return failure(503,'Map data unavailable or invalid')}finally{active--}
  };
 }
-module.exports={parseRoot,createMapApi};
+module.exports={parseRoot,createMapApi,releaseId};

@@ -33,3 +33,54 @@ test('public map filters and verified display facts survive a missing snapshot w
 
 test('invalid region and fractional observation time cannot replace the latest report',()=>{const old=report('alpha','01',20),bad=report('alpha','02',40);const q=R.choose([old,{...bad,region:'Unknown'},{...bad,observedAt:40.5}],null,60);a.equal(q.alpha.id,old.id);a.equal(R.clean(old,NaN),null)});
 test('expiry normalization follows the provider window and preserves immediate expiry',()=>{const r=report('alpha','01',20);for(const expiresAt of [19,20.5,20+49*3600000])a.equal(R.clean({...r,expiresAt},60).expiresAt,null);a.equal(R.clean({...r,expiresAt:20},60).expiresAt,20);a.equal(R.clean({...r,expiresAt:20+48*3600000},60).expiresAt,20+48*3600000)});
+
+test('Alpha and swarm destination links use unique canonical region/area, not a guessed tile',()=>{
+ const routes=[{id:'johto:dragons-den',region:'Johto',name:"Dragon's Den"},{id:'kanto:route-9',region:'Kanto',name:'Route 9'},{id:'unova:route-9',region:'Unova',name:'Route 9'}];
+ const r={kind:'swarm',species:'Lucario',region:'Johto',area:'Dragon’s Den',approach:'From city',hm:'Surf',observedAt:100,expiresAt:200};
+ const dest=R.sightingDestination(r,routes);a.equal(dest.id,'johto:dragons-den');a.equal(dest.area,"Dragon's Den");a.equal(dest.approach,'From city');a.equal(dest.hm,'Surf');a.equal(dest.reportedArea,'Dragon’s Den');a.equal(R.sightingDestination(dest,routes).reportedArea,'Dragon’s Den');
+ a.equal(R.areaMapUrl({region:dest.region,name:dest.area}),"./unova-local-review.html?region=Johto&area=Dragon%27s+Den");
+ a.equal(R.sightingDestination({...r,area:'Dragon’s Den B1F'},routes),null);
+ a.equal(R.sightingDestination({...r,region:'Sinnoh'},routes),null);
+ a.equal(R.sightingDestination({...r,kind:'pheno'},routes),null);
+ a.equal(R.sightingDestination(r,[...routes,{...routes[0],id:'duplicate'}]),null);
+ a.equal(R.sightingDestination({...r,region:'Unova',area:'Route 9'},routes).id,'unova:route-9');
+ a.equal(R.historyUrl('alpha'),'https://alpha.pokemmotools.org/history');
+ a.equal(R.historyUrl('swarm'),'https://alpha.pokemmotools.org/swarm-history');
+ a.equal(R.historyUrl('rotation'),'');
+ a.equal(R.alphapediaLocationUrl({...r,area:'(unknown)'}),'https://alpha.pokemmotools.org/swarm-list?pokemon=Lucario&region=Johto');
+ a.equal(R.sightingDestination({...r,area:'(unknown)'},routes),null);
+});
+
+test('Alphapedia source spellings use explicit provider-scoped area identities, including named chamber access',()=>{
+ const routes=new Function(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8')+'\nreturn V5Routes')();
+ const cases=[
+  ['Kanto','Pokemon Mansion','kanto:pokemon-mansion','Pokémon Mansion'],
+  ['Kanto','Pokemon Tower','kanto:pokemon-tower','Pokémon Tower'],
+  ['Kanto','Six Island, Outcast Island','kanto:outcast-island','Outcast Island'],
+  ['Kanto','Tanoby Chambers','kanto:tanoby-ruins','Tanoby Ruins'],
+  ['Johto','Lighthouse','johto:glitter-lighthouse','Glitter Lighthouse'],
+  ['Johto','Mt. Silver Cave','johto:mt-silver-cave','Mt. Silver Cave'],
+  ['Sinnoh','Pokemon Mansion','sinnoh:pokemon-mansion','Pokémon Mansion'],
+  ['Sinnoh','Turnback Cave, Giratina’s room','sinnoh:turnback-cave','Turnback Cave'],
+  ['Unova','Pinwheel Forrest','unova:pinwheel-forest','Pinwheel Forest'],
+  ['Unova','Guidance Chamber','unova:mistralton-cave','Mistralton Cave','Guidance Chamber']
+ ];
+ for(const [region,area,id,name,mapArea] of cases)for(const kind of ['alpha','swarm']){
+  const input={kind,region,area,species:'Fixture'},target=R.sightingDestination(input,routes);
+  a.equal(target.id,id,region+' '+area);a.equal(target.area,name);a.equal(target.mapArea,mapArea);
+  a.equal(target.reportedArea,area);a.deepEqual(R.sightingDestination(target,routes),target);
+  a.equal(new URL(R.alphapediaLocationUrl({...target,area:target.reportedArea})).searchParams.get('location'),area);
+  a.equal(new URL(R.areaMapUrl({region,name:mapArea||name}),'https://example.test').searchParams.get('area'),mapArea||name);
+  if(area!==name){
+   a.equal(R.exactArea({...input,kind:'pheno'},routes),null);
+   a.equal(R.sightingDestination(input,[...routes,{region,name:area,id:'ambiguous'}]),null);
+   a.equal(R.sightingDestination(input,[...routes,{region:'Johto',name:'Unrelated',id}]),null);
+  }
+ }
+ for(const [region,area] of [['Unova','Lighthouse'],['Hoenn','Pokemon Mansion'],['Johto','Six Island, Outcast Island'],['Sinnoh','Guidance Chamber'],['Kanto','Pinwheel Forrest'],['Unova','Guidance Chamber B1F'],['Kanto','Tanoby Chamber unknown'],['Sinnoh','(unknown)'],['Johto','unknown'],['Kanto','Turnback Cave, Giratina’s room']]){
+  a.equal(R.sightingDestination({kind:'swarm',region,area},routes),null,region+' '+area);
+ }
+ const ordinary=R.sightingDestination({kind:'swarm',region:'Unova',area:'Route 6',reportedArea:'Guidance Chamber',mapArea:'Guidance Chamber'},routes);
+ a.equal(ordinary.reportedArea,'Route 6');a.equal(ordinary.mapArea,undefined);
+ a.equal(R.exactArea({kind:'alpha',region:'constructor',area:'constructor'},routes),null);
+});

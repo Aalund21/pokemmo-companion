@@ -7,6 +7,13 @@ const rows=[
  {id:'cycling-road-southbound',from:'sinnoh:eterna-city',to:'sinnoh:route-206',target:'Route 206',direction:'south',checkpoints:[['sinnoh-gardenia-badge','Earn the Forest Badge'],['sinnoh-eterna-rescue','Complete the Galactic building rescue in Eterna'],['sinnoh-bicycle-claimed','Claim the bicycle from the cycle shop owner']],guidance:'For standard southbound Cycling Road, obtain the bicycle after the rescue. Cynthia supplies Cut earlier; confirm field-use access separately. This is not a requirement to enter Eterna or a claim about the lower Route 206 path or Wayward Cave entrances.'}
 ];
 function list(){return rows.map(r=>({...r,region:'Sinnoh',sources:[...sources],checkpoints:r.checkpoints.map(([id,label])=>({id,label}))}));}
-function annotations(routes){return list().flatMap(r=>{const from=routes.filter(a=>a.id===r.from&&a.region==='Sinnoh'),to=routes.filter(a=>a.id===r.to&&a.region==='Sinnoh');if(from.length!==1||to.length!==1||to[0].name!==r.target)return [];const links=(from[0].connections||[]).filter(c=>c.name===r.target);if(links.length!==1||links[0].direction!==r.direction)return [];return [{from:r.from,to:r.to,direction:r.direction,reference:r,routeEligible:false,geometryReviewed:false}];});}
+function annotations(routes,context,match){
+ match??=(typeof module==='object'&&module.exports?require('./v5-progression-gates.js'):globalThis.V5ProgressionGates).canonicalMatcher(routes);
+ return list().flatMap(r=>{
+  const link=match(r.region,r);
+  if(!link||link.direction!==r.direction)return [];
+  return [{from:r.from,to:r.to,direction:r.direction,reference:r,routeEligible:false,geometryReviewed:false}];
+ });
+}
 return {list,annotations};
 });

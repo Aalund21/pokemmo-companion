@@ -10,7 +10,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual data; paraphrased locations; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -174,6 +177,16 @@
       ],
       "requirementMode": "mandatory",
       "note": "Same source-described gap; reverse tiles unverified."
+    }
+  ],
+  "honeyTrees": [
+    {
+      "id": "honey-tree-land",
+      "sector": "Land segment",
+      "landmark": "Dry land on the Canalave-side approach.",
+      "approach": "Current water crossing route is unverified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
     }
   ]
 }

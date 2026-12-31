@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const R=require('../v5-preview/v5-route-tools.js'),B=require('../v5-preview/v5-built-in-area-maps.js');
+const {connectionInteriorReference}=require('../v5-preview/v5-map-interior-references.js');
 const regions=['Kanto','Johto','Hoenn','Sinnoh','Unova'];
 const pair=(from,to)=>JSON.stringify([from,to]);
 
@@ -13,12 +14,16 @@ function auditRoutes(routes){
   const out=edges.filter(e=>byId.get(e.from)?.region===region);
   const asymmetric=out.filter(e=>e.to&&e.from!==e.to&&!linked.has(pair(e.to,e.from)));
   const unknown=out.filter(e=>e.requires===null);
+  const interiors=out.flatMap(e=>{const ref=connectionInteriorReference(e);return ref?[{from:e.from,...ref}]:[]});
+  const contextual=out.filter(e=>e.referenceTargetId);
+  const unresolved=out.filter(e=>!e.to&&!e.referenceTargetId&&!connectionInteriorReference(e));
+  const sourceOnly=unresolved.filter(e=>e.referenceOnly===true);
   const toLabel=e=>({from:e.from,to:e.to,name:e.name,direction:e.direction});
   const kinds=areas.map(r=>B.referenceKind(r.id,null,r));
   return [region,{areas:areas.length,builtInDiagrams:kinds.filter(k=>k==='diagram').length,builtInSections:kinds.filter(k=>k==='section').length,
-   listedConnections:out.length,destinationMissingOrAmbiguous:out.filter(e=>!e.to).length,reverseNotListed:asymmetric.length,
+   listedConnections:out.length,destinationMissingOrAmbiguous:out.filter(e=>!e.to&&!e.referenceTargetId).length,contextualAreaReferences:contextual.length,interiorReferenceCandidates:interiors.length,unresolvedAreaDestinations:unresolved.length,sourceOnlyLandmarks:sourceOnly.length,reverseNotListed:asymmetric.length,
    accessUnspecified:unknown.length,areasWithoutListedExit:areas.filter(r=>!r.connections?.length).map(r=>r.id),
-   review:{missing:missing.filter(m=>m.from.some(x=>byId.get(x.id)?.region===region)),reverseNotListed:asymmetric.map(toLabel),accessUnspecified:unknown.map(toLabel)}}];
+   review:{contextualAreas:contextual.map(e=>({...toLabel(e),referenceTargetId:e.referenceTargetId,source:e.source,note:e.note})),missing:missing.filter(m=>m.from.some(x=>byId.get(x.id)?.region===region)),interiors,unresolvedAreas:unresolved.map(toLabel),sourceOnlyLandmarks:sourceOnly.map(e=>({...toLabel(e),note:e.note,source:e.source})),reverseNotListed:asymmetric.map(toLabel),accessUnspecified:unknown.map(toLabel)}}];
  }));
 }
 

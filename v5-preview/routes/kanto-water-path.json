@@ -38,6 +38,13 @@
       "name": "Ruin Valley",
       "direction": "south",
       "requires": null
+    },
+    {
+      "name": "Pattern Bush",
+      "direction": "west; forest approach",
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",
+      "note": "The walkthrough describes the westward entry from the northern Water Path. The precise doorway and current field requirements are unverified."
     }
   ],
   "items": [

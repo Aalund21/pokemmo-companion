@@ -3,12 +3,13 @@ const test=require('node:test'),fs=require('node:fs'),path=require('node:path');
 function verify({routes,G,R,F,A,uiSource,indexSource}){
  const assert=(x,m)=>{if(!x)throw Error(m)};let count=0;const check=(m,fn)=>{fn();count++};
  const regions=['Kanto','Johto','Hoenn','Sinnoh','Unova'],profiles=[{drafts:{},ui:{},checks:{}},{drafts:{},ui:{},checks:{}}];let active=0,nav=[],alerts=[],events={};
- const globalThis={},document={addEventListener:(k,fn)=>(events[k]??=[]).push(fn)},moduleTabs={Adventure:[]},renderers={'Route library':()=>'<p>Existing library</p>','Map connections':()=>'<p>Existing connections</p>'};
+ const globalThis={V5LatestWorldReports:require("../v5-latest-world-reports.js")},document={addEventListener:(k,fn)=>(events[k]??=[]).push(fn)},moduleTabs={Adventure:[]},renderers={'Route library':()=>'<p>Existing library</p>','Map connections':()=>'<p>Existing connections</p>'};
  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const select=(n,l,opts,val)=>'<select name="'+n+'">'+opts.map(o=>{let [k,t]=Array.isArray(o)?o:[o,o];return '<option value="'+esc(k)+'" '+(k===val?'selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select>';
  const V=()=>profiles[active],p=V,grid=s=>s,card=(t,b)=>'<h2>'+t+'</h2>'+b,details=(t,b)=>'<details><summary>'+t+'</summary>'+b+'</details>',section=(t,b)=>'<h1>'+t+'</h1>'+b,btn=(a,l)=>'<button>'+l+'</button>',save=()=>{},go=(m,t)=>nav.push([m,t]),rerender=()=>{},alert=x=>alerts.push(x),formData=f=>f.values,V5TilePath={regionalAccess:records=>({status:records}),fieldAbilities:['Fly','Rock Smash']},V5HMReference={entries:[]};
  let builds=0;const countedAdapter={...A,buildFlyAreaPlanner(args){builds++;return A.buildFlyAreaPlanner(args)}};
- const globals={globalThis,document,moduleTabs,renderers,V5FlyAreaAdapter:countedAdapter,V5PathGraph:G,V5RouteAlternatives:R,V5FlyApproach:F,V5Routes:routes,V5TilePath,V5HMReference,V,p,regions,esc,select,grid,card,details,section,btn,save,go,rerender,alert,formData};
+ const L=(url,label)=>'<a href="'+esc(url)+'">'+esc(label)+'</a>';
+ const globals={L,globalThis,document,moduleTabs,renderers,V5FlyAreaAdapter:countedAdapter,V5PathGraph:G,V5RouteAlternatives:R,V5FlyApproach:F,V5Routes:routes,V5TilePath,V5HMReference,V,p,regions,esc,select,grid,card,details,section,btn,save,go,rerender,alert,formData};
  new Function(...Object.keys(globals),uiSource)(...Object.values(globals));
  const submit=(kind,values)=>{const e={target:{dataset:{flyApproach:kind},values},preventDefault(){}};for(const fn of events.submit)fn(e)};
  const panel=()=>renderers['Walking & Fly'](),key=(r,a)=>G.key(r,a);
@@ -26,6 +27,31 @@ function verify({routes,G,R,F,A,uiSource,indexSource}){
  check('compact area overview avoids duplicate travel panel',()=>{V().ui.routeLibraryV5.focusMode='overview';const html=renderers['Route library']();assert(html==='<p>Existing library</p>','overview contains redundant Fly panel');delete V().ui.routeLibraryV5.focusMode});
  check('map handoff',()=>{V().drafts.pathGraphV5={to:key('Unova','Route 8')};const html=renderers['Map connections']();assert(html.includes('Unova · Route 8')&&html.includes('Existing connections'),'map')});
  check('cross-region landing rejected',()=>{const before=V().drafts.flyApproachV5.landings.length;submit('landing',{area:key('Kanto','Route 1'),state:'yes'});assert(alerts.length===1&&V().drafts.flyApproachV5.landings.length===before,'cross-region')});
+ check('sighting route from explicit saved start only',()=>{
+  const report={kind:'alpha',species:'Ariados',region:'Johto',area:'Ilex Forest',approach:'From Goldenrod',hm:'None reported',observedAt:10,expiresAt:20};
+  assert(globalThis.V5FlyNavigation.openSighting(report),'exact sighting');
+  const f=V().drafts.flyApproachV5;
+  assert(f.region==='Johto'&&f.from===''&&f.planned===false,'cross-region start cleared');
+  assert(panel().includes('Historical report')&&panel().includes('From Goldenrod')&&panel().includes('Open encounter area map'),'sighting reference');
+  submit('plan',{from:key('Johto','Azalea Town'),to:key('Johto','Ilex Forest'),departure:'unknown'});
+  assert(panel().includes('data-sighting-route-map')&&panel().includes('Azalea Town → Ilex Forest'),'real directed source-listed route');
+  assert(globalThis.V5FlyNavigation.openSighting({...report,kind:'swarm'}),'same-region');
+  assert(f.from===key('Johto','Azalea Town')&&f.planned===true,'reuses manually saved origin');
+  assert(!globalThis.V5FlyNavigation.openSighting({...report,area:'Ilex Forest east'}),'unknown area rejected');
+  assert(f.to===key('Johto','Ilex Forest'),'invalid report did not alter target');
+  assert(globalThis.V5FlyNavigation.openTarget('Johto','Goldenrod City')&&!f.sighting,'ordinary target clears sighting');
+ });
+ check('named chamber keeps route parent and exact independent native map',()=>{
+  const report={kind:'alpha',species:'Axew',region:'Unova',area:'Guidance Chamber',observedAt:10,expiresAt:20};
+  assert(globalThis.V5FlyNavigation.openSighting(report),'source-backed chamber handoff');
+  const f=V().drafts.flyApproachV5;
+  assert(f.to===key('Unova','Mistralton Cave')&&f.from===''&&f.planned===false,'no invented chamber graph edge');
+  assert(panel().includes('Axew · Guidance Chamber')&&panel().includes('area=Guidance+Chamber')&&panel().includes('Final chamber access is unverified'),'separate map and route target');
+  assert(panel().includes('location=Guidance+Chamber'),'original provider filter');
+  submit('plan',{from:key('Unova','Route 6'),to:key('Unova','Mistralton Cave'),departure:'unknown'});
+  assert(panel().includes('Approaches to Mistralton Cave')&&panel().includes('Final chamber access is unverified'),'area-only route');
+  assert(globalThis.V5FlyNavigation.openTarget('Unova','Mistralton Cave')&&!f.sighting,'regular route clears encounter state');
+ });
  return count;
 }
 test('Fly navigation catalog and UI contract',()=>{const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');verify({routes:new Function(read('v5-route-data.js')+'\nreturn V5Routes')(),G:require('../v5-path-graph.js'),R:require('../v5-route-alternatives.js'),F:require('../v5-fly-approach.js'),A:require('../v5-fly-area-adapter.js'),uiSource:read('v5-fly-approach-ui.js'),indexSource:read('index.html')})});

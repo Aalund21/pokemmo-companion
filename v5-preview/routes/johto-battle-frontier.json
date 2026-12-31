@@ -25,14 +25,19 @@
     },
     {
       "name": "Route 40",
-      "direction": "approach via gate",
-      "requires": null
+      "direction": "approach via Frontier Access",
+      "requires": null,
+      "referenceOnly": true,
+      "referenceTargetId": "johto:route-40",
+      "note": "Access to Route 40 is via Frontier Access, not a separate direct exit. Current gate access is not certified.",
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/frontier-access"
     }
   ],
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Source under construction: no wild encounters and no sourced item records. Current facilities and implementation status need game review."
+    "Source under construction: no wild encounters and no sourced item records. Current facilities and implementation status need game review.",
+    "Access to Route 40 is via Frontier Access, not a separate direct exit. Current gate access is not certified."
   ],
   "coverage": {
     "items": "Source explicitly lacks item data",

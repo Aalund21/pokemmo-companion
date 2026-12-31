@@ -23,7 +23,22 @@
     "url": "https://pokemmo.fandom.com/wiki/Sevii_Islands",
     "coordinates": null
   },
-  "connections": [],
+  "connections": [
+    {
+      "name": "Three Island",
+      "direction": "north",
+      "requires": null,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/three-isle-port",
+      "note": "The town lies north of the port. Local story access is not confirmed."
+    },
+    {
+      "name": "Three Isle Path",
+      "direction": "east; cave approach",
+      "requires": null,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/three-isle-port",
+      "note": "The path entrance is listed east of the port. The tunnel expansion and associated rewards are separately reported after the League; do not infer access."
+    }
+  ],
   "items": [],
   "trainers": [],
   "navigationNotes": [

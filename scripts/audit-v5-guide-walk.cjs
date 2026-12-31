@@ -7,6 +7,7 @@ const R=require('../v5-preview/v5-route-tools.js'),C=require('../v5-preview/v5-c
 const W=require('../v5-preview/v5-guide-walk.js'),S=require('../v5-preview/v5-story-evidence.js');
 const reference=require('../v5-preview/v5-challenge-reference.js');
 const refs=new Map([...reference.objectives,...reference.storyReviewCandidates].map(r=>[r.id,r]));
+const {connectionInteriorReference}=require('../v5-preview/v5-map-interior-references.js');
 const regions=['Kanto','Johto','Hoenn','Sinnoh','Unova'];
 function routesFromDisk(){
  const dir=path.join(__dirname,'../v5-preview/routes');
@@ -26,6 +27,55 @@ function keys(row,route){
  if(ref.targets.length)return ref.targets.map(pair=>JSON.stringify([route.id,...pair]));
  return row.classification==='mandatory'?[JSON.stringify([route.id,'story',row.id])]:[];
 }
+// One canonical lookup per complete audit; share the same selection and
+// classification logic across both action and item/battle target reports.
+function mapBindingLookup(routes){
+ const read=require('../v5-preview/beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify(routes)+';');
+ const map=require('../v5-preview/v5-map-npc-card.js');
+ return (route,target)=>{
+  const loc=C.guideMapStepLocation(route,target),descriptor=loc&&map.guideObjectiveDescriptor(read(loc.area,route.region),loc.goal);
+  const category=!descriptor?'noDescriptor':descriptor.directionalExit?'releaseDependent':descriptor.kind==='rooms'?'roomReferences':'exactDescriptors';
+  return {mapArea:loc?.area||null,goal:loc?.goal||null,category};
+ };
+}
+// Audit the same exact map-only actions the active Guide uses, including
+// cross-area scenes. A descriptor is not a resolved native marker, much
+// less a verified walk. This is metadata-only and requires no private pack.
+function actionMapBindings(routes,binding=mapBindingLookup(routes)){
+ const regions={},rows=[];
+ for(const route of routes){
+  const counts=regions[route.region]??={actions:0,exactDescriptors:0,roomReferences:0,releaseDependent:0,noDescriptor:0};
+  for(const action of C.guideActionOptions(route)){
+   const found=binding(route,{keys:[action.key],action:{kind:'guide',key:action.key}});
+   counts.actions++;counts[found.category]++;
+   rows.push({region:route.region,area:route.id,id:action.id,...found});
+  }
+ }
+ return {regions,rows};
+}
+// Separate target-level census for mandatory/proposed item and battle
+// references. Choice and grouped battle candidates are not independent
+// completions; League steps are evaluated with their actual event shape.
+function mandatoryTargetMapBindings(routes,binding=mapBindingLookup(routes)){
+ const byId=new Map(routes.map(r=>[r.id,r])),regions={},rows=[];
+ const actions=new Map(routes.map(r=>[r.id,new Set(C.guideActionOptions(r).map(x=>x.id))]));
+ for(const ref of refs.values()){
+  if(ref.classification!=='mandatory'&&ref.proposedClassification!=='mandatory')continue;
+  const route=byId.get(ref.areaId);
+  if(!route||actions.get(route.id).has(ref.id))continue;
+  const league=/^(kanto|johto|hoenn|sinnoh|unova)-first-(elite-four|champion)$/.test(ref.id);
+  for(const [kind,id] of ref.targets||[]){
+   if(!['items','trainers'].includes(kind))continue;
+   const key=JSON.stringify([route.id,kind,id]);
+   const target=league?{keys:[key],leagueEvent:{kind:'victory',opponent:id}}:{keys:[key],action:{kind,key}};
+   const found=binding(route,target);
+   const counts=regions[route.region]??={targets:0,exactDescriptors:0,roomReferences:0,releaseDependent:0,noDescriptor:0};
+   counts.targets++;counts[found.category]++;
+   rows.push({region:route.region,area:route.id,objective:ref.id,key,groupKind:ref.kind,league,...found});
+  }
+ }
+ return {regions,rows};
+}
 // A replay verifies only that run, visit, source tile and target. Only counts
 // and blocker categories leave this script. No profile or map records are output.
 function replay(key,route,routes,samples){
@@ -43,7 +93,8 @@ function replay(key,route,routes,samples){
 }
 function audit(routes,inventory={},samples=[]){
  const topology=auditRoutes(routes),graph=R.connections(routes),areas=new Map(routes.map(r=>[r.id,r]));
- const result={regions:{},objectives:[],areas:[]};
+ const binding=mapBindingLookup(routes);
+ const result={regions:{},objectives:[],areas:[],guideActions:actionMapBindings(routes,binding),mandatoryTargets:mandatoryTargetMapBindings(routes,binding)};
  for(const region of regions){
   const {review,...source}=topology[region],pack=inventory[region];
   const lookup=new Map();
@@ -52,7 +103,7 @@ function audit(routes,inventory={},samples=[]){
    lookup.set(r.id,match);
    result.areas.push({region,area:r.id,directMap:match?!!match.sections:null,candidateGeometry:match?!!match.geometry:null,
     listed:out.length,unknownAccess:out.filter(e=>e.requires===null).length,
-    unresolved:out.filter(e=>!e.to).map(e=>e.name),reverseUnlisted:out.filter(e=>e.to&&!graph.edges.some(t=>t.from===e.to&&t.to===r.id)).map(e=>e.name)});
+    unresolved:out.filter(e=>!e.to&&!e.referenceTargetId).map(e=>e.name),contextualAreaReferences:out.filter(e=>e.referenceTargetId).map(e=>({name:e.name,referenceTargetId:e.referenceTargetId})),interiorReferences:out.map(connectionInteriorReference).filter(Boolean),unresolvedAreaDestinations:out.filter(e=>!e.to&&!e.referenceTargetId&&!connectionInteriorReference(e)).map(e=>e.name),sourceOnlyLandmarks:out.filter(e=>e.referenceOnly===true&&!e.referenceTargetId).map(e=>e.name),reverseUnlisted:out.filter(e=>e.to&&!graph.edges.some(t=>t.from===e.to&&t.to===r.id)).map(e=>e.name)});
   }
   const rows=C.storyReferencePlan(region,routes).map(row=>{
    const route=areas.get(row.areaId),match=lookup.get(row.areaId),targets=keys(row,route);
@@ -96,4 +147,4 @@ async function main(){
  return {opening:inventory.Unova?.opening??null,...audit(routesFromDisk(),inventory,samples)};
 }
 if(require.main===module)main().then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={audit,routesFromDisk,scope,keys};
+module.exports={audit,routesFromDisk,scope,keys,actionMapBindings,mandatoryTargetMapBindings};

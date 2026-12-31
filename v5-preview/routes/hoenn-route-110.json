@@ -34,6 +34,13 @@
       "name": "Slateport City",
       "direction": "south",
       "requires": null
+    },
+    {
+      "name": "New Mauville",
+      "direction": "water approach",
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1940726",
+      "note": "Water approach from Route 110. Surf and the Basement Key are source-listed; current access remains unverified."
     }
   ],
   "items": [

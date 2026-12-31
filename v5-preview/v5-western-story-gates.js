@@ -11,6 +11,13 @@ const rows=[
  {id:'lilycove-ocean-east',region:'Hoenn',from:'hoenn:lilycove-city',to:'hoenn:route-124',target:'Route 124',direction:'east',checkpoints:[['hoenn-lilycove-aqua-cleared','Complete the Team Aqua event at Lilycove Hideout']],guidance:'The eastern sea passage toward Mossdeep is source-listed as inaccessible until Team Aqua is defeated in Lilycove. Confirm the obstruction has cleared and regional Surf access separately; entering Lilycove, entering the hideout and later Dive use are distinct.',sources:['https://pokemmo.shoutwiki.com/wiki/Route_124',guide]}
 ];
 function list(){return rows.map(r=>({...r,sources:[...r.sources],checkpoints:r.checkpoints.map(([id,label])=>({id,label}))}));}
-function annotations(routes){return list().flatMap(r=>{const from=routes.filter(a=>a.id===r.from&&a.region===r.region),to=routes.filter(a=>a.id===r.to&&a.region===r.region);if(from.length!==1||to.length!==1||to[0].name!==r.target)return [];const links=(from[0].connections||[]).filter(c=>c.name===r.target);if(links.length!==1||links[0].direction!==r.direction)return [];return [{from:r.from,to:r.to,direction:r.direction,reference:r,routeEligible:false,geometryReviewed:false}];});}
+function annotations(routes,context,match){
+ match??=(typeof module==='object'&&module.exports?require('./v5-progression-gates.js'):globalThis.V5ProgressionGates).canonicalMatcher(routes);
+ return list().flatMap(r=>{
+  const link=match(r.region,r);
+  if(!link||link.direction!==r.direction)return [];
+  return [{from:r.from,to:r.to,direction:r.direction,reference:r,routeEligible:false,geometryReviewed:false}];
+ });
+}
 return {list,annotations};
 });

@@ -30,6 +30,9 @@
  const validUrl=x=>{try{return new URL(x).protocol==='https:'}catch{return false}};
  function build(routes){
   const nodes=new Map(),areas=new Map(),relations=new Map();
+  // Route tools load later in the browser. Resolve shared helpers at build time.
+  const F=typeof module==='object'&&module.exports?require('./v5-canonical-area-records.js'):V5CanonicalAreaRecords;
+  const R=typeof module==='object'&&module.exports?require('./v5-route-tools.js'):V5RouteTools;
   // Duplicate canonical IDs are ambiguous; never resolve a jump to either record.
   const counts=new Map();
   for(const r of routes)counts.set(r.id,(counts.get(r.id)||0)+1);
@@ -53,17 +56,27 @@
   function add(node,routeId,e){
    const area=nodes.get(key('area',routeId));
    if(!area||!validUrl(e.source))return;
-   const dedup=JSON.stringify([node.id,area.id,e.method,e.floor||'',e.place||'',e.note||'']);
+   // Separate canonical records even if their human-readable directions coincide.
+   // Source-only leads with no exact identity remain unlinked.
+   const dedup=JSON.stringify([node.id,area.id,e.method,e.floor||'',e.place||'',e.note||'',e.recordKey||null,e.requirement||null,e.availabilityDisputed===true,e.availabilityNote||null,e.availabilitySource||null,e.availabilityCorroboration||null,e.repeat||null,e.choiceGroup||null,e.source]);
    if(relations.has(dedup))return;
    relations.set(dedup,{...e,nodeId:node.id,areaId:area.id,
-    access:e.requires?.length?'Listed requirements; verify access':'Access not verified'});
+    access:e.requirement?.startsWith('Listed field access:')?'Listed requirements; verify access':'Access not verified'});
   }
   for(const r of areas.values()){
    const source=nodes.get(key('area',r.id)).source;if(!source)continue;
+   const exactItems=new Set(F.areaEntries(r).filter(e=>e.kind==='items').map(e=>e.record));
    for(const x of (r.items||[])){
-    if(!norm(x.name)||x.identityUnknown===true||!['item','hidden','gift','reward'].includes(x.kind))continue;
+    if(!norm(x.name)||x.identityUnknown===true||x.reportedUnavailable===true||!['item','hidden','gift','reward'].includes(x.kind))continue;
+    const requirement=R.acquisitionRequirementText(x);
     add(entity('item',x.name),r.id,{method:{item:'find',hidden:'hidden',gift:'gift',reward:'reward'}[x.kind],
-     floor:x.floor||null,place:x.location||null,requires:Array.isArray(x.requires)?x.requires:[],source});
+     floor:x.floor||null,place:x.location||null,requires:x.requires??null,requirement,
+     recordKey:exactItems.has(x)?JSON.stringify([r.id,'items',x.id]):null,
+     note:x.note||null,repeat:x.repeat||null,choiceGroup:x.choiceGroup||null,
+     availabilityDisputed:x.availabilityDisputed===true,availabilityNote:x.availabilityNote||null,
+     availabilitySource:validUrl(x.availabilitySource)?x.availabilitySource:null,
+     availabilityCorroboration:validUrl(x.availabilityCorroboration)?x.availabilityCorroboration:null,
+     source:validUrl(x.source)?x.source:source});
    }
    for(const s of r.shopReferences||[]){
     for(const x of s.items||[]){
@@ -81,10 +94,13 @@
    const n=byNode.get(edge.nodeId)||[];n.push(edge);byNode.set(edge.nodeId,n);
    const a=byArea.get(edge.areaId)||[];a.push(edge);byArea.set(edge.areaId,a);
   }
+  function edgeGroups(n){
+   return n.kind==='area'?[byArea.get(n.id)||[]]:[byNode.get(n.id)||[],...(n.kind==='move'?[...(n.related||[])].map(k=>byNode.get(k)||[]):[])];
+  }
+  function edgeCount(id){const n=nodes.get(id);return n?edgeGroups(n).reduce((total,rows)=>total+rows.length,0):0;}
   function detail(id){
    const n=nodes.get(id);if(!n)return null;
-   const edges=n.kind==='area'?byArea.get(id)||[]:
-    n.kind==='move'?[...(byNode.get(id)||[]),...[...(n.related||[])].flatMap(k=>byNode.get(k)||[])]:byNode.get(id)||[];
+   const edges=edgeGroups(n).flat();
    return {...n,related:[...(n.related||[])].map(k=>{const {id,kind,name}=nodes.get(k);return {id,kind,name}}),edges:edges.map(e=>{
     const a=nodes.get(e.areaId),evidence=nodes.get(e.nodeId);
     return {...e,area:{id:a.id,name:a.name,region:a.region,routeId:a.routeId},label:evidence.name,labelKind:evidence.kind};
@@ -100,12 +116,42 @@
    }
    return {total:pool.length,rows:pool.slice(0,Math.max(1,Math.min(60,limit|0))).map(({id,kind,name,region})=>({id,kind,name,region}))};
   }
-  return {detail,search,suggestionNames:kind=>[...nodes.values()].filter(n=>kind==='all'?n.kind!=='area':n.kind===kind).map(n=>({value:n.name,label:n.name,search:n.region||''})),has:id=>nodes.has(id),counts:Object.fromEntries(kinds.map(k=>[k,[...nodes.values()].filter(n=>n.kind===k).length]))};
+  function resolveReference(id,kind,name){
+   const n=nodes.get(id);
+   return n&&['item','move'].includes(kind)&&n.kind===kind&&n.name===name&&edgeCount(id)>0?{id:n.id,kind:n.kind,name:n.name}:null;
+  }
+  function referenceRows(){
+   return [...nodes.values()].flatMap(n=>{
+    const row=resolveReference(n.id,n.kind,n.name);
+    return row?[row]:[];
+   });
+  }
+  return {detail,edgeCount,search,referenceRows,resolveReference,suggestionNames:kind=>[...nodes.values()].filter(n=>kind==='all'?n.kind!=='area':n.kind===kind).map(n=>({value:n.name,label:n.name,search:n.region||''})),has:id=>nodes.has(id),counts:Object.fromEntries(kinds.map(k=>[k,[...nodes.values()].filter(n=>n.kind===k).length]))};
  }
+ const pageSize=42;
+ const lastPage=total=>Math.max(0,Math.ceil(total/pageSize)-1);
+ const validPage=(value,total)=>Number.isSafeInteger(value)&&value>=0?Math.min(value,lastPage(total)):0;
  function navigation(raw,index){
-  const data=raw&&typeof raw==='object'?raw:{};
-  const stack=Array.isArray(data.stack)?data.stack.filter(k=>typeof k==='string'&&index.has(k)).slice(-16):[];
-  return {query:typeof data.query==='string'?data.query.slice(0,140):'',kind:kinds.includes(data.kind)?data.kind:'all',stack};
+  const data=raw&&typeof raw==='object'?raw:{},stack=[],pages=[];
+  // Keep each page paired with its original stack entry, even if corrupt
+  // IDs are filtered out or history is shortened. Old saved stacks default to page zero.
+  if(Array.isArray(data.stack)){
+   for(let i=data.stack.length-1;i>=0&&stack.length<16;i--){
+    const id=data.stack[i];if(typeof id!=='string'||!index.has(id))continue;
+    stack.push(id);pages.push(validPage(Array.isArray(data.pages)?data.pages[i]:0,index.edgeCount(id)));
+   }
+   stack.reverse();pages.reverse();
+  }
+  return {query:typeof data.query==='string'?data.query.slice(0,140):'',kind:kinds.includes(data.kind)?data.kind:'all',stack,pages};
  }
- return {build,key,navigation};
+ function articlePage(index,state){
+  const entry=index.detail(state.stack.at(-1));if(!entry)return null;
+  const prior=entry.kind==='area'?index.detail(state.stack.at(-2)):null;
+  const linked=new Set(prior?[prior.id,...prior.related.map(x=>x.id)]:[]);
+  // Linked acquisitions stay first; each group retains the original source order.
+  const edges=linked.size?[...entry.edges.filter(e=>linked.has(e.nodeId)),...entry.edges.filter(e=>!linked.has(e.nodeId))]:entry.edges;
+  const total=edges.length,page=validPage(state.pages?.at(-1),total),start=page*pageSize,end=Math.min(start+pageSize,total);
+  return {entry,rows:edges.slice(start,end),total,page,lastPage:lastPage(total),start,end};
+ }
+ return {build,key,navigation,articlePage,pageSize};
 });

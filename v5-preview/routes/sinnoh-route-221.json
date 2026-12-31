@@ -10,7 +10,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Factual data from user-supplied desktop PDF; independently worded locations; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -256,5 +259,15 @@
   "coverage": {
     "items": "11 listed rows including three rotating daily reward identities; no independent three-per-day availability asserted",
     "trainers": "Six source cards; rematch stages not provided"
-  }
+  },
+  "honeyTrees": [
+    {
+      "id": "honey-tree-north",
+      "sector": "North",
+      "landmark": "Near the Pal Park side of the route.",
+      "approach": "Surf is reported on the approach via Route 220.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    }
+  ]
 }

@@ -11,7 +11,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual entries; location summaries independently worded; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -681,6 +684,24 @@
       "itemIds": [],
       "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
       "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ],
+  "honeyTrees": [
+    {
+      "id": "honey-tree-north",
+      "sector": "North",
+      "landmark": "Northeastern part of the foggy sector.",
+      "approach": "Defog is reported for visibility and encounters.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    },
+    {
+      "id": "honey-tree-south",
+      "sector": "South",
+      "landmark": "East side of the road north of Solaceon.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
     }
   ]
 }

@@ -1,0 +1,906 @@
+[
+  {
+    "region": "Johto",
+    "area": "Union Cave",
+    "routeId": "johto:union-cave",
+    "section": "154",
+    "group": "Union Cave",
+    "label": "Union Cave · B2F",
+    "room": "mmo-trainer-area-154",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Union_Cave",
+    "trainers": [
+      {
+        "id": "npc:johto:union-cave:tyrone",
+        "name": "Super Nerd Tyrone",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Union_Cave&oldid=65869",
+        "floor": null,
+        "rematchListed": false
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Route 33",
+    "routeId": "johto:route-33",
+    "section": "37",
+    "group": "Route 33",
+    "label": "Route 33",
+    "room": "mmo-trainer-area-37",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_33",
+    "trainers": [
+      {
+        "id": "npc:johto:route-33:jason",
+        "name": "Youngster Jason",
+        "source": null,
+        "floor": null,
+        "rematchListed": true
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Ilex Forest",
+    "routeId": "johto:ilex-forest",
+    "section": "117",
+    "group": "Ilex Forest",
+    "label": "Ilex Forest · section 117",
+    "room": "mmo-trainer-area-117",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Ilex_Forest",
+    "trainers": [
+      {
+        "id": "npc:johto:ilex-forest:dion",
+        "name": "Bug Catcher Dion",
+        "source": null,
+        "floor": null,
+        "rematchListed": true
+      },
+      {
+        "id": "npc:johto:ilex-forest:stacey",
+        "name": "Bug Catcher Stacey",
+        "source": null,
+        "floor": null,
+        "rematchListed": true
+      },
+      {
+        "id": "npc:johto:ilex-forest:rob",
+        "name": "Bug Catcher Rob",
+        "source": null,
+        "floor": null,
+        "rematchListed": true
+      },
+      {
+        "id": "npc:johto:ilex-forest:doug",
+        "name": "Bug Catcher Doug",
+        "source": null,
+        "floor": null,
+        "rematchListed": true
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Route 34",
+    "routeId": "johto:route-34",
+    "section": "38",
+    "group": "Route 34",
+    "label": "Route 34",
+    "room": "mmo-trainer-area-38",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_34",
+    "trainers": [
+      {
+        "id": "npc:johto:route-34:youngster-owen",
+        "name": "Youngster Owen",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758",
+        "floor": null,
+        "rematchListed": true
+      },
+      {
+        "id": "npc:johto:route-34:bird-keeper-hank",
+        "name": "Bird Keeper Hank",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_34&oldid=62758",
+        "floor": null,
+        "rematchListed": true
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Route 35",
+    "routeId": "johto:route-35",
+    "section": "39",
+    "group": "Route 35",
+    "label": "Route 35",
+    "room": "mmo-trainer-area-39",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_35",
+    "trainers": [
+      {
+        "id": "npc:johto:route-35:youngster-warren",
+        "name": "Youngster Warren",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610",
+        "floor": null,
+        "rematchListed": null
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Route 36",
+    "routeId": "johto:route-36",
+    "section": "40",
+    "group": "Route 36",
+    "label": "Route 36",
+    "room": "mmo-trainer-area-40",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_36",
+    "trainers": [
+      {
+        "id": "npc:johto:route-36:bird-keeper-justin",
+        "name": "Bird Keeper Justin",
+        "source": null,
+        "floor": null,
+        "rematchListed": false
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Route 38",
+    "routeId": "johto:route-38",
+    "section": "42",
+    "group": "Route 38",
+    "label": "Route 38",
+    "room": "mmo-trainer-area-42",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_38",
+    "trainers": [
+      {
+        "id": "npc:johto:route-38:bird-keeper-gail",
+        "name": "Bird Keeper Gail",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794",
+        "floor": null,
+        "rematchListed": false
+      },
+      {
+        "id": "npc:johto:route-38:picnicker-sharon",
+        "name": "Picnicker Sharon",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_38&oldid=60794",
+        "floor": null,
+        "rematchListed": true
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Route 39",
+    "routeId": "johto:route-39",
+    "section": "43",
+    "group": "Route 39",
+    "label": "Route 39",
+    "room": "mmo-trainer-area-43",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_39",
+    "trainers": [
+      {
+        "id": "npc:johto:route-39:pok-fan-joshua",
+        "name": "Pokéfan Joshua",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_39&oldid=66612",
+        "floor": null,
+        "rematchListed": true
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Route 44",
+    "routeId": "johto:route-44",
+    "section": "46",
+    "group": "Route 44",
+    "label": "Route 44",
+    "room": "mmo-trainer-area-46",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_44",
+    "trainers": [
+      {
+        "id": "npc:johto:route-44:bird-keeper-roy",
+        "name": "Bird Keeper Roy",
+        "source": null,
+        "floor": null,
+        "rematchListed": true
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Route 45",
+    "routeId": "johto:route-45",
+    "section": "47",
+    "group": "Route 45",
+    "label": "Route 45",
+    "room": "mmo-trainer-area-47",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_45",
+    "trainers": [
+      {
+        "id": "npc:johto:route-45:ace-trainer-quinn",
+        "name": "Ace Trainer Quinn",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801",
+        "floor": null,
+        "rematchListed": false
+      },
+      {
+        "id": "npc:johto:route-45:fisherman-kyler",
+        "name": "Fisherman Kyler",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_45&oldid=60801",
+        "floor": null,
+        "rematchListed": false
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Route 47",
+    "routeId": "johto:route-47",
+    "section": "151",
+    "group": "Route 47",
+    "label": "Route 47",
+    "room": "mmo-trainer-area-151",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_47",
+    "trainers": [
+      {
+        "id": "npc:johto:route-47:bird-keeper-josh",
+        "name": "Bird Keeper Josh",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_47&oldid=66516",
+        "floor": null,
+        "rematchListed": false
+      },
+      {
+        "id": "npc:johto:route-47:swimmer-esteban",
+        "name": "Swimmer Esteban",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_47&oldid=66516",
+        "floor": null,
+        "rematchListed": false
+      },
+      {
+        "id": "npc:johto:route-47:pokefan-trevor",
+        "name": "Pokéfan Trevor",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_47&oldid=66516",
+        "floor": null,
+        "rematchListed": false
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Johto",
+    "area": "Route 48",
+    "routeId": "johto:route-48",
+    "section": "152",
+    "group": "Route 48",
+    "label": "Route 48",
+    "room": "mmo-trainer-area-152",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_48",
+    "trainers": [
+      {
+        "id": "npc:johto:route-48:pokefan-alex",
+        "name": "Pokéfan Alex",
+        "source": null,
+        "floor": null,
+        "rematchListed": false
+      },
+      {
+        "id": "npc:johto:route-48:picknicker-heidi",
+        "name": "Picknicker Heidi",
+        "source": null,
+        "floor": null,
+        "rematchListed": false
+      }
+    ],
+    "code": "IPKE"
+  },
+  {
+    "region": "Hoenn",
+    "area": "Seafloor Cavern",
+    "routeId": "hoenn:seafloor-cavern",
+    "section": "24_30",
+    "group": "Seafloor Cavern",
+    "label": "Seafloor Cavern · Room 3",
+    "room": "mmo-seafloor-24_30",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern",
+    "trainers": [
+      {
+        "id": "npc:hoenn:seafloor-cavern:team-aqua-grunt-3",
+        "name": "Team Aqua Grunt",
+        "source": null,
+        "floor": "Room 3",
+        "rematchListed": false,
+        "levels": [
+          35
+        ]
+      },
+      {
+        "id": "npc:hoenn:seafloor-cavern:team-aqua-grunt-4",
+        "name": "Team Aqua Grunt",
+        "source": null,
+        "floor": "Room 3",
+        "rematchListed": false,
+        "levels": [
+          36
+        ]
+      }
+    ],
+    "code": "BPEE"
+  },
+  {
+    "region": "Hoenn",
+    "area": "Seafloor Cavern",
+    "routeId": "hoenn:seafloor-cavern",
+    "section": "24_34",
+    "group": "Seafloor Cavern",
+    "label": "Seafloor Cavern · Room 7",
+    "room": "mmo-seafloor-24_34",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Seafloor_Cavern",
+    "trainers": [
+      {
+        "id": "npc:hoenn:seafloor-cavern:team-aqua-grunt-5",
+        "name": "Team Aqua Grunt",
+        "source": null,
+        "floor": "Room 7",
+        "rematchListed": false,
+        "levels": [
+          35,
+          35
+        ]
+      }
+    ],
+    "code": "BPEE"
+  },
+  {
+    "region": "Unova",
+    "area": "Route 2",
+    "routeId": "unova:route-2",
+    "section": "319",
+    "group": "Route 2",
+    "label": "Outdoor map",
+    "room": "mmo-unova-319",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+    "trainers": [
+      {
+        "id": "npc:unova:route-2:bianca",
+        "name": "Rival Bianca",
+        "source": null,
+        "floor": null,
+        "rematchListed": false,
+        "location": null
+      }
+    ],
+    "code": "IRBO",
+    "view": {
+      "zone": 319,
+      "matrix": "0",
+      "w": 2,
+      "h": 2,
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "size": 1
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "size": 1
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "size": 1
+        }
+      ],
+      "anchors": []
+    }
+  },
+  {
+    "region": "Unova",
+    "area": "Route 3",
+    "routeId": "unova:route-3",
+    "section": "321",
+    "group": "Route 3",
+    "label": "Outdoor map",
+    "room": "mmo-unova-321",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_3",
+    "trainers": [
+      {
+        "id": "npc:unova:rival-cheren",
+        "name": "Rival Cheren",
+        "source": null,
+        "floor": "",
+        "rematchListed": null,
+        "location": null
+      }
+    ],
+    "code": "IRBO",
+    "view": {
+      "zone": 321,
+      "matrix": "0",
+      "w": 3,
+      "h": 2,
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "size": 1
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "size": 1
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "size": 1
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "size": 1
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "size": 1
+        }
+      ],
+      "anchors": []
+    }
+  },
+  {
+    "region": "Unova",
+    "area": "Route 5",
+    "routeId": "unova:route-5",
+    "section": "329",
+    "group": "Route 5",
+    "label": "Outdoor map",
+    "room": "mmo-unova-329",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+    "trainers": [
+      {
+        "id": "npc:unova:route-5:preschooler-sarah",
+        "name": "Preschooler Sarah",
+        "source": null,
+        "floor": null,
+        "rematchListed": false,
+        "location": null
+      },
+      {
+        "id": "npc:unova:route-5:preschooler-billy",
+        "name": "Preschooler Billy",
+        "source": null,
+        "floor": null,
+        "rematchListed": false,
+        "location": null
+      }
+    ],
+    "code": "IRBO",
+    "view": {
+      "zone": 329,
+      "matrix": "0",
+      "w": 2,
+      "h": 1,
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "size": 1
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "size": 1
+        }
+      ],
+      "anchors": []
+    }
+  },
+  {
+    "region": "Unova",
+    "area": "Driftveil City",
+    "routeId": "unova:driftveil-city",
+    "section": "96",
+    "group": "Driftveil City",
+    "label": "Outdoor map",
+    "room": "mmo-unova-96",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Driftveil_City",
+    "trainers": [
+      {
+        "id": "npc:unova:driftveil-city:rival-bianca",
+        "name": "Rival Bianca",
+        "source": null,
+        "floor": null,
+        "rematchListed": false,
+        "location": null
+      }
+    ],
+    "code": "IRBO",
+    "view": {
+      "zone": 96,
+      "matrix": "0",
+      "w": 3,
+      "h": 2,
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "size": 1
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "size": 1
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "size": 1
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "size": 1
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "size": 1
+        }
+      ],
+      "anchors": []
+    }
+  },
+  {
+    "region": "Unova",
+    "area": "Route 8",
+    "routeId": "unova:route-8",
+    "section": "345",
+    "group": "Route 8",
+    "label": "Outdoor map",
+    "room": "mmo-unova-345",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
+    "trainers": [
+      {
+        "id": "npc:unova:route-8:rival-bianca",
+        "name": "Rival Bianca",
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+        "floor": null,
+        "rematchListed": false,
+        "location": "After receiving the Dark Stone in Nacrene City, return to Icirrus and take Route 8 east to Bianca near Tubeline Bridge. After the battle, continue east across the bridge toward Route 9."
+      }
+    ],
+    "code": "IRBO",
+    "view": {
+      "zone": 345,
+      "matrix": "0",
+      "w": 2,
+      "h": 1,
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "size": 1
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "size": 1
+        }
+      ],
+      "anchors": []
+    }
+  },
+  {
+    "region": "Unova",
+    "area": "Icirrus City",
+    "routeId": "unova:icirrus-city",
+    "section": "114",
+    "group": "Icirrus City",
+    "label": "Section 114",
+    "room": "mmo-unova-114",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Icirrus_City",
+    "trainers": [
+      {
+        "id": "npc:unova:icirrus-city:gym-leader-brycen",
+        "name": "Gym Leader Brycen",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brycen&oldid=66543",
+        "floor": null,
+        "rematchListed": true,
+        "location": "Gym"
+      }
+    ],
+    "code": "IRBO",
+    "view": {
+      "zone": 114,
+      "matrix": null,
+      "w": 2,
+      "h": 2,
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "size": 1
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "size": 1
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "size": 1
+        }
+      ],
+      "anchors": [
+        {
+          "key": "114:actor:11",
+          "type": "actor",
+          "script": 1,
+          "label": "Brycen",
+          "conditional": true,
+          "referenceCandidate": true,
+          "referenceKind": "interaction",
+          "referenceTrainer": true,
+          "referenceSource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+        }
+      ]
+    }
+  },
+  {
+    "region": "Unova",
+    "area": "Chargestone Cave",
+    "routeId": "unova:chargestone-cave",
+    "section": "196",
+    "group": "Chargestone Cave",
+    "label": "Section 196",
+    "room": "mmo-unova-196",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Chargestone_Cave",
+    "trainers": [
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-1",
+        "name": "Team Plasma Grunt",
+        "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "floor": "B1F",
+        "rematchListed": false,
+        "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified."
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-2",
+        "name": "Team Plasma Grunt",
+        "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "floor": "B1F",
+        "rematchListed": false,
+        "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified."
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-3",
+        "name": "Team Plasma Grunt",
+        "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "floor": "B1F",
+        "rematchListed": false,
+        "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified."
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-4",
+        "name": "Team Plasma Grunt",
+        "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "floor": "B1F",
+        "rematchListed": false,
+        "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified."
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-5",
+        "name": "Team Plasma Grunt",
+        "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "floor": "B1F",
+        "rematchListed": false,
+        "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified."
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-6",
+        "name": "Team Plasma Grunt",
+        "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "floor": "B1F",
+        "rematchListed": false,
+        "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified."
+      },
+      {
+        "id": "npc:unova:chargestone-cave:grunt-b1f-7",
+        "name": "Team Plasma Grunt",
+        "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "floor": "B1F",
+        "rematchListed": false,
+        "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified."
+      }
+    ],
+    "code": "IRBO",
+    "view": {
+      "zone": 196,
+      "matrix": null,
+      "w": 2,
+      "h": 1,
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "size": 1
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "size": 1
+        }
+      ],
+      "anchors": [
+        {
+          "key": "196:actor:4",
+          "type": "actor",
+          "script": 3298,
+          "label": "Team Plasma (B1F story encounter)",
+          "conditional": true,
+          "referenceCandidate": true,
+          "referenceKind": "interaction",
+          "referenceMapOnly": true,
+          "referenceSource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+        }
+      ]
+    }
+  },
+  {
+    "region": "Kanto",
+    "area": "Rocket Game Corner",
+    "routeId": "kanto:rocket-game-corner",
+    "section": "1_43",
+    "group": "Rocket Hideout",
+    "label": "Rocket Hideout · B2F",
+    "room": "mmo-floor-1_43",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Rocket_Game_Corner",
+    "trainers": [
+      {
+        "id": "npc:kanto:rocket-game-corner:team-rocket-grunt-8",
+        "name": "Team Rocket Grunt",
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rocket_Game_Corner&oldid=61258",
+        "floor": "B2F",
+        "rematchListed": false,
+        "levels": [
+          20,
+          20,
+          17
+        ],
+        "location": null,
+        "reward": 640
+      }
+    ],
+    "code": "BPRE",
+    "exactRecord": true
+  },
+  {
+    "region": "Johto",
+    "area": "Goldenrod Radio Tower",
+    "routeId": "johto:goldenrod-radio-tower",
+    "section": "112",
+    "group": "Radio Tower",
+    "label": "Radio Tower · 1F",
+    "room": "mmo-floor-112",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Goldenrod_Radio_Tower",
+    "trainers": [
+      {
+        "id": "npc:johto:goldenrod-radio-tower:team-rocket-grunt-1-1f",
+        "name": "Team Rocket Grunt 1",
+        "source": null,
+        "floor": "1F",
+        "rematchListed": false,
+        "levels": [
+          35,
+          35
+        ],
+        "location": null,
+        "reward": 960
+      }
+    ],
+    "code": "IPKE",
+    "exactRecord": true
+  },
+  {
+    "region": "Hoenn",
+    "area": "Magma Hideout",
+    "routeId": "hoenn:magma-hideout",
+    "section": "24_87",
+    "group": "Magma Hideout",
+    "label": "Magma Hideout · 2F room 1",
+    "room": "mmo-floor-24_87",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Magma_Hideout",
+    "trainers": [
+      {
+        "id": "npc:hoenn:magma-hideout:team-magma-grunt-2",
+        "name": "Team Magma Grunt",
+        "source": null,
+        "floor": "1F",
+        "rematchListed": false,
+        "levels": [
+          29
+        ],
+        "location": null,
+        "reward": 580
+      },
+      {
+        "id": "npc:hoenn:magma-hideout:team-magma-grunt-3",
+        "name": "Team Magma Grunt",
+        "source": null,
+        "floor": "1F",
+        "rematchListed": false,
+        "levels": [
+          29
+        ],
+        "location": null,
+        "reward": 580
+      },
+      {
+        "id": "npc:hoenn:magma-hideout:team-magma-grunt-4",
+        "name": "Team Magma Grunt",
+        "source": null,
+        "floor": "1F",
+        "rematchListed": false,
+        "levels": [
+          28,
+          28
+        ],
+        "location": null,
+        "reward": 560
+      },
+      {
+        "id": "npc:hoenn:magma-hideout:team-magma-grunt-5",
+        "name": "Team Magma Grunt",
+        "source": null,
+        "floor": "1F",
+        "rematchListed": false,
+        "levels": [
+          28,
+          28
+        ],
+        "location": null,
+        "reward": 560
+      }
+    ],
+    "code": "BPEE",
+    "exactRecord": true
+  },
+  {
+    "region": "Sinnoh",
+    "area": "Eterna City",
+    "routeId": "sinnoh:eterna-city",
+    "section": "72",
+    "group": "T.G. Eterna Building",
+    "label": "T.G. Eterna Building · 1F",
+    "room": "eterna-jupiter-entrance-reference",
+    "source": "https://pokemmo.shoutwiki.com/wiki/Eterna_City",
+    "trainers": [
+      {
+        "id": "npc:sinnoh:eterna-city:commander-jupiter",
+        "name": "Commander Jupiter",
+        "source": "https://www.youtube.com/watch?v=szc-4-JF2xg&t=4765s",
+        "floor": null,
+        "levels": [],
+        "rematchListed": false,
+        "location": "Inside the Team Galactic Eterna Building. After defeating Gardenia, use Cut for access and defeat Jupiter to free the Cycle Shop owner. Collect the Bicycle at the Cycle Shop afterward; it is not a battle reward.",
+        "reward": null
+      }
+    ],
+    "code": "CPUE",
+    "mapArea": "T.G. Eterna Building",
+    "exactRecord": true
+  }
+]

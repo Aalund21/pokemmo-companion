@@ -10,7 +10,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual checkpoints and independently worded notes; no images.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -281,5 +284,15 @@
   "coverage": {
     "items": "Source-listed checkpoints; in-game verification pending",
     "trainers": "Source-listed battles, species and exact tiles unverified"
-  }
+  },
+  "honeyTrees": [
+    {
+      "id": "honey-tree-lower",
+      "sector": "Lower path",
+      "landmark": "Below the elevated Cycling Road.",
+      "approach": "Cut is reported for the lower path.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    }
+  ]
 }

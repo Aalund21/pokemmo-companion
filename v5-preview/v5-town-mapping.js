@@ -35,7 +35,7 @@ function hudCatalog(region,species,routes,manual=''){
   const row=by.get(key)||{label:name.trim(),sources:[]};if(!row.sources.includes(source))row.sources.push(source);by.set(key,row);
  };
  for(const p of species)for(const l of p.locations||[])if(l.region_name===region){add(l.location_name,'Official encounters');add(l.location_name_full,'Official encounters')}
- for(const r of routes){if(r.region===region)add(r.name,'Route reference');for(const e of r.connections||[])if((e.region||r.region)===region)add(e.name,'Listed destination')}
+ for(const r of routes){if(r.region===region)add(r.name,'Route reference');for(const e of r.connections||[])if(e.referenceOnly!==true&&(e.region||r.region)===region)add(e.name,'Listed destination')}
  if(manual.trim())for(const name of hudLabels(manual))add(name,'Manual label');
  if(by.size>2000)throw Error('HUD catalog exceeds 2000 labels; use a narrower manual list');
  return [...by.values()].sort((a,b)=>a.label.localeCompare(b.label));

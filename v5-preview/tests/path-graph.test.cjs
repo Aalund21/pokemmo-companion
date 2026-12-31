@@ -7,3 +7,14 @@ eq(A.find(g,k('Route 1'),k('Cave B2F'),['Flash']).steps.length,3);eq(A.find(g,k(
 const s=A.sightings(g,[{kind:'Alpha',id:'a',species:'A',region:'Unova',location:'route 1',seen:1,ends:200},{kind:'Swarm',id:'b',region:'Unova',location:'Route 10',seen:1,ends:50},{kind:'Phenomenon',id:'c',region:'Unova',location:'Town',seen:1,ends:0},{kind:'Alpha',id:'d',region:'Unova',location:'Town',seen:101,ends:200}],100);
 eq(s.map(x=>[x.id,x.status,x.nodeId]),[['b','Expired',null],['a','Reported active',k('Route 1')],['c','Expiry unknown',k('Town')]]);
 });
+test('sighting area lookup indexes once and refreshes every call',()=>{
+ const assert=require('node:assert/strict'),id=A.key('Unova','Route 1');
+ let reads=0;
+ const nodes=[{get id(){reads++;return id;}},{get id(){reads++;return A.key('Kanto','Route 1');}}];
+ const rows=Array.from({length:100},(_,i)=>({kind:'Alpha',id:String(i),region:'Unova',location:' route 1 ',seen:1,ends:200}));
+ const result=A.sightings({nodes},[...rows,{kind:'Swarm',id:'bad',region:'',location:'Route 1',seen:1}],100);
+ assert.equal(reads,2);
+ assert.equal(result.filter(x=>x.nodeId===id).length,100);
+ assert.equal(result.find(x=>x.id==='bad').nodeId,null);
+ assert.equal(A.sightings({nodes:[]},rows,100).every(x=>x.nodeId===null),true);
+});

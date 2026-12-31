@@ -273,7 +273,7 @@
       ],
       [
         "2F–4F: pillars and ledges",
-        "On 2F check the northeast for Super Potion and the pillar route for Stardust. On 3F look for Shiny Stone on the raised ledge route before descending; drops are one-way, so don't plan on retracing one uphill. On 4F look for Dragon Fang on the upper-right platform."
+        "On 2F check the northeast for Super Potion and the pillar route for Stardust. On 3F look for Shiny Stone on the raised ledge route before descending; drops are one-way, so don't plan on retracing one uphill. On 4F look for Dragon Fang on the upper-right platform. Historical optional Shiny Stone detour from the 3F raised stairway: jump south, follow the southern path, jump W three times, N three times, then E, N, E to the stone. Return by jumps S twice, E, S; follow the southern path, jump W three times, N once, then head west to the stairs. Exact current landing tiles are unverified; do not take the direct story shortcut if collecting the stone."
       ],
       [
         "5F–6F: rings and final stairs",
@@ -289,6 +289,10 @@
     "unova-guide": {
       "type": "firsthand-playthrough",
       "url": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
+    },
+    "unova-nacrene-bookshelves-2018": {
+      "type": "historical-community-guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     },
     "dark-cave": {
       "type": "community-reference",
@@ -653,6 +657,19 @@
     "unova-dragonspiral-structure": {
       "type": "community-reference",
       "url": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_and_White/Part_9"
+    },
+    "unova-gym-puzzles-historical": {
+      "type": "historical-community-guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    "hoenn-petalburg-gym-rooms": {
+      "type": "community-reference",
+      "url": "https://www.pikammo.fr/Pokemmo/en/locations/petalburg-gym",
+      "label": "PokeMMO Petalburg Gym room reference"
+    },
+    "kanto-tower-historical": {
+      "type": "community-guide",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F42739-storyline-guide-kanto-complete-walkthrough-hidden-item-guide-obsolete-outdated%2Fpage%2F8%2F="
     }
   },
   "objectives": [
@@ -674,7 +691,17 @@
       "sourceIds": [
         "playthrough"
       ],
-      "note": "First story passage requires choosing one fossil after the Super Nerd encounter; it does not require obtaining both or reviving either."
+      "note": "First story passage requires choosing one fossil after the Super Nerd encounter; it does not require obtaining both or reviving either.",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Mt. Moon fossil choice and eastern exit",
+        "steps": [
+          "After Miguel, take either the Dome Fossil or the Helix Fossil. Choose only the one you actually receive; revival is not part of this passage.",
+          "Continue through the passage and climb the two successive upward ladders toward the eastern cave mouth.",
+          "Leave onto eastern Route 4 toward Cerulean City, not the western entrance. The Moon Stone remains a separate optional pickup."
+        ],
+        "limit": "Historical community directions, not gameplay verified. Floor transitions, walking tiles, interactions and current event gates need in-game confirmation; no path geometry is inferred."
+      }
     },
     {
       "id": "mt-moon-moon-stone",
@@ -706,7 +733,17 @@
       "sourceIds": [
         "playthrough"
       ],
-      "note": "Defeat Gary on the way to the captain during the first story visit. The starter-specific party is independent of required status."
+      "note": "Defeat Gary on the way to the captain during the first story visit. The starter-specific party is independent of required status.",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "S.S. Anne stairs to Gary",
+        "steps": [
+          "At the Vermilion harbor show the S.S. Ticket to the attendant and board the ship.",
+          "Inside, follow the western corridor to the stairs up; take the southeast corridor toward Gary.",
+          "Defeat Gary before visiting the captain. Optional cabin battles and pickups are not prerequisites for this objective."
+        ],
+        "limit": "Historical community directions, not gameplay verified. Floor transitions, walking tiles, interactions and current event gates need in-game confirmation; no path geometry is inferred."
+      }
     },
     {
       "id": "ss-anne-cut",
@@ -722,7 +759,17 @@
       "sourceIds": [
         "playthrough"
       ],
-      "note": "Obtain Cut from the captain for story progression. This objective is not fulfilled by reaching the cabin."
+      "note": "Obtain Cut from the captain for story progression. This objective is not fulfilled by reaching the cabin.",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "S.S. Anne captain and return to harbor",
+        "steps": [
+          "After Gary, take the next stairs to the captain. Speak with him and receive HM Cut; arriving at his cabin is not the same as receiving it.",
+          "Return downstairs and retrace the corridor to the boarding exit, collecting any desired optional cabin items before leaving.",
+          "Return to Vermilion City. Check the separate field Cut permission before using it outside battle; do not assume you can board again."
+        ],
+        "limit": "Historical community directions, not gameplay verified. Floor transitions, walking tiles, interactions and current event gates need in-game confirmation; no path geometry is inferred."
+      }
     },
     {
       "id": "route-30-egg",
@@ -1046,7 +1093,17 @@
         "playthrough",
         "kanto-rocket-scope"
       ],
-      "note": "Defeat the hideout boss to gain the scope. Documented first-story Kanto progression; exact route access, current NPC presence and cross-region shortcuts remain separate reviews."
+      "note": "Defeat the hideout boss to gain the scope. Documented first-story Kanto progression; exact route access, current NPC presence and cross-region shortcuts remain separate reviews.",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Lift Key return to the elevator",
+        "steps": [
+          "Retrace the last staircase, use the two N-pointing spinners, and ascend again.",
+          "Use the southern W-pointing spinner near the Moon Stone; go S to an E-pointing arrow. From its landing, step E onto an E arrow, W onto a W arrow, then S to the northernmost W arrow. Use the next E arrow to reach the lift.",
+          "Select B4F, clear the two guards to the north and continue north to Giovanni."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the starting landmark and current puzzle state. N/E/S/W are separate cardinal moves; NW/NE/SE/SW identify landmark areas."
+      }
     },
     {
       "id": "hideout-scope",
@@ -1064,7 +1121,15 @@
         "kanto-rocket-scope",
         "kanto-storyline-items"
       ],
-      "note": "Acquire the scope to reveal the tower ghost. Documented first-story Kanto progression; exact route access, current NPC presence and cross-region shortcuts remain separate reviews."
+      "note": "Acquire the scope to reveal the tower ghost. Documented first-story Kanto progression; exact route access, current NPC presence and cross-region shortcuts remain separate reviews.",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Return to the street after receiving the scope",
+        "steps": [
+          "From the boss room return S to the elevator; choose B1F, head N to the stairs and exit."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the starting landmark and current puzzle state. N/E/S/W are separate cardinal moves; NW/NE/SE/SW identify landmark areas."
+      }
     },
     {
       "id": "celadon-tea",
@@ -1100,7 +1165,15 @@
         "kanto-cinnabar-key",
         "kanto-mansion-key"
       ],
-      "note": "Obtain the key for the Cinnabar gym. Documented first-story Kanto progression; exact route access, current NPC presence and cross-region shortcuts remain separate reviews."
+      "note": "Obtain the key for the Cinnabar gym. Documented first-story Kanto progression; exact route access, current NPC presence and cross-region shortcuts remain separate reviews.",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "B1F return after collecting the key",
+        "steps": [
+          "After taking the key, return to the NE statue and toggle it; revisit the southern room statue and toggle it again. Use the SE staircase to return toward the exit."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the starting landmark and current puzzle state. N/E/S/W are separate cardinal moves; NW/NE/SE/SW identify landmark areas."
+      }
     },
     {
       "id": "sprout-elder",
@@ -1133,9 +1206,21 @@
       "sourceIds": [
         "playthrough",
         "johto-walkthrough",
-        "johto-cut-guide"
+        "johto-cut-guide",
+        "johto-ice-radio-2018"
       ],
-      "note": "Recover the Farfetch’d and obtain Cut. Documented first-story route; Documented HM pickup on the conventional first-story route; ocarina/alternate traversal not established."
+      "note": "Recover the Farfetch’d and obtain Cut. Documented first-story route; Documented HM pickup on the conventional first-story route; ocarina/alternate traversal not established.",
+      "storyRouteDirections": {
+        "sourceId": "johto-ice-radio-2018",
+        "phase": "Farfetch’d recovery",
+        "steps": [
+          "From Azalea, follow the forest trail to the person with glasses. Step on the twigs east of them to turn the nearby bird south; circle around the other twigs and approach from behind, on its north side.",
+          "Head toward the Revive landmark in the southeast, then north to approach the other bird from its south side. Continue to the northeast clearing near the hidden Tiny Mushroom landmark.",
+          "Use the twigs south of the bird to turn it east; circle north without stepping on other twigs, then interact from its west side. Return both birds to the charcoal maker and confirm the HM Cut receipt.",
+          "After obtaining Cut, use a permitted field Cut action to continue toward Route 34. The Azalea Charcoal gift is optional and separate."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the current layout, actor facing and access. Compass directions describe landmarks, not exact movement tiles."
+      }
     },
     {
       "id": "goldenrod-squirt",
@@ -1193,9 +1278,19 @@
       "sourceIds": [
         "playthrough",
         "kanto-tower-rescue",
-        "kanto-fuji-flute"
+        "kanto-fuji-flute",
+        "kanto-tower-historical"
       ],
-      "note": "Clear the Rocket trainers on the top floor to rescue Fuji. Documented first-story route; actual access and alternate routes remain separate reviews."
+      "note": "Clear the Rocket trainers on the top floor to rescue Fuji. Documented first-story route; actual access and alternate routes remain separate reviews.",
+      "storyRouteDirections": {
+        "sourceId": "kanto-tower-historical",
+        "phase": "Seventh-floor Rocket rescue",
+        "steps": [
+          "From the 7F landing, proceed north and defeat the three Rocket Grunts separately. After all three battles, talk to Mr. Fuji.",
+          "Receive the Poké Flute only in the separate Lavender Town house visit; the three battle marks do not record the reward."
+        ],
+        "limit": "Historical community directions, not gameplay verified; the walkthrough is explicitly outdated. Confirm current floor layout, gates and interactions in game; no exact walking tiles are established."
+      }
     },
     {
       "id": "silph-card-key",
@@ -1263,9 +1358,18 @@
       "sourceIds": [
         "rocket-hq-wiki",
         "area-johto-team-rocket-hq",
-        "johto-walkthrough"
+        "johto-walkthrough",
+        "johto-ice-radio-2018"
       ],
-      "note": "Receive Whirlpool from Lance after shutting down the signal. Documented first-story route; Documented reward for defeating Electrode; current field permission and alternate traversal remain separate."
+      "note": "Receive Whirlpool from Lance after shutting down the signal. Documented first-story route; Documented reward for defeating Electrode; current field permission and alternate traversal remain separate.",
+      "storyRouteDirections": {
+        "sourceId": "johto-ice-radio-2018",
+        "phase": "Receive Whirlpool from Lance",
+        "steps": [
+          "After the Electrode sequence, finish Lance’s dialogue in the hideout and verify that HM Whirlpool was received. Leave after the reward; possession alone does not establish field-use permission."
+        ],
+        "limit": "Historical community directions, not gameplay verified; current traps, exact interaction tiles, actor positions and password triggers remain unconfirmed."
+      }
     },
     {
       "id": "azalea-silver",
@@ -1405,7 +1509,17 @@
         "unova-farm-walkthrough-2022",
         "unova-guide"
       ],
-      "note": "After Lenora’s badge and the museum theft, head west from Nacrene into Pinwheel Forest. Follow Burgh into the forest and pursue Team Plasma off the paved road to recover the Dragon Skull. Hand it back to Lenora when she arrives, then take Skyarrow Bridge to Castelia."
+      "note": "After Lenora’s badge and the museum theft, head west from Nacrene into Pinwheel Forest. Follow Burgh into the forest and pursue Team Plasma off the paved road to recover the Dragon Skull. Hand it back to Lenora when she arrives, then take Skyarrow Bridge to Castelia.",
+      "storyRouteDirections": {
+        "sourceId": "unova-farm-walkthrough-2022",
+        "phase": "Pinwheel Forest western chase and northern bridge exit",
+        "steps": [
+          "After the museum theft, meet Burgh and enter the wooded passage west of the forest entrance. Pass the twins and pursue the first two Plasma Grunts along the western route.",
+          "Continue north toward the ranger, then west along the wooded trail past the other rangers to the third Plasma Grunt. At the next ranger, take the northern branch for the final Grunt and Dragon Skull.",
+          "Return the Skull to Lenora when she arrives. The Moon Stone is a separate gift, and the pond-side Grass Knot and other pickups are optional detours. Head east, then north to Skyarrow Bridge."
+        ],
+        "limit": "Historical community directions, not gameplay verified; check current story state and passage in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "nacrene-n",
@@ -1509,7 +1623,17 @@
         "unova-farm-walkthrough-2022",
         "playthrough"
       ],
-      "note": "From the Route 6 entrance, use the small movable crystals to open the upper-floor path. Cross the bridge and descend to B1F. Follow the Plasma Grunt corridor, then take the stairs on the east side back up. Battle N near the exit and continue east to Mistralton City. B2F item pickups are a detour. Optional collection on the first visit: on 1F, check the movable-crystal section and the bridge approaches before descending. On B1F, speak to both Nugget Brothers for two Nuggets; look for the hidden Parlyz Heal west of them. The west stairs lead back to the 1F hidden HP Up, not to B2F. Back on B1F, check the wall near the doctor for a hidden Revive, the corridor north of the brothers for a Timer Ball, and the western side of the Plasma stretch for a Thunder Stone. If you take the optional B2F stairs, check the eastern recess for a hidden Parlyz Heal, the northeast chamber for BrightPowder, the wall near the western potion pickup for hidden Stardust, and the southern area for Rare Candy. Return to the B1F story route afterward. Save Bronius and TM Rock Polish for the postgame six-sage hunt; neither is needed to leave the cave. Walkthroughs disagree on the entry gift and some item labels; landmarks are references, not verified map pins."
+      "note": "From the Route 6 entrance, use the small movable crystals to open the upper-floor path. Cross the bridge and descend to B1F. Follow the Plasma Grunt corridor, then take the stairs on the east side back up. Battle N near the exit and continue east to Mistralton City. B2F item pickups are a detour. Optional collection on the first visit: on 1F, check the movable-crystal section and the bridge approaches before descending. On B1F, speak to both Nugget Brothers for two Nuggets; look for the hidden Parlyz Heal west of them. The west stairs lead back to the 1F hidden HP Up, not to B2F. Back on B1F, check the wall near the doctor for a hidden Revive, the corridor north of the brothers for a Timer Ball, and the western side of the Plasma stretch for a Thunder Stone. If you take the optional B2F stairs, check the eastern recess for a hidden Parlyz Heal, the northeast chamber for BrightPowder, the wall near the western potion pickup for hidden Stardust, and the southern area for Rare Candy. Return to the B1F story route afterward. Save Bronius and TM Rock Polish for the postgame six-sage hunt; neither is needed to leave the cave. Walkthroughs disagree on the entry gift and some item labels; landmarks are references, not verified map pins.",
+      "storyRouteDirections": {
+        "sourceId": "unova-farm-walkthrough-2022",
+        "phase": "Chargestone Cave crystal landmarks and east-side ascent",
+        "steps": [
+          "The historical collection route begins with a movable crystal pushed west, then another east farther north. Beyond the scientist, turn south and use the northern crystal eastward. Past the Ace Trainer, the northern crystal moves west and the next one south.",
+          "Near the later trainer, the guide describes a southward crystal push and a westward push of the southern crystal near Iron before descending. These are landmarks from a collection route, not a claim that each push is needed for the story; use the actual visible passage.",
+          "On B1F, follow the Plasma corridor; the Nugget Brothers, Doctor stop, west stairs and B2F pickups are separate detours. Use the eastern stairs back up, follow the upper passage past the trainers, defeat N and leave east for Mistralton."
+        ],
+        "limit": "Historical community directions, not gameplay verified; actual crystal alignment, interactions and exits may differ. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "slateport-aqua",
@@ -2060,11 +2184,21 @@
         ]
       ],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "kanto-tower-historical"
       ],
       "note": "Defeat the rival during the tower ascent.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "kanto-tower-historical",
+        "phase": "Tower entrance and second-floor rival",
+        "steps": [
+          "The historical ascent starts with the NE stairs from 1F. On 2F, head north to face the rival, then use the western stairs after the battle.",
+          "HM Defog is a separate 1F collection reference, not part of the rival fight."
+        ],
+        "limit": "Historical community directions, not gameplay verified; the walkthrough is explicitly outdated. Confirm current floor layout, gates and interactions in game; no exact walking tiles are established."
+      }
     },
     {
       "id": "tower-ghost",
@@ -2073,11 +2207,23 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "kanto-tower-historical"
       ],
       "note": "Resolve the Marowak ghost encounter using the scope.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "kanto-tower-historical",
+        "phase": "Floors 3–6 and the Marowak gate",
+        "steps": [
+          "On 3F the old guide uses the southern corridor and east stairs to 4F, with the optional Escape Rope in the NE.",
+          "On 4F use the Elixir near the stairs, western Awakening and southern Great Ball as optional landmarks; the next ascent is on the western side.",
+          "On 5F the central healing area and Cleanse Tag are useful landmarks. The northern TinyMushroom and southern Nugget are optional; the stairs onward are NE.",
+          "On 6F head north toward the upper stairway, passing the Channeler encounters. X Accuracy and Rare Candy are optional detours. Use the Silph Scope to resolve the Marowak story ghost by the stairs; do not treat this as a wild catch. Go up to 7F only after the obstruction is cleared."
+        ],
+        "limit": "Historical community directions, not gameplay verified; the walkthrough is explicitly outdated. Confirm current floor layout, gates and interactions in game; no exact walking tiles are established."
+      }
     },
     {
       "id": "tower-fuji-flute",
@@ -2110,11 +2256,22 @@
         ]
       ],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "kanto-bill-walkthrough"
       ],
       "note": "Obtain the teeth needed to receive Strength.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "kanto-bill-walkthrough",
+        "phase": "Safari entrance to Gold Teeth",
+        "steps": [
+          "From the entrance sector head northeast into the eastern sector. Take the eastern stairs, then work through the northern corridor toward the west exit to the northern sector. Leaf Stone and Super Potion are optional landmarks, not required pickups.",
+          "In the northern sector, use the stairs to the west, continue north past the Protein landmark, then follow the western path south into the western sector. The Quick Claw staircase detour is optional.",
+          "Follow the southern path in the western sector to the Gold Teeth pickup; confirm the item separately from Surf."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the current layout, actor facing and access. Compass directions describe landmarks, not exact movement tiles."
+      }
     },
     {
       "id": "safari-surf",
@@ -2128,11 +2285,22 @@
         ]
       ],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "kanto-bill-walkthrough"
       ],
       "note": "Receive Surf in the Safari Zone.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "kanto-bill-walkthrough",
+        "phase": "Gold Teeth area to Secret House",
+        "steps": [
+          "Head west from the southern Gold Teeth area to the Secret House. The nearby Screech and hidden Revive are historical landmarks, not required pickups.",
+          "Enter the house and speak to its occupant to receive HM Surf. Confirm receipt before leaving; the Soul Badge is a separate field Surf requirement.",
+          "Return to Fuchsia and speak to the Warden in the house east of the Pokémon Center to exchange the Gold Teeth for HM Strength. This is another receipt, not part of the Surf mark."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the current layout, actor facing and access. Compass directions describe landmarks, not exact movement tiles."
+      }
     },
     {
       "id": "fuchsia-strength",
@@ -2388,7 +2556,15 @@
       ],
       "note": "Finish the boulder puzzle, speak to Cynthia and ride the next platform down. Defeat Cyrus before moving north toward Giratina. The original B7F room is a reference; no fixed current battle tile or roster is asserted.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "sinnoh-multi-region-guide",
+        "phase": "Final Cyrus battle after the guardian puzzle",
+        "steps": [
+          "After the three guardian holes are filled and Cynthia has been spoken to, jump onto the nearby platform and activate its hole/control. Leap north to reach the story battle with Cyrus. Confirm only a victory, not the earlier conversation."
+        ],
+        "limit": "Historical community directions, not gameplay verified; verify the current platforms, terrain and story state in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "distortion-giratina",
@@ -2402,7 +2578,15 @@
       ],
       "note": "After defeating Cyrus, move onward across the platforms to Giratina and win the story battle. Use the portal that opens afterward to reach Sendoff Spring. This is not a permanent Giratina capture. The original Giratina room is shown without an invented walking line.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "sinnoh-multi-region-guide",
+        "phase": "Giratina battle and portal to Sendoff Spring",
+        "steps": [
+          "Once Cyrus is beaten, continue north to the Giratina encounter. Resolve the story battle, not a permanent capture. Only after the actual victory use the portal to Sendoff Spring; travel is not itself a battle result."
+        ],
+        "limit": "Historical community directions, not gameplay verified; verify the current platforms, terrain and story state in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "granite-letter",
@@ -2411,11 +2595,22 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "hoenn-multi-region-guide"
       ],
       "note": "Deliver Devon's letter to Steven during the Dewford story visit.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "hoenn-multi-region-guide",
+        "phase": "Granite Cave stairs to Steven and back",
+        "steps": [
+          "From the entrance room, follow the west passage and take two successive stairways down. Continue west through the lower cave and ascend the next two stairways.",
+          "Follow the western passage into Steven’s room and deliver Devon’s letter. Do not count the letter as delivered simply because Flash was collected.",
+          "Leave Steven’s room to the east and retrace the exit passage to Route 106, then return to Dewford and Briney. The separate Steel Wing reference and other optional pickups do not replace the letter delivery."
+        ],
+        "limit": "Historical community directions, not gameplay verified; current terrain, access, and interaction tiles must be checked in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "slateport-goods",
@@ -3016,11 +3211,22 @@
       "targets": [],
       "sourceIds": [
         "all-region-guide-2018",
-        "area-johto-team-rocket-hq"
+        "area-johto-team-rocket-hq",
+        "johto-ice-radio-2018"
       ],
       "note": "Obtain the required passwords; exact grunt grouping remains unverified.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "johto-ice-radio-2018",
+        "phase": "Hideout entrance and two grunt passwords",
+        "steps": [
+          "Enter the hideout under the souvenir shop after meeting Lance at the lake. The historical route goes west, then south through the statue corridors, then west to the descending stairs.",
+          "On the next floor, head SE past the Rocket trainer and descend again. Look for the password-giving female grunt in the NW rooms and speak after winning.",
+          "In the SW room, defeat the Scientist and the other Rocket grunt, then obtain the second password from the grunt. Confirm both passwords before leaving this step."
+        ],
+        "limit": "Historical community directions, not gameplay verified; current traps, exact interaction tiles, actor positions and password triggers remain unconfirmed."
+      }
     },
     {
       "id": "hq-signal",
@@ -3030,11 +3236,21 @@
       "targets": [],
       "sourceIds": [
         "johto-walkthrough",
-        "area-johto-team-rocket-hq"
+        "area-johto-team-rocket-hq",
+        "johto-ice-radio-2018"
       ],
       "note": "Shut down the signal by resolving the Electrode encounters; not ordinary trainer wins.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "johto-ice-radio-2018",
+        "phase": "Transmitter shutdown",
+        "steps": [
+          "After Ariana, use the western side of the transmitter room to reach the three Electrode. Resolve all three story encounters; they are not ordinary trainer defeats.",
+          "Confirm that the signal has actually stopped before marking this step. Whirlpool is a separate reward."
+        ],
+        "limit": "Historical community directions, not gameplay verified; current traps, exact interaction tiles, actor positions and password triggers remain unconfirmed."
+      }
     },
     {
       "id": "dragon-den-trial",
@@ -3117,7 +3333,16 @@
       ],
       "note": "Meet Cheren at the cave entrance. Go inside and resolve the Team Plasma rescue, then backtrack east to the Route 3 junction and take the south branch toward Nacrene. The deeper cave is not part of this story visit.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "unova-farm-walkthrough-2022",
+        "phase": "Wellspring Cave rescue and Route 3 return",
+        "steps": [
+          "After the Route 3 rival battle, continue west to the cave and agree to help Cheren. Speak to him inside and finish the Plasma rescue encounter.",
+          "Return east to the Route 3 junction, speak to Bianca on the way, then take the southern branch toward Nacrene. Her Heal Balls and any other pickups are separate from the rescue. Save the deeper cave for a later Surf visit."
+        ],
+        "limit": "Historical community directions, not gameplay verified; check current story state and passage in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "route4-cheren",
@@ -3697,11 +3922,21 @@
       ],
       "sourceIds": [
         "kanto-bill-walkthrough",
-        "kanto-rocket-scope"
+        "kanto-rocket-scope",
+        "playthrough"
       ],
       "note": "Obtain the Lift Key from the Rocket encounter before using the elevator to reach Giovanni. Existing canonical item record and walkthrough differ on floor; use the item identity, not a precise floor marker. Current access enforcement remains unverified.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Poster entrance to Lift Key",
+        "steps": [
+          "Beyond the poster, descend the reported three staircases; take the W-pointing spinner to the west.",
+          "Move S onto the next arrow, then S again to the penultimate E-pointing spinner. Follow the passage downstairs and approach the Rocket grunt in the NW area for the Lift Key."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the starting landmark and current puzzle state. N/E/S/W are separate cardinal moves; NW/NE/SE/SW identify landmark areas."
+      }
     },
     {
       "id": "route16-snorlax-clearance",
@@ -3771,7 +4006,15 @@
       ],
       "note": "Collect the Magma Emblem at the summit before the Magma Hideout story; exact current-client gate and individual Aqua battle bindings need review.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "hoenn-multi-region-guide",
+        "phase": "Mt. Pyre summit elder and Magma Emblem",
+        "steps": [
+          "After the required Aqua encounters, speak to the elderly woman at the summit and receive the Magma Emblem. Record the actual item receipt separately from the Aqua battles. Leave the mountain by the exterior approach and return toward Route 122."
+        ],
+        "limit": "Historical community directions, not gameplay verified; current terrain, access, and interaction tiles must be checked in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "oreburgh-gate-rock-smash",
@@ -4085,7 +4328,7 @@
           "surf"
         ]
       ],
-      "note": "Alder hands over HM Surf after Cheren. Walk into Twist Mountain and follow the first tunnel outside. In winter, take the snow route north, cross east to the second doorway, and use the east exit to Icirrus. Outside winter, take the south doorway off the east path and work around the quarry through the connected tunnels. The final eastward corridor past Cheren leads to Icirrus. Head north in town to Brycen’s gym for badge 7.",
+      "note": "After Cheren, receive HM Surf from Alder, then enter Twist Mountain and follow the first tunnel outside. After exiting into Icirrus, head north for Brycen.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -4093,7 +4336,16 @@
         "playthrough"
       ],
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "After Surf · choose the current in-game season",
+        "steps": [
+          "Winter: from the first outside ledge, follow the north path to the snow, cross east to the second door, then use the north doorway. Take the east exit for Icirrus.",
+          "Spring, summer or autumn: from the first outside ledge head east to the south door, then northeast to exit outdoors, and north into the next door. Take a south door, two west doors, then three doors along the northern route. Use the southwest door, then the east door; continue east past Cheren to the Icirrus exit."
+        ],
+        "limit": "Historical community directions, not gameplay verified. These are landmark and doorway choices, not tile counts or verified access."
+      }
     },
     {
       "id": "nacrene-dark-stone",
@@ -4553,9 +4805,10 @@
       "targets": [],
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "unova-nacrene-bookshelves-2018"
       ],
-      "note": "Use the library’s bookshelf clues to uncover the stairs. Defeat Lenora below the library and wait for the museum theft scene before following Team Plasma toward Pinwheel Forest.",
+      "note": "Enter the Museum after N and use the north door to the library. Talk to the Gym guide for Fresh Water. Historical walkthrough order: lower-left → middle-left → upper-left → lower-right → middle-right bookshelf; battle trainers when prompted. Descend only once the puzzle opens the stairs, defeat Lenora, and let the museum theft scene finish before heading west to Pinwheel Forest. Book interaction tiles and current puzzle activation are not independently verified.",
       "classification": "unknown",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -4567,12 +4820,22 @@
       "targets": [],
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "unova-gym-puzzles-historical"
       ],
       "note": "Finish the hideout scene across from the gym, then return to Burgh. Use the switches to open the gym’s honey walls and defeat Burgh. Head north for Bianca afterward.",
       "classification": "unknown",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "unova-gym-puzzles-historical",
+        "steps": [
+          "Activate north switch; east: battle + switch.",
+          "Go north, skip first switch; activate NE, W, NE, W switches in order.",
+          "Skip the next switch to SW; activate N switch, battle + switch NE, then NE to Burgh."
+        ],
+        "limit": "Historical first-visit route; current switch states, interaction tiles and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "nimbasa-bolt-badge",
@@ -4581,12 +4844,22 @@
       "targets": [],
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "unova-gym-puzzles-historical"
       ],
       "note": "After the Ferris wheel battle, enter the roller-coaster Gym in the amusement park. Ride the cars and use the switches to reach Elesa and win the Bolt Badge.",
       "classification": "unknown",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "unova-gym-puzzles-historical",
+        "steps": [
+          "Ride right car; battle + switch, board again.",
+          "Battle + switch at next stop; take north car.",
+          "Switch, then right car to Elesa. Exit via switch + left car after victory."
+        ],
+        "limit": "Historical first-visit route; current switch states, interaction tiles and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "route5-drawbridge-open",
@@ -4609,12 +4882,22 @@
       "targets": [],
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "unova-gym-puzzles-historical"
       ],
       "note": "After clearing the Cold Storage cargo container, return to Driftveil Gym. Take the mine lifts to reach Clay and win the Quake Badge.",
       "classification": "unknown",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "unova-gym-puzzles-historical",
+        "steps": [
+          "Entrance lift down; battle east, next lift down.",
+          "Walk to north end, west end, then south; battle + lift down.",
+          "NW lift up; battle + next lift down to Clay. Two lifts up to exit."
+        ],
+        "limit": "Historical first-visit route; current switch states, interaction tiles and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "mistralton-jet-badge",
@@ -4623,12 +4906,22 @@
       "targets": [],
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "unova-gym-puzzles-historical"
       ],
       "note": "After ringing the Celestial Tower bell, return to the airport gym. Work through the cannons to reach Skyla and win the Jet Badge.",
       "classification": "unknown",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "unova-gym-puzzles-historical",
+        "steps": [
+          "Cannons N, W, E; battle trainers along the route.",
+          "Walk toward SE; cannons W, N, E, W.",
+          "Follow corridor to Skyla; south cannon after victory."
+        ],
+        "limit": "Historical first-visit route; current switch states, interaction tiles and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "icirrus-freeze-badge",
@@ -4637,12 +4930,23 @@
       "targets": [],
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "unova-gym-puzzles-historical"
       ],
       "note": "After crossing Twist Mountain, head north in Icirrus to the gym. Use the ice paths and switches to reach Brycen and win the Freeze Badge.",
       "classification": "unknown",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "unova-gym-puzzles-historical",
+        "steps": [
+          "Start arrow: slide N, E; battle + red switch; slide W, battle; walk E, battle.",
+          "Slide E, N, E, N; battle. Slide S, E; arrow W, slide N twice, W onto arrow.",
+          "Slide S; walk W, battle. West arrow; slide N, E, N, E; walk N, battle + red switch.",
+          "Slide E, S, W, S, W, N to Brycen; W to exit after victory."
+        ],
+        "limit": "Historical first-visit route; current switch states, interaction tiles and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "opelucid-legend-badge",
@@ -4652,11 +4956,22 @@
       "targets": [],
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "unova-gym-puzzles-historical"
       ],
       "note": "After finishing the dialogue in Drayden’s house, go to the northwestern gym and win the Legend Badge. Follow the gym’s dragon walkways and switches to the leader.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "unova-gym-puzzles-historical",
+        "steps": [
+          "Jump on switch, cross head north; repeat once.",
+          "Next switch, go S and battle; jump on another switch, cross head N.",
+          "Next switch; walk N to trainer, then S to jump on switch, cross head S; repeat switch + south head.",
+          "Battle, then N and W to final switch; cross head N to leader. Portal out after victory."
+        ],
+        "limit": "Historical first-visit route; current switch states, interaction tiles and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "unova-vr-first-stair",
@@ -4960,7 +5275,15 @@
       ],
       "note": "Enter the Gym east of the Pokémon Center and defeat Misty. You may do this before or after Bill; return here if you chose Bill first. Misty's badge enables field Cut once the HM is obtained.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "kanto-bill-walkthrough",
+        "steps": [
+          "The Gym is east of the Pokémon Center. In the historical direct approach, pass the first trainer and approach Misty from her right to pass the second.",
+          "For a full trainer clear, battle both ordinary trainers. Bill can be visited before or after Misty; finish both before proceeding through the Rocket-house exit."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "kanto-route24-rival",
@@ -5112,7 +5435,17 @@
       ],
       "note": "After leaving the ship with Cut and with field Cut available, clear the small tree near the Gym. Find the first switch and test an adjacent trash can for the second; defeat Lt. Surge. The Guide does not assume a fixed switch location.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "kanto-bill-walkthrough",
+        "steps": [
+          "Obtain Cut on the S.S. Anne, leave the ship, and confirm Misty’s field Cut permission. Clear the tree at the southwest Gym entrance.",
+          "The historical approach battles the three ordinary trainers before searching the bins. Locate the first switch using the current interaction text.",
+          "For the second switch, check an orthogonally adjacent bin (N, E, S or W of the first, where one exists). If the lock resets, locate the first switch again; do not reuse a fixed bin location.",
+          "Once both switches are set and the actual door opens, proceed to Lt. Surge. The current reset behavior and exact switch positions are not verified."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "kanto-forest-north",
@@ -5126,7 +5459,17 @@
       ],
       "note": "From the southern entrance, follow the forest paths toward its northern exit. Resolve unavoidable trainer encounters on your way; confirm reaching the north gate before opening the northern Route 2 map.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Viridian Forest south-to-north passage",
+        "steps": [
+          "Enter Viridian Forest from southern Route 2. Follow the main trail toward the northeast, then turn northwest toward the north gate.",
+          "Battle any unavoidable trainers on that trail. The western collection loop is separate from this through-route.",
+          "Confirm reaching the northern gate, then leave onto northern Route 2 toward Pewter City."
+        ],
+        "limit": "Historical community directions, not gameplay verified. Floor transitions, walking tiles, interactions and current event gates need in-game confirmation; no path geometry is inferred."
+      }
     },
     {
       "id": "kanto-brock-win",
@@ -5145,7 +5488,15 @@
       ],
       "note": "Enter Pewter Gym and defeat Brock. Afterward, take the east exit toward Route 3, receiving the Running Shoes if offered. Do not treat this observation as a character badge record.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "kanto-bill-walkthrough",
+        "steps": [
+          "Enter Pewter Gym and follow the visible aisle to Brock. The historical direct route can pass the ordinary trainer without a battle; fight that trainer separately for a full trainer clear.",
+          "After victory follow the separate Route 3 exit objective; receive Running Shoes if offered. This guidance does not register a badge."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "kanto-mtmoon-fossil-nerd",
@@ -5164,7 +5515,17 @@
       ],
       "note": "Descend through the cave, resolving the Rocket encounters on the through-route. Defeat Super Nerd Miguel near the two fossils; then choose only one fossil before ascending toward the eastern exit.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Mt. Moon descent to Miguel",
+        "steps": [
+          "From Route 3 approach the Pokémon Center on western Route 4 and enter the western cave mouth.",
+          "Follow the northwestern passage to the downward ladder; continue through the next corridor to the second downward ladder. Side chambers are separate collection detours.",
+          "Continue through the Rocket guards to Super Nerd Miguel. Defeat him before choosing a fossil on the separate next step."
+        ],
+        "limit": "Historical community directions, not gameplay verified. Floor transitions, walking tiles, interactions and current event gates need in-game confirmation; no path geometry is inferred."
+      }
     },
     {
       "id": "kanto-rock-tunnel-cross",
@@ -5173,11 +5534,23 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "kanto-bill-walkthrough"
+        "kanto-bill-walkthrough",
+        "playthrough"
       ],
       "note": "Enter from northern Route 10 and follow the cave passages and ladders to the southern mouth. Flash helps visibility but is not required by this guide. Confirm only after reaching the southern exit.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Rock Tunnel north-to-south ladder sequence",
+        "steps": [
+          "Enter at northern Route 10. Flash is useful in the darkness if available, but the cave can be crossed without it.",
+          "From the entry, start south and follow the winding corridor back north to the first descent. Below, take the southwestern passage, then follow the northern bend to the next upward ladder.",
+          "On the upper floor, use the southeastern path; the next downward ladder is just north of the second Hiker in the listed route.",
+          "Below again, turn west and continue around the northwest bend to the final upward ladder. On the upper level, use the southern corridor and westbound path to the southern Route 10 exit. Confirm crossing only there."
+        ],
+        "limit": "Historical community directions, not gameplay verified; no exact walking tiles, trainer state or alternative passage is established."
+      }
     },
     {
       "id": "kanto-erika-win",
@@ -5195,7 +5568,16 @@
       ],
       "note": "Use Cut to reach the Gym and defeat Erika. You may do this before or after the Rocket Hideout. Badge and field-use permissions are not changed by this observation.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "kanto-bill-walkthrough",
+        "steps": [
+          "Use field Cut on the tree near the south approach to Celadon Gym and enter from the southwest.",
+          "Historical interior route: approach the beauty trainer NW of the entry, battle her, clear the next Cut tree and battle the next beauty. Erika is beyond them.",
+          "Other trainers remain separate encounters. The Rocket Hideout may be handled before or after this gym."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "kanto-hideout-guard",
@@ -5262,7 +5644,17 @@
       ],
       "note": "Defeat Koga in the invisible-wall Gym to earn the Soul Badge. Do not assume a fixed walking line or that an observation grants Surf permission.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "kanto-bill-walkthrough",
+        "steps": [
+          "Historical first-visit approach: enter the Gym from the southwest of town; pass the west trainer and battle the other. Reach the SE corner and head north to the next trainer.",
+          "From the far NE corner of the Gym, walk W5, S8, W7 through the invisible-wall corridors. Recheck any blocked tile rather than assuming the historical layout matches.",
+          "Pass the two trainers to the NW, then walk S2, E5 to Koga. This is the historical direct route, not a full trainer clear.",
+          "Surf receipt and the Gold Teeth/Strength exchange in the Safari Zone story remain separate from the Soul Badge."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "kanto-route8-tea",
@@ -5317,7 +5709,16 @@
       ],
       "note": "After the Silph Co. occupation is cleared, enter Sabrina’s Gym and navigate its warp tiles. Defeat Sabrina; exact warp route is not yet measured.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "kanto-bill-walkthrough",
+        "steps": [
+          "Complete the Silph Co. rescue before taking on Sabrina; the Fighting Dojo is a separate location.",
+          "Use the entrance portal. Historical room-to-room portal choices after that are NW, SW, SE, SW, SW. The historical route includes a trainer battle before the final two SW portals.",
+          "To leave after Sabrina, take the portal in her room, then NW, NE, SE. These indicate the position of a portal within each room, not diagonal walking inputs or known current landing tiles."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "kanto-seafoam-cross",
@@ -5350,7 +5751,17 @@
       ],
       "note": "After obtaining the Secret Key from the Pokémon Mansion, enter Cinnabar Gym. Answer the quiz terminals or battle the trainers before defeating Blaine. Bill may offer a trip to the Sevii Islands afterward; the island quest is separate from the main League route and can be revisited.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "kanto-bill-walkthrough",
+        "steps": [
+          "Use the Secret Key obtained in the Pokémon Mansion to enter Cinnabar Gym.",
+          "Each sealed-door section has a quiz terminal or a trainer battle route. Read the actual prompts and confirm the door opens; the historical walkthrough alternated correct quiz answers with trainer fights.",
+          "For a full trainer clear, take the battle route when available. Do not assume a fixed current quiz question, answer order or that answering grants a trainer victory.",
+          "Defeat Blaine; Bill’s subsequent optional Sevii trip is separate from the main League route."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "kanto-giovanni-win",
@@ -5369,7 +5780,17 @@
       ],
       "note": "After all seven other Kanto badges, enter Viridian Gym and defeat Giovanni. If the Gym is still locked, verify actual badge progress. Do not infer clearance from the map or previous Rocket battles.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "kanto-bill-walkthrough",
+        "steps": [
+          "Return to Viridian Gym with the other seven Kanto badges. If access is blocked, confirm the actual badge progress rather than using a Rocket victory as proof.",
+          "Historical movement: use a west-pointing arrow, pass its trainer, then a north-pointing arrow and battle. Next use the south-pointing arrow followed by the east-pointing arrow.",
+          "Continue north past three trainers to the next two battles. Head through the far SE then NE parts of the room, use the west-pointing arrow, and follow the west corridor to Giovanni.",
+          "After victory, continue through the separate Route 22 rival and League approach. No Giovanni gym rematch is assumed."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "kanto-route22-rival",
@@ -5400,7 +5821,7 @@
         "playthrough",
         "kanto-bill-walkthrough"
       ],
-      "note": "Use Strength on the boulder and move it onto the floor switch to open the northern path. Follow the path northwest and climb the ladder.",
+      "note": "Use Strength to move the entrance boulder east onto the white floor switch to open the northern path. Follow the path northwest and climb the ladder.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -5414,7 +5835,7 @@
         "playthrough",
         "kanto-bill-walkthrough"
       ],
-      "note": "Move the southern boulder onto its white switch, follow the opened path, and climb the northwestern ladder to 3F.",
+      "note": "Move the southern boulder onto its white switch. Take the opened stairs and follow the route east, then north to the ladder leading to 3F.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -5428,7 +5849,7 @@
         "playthrough",
         "kanto-bill-walkthrough"
       ],
-      "note": "Push the boulder west onto its switch. Follow the newly opened route to the eastern boulder, push it through the floor opening, then drop through the same opening yourself.",
+      "note": "Push the boulder west onto its switch. Return to the opened passage, follow it west and then east to the other boulder, push it through the floor opening, then drop through the same opening yourself.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -5442,7 +5863,7 @@
         "playthrough",
         "kanto-bill-walkthrough"
       ],
-      "note": "Push the dropped boulder west onto the floor switch. Return east along the opened passage and climb the ladder to 3F.",
+      "note": "Push the dropped boulder west onto the floor switch. Return east along the opened passage, ascend the stairs and climb the ladder to 3F.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -5520,11 +5941,20 @@
       ],
       "sourceIds": [
         "playthrough",
-        "johto-walkthrough"
+        "johto-walkthrough",
+        "johto-ice-radio-2018"
       ],
       "note": "After Sprout Tower, defeat Falkner for the Zephyr Badge. The Mystery Egg from the Mart is a separate reward.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "johto-ice-radio-2018",
+        "steps": [
+          "After Sprout Tower and Flash, enter Violet Gym. The historical route passes two trainers before Falkner; take their battles if collecting all trainers.",
+          "After defeating Falkner, receive the separate Mystery Egg at the Poké Mart."
+        ],
+        "limit": "Historical first-visit route; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "johto-violet-egg",
@@ -5558,11 +5988,22 @@
       ],
       "sourceIds": [
         "playthrough",
-        "johto-walkthrough"
+        "johto-walkthrough",
+        "johto-ice-radio-2018"
       ],
       "note": "After the Slowpoke Well Rocket rescue, defeat Bugsy for the Hive Badge; the rival encounter toward Ilex is separate.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "johto-ice-radio-2018",
+        "steps": [
+          "Finish Kurt and the Slowpoke Well rescue; lower-well Surf and Strength requirements do not establish gym access.",
+          "In the gym, enter the north room and board the west platform to its trainer. Take the platform north to the twins.",
+          "Operate the blue switch, ride the platform, then operate the red switch and ride again to Bugsy.",
+          "After the leader battle, the historical exit uses the blue switch, a platform ride and the southbound platform."
+        ],
+        "limit": "Historical first-visit route; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "johto-radio-card",
@@ -5596,11 +6037,21 @@
       ],
       "sourceIds": [
         "playthrough",
-        "johto-walkthrough"
+        "johto-walkthrough",
+        "johto-ice-radio-2018"
       ],
       "note": "Defeat Whitney. Do not leave until the post-battle conversation confirms the badge.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "johto-ice-radio-2018",
+        "steps": [
+          "First-visit Whitney Gym only: obtain the separate Radio Card before entering.",
+          "Ascend the stairs, descend the next staircase and follow the NE passage toward Whitney, resolving the trainer battles.",
+          "After victory, allow the dialogue to finish and speak to Whitney again when ready to confirm the Plain Badge separately before pursuing SquirtBottle."
+        ],
+        "limit": "Historical first-visit route; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "johto-whitney-badge",
@@ -5629,11 +6080,22 @@
       ],
       "sourceIds": [
         "playthrough",
-        "johto-walkthrough"
+        "johto-walkthrough",
+        "johto-ice-radio-2018"
       ],
       "note": "After the Burned Tower rival and basement legendary beasts scene, defeat Morty for the Fog Badge. Surf field availability is independent of simply obtaining the HM.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "johto-ice-radio-2018",
+        "steps": [
+          "Finish the Burned Tower event; HM Surf is a separate Dance Theater reward.",
+          "Visibility may change after trainer battles. From the historical dark-walkway entrance position, N14 to trainer 1. After that battle: N1, E3, N7 to trainer 2.",
+          "After trainer 2: E1, N2, W6 to trainer 3. After trainer 3: S1, W2, N1, W1, N6, E2, N3, W2 to trainer 4.",
+          "After trainer 4: W1, N11 to Morty. Stop and recheck if the visible walkway or trainer position differs."
+        ],
+        "limit": "Historical first-visit route; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "johto-chuck-win",
@@ -5648,11 +6110,21 @@
       ],
       "sourceIds": [
         "playthrough",
-        "johto-walkthrough"
+        "johto-walkthrough",
+        "johto-ice-radio-2018"
       ],
       "note": "After the pharmacy visit, resolve the water-switch puzzle in Chuck’s Gym and defeat him. Exact puzzle path not measured.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "johto-ice-radio-2018",
+        "steps": [
+          "In Cianwood Gym, approach the NW trainer, then the SE trainer.",
+          "Return toward the NW red valve; interact to stop the waterfall. Approach Chuck once the water stops.",
+          "After the victory, check for the separate HM Fly gift from his wife outside."
+        ],
+        "limit": "Historical first-visit route; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "johto-fly",
@@ -5686,11 +6158,20 @@
       ],
       "sourceIds": [
         "playthrough",
-        "johto-walkthrough"
+        "johto-walkthrough",
+        "johto-ice-radio-2018"
       ],
       "note": "After actual SecretPotion delivery and Amphy’s recovery at the lighthouse, return to Olivine Gym and defeat Jasmine.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "johto-ice-radio-2018",
+        "steps": [
+          "Deliver the medicine to Jasmine upstairs in Glitter Lighthouse. Return down by the elevator after Amphy recovers.",
+          "Once Jasmine has returned, leave the lighthouse for Olivine Gym and approach her directly; the historical story route gives no extra gym switch sequence."
+        ],
+        "limit": "Historical first-visit route; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "johto-rage-boss",
@@ -5721,11 +6202,21 @@
       "sourceIds": [
         "playthrough",
         "johto-walkthrough",
-        "area-johto-team-rocket-hq"
+        "area-johto-team-rocket-hq",
+        "johto-ice-radio-2018"
       ],
       "note": "After obtaining the required passwords, defeat Executive Petrel. Follow the story interaction leading to the generator-room password.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "johto-ice-radio-2018",
+        "phase": "Two passwords to the boss room",
+        "steps": [
+          "Return to the eastern stairs, then traverse NW past a Rocket trainer and descend. In the next room, the Ultra Ball landmark is east of the locked boss door.",
+          "Open that door with the two passwords and defeat Petrel. Complete the subsequent story dialogue about the generator-room password; its exact trigger is not confirmed."
+        ],
+        "limit": "Historical community directions, not gameplay verified; current traps, exact interaction tiles, actor positions and password triggers remain unconfirmed."
+      }
     },
     {
       "id": "johto-hq-ariana",
@@ -5741,11 +6232,21 @@
       "sourceIds": [
         "playthrough",
         "johto-walkthrough",
-        "area-johto-team-rocket-hq"
+        "area-johto-team-rocket-hq",
+        "johto-ice-radio-2018"
       ],
       "note": "Defeat Ariana in the story encounter with Lance before stopping the signal. Do not count her partner as a duplicate objective.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "johto-ice-radio-2018",
+        "phase": "Return from Petrel to the transmitter",
+        "steps": [
+          "Retrace the historical stair sequence: NW stairs, NE descent, then SE ascent; proceed west and north toward the transmitter-room trainers.",
+          "Resolve the separate Ariana encounter with Lance. Do not mark generator shutdown just because the executive battle is over."
+        ],
+        "limit": "Historical community directions, not gameplay verified; current traps, exact interaction tiles, actor positions and password triggers remain unconfirmed."
+      }
     },
     {
       "id": "johto-pryce-win",
@@ -5760,11 +6261,22 @@
       ],
       "sourceIds": [
         "playthrough",
-        "johto-walkthrough"
+        "johto-walkthrough",
+        "johto-ice-radio-2018"
       ],
       "note": "After resolving the HQ signal and receiving Whirlpool from Lance, defeat Pryce. This is the seventh-badge stage, not automatic Radio Tower clearance.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "johto-ice-radio-2018",
+        "steps": [
+          "After resolving Rocket HQ, room 1: walk N4 from the reported entry position, then slide N → W → N → E → N. Enter the next room.",
+          "Room 2: walk W4 to the purple-clad trainer. After battle, walk W1, N5, E1; slide E → E → N and enter the next room.",
+          "Room 3: walk N2, slide N → W to the trainer. After battle slide S → W → S → W, walk N1, then slide E → N → E.",
+          "Continue sliding S → W → N → E → N → E → N to the next trainer; after battle slide W → N to Pryce."
+        ],
+        "limit": "Historical first-visit route; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "johto-basement-key",
@@ -5975,9 +6487,18 @@
         "playthrough",
         "johto-walkthrough"
       ],
-      "note": "Collect Waterfall beyond the first ice puzzle. Solve the remaining Strength boulder puzzles; exact tile sequence is not measured.",
+      "note": "Collect Waterfall on 1F before tackling the lower Strength puzzle.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "1F ice approach",
+        "steps": [
+          "From the second ice patch entrance, slide N → W → N → W → S → W → N → E.",
+          "At the following patch, slide E → N → W → S → W → N → E to reach HM Waterfall."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the starting landmark and current puzzle state. N/E/S/W are separate cardinal moves; NW/NE/SE/SW identify landmark areas."
+      }
     },
     {
       "id": "johto-ice-first-ladder",
@@ -5992,7 +6513,15 @@
       ],
       "note": "After collecting Waterfall, speak to the traveler if prompted and take the northeastern ladder to B1F. Neither the initial slide nor the actor state is inferred.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "1F descent",
+        "steps": [
+          "After picking up Waterfall, slide W and follow the passage to the ladder."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the starting landmark and current puzzle state. N/E/S/W are separate cardinal moves; NW/NE/SE/SW identify landmark areas."
+      }
     },
     {
       "id": "johto-ice-boulder-ladder",
@@ -6005,9 +6534,18 @@
         "johto-ice-radio-2018",
         "johto-ice-radio-structure"
       ],
-      "note": "Use Strength to put the four boulders through their floor holes. When the lower ice puzzle is ready, take the northeast ladder to B2F. Do not infer that the puzzle or field move is already available.",
+      "note": "Prepare the Strength puzzle in the current game. For full collection, use the four boulders and their holes; for story progression, consult the documented shortcut below. Confirm the lower ice route is ready before descending to B2F.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "B1F story shortcut (not a full collection route)",
+        "steps": [
+          "The historical story route uses the westernmost boulder: push N until the rock stops it; circle around it, push E, then S into the westernmost hole. Take the ladder to the east.",
+          "For full collection, the separate four-boulder setup may be needed; do not assume this shortcut opens every pickup route."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the starting landmark and current puzzle state. N/E/S/W are separate cardinal moves; NW/NE/SE/SW identify landmark areas."
+      }
     },
     {
       "id": "johto-ice-center-ladder",
@@ -6022,7 +6560,15 @@
       ],
       "note": "Use the fallen boulders as stopping points to reach the center platform, then descend to B3F. Full Heal and the other nearby pickups are separate; exact slide movement is not plotted.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "B2F shortcut after the western boulder",
+        "steps": [
+          "On the lower ice, slide S, return N along the eastern edge, then slide E into the fallen boulder to reach the center ladder. Descend to B3F."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the starting landmark and current puzzle state. N/E/S/W are separate cardinal moves; NW/NE/SE/SW identify landmark areas."
+      }
     },
     {
       "id": "johto-ice-east-ladder",
@@ -6081,7 +6627,15 @@
       ],
       "note": "Help the Kimono Girl off the ice near the Blackthorn exit, then reach the exit.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "1F Blackthorn-side exit",
+        "steps": [
+          "From the final ice patch, slide S until stopped by the rock, then W → S → E. Speak to the Kimono Girl and push her S; continue S toward the exit."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the starting landmark and current puzzle state. N/E/S/W are separate cardinal moves; NW/NE/SE/SW identify landmark areas."
+      }
     },
     {
       "id": "johto-clair-win",
@@ -6096,11 +6650,23 @@
       ],
       "sourceIds": [
         "playthrough",
-        "johto-walkthrough"
+        "johto-walkthrough",
+        "johto-ice-radio-2018"
       ],
       "note": "Defeat Clair in the Gym; she withholds the badge until the Dragon’s Den trial. Do not count the eighth badge yet.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "johto-ice-radio-2018",
+        "steps": [
+          "After Rocket story and Ice Path, enter Blackthorn Gym. On each rotating platform, arrows move it; the center button rotates it.",
+          "Platform 1: left arrow → center ×2 → right arrow. Continue past the trainers to the second platform.",
+          "Platform 2: up arrow → center → right arrow → center ×2 → right arrow. Continue through the trainer section.",
+          "Platform 3: left arrow → center ×2 → right arrow → center → up arrow ×3 → center → right arrow → center → up arrow ×2.",
+          "Battle Clair, then use the exit portal. The badge requires the separate Dragon’s Den trial behind the gym (Surf approach); defeating Clair alone is not the badge."
+        ],
+        "limit": "Historical first-visit route; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "johto-rising-badge",
@@ -6185,7 +6751,17 @@
       ],
       "note": "Collect the Rock Climb HM from the third-floor detour when reached; field use permission is separate.",
       "proposedClassification": "unknown",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Entrance to the 3F Rock Climb pickup",
+        "steps": [
+          "Use Strength on the first boulder, moving it toward the north. The route climbs the NW ladder, then crosses east to another ladder.",
+          "Take the first hole down deliberately. On the lower level, head north past a movable boulder, moving it out of the way, and climb the ladder farther north.",
+          "On the upper detour, keep clear of the next hole. Follow the westbound corridor to the north-side HM pickup; confirm Rock Climb only when received. Obtaining it does not unlock field use."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the current boulder, ladder and hole layout in game. No measured walking tiles or field-use permission are established."
+      }
     },
     {
       "id": "johto-league-rival",
@@ -6204,7 +6780,17 @@
       ],
       "note": "Defeat the final rival near the League-side exit of Victory Road.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Rock Climb detour to Silver and the League exit",
+        "steps": [
+          "From the HM detour, travel south, then west. Either of the two holes on this stretch is listed as a descent option.",
+          "Climb the ladder from below, continue north and fight Silver. Confirm victory separately from collecting Rock Climb.",
+          "After Silver is defeated, leave the cave on the League side and continue to Indigo Plateau. The Elite Four attempt is a separate checkpoint."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the current boulder, ladder and hole layout in game. No measured walking tiles or field-use permission are established."
+      }
     },
     {
       "id": "hoenn-home-clock",
@@ -6322,7 +6908,15 @@
       ],
       "note": "Defeat Roxanne for the Stone Badge before the Rusturf rescue.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "hoenn-guide-2018",
+        "steps": [
+          "Enter Rustboro Gym and follow its visible passage to Roxanne. The historical route can reach her without fighting the ordinary Gym trainers; battle them separately if collecting every victory.",
+          "After winning, continue the existing Rusturf rescue objective; obtaining Cut and earning field permission are separate."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "hoenn-devon-ball",
@@ -6389,7 +6983,15 @@
       ],
       "note": "Defeat Brawly to earn the Knuckle Badge on the documented first storyline route.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "hoenn-guide-2018",
+        "steps": [
+          "The room starts dark; winning trainer battles improves visibility. For the historical direct approach, begin at the Gym entrance.",
+          "Walk E1, N5, E5, N8, E1, N9, W8, N1 toward Brawly. Recheck the visible corridor if the entry or obstacles differ; this is not the all-trainers route."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "hoenn-granite-flash",
@@ -6408,7 +7010,15 @@
       ],
       "note": "Get Flash from the hiker at the entrance, then descend and reach Steven’s room.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "hoenn-multi-region-guide",
+        "phase": "Granite Cave entrance and hiker",
+        "steps": [
+          "After Brawly, leave Dewford toward Route 106 and enter Granite Cave. Speak to the hiker just inside for HM Flash; collecting the HM is not itself permission to use it in the field."
+        ],
+        "limit": "Historical community directions, not gameplay verified; current terrain, access, and interaction tiles must be checked in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "hoenn-slateport-boat",
@@ -6507,7 +7117,16 @@
       ],
       "note": "Defeat Wattson for the Dynamo Badge. Rock Smash field permission is separate from obtaining the HM.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "hoenn-guide-2018",
+        "steps": [
+          "Resolve Wally at the exterior entrance before starting Wattson’s Gym.",
+          "Historical sequence: approach and battle the blue-hatted trainer without touching the electrical switches, then activate the northwest switch.",
+          "Follow the unlocked divider passage to Wattson. Rock Smash receipt and field permission remain separate."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "hoenn-meteor-falls-scene",
@@ -6521,7 +7140,16 @@
       ],
       "note": "Meet Team Magma and Team Aqua at Meteor Falls and resolve the story dialogue with the professor. The later waterfall and Steven battles are not part of this visit.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "hoenn-multi-region-guide",
+        "phase": "Meteor Falls first story visit and southern exit",
+        "steps": [
+          "Leave Fallarbor west toward Route 114, follow the path south and enter Meteor Falls. Approach the Magma and Aqua story encounter and finish the professor dialogue.",
+          "When the scene is resolved, leave by the southern exit to Route 115. Continue south to Rustboro, then east to Route 116 for the later Rusturf Tunnel crossing. The deeper waterfall, optional pickups and Steven battle are separate visits."
+        ],
+        "limit": "Historical community directions, not gameplay verified; check current field permission, terrain, exits and interactions in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "hoenn-rusturf-strength",
@@ -6540,7 +7168,16 @@
       ],
       "note": "With Rock Smash usable after Wattson, remove the rocks separating the tunnel entrances and receive Strength. This is the later tunnel crossing, not the early Devon rescue.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "hoenn-multi-region-guide",
+        "phase": "Rusturf Tunnel later Rock Smash crossing",
+        "steps": [
+          "Return from Rustboro via Route 116 after the Meteor Falls encounter. This is not the earlier Devon Goods rescue: with the Dynamo Badge and Rock Smash available, clear the rock beside the martial artist and receive HM Strength.",
+          "After the actual receipt, continue through the cleared passage east to Verdanturf, then follow Route 117 east to Mauville. Collecting Strength does not establish field permission to move Strength boulders. Optional tunnel pickups are independent."
+        ],
+        "limit": "Historical community directions, not gameplay verified; check current field permission, terrain, exits and interactions in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "hoenn-cable-car",
@@ -6554,7 +7191,16 @@
       ],
       "note": "After the Meteor Falls scene, reach the cable car station above the southern Route 112 approach and ride to the summit.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "hoenn-multi-region-guide",
+        "phase": "Route 112 cable car trip to Mt. Chimney",
+        "steps": [
+          "From Mauville, head north through Route 111 to the southern Fiery Path approach on Route 112. Instead of entering Fiery Path again, go east to the cable car station.",
+          "Take the cable car and confirm arrival at the summit. Outside the summit building, the story approach continues north and then west toward the separate Team Magma battles and Maxie. Merely reaching the station does not complete the ride."
+        ],
+        "limit": "Historical community directions, not gameplay verified; check current field permission, terrain, exits and interactions in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "hoenn-chimney-1",
@@ -6630,7 +7276,17 @@
       ],
       "note": "Defeat Flannery for the Heat Badge, then leave the Gym to meet your rival.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "hoenn-guide-2018",
+        "steps": [
+          "From the entrance, take the NW hole. In the next room, S7 then W3; interact with the hole for its trainer.",
+          "Use the NW hole. On arrival take E1 and interact with the hole south of you to battle its trainer.",
+          "Continue through holes in this order: NW, NW, center, center, SE. Drop south once and enter the hole for Flannery.",
+          "After the victory, exit to the separate rival/Go-Goggles event."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "hoenn-go-goggles",
@@ -6664,11 +7320,21 @@
       ],
       "sourceIds": [
         "hoenn-guide-2018",
-        "hoenn-multi-region-guide"
+        "hoenn-multi-region-guide",
+        "hoenn-petalburg-gym-rooms"
       ],
       "note": "Return with four prior badges and defeat Norman for the Balance Badge. Confirm the actual victory.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "hoenn-petalburg-gym-rooms",
+        "steps": [
+          "Return to Petalburg Gym with four Hoenn badges, not on the initial Wally tutorial visit.",
+          "Choose a branch of trainer rooms and win the room battles before advancing. The exact current door sequence is not established; inspect the signs and open passages in-game.",
+          "Defeat Norman. Facade and the separate HM Surf receipt from Wally’s father must still be handled as their own objectives."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "hoenn-norman-facade",
@@ -6725,7 +7391,16 @@
       ],
       "note": "With the Devon Scope obstruction cleared, defeat Winona for the Feather Badge.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "hoenn-guide-2018",
+        "steps": [
+          "Obtain the Devon Scope on Route 120 and clear the invisible Kecleon obstructing the path to the Gym before entering.",
+          "The historical community route battles the first trainer, passes two others, then battles the following three. Check the visible barriers between rooms; exact rotation inputs are unverified.",
+          "Continue to Winona. The earlier Route 119 Fly reward is separate from the Feather Badge."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "hoenn-fiery-cross",
@@ -6739,7 +7414,16 @@
       ],
       "note": "Walk through Fiery Path from the southern entrance to the northern exit. Confirm the actual north-side exit, not simply entering the cave.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "hoenn-multi-region-guide",
+        "phase": "Fiery Path south-to-north crossing",
+        "steps": [
+          "From Mauville after Wattson, travel north on Route 111. Clear the obstructing rock with Rock Smash, then turn west into the southern Route 112 approach to Fiery Path. Receiving the HM alone does not establish field permission.",
+          "Follow the main cave passage north until you emerge onto northern Route 112. From that side, continue northeast toward Route 111, then west through Route 113 to Fallarbor. Do not mistake a return to the south entrance for completing this crossing."
+        ],
+        "limit": "Historical community directions, not gameplay verified; check current field permission, terrain, exits and interactions in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "hoenn-lilycove-center",
@@ -6767,7 +7451,16 @@
       ],
       "note": "Ascend the exterior mountain and defeat the Aqua Grunts necessary to reach the summit elders. Do not require optional interior trainers.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "hoenn-multi-region-guide",
+        "phase": "Mt. Pyre approach and Aqua encounters",
+        "steps": [
+          "From Route 121 head to the southern dock and Surf south onto Route 122. Circle Mt. Pyre to the cave entrance on its southern side.",
+          "Inside, take the western doorway onto the exterior slope. Climb north along the outside path to the summit and defeat the Aqua Grunts who block the story. Optional memorial tower floors and trainers are not required for this phase."
+        ],
+        "limit": "Historical community directions, not gameplay verified; current terrain, access, and interaction tiles must be checked in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "magma-hideout-first-door",
@@ -6982,7 +7675,18 @@
       ],
       "note": "Win the Mossdeep double battle against Tate and Liza for the Mind Badge.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "hoenn-guide-2018",
+        "steps": [
+          "Begin with yellow; battle two trainers, use the north portal, battle two more, then take the SW portal.",
+          "Use another SW portal. After four trainers, go south, activate green twice, then take the far-north portal followed by the west portal.",
+          "Activate blue and battle two trainers. Activate blue twice more and battle the older woman; activate red and battle the next trainer.",
+          "Activate red twice, the northern blue four times, then the southern blue. Enter the NE portal twice to reach Tate and Liza.",
+          "The Space Center battle and Dive reward are later, separate objectives."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "hoenn-space-center",
@@ -7146,7 +7850,18 @@
       ],
       "note": "Solve the ice floor puzzles and defeat Juan for the Rain Badge.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "hoenn-guide-2018",
+        "steps": [
+          "Finish the Sootopolis resolution and Wallace’s separate Waterfall event. The following historical inputs are individual walking steps, not slides; each ice tile must be crossed without retracing it.",
+          "First ice floor, starting on its first ice tile: W1 N1 E2 N1 W1. Advance north to the next floor’s first tile.",
+          "Second ice floor, from its first tile: W3 N2 E2 S1 E2 S1 E2 N2 W3. Advance north.",
+          "Third ice floor, from its first tile: W5 N3 E1 S1 E1 S1 E1 N2 E1 S1 E1 S1 E1 S1 E1 N2 E1 S1 E1 S1 E1 N3 W5 N. Reach Juan only if the floor layout matches.",
+          "Optional trainer-floor detour: the historical guide deliberately breaks the ice after the second floor, battles downstairs, and returns by the stairs. Restart the first two ice sequences before attempting the third; do not treat this detour as required for Juan."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "hoenn-victory-wally",
@@ -7193,7 +7908,7 @@
         "hoenn-guide-2018",
         "hoenn-victory-structure"
       ],
-      "note": "Use Strength to move the first boulder west and the next east. Follow the northern obstacle corridor, clear the Rock Smash and Strength puzzle, then return to the southeast ledge and go west to the ladder down near Julie’s room. The PP Up and Full Restore detours are separate; exact puzzle movement is not plotted.",
+      "note": "Use Strength to move the first boulder west and the next east. Continue north to the Rock Smash obstacle; push the following boulders south and north to clear the corridor. Return south toward the southeast ledge, drop west and reach the ladder down near Julie’s room. The PP Up and Full Restore detours are separate; exact puzzle movement is not plotted.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -7401,7 +8116,15 @@
       ],
       "note": "After talking to Roark at the mine, return to the Gym and defeat him for the Coal Badge.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "sinnoh-walkthrough",
+        "steps": [
+          "Find Roark in Oreburgh Mine and speak to him before returning to the Gym.",
+          "The historical direct approach can reach Roark past the two ordinary trainers without taking their battles. For a full trainer clear, battle those trainers separately. No exact walking tiles established."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "sinnoh-ravaged-cross",
@@ -7547,7 +8270,16 @@
       ],
       "note": "Defeat Gardenia and obtain the Forest Badge before using Cut at the Galactic building.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "sinnoh-walkthrough",
+        "steps": [
+          "Receive Cut from Cynthia; speak to Gardenia at the Gym before entering.",
+          "Historical trainer order: first trainer, NE to the second, W to the third, then NE to Gardenia. Follow the currently opened passages after each victory; exact clock alignment remains unverified.",
+          "The Forest Badge permits the field move for the subsequent Galactic rescue. The Cycle Shop reward belongs to that separate story event."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "sinnoh-jupiter-win",
@@ -7599,7 +8331,16 @@
       ],
       "note": "Defeat Fantina for the Relic Badge.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "sinnoh-walkthrough",
+        "steps": [
+          "Resolve the Contest Hall conversation first. From the Gym entrance use the north doorway.",
+          "In each dark chamber, locate the blue floor clue, identify its symbol, and select the corresponding red doorway. Recheck the actual clue rather than assuming a fixed door.",
+          "Proceed to Fantina after the matching rooms. Ordinary trainer battles are separate if collecting every victory."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "sinnoh-route209-rival",
@@ -7656,7 +8397,18 @@
       ],
       "note": "Defeat Maylene for the Cobble Badge, then meet the rival outside the Gym.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "sinnoh-walkthrough",
+        "steps": [
+          "Historical bag sequence: at the entry bag, stand west and push E. Push the next bag N twice, then the following bag N once.",
+          "At the bag N of trainer 2, push W twice. Move west past trainer 3; near trainer 4 to the NW, push the bag S then E.",
+          "Return roughly SE toward the bag NW of trainer 1; push N, W, S, E. At the far SW bag, push N then E.",
+          "Use the bag NE of trainer 4: push E twice to open the approach to Maylene. For the historical exit, move to the far NE and push the bag S.",
+          "The missing Pokédex rescue and Warehouse Fly pickup are distinct post-gym objectives."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "sinnoh-warehouse-fly",
@@ -7708,7 +8460,17 @@
       ],
       "note": "Defeat Crasher Wake for the Fen Badge.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "sinnoh-walkthrough",
+        "steps": [
+          "Complete the rival battle outside the Gym. Inside, the historical water-switch route starts north at yellow, then the fisher and green just east.",
+          "Head S to the sailor and activate blue; continue S then E through the two kid trainers.",
+          "Reach green to the N, then S to the far SE yellow. Follow the route NE and then NW to the sailor.",
+          "Activate blue for the final approach to Wake. The historical return uses the NE and SE corridor. The marsh incident and Galactic chase follow separately."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "sinnoh-marsh-incident",
@@ -7833,7 +8595,17 @@
       ],
       "note": "Defeat Byron for the Mine Badge after collecting Strength from Riley; visit the Library after the battle.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "sinnoh-walkthrough",
+        "steps": [
+          "Complete Canalave rival and the separate Iron Island Strength receipt first. From the Gym entrance, battle north then east.",
+          "Historical lift order: far E, SE; battle, W, W, W, NW. Battle north, then use the lift by that trainer; E lift, battle.",
+          "Continue south to its lift, E lift, N lift, battle, W lift, W lift to Byron.",
+          "Historical return: eastern lift, continue E via the next platform toward the exit. Visit the Library only as a separate story event after victory."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "sinnoh-north-coronet-cross",
@@ -7868,7 +8640,18 @@
       ],
       "note": "Defeat Candice for the Icicle Badge, then return to Acuity Lakefront with Rock Climb.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "sinnoh-walkthrough",
+        "steps": [
+          "Start from the historical Gym entry. WALK N3 E1, then SLIDE E, N, N to trainer 1.",
+          "SLIDE S, W to trainer 2; E, E, S to trainer 3; N, W, S to trainer 4.",
+          "SLIDE W, E, S, W, W, N, E, E, S, S, W, W, S. WALK W2, SLIDE N to trainer 5.",
+          "SLIDE W, N, N, E, S, S to trainer 6. SLIDE N, E, W, S, S; WALK W1; SLIDE W, S; WALK W3.",
+          "SLIDE N, E, W, S, E. WALK north to Candice. Recheck snow obstacles and trainer positions if they differ from this historical setup. The next separate objective is Acuity Lakefront with Rock Climb."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "sinnoh-hq-storage-key",
@@ -8013,7 +8796,7 @@
         "sinnoh-walkthrough",
         "sinnoh-multi-region-guide"
       ],
-      "note": "Use the Storage Key for the warehouse route. Follow the corridors, stairs and portals to the basement and collect the Galactic Key.",
+      "note": "After reaching the basement via the Storage Key route, collect the Galactic Key. Confirm actual receipt separately from arrival.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -8056,7 +8839,7 @@
         "sinnoh-walkthrough",
         "sinnoh-multi-region-guide"
       ],
-      "note": "Unlock the HQ gate with the Galactic Key. Follow the stairs and teleporters to Looker’s story scene.",
+      "note": "After entering the Galactic HQ with the Galactic Key and reaching the meeting room, complete Looker’s story scene.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -8127,7 +8910,7 @@
         "sinnoh-walkthrough",
         "sinnoh-multi-region-guide"
       ],
-      "note": "Follow the teleporters and stairs to Cyrus, defeat him and receive the Master Ball before continuing.",
+      "note": "After reaching Cyrus’s office, defeat him and receive the Master Ball before continuing.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -8155,7 +8938,7 @@
         "sinnoh-multi-region-guide",
         "sinnoh-walkthrough"
       ],
-      "note": "Follow the laboratory passage east to the control-room entrance. Defeat Saturn and then operate the release switch.",
+      "note": "Follow the laboratory passage east to the control-room entrance. Confirm reaching the entrance; Saturn’s battle and the release switch are the following step.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -8170,7 +8953,7 @@
         "sinnoh-walkthrough",
         "sinnoh-multi-region-guide"
       ],
-      "note": "Reach the laboratory, defeat Saturn and press the release switch to free the three lake Pokémon.",
+      "note": "After reaching the control room, defeat Saturn and press the release switch to free the three lake Pokémon. Confirm both before marking this story objective complete.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -8187,7 +8970,18 @@
       ],
       "note": "Enter from Route 207 through Mt. Coronet’s south 1F room. Use Surf, Rock Climb and Strength as needed to pass the upper cave and snowy exterior, then continue through the Galactic encounters to Spear Pillar. The map opens the entry room; the exact summit route is not certified.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "sinnoh-multi-region-guide",
+        "phase": "Summit approach from Route 207",
+        "steps": [
+          "From the Route 207 entrance, Surf east, climb the rock face and take the stairs upward. Move the boulder south, use the NW passage and speak to Looker before entering the next cave.",
+          "Ascend the stairs and follow the northern passage outdoors. On the snowy slope, head east to the climbable wall, then west to the cave entrance.",
+          "Inside, climb again and leave through the eastern exit. Continue north outside, descend the stairs and use the climbable wall on the west side.",
+          "Enter the cave to the west. Follow the eastern passage and the next successive stairways up. Continue through the final cave to Spear Pillar; the two guards and Mars/Jupiter are separate battles."
+        ],
+        "limit": "Historical community directions, not gameplay verified; verify the current platforms, terrain and story state in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "sinnoh-commander-pair",
@@ -8217,7 +9011,20 @@
       ],
       "note": "Follow Cynthia through the moving platforms and use the gray platform controls, including sideways and inverted areas. Use Surf and lower the three boulders to the lake guardians’ floor, then push each into the corresponding hole. Speak to Cynthia after all three; descend to Cyrus. The B6F reference shows the final puzzle floor, not the whole journey.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "sinnoh-multi-region-guide",
+        "phase": "Cynthia’s platforms and three guardian boulders",
+        "steps": [
+          "Accept Cynthia’s invitation and take the west route. Activate the first platform at its center, jump west and continue along the wall. Go east to another central control, jump north and activate the northern side.",
+          "Follow the western wall; use the next two eastward platform jumps and their eastern controls. Activate the south side and leap south, then use the west control and leap west, then north to activate the northern side.",
+          "Activate the eastern side, leap east, use the center control and jump south. Speak to Cyrus here; this is early dialogue, not the later battle.",
+          "Follow the east and south passage to the eastern platform control/hole. Leap west to the first boulder and push it into the opening. Head south, jump south then west and lower the second boulder. Use the southern platform control, leap west, follow the northern path and jump south to the next control.",
+          "Leap west and follow the south/east route to another platform control. Jump west to the water, Surf along the wall, use the inverted jump and Surf down the waterfall. Drop the third boulder into its opening.",
+          "Use the westward jump to the platform control/hole, then leap north to the guardian floor. Move the first boulder into Uxie’s hole; head east to Azelf’s and west to Mesprit’s. Confirm all three boulders are in the proper holes. Head south and speak to Cynthia."
+        ],
+        "limit": "Historical community directions, not gameplay verified; verify the current platforms, terrain and story state in game. No measured walking tiles or automatic completion."
+      }
     },
     {
       "id": "sinnoh-rowan-return",
@@ -8252,7 +9059,17 @@
       ],
       "note": "Return from the Vista Lighthouse, enter the Gym and defeat Volkner for the Beacon Badge.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "firstVisitPuzzle": {
+        "sourceId": "sinnoh-walkthrough",
+        "steps": [
+          "Speak to Volkner at Vista Lighthouse and then check Flint outside the Gym. In room 1 activate the near northern green switch, then far west green; battle and enter room 2.",
+          "Room 2: blue three times, battle NW, blue once, green once, battle. Follow the northern path into room 3.",
+          "Room 3: battle, red then far west red; battle, NW battle, green twice. Use the SE blue switch, proceed NE then south to red beside the yellow-haired trainer.",
+          "Proceed NE toward Volkner. Historical exit: SE doorway twice, green three times, then exit. Jasmine at the beach supplies Waterfall separately."
+        ],
+        "limit": "Historical first-visit reference; current interaction tiles, puzzle states and layout are not independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "sinnoh-vr-first-stairs",
@@ -8280,7 +9097,7 @@
         "sinnoh-walkthrough",
         "sinnoh-victory-structure"
       ],
-      "note": "Clear the Rock Smash and Strength obstacles along 2F. Follow the opened route north to Veteran Clayton and descend to the first floor via the staircase beside him. Optional bike ramps and item detours are separate; exact puzzle state is not plotted.",
+      "note": "Clear the Rock Smash obstacles and move the boulders south along the 2F passage. Follow the opened route north to Veteran Clayton and descend to the first floor via the staircase beside him. Optional bike ramps and item detours are separate; exact puzzle state is not plotted.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -8325,7 +9142,7 @@
         "sinnoh-walkthrough",
         "sinnoh-multi-region-guide"
       ],
-      "note": "Traverse Victory Road using Rock Climb, Strength, Rock Smash, Surf and Waterfall where needed; confirm when you reach the north exit toward the League.",
+      "note": "After returning from the waterfall section to 1F, continue west, then south and east toward the Rock Climb wall. Climb north and continue to the northern exit toward the League. Confirm only when actually through Victory Road; the League battle is separate.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -8375,7 +9192,16 @@
       ],
       "note": "Use the southern jumping platforms to reach the staircase toward the first Plasma group. Confirm after clearing the chamber; exact platform sequence and portal endpoints are not mapped. Original-map reference only; exact walking tiles and current access unverified.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "After Freeze Badge · 3F",
+        "steps": [
+          "From the pillar-room west passage, climb onto the platform route and jump south.",
+          "Use the southernmost jump; follow the resulting path to the stairs toward 4F."
+        ],
+        "limit": "Historical community directions, not gameplay verified. These are landmark and doorway choices, not tile counts or verified access."
+      }
     },
     {
       "id": "dragonspiral-plasma-4f",
@@ -8405,7 +9231,16 @@
       ],
       "note": "After the first Plasma group, follow the connected ring walkways inward toward the next stair. Confirm after clearing this room; no jumping trajectory is inferred. Original-map reference only; exact walking tiles and current access unverified.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "After clearing the 4F Plasma group · 5F",
+        "steps": [
+          "Follow the east passage to the two platforms. Take the northern platform, moving north then west.",
+          "Work toward the inner ring; jump east across the gap and climb the stairs toward 6F."
+        ],
+        "limit": "Historical community directions, not gameplay verified. These are landmark and doorway choices, not tile counts or verified access."
+      }
     },
     {
       "id": "dragonspiral-plasma-6f",
@@ -8449,7 +9284,15 @@
       ],
       "note": "Return to Relic Castle from Desert Resort after the Dragonspiral summit. Use the main entrance and follow the edges of the quicksand to the stairs leading down to B1F. Clear the story Grunt if present, then descend through the quicksand. Do not confuse this return with the earlier fossil choice.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Story return after Dragonspiral · B1F",
+        "steps": [
+          "Use the center of the quicksand to descend to B2F."
+        ],
+        "limit": "Historical community directions, not gameplay verified. These are landmark and doorway choices, not tile counts or verified access."
+      }
     },
     {
       "id": "relic-plasma-b2f",
@@ -8463,7 +9306,15 @@
       ],
       "note": "On B2F of the story return, clear the available Plasma battles before taking the southern quicksand toward B3F. Confirm passing through this floor rather than guessing a particular opponent or tile.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Story return after Dragonspiral · B2F",
+        "steps": [
+          "Continue west from the arrival area; drop through the center of the southern sand pit to B3F."
+        ],
+        "limit": "Historical community directions, not gameplay verified. These are landmark and doorway choices, not tile counts or verified access."
+      }
     },
     {
       "id": "relic-plasma-b3f",
@@ -8477,7 +9328,15 @@
       ],
       "note": "On B3F, continue past the available Plasma battles and use the western quicksand toward B4F. Confirm the actual passage; the exact trigger tiles are unverified.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Story return after Dragonspiral · B3F",
+        "steps": [
+          "Head west toward the southwestern sand pit; step into its center to reach B4F."
+        ],
+        "limit": "Historical community directions, not gameplay verified. These are landmark and doorway choices, not tile counts or verified access."
+      }
     },
     {
       "id": "relic-plasma-b4f",
@@ -8491,7 +9350,15 @@
       ],
       "note": "On B4F, clear the available Plasma battles and descend through the quicksand to the lower story room. Confirm reaching the final passage; Alder and Ghetsis’s scene is the following step.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "Story return after Dragonspiral · B4F",
+        "steps": [
+          "Continue west to the last sand pit. After the Plasma battles, descend to B5F for Alder and Ghetsis."
+        ],
+        "limit": "Historical community directions, not gameplay verified. These are landmark and doorway choices, not tile counts or verified access."
+      }
     },
     {
       "id": "cold-storage-container-door",
@@ -8775,7 +9642,15 @@
       ],
       "note": "After the western balcony drop, follow the isolated passage and take the basement stairs. Operate the statue switches as required to reach the Secret Key.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "storyRouteDirections": {
+        "sourceId": "playthrough",
+        "phase": "B1F Secret Key approach",
+        "steps": [
+          "From the western drop passage, descend to B1F. Activate the statue in the southern room, proceed NE to the next statue and activate it, then go W to the Secret Key table."
+        ],
+        "limit": "Historical community directions, not gameplay verified; confirm the starting landmark and current puzzle state. N/E/S/W are separate cardinal moves; NW/NE/SE/SW identify landmark areas."
+      }
     },
     {
       "id": "castle-main-entrance",
@@ -9185,9 +10060,20 @@
       "check": "gym0",
       "areaId": "unova:striaton-city",
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "unova-gym-puzzles-historical",
+        "unova-guide",
+        "unova-farm-walkthrough-2022"
       ],
-      "status": "existing-checklist-city"
+      "status": "existing-checklist-city",
+      "firstVisitPuzzle": {
+        "sourceId": "unova-gym-puzzles-historical",
+        "steps": [
+          "Choose the floor panel that beats the curtain type: Water > Fire > Grass > Water.",
+          "Head north, win two trainer battles and defeat the Gym leader."
+        ],
+        "limit": "Historical first-visit route; current switch states, interaction tiles and layout have not been independently gameplay verified. Not a rematch or badge-bypass route."
+      }
     },
     {
       "id": "unova-gym1",

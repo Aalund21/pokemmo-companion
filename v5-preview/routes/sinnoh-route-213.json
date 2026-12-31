@@ -11,7 +11,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual data; original location summaries; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -445,6 +448,16 @@
       "itemIds": [],
       "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
       "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
+    }
+  ],
+  "honeyTrees": [
+    {
+      "id": "honey-tree-east",
+      "sector": "East side",
+      "landmark": "Behind a breakable rock off the approach from Pastoria.",
+      "approach": "Rock Smash is reported for this approach.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
     }
   ]
 }

@@ -11,7 +11,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual records, independently worded locations; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -693,5 +696,23 @@
   "coverage": {
     "items": "Rendered north and south item tables reviewed; exact tiles unknown",
     "trainers": "Rendered north and south trainer tables reviewed; species, patrol directions and rematch timing unknown"
-  }
+  },
+  "honeyTrees": [
+    {
+      "id": "honey-tree-north",
+      "sector": "North",
+      "landmark": "Near the Hearthome entrance.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    },
+    {
+      "id": "honey-tree-south",
+      "sector": "South",
+      "landmark": "Ground-level path in the marshy sector.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    }
+  ]
 }

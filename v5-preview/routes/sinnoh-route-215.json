@@ -10,7 +10,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual entries; independently worded locations; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -292,5 +295,15 @@
   "coverage": {
     "items": "Ten source-listed item rows; exact tiles unknown",
     "trainers": "Eight initial trainers, morning restrictions retained; rematch teams unknown"
-  }
+  },
+  "honeyTrees": [
+    {
+      "id": "honey-tree-main",
+      "sector": "Route",
+      "landmark": "Along the approach from Route 210 beyond stairs and a bridge.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    }
+  ]
 }

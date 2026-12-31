@@ -11,7 +11,10 @@
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Selected factual entries and original location summaries; no artwork.",
-    "authority": "community wiki"
+    "authority": "community wiki",
+    "additionalSources": [
+      "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/"
+    ]
   },
   "map": {
     "status": "external-reference-only",
@@ -311,5 +314,15 @@
   "coverage": {
     "items": "Eight source-listed rows; Max Repel location unknown",
     "trainers": "Nine initial trainers; species, patrols and rematch teams unverified"
-  }
+  },
+  "honeyTrees": [
+    {
+      "id": "honey-tree-south",
+      "sector": "South",
+      "landmark": "Fenced area toward the Valor Lakefront side.",
+      "approach": "",
+      "source": "https://forums.pokemmo.com/index.php?/topic/109212-honey-tree-mechanic-and-locations/",
+      "access": "unverified"
+    }
+  ]
 }

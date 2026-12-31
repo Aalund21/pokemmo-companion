@@ -14,10 +14,11 @@ const makeCatalog=(release,removeFloor=false)=>{
   const page=await browser.newPage({viewport:{width,height:844}}),base='http://127.0.0.1:9875',errors=[],requests=[];
   const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64);let release=a,failCatalog=false,removeFloor=false;
   page.on('pageerror',e=>errors.push(e.message));await page.clock.install();
+  if(width===390)await page.addInitScript(()=>{delete AbortSignal.any;delete AbortSignal.timeout;delete AbortSignal.prototype.throwIfAborted});
   await page.route(base+'/**',route=>{
    const u=new URL(route.request().url());requests.push(u.pathname+u.search);
    if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:read('unova-local-review.html')});
-   if(['/v5-unova-map-refresh.js','/v5-map-npc-card.js','/v5-incremental-map-viewer.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:read(u.pathname.slice(1))});
+   if(['/v5-unova-map-refresh.js','/v5-map-npc-card.js','/v5-map-request.js','/v5-guide-arrival-references.js','/v5-incremental-map-viewer.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:read(u.pathname.slice(1))});
    if(u.pathname==='/api/unova-map/current/catalog')return failCatalog?route.fulfill({status:503,body:'unavailable'}):route.fulfill({json:makeCatalog(release,removeFloor)});
    if(u.pathname==='/api/unova-map/v122/catalog'){const {release:_,...fallback}=makeCatalog(release,removeFloor);return route.fulfill({json:fallback});}
    if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="green"/></svg>'});

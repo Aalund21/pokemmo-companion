@@ -6,18 +6,30 @@ const norm=v=>String(v??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toL
 const wiki='https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9dex';
 const gen=id=>id<=151?1:id<=251?2:id<=386?3:id<=493?4:5;
 function sourceURL(name){return 'https://pokemmo.shoutwiki.com/w/index.php?title=Special%3ASearch&search='+encodeURIComponent(name.replace(/’/g,"'"));}
+// Public National identities and uniquely identified imported forms are separate
+// namespaces. This lightweight directory does not build encounter hints.
+function nationalReferenceDirectory(names,imports){
+ if(!Array.isArray(names)||names.length!==649||names.some(n=>typeof n!=='string'||!n.trim()||!norm(n))||new Set(names.map(norm)).size!==649)throw Error('National reference must contain 649 unique identities');
+ const byId=new Map(),byName=new Map(),nationalKeys=new Set(names.map(norm));
+ for(const p of Array.isArray(imports)?imports:[]){
+  const k=norm(p?.name),a=byName.get(k)||[];a.push(p);byName.set(k,a);
+  const b=byId.get(p?.id)||[];b.push(p);byId.set(p?.id,b);
+ }
+ const exact=p=>p&&Number.isSafeInteger(p.id)&&p.id>=0&&typeof p.name==='string'&&norm(p.name)&&byId.get(p.id)?.length===1&&byName.get(norm(p.name))?.length===1;
+ const national=names.map((name,i)=>{const p=byName.get(norm(name))?.[0];return {id:i+1,name,imported:exact(p)?p:null};});
+ const importedOnly=(Array.isArray(imports)?imports:[]).filter(p=>exact(p)&&!nationalKeys.has(norm(p.name)));
+ return {national,importedOnly};
+}
 function build(names,imports,routes){
- if(!Array.isArray(names)||names.length!==649||names.some(n=>typeof n!=='string'||!n.trim())||new Set(names.map(norm)).size!==649)throw Error('National reference must contain 649 unique identities');
- const byId=new Map(),byName=new Map(),hints=new Map(),index=new Map();
- for(const p of Array.isArray(imports)?imports:[]){const k=norm(p?.name),a=byName.get(k)||[];a.push(p);byName.set(k,a);const b=byId.get(p?.id)||[];b.push(p);byId.set(p?.id,b)}
+ const directory=nationalReferenceDirectory(names,imports),hints=new Map(),index=new Map();
  // Only explicitly named sector records are usable; aggregate row counts are not species evidence.
  for(const r of Array.isArray(routes)?routes:[])for(const sector of r.encounterSectors||[])for(const x of sector.lure||[]){
   if(typeof x.species!=='string'||!x.species.trim())continue;
   const k=norm(x.species),a=hints.get(k)||[];
   a.push({routeId:r.id,region:r.region,area:r.name,sector:sector.name,method:x.method??null,level:x.level??null,condition:'Lure encounter; exact lure type not established',source:r.source?.revision||r.source?.url||null});hints.set(k,a);
  }
- for(const [i,name] of names.entries()){
-  const id=i+1,k=norm(name),matches=byName.get(k)||[],p=matches.length===1&&byId.get(matches[0].id)?.length===1?matches[0]:null;
+ for(const {id,name,imported:p} of directory.national){
+  const k=norm(name);
   // The national number is not presumed to be the game's internal form ID.
   index.set(id,{id,name,generation:gen(id),imported:p,sourceURL:sourceURL(name),hints:hints.get(k)||[],locations:Array.isArray(p?.locations)?p.locations:[],obtainable:typeof p?.obtainable==='boolean'?p.obtainable:null});
  }
@@ -883,5 +895,5 @@ function createEncounterDestinationLookup(routes,loadDirectory,lookupAlias){
  };
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {createEncounterDestinationLookup,build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,encounterCardSnapshot,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,isLureEncounter,encounterCardGroupMatches,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {createEncounterDestinationLookup,nationalReferenceDirectory,build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,encounterCardSnapshot,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,isLureEncounter,encounterCardGroupMatches,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

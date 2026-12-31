@@ -6,7 +6,9 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),path
   const page=await browser.newPage({viewport:{width,height:844}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.clock.install();await page.setContent('<div id="host"></div>');
-  await page.addScriptTag({path:path.join(__dirname,'../v5-incremental-map-viewer.js')});
+  await page.addScriptTag({path:path.join(__dirname,'../v5-map-request.js')});
+  await page.addScriptTag({path:path.join(__dirname,'../v5-guide-arrival-references.js')});
+    await page.addScriptTag({path:path.join(__dirname,'../v5-incremental-map-viewer.js')});
   await page.evaluate(()=>{
    const api=window.V5IncrementalMapViewer,r=ch=>ch.repeat(64);
    const fixture=window.fixture={release:r('a'),name:'First Town',failDirectory:false,requests:0,remove:false};

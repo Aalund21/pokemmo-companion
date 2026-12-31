@@ -53,3 +53,28 @@ test('private section probes respect height bands and occupied tiles',()=>{
  assert.equal(probe({...section,at:x=>x<3?1:2},doors),false);
  assert.equal(probe(section,[marker(0)]),null);
 });
+
+test('Guide action map binding audit follows cross-area scenes and distinguishes reference rooms, markers and release-dependent doors',()=>{
+ const {actionMapBindings}=require('../scripts/audit-v5-guide-walk.cjs'),out=actionMapBindings(routes);
+ for(const row of Object.values(out.regions))assert.equal(row.actions,row.exactDescriptors+row.roomReferences+row.releaseDependent+row.noDescriptor);
+ const find=id=>out.rows.find(r=>r.id===id);
+ assert.equal(find('sinnoh-hearthome-contest').mapArea,'Contest Hall');
+ assert.equal(find('sunyshore-lighthouse-volkner').mapArea,'Vista Lighthouse');
+ assert.equal(find('johto-route29-rival').mapArea,'Cherrygrove City');
+ assert.equal(find('johto-route29-rival').category,'roomReferences');
+ assert.equal(find('johto-tohjo-cross').category,'releaseDependent');
+ assert.equal(find('nuvema-starter').category,'noDescriptor'); // Existing UI room hint, not a marker.
+ assert.deepEqual(out.rows.filter(x=>x.category==='noDescriptor').map(x=>x.id),['nuvema-starter']);
+ assert.equal(out.rows.length,231);
+});
+
+test('all 226 mandatory or proposed item/battle target references have a map-binding candidate, including Johto League',()=>{
+ const {mandatoryTargetMapBindings}=require('../scripts/audit-v5-guide-walk.cjs'),out=mandatoryTargetMapBindings(routes);
+ assert.equal(out.rows.length,226);assert.equal(new Set(out.rows.map(r=>r.key)).size,226);
+ assert.deepEqual(out.rows.filter(r=>r.category==='noDescriptor'),[]);
+ for(const row of Object.values(out.regions))assert.equal(row.targets,row.exactDescriptors+row.roomReferences+row.releaseDependent+row.noDescriptor);
+ const johto=out.rows.filter(r=>r.region==='Johto'&&(r.league||r.objective==='johto-league-rival'));
+ assert.equal(johto.length,6);assert.ok(johto.every(r=>r.category==='roomReferences'));
+ assert.equal(johto.filter(r=>r.league).length,5);
+ assert.equal(out.rows.find(r=>r.objective==='mt-moon-fossil-choice').groupKind,'choose-one');
+});

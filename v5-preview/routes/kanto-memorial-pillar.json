@@ -23,7 +23,15 @@
     "url": "https://pokemmo.fandom.com/wiki/Memorial_Pillar",
     "coordinates": null
   },
-  "connections": [],
+  "connections": [
+    {
+      "name": "Five Isle Meadow",
+      "direction": "west; water approach",
+      "requires": null,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/memorial-pillar",
+      "note": "The western return to Five Isle Meadow is listed. Surf is described on the approach; exact departure requirements remain unverified."
+    }
+  ],
   "items": [
     {
       "id": "razz-berry",

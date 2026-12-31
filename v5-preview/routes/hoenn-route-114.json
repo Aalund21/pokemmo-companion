@@ -27,6 +27,13 @@
       "name": "Fallarbor Town",
       "direction": "east",
       "requires": null
+    },
+    {
+      "name": "Desert Underpass",
+      "direction": "Fossil Maniac house entrance",
+      "requires": null,
+      "source": "https://mmobreeder.com/locations/hoenn-desert-underpass",
+      "note": "The entrance is reported on Route 114 through the Fossil Maniac house. The existing cave reference describes a Hall of Fame prerequisite; do not infer it is open."
     }
   ],
   "items": [

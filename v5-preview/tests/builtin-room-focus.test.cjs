@@ -3,7 +3,7 @@ const source=fs.readFileSync(__dirname+'/../v5-route-library-ui.js','utf8');
 test('Built-in room selection restores focus after rerender, without touching tab order',()=>{
  const selector=source.indexOf("const b=e.target.closest('[data-builtin-room],[data-builtin-layer]"),start=source.lastIndexOf("document.addEventListener('click',e=>{",selector),end=source.indexOf('// Source-listed neighbors',start);
  assert.ok(selector>=0&&start>=0&&end>selector);
- const contextStart=source.indexOf('const embeddedMapPrefs='),contextEnd=source.indexOf('// Source-listed reference layers:',contextStart);
+ const contextStart=source.indexOf('const embeddedMapPrefs='),contextEnd=source.indexOf('const {mapReferenceModes,',contextStart);
  assert.ok(contextStart>=0&&contextEnd>contextStart);
  const u={id:'unova:striaton-city',focusMode:'map'},m={selected:'entry'},r={id:u.id};let handler,saves=0,renders=0,focus=[];
  const api={available:()=>true,room:(id,room)=>['entry','leaders'].includes(room),activeRoom:(id,selected)=>({id:selected})};

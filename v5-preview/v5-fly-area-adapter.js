@@ -15,11 +15,12 @@ function buildFlyAreaPlanner({routes,graphApi,alternativesApi,flyApi,context={}}
   if(through.has(id))throw Error('Duplicate regional route identity');
   through.set(id,Array.isArray(r.throughReview)?r.throughReview:[]);
   for(const c of r.connections||[]){
+   if(c.referenceOnly===true)continue;
    const to=node(r.region,c.name);
    if(to===id)continue;
    const known=Array.isArray(c.requires)&&c.requirementsUnknown!==true&&typeof (r.source?.revision||r.source?.url)==='string'&&!!(r.source.revision||r.source.url).trim();
    const gate=advisory.get(JSON.stringify([id,to,c.direction||'Connection']));
-   const edge={from:id,to,storyGate:gate?.storyGate,requires:Array.isArray(c.requires)?c.requires.slice():[],requirementsUnknown:!known||!!gate,authority:'reviewed',direction:c.direction||'Connection',source:r.source?.revision||r.source?.url||'',edgeId:String(out.get(id)?.length||0)};
+   const edge={from:id,to,storyGate:gate?.storyGate,requires:Array.isArray(c.requires)?c.requires.slice():[],requirementsUnknown:!known||!!gate,authority:'reviewed',direction:c.direction||'Connection',source:c.source||r.source?.revision||r.source?.url||'',edgeId:String(out.get(id)?.length||0)};
    if(!out.has(id))out.set(id,[]);
    out.get(id).push(edge);
   }

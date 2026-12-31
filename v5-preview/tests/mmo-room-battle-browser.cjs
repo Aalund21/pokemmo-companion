@@ -1,0 +1,63 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),{createServer}=require('../beta-server.cjs'),{cases,directory,views}=require('./mmo-room-battle-fixtures.cjs');
+const lookup=require('../beta-npc-references.cjs').createReferenceIndex(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8')),pw=require('playwright');
+const release='e'.repeat(64),pixel='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+async function verify(browser,origin,password,width){
+ const ctx=await browser.newContext({viewport:{width,height:844},httpCredentials:{username:'beta',password}}),page=await ctx.newPage(),errors=[],api=[];let current,invalid=null;
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',r=>{
+  const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();
+  if(u.pathname==='/synthetic-mmo-room-battle-host.html')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}iframe{width:100%;height:90vh;border:0}</style><main><iframe></iframe></main>'});
+  if(['/api/unova-map/v122/npc-references','/api/map-npc-references'].includes(u.pathname)){api.push([u.searchParams.get('region')||'Unova',u.searchParams.get('area')]);return r.continue();}
+  const code=u.pathname.match(/^\/api\/incremental-map\/v1\/current\/(\w+)$/)?.[1],row=cases.find(c=>c.code===code);
+  if(row){let dir=directory(row);if(invalid==='directory')dir={...dir,names:{...dir.names,[current.section]:'Wrong'}};return r.fulfill({json:{schema:1,region:code,release,payload:dir}})}
+  if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['CPUE','IPKE','BPRE','BPEE']}});
+  const found=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/(\w+)\/sections\/([\d_]+)$/);
+  if(found){const [,code,id]=found,c=cases.find(x=>x.code===code&&x.section===id);if(c){const gba=['BPRE','BPEE'].includes(c.code),bounds=gba?[0,0,150,150]:[0,0,32,32],cells=gba?[{x:0,z:0,w:150,h:150}]:[{x:0,z:0}];return r.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{region:code,sectionId:id,section:{bounds,cells,complete_terrain:invalid!=='incomplete',markers:[]},images:{},sprites:{}}}})}}
+  if(/\/api\/unova-map\/(?:current|v122)\/catalog$/.test(u.pathname)){
+   const vs=views(current);if(invalid==='cells')vs[0].cells=vs[0].cells.slice(1);
+   return r.fulfill({json:{version:'v122',release,areas:[{name:current.area,views:vs}],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:current.area}],labels:[{name:current.area,x:5.5,y:5.5}],access:[]}]}});
+  }
+  if(/\/api\/unova-map\/(?:current|v122)\/image\//.test(u.pathname))return r.fulfill({contentType:'image/png',body:Buffer.from(pixel.split(',')[1],'base64')});
+  if(u.pathname==='/api/unova-map/current/release')return r.fulfill({json:{release}});
+  return r.continue();
+ });
+ const profile=async()=>{await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>v5ReadState.status==='ready',undefined,{timeout:25000});return page.evaluate(()=>JSON.stringify([V().drafts.challengeV5||null,V().drafts.storyEvidenceV5||[],V().drafts.leagueAttemptsV5||[],V().routeChecksV5||{}]));};
+ async function guide(c,raw,room=true,area=c.mapArea||c.area){
+  current=c;const u=new URL('/unova-local-review.html',origin);for(const [k,v] of Object.entries({region:c.region,area,guide:'1',goal:raw}))u.searchParams.set(k,v);
+  await page.goto(origin+'/synthetic-mmo-room-battle-host.html',{waitUntil:'domcontentloaded'});
+  await page.locator('iframe').evaluate((f,src)=>f.src=src,u.href);const f=page.frameLocator('iframe');
+  if(room)await f.locator('[data-guide-room-reference]').waitFor({timeout:25000});else if(c.region==='Unova')await f.locator('#hostedMapCanvas').waitFor({state:'attached',timeout:25000});else await f.getByRole('group',{name:'Map viewport, drag to pan or pinch to zoom'}).waitFor({state:'attached',timeout:25000});
+  return f;
+ }
+ const level=t=>t.level!=null?'Lv '+t.level:t.levelRange?'Lv '+t.levelRange.min+'–'+t.levelRange.max:'Level unknown';
+ async function inspect(f,c,ids){
+  const button=f.locator('[data-guide-room-battle-card]');await button.waitFor({timeout:15000});
+  const box=await button.boundingBox();assert.ok(box, c.room);assert.ok(box.width>80&&box.x>=0&&box.x+box.width<=width+1,c.room+' unclipped action');
+  await button.click();
+  const d=f.getByRole('dialog',{name:'NPC card'});
+  await d.getByText('Source-listed battle context. Current availability, individual position and walking path are unverified.',{exact:true}).waitFor({timeout:15000});
+  const ref=lookup(c.mapArea||c.area,c.region),rows=ids.map(id=>ref.trainers.find(t=>t.id===id));
+  assert.deepEqual(await d.getByText(/^Lv |^Level unknown$/).allTextContents(),rows.flatMap(r=>[...(r.team||[]),...(r.partnerTeam||[])].map(level)),c.room);
+  if(ids.length===1)assert.equal(await d.getByRole('heading',{name:rows[0].name,exact:true}).count(),1);
+  else for(const [i,row] of rows.entries())assert.equal(await d.getByRole('heading',{name:'Listed reference '+(i+1)+' · '+row.name,exact:true}).count(),1,c.room);
+  assert.deepEqual(api.at(-1),[c.region,c.mapArea||c.area],c.room+' correct reference fetch');
+  assert.equal(await d.locator('img').count(),1);assert.equal(await d.locator('img').isVisible(),false);
+  await d.getByRole('button',{name:'Close NPC card'}).click();
+  assert.equal(await f.locator('[data-guide-objective-pin],[data-guide-reference-path],[data-guide-scene-trigger],#guideReferenceCorridor').count(),0);
+ }
+ try{
+  const before=await profile();
+  for(const c of cases){
+   for(const t of c.trainers){const f=await guide(c,JSON.stringify([c.routeId,'trainers',t.id]));await inspect(f,c,[t.id]);console.log(width,c.region,t.id,'PASS');}
+   const f=await guide(c,JSON.stringify([c.routeId,'rooms',c.room]));await inspect(f,c,c.trainers.map(t=>t.id));console.log(width,c.room,'room list PASS');
+   if(c.room==='mmo-unova-196'){assert.ok(await f.locator('[data-guide-scene-appearance]').count()>0,'group appearance preserved');}
+  }
+  const c=cases.find(x=>x.mapArea);let f=await guide(c,JSON.stringify([c.routeId,'trainers',c.trainers[0].id]),false,c.area);assert.equal(await f.locator('[data-guide-room-battle-card]').count(),0);
+  invalid='cells';const u=cases.find(x=>x.region==='Unova');f=await guide(u,JSON.stringify([u.routeId,'trainers',u.trainers[0].id]),false);
+  await f.getByText(/rendered pixels/).waitFor({state:'attached',timeout:15000});assert.equal(await f.locator('[data-guide-room-battle-card]').count(),0);
+  invalid=null;assert.deepEqual(await profile(),before);assert.deepEqual(errors,[]);
+ }finally{await ctx.close()}
+}
+(async()=>{const password='synthetic-mmo-room-battle-test',server=createServer({password});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+ try{const browser=await pw.chromium.launch({headless:true});try{for(const width of process.env.GUIDE_WIDTH?[Number(process.env.GUIDE_WIDTH)]:[390,1280]){await verify(browser,origin,password,width);console.log('Chromium',width,'PASS 45 individual and 25 room contexts, group appearances, exact alias, invalid room and unchanged profile')}}finally{await browser.close()}}finally{server.closeAllConnections();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);process.exitCode=1});

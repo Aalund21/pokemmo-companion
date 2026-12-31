@@ -1,5 +1,6 @@
 'use strict';
 // Build a compact player catalog only from the verified archive, not from browser input.
+const reviewedGates=require('./v5-guide-arrival-references.js');
 const {promisify}=require('node:util');
 const inflate=promisify(require('node:zlib').inflateRaw);
 const {buildRegionAccess}=require('./beta-region-access.cjs');
@@ -7,10 +8,10 @@ const {markerAnnotation}=require('./beta-map-content-links.cjs');
 // Original mesh-supported *reference* approaches using only existing approved
 // catalog metadata. No live collision, story flags, player position or asset
 // processing. Never infer an edge from geometrically close points.
-function referenceWalks(d,v,portalKeys=new Set()){
+function referenceWalks(d,v,portalKeys=new Set(),gatePairs=[]){
  if(v?.kind!=='native'||!Array.isArray(v.cells)||!Array.isArray(v.markers)||!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32)return [];
- const markers=v.markers.filter(m=>m.referenceMapOnly!==true&&(m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)||m.type==='warp'&&portalKeys.has(m.key))&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
- if(markers.length<2||markers.length>40)return [];
+ const markers=[...v.markers,...(v.guideBoundary?[v.guideBoundary]:[])].filter(m=>m.referenceMapOnly!==true&&(m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)||['warp','boundary'].includes(m.type)&&portalKeys.has(m.key))&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
+ if(markers.length<2||markers.filter(m=>m.type!=='boundary').length>40)return [];
  const index=m=>[m.x*32-.5,m.y*32-.5],coord=(x,y)=>y*v.w*32+x,inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<v.w*32&&y<v.h*32;
  const byKey=new Map(),points=new Map(),graph=new Map(),blocked=new Set();
  const outside=v.matrix!=null,nav=outside?d.candidateNavigation:d.interiorNavigation,origin=v.origin;
@@ -48,7 +49,8 @@ function referenceWalks(d,v,portalKeys=new Set()){
  for(const seam of Array.isArray(seams)?seams:[])if(Array.isArray(seam)&&seam.length===4&&typeof seam[0]==='string'&&typeof seam[2]==='string'&&Number.isInteger(seam[1])&&Number.isInteger(seam[3]))join(byKey.get(seam[0])?.map.get(seam[1]),byKey.get(seam[2])?.map.get(seam[3]));
  function approaches(m){
   const [x,y]=index(m);
-  if(!inside(x,y)||v.markers.filter(o=>o.key===m.key).length!==1||markers.filter(o=>o.x===m.x&&o.y===m.y).length!==1)return [];
+  if(!inside(x,y)||[...v.markers,...(v.guideBoundary?[v.guideBoundary]:[])].filter(o=>o.key===m.key).length!==1||markers.filter(o=>o.x===m.x&&o.y===m.y).length!==1)return [];
+  if(m.type==='boundary')return graph.has(coord(x,y))?[coord(x,y)]:[];
   const candidates=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>inside(a,b)&&graph.has(coord(a,b))).map(([a,b])=>coord(a,b));
   const pickup=typeof m.itemRefId==='string'&&typeof m.nativeItemName==='string'&&((m.referenceKind==='item'&&m.type==='actor')||(m.referenceKind==='hidden'&&m.type==='interactable'));
   return pickup||candidates.length===1?candidates:[];
@@ -59,7 +61,7 @@ function referenceWalks(d,v,portalKeys=new Set()){
   const prev=new Map(starts.map(k=>[k,k])),queue=starts.slice();
   for(let h=0;h<queue.length;h++)for(const n of graph.get(queue[h])||[])if(!prev.has(n)){prev.set(n,queue[h]);queue.push(n)}
   for(const {m:target,starts:ends} of endpoints.slice(i+1)){
-   if(m.type==='warp'&&target.type==='warp'||!ends.length||ends.some(k=>starts.includes(k)))continue;
+   if((m.type==='boundary'||target.type==='boundary')&&![m,target].some(o=>['item','hidden'].includes(o.referenceKind)&&typeof o.itemRefId==='string')||m.type==='warp'&&target.type==='warp'&&!gatePairs.some(pair=>pair.includes(m.key)&&pair.includes(target.key))||!ends.length||ends.some(k=>starts.includes(k)))continue;
    const end=queue.find(n=>ends.includes(n));if(end===undefined)continue;
    const path=[];for(let n=end;;n=prev.get(n)){const p=points.get(n);path.push([p.x+.5,p.y+.5]);if(n===prev.get(n))break;if(path.length>512)break}
    if(path.length<2||path.length>512)continue;
@@ -150,7 +152,7 @@ async function buildCatalog(index){
   for(const key of entityKeys){const n=d.nativeEntities.records[key],p=point(n?.anchor);if(!p||kind==='native'&&hiddenHeightAlias(key,zone,d.nativeEntities.records,entityKeys))continue;
    add(key,n.kind,...p,n.kind==='actor'?'Native NPC '+n.id+' · sprite '+n.sprite:'Native interactable · script '+n.script,n,d.nativeEntities.frames?.[n.frame],!!n.conditional);
   }
-  for(const [key,w] of warpByZone.get(zone)||[]){if(matrix!=null&&w.matrix!=null&&String(w.matrix)!==String(matrix))continue;const p=point(w.anchor);if(!p)continue;const before=result.length;add(key,'warp',...p,'Native transition to '+(zoneNames.get(w.target_zone)||'zone '+w.target_zone),w,null,!!w.conditional);if(result.length>before&&Number.isInteger(w.target_zone)){const m=result.at(-1);m.to=w.target_zone;m.targetName=zoneNames.get(w.target_zone)||'Zone '+w.target_zone;if(Number.isInteger(w.target_warp)&&w.target_warp>=0)m.arrivalKey=w.target_zone+':'+w.target_warp;if(w.reciprocal===false)m.oneWay=true;if(Number.isInteger(w.width)&&Number.isInteger(w.height)&&w.width>0&&w.height>0&&w.width<=32&&w.height<=32&&(w.width>1||w.height>1))m.footprint=[w.width,w.height];}}
+  for(const [key,w] of warpByZone.get(zone)||[]){if(matrix!=null&&w.matrix!=null&&String(w.matrix)!==String(matrix))continue;const p=point(w.anchor);if(!p)continue;const before=result.length;add(key,'warp',...p,'Native transition to '+(zoneNames.get(w.target_zone)||'zone '+w.target_zone),w,null,!!w.conditional);if(result.length>before&&Number.isInteger(w.target_zone)){const m=result.at(-1);m.to=w.target_zone;m.targetName=zoneNames.get(w.target_zone)||'Zone '+w.target_zone;if(Number.isInteger(w.target_warp)&&w.target_warp>=0)m.arrivalKey=w.target_zone+':'+w.target_warp;if(w.reciprocal===false)m.oneWay=true;if(reviewedGates.unovaDirectZonePair(zone,w.target_zone)&&w.width===1&&w.height===1&&w.reciprocal===true&&!w.conditional)m.nativeUnitPortal=true;if(Number.isInteger(w.width)&&Number.isInteger(w.height)&&w.width>0&&w.height>0&&w.width<=32&&w.height<=32&&(w.width>1||w.height>1))m.footprint=[w.width,w.height];}}
   for(const [key,c] of Object.entries(d.overlayChunkRecovery?.review?.zones?.[zone]?.cells||{})){
    for(const m of c.markers||[]){if(!['footage-registration','hypothesis'].includes(m.kind)||!Array.isArray(m.tile))continue;
     const [cx,cy]=c.chunk||key.split('_').map(Number);
@@ -298,6 +300,67 @@ async function buildCatalog(index){
  }
  // Resolve candidate portal approaches only after both exact view destinations
  // are known. The client still requires a unique canonical prior and goal.
+ const gateCatalog={version:'v122',areas:[...areas.values()]},gatePortals=new Map(),gatePairs=new Map();
+ for(const spec of reviewedGates.unovaGates){
+  const g=reviewedGates.reviewedGuideGate(gateCatalog,spec[0][0],spec[3][0]);if(!g)continue;
+  for(const r of [g.first,g.entry,g.second,g.destination]){
+   if(!gatePortals.has(r.v))gatePortals.set(r.v,new Set());
+   gatePortals.get(r.v).add(r.m.key);
+  }
+  gatePairs.set(g.entry.v,[[g.entry.m.key,g.second.m.key]]);
+ }
+ // Nacrene/outer Pinwheel is an explicitly scoped outdoor pair. A
+ // boundary reference is built only from a single exact source mesh seam.
+ // Existing spatial chunk-neighbor markers remain untouched.
+ function boundaryReference(){
+  const specs=[['Nacrene City',16],['Pinwheel Forest',154]];
+  const matches=specs.map(([name,zone])=>({a:areas.get(name),views:areas.get(name)?.views.filter(v=>v.kind==='native'&&v.zone===zone&&v.matrix==='0')||[]}));
+  if(matches.some(r=>r.views.length!==1))return;
+  const [a,b]=matches.map(r=>({a:r.a,v:r.views[0]}));
+  const zoneSet=r=>new Set(d.zoneDirectory.filter(z=>z.name===r.a.name).map(z=>z.zone));
+  const left=zoneSet(a),right=zoneSet(b);
+  // Even a raw warp whose destination cannot currently render competes.
+  const warps=Object.values(d.nativeWarps?.records||{}).filter(w=>left.has(w.zone)&&right.has(w.target_zone)||right.has(w.zone)&&left.has(w.target_zone));
+  if(warps.length){
+   if(warps.length!==2)for(const r of [a,b])for(const v of r.a.views)for(const m of v.markers)if(m.destination?.name===(r===a?b:a).a.name)delete m.nativeUnitPortal;
+   return;
+  }
+  const nav=d.candidateNavigation;
+  if(!Array.isArray(nav?.seams)||!nav.cells||!nav.models)return;
+  function owns(r,key){
+   if(typeof key!=='string'||!/^0_\d+_\d+$/.test(key))return false;
+   const [,x,y]=key.split('_').map(Number),hits=regionalViews.get('0,'+x+','+y);
+   return hits?.length===1&&hits[0].v===r.v&&r.v.cells.filter(c=>c.size===1&&c.x+r.v.origin[0]===x&&c.y+r.v.origin[1]===y).length===1;
+  }
+  const side=key=>{const cell=nav.cells[key];return owns(a,key)||cell?.zone===a.v.zone?'a':owns(b,key)||cell?.zone===b.v.zone?'b':null;};
+  const pairs=nav.seams.filter(s=>Array.isArray(s)&&side(s[0])&&side(s[2])&&side(s[0])!==side(s[2]));
+  if(pairs.length!==1)return;
+  const row=pairs[0];if(row.length!==4)return;
+  const ordered=side(row[0])==='a'?row:[row[2],row[3],row[0],row[1]];
+  if(!owns(a,ordered[0])||!owns(b,ordered[2]))return;
+  function endpoint(r,key,i){
+   const cell=nav.cells[key],model=nav.models[cell?.model];
+   if(cell?.zone!==r.v.zone||cell.status!=='mesh-supported candidate'||!Number.isInteger(i)||i<0||i>1023||!Object.hasOwn(model?.points||{},i)||!Number.isFinite(model.points[i]))return null;
+   const [,cx,cy]=key.split('_').map(Number),worldTile=[cx*32+i%32,cy*32+Math.floor(i/32)];
+   const [x,y]=worldTile.map((n,j)=>(n-r.v.origin[j]*32+.5)/32);
+   return {type:'boundary',key:'guide-boundary:'+r.v.zone,x,y,worldTile,origin:r.v.origin.slice(),elevation:model.points[i],conditional:false};
+  }
+  const p=endpoint(a,ordered[0],ordered[1]),q=endpoint(b,ordered[2],ordered[3]);
+  if(!p||!q)return;
+  for(const [m,target,r] of [[p,q,b],[q,p,a]]){
+   m.arrivalKey=target.key;m.destination={name:r.a.name,zone:r.v.zone,matrix:r.v.matrix,arrival:[target.x,target.y]};
+  }
+  a.v.guideBoundary=p;b.v.guideBoundary=q;
+  if(!reviewedGates.reviewedGuideBoundary(gateCatalog,a.a.name,b.a.name)){delete a.v.guideBoundary;delete b.v.guideBoundary;}
+ }
+ boundaryReference();
+ for(const [from,to] of reviewedGates.unovaDirectPairs){
+  const direct=reviewedGates.reviewedGuideDirect(gateCatalog,from,to);
+  if(direct)for(const r of [direct.first,direct.destination]){
+   if(!gatePortals.has(r.v))gatePortals.set(r.v,new Set());
+   gatePortals.get(r.v).add(r.m.key);
+  }
+ }
  for(const a of areas.values()){
   const views=a.views.filter(v=>v.kind==='native'),portals=new Map(views.map(v=>[v,new Set()]));
   const eligible=m=>m.type==='warp'&&!m.conditional&&!m.oneWay&&m.destination?.name===a.name&&typeof m.arrivalKey==='string'&&(!m.footprint||m.footprint[0]===1&&m.footprint[1]===1)&&Array.isArray(m.destination.arrival);
@@ -310,7 +373,7 @@ async function buildCatalog(index){
    }
    if(pairs.length===1){const [door,back]=pairs[0];portals.get(from).add(door.key);portals.get(to).add(back.key);}
   }
-  for(const v of a.views){const walks=referenceWalks(d,v,portals.get(v)||new Set());if(walks.length)v.referenceWalks=walks;delete v.origin;}
+  for(const v of a.views){const walks=referenceWalks(d,v,new Set([...(portals.get(v)||[]),...(gatePortals.get(v)||[])]),gatePairs.get(v)||[]);if(walks.length)v.referenceWalks=walks;delete v.origin;}
  }
  const priority=v=>v.label==='Town map'||v.label==='Outdoor map'?0:v.kind==='diagnostic'?1:2;
  // World navigation uses original regional chunk coordinates, not fabricated area positions.

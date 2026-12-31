@@ -4,7 +4,30 @@
 const regions=['Kanto','Johto','Hoenn','Sinnoh','Unova'];
 const providers=source=>(Array.isArray(source)?source:[source]).filter(Boolean);
 const regionOf=r=>r.region||regions.find(x=>r.from?.startsWith(x.toLowerCase()+':'));
-function annotations(routes,source,context){return providers(source).flatMap(s=>s.annotations(routes,context));}
+// One operation-local index, shared by the regional providers. Duplicate IDs
+// within a region cannot resolve; index() additionally checks global ambiguity.
+function canonicalMatcher(routes){
+ let regionsById;
+ return (region,rule)=>{
+  if(!regionsById){
+   regionsById=new Map();
+   routes.forEach(area=>{
+    const region=area.region,id=area.id;
+    if(!regionsById.has(region))regionsById.set(region,new Map());
+    const ids=regionsById.get(region);
+    ids.set(id,ids.has(id)?null:area);
+   });
+  }
+  const ids=regionsById.get(region),from=ids?.get(rule.from),to=ids?.get(rule.to);
+  if(!from||!to||to.name!==rule.target)return null;
+  const links=(from.connections||[]).filter(c=>c.name===rule.target);
+  return links.length===1&&links[0].referenceOnly!==true?links[0]:null;
+ };
+}
+function annotations(routes,source,context){
+ const match=canonicalMatcher(routes);
+ return providers(source).flatMap(s=>s.annotations(routes,context,match));
+}
 function index(routes,source,key){
  const result=new Map();if(!source)return result;
  const byId=new Map(),counts=new Map(),names=new Map();
@@ -33,5 +56,5 @@ function requirements(edge,context={}){
  return a.checkpoints.map(c=>{const matches=scoped.evidence.filter(e=>e.region===a.region&&e.checkpoint===c.id),available=matches.length>0&&matches.every(e=>e.state==='confirmed');
  return {region:a.region,requirement:'Story checkpoint: '+c.label,available,reason:available?'Confirmed for this character and run; crossing access still needs review':scoped.run?'Checkpoint not confirmed for this run':'Choose a local run and review the checkpoint',kind:'story-checkpoint',guidance:null,source:a.sources?.[0],note:a.guidance};});
 }
-return {index,annotations,regionOf,scope,record,requirements};
+return {index,annotations,canonicalMatcher,regionOf,scope,record,requirements};
 });

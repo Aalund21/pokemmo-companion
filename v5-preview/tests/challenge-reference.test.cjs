@@ -397,7 +397,7 @@ test('Unova guide distinguishes Twist Mountain seasons and carries the story to 
  const chain=['unova-gym5','twist-cheren','twist-surf','unova-gym6','dragonspiral-n','relic-castle-confrontation','nacrene-dark-stone'];
  for(let i=1;i<chain.length;i++)assert.ok(plan.get(chain[i]).previous.some(row=>row.id===chain[i-1]));
  assert.match(plan.get('twist-cheren').note,/Jet Badge.*Route 7.*Cheren at the stairs/);
- assert.match(plan.get('twist-surf').note,/Alder.*Surf.*winter.*snow.*second doorway.*Outside winter.*quarry.*Brycen/);
+ assert.match(plan.get('twist-surf').note,/Surf from Alder.*Brycen.*Winter:.*snow.*second door.*north doorway.*east exit.*Spring, summer or autumn:.*south door.*two west doors.*three doors along the northern route.*southwest door.*Cheren.*Icirrus exit.*not gameplay verified/);
  assert.match(plan.get('dragonspiral-n').note,/pillars if you do not have Strength.*ring bridges.*N’s scene/);
  assert.match(plan.get('relic-castle-confrontation').note,/Desert Resort.*quicksand.*Alder and Ghetsis.*fossil choice is a separate pickup.*Nacrene Museum/);
  assert.deepEqual(R.storyReviewCandidates.find(row=>row.id==='relic-castle-confrontation').targets,[]);

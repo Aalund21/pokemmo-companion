@@ -23,7 +23,15 @@
     "url": "https://pokemmo.fandom.com/wiki/Cape_Brink",
     "coordinates": null
   },
-  "connections": [],
+  "connections": [
+    {
+      "name": "Two Island",
+      "direction": "south",
+      "requires": null,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/cape-brink",
+      "note": "The mountain approach returns south toward Two Island; exact route, terrain and current requirements remain unverified."
+    }
+  ],
   "items": [
     {
       "id": "rare-candy",

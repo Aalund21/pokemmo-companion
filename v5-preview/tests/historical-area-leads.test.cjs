@@ -2,10 +2,10 @@ const test=require('node:test'),a=require('node:assert/strict'),fs=require('node
 const rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,''));
 const R=require('../v5-route-tools.js');
 const get=id=>require('../routes/'+id.replace(':','-')+'.json');
-test('historical directional leads do not create unreviewed route edges',()=>{
+test('historical directional leads require separate source evidence and do not unlock travel',()=>{
  for(const [id,targets] of [['kanto:route-9',['Cerulean City']]]){
   const r=get(id);a.deepEqual(rows.find(x=>x.id===id),r);
-  for(const name of targets){a.equal(r.connections.some(x=>x.name===name),false);a.ok(r.navigationNotes.some(n=>n.startsWith('Historical outbound connection lead: '+name)&&n.includes('unverified')&&n.includes('https://')));}
+  for(const name of targets){const edges=r.connections.filter(x=>x.name===name);a.equal(edges.length,1);a.equal(edges[0].requires,null);a.equal(edges[0].source,'https://www.pikammo.fr/Pokemmo/en/locations/kanto-route-9');a.match(edges[0].note,/Ledges/);a.ok(r.navigationNotes.some(n=>n.startsWith('Historical outbound connection lead: '+name)&&n.includes('unverified')&&n.includes('https://')));const to=rows.find(x=>x.region===r.region&&x.name===name);const graph=R.connections([r,to]);a.equal(R.referencePathFromConnections(graph,r.id,to.id).unknownRequirements,true);a.equal(R.referencePathFromConnections(graph,r.id,to.id,{available:['Cut']}).status,'No sourced chain');}
  }
  const r=get('unova:route-9');a.deepEqual(rows.find(x=>x.id===r.id),r);a.equal(r.connections.find(x=>x.name==="Challenger's Cave").requires,null);a.ok(r.navigationNotes.some(n=>n.includes('exact current roster and grouping need review')));a.ok(r.trainers.every(t=>t.stageUnresolved&&t.team.length===0));
 });

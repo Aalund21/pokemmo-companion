@@ -41,6 +41,13 @@ function areaConnections(graph,id){
 function accessLabel(e){
  return e.requires===null?'Field requirements unknown':e.requires.length?'Listed: '+e.requires.join(' + '):'No field move listed';
 }
+// A historical saved mark is not a current collection objective or an
+// alternative choice. Unknown identities likewise do not establish a map location.
+function itemCardState({item,done,excluded,conflict,repeatable}){
+ if(item.reportedUnavailable===true)return {historical:true,status:done?'Prior mark recorded':'Reported unavailable',canMark:false,canUndo:done===true};
+ const status=conflict?'Review conflicting choices':excluded?'Other choice selected':done?(repeatable?'Collected at least once':'Collected'):'Not marked collected';
+ return {historical:false,status,canMark:!done&&!excluded&&!conflict,canUndo:done===true};
+}
 function npcSearch(rows,raw=''){
  const words=clean(raw).split(' ').filter(Boolean);
  return rows.filter(n=>words.every(w=>clean([n.name,n.kind,n.location,n.role,...(n.linked||[]).map(i=>i.name)].filter(Boolean).join(' ')).includes(w)));
@@ -152,12 +159,55 @@ function encounterCoverage(q){
  const rows=q.pokemon.flatMap(x=>x.rows||[]);
  return {species:q.pokemon.length,records:rows.length,imported:q.imported===true,referenceSpecies:q.pokemon.filter(x=>x.referenceOnly===true).length,unknownIdentity:q.pokemon.filter(x=>x.id===null&&!x.referenceOnly).length,unknownMethod:rows.filter(x=>!x.method).length,unknownLevel:rows.filter(x=>!Number.isInteger(x.levelMin)||!Number.isInteger(x.levelMax)).length};
 }
+// Use the same validated import identity directory as the National Dex when
+// displaying encounters. A malformed or ambiguous export cannot hide an
+// existing public row or expose an invalid imported identity.
+function verifiedEncounterDisplaySpecies(names,species,D){
+ if(!Array.isArray(species))return species;
+ const d=D.nationalReferenceDirectory(names,species),valid=new Set([...d.national.map(x=>x.imported).filter(Boolean),...d.importedOnly]);
+ return valid.size===species.length?species:species.filter(x=>valid.has(x));
+}
 function areaBrowseRoutes(routes,L,kantoSnapshot){return [...routes,
  ...L.publicReferenceAreas(routes,'Kanto',kantoSnapshot),
  ...L.publicReferenceAreas(routes,'Unova',{areas:['Guidance Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/guidance-chamber'}),
  ...L.publicReferenceAreas(routes,'Unova',{areas:['Trial Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/trial-chamber'}),
  ...L.publicReferenceAreas(routes,'Sinnoh',{areas:['Honey Tree'],source:'https://pikammo.fr/Pokemmo/en/locations/arbre-a-miel'})
  ];}
+// Exact named submaps keep independent encounter pools, while the canonical
+// parent retains story, collection and routing keys. These are reference
+// links, not graph edges or assertions of current travel access.
+const encounterRooms=Object.freeze([
+ {id:'reference:unova:guidance-chamber',name:'Guidance Chamber',parentId:'unova:mistralton-cave',parentName:'Mistralton Cave',
+  source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302',
+  additionalSource:'https://forums.pokemmo.com/index.php?/topic/108705-2025-all-horde-locations-ev-and-shiny/',
+  note:'Named chamber inside Mistralton Cave. Five listed pickups remain on the parent collection card; current access and exact walking tiles are unverified. The Cobalion raid is a separate activity.'},
+ {id:'reference:unova:trial-chamber',name:'Trial Chamber',parentId:'unova:victory-road',parentName:'Victory Road',
+  source:'https://bulbapedia.bulbagarden.net/wiki/Trial_Chamber',
+  additionalSource:'https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/',
+  note:'Original Black/White places this chamber within Victory Road; PokeMMO confirms its dust-cloud encounter fix on October 30, 2026. Current door, floor, access and timing remain unverified.'}
+].map(Object.freeze));
+function encounterRoomContext(r,routes){
+ if(!r||r.region!=='Unova'||!Array.isArray(routes))return null;
+ const spec=encounterRooms.find(x=>(x.id===r.id&&x.name===r.name&&r.referenceOnly===true)||(x.parentId===r.id&&x.parentName===r.name&&r.referenceOnly!==true));
+ if(!spec)return null;
+ const children=routes.filter(x=>x.region==='Unova'&&x.name===spec.name);
+ const parents=routes.filter(x=>x.region==='Unova'&&x.name===spec.parentName);
+ const child=children[0],parent=parents[0];
+ return children.length===1&&parents.length===1&&routes.filter(x=>x.id===spec.id).length===1&&routes.filter(x=>x.id===spec.parentId).length===1&&child.id===spec.id&&child.referenceOnly===true&&parent.id===spec.parentId&&parent.referenceOnly!==true?{spec,child,parent}:null;
+}
+const challengeMap=()=>typeof module==='object'&&module.exports?require('./v5-challenge.js'):V5Challenge;
+function chamberItemTarget(r,id){
+ if(r?.id!=='unova:mistralton-cave'||r.name!=='Mistralton Cave'||r.region!=='Unova')return null;
+ const goal=JSON.stringify([r.id,'items',id]);
+ const destination=challengeMap().guideMapStepLocation(r,{keys:[goal],action:{kind:'items',key:goal}});
+ return destination?.crossArea===true&&destination.area==='Guidance Chamber'&&destination.goal===goal?destination:null;
+}
+function chamberItemCount(parent){
+ const floor=(parent?.items||[]).filter(item=>item.floor==='Guidance Chamber');
+ // Only offer the filtered list when all five existing objective identities
+ // are present and unique. An extra or stale row can't masquerade as a pickup.
+ return floor.length===5&&floor.every(item=>chamberItemTarget(parent,item.id))?5:0;
+}
 // Read-only puzzle guidance stays in the selected area. Historical sources never unlock game access.
 function areaPuzzleGuideMarkup(r,checks,regions,R,E){
  if(!r||r.referenceOnly||!R||!E||!R.reference(r.id))return '';
@@ -184,15 +234,80 @@ function areaOrientationMarkup(view){
  const text=view==='search'?'Choose a region and area to open its map, trainers, Pokémon, items and exits.':view==='area'?'Map Overview opens the map for this area. Return to area reference keeps your selected section and filters.':'';
  return text?'<p class="ab-sub" data-ab-orientation="'+view+'">'+text+'</p>':'';
 }
-if(typeof module==='object'&&module.exports){module.exports={areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
-const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
+// NPC rewards and prerequisite links use the same exact canonical identity
+// rules as Quick search and the Wiki, not the legacy route-library selector.
+function resolveCompactCollectible(routes,key){
+ const F=typeof module==='object'&&module.exports?require('./v5-canonical-area-records.js'):V5CanonicalAreaRecords;
+ const hit=F.resolveAreaRecord(routes,key);
+ return hit?.kind==='items'?hit:null;
+}
+// Keep current reward conditions in one source-scoped view model. The one
+// independently documented Pokémon request may survive a disputed reward identity;
+// other conditions must still resolve to the current canonical item.
+function compactRewardConditions(routes,r,i,A,regions,progress={},checks={}){
+ const key=JSON.stringify([r.id,'items',i.id]),hit=resolveCompactCollectible(routes,key);
+ const requests=A.pokemonRewardRequests(routes,r.id,i.id).filter(q=>hit||q.rewardIdentityUnverified===true);
+ if(!hit)return {requests,milestones:[],condition:null,battles:[]};
+ return {requests,milestones:A.collectibleMilestoneRequirements(routes,r.id,i.id,regions,progress),
+  condition:A.sourceRewardCondition(r,i.id),battles:A.battleRewardPrerequisites(r,i.id,checks)};
+}
+function compactRewardTarget(routes,r,i,A,regions,progress,checks,kind,target){
+ const q=compactRewardConditions(routes,r,i,A,regions,progress,checks);
+ if(kind==='reward-species')return q.requests.some(x=>x.species.includes(target));
+ if(kind==='reward-trainer'){
+  const F=typeof module==='object'&&module.exports?require('./v5-canonical-area-records.js'):V5CanonicalAreaRecords;
+  return q.battles.some(x=>x.trainers.some(t=>t.key===target))&&F.resolveAreaRecord(routes,target)?.kind==='trainers';
+ }
+ return false;
+}
+function compactTrainerRewards(routes,r,t,A,checks={}){
+ const F=typeof module==='object'&&module.exports?require('./v5-canonical-area-records.js'):V5CanonicalAreaRecords;
+ if(F.resolveAreaRecord(routes,JSON.stringify([r.id,'trainers',t.id]))?.kind!=='trainers')return [];
+ return A.trainerRewardReferences(r,t.id,checks).map(q=>({...q,exact:!!resolveCompactCollectible(routes,q.key)}));
+}
+const N=typeof module==='object'&&module.exports?require('./v5-npc-reference-records.js'):V5NpcReferenceRecords;
+const H=typeof module==='object'&&module.exports?require('./v5-honey-tree-references.js'):V5HoneyTreeReferences;
+const {compactNpcReferences,compactNpcReferenceMatches,compactTradeTarget}=N;
+function checkpointReferenceLabel(routes,target){
+ return target?.kind==='items'&&!resolveCompactCollectible(routes,target.key)?'Review source details':'Open reference';
+}
+// A map lookup is a reference, not a Guide step or completion action.
+function objectiveMapHref(r,kind,id,protocol){
+ if(!['http:','https:'].includes(protocol)||!r||r.referenceOnly||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(r.region)||typeof r.name!=='string'||!r.name.trim()||typeof r.id!=='string'||!['items','trainers','npcs'].includes(kind)||typeof id!=='string'||!id||id.length>200)return null;
+ const hits=Array.isArray(r[kind])?r[kind].filter(x=>x?.id===id):[];
+ if(hits.length!==1)return null;
+ if(kind==='items'){
+  const i=hits[0];
+  if(i.identityUnknown||i.reportedUnavailable===true||i.stageUnresolved||i.derived===true||typeof i.name!=='string'||!i.name.trim()||[...(r.trainers||[]),...(r.npcs||[])].some(x=>x?.id===id))return null;
+ }
+ if(kind==='npcs'){
+  const n=hits[0];
+  if(n.derived===true||n.identityUnknown||n.stageUnresolved||n.reportedUnavailable===true||typeof n.name!=='string'||!n.name.trim()||typeof n.source!=='string'||!n.source.startsWith('https://')||[...(r.items||[]),...(r.trainers||[])].some(x=>x?.id===id))return null;
+ }
+ const chamber=kind==='items'?chamberItemTarget(r,id):null;
+ return './unova-local-review.html?'+new URLSearchParams({region:r.region,area:chamber?.area||r.name,locate:'1',goal:JSON.stringify([r.id,kind,id])});
+}
+if(typeof module==='object'&&module.exports){module.exports={encounterRoomContext,chamberItemTarget,chamberItemCount,verifiedEncounterDisplaySpecies,compactNpcReferences,compactNpcReferenceMatches,compactTradeTarget,compactRewardConditions,compactRewardTarget,compactTrainerRewards,resolveCompactCollectible,checkpointReferenceLabel,objectiveMapHref,areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,itemCardState,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
+const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes),honeySites=H.directory(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20,mapPageSize=6;
 const searchLimit=(u,embedded)=>embedded?(Number.isSafeInteger(u.mapLimit)&&u.mapLimit>=mapPageSize?u.mapLimit:mapPageSize):(u.limit||pageSize);
-const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
+// Preserve exact saved encounter-only selections now represented by canonical
+// areas. Migrate presentation state only, never completion or ownership.
+const promotedAreaId=id=>{const target=V5Locations.promotedEncounterAreaId(id);return byId.has(target)?target:id;};
+const pstate=()=>{
+ const u=V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
+ u.id=promotedAreaId(u.id);
+ if(Array.isArray(u.recent)&&u.recent.some(id=>promotedAreaId(id)!==id))u.recent=[...new Set(u.recent.map(promotedAreaId))].slice(0,4);
+ return u;
+};
 const title=t=>'<h2 tabindex="-1" data-ab-title>'+esc(t)+'</h2>';
 const cmd=(action,label,val='',klass='')=>'<button type="button" class="'+esc(klass)+'" data-ab-action="'+esc(action)+'" data-ab-value="'+esc(val)+'">'+label+'</button>';
 const back=(to,label)=>cmd(to,'<span aria-hidden="true">‹</span> '+esc(label),'','ab-back');
 const row=(label,note,action,val,extra='')=>'<button type="button" class="ab-row '+extra+'" data-ab-action="'+esc(action)+'" data-ab-value="'+esc(val)+'"><span><b>'+esc(label)+'</b><small>'+esc(note)+'</small></span><span aria-hidden="true">›</span></button>';
+function objectiveMapLink(r,kind,id){
+ const href=objectiveMapHref(r,kind,id,globalThis.location?.protocol);
+ return href?'<a class="ab-map-location" data-ab-map-objective="'+esc(id)+'" href="'+esc(href)+'">Find on map</a>':'';
+}
 const opt=(v,name,current)=>'<option value="'+esc(v)+'"'+(v===current?' selected':'')+'>'+esc(name)+'</option>';
 const levels=s=>Number.isInteger(s.level)?'Lv '+s.level:s.levelRange?'Lv '+s.levelRange.min+'–'+s.levelRange.max:'Lv unknown';
 const gym=t=>/^gym leader\b/i.test(t.name)||!!t.gymActivityId;
@@ -262,32 +377,95 @@ function trainerResults(r,u){
   (others.length?'<h3>Trainers</h3>'+others.map(entry).join(''):!g.length?'<p>No trainers match.</p>':'')+
   '<small>Manual area checklist; completion does not start rematch timers or identify the current battle rotation.</small>';
 }
-function rewardPrerequisites(r,i,checks){
- const rows=A.npcRewardPrerequisites(rs,r.id,i.id,checks);
+function rewardReferenceGroup(r,i,checks,reverse){
+ const rows=reverse?A.npcRewardUses(rs,r.id,i.id,checks):A.npcRewardPrerequisites(rs,r.id,i.id,checks);
  if(!rows.length)return '';
- return '<details data-ab-reward-prereqs><summary>Gift prerequisites ('+rows.length+')</summary>'+
- rows.map(x=>'<div class="ab-reward-link"><b>'+esc(x.name)+'</b><small>'+esc([x.region,x.area,x.reason,x.status].filter(Boolean).join(' · '))+'</small>'+cmd('prerequisite','Open prerequisite',JSON.stringify([i.id,x.key]))+'</div>').join('')+
+ const attr=reverse?'data-ab-reward-uses':'data-ab-reward-prereqs',label=reverse?'Source-linked rewards':'Gift prerequisites',action=reverse?'reward-use':'prerequisite';
+ return '<details '+attr+'><summary>'+label+' ('+rows.length+')</summary>'+
+ rows.map(x=>'<div class="ab-reward-link"><b>'+esc(x.name)+'</b><small>'+esc([x.region,x.area,x.reason,x.status].filter(Boolean).join(' · '))+'</small>'+
+  (resolveCompactCollectible(rs,x.key)?cmd(action,reverse?'Open reward':'Open prerequisite',JSON.stringify([i.id,x.key])):'<small data-ab-unresolved-collectible>Exact item reference unresolved; source only.</small>')+'</div>').join('')+
  '<small>Checklist status does not establish possession, story eligibility or redemption.</small></details>';
 }
+function rewardConditionsMarkup(r,i,checks,{requestOnly=false}={}){
+ const q=compactRewardConditions(rs,r,i,A,regionData,p().checks||{},checks);
+ const source=url=>url?L(url,'Source'):'';
+ const request=q.requests.map(x=>'<div class="ab-reward-link"><b>Pokémon request</b><small>'+esc(x.condition)+'</small>'+
+  (x.rewardIdentityUnverified?'<small>Reward identity disputed; this request does not confirm a collectible.</small>':'')+
+  '<small>Verify individual eligibility in game; seeing or catching the species is not proof.</small>'+source(x.source)+
+  (!requestOnly?x.species.map(n=>cmd('reward-species','Find '+n+' in Pokédex',JSON.stringify([i.id,n]))).join(''):'')+'</div>').join('');
+ if(requestOnly)return request;
+ const milestones=q.milestones.map(x=>x.kind==='gym'
+  ?'<div class="ab-reward-link"><b>Gym progression requirement</b><small>'+esc(x.marked+' / '+x.milestones.length+' required milestones marked complete')+'</small>'+
+   x.milestones.map(m=>'<small>'+esc(m.label+' · '+(m.marked?'Marked complete':'Not marked complete'))+'</small>').join('')+'<small>'+esc(x.note)+'</small>'+source(x.source)+'</div>'
+  :'<div class="ab-reward-link"><b>Pokédex requirement</b><small>'+esc(x.minimum===null?'Pokédex completion':x.minimum+' '+(x.metric==='unspecified'?'entries (seen or owned unspecified)':x.metric==='owned'?'owned species':'seen species'))+'</small><small>'+esc(x.scope)+' Verify in-game; local National or OT counts are not substituted.</small>'+source(x.source)+'</div>').join('');
+ const c=q.condition,condition=c?'<div class="ab-reward-link"><b>'+esc(c.stage==='gym-story'?'Story gym reward':c.stage==='story'?'Story reward condition':c.count+(c.consecutive?' consecutive':'')+' listed battle wins')+'</b><small>'+esc(c.note)+'</small>'+source(c.source)+'</div>':'';
+ const battles=q.battles.map(x=>'<div class="ab-reward-link"><b>Battle prerequisites</b><small>'+esc(x.marked+' / '+x.trainers.length+' listed fights marked defeated')+'</small><small>'+esc(x.note)+'</small>'+x.trainers.map(t=>'<div><b>'+esc(t.name)+'</b><small>'+esc([t.floor,t.marked?'Marked defeated':'Not marked defeated'].filter(Boolean).join(' · '))+'</small>'+
+  (V5CanonicalAreaRecords.resolveAreaRecord(rs,t.key)?.kind==='trainers'?cmd('reward-trainer','Open trainer',JSON.stringify([i.id,t.key])):'<small>Exact trainer reference unresolved; source only.</small>')+'</div>').join('')+source(x.source)+'</div>').join('');
+ const body=request+milestones+condition+battles;
+ return body?'<details data-ab-reward-conditions><summary>Reward conditions</summary>'+body+'<small>Checklist marks do not prove eligibility or redemption.</small></details>':'';
+}
+function itemRewardReferences(r,i,checks){
+ return rewardConditionsMarkup(r,i,checks)+rewardReferenceGroup(r,i,checks,false)+rewardReferenceGroup(r,i,checks,true);
+}
+function tradeReferenceMarkup(r,t,inline=false){
+ const known=t.status==='source-listed',label=known?'Source-listed trade':t.status==='conflict'?'Conflicting trade references':'Incomplete trade reference';
+ const title=known&&t.input&&t.output?esc(t.input+' → '+t.output):esc(label);
+ const side=(key,caption)=>'<small><b>'+caption+':</b> '+esc(t[key]||'Unresolved')+(key==='input'&&t.gender?' · '+esc(t.gender)+' required':'')+'</small>'+
+  (known&&t[key]?cmd('trade-reference-species','Find '+esc(t[key]),JSON.stringify([r.id,t.id,key,t[key]])):'');
+ const body='<small>'+esc(label)+'</small>'+side('input','Offer')+side('output','Receive')+
+  (t.held?'<small>Reported held item: '+esc(t.held)+'</small>':'')+(t.rewardKey?cmd('trade-reference-reward','Open held-item reference',JSON.stringify([r.id,t.id,'reward',t.rewardKey])):'')+
+  '<small>'+esc(t.location)+'</small><small>Verify current terms in game before trading. This reference does not mark a trade or collection.</small>'+L(t.source,'Source');
+ return inline?'<div class="ab-reward-link" tabindex="-1" data-ab-trade-reference="'+esc(t.id)+'"><b>'+title+'</b>'+body+'</div>':
+  '<details class="ab-list" data-ab-trade-reference="'+esc(t.id)+'"><summary><b>'+title+'</b><small>'+esc(t.location)+'</small></summary>'+body+'</details>';
+}
+function serviceReferenceMarkup(n){
+ return '<details class="ab-list" data-ab-service-reference="'+esc(n.id)+'"><summary><b>'+esc(n.name)+'</b><small>'+esc(n.location)+'</small></summary><small>'+esc(n.detail)+'</small><small>Source-listed area service; current availability and exact interaction tile not verified.</small>'+L(n.source,'Source')+'</details>';
+}
 function npcResults(r,u){
- const all=A.npcInteractionCards(r,V().routeChecksV5||{}),rows=npcSearch(all,u.npcQuery);
- return '<small role="status">'+rows.length+' of '+all.length+' listed interactions</small>'+
- (rows.map(n=>'<details class="ab-list" data-ab-npc><summary><b>'+esc(n.name)+'</b><small>'+esc([n.kind,n.location].filter(Boolean).join(' · '))+'</small></summary>'+
+ const all=A.npcInteractionCards(r,V().routeChecksV5||{}),refs=compactNpcReferences(rs,r,A),matched=npcSearch(all,u.npcQuery),visibleTrades=refs.trades.filter(t=>compactNpcReferenceMatches(t,u.npcQuery)),
+  rows=all.filter(n=>matched.includes(n)||visibleTrades.some(t=>t.actorId===n.id)),
+  independentTrades=visibleTrades.filter(t=>!t.actorId||!all.some(n=>n.id===t.actorId)),
+  services=refs.services.filter(n=>compactNpcReferenceMatches(n,u.npcQuery));
+ return '<small role="status">'+rows.length+' of '+all.length+' listed interactions · '+(independentTrades.length+services.length)+' separate area references</small>'+
+ (rows.map(n=>'<details class="ab-list" data-ab-npc="'+esc(n.id)+'"><summary><b>'+esc(n.name)+'</b><small>'+esc([n.kind,n.location].filter(Boolean).join(' · '))+'</small></summary>'+
  '<p>'+esc(n.role||'No interaction detail recorded')+'</p><small>'+esc(n.verification)+'</small>'+
  (n.derived?'<small>Item-derived lead; individual NPC identity not verified.</small>':'')+
- (n.source?L(n.source,'Source'):'')+
- n.linked.map(i=>'<div class="ab-reward-link"><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.status,'Field access: '+i.fieldRequirements].filter(Boolean).join(' · '))+'</small>'+cmd('npc-item','Open collectible',JSON.stringify([n.id,i.id]))+'</div>').join('')+
- (n.unresolved.length?'<small>Unresolved item references: '+esc(n.unresolved.join(', '))+'</small>':'')+'</details>').join('')||'<p>No NPC interactions match.</p>')+
+ (n.source?L(n.source,'Source'):'')+(!n.derived?objectiveMapLink(r,'npcs',n.id):'')+
+ refs.trades.filter(t=>t.actorId===n.id).map(t=>tradeReferenceMarkup(r,t,true)).join('')+
+ n.linked.map(i=>{
+  const hit=resolveCompactCollectible(rs,i.key);
+  if(hit)return '<div class="ab-reward-link"><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.status,A.acquisitionRequirementText(hit.record)].filter(Boolean).join(' · '))+'</small>'+cmd('npc-item','Open collectible',JSON.stringify([n.id,i.id]))+'</div>';
+  // Preserve the existing source clue without presenting an unresolved reward
+  // identity as a current collectible or a confirmed NPC interaction.
+  const matches=(r.items||[]).filter(x=>x.id===i.id);
+  return '<div class="ab-reward-link" data-ab-unresolved-collectible><b>'+esc(i.name)+'</b><small>'+esc(i.location||'')+'</small><small>Item identity unresolved; source reference only, no exact collectible card.</small>'+(matches.length===1?itemEvidence(matches[0])+rewardConditionsMarkup(r,matches[0],V().routeChecksV5||{},{requestOnly:true}):'')+'</div>';
+ }).join('')+
+ (n.unresolved.length?'<small>Unresolved item references: '+esc(n.unresolved.join(', '))+'</small>':'')+'</details>').join('')||(!independentTrades.length&&!services.length?'<p>No NPC interactions or area references match.</p>':''))+
+ (independentTrades.length?'<h3>Area trade references</h3>'+independentTrades.map(t=>tradeReferenceMarkup(r,t)).join(''):'')+
+ (services.length?'<h3>Area service references</h3>'+services.map(serviceReferenceMarkup).join(''):'')+
  '<small>Listed interactions are references, not automatic story unlocks or confirmed map positions.</small>';
 }
+function itemEvidence(i){
+ const source=(url,label)=>typeof url==='string'&&url.startsWith('https://')?L(url,label):'';
+ return (i.availabilityDisputed===true?'<small><b>Availability disputed</b></small>':'')+
+  (i.note?'<small>'+esc(i.note)+'</small>':'')+
+  (i.availabilityNote?'<small>'+esc(i.availabilityNote)+'</small>':'')+
+  ([source(i.source,'Item source'),source(i.availabilitySource,'Availability review'),source(i.availabilityCorroboration,'Additional evidence')].filter(Boolean).map(x=>'<small>'+x+'</small>').join(''));
+}
 function itemResults(r,u){
- const checks=V().routeChecksV5||{},records=objectiveRecords(),all=(r.items||[]).map(item=>({item,...A.completion(r,'items',item,checks),classification:objectiveTag(r,'items',item,records)})),rows=itemSearch(all,u.itemQuery,u.itemStatus||'all',u.itemClass||'all',u.itemFloor||'');
- return '<small role="status">'+rows.length+' of '+all.length+' listed items & gifts</small>'+
- (rows.map(({item:i,done,excluded,conflict,repeatable,classification})=>{
-  const status=conflict?'Review conflicting choices':excluded?'Other choice selected':done?(repeatable?'Collected at least once':'Collected'):'Not marked collected';
-  return '<div class="ab-list ab-class-'+classification+'" data-ab-item-row><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.floor,i.kind,classLabel(classification)].filter(Boolean).join(' · '))+'</small>'+
-  '<div class="ab-item-progress"><small class="'+(done&&!conflict?'ab-collected':'')+'">'+esc(status)+'</small><button type="button" data-ab-item="'+esc(i.id)+'" aria-label="'+esc((done?'Undo collection: ':'Mark collected: ')+i.name)+'" '+(!done&&(excluded||conflict)?'disabled':'')+'>'+ (done?'Undo':'Mark collected')+'</button></div>'+rewardPrerequisites(r,i,checks)+'</div>';
- }).join('')||'<p>No items match.</p>')+'<small>These are your checklist flags, not automatic pickup detection or repeatable-item cooldowns.</small>';
+ const checks=V().routeChecksV5||{},records=objectiveRecords(),all=(r.items||[]).filter(item=>item.reportedUnavailable!==true).map(item=>({item,...A.completion(r,'items',item,checks),classification:objectiveTag(r,'items',item,records)})),rows=itemSearch(all,u.itemQuery,u.itemStatus||'all',u.itemClass||'all',u.itemFloor||'');
+ const archived=itemSearch((r.items||[]).filter(item=>item.reportedUnavailable===true).map(item=>({item,...A.completion(r,'items',item,checks)})),u.itemQuery,'all','all',u.itemFloor||'');
+ const history=archived.length?'<details data-ab-historical-items><summary>Historical item references ('+archived.length+')</summary><small>Reported unavailable in prior PokeMMO reviews; not current collection objectives. Old saved marks are not removed automatically.</small>'+
+  archived.map(x=>{const i=x.item,z=itemCardState(x);return '<div class="ab-list" data-ab-historical-row="'+esc(i.id)+'"><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.floor,i.kind].filter(Boolean).join(' · '))+'</small><small>'+esc(z.status)+'</small>'+itemEvidence(i)+
+   (z.canUndo?'<button type="button" data-ab-item="'+esc(i.id)+'" aria-label="Undo old mark: '+esc(i.name)+'">Undo old mark</button>':'')+'</div>';}).join('')+'</details>':'';
+ return '<small role="status">'+rows.length+' of '+all.length+' current listed items & gifts</small>'+
+ (rows.map(x=>{
+  const {item:i,done,conflict,classification}=x,z=itemCardState(x);
+  return '<div class="ab-list ab-class-'+classification+'" data-ab-item-row="'+esc(i.id)+'" tabindex="-1"><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.floor,i.kind,Number.isInteger(i.quantity)&&i.quantity>0?'×'+i.quantity:null,classLabel(classification)].filter(Boolean).join(' · '))+'</small>'+
+  '<small>'+esc([A.acquisitionRequirementText(i),i.repeat?'Listed repeat: '+i.repeat:'',i.choiceGroup?'Alternative reward choice':''].filter(Boolean).join(' · '))+'</small>'+
+  (i.identityUnknown?'<small>Item identity unresolved; exact map lookup unavailable.</small>':'')+itemEvidence(i)+
+  '<div class="ab-item-progress"><small class="'+(done&&!conflict?'ab-collected':'')+'">'+esc(z.status)+'</small>'+objectiveMapLink(r,'items',i.id)+'<button type="button" data-ab-item="'+esc(i.id)+'" aria-label="'+esc((done?'Undo collection: ':'Mark collected: ')+i.name)+'" '+(!z.canMark&&!z.canUndo?'disabled':'')+'>'+ (done?'Undo':'Mark collected')+'</button></div>'+itemRewardReferences(r,i,checks)+'</div>';
+ }).join('')||'<p>No items match.</p>')+history+'<small>These are your checklist flags, not automatic pickup detection or repeatable-item cooldowns.</small>';
 }
 const dexOptions=[['all','All Pokémon'],['missing','Missing OT'],['unseen','Unseen'],['ot','OT caught'],['unknown','Identity unresolved'],['reference','Public reference · OT not assessed']];
 const conditionOptions=[['all','Any condition'],['horde','Hordes'],['lure','Lure'],['season','Seasonal'],['weather','Weather'],['time','Time'],['special','Special event']];
@@ -301,19 +479,27 @@ function encounterData(r){
 function displayEncounterData(r){
  const species=v5Data('species');
  if(!publicAreaCache||publicAreaCache.species!==species){
-  const dexIndex=V5StarterDex.build(names,species||[],rs);
-  publicAreaCache={species,reference:V5Locations.publicAreaEncounterIndex(browseRoutes,dexIndex,V5StarterDex),displayAssignments:V5Locations.encounterAssignments(browseRoutes,species)};
+  const dexIndex=V5StarterDex.build(names,species||[],rs),eligible=verifiedEncounterDisplaySpecies(names,species,V5StarterDex);
+  publicAreaCache={species,eligible,dexIndex,reference:V5Locations.publicAreaEncounterIndex(browseRoutes,dexIndex,V5StarterDex),displayAssignments:V5Locations.encounterAssignments(browseRoutes,eligible)};
  }
- const q=r.referenceOnly?V5Locations.areaCollection(r,species,p().dex||{},V().routeChecksV5||{},A,publicAreaCache.displayAssignments):encounterData(r);
- return V5Locations.mergePublicAreaReferences(q,r,publicAreaCache.reference);
+ const c=publicAreaCache;
+ let q=r.referenceOnly?V5Locations.areaCollection(r,c.eligible,p().dex||{},V().routeChecksV5||{},A,c.displayAssignments):encounterData(r);
+ // Preserve existing confirmed manual assignments for canonical display only;
+ // do not alter the separate challenge/progress evidence or saved import.
+ if(!r.referenceOnly&&c.eligible!==species){
+  const links=V().drafts.areaEncounterLinksV5||[],signature=JSON.stringify([state.current,links]);
+  if(c.canonicalDisplaySignature!==signature){c.canonicalDisplaySignature=signature;c.canonicalDisplayAssignments=V5Locations.encounterAssignments(rs,c.eligible,links);}
+  q=V5Locations.areaCollection(r,c.eligible,p().dex||{},V().routeChecksV5||{},A,c.canonicalDisplayAssignments);
+ }
+ return V5Locations.mergePublicAreaReferences(q,r,c.reference);
 }
 function encounterMethods(q){return [...new Set(q.pokemon.flatMap(x=>x.rows.map(e=>e.method).filter(Boolean)))].sort(natural.compare)}
 function encounterResults(r,u,q=displayEncounterData(r)){
  const rows=V5Locations.filterAreaCollection(q,{query:u.encounterQuery||'',method:u.encounterMethod||'',dex:u.encounterDex||'all',condition:u.encounterCondition||'all',horde:u.encounterHorde||'all'}).pokemon;
  const status=x=>x.referenceOnly?'Public reference · OT not assessed':x.id===null?'Identity unresolved':x.ot?'OT caught':x.seen?'Seen · OT missing':'Not marked seen';
  return '<small role="status">'+rows.length+' of '+q.pokemon.length+' listed Pokémon · '+q.ot+' marked OT'+(q.referenceSpecies?' · '+q.referenceSpecies+' public reference species':'')+'</small>'+
- (rows.map(x=>'<div class="ab-list" data-ab-encounter-row>'+row(x.name,status(x),'dex',x.name)+
- '<details class="ab-encounter-details"><summary>Encounter details ('+x.rows.length+')</summary>'+x.rows.map(e=>'<small>'+esc(encounterSummary(e,V5Locations.encounterTags(e)))+(e.sources?.length?' · '+e.sources.map((url,i)=>L(url,'Source '+(i+1))).join(' · '):'')+'</small>').join('')+'</details></div>').join('')||'<p>No Pokémon match.</p>')+
+ (rows.map(x=>{const key=V5Locations.areaEncounterReferenceKey(x);return '<div class="ab-list" data-ab-encounter-row'+(key?' data-ab-encounter-key="'+esc(key)+'"':'')+'>'+row(x.name,status(x),'dex',x.name)+
+ '<details class="ab-encounter-details"><summary>Encounter details ('+x.rows.length+')</summary>'+x.rows.map(e=>'<small>'+esc(encounterSummary(e,V5Locations.encounterTags(e)))+(e.sources?.length?' · '+e.sources.map((url,i)=>L(url,'Source '+(i+1))).join(' · '):'')+'</small>').join('')+'</details></div>'}).join('')||'<p>No Pokémon match.</p>')+
  '<small>OT status is your existing Pokédex flag, not proof of catching in this area. Conditions are source-listed, not live encounter predictions.</small>';
 }
 function exitContext(){
@@ -326,8 +512,13 @@ function exitRequirements(e,ctx){
  const from=V5PathGraph.key(source.region,source.name),to=V5PathGraph.key(target?.region||e.region,target?.name||e.name);
  const gates=storyGateIndex??=V5ProgressionGates.index(rs,[V5UnovaStoryGates,V5SinnohStoryGates,V5WesternStoryGates],V5PathGraph.key);
  const storyGate=gates.get(JSON.stringify([from,to,e.direction]));
- const records=(source.connections||[]).filter(c=>V5PathGraph.key(c.region||source.region,c.name)===to&&(c.direction||'Unknown')===e.direction);
+ const records=(source.connections||[]).filter(c=>c.referenceOnly!==true&&V5PathGraph.key(c.region||source.region,c.name)===to&&(c.direction||'Unknown')===e.direction);
  return V5RouteAlternatives.edgeRequirements({...e,requires:e.requires||[],requirementsUnknown:e.requires===null||!records.length||records.some(c=>c.requirementsUnknown===true)||!!storyGate,storyGate},source.region,ctx);
+}
+function coverageReferenceButton(r,category,id){
+ if(!['trainers','items'].includes(category))return '';
+ const key=JSON.stringify([r.id,category,id]),target=A.checkpoint([r],key);
+ return target?cmd('coverage-reference',checkpointReferenceLabel(rs,target),key):'';
 }
 function areaReferenceReview(r){
  const audit=evidenceRows??=new Map(A.evidenceAudit(rs).rows.map(x=>[x.id,x])),a=audit.get(r.id),display=displayEncounterData(r),q=encounterCoverage(display),gap=encounterGapStatus(r,display);
@@ -342,7 +533,7 @@ function areaReferenceReview(r){
  '<p>'+esc('Trainer coverage: '+a.coverage.trainers)+'</p><p>'+esc('Item coverage: '+a.coverage.items)+'</p>'+
  a.coverageFlags.map(x=>'<small>'+esc(x+' — verify the source before assuming absence.')+'</small>').join('')+
  Object.keys(labels).map(category=>{const rows=records(category);return '<details data-ab-coverage-kind="'+category+'"><summary>'+esc(labels[category]+' · '+rows.length+' flagged records')+'</summary>'+
- (rows.length?rows.map(x=>'<div class="ab-run-row"><b>'+esc(x.label)+'</b><small>'+esc(x.detail)+'</small>'+((category==='trainers'||category==='items')&&A.checkpoint([r],JSON.stringify([r.id,category,x.id]))?cmd('coverage-reference','Open reference',JSON.stringify([r.id,category,x.id])):'')+'</div>').join(''):'<p>No structured flags detected; completeness is not established.</p>')+'</details>'}).join('')+
+ (rows.length?rows.map(x=>'<div class="ab-run-row"><b>'+esc(x.label)+'</b><small>'+esc(x.detail)+'</small>'+coverageReferenceButton(r,category,x.id)+'</div>').join(''):'<p>No structured flags detected; completeness is not established.</p>')+'</details>'}).join('')+
  '<details data-ab-coverage-encounters><summary>Encounter reference review · '+q.species+' listed species</summary>'+
  '<p>'+esc(q.imported?'Imported encounter dataset available; imported and public reference rows are distinguished.':'No imported encounter dataset available; bundled area references only.')+'</p>'+
  '<p>'+esc(q.records+' encounter records · '+q.referenceSpecies+' public reference species · '+q.unknownIdentity+' unresolved species identities · '+q.unknownMethod+' missing methods · '+q.unknownLevel+' incomplete level ranges')+'</p>'+
@@ -351,9 +542,46 @@ function areaReferenceReview(r){
  encounterGapNotice(r,display,esc,L)+'<p>Missing encounter rows do not establish that no Pokémon appear here. Imported data remains local to this character.</p></details>'+
  '<p>'+cmd('advanced','Full area reference and evidence tools')+'</p>';
 }
+function encounterRoomPanel(r){
+ const context=encounterRoomContext(r,browseRoutes);if(!context)return '';
+ const {spec,child,parent}=context,atChild=r.id===child.id;
+ if(!atChild)return '<div data-ab-chamber-reference><small>Separate encounter location</small>'+row(child.name,'Named submap · access unverified','open',child.id)+'</div>';
+ const mapHref='./unova-local-review.html?'+new URLSearchParams({region:'Unova',area:child.name});
+ const count=chamberItemCount(parent);
+ return '<div data-ab-chamber-reference><p>'+esc(spec.note)+'</p><div class="ab-actions">'+cmd('open',parent.name,parent.id)+'<a class="ab-map-location" data-ab-chamber-map href="'+esc(mapHref)+'">Open named map</a>'+(count?cmd('chamber-items','Chamber items ('+count+')',child.id):'')+'</div><small>'+L(spec.source,'Location source')+' · '+L(spec.additionalSource,'Additional evidence')+'</small></div>';
+}
+// Honey Tree is a region-wide encounter pool, not a map destination. The
+// source-listed sites navigate to real existing area cards, not new objectives.
+function honeyTreePanel(r,u){
+ if(H.isPool(r)){
+  if(!honeySites.length)return '';
+  return '<details data-ab-honey-sites><summary>'+honeySites.length+' source-listed tree sites</summary><p>Reported locations, not exact game tiles or confirmed current access. The community guide reports a one-hour wait after applying Honey; check the shaking tree in game. This reference does not create timers or assign encounter rates to individual trees.</p><small>'+L(H.source,'Location source')+' · '+L(H.timingSource,'2026 timing reference')+' · '+L(H.faq,'Historical FAQ')+'</small>'+honeySites.map(site=>{
+   const href='./unova-local-review.html?'+new URLSearchParams({region:'Sinnoh',area:site.areaName});
+   return '<div class="ab-list" data-ab-honey-site="'+esc(site.key)+'">'+row(site.areaName+' · '+site.sector,[site.landmark,site.approach].filter(Boolean).join(' '),'honey-site',site.key)+'<a class="ab-map-location" data-ab-honey-map href="'+esc(href)+'">Map overview</a></div>';
+  }).join('')+'</details>';
+ }
+ if(!H.isPool(byId.get(H.poolId)))return '';
+ const sites=H.forArea(honeySites,r);if(!sites.length)return '';
+ const selected=sites.some(site=>site.key===u.honeySite);
+ return '<details data-ab-honey-area '+(selected?'open':'')+'><summary>Honey Tree · '+sites.length+' source-listed '+(sites.length===1?'site':'sites')+'</summary>'+sites.map(site=>'<div class="ab-list" data-ab-honey-site="'+esc(site.key)+'"'+(site.key===u.honeySite?' data-ab-honey-selected tabindex="-1"':'')+'><b>'+esc(site.sector)+'</b><small>'+esc([site.landmark,site.approach].filter(Boolean).join(' '))+'</small></div>').join('')+'<small>Exact tiles and current access are unverified. '+L(H.source,'Location source')+'</small>'+cmd('open','Regional Honey Tree encounters',H.poolId)+'</details>';
+}
+function compactInteriorMaps(out){
+ const I=globalThis.V5MapInteriorReferences,protocol=globalThis.location?.protocol,rooms=I?.roomReferences(out)||[];
+ const entries=rooms.filter(room=>room.entry).map(room=>{
+  const entry=I.roomMapLink(out,room.id,protocol);
+  if(!entry)return null;
+  const rest=rooms.filter(r=>r.from===room.from&&r.building===room.building&&!r.entry).map(r=>I.roomMapLink(out,r.id,protocol)).filter(Boolean);
+  return {room,entry,rest};
+ }).filter(Boolean);
+ const markup=entries.length?'<section data-ab-interior-maps><h3>Interior maps ('+entries.length+')</h3>'+entries.map(({room,entry,rest})=>'<div class="ab-list" data-ab-interior-map="'+esc(room.section)+'"><b>'+esc(room.building)+'</b><small>Original room reference · access unverified</small><a class="ab-map-location" data-ab-interior-room="'+esc(entry.section)+'" href="'+esc(entry.href)+'">Open '+esc(entry.name)+' map</a>'+(rest.length?'<details><summary>Other rooms ('+rest.length+')</summary>'+rest.map(r=>'<p><a class="ab-map-location" data-ab-interior-room="'+esc(r.section)+'" href="'+esc(r.href)+'">'+esc(r.name)+'</a></p>').join('')+'</details>':'')+'</div>').join('')+'</section>':'';
+ // Only suppress rows with an actual validated reference link, not every
+ // unresolved destination or an unavailable local-file link.
+ const buildingKeys=new Set(entries.map(({room})=>JSON.stringify([room.from,room.region,room.building])));
+ return {markup,handled:e=>buildingKeys.has(JSON.stringify([e.from,e.region,e.name]))&&!!I?.connectionInteriorReference(e)};
+}
 function areaRecords(r,kind,u){
  if(kind==='coverage')return areaReferenceReview(r);
- if(kind==='npcs')return '<div class="ab-query"><label for="ab-npc-search">Find NPC or service</label><input id="ab-npc-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.npcQuery||'')+'" placeholder="Name, service or gift"></div><div data-ab-npc-results>'+npcResults(r,u)+'</div>';
+ if(kind==='npcs')return '<div class="ab-query"><label for="ab-npc-search">Find NPC or service</label><input id="ab-npc-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.npcQuery||'')+'" placeholder="Name, service, gift or trade"></div><div data-ab-npc-results>'+npcResults(r,u)+'</div>';
  if(kind==='items'){
   if(!(r.items||[]).length)return '<p>No items listed for this area.</p>';
   const floors=[...new Set(r.items.map(i=>i.floor).filter(f=>typeof f==='string'&&f.trim()))].sort(natural.compare);
@@ -361,20 +589,26 @@ function areaRecords(r,kind,u){
  }
  if(kind==='pokemon'){
   const q=displayEncounterData(r),methods=encounterMethods(q);
-  if(!q.pokemon.length)return encounterGapNotice(r,q,esc,L);
-  return '<div class="ab-query"><label for="ab-encounter-search">Find Pokémon</label><input id="ab-encounter-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.encounterQuery||'')+'" placeholder="Pokémon name"><label for="ab-encounter-method">Encounter method</label><select id="ab-encounter-method">'+opt('','All methods',u.encounterMethod||'')+methods.map(m=>opt(m,m,u.encounterMethod||'')).join('')+'</select><label for="ab-encounter-dex">Pokédex status</label><select id="ab-encounter-dex">'+dexOptions.map(([v,l])=>opt(v,l,u.encounterDex||'all')).join('')+'</select><label for="ab-encounter-condition">Condition</label><select id="ab-encounter-condition">'+conditionOptions.map(([v,l])=>opt(v,l,u.encounterCondition||'all')).join('')+'</select><label for="ab-encounter-horde">Horde size</label><select id="ab-encounter-horde">'+hordeOptions.map(([v,l])=>opt(v,l,u.encounterHorde||'all')).join('')+'</select></div><div data-ab-encounter-results>'+encounterResults(r,u,q)+'</div>';
+  const room=r.referenceOnly?'':encounterRoomPanel(r)+honeyTreePanel(r,u);
+  if(!q.pokemon.length)return room+encounterGapNotice(r,q,esc,L);
+  return room+'<div class="ab-query"><label for="ab-encounter-search">Find Pokémon</label><input id="ab-encounter-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.encounterQuery||'')+'" placeholder="Pokémon name"><label for="ab-encounter-method">Encounter method</label><select id="ab-encounter-method">'+opt('','All methods',u.encounterMethod||'')+methods.map(m=>opt(m,m,u.encounterMethod||'')).join('')+'</select><label for="ab-encounter-dex">Pokédex status</label><select id="ab-encounter-dex">'+dexOptions.map(([v,l])=>opt(v,l,u.encounterDex||'all')).join('')+'</select><label for="ab-encounter-condition">Condition</label><select id="ab-encounter-condition">'+conditionOptions.map(([v,l])=>opt(v,l,u.encounterCondition||'all')).join('')+'</select><label for="ab-encounter-horde">Horde size</label><select id="ab-encounter-horde">'+hordeOptions.map(([v,l])=>opt(v,l,u.encounterHorde||'all')).join('')+'</select></div><div data-ab-encounter-results>'+encounterResults(r,u,q)+'</div>';
  }
  if(kind==='exits'){
   const g=graph??=A.connections(rs),{out,incoming}=areaConnections(g,r.id),ctx=exitContext();
   const entry=(e,arriving)=>{
    const neighbor=g.byId.get(arriving?e.from:e.to),name=neighbor?.name||e.name,region=neighbor?.region||e.region;
-   const req=exitRequirements(e,ctx),note=[region!==r.region?region:'',arriving?'From that area: '+e.direction:'Exit: '+e.direction,accessLabel(e),!neighbor?e.status:'',exitReviewLabel(req)].filter(Boolean).join(' · ');
+   if(e.referenceOnly===true){
+    const context=g.byId.get(e.referenceTargetId),note=e.status+' · '+e.direction+' · '+(e.note||'');
+    return '<div data-ab-exit-entry data-ab-source-only>'+(context?row(context.name,note,'open',context.id):'<div class="ab-list"><b>'+esc(name)+'</b><small>'+esc(note)+'</small></div>')+(e.source?L(e.source,'Source'):'')+'</div>';
+   }
+   const req=exitRequirements(e,ctx),note=[region!==r.region?region:'',arriving?'From that area: '+e.direction:'Exit: '+e.direction,accessLabel(e),!neighbor?e.status:'',e.note,exitReviewLabel(req)].filter(Boolean).join(' · ');
    const review=req.length?'<details class="ab-exit-requirements"><summary>Review access requirements</summary>'+req.map(x=>'<p><b>'+esc(x.requirement)+'</b> · '+esc(x.reason)+(x.guidance?'<small>Reported acquisition: '+esc(x.guidance.location+(x.guidance.badge?' · '+x.guidance.badge:''))+'</small>':'')+(x.note?'<small>'+esc(x.note)+'</small>':'')+(x.source?' '+L(x.source,'Source'):'')+'</p>').join('')+'</details>':'';
-   return '<div data-ab-exit-entry>'+(neighbor?row(name,note,'open',neighbor.id):'<div class="ab-list"><b>'+esc(name)+'</b><small>'+esc(note)+'</small></div>')+review+'</div>';
+   return '<div data-ab-exit-entry>'+(neighbor?row(name,note,'open',neighbor.id):'<div class="ab-list"><b>'+esc(name)+'</b><small>'+esc(note)+'</small></div>')+(e.note&&e.source?'<small>'+L(e.source,'Connection source')+'</small>':'')+review+'</div>';
   };
   const run=activeRunContext(r);
   const beforeLeaving=run?exitRunReviewMarkup(V5AreaSweep.exitReview({imported:false,remaining:[]},run.o,V5Challenge.areaGate(run.ctx.run,r,encounterData(r),p().dex||{})),run.ctx.exitBlock,esc):'';
-  return beforeLeaving+'<h3>Recorded exits ('+out.length+')</h3><div data-ab-exits>'+(out.map(e=>entry(e,false)).join('')||'<p>No exits recorded.</p>')+'</div>'+
+  const interiors=compactInteriorMaps(out),departures=out.filter(e=>e.referenceOnly!==true&&!interiors.handled(e)),landmarks=out.filter(e=>e.referenceOnly===true&&!e.referenceTargetId),contexts=out.filter(e=>e.referenceTargetId);
+  return beforeLeaving+encounterRoomPanel(r)+honeyTreePanel(r,u)+'<h3>Recorded exits ('+departures.length+')</h3><div data-ab-exits>'+(departures.map(e=>entry(e,false)).join('')||'<p>No exits recorded.</p>')+'</div>'+interiors.markup+(contexts.length?'<details data-ab-contextual-areas><summary>Related areas ('+contexts.length+')</summary>'+contexts.map(e=>entry(e,false)).join('')+'</details>':'')+(landmarks.length?'<details data-ab-source-only-landmarks><summary>Source-only landmarks ('+landmarks.length+')</summary>'+landmarks.map(e=>entry(e,false)).join('')+'</details>':'')+
    '<details data-ab-arrivals><summary>Recorded entrances ('+incoming.length+')</summary>'+(incoming.map(e=>entry(e,true)).join('')||'<p>No incoming connections recorded.</p>')+'</details>'+
    ((r.navigationNotes||[]).length?'<details><summary>Area navigation notes</summary>'+r.navigationNotes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</details>':'')+
    '<small>Recorded directions are not tile-by-tile navigation. Missing connections are not proof of no exit; story locks may remain. Reverse access is not assumed. Field access uses the departure region, not another region’s badges.</small><p>'+cmd('connection-plan','Review all approach routes and regional access')+'</p><p>'+cmd('fly-plan','Compare Fly and ground routes')+'</p>';
@@ -426,7 +660,7 @@ function activeRunPanel(r,u){
  '<small>Run-specific verified progress, separate from the manual area checklist. Required objectives first; unknowns need review.</small>'+
  '<p>'+esc(summary.done+' / '+summary.total+' selected requirements complete · '+summary.deferred+' deferred · '+summary.exceptions+' exceptions')+'</p>'+
  (ctx.exitBlock?'<p>'+esc(ctx.exitBlock)+'</p>':'')+
- (pending.length?'<div data-ab-run-pending>'+pending.slice(0,12).map(x=>'<div class="ab-run-row"><b>'+esc(x.name)+'</b><small>'+esc(classLabel(x.classification)+' · '+(blocked.has(x.key)?'Earlier story action required':runStateLabels[x.state]||x.state))+'</small>'+blockedNotes(ctx.blockedObjectives||[],x.key,runObjectiveName).map(note=>'<small class="ab-run-blocked">'+esc(note)+'</small>').join('')+'<div class="ab-run-actions">'+(A.checkpoint([r],x.key)?cmd('run-reference','Open reference',x.key)+(x.state==='selected'&&!blocked.has(x.key)?cmd('run-map','Review map marker',x.key):''):cmd('playthrough','Review story action'))+(runPuzzleTarget(r,x,blocked,typeof V5PuzzleObjectives==='undefined'?null:V5PuzzleObjectives)?cmd('run-puzzle','Puzzle guidance',x.key):'')+'</div></div>').join('')+'</div>':'<p>No pending non-deferred listed trainer/item/story objectives.</p>')+
+ (pending.length?'<div data-ab-run-pending>'+pending.slice(0,12).map(x=>'<div class="ab-run-row"><b>'+esc(x.name)+'</b><small>'+esc(classLabel(x.classification)+' · '+(blocked.has(x.key)?'Earlier story action required':runStateLabels[x.state]||x.state))+'</small>'+blockedNotes(ctx.blockedObjectives||[],x.key,runObjectiveName).map(note=>'<small class="ab-run-blocked">'+esc(note)+'</small>').join('')+'<div class="ab-run-actions">'+(A.checkpoint([r],x.key)?cmd('run-reference',checkpointReferenceLabel(rs,A.checkpoint([r],x.key)),x.key)+(x.state==='selected'&&!blocked.has(x.key)?cmd('run-map','Review map marker',x.key):''):cmd('playthrough','Review story action'))+(runPuzzleTarget(r,x,blocked,typeof V5PuzzleObjectives==='undefined'?null:V5PuzzleObjectives)?cmd('run-puzzle','Puzzle guidance',x.key):'')+'</div></div>').join('')+'</div>':'<p>No pending non-deferred listed trainer/item/story objectives.</p>')+
  (pending.length>12?'<small>'+esc((pending.length-12)+' more in the full playthrough view')+'</small>':'')+
  '<small>'+g.missing+' encounter requirements unresolved. This is not an exit or walking-path guarantee.</small>'+runReturnPanel(r,c)+
  '<div class="ab-run-actions">'+cmd('playthrough','Open playthrough for this area')+cmd('run-navigation','Review next objective path')+'</div></details>';
@@ -439,7 +673,7 @@ function areaProgress(r){
 }
 function drawAreaProgress(r){const el=document.querySelector('[data-ab-area-progress]');if(el)el.innerHTML=areaProgress(r)}
 function areaScreen(u,r){
- if(r.referenceOnly)return '<small>'+esc(r.region+' · Encounter reference')+'</small>'+title(r.name)+'<div class="ab-actions">'+(u.mapSearchOrigin===r.id?cmd('map-search-return','Return to map search'):cmd('search','Change'))+'</div><p>Encounter-only location. Map, access, trainers, items and story requirements have not been reviewed. This page does not add playthrough objectives.</p><p>'+L(r.source.url,r.source.date?'Public encounter snapshot · '+r.source.date:'Public encounter reference')+'</p>'+(r.region==='Sinnoh'&&r.name==='Honey Tree'?'<p>Regional honey-tree encounter pool, not a physical destination or an individual tree. Tree-specific availability and timing are not established by these records.</p>':'')+areaRecords(r,'pokemon',u);
+ if(r.referenceOnly)return '<small>'+esc(r.region+' · Encounter reference')+'</small>'+title(r.name)+'<div class="ab-actions">'+(u.mapSearchOrigin===r.id?cmd('map-search-return','Return to map search'):cmd('search','Change'))+'</div><p>Encounter-only location. Map, access and exact walking paths remain unverified here; this page does not add playthrough objectives.</p>'+encounterRoomPanel(r)+'<p>'+L(r.source.url,r.source.date?'Public encounter snapshot · '+r.source.date:'Public encounter reference')+'</p>'+(H.isPool(r)?'<p>Regional honey-tree encounter pool, not a physical destination or an individual tree. Tree-specific rates and current availability are not established by these records.</p>'+honeyTreePanel(r,u):'')+areaRecords(r,'pokemon',u);
  return '<small>'+esc(r.region)+'</small>'+title(r.name)+
   '<div class="ab-actions">'+(u.mapSearchOrigin===r.id?cmd('map-search-return','Return to map search'):cmd('search','Change'))+cmd('map','Map Overview','','ab-active')+'</div>'+areaOrientationMarkup('area')+
   '<div data-ab-area-progress aria-live="polite">'+areaProgress(r)+'</div>'+
@@ -455,19 +689,26 @@ function rosterGrid(team,lookup,expand){
    return '<li><span class="ab-move"'+(m.color?' style="--ab-move-color:'+esc(m.color)+'"':'')+' title="'+esc(m.type||'Type unknown')+'">'+esc(n)+'<span class="ab-sr">'+esc(', '+(m.type||'Type unknown'))+'</span></span><abbr title="'+esc(cat)+'" aria-label="'+esc(cat)+'">'+tag+'</abbr></li>';
   }).join('')+'</ul>':'<small class="ab-missing">Moves not recorded</small>')+'</article>').join('')+'</div>';
 }
+function trainerRewardMarkup(r,t){
+ const rows=compactTrainerRewards(rs,r,t,A,V().routeChecksV5||{});
+ if(!rows.length)return '';
+ return '<details data-ab-trainer-rewards><summary>Related battle rewards ('+rows.length+')</summary>'+rows.map(q=>'<div class="ab-reward-link"><b>'+esc(q.name)+'</b><small>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated')+'</small><small>'+esc(q.note)+'</small>'+L(q.source,'Source')+
+  (q.exact?cmd('trainer-reward','Open reward',JSON.stringify([t.id,q.key])):'<small>Exact item reference unresolved; source only.</small>')+'</div>').join('')+'<small>A listed battle or checklist mark does not confirm collection or a rematch payout.</small></details>';
+}
 function trainerScreen(u,r,t){
  const stages=A.battleStages(t),stage=stages.find(s=>s.id===u.stage)||stages[0],battle=A.selectBattleStage(t,stage.id),rows=A.trainerRosterSections(t,stage.id),wanted=A.battleStarter(V().drafts.regionalStartersV5||{},r.region,battle);
  const variants=rows.some(s=>s.starter),initial=rows.findIndex(s=>s.starter&&s.starter===wanted);
  const chosen=Number.isInteger(u.variant)&&rows[u.variant]?u.variant:variants?initial:0,record=rows[chosen],team=record?.team||[];
  const lookup=A.trainerMoveIndex(v5Data('moves')||[]),slot=team[u.slot],appearances=A.trainerStoryAppearances(rs,r.id,t.id).filter(x=>!x.current);
  const source=[record?.source,stage.source,t.source].find(s=>typeof s==='string'&&/^https:\/\//.test(s));
- return back('area',r.name)+title(shortName(t))+'<p class="ab-sub">'+esc([gym(t)?'Gym Leader':'Trainer',r.name,t.location].filter(Boolean).join(' · '))+'</p>'+
+ return '<div class="ab-trainer-map-actions">'+back('area',r.name)+objectiveMapLink(r,'trainers',t.id)+'</div>'+title(shortName(t))+'<p class="ab-sub">'+esc([gym(t)?'Gym Leader':'Trainer',r.name,t.location].filter(Boolean).join(' · '))+'</p>'+
   (stages.length>1?'<label class="ab-stage"><span>Battle lineup</span><select id="ab-stage">'+stages.map(s=>opt(s.id,s.id==='initial'&&!t.postStoryOnly&&!t.stageUnresolved?'Story battle':s.stage,stage.id)).join('')+'</select></label>':'')+
   (rows.length>1?'<label class="ab-stage"><span>'+ (variants?'Original starter':'Opponent / phase')+'</span><select id="ab-variant">'+(variants?opt('-1','Choose starter',String(chosen)):'')+rows.map((s,i)=>opt(String(i),s.label,String(chosen))).join('')+'</select></label>':'')+
   '<div class="ab-team-title"><h3>Team &amp; moves</h3><small>'+ (stage.format?esc(stage.format)+' · ':'')+team.length+' Pokémon</small></div>'+
   (team.length?rosterGrid(team,lookup,u.slot):'<p>'+esc(record?.issue||(variants?'Choose your original starter to see the source-listed lineup.':'No roster listed.'))+'</p>')+
   (team.length?'<small class="ab-legend">PHY Physical · SPE Special · STA Status</small>':'')+
   (slot?'<aside data-ab-slot-detail tabindex="-1" class="ab-list"><b>'+esc(slot.species||'Unknown Pokémon')+'</b><small>'+esc('Ability: '+(slot.ability||'Not recorded')+' · Held item: '+A.trainerHeldItemLabel(slot))+'</small>'+(slot.species?cmd('dex','Open Pokémon reference',slot.species):'')+'</aside>':'')+
+  trainerRewardMarkup(r,t)+
   '<details class="ab-notes"><summary>Roster source &amp; notes</summary><p>Source reference, not a live battle. A listed lineup does not predict your current rotation.</p>'+
   ((stage.scaling||stage.rotation)?'<p>'+esc([stage.scaling,stage.rotation].filter(Boolean).join(' · '))+'</p>':'')+
   (source?L(source,'Roster source'):'')+
@@ -498,14 +739,22 @@ function rememberArea(u,id){
 function open(u,id){
  if(!byId.has(id))return;
  delete u.mapSearchOrigin;
- if(u.id!==id){u.tab=byId.get(id).referenceOnly?'pokemon':'trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.runFocus=false;u.trainerClass='all';u.itemClass='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.itemFloor='';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all';u.encounterHorde='all'}
+ if(u.id!==id){delete u.honeySite;u.tab=byId.get(id).referenceOnly?'pokemon':'trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.runFocus=false;u.trainerClass='all';u.itemClass='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.itemFloor='';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all';u.encounterHorde='all'}
  u.id=id;u.view='area';rememberArea(u,id);
+}
+function openCheckpointReference(u,target){
+ if(target.kind==='trainers'){trainer(u,target.entry.id);save();draw();return;}
+ if(resolveCompactCollectible(rs,target.key)){window.v5OpenCompactAreaObjective?.(target.key);return;}
+ const r=target.route,id=target.entry.id;
+ // Unresolved/historical records are explicitly source reviews, not exact
+ // current item cards. Do not select an arbitrary duplicate source record.
+ if((r.items||[]).filter(x=>x.id===id).length===1&&![...(r.trainers||[]),...(r.npcs||[])].some(x=>x?.id===id))window.v5OpenAreaCheckpoint?.(target.key);
 }
 function trainer(u,id){
  if(!byId.get(u.id)?.trainers.some(t=>t.id===id))return;
  Object.assign(u,{trainer:id,stage:'initial',variant:null,slot:null,view:'trainer'});
 }
-function drawItems(r,u){const results=document.querySelector('[data-ab-item-results]');if(results)results.innerHTML=itemResults(r,u)}
+function drawItems(r,u){const results=document.querySelector('[data-ab-item-results]');if(results){const open=results.querySelector('[data-ab-historical-items]')?.open;results.innerHTML=itemResults(r,u);if(open){const history=results.querySelector('[data-ab-historical-items]');if(history)history.open=true;}}}
 function drawEncounters(r,u){const results=document.querySelector('[data-ab-encounter-results]');if(results)results.innerHTML=encounterResults(r,u)}
 document.addEventListener('toggle',e=>{if(e.target.matches?.('[data-ab-run-panel]')){pstate().runFocus=e.target.open;save()}},true);
 document.addEventListener('input',e=>{
@@ -554,9 +803,10 @@ document.addEventListener('click',e=>{
  const itemButton=e.target.closest('[data-ab-item]');
  if(itemButton){
   const u=pstate(),r=byId.get(u.id),i=r?.items.find(x=>x.id===itemButton.dataset.abItem);if(!i||u.view!=='area'||u.tab!=='items')return;
-  const checks=V().routeChecksV5||{},z=A.completion(r,'items',i,checks);
+  const checks=V().routeChecksV5||{},z=A.completion(r,'items',i,checks),eligibility=itemCardState({item:i,...z});
+  if(!eligibility.canMark&&!eligibility.canUndo)return;
   try{V().routeChecksV5=A.setCompletion(r,'items',i.id,checks,!z.done);save();drawAreaProgress(r);drawItems(r,u);
-   const next=[...document.querySelectorAll('[data-ab-item]')].find(b=>b.dataset.abItem===i.id);(next||document.getElementById('ab-item-status'))?.focus({preventScroll:true});
+   const next=[...document.querySelectorAll('[data-ab-item]')].find(b=>b.dataset.abItem===i.id);(next||(i.reportedUnavailable?document.querySelector('[data-ab-historical-items] summary'):null)||document.getElementById('ab-item-status'))?.focus({preventScroll:true});
   }catch(err){alert(err.message)}return;
  }
  const b=e.target.closest('[data-ab-action]');if(!b)return;
@@ -572,14 +822,50 @@ document.addEventListener('click',e=>{
   if(mapSearch)u.mapLimit=searchLimit(u,true)+mapPageSize;else u.limit=searchLimit(u,false)+pageSize;
   drawResults();save();document.querySelectorAll(rows).item(n)?.focus();return;
  }
- if(k==='npc-item'||k==='prerequisite'){
+ if(k==='trade-reference-species'||k==='trade-reference-reward'){
+  const r=byId.get(u.id),card=b.closest('[data-ab-trade-reference]');
+  if(sub!==route||mapSearch||!r||u.view!=='area'||u.tab!=='npcs'||!card)return;
+  let args;try{args=JSON.parse(v)}catch{return}
+  if(!Array.isArray(args)||args.length!==4||!args.every(x=>typeof x==='string')||args[0]!==r.id||args[1]!==card.dataset.abTradeReference)return;
+  const hits=compactNpcReferences(rs,r,A).trades.filter(t=>t.id===args[1]);if(hits.length!==1)return;
+  const q=hits[0],npc=card.closest('[data-ab-npc]');
+  if(q.actorId?(npc?.dataset.abNpc!==q.actorId):!!npc)return;
+  if(k==='trade-reference-species'&&!['input','output'].includes(args[2])||k==='trade-reference-reward'&&args[2]!=='reward')return;
+  if(!compactTradeTarget(rs,r,A,args[1],args[2],args[3]))return;
+  if(k==='trade-reference-species')window.v5OpenRequestedSpecies?.(args[3]);else window.v5OpenCompactAreaObjective?.(args[3]);
+  return;
+ }
+ if(k==='trainer-reward'){
+  const r=byId.get(u.id);if(sub!==route||mapSearch||!r||u.view!=='trainer'||!b.closest('[data-ab-trainer-rewards]'))return;
+  let args;try{args=JSON.parse(v)}catch{return}
+  if(!Array.isArray(args)||args.length!==2||!args.every(x=>typeof x==='string')||u.trainer!==args[0])return;
+  const ts=(r.trainers||[]).filter(t=>t.id===u.trainer);if(ts.length!==1)return;
+  const hits=compactTrainerRewards(rs,r,ts[0],A,V().routeChecksV5||{}).filter(q=>q.exact&&q.key===args[1]);
+  if(hits.length===1)window.v5OpenCompactAreaObjective?.(hits[0].key);
+  return;
+ }
+ if(k==='reward-species'||k==='reward-trainer'){
+  const r=byId.get(u.id);if(sub!==route||mapSearch||!r||u.view!=='area'||u.tab!=='items'||!b.closest('[data-ab-reward-conditions]'))return;
+  let args;try{args=JSON.parse(v)}catch{return}
+  if(!Array.isArray(args)||args.length!==2||!args.every(x=>typeof x==='string')||b.closest('[data-ab-item-row]')?.dataset.abItemRow!==args[0])return;
+  const items=(r.items||[]).filter(i=>i.id===args[0]);if(items.length!==1||!compactRewardTarget(rs,r,items[0],A,regionData,p().checks||{},V().routeChecksV5||{},k,args[1]))return;
+  if(k==='reward-species')window.v5OpenRequestedSpecies?.(args[1]);
+  else window.v5OpenCompactAreaObjective?.(args[1]);
+  return;
+ }
+ if(k==='npc-item'||k==='prerequisite'||k==='reward-use'){
   const r=byId.get(u.id);if(!r||u.view!=='area')return;
   let args;try{args=JSON.parse(v)}catch{return}
   if(!Array.isArray(args)||args.length!==2||!args.every(x=>typeof x==='string'))return;
   const checks=V().routeChecksV5||{};
-  const hit=k==='npc-item'&&u.tab==='npcs'?A.npcInteractionCards(r,checks).find(n=>n.id===args[0])?.linked.find(i=>i.id===args[1]):
-   k==='prerequisite'&&u.tab==='items'?A.npcRewardPrerequisites(rs,r.id,args[0],checks).find(x=>x.key===args[1]):null;
-  if(hit)window.v5OpenAreaCheckpoint?.(hit.key);return;
+  let hits=[];
+  if(k==='npc-item'&&u.tab==='npcs'){
+   const owners=A.npcInteractionCards(r,checks).filter(n=>n.id===args[0]);
+   if(owners.length===1)hits=owners[0].linked.filter(i=>i.id===args[1]);
+  }else if(u.tab==='items'&&k==='prerequisite')hits=A.npcRewardPrerequisites(rs,r.id,args[0],checks).filter(x=>x.key===args[1]);
+  else if(u.tab==='items'&&k==='reward-use')hits=A.npcRewardUses(rs,r.id,args[0],checks).filter(x=>x.key===args[1]);
+  if(hits.length===1&&resolveCompactCollectible(rs,hits[0].key))window.v5OpenCompactAreaObjective?.(hits[0].key);
+  return;
  }
  if(k==='return-area'){
   const r=byId.get(u.id),c=r&&activeRunContext(r);if(!c||!byId.has(v)||!runReturnRows(r,c).some(x=>x.routeId===v))return;
@@ -600,12 +886,10 @@ document.addEventListener('click',e=>{
   if(k!=='run-navigation'){
    const row=c.pending.find(x=>x.key===v),target=A.checkpoint([r],v);
    if(!row||!target)return;
-   if(k==='run-reference'){
-    if(target.kind==='trainers'){trainer(u,target.entry.id);save();draw();return}
-    window.v5OpenAreaCheckpoint?.(v);return;
-   }
+   if(k==='run-reference'){if(target.key===v)openCheckpointReference(u,target);return;}
    if(row.state!=='selected'||c.blocked.has(v))return;
   }
+  if(d.area!==r.id)window.v5ClearGuideArrivalHint?.();
   d.area=r.id;
   const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
   Object.assign(atlas,{areaDestination:null,areaPending:false,wikiDestination:null,wikiPending:false,mobileFocus:false,mode:'none'});
@@ -621,7 +905,11 @@ document.addEventListener('click',e=>{
   V().ui.atlasCheckpointV5='';save();go('Adventure','Map atlas');return;
  }
  if(k==='connection-plan'){const r=byId.get(u.id);if(!r)return;const old=V().drafts.pathGraphV5||{};V().drafts.pathGraphV5={...old,manual:Array.isArray(old.manual)?old.manual:[],includeManual:old.includeManual!==false,from:'',to:V5PathGraph.key(r.region,r.name),unlocked:[],zones:old.zones||[],wikiDestination:{id:r.id,kind:'workspace'}};save();go('Adventure','Map connections');return;}
- if(k==='coverage-reference'){const r=byId.get(u.id),target=r&&A.checkpoint([r],v);if(!target||u.tab!=='coverage')return;if(target.kind==='trainers'){trainer(u,target.entry.id);save();draw();return}window.v5OpenAreaCheckpoint?.(v);return;}
+ if(k==='coverage-reference'){
+  const r=byId.get(u.id),target=r&&A.checkpoint([r],v);
+  if(!target||target.key!==v||u.view!=='area'||u.tab!=='coverage'||!evidenceRows?.get(r.id)?.issues.some(x=>x.category===target.kind&&x.id===target.entry.id))return;
+  openCheckpointReference(u,target);return;
+ }
  if(k==='advanced'){window.v5OpenAreaReference?.(u.id);return;}
  if(k==='legacy-trainer'){window.v5OpenAreaCheckpoint?.(JSON.stringify([u.id,'trainers',u.trainer]),{stage:u.stage});return;}
  if(k==='dex'){window.v5OpenRequestedSpecies?.(v,true);return;}
@@ -641,6 +929,17 @@ document.addEventListener('click',e=>{
   save();go('Adventure','Map atlas');return;}
  if(k==='search'||k==='area')u.view=k;
  if(k==='tab'&&tabs.some(t=>t[0]===v))u.tab=v;
+ if(k==='honey-site'){
+  if(u.view!=='area'||!H.isPool(byId.get(u.id)))return;
+  const site=H.resolve(rs,v),target=site&&byId.get(site.areaId);
+  if(!target||target.referenceOnly||target.region!=='Sinnoh'||target.name!==site.areaName)return;
+  open(u,target.id);u.tab='pokemon';u.honeySite=site.key;save();draw('[data-ab-honey-selected]');return;
+ }
+ if(k==='chamber-items'){
+  const context=encounterRoomContext(byId.get(u.id),browseRoutes);
+  if(u.view!=='area'||context?.child.id!==u.id||v!==u.id||!chamberItemCount(context.parent))return;
+  open(u,context.parent.id);u.tab='items';u.itemFloor=context.child.name;
+ }
  if(k==='open')open(u,v);
  if(k==='trainer')trainer(u,v);
  if(k==='appearance'){const [a,t]=JSON.parse(v);open(u,a);trainer(u,t);}
@@ -650,9 +949,73 @@ document.addEventListener('click',e=>{
 // Expose a read-only summary of the same directory used for exact compact area navigation.
 window.v5CompactAreaDirectory=()=>browseRoutes.map(({id,region,name,referenceOnly,source})=>({id,region,name,referenceOnly:referenceOnly===true,sourceURL:referenceOnly===true?source?.url:null}));
 window.v5OpenCompactArea=function(id,{fromMapSearch=false,returnFromAtlas=false}={}){
+ id=promotedAreaId(id);
  if(!byId.has(id))return false;
  const u=pstate(),origin=fromMapSearch||returnFromAtlas&&u.mapSearchOrigin===id;
  open(u,id);if(origin)u.mapSearchOrigin=id;save();go('Adventure',route);return true;
+};
+// Encounter-only and explicitly promoted location links retain exact current row focus.
+window.v5OpenCompactAreaEncounter=function(id,key){
+ id=promotedAreaId(id);
+ const r=byId.get(id);if(!r||!r.referenceOnly&&!V5Locations.isPromotedEncounterArea(r.id))return false;
+ const species=v5Data('species'),record=V5Locations.resolveEncounterReference(displayEncounterData(r),key);
+ // Revalidate the current national/import mapping, including duplicate internal IDs.
+ if(!record||[...publicAreaCache.dexIndex.values()].filter(x=>V5Locations.dexEncounterReferenceKey(x)===key).length!==1)return false;
+ const owner=state.current,u=pstate();open(u,id);
+ Object.assign(u,{tab:'pokemon',encounterQuery:record.name,encounterMethod:'',encounterDex:'all',encounterCondition:'all',encounterHorde:'all'});
+ save();go('Adventure',route);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(state.current!==owner||v5Data('species')!==species||pstate()!==u||u.id!==id||u.view!=='area'||u.tab!=='pokemon'||u.encounterQuery!==record.name)return;
+  const root=document.querySelector('[data-area-browser]'),cards=[...(root?.querySelectorAll('[data-ab-encounter-key]')||[])].filter(el=>el.dataset.abEncounterKey===key);
+  if(cards.length!==1)return;
+  const card=cards[0],details=card.querySelector('details');if(!details)return;
+  details.open=true;details.querySelector('summary')?.focus({preventScroll:true});card.scrollIntoView({block:'center'});
+ }));
+ return true;
+};
+// Source-only service or trade: open the exact compact reference, not a map
+// goal or an inferred actor. Reset only the local NPC search filter.
+window.v5OpenCompactNpcReference=function(key){
+ const hit=N.resolve(rs,key,A);if(!hit)return false;
+ const {area:r,kind,record}=hit,owner=state.current,u=pstate();
+ if(record.actorId&&!A.npcInteractionCards(r).some(n=>n.id===record.actorId&&!n.derived))return false;
+ open(u,r.id);u.tab='npcs';u.npcQuery='';save();go('Adventure',route);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(sub!==route||state.current!==owner||pstate()!==u||u.id!==r.id||u.tab!=='npcs'||u.view!=='area')return;
+  const root=document.querySelector('[data-area-browser]');if(!root)return;
+  const cards=[...root.querySelectorAll(kind==='service'?'[data-ab-service-reference]':'[data-ab-trade-reference]')].filter(el=>(kind==='service'?el.dataset.abServiceReference:el.dataset.abTradeReference)===record.id);
+  if(cards.length!==1)return;
+  const card=cards[0],npc=card.closest('[data-ab-npc]');
+  if(record.actorId?(npc?.dataset.abNpc!==record.actorId):!!npc)return;
+  if(npc)npc.open=true;
+  if(card.tagName==='DETAILS')card.open=true;
+  const focus=card.tagName==='DETAILS'?card.querySelector('summary'):card;
+  focus?.focus({preventScroll:true});card.scrollIntoView({block:'center'});
+ }));
+ return true;
+};
+// Exact Quick search entry, using existing compact cards and local UI state.
+window.v5OpenCompactAreaObjective=function(key){
+ const hit=V5CanonicalAreaRecords.resolveAreaRecord(browseRoutes,key);if(!hit)return false;
+ const {area:r,kind,record}=hit;
+ if(kind==='npcs'&&!A.npcInteractionCards(r).some(n=>n.id===record.id&&!n.derived))return false;
+ const owner=state.current,u=pstate();open(u,r.id);u.tab=kind;
+ if(kind==='trainers')trainer(u,record.id);
+ if(kind==='items')Object.assign(u,{itemQuery:record.name.slice(0,100),itemStatus:'all',itemClass:'all',itemFloor:''});
+ if(kind==='npcs')u.npcQuery=record.name.slice(0,100);
+ save();go('Adventure',route);
+ // Restore scroll runs in the next frame. Focus the exact visible card after
+ // that, and never carry a delayed focus across a profile/area/tab change.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(state.current!==owner||pstate()!==u||u.id!==r.id||u.tab!==kind||(kind==='trainers'?u.view!=='trainer'||u.trainer!==record.id:u.view!=='area'))return;
+  const root=document.querySelector('[data-area-browser]');if(!root)return;
+  const rows=kind==='npcs'?[...root.querySelectorAll('[data-ab-npc]')].filter(el=>el.dataset.abNpc===record.id):kind==='items'?[...root.querySelectorAll('[data-ab-item-row]')].filter(el=>el.dataset.abItemRow===record.id):[root.querySelector('[data-ab-title]')].filter(Boolean);
+  if(rows.length!==1)return;
+  const card=rows[0];if(kind==='npcs')card.open=true;
+  const focus=kind==='npcs'?card.querySelector('summary'):card;
+  focus?.focus({preventScroll:true});card.scrollIntoView({block:'center'});
+ }));
+ return true;
 };
 window.v5ReturnMapSearch=function(id,action='search-map'){
  if(!byId.has(id))return false;
@@ -682,7 +1045,7 @@ const style=document.createElement('style');style.textContent=`
 .ab small,.ab .ab-sub{color:var(--ab-muted);line-height:1.25}
 .ab .ab-sub{margin:0 0 6px;font-size:13px}.ab button{white-space:normal}
 .ab .ab-back{background:none;border:0;color:var(--ab-accent);padding:6px 0;min-height:40px}
-.ab .ab-back span{margin-right:5px}.ab .ab-query{display:grid;gap:6px;margin:8px 0 12px}
+.ab .ab-trainer-map-actions{display:flex;justify-content:space-between;align-items:center;gap:6px}.ab .ab-trainer-map-actions .ab-back{min-width:0;text-align:left;overflow-wrap:anywhere}.ab .ab-trainer-map-actions .ab-map-location{flex:none}.ab .ab-back span{margin-right:5px}.ab .ab-query{display:grid;gap:6px;margin:8px 0 12px}
 .ab .ab-query input,.ab .ab-query select,.ab select{width:100%;min-width:0;min-height:42px}
 .ab .ab-query label,.ab .ab-stage span{font-size:13px;color:var(--ab-muted)}
 .ab[data-map-area-search] .ab-query{grid-template-columns:minmax(0,1fr)}
@@ -707,7 +1070,7 @@ html:has(.ab[data-screen="area"]){scroll-padding-bottom:100px}.ab[data-screen="a
 .ab [data-ab-npc]>summary{cursor:pointer;min-height:40px}.ab [data-ab-npc]>summary small{display:block}.ab .ab-reward-link{border-top:1px solid var(--ab-edge);padding:7px 0;margin-top:6px}.ab [data-ab-reward-prereqs]{margin-top:7px;font-size:12px}
 .ab .ab-trainer-entry{display:flex;gap:5px;align-items:stretch}.ab .ab-trainer-entry>.ab-row{flex:1;min-width:0;width:auto}.ab .ab-trainer-progress{flex:none;max-width:86px;font-size:11px;padding:3px 6px;min-height:44px;margin:5px 0;white-space:normal}
 .ab [data-ab-encounter-row]{padding:4px 8px}.ab [data-ab-encounter-row]>.ab-row{border:0;margin:0;min-height:40px;padding:4px}.ab-encounter-details{font-size:12px;padding:4px}.ab-encounter-details small{margin-top:5px;overflow-wrap:anywhere}
-.ab .ab-item-progress{display:flex;align-items:center;justify-content:space-between;gap:6px}.ab .ab-item-progress button{flex:none;min-height:44px;font-size:12px;padding:3px 8px}.ab .ab-collected{color:var(--ab-accent);font-weight:650}
+.ab .ab-item-progress{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.ab .ab-map-location{display:inline-flex;align-items:center;min-height:44px;padding:3px 6px;font-size:12px;color:var(--ab-accent);text-decoration:underline}.ab .ab-item-progress button{flex:none;min-height:44px;font-size:12px;padding:3px 8px}.ab .ab-collected{color:var(--ab-accent);font-weight:650}
 .ab .ab-stage{display:flex;align-items:center;gap:8px;margin:4px 0}.ab .ab-stage span{flex:none}.ab .ab-stage select{min-height:38px}
 .ab .ab-team-title{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 4px}.ab .ab-team-title h3{margin:5px 0}
 .ab .ab-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ab .ab-team[data-count="1"]{grid-template-columns:minmax(0,1fr)}
@@ -724,6 +1087,7 @@ html:has(.ab[data-screen="area"]){scroll-padding-bottom:100px}.ab[data-screen="a
 .ab .ab-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:520px) and (max-height:775px){
  body:has(.ab[data-screen="trainer"])>#nav{display:none}
+ .ab[data-screen="trainer"] h2{margin:2px 0 4px}.ab[data-screen="trainer"] .ab-sub{margin-bottom:3px}.ab[data-screen="trainer"] .ab-stage{margin:2px 0}.ab[data-screen="trainer"] .ab-team-title h3{margin:2px 0}.ab[data-screen="trainer"] .ab-team{gap:4px}
  .ab .ab-slot li{min-height:17px;padding-block:1px}.ab .ab-slot button{min-height:31px}
 }
 main:has(#content>.ab[data-screen="trainer"])>.eyebrow,main:has(#content>.ab[data-screen="trainer"])>.spread,main:has(#content>.ab[data-screen="trainer"])>.flex,main:has(#content>.ab[data-screen="trainer"])>#vsub{display:none}

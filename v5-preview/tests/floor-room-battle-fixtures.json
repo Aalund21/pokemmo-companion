@@ -1,0 +1,238 @@
+[
+  {
+    "routeId": "johto:goldenrod-tunnel",
+    "room": "reviewed-battles-201",
+    "ids": [
+      "npc:johto:goldenrod-tunnel:team-rocket-grunt-5",
+      "npc:johto:goldenrod-tunnel:team-rocket-grunt-6",
+      "npc:johto:goldenrod-tunnel:team-rocket-grunt-9",
+      "npc:johto:goldenrod-tunnel:team-rocket-grunt-10"
+    ]
+  },
+  {
+    "routeId": "johto:goldenrod-tunnel",
+    "room": "reviewed-battles-202",
+    "ids": [
+      "npc:johto:goldenrod-tunnel:team-rocket-grunt-11",
+      "npc:johto:goldenrod-tunnel:team-rocket-grunt-12",
+      "npc:johto:goldenrod-tunnel:team-rocket-grunt-13"
+    ]
+  },
+  {
+    "routeId": "hoenn:mt-pyre",
+    "room": "reviewed-battles-24-22",
+    "ids": [
+      "npc:hoenn:mt-pyre:team-aqua-grunt-a",
+      "npc:hoenn:mt-pyre:team-aqua-grunt-b",
+      "npc:hoenn:mt-pyre:team-aqua-grunt-c",
+      "npc:hoenn:mt-pyre:team-aqua-grunt-d"
+    ]
+  },
+  {
+    "routeId": "kanto:rocket-warehouse",
+    "room": "reviewed-battles-1-114",
+    "ids": [
+      "npc:kanto:rocket-warehouse:team-rocket-grunt-1",
+      "npc:kanto:rocket-warehouse:team-rocket-grunt-3",
+      "npc:kanto:rocket-warehouse:team-rocket-admin-4",
+      "npc:kanto:rocket-warehouse:team-rocket-admin-5"
+    ]
+  },
+  {
+    "routeId": "sinnoh:lake-verity",
+    "room": "reviewed-battles-312",
+    "ids": [
+      "npc:sinnoh:lake-verity:galactic-grunt-1-area",
+      "npc:sinnoh:lake-verity:galactic-grunt-4-area"
+    ]
+  },
+  {
+    "routeId": "kanto:silph-co",
+    "room": "reviewed-battles-1-51",
+    "ids": [
+      "npc:kanto:silph-co:5f-team-rocket-grunt-a",
+      "npc:kanto:silph-co:5f-team-rocket-grunt-b"
+    ]
+  },
+  {
+    "routeId": "kanto:silph-co",
+    "room": "reviewed-battles-1-53",
+    "ids": [
+      "npc:kanto:silph-co:7f-team-rocket-grunt-a",
+      "npc:kanto:silph-co:7f-team-rocket-grunt-c"
+    ]
+  },
+  {
+    "routeId": "kanto:silph-co",
+    "room": "reviewed-battles-1-55",
+    "ids": [
+      "npc:kanto:silph-co:9f-team-rocket-grunt-a",
+      "npc:kanto:silph-co:9f-team-rocket-grunt-b"
+    ]
+  },
+  {
+    "routeId": "kanto:rocket-game-corner",
+    "room": "reviewed-battles-1-42",
+    "ids": [
+      "npc:kanto:rocket-game-corner:team-rocket-grunt-2",
+      "npc:kanto:rocket-game-corner:team-rocket-grunt-3"
+    ]
+  },
+  {
+    "routeId": "kanto:rocket-game-corner",
+    "room": "reviewed-battles-1-45",
+    "ids": [
+      "npc:kanto:rocket-game-corner:team-rocket-grunt-12",
+      "npc:kanto:rocket-game-corner:team-rocket-grunt-13"
+    ]
+  },
+  {
+    "routeId": "johto:goldenrod-radio-tower",
+    "room": "reviewed-battles-186",
+    "ids": [
+      "npc:johto:goldenrod-radio-tower:team-rocket-grunt-3-2f",
+      "npc:johto:goldenrod-radio-tower:team-rocket-grunt-4-2f"
+    ]
+  },
+  {
+    "routeId": "johto:goldenrod-radio-tower",
+    "room": "reviewed-battles-187",
+    "ids": [
+      "npc:johto:goldenrod-radio-tower:team-rocket-grunt-2-3f"
+    ]
+  },
+  {
+    "routeId": "johto:goldenrod-radio-tower",
+    "room": "reviewed-battles-188",
+    "ids": [
+      "npc:johto:goldenrod-radio-tower:team-rocket-grunt-1-4f",
+      "npc:johto:goldenrod-radio-tower:team-rocket-grunt-2-4f"
+    ]
+  },
+  {
+    "routeId": "sinnoh:mt-coronet",
+    "room": "reviewed-battles-209",
+    "ids": [
+      "npc:sinnoh:mt-coronet:galactic-grunt-3f-a",
+      "npc:sinnoh:mt-coronet:galactic-grunt-3f-b"
+    ]
+  },
+  {
+    "routeId": "sinnoh:mt-coronet",
+    "room": "reviewed-battles-216",
+    "ids": [
+      "npc:sinnoh:mt-coronet:galactic-grunt-1f-summit-tunnel-a",
+      "npc:sinnoh:mt-coronet:galactic-grunt-1f-summit-tunnel-b",
+      "npc:sinnoh:mt-coronet:galactic-grunt-1f-summit-tunnel-c"
+    ]
+  },
+  {
+    "routeId": "johto:team-rocket-hq",
+    "room": "reviewed-battles-247",
+    "ids": [
+      "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-a",
+      "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-b",
+      "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-c",
+      "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-d",
+      "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-e",
+      "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-f",
+      "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-g",
+      "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-h",
+      "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-i",
+      "npc:johto:team-rocket-hq:b1f-team-rocket-grunt-j"
+    ]
+  },
+  {
+    "routeId": "johto:team-rocket-hq",
+    "room": "reviewed-battles-248",
+    "ids": [
+      "npc:johto:team-rocket-hq:b2f-team-rocket-grunt-a",
+      "npc:johto:team-rocket-hq:b2f-team-rocket-grunt-b",
+      "npc:johto:team-rocket-hq:b2f-team-rocket-grunt-c"
+    ]
+  },
+  {
+    "routeId": "johto:team-rocket-hq",
+    "room": "reviewed-battles-249",
+    "ids": [
+      "npc:johto:team-rocket-hq:b3f-team-rocket-grunt-a",
+      "npc:johto:team-rocket-hq:b3f-team-rocket-grunt-b"
+    ]
+  },
+  {
+    "routeId": "hoenn:aqua-hideout",
+    "room": "reviewed-battles-24-23",
+    "ids": [
+      "npc:hoenn:aqua-hideout:team-aqua-grunt-1"
+    ]
+  },
+  {
+    "routeId": "hoenn:aqua-hideout",
+    "room": "reviewed-battles-24-24",
+    "ids": [
+      "npc:hoenn:aqua-hideout:team-aqua-grunt-2",
+      "npc:hoenn:aqua-hideout:team-aqua-grunt-3",
+      "npc:hoenn:aqua-hideout:team-aqua-grunt-4",
+      "npc:hoenn:aqua-hideout:team-aqua-grunt-6"
+    ]
+  },
+  {
+    "routeId": "hoenn:aqua-hideout",
+    "room": "reviewed-battles-24-25",
+    "ids": [
+      "npc:hoenn:aqua-hideout:team-aqua-grunt-5",
+      "npc:hoenn:aqua-hideout:team-aqua-grunt-7",
+      "npc:hoenn:aqua-hideout:team-aqua-grunt-8"
+    ]
+  },
+  {
+    "routeId": "hoenn:magma-hideout",
+    "room": "reviewed-battles-24-86",
+    "ids": [
+      "npc:hoenn:magma-hideout:team-magma-grunt-1",
+      "npc:hoenn:magma-hideout:team-magma-grunt-6"
+    ]
+  },
+  {
+    "routeId": "hoenn:magma-hideout",
+    "room": "reviewed-battles-24-88",
+    "ids": [
+      "npc:hoenn:magma-hideout:team-magma-grunt-7",
+      "npc:hoenn:magma-hideout:team-magma-grunt-8",
+      "npc:hoenn:magma-hideout:team-magma-grunt-9",
+      "npc:hoenn:magma-hideout:team-magma-grunt-10"
+    ]
+  },
+  {
+    "routeId": "hoenn:magma-hideout",
+    "room": "reviewed-battles-24-89",
+    "ids": [
+      "npc:hoenn:magma-hideout:team-magma-grunt-11",
+      "npc:hoenn:magma-hideout:team-magma-grunt-12"
+    ]
+  },
+  {
+    "routeId": "hoenn:magma-hideout",
+    "room": "reviewed-battles-24-90",
+    "ids": [
+      "npc:hoenn:magma-hideout:team-magma-grunt-13"
+    ]
+  },
+  {
+    "routeId": "hoenn:magma-hideout",
+    "room": "reviewed-battles-24-91",
+    "ids": [
+      "npc:hoenn:magma-hideout:team-magma-grunt-14",
+      "npc:hoenn:magma-hideout:team-magma-grunt-15",
+      "npc:hoenn:magma-hideout:team-magma-grunt-16"
+    ]
+  },
+  {
+    "routeId": "hoenn:seafloor-cavern",
+    "room": "reviewed-battles-24-28",
+    "ids": [
+      "npc:hoenn:seafloor-cavern:team-aqua-grunt-1",
+      "npc:hoenn:seafloor-cavern:team-aqua-grunt-2"
+    ]
+  }
+]
