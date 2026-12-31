@@ -518,6 +518,33 @@
   const g=referenceGroup(directory,r.section);
   return g?.name===r.group&&g.ids.includes(r.section)&&directory.groups[r.group].filter(id=>String(id)===r.section).length===1?r.section:null;
  }
+ // Some moving actors aren't in the currently reviewed room. Reuse only
+ // the exact existing release-bound sprite identity from a known scene.
+ // This is an appearance strip, never a map marker or a walking target.
+ const regionalMovingStoryScenes=Object.freeze({
+  'sinnoh:eterna-city|eterna-jupiter-entrance-reference':{
+   section:'220',group:'Spear Pillar',label:'Spear Pillar · section 220',key:'o4',script:7,graphics:123,x:29,z:32,name:'Commander Jupiter',source:'https://pokemmo.shoutwiki.com/wiki/Spear_Pillar',note:'Look for Commander Jupiter upstairs'
+  },
+  'sinnoh:distortion-world|distortion-cyrus':{
+   section:'308',group:'Galactic HQ',referenceArea:'Team Galactic HQ',label:'Galactic HQ · 4F',key:'o0',script:1,graphics:120,x:8,z:8,name:'Cyrus',source:'https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/',note:'Look for Cyrus on the lower platform after the boulder puzzle'
+  }
+ });
+ async function regionalMovingStoryAppearance({client,region,release,directory,id,targets,signal,matcher=root.V5MapNpcCard?.guideRoomMatch}){
+  const goal=targets?.goal,room=matcher?.(goal);
+  if(region!=='CPUE'||directory?.unit!==32||targets?.lookupOnly||targets?.roomRelease!==release||!validRelease(release)||!room?.roomOnly||guideRoomSection(directory,goal,matcher)!==id||signal?.aborted)return null;
+  const spec=regionalMovingStoryScenes[room.routeId+'|'+room.id],members=spec&&directory.groups?.[spec.group];
+  if(!spec||!Array.isArray(members)||directory.names[spec.section]!==spec.label||members.filter(x=>String(x)===spec.section).length!==1||referenceGroup(directory,spec.section)?.name!==spec.group)return null;
+  try{
+   const p=await client.section(region,spec.section,release,signal),s=p?.section;
+   if(signal?.aborted||p?.region!==region||p.sectionId!==spec.section||s?.complete_terrain!==true||!Array.isArray(s.markers)||!Array.isArray(s.cells))return null;
+   const hits=s.markers.filter(m=>m?.key===spec.key),m=hits[0];
+   if(hits.length!==1||m.type!=='object'||m.role!=='Native object — role unverified'||m.script!==spec.script||m.graphics!==spec.graphics||m.x!==spec.x||m.z!==spec.z||m.referenceCandidate!==true||m.referenceTrainer!==true||m.referenceKind!=='interaction'||m.referenceArea!==(spec.referenceArea||spec.group)||m.referenceLabel!==spec.name||m.referenceSource!==spec.source||!s.cells.some(c=>m.x>=c.x*32&&m.x<(c.x+(c.w||1))*32&&m.z>=c.z*32&&m.z<(c.z+(c.h||1))*32))return null;
+   const appearance=p.facingSprites?.[region]?.[m.graphics]?.[m.nativeInitialFacing]||p.sprites?.[region]?.[m.graphics];
+   if(!imageUrl(appearance?.src)||![appearance.w,appearance.h].every(n=>Number.isFinite(n)&&n>0&&n<=128))return null;
+   return {src:appearance.src,name:spec.name,note:spec.note+' · exact position unverified'};
+  }catch{return null}
+ }
+
  function sharedSinnohSceneScope(directory,region,section,markers,match=root.V5MapNpcCard?.sharedSinnohScene,roomMatcher=root.V5MapNpcCard?.guideRoomMatch){
   if(directory?.unit!==32)return null;
   const hit=match?.(region,section,markers);
@@ -2102,7 +2129,7 @@
    note.textContent='Native terrain reference. Movement and access still need in-game verification.';
    redraw();
   }
-  function render(id,p,prior,entry){
+  function render(id,p,prior,entry,movingAppearance=null){
    const s=p.section,unit=directory.unit===1?1:32,b=s.bounds;
    if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[2]<=b[0]||b[3]<=b[1])throw Error('Invalid area bounds');
    const [x,z,x1,z1]=b,w=(x1-x)*unit,h=(z1-z)*unit;if(w>100000||h>100000)throw Error('Area bounds too large');
@@ -2426,8 +2453,11 @@
      const button=el('button',roomBattle.trainers.length===1?'View battle reference':'View battle references',appearanceStrip);button.type='button';button.dataset.guideRoomBattleCard='';button.style.flex='none';appearanceStrip.prepend(button);
      button.onclick=()=>void npc.open(roomBattle.cardArea,{type:'guide-room-battle',sectionId:id,room:roomBattle.room,objective:roomBattle.raw});
     }
+    if(movingAppearance&&!guideTargets.lookupOnly){
+     const sprite=el('img','',appearanceStrip);sprite.src=movingAppearance.src;sprite.alt=movingAppearance.name+' · original map appearance';sprite.dataset.guideSceneAppearance='';sprite.style.cssText='object-fit:contain;width:30px;height:38px;flex:none;image-rendering:pixelated';
+    }
     if(appearanceStrip.children.length){
-     const text=el('small',roomBattle?'Source-listed battle context · position unverified':visitScene?'Source-listed encounter context · no walking position':(sharedWithoutImage||individualWithoutImage||pairedWithoutImage)?'Original encounter · appearance unavailable':temporaryCount?'Temporary story NPCs · original scene positions, current position unverified':'Original appearance examples · position unverified',appearanceStrip);text.style.cssText='font-size:11px;line-height:1.2;min-width:0';
+     const text=el('small',movingAppearance?movingAppearance.note:roomBattle?'Source-listed battle context · position unverified':visitScene?'Source-listed encounter context · no walking position':(sharedWithoutImage||individualWithoutImage||pairedWithoutImage)?'Original encounter · appearance unavailable':temporaryCount?'Temporary story NPCs · original scene positions, current position unverified':'Original appearance examples · position unverified',appearanceStrip);text.style.cssText='font-size:11px;line-height:1.2;min-width:0';
      appearanceStrip.hidden=false;view.dataset.scenePreview='';
      // Reserve only the actual visible strip/floor/status space in the
      // embedded Guide, including a short phone viewport. Do not clip it.
@@ -2454,9 +2484,11 @@
    if(overview){regionCamera={component:overview.component,camera:{...scene.camera}};overview.stream?.dispose()}
    setStatus('Loading '+presentLabel(id)+'…');
    try{
-    const p=await withDeadline(controller.signal,35000,signal=>client.section(region,id,release,signal));
+    const moving=doc.body?.classList.contains('guide-embed')&&guideTargets&&!guideTargets.lookupOnly
+     ?withDeadline(controller.signal,3500,signal=>regionalMovingStoryAppearance({client,region,release,directory,id,targets:guideTargets,signal})).catch(()=>null):Promise.resolve(null);
+    const [p,movingAppearance]=await Promise.all([withDeadline(controller.signal,35000,signal=>client.section(region,id,release,signal)),moving]);
     if(closed||serial!==generation)return;
-    render(id,p,prior,entry);
+    render(id,p,prior,entry,movingAppearance);
     if(prior)history.pop();
     else if(remember&&before&&before.id!==id){history.push(before);if(history.length>64)history.shift()}
     selected=id;back.hidden=!history.length;
@@ -2486,6 +2518,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

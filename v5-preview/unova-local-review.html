@@ -293,6 +293,11 @@ async function loadGuideTargets(region,area,signal){
    const exitContext=await resolveExitPrior();
    return {directExit:true,...(prior&&gate.unovaDirectDeparture(area,exit,priorKey,ref,prior)?{gateDeparture:prior,hasPrior:true}:{}),...(exitContext||{})};
   }
+  if(q.has('advisoryGateDeparture')){
+   if(!ordinaryDeparture||q.getAll('advisoryGateDeparture').length!==1||q.get('advisoryGateDeparture')!=='1'||area!=='Castelia Gate'||exit!=='Route 4'||ref.area!=='Castelia City'||ref.requestedArea!==area||ref.routeId!=='unova:castelia-city'||exitPriorKey!==JSON.stringify([ref.routeId,'trainers','npc:unova:castelia-city:rival-bianca'])||departureArea)return null;
+   const prior=card.guideObjectiveDescriptor(ref,exitPriorKey);
+   return prior?.roomOnly===true&&prior.id==='castelia-bianca-gate'&&prior.section==='51'?{exitPrior:prior,hasPrior:true,advisoryGateDeparture:true}:null;
+  }
   if(ordinaryDeparture)return await resolveExitPrior();
   if(departure){
    const prior=card.guideObjectiveDescriptor(ref,priorKey);
@@ -1018,6 +1023,16 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  function reviewedGuideDirect(catalog,from,to){return window.V5GuideArrivalReferences?.reviewedGuideDirect(catalog,from,to)||null;}
  function guideExitMarks(a,v){
   if(!guideLayer||v?.kind!=='native')return [];
+  if(guideQuery?.has('advisoryGateDeparture')){
+   if(!guideTargets?.advisoryGateDeparture||guideFrom!=='Castelia Gate'||guideTo!=='Route 4'||catalog.version!=='v122'||a?.name!==guideFrom||v.zone!==51||window.V5MapNpcCard?.unovaGuideRoomIndex?.(guideTargets.exitPrior,a.views,catalog.version)!==a.views.indexOf(v))return [];
+   const gates=catalog.areas.filter(x=>x.name===guideFrom),destinations=catalog.areas.filter(x=>x.name===guideTo);
+   if(gates.length!==1||gates[0]!==a||destinations.length!==1)return [];
+   const b=destinations[0],views=b.views.filter(x=>x.kind==='native'&&x.zone===326&&x.matrix==='0');
+   if(views.length!==1)return [];
+   const pair=meshPortalPair(a,v,views[0],b);
+   const strict=(m,view)=>m&&!m.referenceMapOnly&&m.reciprocal!==false&&(!m.requires||Array.isArray(m.requires)&&!m.requires.length)&&[m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5)&&view.cells.some(c=>m.x>=c.x&&m.x<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size)&&view.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length===1;
+   return pair?.[0]?.key==='51:1'&&pair[1]?.key==='326:1'&&strict(pair[0],v)&&strict(pair[1],views[0])?[pair[0]]:[];
+  }
   if(window.V5GuideArrivalReferences?.unovaDirectHandoff(guideFrom,guideTo)){
    const direct=guideTargets?.directExit&&reviewedGuideDirect(catalog,guideFrom,guideTo);
    return direct&&direct.first.area===a&&direct.first.v===v?[direct.first.m]:[];
@@ -1272,7 +1287,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
      return r?.area===sources[0]&&r.area.views[r.index]===v&&back.key===m.arrivalKey&&back.arrivalKey===m.key&&
        m.destination.arrival[0]===back.x&&m.destination.arrival[1]===back.y&&back.destination.arrival[0]===m.x&&back.destination.arrival[1]===m.y;
     });
-    if(hits.length===1)pairs.push({area:a,i:t.index,v:next,marker:hits[0]});
+    if(hits.length===1){
+     if(from==='Castelia Gate'&&(a.name!=='Route 4'||v.zone!==51||m.key!=='51:1'||next.zone!==326||next.matrix!=='0'||hits[0].key!=='326:1'))continue;
+     pairs.push({area:a,i:t.index,v:next,marker:hits[0]});
+    }
    }
    return pairs.length===1?pairs[0]:null;
   };
@@ -1362,7 +1380,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    return 'Next doorway: '+(guideRoom(approachRoom.nextArea,approachRoom.next)||approachRoom.nextArea.name+' · '+approachRoom.next.label)+'. Tap the doorway when reached. '+(walk?'Reference walking segment; actual traversal unverified.':'Exact walking segment unavailable.');
   }
   const navArrival=navigationArrival(area);
-  if(navArrival?.v===v&&!approachRoom?.exit&&!guideGoalMarker(area,v)){
+  const arrivalGoal=navArrival?.v===v?guideGoalMarker(area,v):null;
+  // Keep a distinct, source-proven entrance visible if no actual mesh
+  // segment connects it to the next objective. It is not player location.
+  if(navArrival?.v===v&&!approachRoom?.exit&&(!arrivalGoal||arrivalGoal.key!==navArrival.marker.key&&!meshSegment(v,navArrival.marker,arrivalGoal))){
    const m=navArrival.marker,pin=el('div','',guideLayer);pin.dataset.guideNavigationArrival='';
    pin.setAttribute('role','img');pin.setAttribute('aria-label','Original-map arrival from '+guideTargets.navigationArrival+'; exact destination path unavailable');
    pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
@@ -1422,6 +1443,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   }
   const hits=guideApproach?approachMarks(area,v):guideExitMarks(area,v);
   if(hits.length!==1)return;
+  if(guideTargets?.advisoryGateDeparture){
+   const m=hits[0],pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideAdvisoryGateDeparture='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original gate exit towards Route 4; current access and walking route unverified');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+   return 'After Bianca, use the gate exit towards Route 4. Current access and exact walking route are unverified.';
+  }
   const m=hits[0],exitApproach=approachRoom&&approachRoom.v===approach?.to.v?approachRoom.entry:null;
   // For a route departure, a known previous room changes the approach. Do
   // not reuse the generic outside-lab line after a different doorway.
