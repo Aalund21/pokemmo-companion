@@ -772,6 +772,27 @@ function guideMapStepLocation(route,target){
  if(route.region==='Unova'&&target.handoff&&!target.advisoryHandoff&&!target.travelHandoff)return null;
  const goal=guideMapStepKey(route,target);return goal?{area:route.name,goal,crossArea:false}:null;
 }
+// A completed step may use a separately named original map. Resolve the
+// same exact cross-area target that was displayed for that recorded step;
+// do not substitute a preceding display row, a nearest room or an arbitrary
+// route. Callers supply only guideMapProgressContext's last completed key.
+function guideMapPriorLocation(route,key){
+ if(!route?.id||typeof key!=='string'||key.length>1000)return null;
+ let parts;try{parts=JSON.parse(key)}catch{return null}
+ if(!Array.isArray(parts)||parts.length!==3||parts[0]!==route.id||typeof parts[2]!=='string'||!parts[2]||!['guide-action','trainers','items'].includes(parts[1]))return null;
+ const kind=parts[1]==='guide-action'?'guide':parts[1];
+ const location=guideMapStepLocation(route,{keys:[key],action:{kind,key}});
+ return location?.crossArea===true?location:null;
+}
+// An ordinary Unova departure may start inside a separately named
+// building, but never use a different canonical route as a guessed origin.
+function guideMapDeparturePriorLocation(route,key){
+ if(route?.region!=='Unova')return null;
+ const loc=guideMapPriorLocation(route,key);
+ if(!loc||loc.area===route.name)return null;
+ const parts=JSON.parse(loc.goal);
+ return parts[0]===route.id?loc:null;
+}
 function storyGuideStatus(run,route,history,now=Date.now()){
  const visit=storyGuideVisit(run,route,now),candidates=storyCandidates(route);
  return candidates.map(x=>{
@@ -1983,5 +2004,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapArrivalReference,guideMapStepLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapArrivalReference,guideMapStepLocation,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

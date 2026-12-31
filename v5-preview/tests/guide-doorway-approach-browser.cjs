@@ -20,6 +20,17 @@ function giantArea(){
  cave.referenceWalks=require('../beta-map-catalog.cjs').referenceWalks(mesh,{...cave,origin:[0,0]},new Set(['231:0']));
  assert.equal(cave.referenceWalks.length,1);return {name:'Giant Chasm',views:[v(230,'Outdoor map',[giantDoor]),cave]};
 }
+// Theatre prior room and its exact original door identity; this fixture
+// has synthetic coordinates and no live game/collision claim.
+const theaterRef=read('Musical Theater','Unova'),nimbasaRef=read('Nimbasa City','Unova'),theaterPrior=JSON.stringify([nimbasaRef.routeId,'items','prop']);
+function theaterDeparture(bad=false,overlap=false){
+ const toTown={key:'77:0',type:'warp',conditional:bad,footprint:[3,1],arrivalKey:'62:6',x:5.5/32,y:10.5/32,destination:{name:'Nimbasa City',zone:62,matrix:'0',arrival:[10.5/32,10.5/32]}};
+ const toRoom={key:'62:6',type:'warp',conditional:false,footprint:[1,1],arrivalKey:'77:0',x:10.5/32,y:10.5/32,destination:{name:'Musical Theater',zone:77,arrival:[5.5/32,10.5/32]}};
+ const exit={key:'nimbasa-route5',type:'adjacent',walkable:true,conditional:false,x:20.5/32,y:5.5/32,arrivalKey:'route5-nimbasa',destination:{name:'Route 5',zone:320,matrix:'0',arrival:[1.5/32,5.5/32]}};
+ const back={key:'route5-nimbasa',type:'adjacent',walkable:true,conditional:false,x:1.5/32,y:5.5/32,arrivalKey:'nimbasa-route5',destination:{name:'Nimbasa City',zone:62,matrix:'0',arrival:[20.5/32,5.5/32]}};
+ const view=(zone,label,matrix,markers)=>({zone,label,matrix,kind:'native',w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers});
+ return {version:'v122',release,areas:[{name:'Nimbasa City',views:[view(62,'Outdoor map','0',[toRoom,exit])]},{name:'Musical Theater',views:[view(77,'Section 77',null,[toTown,...(overlap?[{...toTown,key:'other-overlapping-door',x:4.5/32,footprint:[2,1]}]:[])])]},{name:'Route 5',views:[view(320,'Outdoor map','0',[back])]}],regional:[]};
+}
 const billRef=read('Route 25','Kanto'),billKey=JSON.stringify([billRef.routeId,'rooms','bill-ticket']),bill=Q.guideObjectiveDescriptor(billRef,billKey),billOutside='9_9',middle='9_10';
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 const bDoor=(key,x,z,target,arrival)=>({key,x,z,target,arrival,type:'warp',status:'linked',footprint:[1,1]});
@@ -35,6 +46,13 @@ const labRecord=L.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section==='422
 const labDir={unit:32,names:{418:'Sandgem Town',422:'Sandgem Town · Pokémon Research Lab'},groups:{'Sandgem Town':[418,422]}};
 const labRoom=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h,image:'terrain'}],markers}};
 const labSections={'418':labRoom([5,26,6,27],[bDoor('w2',168,842,422,[7,15])]),'422':labRoom([0,0,1,1],[bDoor('w0',7,15,418,[168,842]),labActor])};
+// Same canonical town, physically separate original building groups. Door
+// geometry here is synthetic; canonical prior and Bicycle actor are real
+// source identities, not a claim about exact current game walking tiles.
+const eternaRef=read('Eterna City','Sinnoh'),eternaAlias=read('T.G. Eterna Building','Sinnoh'),eternaPrior=JSON.stringify([eternaRef.routeId,'trainers','npc:sinnoh:eterna-city:commander-jupiter']),eternaGoal=JSON.stringify([eternaRef.routeId,'items','bike']);
+const bike=L.regionalMarkerAnnotation('CPUE','71',L.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section==='71'&&r.key==='o0'));
+const eternaDir={unit:32,names:{72:'T.G. Eterna Building · 1F',65:'Eterna City',71:'Cycle Shop · section 71'},groups:{'T.G. Eterna Building':['72'],'Eterna City':['65'],'Cycle Shop':['71']}};
+const eternaSections=badAlias=>({'72':labRoom([0,0,1,1],[bDoor('w0',7,15,65,[305,530])]),'65':labRoom([9,16,10,17],[bDoor('w0',305,530,72,[7,15]),{...bDoor('w1',310,539,71,[5,9]),conditional:badAlias}]),'71':labRoom([0,0,1,1],[bDoor('w0',5,9,65,[310,539]),bike])});
 const johtoFrom=read('New Bark Town','Johto'),johtoRef=read('Route 29','Johto'),johtoGoal=JSON.stringify([johtoRef.routeId,'items','east-potion']),johtoArrival=JSON.stringify([johtoFrom.routeId,'exits','handoff:'+johtoRef.routeId]);
 const johtoRaw=L.regionalRecords.find(r=>r.code==='IPKE'&&r.section==='33'&&r.id==='east-potion'),johtoItem=L.regionalMarkerAnnotation('IPKE','33',{...johtoRaw,nativeItemName:johtoRaw.name});
 const johtoDir={unit:32,names:{900:'New Bark Town',33:'Route 29'},groups:{'New Bark Town':[900],'Route 29':[33]}};
@@ -60,22 +78,24 @@ function fixture(bad=false){
 (async()=>{
  const browser=await chromium.launch();
  try{for(const width of [390,1280]){
-  const page=await browser.newPage({viewport:{width,height:844}}),errors=[];let bad=false;page.on('pageerror',e=>errors.push(e.message));
+  const page=await browser.newPage({viewport:{width,height:844}}),errors=[];let bad=false,eternaMode=false,theaterMode=false,aliasUnavailable=false,theaterOverlap=false;page.on('pageerror',e=>errors.push(e.message));
   await page.route(base+'/**',r=>{const u=new URL(r.request().url());
    if(u.pathname==='/host')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><iframe style="width:100%;height:700px;border:0"></iframe>'});
+   if(u.pathname==='/api/unova-map/v122/npc-references'&&theaterMode){if(u.searchParams.get('area')==='Musical Theater'&&aliasUnavailable)return r.fulfill({status:404,body:'not found'});return r.fulfill({json:u.searchParams.get('area')==='Musical Theater'?theaterRef:nimbasaRef});}
    if(u.pathname==='/api/unova-map/v122/npc-references')return r.fulfill({json:u.searchParams.get('area')==='Route 1'?routeRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:ref});
+   if(u.pathname==='/api/map-npc-references'&&eternaMode){if(u.searchParams.get('area')==='T.G. Eterna Building'&&aliasUnavailable)return r.fulfill({status:404,body:'not found'});return r.fulfill({json:u.searchParams.get('area')==='T.G. Eterna Building'?eternaAlias:eternaRef});}
    if(u.pathname==='/api/map-npc-references')return r.fulfill({json:u.searchParams.get('area')==='New Bark Town'?johtoFrom:u.searchParams.get('area')==='Route 29'?johtoRef:u.searchParams.get('area')==='Sandgem Town'?labRef:billRef});
    if(u.pathname==='/api/incremental-map/v1/current/BPRE')return r.fulfill({json:{schema:1,region:'BPRE',release,payload:billDir}});
-   if(u.pathname==='/api/incremental-map/v1/current/CPUE')return r.fulfill({json:{schema:1,region:'CPUE',release,payload:labDir}});
+   if(u.pathname==='/api/incremental-map/v1/current/CPUE')return r.fulfill({json:{schema:1,region:'CPUE',release,payload:eternaMode?eternaDir:labDir}});
    if(u.pathname==='/api/incremental-map/v1/current/IPKE')return r.fulfill({json:{schema:1,region:'IPKE',release,payload:johtoDir}});
    if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['BPRE','CPUE','IPKE']}});
    const jSection=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/([0-9]+)$/);
    if(jSection&&johtoSections(bad)[jSection[1]])return r.fulfill({json:{schema:1,region:'IPKE',release,sectionId:jSection[1],payload:{region:'IPKE',sectionId:jSection[1],section:johtoSections(bad)[jSection[1]],images:{terrain:png},sprites:{}}}});
    const labSection=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/CPUE\/sections\/([0-9]+)$/);
-   if(labSection&&labSections[labSection[1]])return r.fulfill({json:{schema:1,region:'CPUE',release,sectionId:labSection[1],payload:{region:'CPUE',sectionId:labSection[1],section:labSections[labSection[1]],images:{terrain:png},sprites:{}}}});
+   if(labSection&&(eternaMode?eternaSections(bad):labSections)[labSection[1]])return r.fulfill({json:{schema:1,region:'CPUE',release,sectionId:labSection[1],payload:{region:'CPUE',sectionId:labSection[1],section:(eternaMode?eternaSections(bad):labSections)[labSection[1]],images:{terrain:png},sprites:{}}}});
    const section=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/BPRE\/sections\/([A-Za-z0-9_]+)$/);
    if(section&&billSections[section[1]])return r.fulfill({json:{schema:1,region:'BPRE',release,sectionId:section[1],payload:{region:'BPRE',sectionId:section[1],section:billSections[section[1]],images:{terrain:png},sprites:{BPRE:{[bill.appearanceGraphics]:{src:png,w:16,h:24}}}}}});
-   if(/\/api\/unova-map\/(current|v122)\/catalog$/.test(u.pathname))return r.fulfill({json:fixture(bad)});
+   if(/\/api\/unova-map\/(current|v122)\/catalog$/.test(u.pathname))return r.fulfill({json:theaterMode?theaterDeparture(bad,theaterOverlap):fixture(bad)});
    if(u.pathname==='/api/unova-map/current/release')return r.fulfill({json:{release}});
    if(/\/api\/unova-map\/(current|v122)\/image\//.test(u.pathname))return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="green"/></svg>'});
    if(/^\/(?:unova-local-review\.html|[\w.-]+\.js)$/.test(u.pathname)){const f=path.join(__dirname,'..',u.pathname.slice(1));if(fs.existsSync(f))return r.fulfill({contentType:u.pathname.endsWith('.js')?'text/javascript':'text/html',body:fs.readFileSync(f)});}
@@ -117,6 +137,22 @@ function fixture(bad=false){
   f=page.frameLocator('iframe');await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Pokémon Research Lab/);assert.equal(await f.locator('[data-guide-reference-path]').count(),0);
   await f.locator('[data-native-exit]').click();await f.locator('[data-guide-objective-pin]:not([data-guide-doorway-approach])').waitFor();assert.equal(await f.locator('[data-guide-reference-path],[data-guide-doorway-approach]').count(),0);
   console.log(width,'Sinnoh exterior doorway retained; moving lab actor has no false walking line');
+  eternaMode=true;
+  const openEterna=async(explicitAlias=false)=>{await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Sinnoh',area:'Eterna City',guide:'1',goal:eternaGoal,fromGoal:eternaPrior,hasPrior:'1',...(explicitAlias?{originArea:'T.G. Eterna Building'}:{})}));return page.frameLocator('iframe')};
+  f=await openEterna();await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/section 65|Eterna City/);assert.equal(await f.locator('[data-guide-reference-path]').count(),0);
+  await f.locator('[data-native-exit]').click();await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Cycle Shop/);await f.locator('[data-guide-reference-path]').waitFor();
+  await f.locator('[data-native-exit]').last().click();await f.locator('[data-guide-objective-pin]:not([data-guide-doorway-approach])').waitFor();
+  f=await openEterna(true);await f.locator('[data-guide-doorway-approach]').waitFor();await f.locator('[data-native-exit]').click();await f.locator('[data-guide-doorway-approach]').waitFor();await f.locator('[data-guide-reference-path]').waitFor();
+  aliasUnavailable=true;for(const explicit of [false,true]){f=await openEterna(explicit);await f.locator('[data-guide-objective-pin]').waitFor();assert.equal(await f.locator('[data-guide-doorway-approach],[data-guide-reference-path]').count(),0);}aliasUnavailable=false;
+  bad=true;f=await openEterna();await f.locator('[data-guide-objective-pin]').waitFor();assert.equal(await f.locator('[data-guide-doorway-approach],[data-guide-reference-path]').count(),0);bad=false;eternaMode=false;
+  console.log(width,'Eterna completed Jupiter alias entrance → town → Cycle Shop, no guessed upper floor; stale alias/gated door fail closed');
+  theaterMode=true;
+  const openTheaterExit=async()=>{await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Unova',area:'Nimbasa City',guide:'1',nextExit:'Route 5',departureGoal:theaterPrior,departureArea:'Musical Theater',hasPrior:'1'}));return page.frameLocator('iframe')};
+  f=await openTheaterExit();await f.locator('[data-guide-doorway-approach]').waitFor();assert.equal(await f.locator('#guideReferenceCorridor').count(),0);assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Nimbasa City/);
+  await f.locator('[data-connection-pin="77:0"]').click();await f.locator('[data-connection-pin="nimbasa-route5"]').waitFor();assert.equal(await f.locator('[data-guide-doorway-approach]').count(),0);
+  aliasUnavailable=true;f=await openTheaterExit();await f.locator('[data-connection-pin="nimbasa-route5"]').waitFor();assert.equal(await f.locator('[data-guide-doorway-approach]').count(),0);aliasUnavailable=false;
+  bad=true;f=await openTheaterExit();await f.locator('[data-connection-pin="nimbasa-route5"]').waitFor();assert.equal(await f.locator('[data-guide-doorway-approach]').count(),0);bad=false;theaterOverlap=true;f=await openTheaterExit();await f.locator('[data-connection-pin="nimbasa-route5"]').waitFor();assert.equal(await f.locator('[data-guide-doorway-approach]').count(),0);theaterOverlap=false;theaterMode=false;
+  console.log(width,'Musical Theater completed prior → reviewed wide reciprocal entrance → Nimbasa exit; failed alias and conditional door rejected');
   await page.goto(base+'/host');
   const arriveJohto=async()=>{await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Johto',area:'Route 29',guide:'1',goal:johtoGoal,arrivalFrom:'New Bark Town',arrivalGoal:johtoArrival,navigationArrival:'1'}));return page.frameLocator('iframe')};
   f=await arriveJohto();await f.locator('[data-guide-objective-pin]').waitFor();await f.locator('[data-guide-navigation-arrival]').waitFor();const walk=f.locator('[data-guide-reference-path]'),line=walk.locator('polyline').last();await line.waitFor({state:'attached'});assert.match(await walk.getAttribute('aria-label'),/documented arrival from New Bark Town/);assert.ok(await line.evaluate(e=>e.getTotalLength()>0&&Number(getComputedStyle(e).strokeWidth.replace('px',''))>0));

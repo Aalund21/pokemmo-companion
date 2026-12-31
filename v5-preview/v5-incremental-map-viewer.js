@@ -1300,28 +1300,55 @@
   if(goal.kind==='exits'&&(!prior||targets.exitRelease!==release||!goal.directHandoff||goal.referenceMapOnly))return null;
   const group=referenceGroup(directory,to);
   const gated=g=>/League|Silph Co\.|Rocket Hideout|Ice Path|Solaceon Ruins|Victory Road|Distortion World/i.test(g.name);
-  if(!group||areaResolver(goal.region,group.name)!==goal.area||gated(group))return null;
+  // Cycle Shop is an independently named physical group, not a general
+  // Eterna alias. Only the exact prior Jupiter entrance reference and
+  // canonical source-listed Bicycle objective may use this scoped bridge.
+  const cycleShop=region==='CPUE'&&goal.region==='Sinnoh'&&goal.area==='Eterna City'&&goal.kind==='items'&&goal.id==='bike'&&to==='71'&&goal.key==='o0'&&goal.script===1&&goal.expected==='interaction'&&group?.name==='Cycle Shop'&&directory.names[to]==='Cycle Shop · section 71'&&
+   prior?.kind==='rooms'&&prior.id==='eterna-jupiter-entrance-reference'&&prior.section==='72'&&prior.group==='T.G. Eterna Building'&&prior.area==='Eterna City'&&prior.region==='Sinnoh';
+  if(!group||(!cycleShop&&areaResolver(goal.region,group.name)!==goal.area)||gated(group))return null;
   if(goal.kind==='rooms'&&guideRoomSection(directory,goal,roomMatcher)!==to)return null;
-  const origin=targets.originArea;
+  const origin=targets.originArea,canonicalOrigin=targets.originCanonicalArea||origin;
   let sourceGroup=group;
-  if(origin&&origin!==goal.area){
-   const groups=Object.keys(directory.groups||{}).filter(k=>areaResolver(goal.region,k)===origin);
+  if(!prior&&origin&&origin!==goal.area){
+   const groups=Object.keys(directory.groups||{}).filter(k=>areaResolver(goal.region,k)===canonicalOrigin);
    if(groups.length!==1||!directory.groups[groups[0]]?.length)return null;
    sourceGroup={name:groups[0],ids:[...new Set(directory.groups[groups[0]].map(String).filter(id=>validId(id)&&own(directory.names,id)))]};
    if(sourceGroup.ids.some(id=>referenceGroup(directory,id)?.name!==sourceGroup.name))return null;
    if(gated(sourceGroup))return null;
   }
-  if(prior&&(prior.area!==(origin||goal.area)||prior.region!==goal.region||!sourceGroup.ids.includes(prior.section)||prior.kind==='rooms'&&guideRoomSection(directory,prior,roomMatcher)!==prior.section))return null;
+  if(prior){
+   const priorGroup=referenceGroup(directory,prior.section),canonicalSource=canonicalOrigin||goal.area;
+   if(prior.area!==canonicalSource||prior.region!==goal.region||!priorGroup||areaResolver(goal.region,priorGroup.name)!==canonicalSource||gated(priorGroup)||prior.kind==='rooms'&&guideRoomSection(directory,prior,roomMatcher)!==prior.section)return null;
+   // An alias reference must resolve to its exact physical group unless the
+   // origin was the canonical area name itself.
+   if(origin&&origin!==canonicalSource&&origin!==priorGroup.name)return null;
+   // The prior area's exact recorded original group (rather than an assumed
+   // unique outdoor group) starts the route.
+   sourceGroup=priorGroup;
+  }
   if(!prior&&targets.hasPrior&&!origin)return null;
   const bases=sourceGroup.ids.filter(id=>id!==to&&directory.names[id]===sourceGroup.name),from=prior?.section||(bases.length===1?bases[0]:null);
   if(!from||from===to||!sourceGroup.ids.includes(from))return null;
-  const nodes=[...new Set([...sourceGroup.ids,...group.ids])];
+  // The exact canonical outdoor group may be distinct from both buildings.
+  // Include only its unambiguous original members and keep the existing
+  // bounded reciprocal search; never infer a connector from alias names.
+  let transit=[];
+  if(sourceGroup.name!==group.name&&(!canonicalOrigin||canonicalOrigin===goal.area)&&own(directory.groups||{},goal.area)){
+   const raw=directory.groups[goal.area];
+   if(!Array.isArray(raw)||!raw.length)return null;
+   const ids=[...new Set(raw.map(String))];
+   if(ids.some(i=>!validId(i)||!own(directory.names,i)||referenceGroup(directory,i)?.name!==goal.area))return null;
+   if(gated({name:goal.area}))return null;
+   transit=ids;
+  }
+  const nodes=[...new Set([...sourceGroup.ids,...transit,...group.ids])];
   try{
    const sections=new Map();
    const load=async id=>{const p=await client.section(region,id,release,signal),v=p.section;if(v?.complete_terrain!==true||!Array.isArray(v.markers))return false;sections.set(id,v);return true};
    if(!(await Promise.all([load(from),load(to)])).every(Boolean)||signal?.aborted)return null;
    const first=prior&&prior.kind!=='rooms'?matcher(prior,from,sections.get(from).markers):null,last=goal.kind!=='rooms'?matcher(goal,to,sections.get(to).markers):null;
    if(prior&&prior.kind!=='rooms'&&!first||goal.kind!=='rooms'&&!last||goal.kind==='exits'&&(!unconditionalGuideDoor(last)||!warpHitBox(last,sections.get(to),directory.names,unit)))return null;
+   if(cycleShop&&(!last||last.type!=='object'||last.referenceGift!==true||last.referenceLabel!=='Cycle shop owner'||last.graphics!==15||markerReferenceArea(goal.region,to,group,directory.names[to],last,directory)!==goal.area))return null;
    const edge=(a,b)=>reciprocalGuideDoors(sections.get(a),sections.get(b),a,b,directory,unit);
    const direct=edge(from,to);
    let chain=direct?[{from,to,pair:direct}]:null;

@@ -253,9 +253,9 @@ async function loadGuideTargets(region,area,signal){
  const departure=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&q.get('hasPrior')==='1'&&
   ['fromGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&gate?.unovaHandoff(area,exit)&&card?.parseGuideObjective?.(priorKey);
  const openingScene=guideEmbed&&!locationLookup&&region==='Unova'&&area==='Nuvema Town'&&q.get('storyScene')==='nuvema-opening'&&q.get('room')==='bedroom'&&
-  ['region','area','storyScene','room'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','nextExit','approach','arrivalFrom','arrivalGoal','departureGoal','originArea'].some(k=>q.has(k));
- const exitPriorKey=q.get('departureGoal'),ordinaryDeparture=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('fromGoal')&&q.get('hasPrior')==='1'&&
-  ['departureGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','approach','room','originArea'].some(k=>q.has(k))&&exit?.length>0&&exit.length<=100&&card?.parseGuideObjective?.(exitPriorKey);
+  ['region','area','storyScene','room'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','nextExit','approach','arrivalFrom','arrivalGoal','departureGoal','departureArea','originArea'].some(k=>q.has(k));
+ const exitPriorKey=q.get('departureGoal'),departureArea=q.get('departureArea'),ordinaryDeparture=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('fromGoal')&&q.get('hasPrior')==='1'&&
+  ['departureGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','approach','room','originArea'].some(k=>q.has(k))&&(!q.has('departureArea')||q.getAll('departureArea').length===1&&departureArea?.length>0&&departureArea.length<=160&&departureArea!==area)&&exit?.length>0&&exit.length<=100&&card?.parseGuideObjective?.(exitPriorKey);
  if(!(guideEmbed||locationLookup)||q.get('region')!==region||q.get('area')!==area||(!openingScene&&!directExit&&!departure&&!ordinaryDeparture&&!card?.parseGuideObjective?.(goal)))return null;
  try{
   const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area}):'/api/map-npc-references?'+new URLSearchParams({region,area});
@@ -267,16 +267,33 @@ async function loadGuideTargets(region,area,signal){
    const actors=['npc:unova:nuvema-town:bianca-first','npc:unova:nuvema-town:cheren-first'].map(id=>card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',id])));
    return actors.every(d=>d?.region==='Unova'&&d.area===area&&d.section==='391'&&d.expected==='interaction')?{openingScene:actors}:null;
   }
+  const resolveExitPrior=async()=>{
+   if(!ordinaryDeparture)return null;
+   if(!departureArea){const exitPrior=card.guideObjectiveDescriptor(ref,exitPriorKey);return exitPrior?{exitPrior,hasPrior:true}:null;}
+   // Only a reviewed alias of the same canonical route can start this
+   // departure. A separate neighboring route or failed catalog cannot
+   // move the Guide backwards from the player's last completed action.
+   const key=card.parseGuideObjective(exitPriorKey);
+   const aliasAllowed=key?.[0]===ref.routeId&&(
+    departureArea==='Castelia Gate'&&ref.routeId==='unova:castelia-city'&&key[1]==='trainers'&&key[2]==='npc:unova:castelia-city:rival-bianca'||
+    departureArea==='Musical Theater'&&ref.routeId==='unova:nimbasa-city'&&key[1]==='items'&&['prop','echo'].includes(key[2])||
+    departureArea==='Guidance Chamber'&&ref.routeId==='unova:mistralton-cave'&&key[1]==='items'&&['revive','dusk','rare','carbos','great-guidance'].includes(key[2]));
+   if(!aliasAllowed)return null;
+   try{
+    const p=await fetch('/api/unova-map/v122/npc-references?'+new URLSearchParams({area:departureArea}),{credentials:'same-origin',redirect:'error',signal});
+    if(!p.ok)return null;const alias=await readHostedCatalog(p);
+    if(alias.region!==region||alias.area!==ref.area||alias.requestedArea!==departureArea||alias.routeId!==ref.routeId)return null;
+    const exitPrior=card.guideObjectiveDescriptor(alias,exitPriorKey);
+    return exitPrior&&exitPrior.region===region&&exitPrior.area===ref.area?{exitPrior,hasPrior:true,originArea:departureArea,originCanonicalArea:ref.area}:null;
+   }catch{return null;}
+  };
   if(directExit){
    if(!gate.unovaDirectExit(area,exit,ref))return null;
    const prior=departure?card.guideObjectiveDescriptor(ref,priorKey):null;
-   const exitPrior=ordinaryDeparture?card.guideObjectiveDescriptor(ref,exitPriorKey):null;
-   return {directExit:true,...(prior&&gate.unovaDirectDeparture(area,exit,priorKey,ref,prior)?{gateDeparture:prior,hasPrior:true}:{}),...(exitPrior?{exitPrior,hasPrior:true}:{})};
+   const exitContext=await resolveExitPrior();
+   return {directExit:true,...(prior&&gate.unovaDirectDeparture(area,exit,priorKey,ref,prior)?{gateDeparture:prior,hasPrior:true}:{}),...(exitContext||{})};
   }
-  if(ordinaryDeparture){
-   const exitPrior=card.guideObjectiveDescriptor(ref,exitPriorKey);
-   return exitPrior?{exitPrior,hasPrior:true}:null;
-  }
+  if(ordinaryDeparture)return await resolveExitPrior();
   if(departure){
    const prior=card.guideObjectiveDescriptor(ref,priorKey);
    return gate.unovaGateDeparture(area,exit,priorKey,ref,prior)?{gateDeparture:prior,hasPrior:true}:null;
@@ -301,10 +318,30 @@ async function loadGuideTargets(region,area,signal){
     const r=await fetch(sourceEndpoint,{credentials:'same-origin',redirect:'error',signal});
     if(r.ok){const previous=await readHostedCatalog(r);
      if(previous.region===region&&(previous.area===originArea||previous.requestedArea===originArea)){
-      targets.originArea=originArea;targets.prior=card.guideObjectiveDescriptor(previous,priorKey)||null;
+      const prior=card.guideObjectiveDescriptor(previous,priorKey)||null;
+      if(!priorKey||prior){
+       targets.originArea=originArea;targets.prior=prior;
+       if(prior&&prior.area===previous.area&&prior.region===region)targets.originCanonicalArea=previous.area;
+      }else targets.prior=null;
+     }else if(priorKey)targets.prior=null;
+    }else if(priorKey)targets.prior=null;
+   }catch{if(priorKey)targets.prior=null;/* The source map may not be available. */}
+  }
+  // The prior Jupiter checkpoint is stored under Eterna City, while its
+  // reviewed original entrance room exists only in the separately named T.G.
+  // Eterna Building reference. Preserve this exact prior for the subsequent
+  // Bicycle step; do not claim the missing upper floor or the post-battle tile.
+  if(guideEmbed&&!targets.prior&&region==='Sinnoh'&&area==='Eterna City'&&ref.routeId==='sinnoh:eterna-city'&&ref.region===region&&ref.area===area&&q.get('hasPrior')==='1'&&['region','area','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','nextExit','room'].some(k=>q.has(k))&&
+   goal===JSON.stringify(['sinnoh:eterna-city','items','bike'])&&priorKey===JSON.stringify(['sinnoh:eterna-city','trainers','npc:sinnoh:eterna-city:commander-jupiter'])){
+   try{
+    const p=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'T.G. Eterna Building'}),{credentials:'same-origin',redirect:'error',signal});
+    if(p.ok){const alias=await readHostedCatalog(p);
+     if(alias.region===region&&alias.area===area&&alias.requestedArea==='T.G. Eterna Building'&&alias.routeId===ref.routeId&&alias.mapReferenceAlias===true){
+      const prior=card.guideObjectiveDescriptor(alias,priorKey);
+      if(prior?.kind==='rooms'&&prior.id==='eterna-jupiter-entrance-reference'&&prior.section==='72'&&prior.group==='T.G. Eterna Building')targets.prior=prior;
      }
     }
-   }catch{/* The source map may not be available. */}
+   }catch{/* Prior entrance remains unknown if the alias is unavailable. */}
   }
   // Map-only first-visit Museum references are scoped to the exact canonical
   // Guide target/prior. A direct Wiki lookup, a conflicting parameter or
@@ -1170,10 +1207,28 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   return meshSegment(v,window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.prior,v.zone,v.markers||[]),goal);
  }
  function meshPortalPair(a,from,to,b=a){
-  const valid=(m,v,target,destination)=>m.type==='warp'&&!m.conditional&&!m.oneWay&&m.destination?.name===destination.name&&m.destination.zone===target.zone&&(m.destination.matrix??null)===(target.matrix??null)&&typeof m.arrivalKey==='string'&&(!m.footprint||m.footprint[0]===1&&m.footprint[1]===1)&&Array.isArray(m.destination.arrival)&&v.markers.filter(x=>x.key===m.key).length===1&&!!resolveConnection(m);
+  // The reviewed theater entrance is a three-tile horizontal aperture.
+  // Keep every other multi-tile candidate rejected; exact reciprocal
+  // anchors, unique keys and coverage of the entire aperture are required.
+  const footprintOK=(m,v,target,source,destination)=>{
+   if(!m.footprint)return true;
+   if(!Array.isArray(m.footprint)||m.footprint.length!==2)return false;
+   if(m.footprint[0]===1&&m.footprint[1]===1)return true;
+   const theater=(source.name==='Musical Theater'&&v.zone===77&&m.key==='77:0'&&destination.name==='Nimbasa City'&&target.zone===62&&m.arrivalKey==='62:6')||
+    (source.name==='Nimbasa City'&&v.zone===62&&m.key==='62:6'&&destination.name==='Musical Theater'&&target.zone===77&&m.arrivalKey==='77:0');
+   if(!theater||m.footprint[0]!==3||m.footprint[1]!==1||![m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5))return false;
+   const covered=i=>v.cells?.some(c=>m.x+i/32>=c.x&&m.x+i/32<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size);
+   const overlaps=n=>{
+    if(n===m||n.type!=='warp'||![n.x,n.y].every(Number.isFinite))return false;
+    const f=Array.isArray(n.footprint)&&n.footprint.length===2&&n.footprint.every(k=>Number.isSafeInteger(k)&&k>0&&k<=32)?n.footprint:[1,1];
+    return n.x<m.x+3/32&&n.x+f[0]/32>m.x&&n.y<m.y+1/32&&n.y+f[1]/32>m.y;
+   };
+   return [0,1,2].every(covered)&&!v.markers.some(overlaps);
+  };
+  const valid=(m,v,target,source,destination)=>m.type==='warp'&&!m.conditional&&!m.oneWay&&m.destination?.name===destination.name&&m.destination.zone===target.zone&&(m.destination.matrix??null)===(target.matrix??null)&&typeof m.arrivalKey==='string'&&footprintOK(m,v,target,source,destination)&&Array.isArray(m.destination.arrival)&&v.markers.filter(x=>x.key===m.key).length===1&&!!resolveConnection(m);
   const pairs=[];
-  for(const door of from.markers.filter(m=>valid(m,from,to,b))){
-   const hits=to.markers.filter(m=>valid(m,to,from,a)&&m.key===door.arrivalKey&&m.arrivalKey===door.key&&m.x===door.destination.arrival[0]&&m.y===door.destination.arrival[1]&&m.destination.arrival[0]===door.x&&m.destination.arrival[1]===door.y);
+  for(const door of from.markers.filter(m=>valid(m,from,to,a,b))){
+   const hits=to.markers.filter(m=>valid(m,to,from,b,a)&&m.key===door.arrivalKey&&m.arrivalKey===door.key&&m.x===door.destination.arrival[0]&&m.y===door.destination.arrival[1]&&m.destination.arrival[0]===door.x&&m.destination.arrival[1]===door.y);
    if(hits.length===1)pairs.push([door,hits[0]]);
   }
   if(pairs.length!==1)return null;

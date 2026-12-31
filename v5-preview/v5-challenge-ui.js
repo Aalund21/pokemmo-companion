@@ -714,8 +714,16 @@ function activeGuide(r,run,o,ctx,q,g){
   // as a first arrival through the documented room entrance.
   if(hasPrior)mapQuery.set('hasPrior','1');
   const leaguePrior=target?.leagueEvent?.kind==='victory'?V5LeagueAttempts.guideReferencePrior(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent):null;
-  const mapPrior=target?.leagueEvent?.kind==='victory'&&['hoenn:ever-grande-city','kanto:indigo-plateau','sinnoh:pokemon-league'].includes(r.id)?leaguePrior:prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
-  if(mapPrior){mapQuery.set('fromGoal',mapPrior);mapQuery.set('hasPrior','1');}
+  const leagueScoped=target?.leagueEvent?.kind==='victory'&&['hoenn:ever-grande-city','kanto:indigo-plateau','sinnoh:pokemon-league'].includes(r.id);
+  const mappedPriorScene=!leagueScoped&&prior.length===1?C.guideMapPriorLocation(r,prior[0]):null;
+  const mapPrior=leagueScoped?leaguePrior:prior.length===1?(mappedPriorScene?.goal||C.guideMapObjectiveKey(r,prior[0])):null;
+  if(mapPrior){
+   mapQuery.set('fromGoal',mapPrior);mapQuery.set('hasPrior','1');
+   // The source is the prior completed scene's physical map, not the
+   // current logical Guide area. If both objectives use the same alias,
+   // resolve both against that one map instead of falling back to town.
+   if(mappedPriorScene){if(mappedPriorScene.area===mapLocation.area)mapQuery.delete('originArea');else mapQuery.set('originArea',mappedPriorScene.area);}
+  }
   if(!mapPrior&&!mapLocation.crossArea&&target?.leagueEvent?.kind==='victory'&&V5LeagueAttempts.guideReferenceEntry(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent))mapQuery.set('leagueEntry','1');
   if(!mapPrior&&!mapLocation.crossArea){
    const arrival=C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r));
@@ -740,8 +748,8 @@ function activeGuide(r,run,o,ctx,q,g){
   const departure=C.guideMapDepartureReference(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys);
   if(departure){mapQuery.set('fromGoal',departure);mapQuery.set('hasPrior','1');}
   else if(!target.travelHandoff&&prior.length===1){
-   const origin=C.guideMapObjectiveKey(r,prior[0]);
-   if(origin){mapQuery.set('departureGoal',origin);mapQuery.set('hasPrior','1');}
+   const scene=C.guideMapDeparturePriorLocation(r,prior[0]),origin=scene?.goal||C.guideMapObjectiveKey(r,prior[0]);
+   if(origin){mapQuery.set('departureGoal',origin);mapQuery.set('hasPrior','1');if(scene)mapQuery.set('departureArea',scene.area);}
   }
  }
  const url='./unova-local-review.html?'+mapQuery;
