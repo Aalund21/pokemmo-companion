@@ -36,6 +36,7 @@ const {chromium}=require('playwright');
     });
     await page.goto('http://fixture.local/');
     await page.addScriptTag({path:path.join(__dirname,'../v5-native-map-landmark-data.js')});
+    await page.addScriptTag({path:path.join(__dirname,'../v5-map-story-reference-data.js')});
     await page.addScriptTag({path:path.join(__dirname,'../v5-map-npc-card.js')});
     await page.evaluate(()=>{globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json())});
     const card=page.getByRole('dialog',{name:'NPC card'});

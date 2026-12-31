@@ -4,17 +4,20 @@ const engine=process.env.V5_WORLD_TEST_ENGINE||'chromium';
 const password='synthetic-world-feed-test-password',username='beta',alphaChannel='123456789012345678',swarmChannel='123456789012345679',alphaWebhook='123456789012345680',swarmWebhook='123456789012345681',alphaId='123456789012345682',swarmId='123456789012345683';
 const secondAlphaId='123456789012345686';
 const secondSwarmId='123456789012345684',pastSwarmId='123456789012345685';
-let reads=0;
+// A Discord message's timestamp is its creation time, not its retrieval time.
+// Keep messages immutable even if the server cache expires during a long browser run.
+const messageEpoch=Date.now();
+let reads=0,clockOffset=0;
 const discordConfig={token:'synthetic-only',shareMessageLinks:true,publicPhenomena:true,guild:'123456789012345677',pairs:[{kind:'alpha',channel:alphaChannel,webhook:alphaWebhook},{kind:'swarm',channel:swarmChannel,webhook:swarmWebhook}]};
 async function discordFetch(url){
  reads++;
  if(url==='https://alpha.pokemmotools.org/'){
   const card=(type,species,area,age)=>'<article class="pheno-card"><p class="swarm-card-region">'+type+' Pheno</p><span data-pokemon="'+species+'"></span><span data-location="'+area+'"></span><p data-timedelta="'+age+'"></p><a href="/pheno-list?location='+encodeURIComponent(area)+'&amp;type='+type+'">Details</a></article>';
-  return new Response('<article id="pheno-section"><div class="pheno-grid">'+card('Dust','Drilbur','Wellspring Cave',52)+card('Grass','Emolga','Lostlorn Forest',90)+'</div></article>',{headers:{'Content-Type':'text/html'}});
+  return new Response('<article id="pheno-section"><div class="pheno-grid">'+card('Dust','Drilbur','Wellspring Cave',52)+card('Grass','Emolga','Lostlorn Forest',90)+'</div></article>',{headers:{'Content-Type':'text/html','Date':new Date().toUTCString()}});
  }
  const alpha=url.includes('/'+alphaChannel+'/'),swarm=url.includes('/'+swarmChannel+'/');
  assert.ok(alpha||swarm,'unexpected synthetic provider endpoint');
- const at=Date.now(),expiry=Math.floor((at+3600000)/1000);
+ const at=messageEpoch,expiry=Math.floor((at+3600000)/1000);
  const message={id:alpha?alphaId:swarmId,channel_id:alpha?alphaChannel:swarmChannel,webhook_id:alpha?alphaWebhook:swarmWebhook,timestamp:new Date(at-60000).toISOString(),embeds:[{title:alpha?'Alpha Ariados':'Lucario Swarm',description:alpha?'**Region:** Johto\n**Location:** Ilex Forest (From Goldenrod)\n**HMs Required:** None required\n**Despawns approximately:** <t:'+expiry+':R>':'**Region:** Sinnoh\n**Location:** Iron Island\n**HMs Required:** None required\n**Despawns approximately:** <t:'+expiry+':R>'}]};
  // Exercise the format observed in production, not the old embed-only fixture.
  const {title,description}=message.embeds[0];
@@ -211,6 +214,12 @@ async function run(page,origin){
  assert.equal(await secondSwarm.locator('.discord-completed').count(),0);
  assert.equal(await pastSwarm.isVisible(),false);
  assert.match(await coverage.textContent(),/1 open estimated window · 0 uncertain or stale · 2 past or completed/);
+ // Force a real provider re-read before reloading. The same report identity
+ // must retain completion even after the reader cache has expired.
+ const beforeExpiry=reads;
+ clockOffset+=121000;
+ await page.evaluate(async()=>{const response=await fetch('/api/discord-world-feed',{cache:'no-store'});if(!response.ok)throw Error('Synthetic refresh failed');await response.json()});
+ assert.ok(reads>beforeExpiry,'server cache was refreshed');
  await page.reload({waitUntil:'domcontentloaded',timeout:60000});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready',null,{timeout:60000});
  await page.evaluate(()=>go('World','Sightings'));await page.locator('[data-discord-refresh]').click();
  await swarm.waitFor();
@@ -232,7 +241,7 @@ async function run(page,origin){
  assert.match(await coverage.textContent(),/2 open estimated windows · 0 uncertain or stale · 1 past or completed/);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
 }
-(async()=>{const server=createServer({password,username,discordConfig,discordFetch});let browser;try{
+(async()=>{const server=createServer({password,username,discordConfig,discordFetch,now:()=>Date.now()+clockOffset});let browser;try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const origin='http://127.0.0.1:'+server.address().port;
  assert.equal((await fetch(origin+'/api/discord-world-feed')).status,401);
