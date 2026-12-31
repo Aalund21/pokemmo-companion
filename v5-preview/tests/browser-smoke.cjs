@@ -193,11 +193,25 @@ async function areaIndexConnectionsWorkflow(page){
  await route.getByRole('button',{name:'South: Vermilion City',exact:true}).click();
  await page.getByRole('heading',{name:'Area workspace · Kanto · Vermilion City',exact:true}).waitFor();
  assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),progress);
- const gap=await page.evaluate(()=>V5RouteTools.connections(V5Routes).edges.find(e=>!e.to));
- if(gap){const area=await page.evaluate(id=>V5Routes.find(r=>r.id===id).name,gap.from);await query(area);
- const row=neighbors(gap.from);await row.locator('summary').click();
- assert.ok((await row.innerText()).includes(gap.name+' · '+gap.status));
- assert.equal(await row.locator('[data-library-adjacent-open]').evaluateAll((buttons,name)=>buttons.filter(b=>b.textContent.trim()===name||b.textContent.trim().endsWith(': '+name)).length,gap.name),0);}
+ // A source-only gap uses separate name/status labels; a named interior
+ // has a map-reference link instead, but neither is an ordinary travel edge.
+ const gaps=await page.evaluate(()=>{
+  const edges=V5RouteTools.connections(V5Routes).edges.filter(e=>!e.to);
+  return [edges.find(e=>!V5MapInteriorReferences.connectionInteriorReference(e)),edges.find(e=>V5MapInteriorReferences.connectionInteriorReference(e))].filter(Boolean).map(e=>({...e,interior:V5MapInteriorReferences.connectionMapLink(e,location.protocol)}));
+ });
+ assert.ok(gaps.length>=1,'unresolved map references still present');
+ for(const gap of gaps){const area=await page.evaluate(id=>V5Routes.find(r=>r.id===id).name,gap.from);await query(area);
+  const row=neighbors(gap.from);await row.locator('summary').click();
+  assert.ok((await row.innerText()).includes(gap.name),gap.name);
+  if(gap.interior){
+   const link=row.locator('[data-library-interior-map="'+gap.interior.entrySection+'"]');
+   assert.equal(await link.count(),1,gap.name);
+   assert.equal(await link.getAttribute('href'),gap.interior.href);
+   assert.match(await row.innerText(),/Reference only · access unverified/);
+  }else assert.ok((await row.innerText()).includes(gap.status),gap.status);
+  assert.equal(await row.locator('[data-library-adjacent-open]').evaluateAll((buttons,name)=>buttons.filter(b=>b.textContent.trim()===name||b.textContent.trim().endsWith(': '+name)).length,gap.name),0);
+  assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),progress);
+ }
  await query('');
 }
 async function recoveredFloorMapsWorkflow(page){
