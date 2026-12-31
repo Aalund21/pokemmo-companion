@@ -1925,13 +1925,20 @@
   'Johto|Sprout Tower|handoff:johto:violet-city':{section:'156',exit:'110',kind:'items',id:'flash',key:'o3',script:3},
   'Johto|Burned Tower|handoff:johto:ecruteak-city':{section:'217',exit:'7',kind:'npcs',id:'interaction:johto:burned-tower:beasts-scene',count:3},
   'Hoenn|Granite Cave|handoff:hoenn:route-106':{section:'24_10',exit:'24_7',kind:'items',id:'steel-wing',key:'object0',script:'unresolved'},
-  'Hoenn|Cave of Origin|handoff:hoenn:sootopolis-city':{section:'24_42',exit:'24_37',kind:'npcs',id:'interaction:hoenn:cave-of-origin:wallace-sky-pillar',key:'object0',script:'unresolved'}
+  'Hoenn|Cave of Origin|handoff:hoenn:sootopolis-city':{section:'24_42',exit:'24_37',kind:'npcs',id:'interaction:hoenn:cave-of-origin:wallace-sky-pillar',key:'object0',script:'unresolved'},
+  'Kanto|Pokémon Mansion|handoff:kanto:cinnabar-island':{section:'1_62',exit:'1_59',kind:'items',id:'secret-key-14',key:'object5',script:'unresolved',expected:'item'},
+  'Kanto|Silph Co.|handoff:kanto:saffron-city':{section:'1_57',exit:'1_47',alternates:[{kind:'items',id:'11f-master-ball',key:'object0',script:'unresolved'},{kind:'trainers',id:'npc:kanto:silph-co:11f-boss-giovanni',key:'object2',script:'unresolved'}]},
+  'Kanto|S.S. Anne|handoff:kanto:vermilion-city':{section:'1_11',exit:'1_4',kind:'items',id:'hm-cut-12',key:'object0',script:'unresolved'},
+  'Hoenn|Aqua Hideout|handoff:hoenn:lilycove-city':{section:'24_25',exit:'24_23',kind:'trainers',id:'npc:hoenn:aqua-hideout:aqua-admin-matt-9',key:'object0',script:'unresolved'},
+  'Johto|Team Rocket HQ|handoff:johto:mahogany-town':{section:'248',exit:'247',kind:'items',id:'b2f-hm-whirlpool',key:'o0',script:0}
  });
  function regionalDepartureOriginSpec(region,release,directory,targets){
-  const g=targets?.goal,p=targets?.prior,spec=g&&regionalDepartureOriginSpecs[g.region+'|'+g.area+'|'+g.id];
-  if(!spec||codes[g.region]!==region||!validRelease(release)||targets.exitRelease!==release||g.kind!=='exits'||g.directHandoff!==true||g.section!==spec.exit||targets.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.leagueEntry||targets.portalJourney||targets.arrivalJourney||targets.entranceJourney||targets.priorDropArrival||!p||p.region!==g.region||p.area!==g.area||p.section!==spec.section||p.kind!==spec.kind||p.id!==spec.id||p.expected!=='interaction'||targets.originArea&&targets.originArea!==g.area||targets.originCanonicalArea&&targets.originCanonicalArea!==g.area)return null;
+  const g=targets?.goal,p=targets?.prior,base=g&&regionalDepartureOriginSpecs[g.region+'|'+g.area+'|'+g.id];
+  const choice=base?.alternates?.find(x=>x.kind===p?.kind&&x.id===p?.id);
+  const spec=base?.alternates?(choice?{...base,...choice}:null):base;
+  if(!spec||codes[g.region]!==region||!validRelease(release)||targets.exitRelease!==release||g.kind!=='exits'||g.directHandoff!==true||g.section!==spec.exit||targets.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.leagueEntry||targets.portalJourney||targets.arrivalJourney||targets.entranceJourney||targets.priorDropArrival||!p||p.region!==g.region||p.area!==g.area||p.section!==spec.section||p.kind!==spec.kind||p.id!==spec.id||p.expected!==(spec.expected||'interaction')||targets.originArea&&targets.originArea!==g.area||targets.originCanonicalArea&&targets.originCanonicalArea!==g.area)return null;
   const a=referenceGroup(directory,p.section),b=referenceGroup(directory,g.section);
-  if(!a||!b||a.name!==g.area||b.name!==g.area||!a.ids.includes(g.section)||!b.ids.includes(p.section)||new Set(a.ids).size!==a.ids.length||directory.groups[a.name].filter(x=>String(x)===p.section).length!==1)return null;
+  if(!a||!b||a.name!==g.area||b.name!==g.area||!a.ids.includes(g.section)||!b.ids.includes(p.section)||directory.groups[a.name].filter(x=>String(x)===p.section).length!==1||directory.groups[a.name].filter(x=>String(x)===g.section).length!==1)return null;
   if(spec.count?(!Array.isArray(p.sharedMembers)||p.sharedMembers.length!==spec.count||p.region!=='Johto'):p.key!==spec.key||p.script!==spec.script)return null;
   return spec;
  }
@@ -1967,20 +1974,29 @@
    source:'https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/',
    note:'Original containment scene · defeat Saturn, then use the release switch; no separate catches.',
    switchKey:'b3',switchId:'interaction:sinnoh:team-galactic-hq:release-switch',
-   actors:[['o1',13,153,14,4,'Azelf (containment machine)','interaction:sinnoh:team-galactic-hq:captive-azelf'],['o2',12,152,2,4,'Mesprit (containment machine)','interaction:sinnoh:team-galactic-hq:captive-mesprit'],['o3',11,151,8,10,'Uxie (containment machine)','interaction:sinnoh:team-galactic-hq:captive-uxie']]}
+   actors:[['o1',13,153,14,4,'Azelf (containment machine)','interaction:sinnoh:team-galactic-hq:captive-azelf'],['o2',12,152,2,4,'Mesprit (containment machine)','interaction:sinnoh:team-galactic-hq:captive-mesprit'],['o3',11,151,8,10,'Uxie (containment machine)','interaction:sinnoh:team-galactic-hq:captive-uxie']]},
+  '0_7':{region:'Hoenn',unit:1,group:'Sootopolis City',label:'Sootopolis City',area:'Sootopolis City',
+   source:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html',
+   note:'Original Maxie and Archie resolution after Rayquaza; Wallace’s Waterfall gift is a separate step.',
+   earlyId:'interaction:hoenn:sootopolis-city:steven-origin',earlyNote:'Original Steven approach before entering the Cave of Origin; current position unverified.',
+   actors:[['object6','unresolved',134,20,36,'Steven (Cave of Origin)','interaction:hoenn:sootopolis-city:steven-origin'],['object15','unresolved',196,29,33,'Maxie (legendary resolution)','interaction:hoenn:sootopolis-city:maxie-resolution'],['object16','unresolved',195,31,33,'Archie (legendary resolution)','interaction:hoenn:sootopolis-city:archie-resolution']]},
+  '14_10':{region:'Hoenn',unit:1,group:'Mossdeep City',area:'Mossdeep City',
+   source:'https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/',
+   note:'Original Space Center scene · Steven joins the battle against Team Magma. Current positions and battle tiles unverified.',
+   actors:[['object3','unresolved',134,1,8,'Steven (Space Center)','interaction:hoenn:mossdeep-city:steven-space-center'],['object7','unresolved',119,0,8,'Tabitha (Space Center)','interaction:hoenn:mossdeep-city:tabitha-space-center'],['object8','unresolved',196,1,9,'Maxie (Space Center)','interaction:hoenn:mossdeep-city:maxie-space-center']]}
  });
  function regionalDialogueSceneActors(directory,regionName,id,section,d,matcher=root.V5MapNpcCard?.guideObjectiveMarker,placements=root.V5MapNpcCard?.temporaryStoryActorPlacements){
   const spec=regionalDialogueSpecs[id],g=referenceGroup(directory,id);
-  if(regionName!=='Sinnoh'||directory.unit!==32||!spec||directory.names[id]!==spec.label||g?.name!==spec.group||directory.groups[spec.group].filter(n=>String(n)===id).length!==1||section?.complete_terrain!==true||!Array.isArray(section.markers)||!matcher||!placements)return null;
+  if(!spec||regionName!==(spec.region||'Sinnoh')||directory.unit!==(spec.unit||32)||spec.label&&directory.names[id]!==spec.label||g?.name!==spec.group||directory.groups[spec.group].filter(n=>String(n)===id).length!==1||section?.complete_terrain!==true||!Array.isArray(section.markers)||!matcher||!placements)return null;
   const hits=spec.actors.map(([key,script,graphics,x,z,label,npcId])=>{
-   const m=matcher({section:id,key,script,expected:'interaction',id:npcId,kind:'npcs',area:spec.area,region:'Sinnoh'},id,section.markers);
+   const m=matcher({section:id,key,script,expected:'interaction',id:npcId,kind:'npcs',area:spec.area,region:regionName},id,section.markers);
    return m&&m.type==='object'&&m.graphics===graphics&&m.x===x&&m.z===z&&m.referenceLabel===label&&m.referenceSource===spec.source&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceNpc===true?m:null;
   });
-  const all=hits.filter(Boolean);
-  if(all.length!==spec.actors.length||placements(all,section,'Sinnoh',32).length!==all.length)return {all,active:[],note:''};
-  const selected=d?.region==='Sinnoh'&&d.area===spec.area&&d.section===id&&d.kind==='npcs'&&d.expected==='interaction'?matcher(d,id,section.markers):null;
-  const active=spec.switchId?d?.id===spec.switchId&&d.key===spec.switchKey&&d.script===10&&selected?.type==='background'&&selected.x===8&&selected.z===5&&selected.referenceSource===spec.source:all.includes(selected)&&spec.actors.some(([key,script,,,,,npcId])=>d.id===npcId&&d.key===key&&d.script===script);
-  return {all,active:active?all:[],note:active?spec.note:''};
+  const all=hits.filter(Boolean),phase=spec.earlyId?(d?.id===spec.earlyId?hits.slice(0,1):hits.slice(1)):hits;
+  if(!phase.every(Boolean)||placements(phase,section,regionName,directory.unit).length!==phase.length)return {all,active:[],note:''};
+  const selected=d?.region===regionName&&d.area===spec.area&&d.section===id&&d.kind==='npcs'&&d.expected==='interaction'?matcher(d,id,section.markers):null;
+  const active=spec.switchId?d?.id===spec.switchId&&d.key===spec.switchKey&&d.script===10&&selected?.type==='background'&&selected.x===8&&selected.z===5&&selected.referenceSource===spec.source:phase.includes(selected)&&spec.actors.some(([key,script,,,,,npcId])=>d.id===npcId&&d.key===key&&d.script===script);
+  return {all,active:active?phase:[],note:active?(spec.earlyId&&d.id===spec.earlyId?spec.earlyNote:spec.note):''};
  }
  function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=null,onStale=()=>{},initial=null,guideTargets=null}){
   const region=codes[regionName];if(!region||!validRelease(release)||!dict(directory.names))throw Error('Invalid map preview');
@@ -2463,7 +2479,7 @@
      }
      // A directly matched conditional story actor is already rendered by
      // its original marker; mark it temporary without drawing a duplicate.
-     if(activeGuide&&!dialogueScene?.active.length&&!departing&&!exit&&goal.type==='object'&&goal.referenceCandidate===true&&(goal.conditional||goal.referenceMapOnly||goal.referenceSharedTilePhase||charmScene)){
+     if(activeGuide&&!dialogueScene&&!departing&&!exit&&goal.type==='object'&&goal.referenceCandidate===true&&(goal.conditional||goal.referenceMapOnly||goal.referenceSharedTilePhase||charmScene)){
       const candidates=psyduckRequested?psyduckGroup:regionalGroupRequested?regionalGroup:[goal];
       const placements=root.V5MapNpcCard?.temporaryStoryActorPlacements?.(candidates,s,regionName,unit)||[];
       // A complete staged group is shown together, never a misleading
