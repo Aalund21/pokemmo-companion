@@ -10,7 +10,7 @@ const password='synthetic-regional-return-reference',server=createServer({passwo
  await page.route('**/*',r=>{
   const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();
   if(u.pathname==='/regional-return-host.html')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{width:100%;height:90vh;border:0}</style><iframe></iframe>'});
-  if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['IPKE','BPEE']}});
+  if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['IPKE','BPEE','BPRE']}});
   if(c&&u.pathname==='/api/incremental-map/v1/current/'+c.code)return r.fulfill({json:{schema:1,region:c.code,release,payload:f.directory}});
   const m=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/(\w+)\/sections\/([\d_]+)$/);
   if(c&&m?.[1]===c.code&&f.sections[m[2]]){
