@@ -36,3 +36,21 @@ test('building entrance and separate named destination start on a unique exterio
  assert.equal(await V.planGuideDoorwayApproach({...args,targets:{goal,originArea:'Wrong place',prior:f.prior}}),null);
  sections[b].complete_terrain=false;assert.equal(await V.planGuideDoorwayApproach({...args,targets:{goal,originArea:'Synthetic Town',prior:f.prior}}),null);
 });
+test('leaving an area follows the prior room only for an independently verified exit',async()=>{
+ const f=fixture(),{a,b,c,dir,sections,goal,args}=f;
+ const other='1_4';dir.names[other]='Other town';goal.kind='exits';goal.id='exit';goal.directHandoff=true;
+ sections[c].markers[1]={key:'exit',type:'warp',status:'linked',x:6,z:5,target:other,arrival:[2,4],footprint:[1,1]};
+ const targets={prior:f.prior,goal,hasPrior:true,exitRelease:release};
+ const p=await V.planGuideDoorwayApproach({...args,targets});assert(p);assert.equal(p.from,a);assert.equal(p.to,c);
+ assert.equal(await V.planGuideDoorwayApproach({...args,targets:{...targets,exitRelease:'b'.repeat(64)}}),null);
+ sections[c].markers[1].conditional=true;assert.equal(await V.planGuideDoorwayApproach({...args,targets}),null);
+});
+test('ordinary arrival requires a unique source path and real user-selected tab hint',()=>{
+ const C=require('../v5-challenge.js'),source=require('../routes/unova-nuvema-town.json'),dest=require('../routes/unova-route-1.json'),run={id:'r',startedAt:1},key=JSON.stringify([source.id,'exits','handoff:'+dest.id]);
+ const h=C.guideMapNavigationHint(run,source,dest,key,2);assert(h?.navigationOnly);assert.equal(h.key,key);
+ assert.deepEqual(C.guideMapArrivalReference(run,dest,[source,dest],[],h,3),{fromArea:source.name,key,navigationOnly:true});
+ assert.equal(C.guideMapArrivalReference(run,dest,[source,dest],[],{...h,navigationOnly:false},3),null);
+ assert.equal(C.guideMapNavigationHint(run,source,{...dest,connections:[]},key,2),null);
+ assert.equal(C.guideMapNavigationHint(run,{...source,connections:[{...source.connections[0],conditional:true}]},dest,key,2),null);
+ assert.equal(C.guideMapNavigationHint(run,source,dest,key,0),null);
+});

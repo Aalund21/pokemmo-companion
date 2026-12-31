@@ -1296,7 +1296,8 @@
  // not an inferred story gate, live player position or a verified walk.
  async function planGuideDoorwayApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
   const goal=targets?.goal,prior=targets?.prior,to=goal?.section,unit=directory.unit===1?1:32;
-  if(!validRelease(release)||!matcher||!to||targets.lookupOnly||targets.leagueEntry||goal.kind==='exits'||prior?.kind==='exits'||targets.arrival||codes[goal.region]!==region||signal?.aborted)return null;
+  if(!validRelease(release)||!matcher||!to||targets.lookupOnly||targets.leagueEntry||prior?.kind==='exits'||targets.arrival||codes[goal.region]!==region||signal?.aborted)return null;
+  if(goal.kind==='exits'&&(!prior||targets.exitRelease!==release||!goal.directHandoff||goal.referenceMapOnly))return null;
   const group=referenceGroup(directory,to);
   const gated=g=>/League|Silph Co\.|Rocket Hideout|Ice Path|Solaceon Ruins|Victory Road|Distortion World/i.test(g.name);
   if(!group||areaResolver(goal.region,group.name)!==goal.area||gated(group))return null;
@@ -1306,7 +1307,8 @@
   if(origin&&origin!==goal.area){
    const groups=Object.keys(directory.groups||{}).filter(k=>areaResolver(goal.region,k)===origin);
    if(groups.length!==1||!directory.groups[groups[0]]?.length)return null;
-   sourceGroup={name:groups[0],ids:directory.groups[groups[0]]};
+   sourceGroup={name:groups[0],ids:[...new Set(directory.groups[groups[0]].map(String).filter(id=>validId(id)&&own(directory.names,id)))]};
+   if(sourceGroup.ids.some(id=>referenceGroup(directory,id)?.name!==sourceGroup.name))return null;
    if(gated(sourceGroup))return null;
   }
   if(prior&&(prior.area!==(origin||goal.area)||prior.region!==goal.region||!sourceGroup.ids.includes(prior.section)||prior.kind==='rooms'&&guideRoomSection(directory,prior,roomMatcher)!==prior.section))return null;
@@ -1319,7 +1321,7 @@
    const load=async id=>{const p=await client.section(region,id,release,signal),v=p.section;if(v?.complete_terrain!==true||!Array.isArray(v.markers))return false;sections.set(id,v);return true};
    if(!(await Promise.all([load(from),load(to)])).every(Boolean)||signal?.aborted)return null;
    const first=prior&&prior.kind!=='rooms'?matcher(prior,from,sections.get(from).markers):null,last=goal.kind!=='rooms'?matcher(goal,to,sections.get(to).markers):null;
-   if(prior&&prior.kind!=='rooms'&&!first||goal.kind!=='rooms'&&!last)return null;
+   if(prior&&prior.kind!=='rooms'&&!first||goal.kind!=='rooms'&&!last||goal.kind==='exits'&&(!unconditionalGuideDoor(last)||!warpHitBox(last,sections.get(to),directory.names,unit)))return null;
    const edge=(a,b)=>reciprocalGuideDoors(sections.get(a),sections.get(b),a,b,directory,unit);
    const direct=edge(from,to);
    let chain=direct?[{from,to,pair:direct}]:null;

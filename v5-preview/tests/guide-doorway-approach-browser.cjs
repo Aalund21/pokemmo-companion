@@ -7,7 +7,9 @@ const mark=id=>{
  const n=L.records.find(r=>r.area==='Nuvema Town'&&r.key===id),m={key:n.key,type:n.type,script:n.script,x:(n.anchor[2]+.5)/32,y:(n.anchor[3]+.5)/32,...L.markerAnnotation(n.area,n.key,n.type,{kind:n.type,script:n.script,sprite:n.sprite,anchor:n.anchor})};
  return m;
 };
-const mom=mark('390:actor:0'),bianca=mark('392:actor:2');
+const mom=mark('390:actor:0'),bianca=mark('392:actor:2'),juniper=mark('396:actor:0');
+const routeRef=read('Route 1','Unova'),routeRec=L.records.find(r=>r.area==='Route 1'&&r.key==='317:actor:4'),routeBianca={key:routeRec.key,type:routeRec.type,script:routeRec.script,x:(routeRec.anchor[2]+.5)/32,y:(routeRec.anchor[3]+.5)/32,...L.markerAnnotation(routeRec.area,routeRec.key,routeRec.type,{kind:routeRec.type,script:routeRec.script,sprite:routeRec.sprite,anchor:routeRec.anchor})};
+const routeGoal=JSON.stringify([routeRef.routeId,'npcs',routeRec.id]),arrivalKey=JSON.stringify([ref.routeId,'exits','handoff:'+routeRef.routeId]);
 const billRef=read('Route 25','Kanto'),billKey=JSON.stringify([billRef.routeId,'rooms','bill-ticket']),bill=Q.guideObjectiveDescriptor(billRef,billKey),billOutside='9_9',middle='9_10';
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 const bDoor=(key,x,z,target,arrival)=>({key,x,z,target,arrival,type:'warp',status:'linked',footprint:[1,1]});
@@ -18,6 +20,11 @@ const billSections={
  [middle]:bRoom([bDoor('w0',2,9,billOutside,[8,5]),bDoor('w1',8,4,bill.section,[4,10])]),
  [bill.section]:bRoom([bDoor('w0',4,10,middle,[8,4]),{key:bill.appearanceKey,type:'object',script:bill.appearanceScript,graphics:bill.appearanceGraphics,x:bill.appearanceX,z:bill.appearanceZ}])
 };
+const labRef=read('Sandgem Town','Sinnoh'),labKey=JSON.stringify([labRef.routeId,'items','rowan-dex']),labGoal=Q.guideObjectiveDescriptor(labRef,labKey);
+const labRecord=L.regionalActorRecords.find(r=>r.code==='CPUE'&&r.section==='422'&&r.key===labGoal.key),labActor=L.regionalMarkerAnnotation('CPUE','422',{...labRecord,movement:3,nativeRecordedFacing:'south'});
+const labDir={unit:32,names:{418:'Sandgem Town',422:'Sandgem Town · Pokémon Research Lab'},groups:{'Sandgem Town':[418,422]}};
+const labRoom=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h,image:'terrain'}],markers}};
+const labSections={'418':labRoom([5,26,6,27],[bDoor('w2',168,842,422,[7,15])]),'422':labRoom([0,0,1,1],[bDoor('w0',7,15,418,[168,842]),labActor])};
 assert.equal(Q.guideObjectiveMarker(Q.guideObjectiveDescriptor(ref,prior),390,[mom]),mom);
 assert.equal(Q.guideObjectiveMarker(Q.guideObjectiveDescriptor(ref,goal),392,[bianca]),bianca);
 function fixture(bad=false){
@@ -26,9 +33,15 @@ function fixture(bad=false){
  const outsideHome=door('389:0',14.5,12.5,390,null,'390:0',4.5,10.5,[11,9,18,14]);
  const outsideBianca=door('389:1',8.5,21.5,392,null,'392:0',4.5,11.5,[6,18,13,23]);
  const insideBianca=door('392:0',4.5,11.5,389,'0','389:1',8.5,21.5);
- if(bad)outsideHome.conditional=true;
+ const dexExit=door('396:0',4.5,10.5,389,'0','389:3',9.5,4.5);
+ const outsideLab=door('389:3',9.5,4.5,396,null,'396:0',4.5,10.5,[5,0,14,5]);
+ const north={key:'verified:nuvema-north',type:'adjacent',walkable:true,x:20.5/32,y:.5/32,label:'Path to Route 1',arrivalKey:'317:arrival-south',destination:{name:'Route 1',zone:317,matrix:'0',arrival:[20.5/32,31.5/32]}};
+ const south={key:'317:arrival-south',type:'adjacent',walkable:true,x:20.5/32,y:31.5/32,label:'Nuvema Town',arrivalKey:'verified:nuvema-north',destination:{name:'Nuvema Town',zone:389,matrix:'0',arrival:[20.5/32,.5/32]}};
+ const arrivalWalk={from:south.key,to:routeBianca.key,points:Array.from({length:26},(_,i)=>[20.5,30.5-i]).concat([[21.5,5.5],[22.5,5.5]])};
+ if(bad){outsideHome.conditional=true;south.conditional=true;}
+
  const view=(zone,label,matrix,markers,referenceWalks=[])=>({zone,label,kind:'native',matrix,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers,referenceWalks});
- return {version:'v122',release,areas:[{name:'Nuvema Town',views:[view(389,'Outdoor map','0',[outsideHome,outsideBianca]),view(390,'Section 390',null,[home,mom],[{from:mom.key,to:home.key,points:[[5.5,5.5],[5.5,6.5],[5.5,7.5],[5.5,8.5],[5.5,9.5],[5.5,10.5]]}]),view(392,'Bianca’s home',null,[insideBianca,bianca],[{from:insideBianca.key,to:bianca.key,points:[[4.5,10.5],[4.5,9.5],[4.5,8.5],[4.5,7.5],[4.5,6.5]]}])]}],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:'Nuvema Town'}],labels:[{name:'Nuvema Town',x:5.5,y:5.5}],access:[]}]};
+ return {version:'v122',release,areas:[{name:'Nuvema Town',views:[view(389,'Outdoor map','0',[outsideHome,outsideBianca,outsideLab,north]),view(390,'Section 390',null,[home,mom],[{from:mom.key,to:home.key,points:[[5.5,5.5],[5.5,6.5],[5.5,7.5],[5.5,8.5],[5.5,9.5],[5.5,10.5]]}]),view(392,'Bianca’s home',null,[insideBianca,bianca],[{from:insideBianca.key,to:bianca.key,points:[[4.5,10.5],[4.5,9.5],[4.5,8.5],[4.5,7.5],[4.5,6.5]]}]),view(396,'Juniper’s lab',null,[dexExit,juniper],[{from:juniper.key,to:dexExit.key,points:[[4.5,6.5],[4.5,7.5],[4.5,8.5],[4.5,9.5]]}])]},{name:'Route 1',views:[view(317,'Outdoor map','0',[south,routeBianca],[arrivalWalk])]}],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:'Nuvema Town'}],labels:[{name:'Nuvema Town',x:5.5,y:5.5}],access:[]}]};
 }
 (async()=>{
  const browser=await chromium.launch();
@@ -36,10 +49,13 @@ function fixture(bad=false){
   const page=await browser.newPage({viewport:{width,height:844}}),errors=[];let bad=false;page.on('pageerror',e=>errors.push(e.message));
   await page.route(base+'/**',r=>{const u=new URL(r.request().url());
    if(u.pathname==='/host')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><iframe style="width:100%;height:700px;border:0"></iframe>'});
-   if(u.pathname==='/api/unova-map/v122/npc-references')return r.fulfill({json:ref});
-   if(u.pathname==='/api/map-npc-references')return r.fulfill({json:billRef});
+   if(u.pathname==='/api/unova-map/v122/npc-references')return r.fulfill({json:u.searchParams.get('area')==='Route 1'?routeRef:ref});
+   if(u.pathname==='/api/map-npc-references')return r.fulfill({json:u.searchParams.get('area')==='Sandgem Town'?labRef:billRef});
    if(u.pathname==='/api/incremental-map/v1/current/BPRE')return r.fulfill({json:{schema:1,region:'BPRE',release,payload:billDir}});
-   if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['BPRE']}});
+   if(u.pathname==='/api/incremental-map/v1/current/CPUE')return r.fulfill({json:{schema:1,region:'CPUE',release,payload:labDir}});
+   if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['BPRE','CPUE']}});
+   const labSection=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/CPUE\/sections\/([0-9]+)$/);
+   if(labSection&&labSections[labSection[1]])return r.fulfill({json:{schema:1,region:'CPUE',release,sectionId:labSection[1],payload:{region:'CPUE',sectionId:labSection[1],section:labSections[labSection[1]],images:{terrain:png},sprites:{}}}});
    const section=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/BPRE\/sections\/([A-Za-z0-9_]+)$/);
    if(section&&billSections[section[1]])return r.fulfill({json:{schema:1,region:'BPRE',release,sectionId:section[1],payload:{region:'BPRE',sectionId:section[1],section:billSections[section[1]],images:{terrain:png},sprites:{BPRE:{[bill.appearanceGraphics]:{src:png,w:16,h:24}}}}}});
    if(/\/api\/unova-map\/(current|v122)\/catalog$/.test(u.pathname))return r.fulfill({json:fixture(bad)});
@@ -59,10 +75,26 @@ function fixture(bad=false){
   // A stale/conditional reciprocal door must not produce a fabricated chain.
   bad=true;await page.goto(base+'/host');f=await open();await f.getByText(/rendered pixels/).waitFor({state:'attached'});assert.equal(await f.locator('[data-guide-doorway-approach],#guideReferenceCorridor').count(),0);
   console.log(width,'Nuvema previous floor → outdoor doorway → Bianca room; conditional door rejected');
+  bad=false;await page.goto(base+'/host');
+  await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Unova',area:'Nuvema Town',guide:'1',nextExit:'Route 1',departureGoal:key('items','dex'),hasPrior:'1'}));
+  f=page.frameLocator('iframe');await f.locator('[data-guide-doorway-approach]').waitFor();assert.equal(await f.getByLabel('Map section').inputValue(),'3');await f.locator('#guideReferenceCorridor').waitFor();
+  await f.locator('[data-connection-pin="396:0"]').click();await f.locator('#guideNextMapPin').waitFor();assert.equal(await f.getByLabel('Map section').inputValue(),'0');assert.match(await f.locator('#guideNextMapPin').getAttribute('aria-label'),/Route 1/);await f.locator('#guideReferenceCorridor').waitFor();
+  console.log(width,'Nuvema last completed Pokédex gift → lab exit → north route exit');
+  await page.goto(base+'/host');
+  const arrive=async()=>{await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Unova',area:'Route 1',guide:'1',goal:routeGoal,arrivalFrom:'Nuvema Town',arrivalGoal:arrivalKey,navigationArrival:'1'}));return page.frameLocator('iframe')};
+  f=await arrive();await f.locator('[data-guide-objective-pin]').waitFor();await f.locator('#guideReferenceCorridor').waitFor();assert.match(await f.locator('#guideReferenceCorridor').getAttribute('aria-label'),/not verified/);
+  bad=true;await page.goto(base+'/host');f=await arrive();await f.locator('[data-guide-objective-pin]').waitFor();assert.equal(await f.locator('#guideReferenceCorridor').count(),0);
+  bad=false;console.log(width,'Route 1 reciprocal arrival → original Bianca reference; conditional arrival rejected');
   await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Kanto',area:'Route 25',guide:'1',goal:billKey}));
   f=page.frameLocator('iframe');await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Entry corridor/);assert.equal(await f.locator('[data-guide-reference-path]').count(),0);
   await f.locator('[data-native-exit]').click();await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/section 30_0/);await f.locator('[data-guide-reference-path]').waitFor();
   await f.locator('[data-native-exit]').last().click();await f.locator('[data-guide-room-reference]').waitFor({state:'attached'});assert.equal(await f.locator('[data-guide-doorway-approach]').count(),0);
-  assert.deepEqual(errors,[]);await page.close();console.log(width,'Kanto outdoor approach → intermediate doorway corridor → Bill room');
+  console.log(width,'Kanto outdoor approach → intermediate doorway corridor → Bill room');
+  // Reproduce the old stale-facing regression from CI: show a useful
+  // exterior doorway, but never produce a line to the moving lab actor.
+  await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Sinnoh',area:'Sandgem Town',guide:'1',goal:labKey}));
+  f=page.frameLocator('iframe');await f.locator('[data-guide-doorway-approach]').waitFor();assert.match(await f.locator('[data-guide-doorway-approach]').getAttribute('aria-label'),/Pokémon Research Lab/);assert.equal(await f.locator('[data-guide-reference-path]').count(),0);
+  await f.locator('[data-native-exit]').click();await f.locator('[data-guide-objective-pin]:not([data-guide-doorway-approach])').waitFor();assert.equal(await f.locator('[data-guide-reference-path],[data-guide-doorway-approach]').count(),0);
+  assert.deepEqual(errors,[]);await page.close();console.log(width,'Sinnoh exterior doorway retained; moving lab actor has no false walking line');
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

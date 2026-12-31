@@ -719,7 +719,7 @@ function activeGuide(r,run,o,ctx,q,g){
   if(!mapPrior&&!mapLocation.crossArea&&target?.leagueEvent?.kind==='victory'&&V5LeagueAttempts.guideReferenceEntry(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent))mapQuery.set('leagueEntry','1');
   if(!mapPrior&&!mapLocation.crossArea){
    const arrival=C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r));
-   if(arrival){mapQuery.set('arrivalFrom',arrival.fromArea);mapQuery.set('arrivalGoal',arrival.key);}
+   if(arrival){mapQuery.set('arrivalFrom',arrival.fromArea);mapQuery.set('arrivalGoal',arrival.key);if(arrival.navigationOnly)mapQuery.set('navigationArrival','1');}
   }
  }
 
@@ -739,6 +739,10 @@ function activeGuide(r,run,o,ctx,q,g){
   mapQuery.set('nextExit',target.handoff.name);
   const departure=C.guideMapDepartureReference(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys);
   if(departure){mapQuery.set('fromGoal',departure);mapQuery.set('hasPrior','1');}
+  else if(!target.travelHandoff&&prior.length===1){
+   const origin=C.guideMapObjectiveKey(r,prior[0]);
+   if(origin){mapQuery.set('departureGoal',origin);mapQuery.set('hasPrior','1');}
+  }
  }
  const url='./unova-local-review.html?'+mapQuery;
  const map=(!mapLocation?.crossArea&&leg?.markup)||'<iframe title="'+esc((mapLocation?.area||r.name)+' area map')+'" src="'+esc(url)+'"></iframe>';
@@ -748,7 +752,8 @@ function activeGuide(r,run,o,ctx,q,g){
  const optionalKantoOrder=r.id==='kanto:cerulean-city'&&step?.handoff?.id==='kanto:route-24'||r.id==='kanto:pallet-town'&&step?.handoff?.id==='kanto:route-1';
  const exitPrior=prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
  const handoffEntry=step===target&&step?.handoff&&!step.advisoryHandoff&&!step.travelHandoff?
-  C.guideMapArrivalHint(run,r,step.handoff,exitPrior)||C.guideMapArrivalHint(run,r,step.handoff,C.guideMapStepKey(r,step)):null;
+  C.guideMapArrivalHint(run,r,step.handoff,exitPrior)||C.guideMapArrivalHint(run,r,step.handoff,C.guideMapStepKey(r,step))||
+  C.guideMapNavigationHint(run,r,step.handoff,JSON.stringify([r.id,'exits','handoff:'+step.handoff.id])):null;
  const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion'||optionalKantoOrder)?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'"'+(handoffEntry?' data-guide-arrival="'+esc(handoffEntry.key)+'"':'')+'>Open '+esc(step.handoff.name)+'</button>':'';
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
@@ -765,6 +770,7 @@ function activeGuide(r,run,o,ctx,q,g){
 const guidePresentationNotes=Object.freeze({
  'doorway-walk':'Follow the line to the marked doorway, then tap it to open the next map. Reference walk; actual access unverified.',
  'doorway-pin':'Next doorway marked. Tap it when reached to open the next map. Exact walking segment unavailable.',
+ 'navigation-arrival':'Arrival reference marked. The remaining walk to this objective is not verified.',
  walk:'Dashed line: original-map reference walk. Current walking tiles unverified.',
  partial:'Dashed line: supported part of the reference walk. Other segments unavailable.',
  pin:'Destination marked. Exact walking path unavailable.',
@@ -896,7 +902,7 @@ function openRunArea(id,{objectives=false,arrival=null}={}){
  const d=store();
  if(!d.run||!V5Routes.some(r=>r.id===id))return false;
  view();runView='active';objectiveContext=objectives?{run:d.run.id,area:id}:null;
- if(d.area!==id){setGuideArrivalHint(C.guideMapArrivalHint(d.run,route(),V5Routes.find(r=>r.id===id),arrival),d.run);d.area=id;save()}
+ if(d.area!==id){setGuideArrivalHint(C.guideMapArrivalHint(d.run,route(),V5Routes.find(r=>r.id===id),arrival)||C.guideMapNavigationHint(d.run,route(),V5Routes.find(r=>r.id===id),arrival),d.run);d.area=id;save()}
  go('Adventure','Playthrough');
  if(objectives)document.querySelector('[data-guide-context-tools] [data-guide-objectives]')?.focus();
  return true;

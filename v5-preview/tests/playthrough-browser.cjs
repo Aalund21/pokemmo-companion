@@ -593,6 +593,8 @@ async function simpleGameWorkflow(page,origin){
  assert.match(await status.innerText(),/Town Map/);
  await mark();
  // The exact exit is marked on the outdoor section, not the last indoor floor.
+ const departureQuery=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ assert.equal(departureQuery.get('departureGoal'),JSON.stringify(['unova:nuvema-town','items','town-map']));
  const exitPin=child.getByRole('img',{name:'Next exit: Route 1',exact:true});
  await exitPin.waitFor();
  const corridor=child.getByRole('img',{name:/Reference route from outside Juniper/});
@@ -635,6 +637,8 @@ async function simpleGameWorkflow(page,origin){
  await status.locator('[data-map-presentation="walk"]').waitFor();
  await nextArea('Route 1').click();
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
+ const arrivalQuery=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ assert.equal(arrivalQuery.get('arrivalFrom'),'Nuvema Town');assert.equal(arrivalQuery.get('arrivalGoal'),JSON.stringify(['unova:nuvema-town','exits','handoff:unova:route-1']));assert.equal(arrivalQuery.get('navigationArrival'),'1');
  assert.match(await main.getByRole('region',{name:'Current step'}).innerText(),/Juniper.*Poké Ball|Poké Ball.*Juniper/s);
  await mark();
  assert.match(await status.innerText(),/Bianca.*Route 1/);

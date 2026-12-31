@@ -685,6 +685,19 @@ function guideMapArrivalHint(run,source,dest,key,now=Date.now()){
  }else if(guideMapObjectiveKey(source,JSON.stringify([source.id,'guide-action',row[2]]))!==key)return null;
  return {runId:run.id,source:source.id,area:dest.id,key,at:now};
 }
+// Ordinary user-selected handoffs may carry a tab-only reference to the
+// destination entrance, even when no curated walking route exists yet.
+// The map independently checks exact reciprocal native markers.
+function guideMapNavigationHint(run,source,dest,key,now=Date.now()){
+ if(!run?.id||!source?.id||!dest?.id||source.id===dest.id||source.region!=='Unova'||dest.region!==source.region||!Number.isSafeInteger(now)||now<run.startedAt||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id]))return null;
+ const edges=(a,b)=>(a.connections||[]).filter(e=>e.name===b.name&&(e.region||a.region)===a.region);
+ const safe=e=>e&&!e.referenceOnly&&!e.conditional&&!e.oneWay;
+ const forward=edges(source,dest),reverse=edges(dest,source);
+ if(forward.length!==1||reverse.length!==1||!safe(forward[0])||!safe(reverse[0])||!Array.isArray(reverse[0].requires)||reverse[0].requires.length)return null;
+ const nuvema=source.id==='unova:nuvema-town'&&dest.id==='unova:route-1'&&forward[0].direction==='north'&&forward[0].requires===null;
+ if(!nuvema&&(!Array.isArray(forward[0].requires)||forward[0].requires.length))return null;
+ return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true};
+}
 function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const validTime=x=>Number.isSafeInteger(x?.at)&&x.at>=run.startedAt&&x.at<=now;
  const events=Array.isArray(history)?history.filter(x=>x?.runId===run.id&&validTime(x)):[];
@@ -693,8 +706,8 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const latest=events.reduce((t,x)=>Math.max(t,x.at),-1),boundary=visits.reduce((t,x)=>Math.max(t,x.at),-1);
  const lookup=id=>{const a=routes.filter(r=>r.id===id);return a.length===1?a[0]:null};
  if(hint?.runId===run.id&&hint.area===route.id&&validTime(hint)&&hint.at>=latest&&hint.at>boundary&&!events.some(x=>x.areaId===route.id&&x.at>=hint.at)){
-  const source=lookup(hint.source),valid=guideMapArrivalHint(run,source,route,hint.key,hint.at);
-  if(valid)return {fromArea:source.name,key:valid.key};
+  const source=lookup(hint.source),valid=guideMapArrivalHint(run,source,route,hint.key,hint.at)||(hint.navigationOnly===true?guideMapNavigationHint(run,source,route,hint.key,hint.at):null);
+  if(valid)return {fromArea:source.name,key:valid.key,...(valid.navigationOnly?{navigationOnly:true}:{})};
  }
  // A reviewed crossing may survive reloading the Guide. An ordinary last
  // battle, stale crossing, wrong run or later visit cannot imply arrival.
@@ -1970,5 +1983,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapArrivalReference,guideMapStepLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapArrivalReference,guideMapStepLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
