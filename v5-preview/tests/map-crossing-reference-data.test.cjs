@@ -1,0 +1,21 @@
+'use strict';
+const a=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),path=require('node:path');
+const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8'),Q=require('../v5-map-npc-card.js'),D=require('../v5-map-crossing-reference-data.js');
+test('all 152 original crossing identities remain byte-for-byte unchanged in their data-only module',()=>{
+ const literal=read('v5-map-crossing-reference-data.js').match(/^const guideCrossingRefs=Object\.freeze\(\{[\s\S]*?\}\);$/m)?.[0];
+ a.ok(literal);a.equal(crypto.createHash('sha256').update(literal).digest('hex'),'24d4e81185e6ec0250a94b14122822091d8621849667d6a3ed5b997d1f4eaab1');a.equal(Object.keys(D.guideCrossingRefs).length,152);
+ a.ok(Object.isFrozen(D));a.ok(Object.isFrozen(D.guideCrossingRefs));a.ok(!read('v5-map-npc-card.js').includes('const guideCrossingRefs=Object.freeze({'));
+});
+test('browser and server resolve all exact crossing descriptors identically; missing data safely suppresses them',()=>{
+ const html=read('unova-local-review.html'),script='src="./v5-map-crossing-reference-data.js"';a.ok(html.indexOf(script)>=0&&html.indexOf(script)<html.indexOf('src="./v5-map-npc-card.js"'));
+ const ctx=vm.createContext({}),old=vm.createContext({});
+ for(const n of ['v5-native-map-landmark-data.js','v5-map-story-reference-data.js','v5-map-crossing-reference-data.js','v5-map-npc-card.js'])vm.runInContext(read(n),ctx);
+ for(const n of ['v5-native-map-landmark-data.js','v5-map-story-reference-data.js','v5-map-npc-card.js'])vm.runInContext(read(n),old);
+ for(const [k,e] of Object.entries(D.guideCrossingRefs)){
+  const [routeId,id]=k.split('|'),ref={routeId,region:e.region,area:e.area,requestedArea:e.area,collectibles:[],gifts:[],trainers:[],npcs:[]},key=JSON.stringify([routeId,'exits',id]),expected={...e,kind:'exits',id,key:e.goal.key,expected:'warp'};
+  a.deepEqual(Q.guideObjectiveDescriptor(ref,key),expected,k);
+  a.deepEqual(JSON.parse(JSON.stringify(ctx.V5MapNpcCard.guideObjectiveDescriptor(ref,key))),expected,k);
+  a.equal(Q.guideObjectiveDescriptor({...ref,area:'Wrong area'},key),null,k);
+  a.equal(old.V5MapNpcCard.guideObjectiveDescriptor(ref,key),null,k);
+ }
+});

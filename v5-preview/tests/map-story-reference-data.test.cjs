@@ -5,15 +5,22 @@ const keys=['plasmaTrainerRooms','reviewedTrainerGroupScenes','reviewedRegionalC
 test('all original story room reference tables move without changing a literal',()=>{
  const s=read('v5-map-story-reference-data.js'),lines=keys.map(k=>s.match(new RegExp('^const '+k+'=Object\\.freeze\\(.*\\);$','m'))?.[0]);a.ok(lines.every(Boolean));
  a.equal(crypto.createHash('sha256').update(lines.join('\n')).digest('hex'),'d2a1d2eb8212735c70547dcef5b90cff9c37f5d8e556e94920bcc10a202666ab');
- const data=require('../v5-map-story-reference-data.js');a.deepEqual(Object.keys(data),keys);a.ok(keys.every(k=>Object.isFrozen(data[k])));
+ const data=require('../v5-map-story-reference-data.js');a.deepEqual(Object.keys(data),[...keys,'reviewedFloorGroups']);a.ok(keys.every(k=>Object.isFrozen(data[k])));
  a.ok(keys.every(k=>!read('v5-map-npc-card.js').includes('const '+k+'=Object.freeze(')));
 });
 test('actual browser loader order and exact paired trainer/Unova story descriptors match CommonJS',()=>{
  const html=read('unova-local-review.html');a.ok(html.indexOf('src="./v5-map-story-reference-data.js"')>=0&&html.indexOf('src="./v5-map-story-reference-data.js"')<html.indexOf('src="./v5-map-npc-card.js"'));
- const ctx=vm.createContext({});for(const n of ['v5-native-map-landmark-data.js','v5-map-story-reference-data.js','v5-map-npc-card.js'])vm.runInContext(read(n),ctx);
+ const ctx=vm.createContext({});for(const n of ['v5-native-map-landmark-data.js','v5-map-story-reference-data.js','v5-map-crossing-reference-data.js','v5-map-npc-card.js'])vm.runInContext(read(n),ctx);
  const common=require('../v5-map-npc-card.js');
  for(const [area,region,key] of [['Mossdeep City','Hoenn',['hoenn:mossdeep-city','trainers','npc:hoenn:mossdeep-city:gym-leader-tate-and-liza']],['Dragonspiral Tower','Unova',['unova:dragonspiral-tower','exits','dragonspiral-entry-stair']]]){
   const ref=R.read(area,region),k=JSON.stringify(key),expected=common.guideObjectiveDescriptor(ref,k);
   a.ok(expected);a.deepEqual(JSON.parse(JSON.stringify(ctx.V5MapNpcCard.guideObjectiveDescriptor(ref,k))),expected);
  }
+});
+
+test('source-reviewed floor groups retain their exact original literal',()=>{
+ const literal=read('v5-map-story-reference-data.js').match(/^const reviewedFloorGroups=Object\.freeze\(\[[\s\S]*?\]\);$/m)?.[0];
+ a.ok(literal);a.equal(crypto.createHash('sha256').update(literal).digest('hex'),'c4ed22509106b6ebb5d8a15c03de32a517e027f0df3cf7cc4d2178bebfdd418c');
+ const groups=require('../v5-map-story-reference-data.js').reviewedFloorGroups;a.equal(groups.length,27);a.ok(Object.isFrozen(groups));
+ a.ok(!read('v5-map-npc-card.js').includes('const reviewedFloorGroups=Object.freeze('));
 });
