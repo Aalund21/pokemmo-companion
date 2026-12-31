@@ -76,14 +76,15 @@ if(guideEmbed){
    const pin=[...host.querySelectorAll('#guideNextMapPin,[data-guide-objective-pin]')].find(visible);
    const scene=[...host.querySelectorAll('[data-guide-scene-appearance]')].find(visible);
    const room=[...host.querySelectorAll('[data-guide-room-reference]')].find(visible);
+   const previousRoom=[...host.querySelectorAll('[data-guide-previous-room]')].find(visible);
    const trigger=[...host.querySelectorAll('[data-guide-scene-trigger]')].find(visible);
    const arrival=[...host.querySelectorAll('[data-guide-gate-arrival],[data-guide-cave-arrival],[data-guide-navigation-arrival]')].find(visible);
-   const state=pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-navigation-arrival')?'navigation-arrival':arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):room?'room':'unavailable';
+   const state=pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-finale-stair')?'finale-stair':pin.hasAttribute('data-guide-finale-landing')?'finale-landing':pin.hasAttribute('data-guide-departure-origin')?'departure-origin':pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-navigation-arrival')?'navigation-arrival':arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):previousRoom?'departure-origin':room?'room':'unavailable';
    if(state===prior)return;prior=state;
    window.parent.postMessage({type:'pokemmo:guide-map-presentation-v1',query:location.search,state},location.origin);
   };
   const queue=()=>{if(!frame)frame=requestAnimationFrame(check)};
-  new MutationObserver(queue).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-label','data-guide-room-reference']});
+  new MutationObserver(queue).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-label','data-guide-room-reference','data-guide-previous-room']});
   queue();
  }
 }
@@ -951,7 +952,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  const art=el('div','',surface);art.style.position='relative';
  const canvas=el('canvas','',art);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const exitLayer=el('div','',art);exitLayer.setAttribute('aria-label','Map connections');exitLayer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
- const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area')||(locationLookup?locateQuery.get('area'):null),guideTo=guideQuery?.get('nextExit'),guideApproach=guideFrom==='Nuvema Town'&&['bianca-house','lab','mom'].includes(guideQuery?.get('approach'))?guideQuery.get('approach'):null;
+ const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area')||(locationLookup?locateQuery.get('area'):null),guideTo=guideQuery?.get('nextExit'),guideApproach=guideFrom==='Nuvema Town'&&['bianca-house','lab','mom','looker'].includes(guideQuery?.get('approach'))?guideQuery.get('approach'):null;
  const guideLayer=guideFrom&&(guideTo&&guideTo.length<=100||guideApproach||guideTargets?.goal||guideTargets?.openingScene)?el('div','',art):null;
  if(guideLayer)guideLayer.style.cssText='position:absolute;inset:0;pointer-events:none';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
@@ -1136,7 +1137,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  // The screenshots show the room and the fixed ground-floor NPC; the route
  // is a reference approach, not a claimed in-game spawn or collision test.
  function homeReference(version,from,approach,v,views){
-  if(version!=='v122'||from!=='Nuvema Town'||approach!=='mom'||v.kind!=='native'||v.matrix!=null||v.w!==1||v.h!==1||![390,391].includes(v.zone))return null;
+  if(version!=='v122'||from!=='Nuvema Town'||!['mom','looker'].includes(approach)||v.kind!=='native'||v.matrix!=null||v.w!==1||v.h!==1||![390,391].includes(v.zone))return null;
   const floors=views.filter(x=>x.kind==='native'&&x.matrix==null&&x.w===1&&x.h===1&&[390,391].includes(x.zone));
   if(floors.length!==2||new Set(floors.map(x=>x.zone)).size!==2)return null;
   const downstairs=floors.find(x=>x.zone===390),upstairs=floors.find(x=>x.zone===391);
@@ -1149,6 +1150,16 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const down=unique(upstairs,'391:0','warp',9.5,2.5,stair(390,'390:1',2.5,2.5));
   const up=unique(downstairs,'390:1','warp',2.5,2.5,stair(391,'391:0',9.5,2.5));
   if(!down||!up)return null;
+  if(approach==='looker'){
+   // The PokeMMO story guide confirms the scripted return and stair descent,
+   // not a spawn coordinate or Looker's standing tile. Only the exact original
+   // reciprocal stairs are supported; never draw Mom's opening path here.
+   const exact=view=>Array.isArray(view.cells)&&view.cells.length===1&&view.cells[0].x===0&&view.cells[0].y===0&&view.cells[0].size===1;
+   const uniqueDoor=(view,m)=>!m.referenceMapOnly&&(!m.requires||Array.isArray(m.requires)&&!m.requires.length)&&
+    view.markers.filter(o=>o.key===m.key).length===1&&view.markers.filter(o=>o.type==='warp'&&o.x===m.x&&o.y===m.y).length===1;
+   if(!exact(upstairs)||!exact(downstairs)||!uniqueDoor(upstairs,down)||!uniqueDoor(downstairs,up))return null;
+   const m=v.zone===391?down:up;return {x:m.x,y:m.y};
+  }
   if(v.zone===391)return {points:'6.5,5.5 8.5,5.5 8.5,3.5 9.5,3.5 9.5,2.5',label:'Reference approach to the downstairs staircase; exact walking tiles not verified',x:down.x,y:down.y};
   const mom=unique(downstairs,'390:actor:0','actor',6.5,5.5,m=>m.script===2);
   if(!mom)return null;
@@ -1174,6 +1185,21 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  function guideGoalMarker(a,v){
   const hits=guideGoalHits(a);return hits.length===1&&hits[0].v===v?hits[0].marker:null;
  }
+ // When no complete original doorway chain can be established, retain
+ // the exact last completed same-area scene rather than teleporting the map
+ // camera to another floor's exit. This is a reference, not player tracking.
+ function sameAreaDepartureOrigin(a){
+  const d=guideTargets?.exitPrior,Q=window.V5MapNpcCard;
+  if(!guideEmbed||catalog.version!=='v122'||guideTargets?.lookupOnly||guideTargets?.advisoryGateDeparture||guideApproach||!guideTo||!d||d.area!==a?.name||a.name!==guideFrom||(guideTargets.originArea&&guideTargets.originArea!==a.name)||catalog.areas.filter(x=>x.name===a.name).length!==1||!Array.isArray(a.views))return null;
+  const covered=(v,m)=>v.kind==='native'&&Array.isArray(v.cells)&&v.cells.some(c=>m.x>=c.x&&m.x<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size);
+  const room=Q?.unovaGuideRoomIndex?.(d,a.views,catalog.version);
+  if(Number.isInteger(room))return {i:room,v:a.views[room],marker:null};
+  const matches=a.views.flatMap((v,i)=>{
+   const m=Q?.guideObjectiveMarker?.(d,v.zone,v.markers||[]);
+   return m&&v.markers?.includes(m)&&typeof m.key==='string'&&v.markers.filter(x=>x.key===m.key).length===1&&[m.x,m.y].every(Number.isFinite)&&covered(v,m)?[{i,v,marker:m}]:[];
+  });
+  return matches.length===1?matches[0]:null;
+ }
  function guideEntryIndex(a){
   const approach=doorwayApproach(a);
   if(approach?.from.area===a)return approach.rooms[0].i;
@@ -1183,6 +1209,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const rooms=a.views.flatMap((v,i)=>v.kind==='native'&&v.zone===63&&window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.exitPrior,v.zone,v.markers||[])?[i]:[]);
    if(rooms.length===1)return rooms[0];
   }
+  const previous=sameAreaDepartureOrigin(a);if(previous)return previous.i;
   const arrival=navigationArrival(a);if(arrival)return arrival.i;
   if(guideApproach&&guideApproach!=='mom'){
    const found=a.views.flatMap((v,i)=>approachMarks(a,v).length===1?[i]:[]);
@@ -1354,7 +1381,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(doorwayApproaches.has(a))return doorwayApproaches.get(a);
   const compute=()=>{
    const exitDeparture=!!(guideTo&&guideTargets?.exitPrior);
-   if(!guideEmbed||catalog.version!=='v122'||guideTargets?.lookupOnly||guideTargets?.directRescueRequested||guideTo&&!exitDeparture||guideApproach==='mom'||!guideTargets?.goal&&!exitDeparture)return null;
+   if(!guideEmbed||catalog.version!=='v122'||guideTargets?.lookupOnly||guideTargets?.directRescueRequested||guideTo&&!exitDeparture||['mom','looker'].includes(guideApproach)||!guideTargets?.goal&&!exitDeparture)return null;
    const Q=window.V5MapNpcCard,goal=guideTargets.goal,prior=exitDeparture?guideTargets.exitPrior:guideTargets.prior,origin=guideTargets.originArea||guideFrom;
    if(![origin,guideFrom].includes(a?.name))return null;
    const areas=name=>catalog.areas.filter(x=>x.name===name),sources=areas(origin),destinations=areas(guideFrom);
@@ -1419,7 +1446,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  }
  function drawGuideExit(v,failures){
   if(!guideLayer)return;
-  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');
+  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');guideLayer.removeAttribute('data-guide-previous-room');
   if(failures)return;
   const approach=doorwayApproach(area),approachRoom=approach?.rooms.find(r=>r.v===v);
   if(approachRoom?.exit){
@@ -1456,6 +1483,16 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
      const pin=el('div','',guideLayer);pin.dataset.guideGateArrival='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original Accumula gate arrival reference, not Mom’s position');pin.style.background='transparent';pin.style.width='10px';pin.style.height='10px';pin.style.left=entry.x/v.w*100+'%';pin.style.top=entry.y/v.h*100+'%';
     }
     return guideTargets.goal.message;}
+  }
+  if(guideApproach==='looker'){
+   if(area?.name!==guideFrom||guideTargets?.lookupOnly||guideTargets?.goal?.routeId!=='unova:nuvema-town'||guideTargets.goal.kind!=='rooms'||guideTargets.goal.id!=='looker-downstairs-room')return;
+   const ref=homeReference(catalog.version,guideFrom,guideApproach,v,area.views);
+   if(!ref)return;
+   const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.setAttribute('role','img');
+   const upstairs=v.zone===391;pin.setAttribute(upstairs?'data-guide-finale-stair':'data-guide-finale-landing','');
+   pin.setAttribute('aria-label',upstairs?'Original downstairs staircase; exact starting tile unverified':'Original downstairs staircase arrival; Looker position unverified');
+   pin.style.background='transparent';pin.style.width='10px';pin.style.height='10px';pin.style.left=ref.x/v.w*100+'%';pin.style.top=ref.y/v.h*100+'%';
+   return upstairs?'Go downstairs for the post-finale story dialogue. Exact walk unverified.':'Original stair arrival reference, not the player’s location or Looker’s standing tile.';
   }
   if(guideApproach==='mom'){
    if(area?.name!==guideFrom)return;
@@ -1495,7 +1532,17 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    if(!guideApproach)return;
   }
   const hits=guideApproach?approachMarks(area,v):guideExitMarks(area,v);
-  if(hits.length!==1)return guideTargets?.advisoryGateDeparture==='nimbasa-west'&&area?.name==='Nimbasa City'&&v.zone===63?'Leave the Gym before heading to the northwest gate. Exact walking route unavailable.':undefined;
+  if(hits.length!==1){
+   const previous=!approach&&sameAreaDepartureOrigin(area);
+   if(previous?.v===v){
+    guideLayer.dataset.guidePreviousRoom='';
+    if(previous.marker){const m=previous.marker,pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideDepartureOrigin='';
+     pin.setAttribute('role','img');pin.setAttribute('aria-label','Last completed objective original reference; current position and next walking route unverified');
+     pin.style.background='transparent';pin.style.width='10px';pin.style.height='10px';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';}
+    return 'Last completed scene map retained. No verified next doorway or walking path. Use the map connections or select the next floor.';
+   }
+   return guideTargets?.advisoryGateDeparture==='nimbasa-west'&&area?.name==='Nimbasa City'&&v.zone===63?'Leave the Gym before heading to the northwest gate. Exact walking route unavailable.':undefined;
+  }
   if(['nimbasa','nimbasa-west'].includes(guideTargets?.advisoryGateDeparture)){
    const west=guideTargets.advisoryGateDeparture==='nimbasa-west',gate=reviewedNimbasaGate(west),m=hits[0],inside=gate?.entry.v===v&&gate.entry.area===area;
    const start=inside?gate.entry.m:approachRoom?.entry||window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.exitPrior,v.zone,v.markers||[]),walk=meshSegment(v,start,m);
@@ -1677,8 +1724,8 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    guideTargets.openingScene.map(d=>window.V5MapNpcCard?.guideObjectiveMarker?.(d,v.zone,v.markers||[])).filter(Boolean):[];
   const sceneActors=!failures&&area?.name===guideFrom?window.V5MapNpcCard?.unovaRoomAppearanceActors?.(guideTargets?.goal,guideTargets?.roomAppearances,area.views,v,catalog.version)||[]:[];
   if(openingRivals.length===2)sceneActors.push(...openingRivals);
-  const rescueScene=!failures&&guideEmbed&&!guideTargets?.lookupOnly&&area?.name===guideFrom?window.V5MapNpcCard?.nimbasaRescueSceneActors?.(guideTargets?.goal,area,v,catalog.version):null;
-  if(rescueScene?.active.length)sceneActors.push(...rescueScene.active);
+  const rescueScene=!failures&&guideEmbed&&!guideTargets?.lookupOnly&&area?.name===guideFrom?(window.V5MapNpcCard?.nimbasaRescueSceneActors?.(guideTargets?.goal,area,v,catalog.version)||window.V5MapNpcCard?.coldStorageSceneActors?.(guideTargets?.goal,area,v,catalog.version)||window.V5MapNpcCard?.relicCastleSceneActors?.(guideTargets?.goal,area,v,catalog.version)):null;
+  if(rescueScene?.active.length)sceneActors.push(...rescueScene.active.filter(m=>!sceneActors.includes(m)));
   const sceneActorSet=new Set(sceneActors),rescueStaging=new Set(rescueScene?.all||[]);
 
   const movingAppearance=!failures&&guideEmbed&&!guideTargets?.lookupOnly&&area?.name===guideFrom?window.V5MapNpcCard?.movingStoryAppearance?.(guideTargets?.goal,area,v,catalog):null;

@@ -37,3 +37,17 @@ test('Ghetsis must follow both temporary capture and N in the same run',()=>{
  if(!expected)assert.throws(()=>F.candidate(events,h,run,routes,'Unova',L,finish,now),/pending/);
  }
 });
+
+test('post-finale bedroom cue requires the actual newest reviewed defeat of Ghetsis',()=>{
+ const h=completed(),marks=castleEvidence.map(x=>({...x,source:'manual-reviewed-observation',evidence:'Observed battle'}));
+ const pending=(events=marks,r=run,a=h)=>F.homeReturnPending(events,a,r,routes,L,now);
+ assert.equal(pending(),true);
+ assert.equal(pending(marks,run,[]),false);
+ assert.equal(pending(marks.slice(0,2)),false);
+ assert.equal(pending([...marks,looker]),false);
+ for(const patch of [{source:'imported'},{evidence:''},{runId:'another'},{at:now+1}])assert.equal(pending([...marks.slice(0,2),{...marks[2],...patch}]),false);
+ assert.equal(pending([...marks,{...marks[0],kind:'item-collected',at:marks[2].at}]),false);
+ assert.equal(pending([...marks,{...looker,objective:'other',at:marks[2].at+1}]),false);
+ assert.equal(pending(marks,{...run,storyGuideVisits:[{runId:run.id,confirmed:true,at:marks[2].at+1}]}),false);
+ assert.equal(pending([...marks,{...looker,runId:'another'}]),true);
+});
