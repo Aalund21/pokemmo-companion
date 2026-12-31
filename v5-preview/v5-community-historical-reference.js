@@ -10,18 +10,39 @@ const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase(
 const terms=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 function searchAlpha(query=''){const ask=terms(query);return alpha.filter(row=>{const words=terms([row.region,row.zone,row.subzone,row.species,row.hiddenAbility].join(' '));return ask.every(w=>words.some(v=>/^\d+$/.test(w)?v===w:v.includes(w)))})}
 function payoutReference(activity){if(!activity||!activity.region||!activity.location||!activity.name)return null;const matches=payouts.filter(p=>norm(p.region)===norm(activity.region)&&norm(p.area)===norm(activity.location)&&norm(p.name)===norm(activity.name));return matches.length===1?{...matches[0],source,observedEarnings:false}:null}
+// Reviewed source-label aliases must match the full historical region + parent + subzone.
+// Guidance Chamber keeps its own native map name; directions reach the cave only.
+const alphaAliases=Object.freeze({
+ 'johto|olivinecity|lighthouse':['johto:glitter-lighthouse','Glitter Lighthouse'],
+ 'kanto|3island|3isleport':['kanto:three-isle-port','Three Isle Port'],
+ 'unova|route18|p2lab':['unova:p2-laboratory','P2 Laboratory'],
+ 'unova|mistraltoncave|guidancechamber':['unova:mistralton-cave','Mistralton Cave','Guidance Chamber']
+});
+const areaKey=(r,n)=>norm(r)+'|'+norm(n);
+function routeNames(routes){
+ const names=new Map(),ids=new Map();
+ for(const r of routes){if(!r?.id)continue;const k=areaKey(r.region,r.name),list=names.get(k)||[];list.push(r);names.set(k,list);ids.set(r.id,(ids.get(r.id)||0)+1)}
+ return {names,ids};
+}
+function resolveIndexed(row,index){
+ if(row.locationConflict)return {status:'source-conflict',areaId:null};
+ const label=row.subzone||row.zone,key=[row.region,row.zone,row.subzone].map(norm).join('|');
+ const alias=Object.hasOwn(alphaAliases,key)?alphaAliases[key]:null;
+ const direct=index.names.get(areaKey(row.region,label))||[];
+ const alt=alias?index.names.get(areaKey(row.region,alias[1]))||[]:[];
+ const hits=[...new Set([...direct,...alt])];
+ if(hits.length!==1)return {status:hits.length?'ambiguous-area':'unmatched-area',areaId:null};
+ const hit=hits[0],usedAlias=alt.includes(hit);
+ if(usedAlias&&(hit.id!==alias[0]||hit.name!==alias[1]||index.ids.get(hit.id)!==1))return {status:'ambiguous-area',areaId:null};
+ return {status:'matched-area-name',areaId:hit.id,area:hit.name,...(usedAlias&&alias[2]?{mapArea:alias[2]}:{}),positionVerified:false,navigationVerified:false};
+}
 function resolveAlphaArea(row,routes){
  if(!row||!Array.isArray(routes)||!alpha.includes(row))return {status:'unknown-record',areaId:null};
- if(row.locationConflict)return {status:'source-conflict',areaId:null};
- // A named subzone is the destination, not its parent route. Do not silently fall back.
- const label=row.subzone||row.zone,matching=routes.filter(r=>r&&r.id&&norm(r.region)===norm(row.region)&&norm(r.name)===norm(label));
- if(matching.length!==1)return {status:matching.length?'ambiguous-area':'unmatched-area',areaId:null};
- return {status:'matched-area-name',areaId:matching[0].id,area:matching[0].name,positionVerified:false,navigationVerified:false};
+ return resolveIndexed(row,routeNames(routes));
 }
 function alphaAreaIndex(routes){
- const byArea=new Map(),unresolved=[],names=new Map(),key=(r,n)=>norm(r)+'|'+norm(n);
- if(Array.isArray(routes))for(const r of routes){if(!r?.id)continue;const k=key(r.region,r.name),list=names.get(k)||[];list.push(r);names.set(k,list)}
- for(const row of alpha){const hits=names.get(key(row.region,row.subzone||row.zone))||[],link=!Array.isArray(routes)?{status:'unknown-record',areaId:null}:row.locationConflict?{status:'source-conflict',areaId:null}:hits.length===1?{status:'matched-area-name',areaId:hits[0].id,area:hits[0].name,positionVerified:false,navigationVerified:false}:{status:hits.length?'ambiguous-area':'unmatched-area',areaId:null};if(!link.areaId){unresolved.push({row,link});continue}const list=byArea.get(link.areaId)||[];list.push({row,link});byArea.set(link.areaId,list)}
+ const byArea=new Map(),unresolved=[],index=Array.isArray(routes)?routeNames(routes):null;
+ for(const row of alpha){const link=index?resolveIndexed(row,index):{status:'unknown-record',areaId:null};if(!link.areaId){unresolved.push({row,link});continue}const list=byArea.get(link.areaId)||[];list.push({row,link});byArea.set(link.areaId,list)}
  return {byArea,unresolved,matched:alpha.length-unresolved.length,total:alpha.length};
 }
 const api={source,alpha,payouts,searchAlpha,payoutReference,resolveAlphaArea,alphaAreaIndex};if(typeof module==='object'&&module.exports)module.exports=api;else root.V5CommunityHistoricalReference=api;
