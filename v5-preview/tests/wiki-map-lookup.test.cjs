@@ -95,7 +95,7 @@ test('unlinked story and battle rewards retain their canonical source details wi
   assert.ok(expected,key);assert.deepEqual(Q.wikiMapRecord(ref,key,r.region,r.name),expected,key);
   if(ref.rewards.some(x=>x.id===i.id)){
    sourceOnly++;assert.equal(ref.gifts.some(x=>x.id===i.id),false);assert.equal(ref.collectibles.some(x=>x.id===i.id),false);
-   assert.equal(Q.wikiMapDescriptor(ref,key,r.region,r.name),null,key);
+   if(ref.battleRewardLinks.some(x=>x.id===i.id)&&Q.wikiMapDescriptor(ref,key,r.region,r.name)){const d=Q.wikiMapDescriptor(ref,key,r.region,r.name);assert.equal(d.kind,'rooms');assert.equal(Q.guideObjectiveMarker(d,d.section,[]),null);}else assert.equal(Q.wikiMapDescriptor(ref,key,r.region,r.name),null,key);
    assert.equal(Q.wikiMapRecord({...ref,rewards:[...ref.rewards,i]},key,r.region,r.name),null,key);
    assert.equal(Q.wikiMapRecord({...ref,rewards:ref.rewards.map(x=>x.id===i.id?{...x,identityUnknown:true}:x)},key,r.region,r.name),null,key);
   }
@@ -139,4 +139,105 @@ test('approved original Route 41 directory retains both hidden item references',
  const markers=data.sections['95'].markers;
  for(const [key,script] of [['b3',8173],['b4',8172]])assert.equal(markers.filter(m=>m.key===key&&m.script===script&&m.type==='background'&&m.native_type===2).length,1);
  assert.equal(Q.guideObjectiveMarker(d,'95',markers),null);
+});
+
+test('two source-listed visible items open correct original floors and refuse ambiguous or stale context',()=>{
+ const V=require('../v5-incremental-map-viewer.js');
+ for(const [area,id,section,labels] of [['sinnoh:route-205','repel-n','349',{'347':'Route 205','349':'Route 205','348':'Route 205 · section 348'}],['kanto:silph-co','2f-tm-thunder-wave','1_48',{'1_48':'Silph Co. · 2F'}]]){
+  const r=routes.find(x=>x.id===area),ref=index(r.name,r.region),key=JSON.stringify([area,'items',id]),d=Q.wikiMapDescriptor(ref,key,r.region,r.name);
+  assert.equal(d.section,section);assert.equal(d.roomOnly,true);assert.equal(Q.guideObjectiveMarker(d,section,[]),null);
+  const dir={names:labels,groups:{[r.name]:Object.keys(labels)}};assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),section);
+  if(id==='repel-n'){assert.equal(V.guideRoomSection({...dir,names:{...dir.names,999:'Route 205'}},d,Q.guideRoomMatch),null);assert.equal(Q.wikiMapDescriptor({...ref,mapObjectiveItemLinks:ref.mapObjectiveItemLinks.filter(l=>l.id!=='guard')},key,r.region,r.name),null);}
+  assert.equal(Q.wikiMapDescriptor({...ref,collectibles:ref.collectibles.map(x=>x.id===id?{...x,location:'changed'}:x)},key,r.region,r.name),null);
+ }
+});
+
+test('approved original North Route 205 and Silph 2F directories retain room-only context',{skip:!process.env.SINNOH_SOURCE_METADATA||!process.env.KANTO_SOURCE_METADATA},()=>{
+ const V=require('../v5-incremental-map-viewer.js');
+ for(const [area,region,id,section,file,code] of [['Route 205','Sinnoh','repel-n','349',process.env.SINNOH_SOURCE_METADATA,'CPUE'],['Silph Co.','Kanto','2f-tm-thunder-wave','1_48',process.env.KANTO_SOURCE_METADATA,'BPRE']]){
+  const ref=index(area,region),key=JSON.stringify([ref.routeId,'items',id]),d=Q.wikiMapDescriptor(ref,key,region,area),data=JSON.parse(fs.readFileSync(file,'utf8')).regions[code],s=data.sections[section];
+  assert.equal(V.guideRoomSection(data,d,Q.guideRoomMatch),section);assert.equal(s.complete_terrain,true);assert.equal(Q.guideObjectiveMarker(d,section,s.markers),null);
+ }
+});
+
+test('five source-linked story rewards select original battle rooms without crediting battles or pickup positions',()=>{
+ const V=require('../v5-incremental-map-viewer.js'),D=require('../v5-map-story-reference-data.js'),A=require('../v5-route-tools.js');
+ const specs=D.additionalRegionalCollectionRooms.filter(x=>x.battleReward);assert.equal(specs.length,5);
+ for(const s of specs){
+  const route=routes.find(x=>x.id===s.routeId),ref=index(route.name,route.region),key=JSON.stringify([s.routeId,'items',s.id]),d=Q.wikiMapDescriptor(ref,key,route.region,route.name),prereq=A.battleRewardPrerequisites(route,s.id)[0],link=ref.battleRewardLinks.find(x=>x.id===s.id);
+  assert.equal(d.kind,'rooms');assert.equal(d.section,s.section);assert.equal(d.roomOnly,true);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  assert.equal(V.guideRoomSection({names:{[s.section]:s.label},groups:{[s.group]:[s.section]}},d,Q.guideRoomMatch),s.section);
+  assert.equal(link.trainers.length,s.battleReward.trainers.length);assert.equal(prereq.marked,0);assert.ok(!Object.hasOwn(link,'marked'));assert.ok(link.trainers.every(t=>!Object.hasOwn(t,'marked')));
+  const altered=(patch)=>({...ref,battleRewardLinks:ref.battleRewardLinks.map(x=>x.id===s.id?{...x,...patch}:x)});
+  for(const patch of [{source:'https://example.invalid/stale'},{note:'changed'},{key:'wrong'},{trainers:link.trainers.slice(1)},{trainers:[...link.trainers,link.trainers[0]]}])assert.equal(Q.wikiMapDescriptor(altered(patch),key,route.region,route.name),null);
+  assert.equal(Q.wikiMapDescriptor({...ref,battleRewardLinks:[...ref.battleRewardLinks,link]},key,route.region,route.name),null);
+  assert.equal(Q.wikiMapDescriptor({...ref,trainers:ref.trainers.filter(t=>t.id!==link.trainers[0].id)},key,route.region,route.name),null);
+  assert.equal(Q.wikiMapDescriptor({...ref,rewards:ref.rewards.map(x=>x.id===s.id?{...x,availabilityDisputed:true}:x)},key,route.region,route.name),null);
+ }
+});
+test('approved regional original directories match all five source reward rooms',{skip:!process.env.HOENN_OPENING_METADATA||!process.env.SINNOH_SOURCE_METADATA||!process.env.KANTO_SOURCE_METADATA},()=>{
+ const V=require('../v5-incremental-map-viewer.js'),D=require('../v5-map-story-reference-data.js'),files={Hoenn:process.env.HOENN_OPENING_METADATA,Sinnoh:process.env.SINNOH_SOURCE_METADATA,Kanto:process.env.KANTO_SOURCE_METADATA};
+ for(const s of D.additionalRegionalCollectionRooms.filter(x=>x.battleReward)){
+  const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),data=JSON.parse(fs.readFileSync(files[s.region],'utf8')).regions[s.code],sec=data.sections[s.section];
+  assert.equal(V.guideRoomSection(data,d,Q.guideRoomMatch),s.section);assert.equal(sec.complete_terrain,true);assert.equal(Q.guideObjectiveMarker(d,s.section,sec.markers),null);
+  for(const t of s.battleReward.trainers)assert.equal(sec.markers.filter(m=>m.key===t.key&&m.script===t.script).length,1,t.id);
+ }
+});
+
+test('160 already-reviewed original trainer references remain searchable while battle stage is unresolved',()=>{
+ const L=require('../beta-map-content-links.cjs'),codes={Kanto:'BPRE',Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'},counts={};
+ for(const r of routes){const ref=index(r.name,r.region);
+  for(const t of r.trainers){
+   const key=JSON.stringify([r.id,'trainers',t.id]),d=Q.wikiMapDescriptor(ref,key,r.region,r.name);
+   if(!d?.wikiTrainerReferenceOnly)continue;
+   counts[r.region]=(counts[r.region]||0)+1;
+   assert.equal(t.stageUnresolved,true);assert.equal(Q.wikiMapRecord(ref,key,r.region,r.name).battleStageUnresolved,true);
+   assert.equal(Q.guideObjectiveDescriptor(ref,key),null,'guide must not acquire unresolved trainer destination');
+   const row=L.regionalActorRecords.find(x=>x.code===codes[r.region]&&x.section===d.section&&x.key===d.key);
+   assert.ok(row);assert.equal(row.trainerId,t.id);
+   const marker=L.regionalMarkerAnnotation(row.code,row.section,{...row,...(row.originalTrainerId!==undefined?{trainerId:row.originalTrainerId}:{})});
+   assert.equal(Q.guideObjectiveMarker(d,d.section,[marker])?.referenceMapOnly,true);
+   for(const changed of [{referenceLabel:'stale'},{referenceSource:'https://example.invalid/'},{referenceTrainer:false},{script:999999}])assert.equal(Q.guideObjectiveMarker(d,d.section,[{...marker,...changed}]),null);
+   assert.equal(Q.guideObjectiveMarker(d,d.section,[marker,marker]),null);
+   const stale={...ref,trainers:ref.trainers.map(x=>x.id===t.id?{...x,identityUnknown:true}:x)};
+   assert.equal(Q.wikiMapDescriptor(stale,key,r.region,r.name),null);
+   const address=d.section+':'+d.key,links=ref.mapInteractionLinks;
+   assert.equal(Q.wikiMapDescriptor({...ref,mapInteractionLinks:{...links,[address]:{...links[address],name:'wrong trainer'}}},key,r.region,r.name),null);
+   assert.equal(Q.wikiMapDescriptor({...ref,mapInteractionLinks:{...links,[d.section+':duplicate']:links[address]}},key,r.region,r.name),null);
+  }
+ }
+ assert.deepEqual(counts,{Sinnoh:69,Johto:38,Hoenn:3,Kanto:50});
+});
+test('all 160 Wiki-only trainer targets match approved original native marker facts',{skip:!process.env.HOENN_OPENING_METADATA||!process.env.SINNOH_SOURCE_METADATA||!process.env.KANTO_SOURCE_METADATA||!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const L=require('../beta-map-content-links.cjs'),codes={Kanto:'BPRE',Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'},files={Kanto:process.env.KANTO_SOURCE_METADATA,Johto:process.env.JOHTO_SOURCE_METADATA,Hoenn:process.env.HOENN_OPENING_METADATA,Sinnoh:process.env.SINNOH_SOURCE_METADATA},data=Object.fromEntries(Object.entries(files).map(([r,f])=>[r,JSON.parse(fs.readFileSync(f,'utf8')).regions[codes[r]]]));let count=0;
+ for(const r of routes){const ref=index(r.name,r.region);for(const t of r.trainers){const d=Q.wikiMapDescriptor(ref,JSON.stringify([r.id,'trainers',t.id]),r.region,r.name);if(!d?.wikiTrainerReferenceOnly)continue;
+  const rows=data[r.region].sections[d.section].markers.filter(m=>m.key===d.key);assert.equal(rows.length,1,t.id);
+  const marker=L.regionalMarkerAnnotation(codes[r.region],d.section,rows[0]);assert.equal(Q.guideObjectiveMarker(d,d.section,[marker])?.referenceMapOnly,true,t.id);count++;
+ }}
+ assert.equal(count,160);
+});
+
+test('nine reviewed pairs select their shared original room without choosing a primary sprite or allowing Guide progress',()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js');
+ assert.equal(D.wikiTrainerGroupRooms.length,9);
+ for(const s of D.wikiTrainerGroupRooms){
+  const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'trainers',s.trainerId]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);
+  assert.equal(d.wikiTrainerGroupOnly,true);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);
+  assert.equal(V.guideRoomSection({names:{[s.section]:s.label},groups:{[s.group]:[s.section]}},d,Q.guideRoomMatch),s.section);
+  assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  const link=s.markers[0].address,links=ref.mapInteractionLinks;
+  assert.equal(Q.wikiMapDescriptor({...ref,mapInteractionLinks:Object.fromEntries(Object.entries(links).filter(([k])=>k!==link))},key,s.region,s.area),null);
+  assert.equal(Q.wikiMapDescriptor({...ref,mapInteractionLinks:{...links,[link]:{...links[link],script:999999}}},key,s.region,s.area),null);
+  assert.equal(Q.guideRoomMatch({...d,section:'999'}),null);
+ }
+ const h=index('Hearthome City','Sinnoh');for(const t of h.trainers.filter(t=>['School Kid Mackenzie','Ace Trainer Allen','School Kid Chance','Ace Trainer Catherine'].includes(t.name)))assert.equal(Q.wikiMapDescriptor(h,JSON.stringify([h.routeId,'trainers',t.id]),h.region,h.area),null);
+});
+test('both native markers for each Wiki-only pair exist in the exact approved original section',{skip:!process.env.SINNOH_SOURCE_METADATA||!process.env.KANTO_SOURCE_METADATA||!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),L=require('../beta-map-content-links.cjs'),codes={Kanto:'BPRE',Johto:'IPKE',Sinnoh:'CPUE'},files={Kanto:process.env.KANTO_SOURCE_METADATA,Johto:process.env.JOHTO_SOURCE_METADATA,Sinnoh:process.env.SINNOH_SOURCE_METADATA},data=Object.fromEntries(Object.entries(files).map(([r,f])=>[r,JSON.parse(fs.readFileSync(f,'utf8')).regions[codes[r]]]));
+ for(const s of D.wikiTrainerGroupRooms){const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'trainers',s.trainerId]),s.region,s.area),dir=data[s.region],section=dir.sections[s.section];
+  assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(section.complete_terrain,true);
+  for(const t of s.markers){const rows=section.markers.filter(m=>m.key===t.key&&m.script===t.script);assert.equal(rows.length,1);
+   const m=L.regionalMarkerAnnotation(codes[s.region],s.section,rows[0]);assert.equal(m.referenceTrainer,true);assert.equal(m.referenceLabel,s.name);}
+  assert.equal(Q.guideObjectiveMarker(d,s.section,section.markers),null);
+ }
 });

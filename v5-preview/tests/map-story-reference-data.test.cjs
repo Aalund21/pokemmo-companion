@@ -5,7 +5,7 @@ const keys=['plasmaTrainerRooms','reviewedTrainerGroupScenes','reviewedRegionalC
 test('all original story room reference tables move without changing a literal',()=>{
  const s=read('v5-map-story-reference-data.js'),lines=keys.map(k=>s.match(new RegExp('^const '+k+'=Object\\.freeze\\(.*\\);$','m'))?.[0]);a.ok(lines.every(Boolean));
  a.equal(crypto.createHash('sha256').update(lines.join('\n')).digest('hex'),'d2a1d2eb8212735c70547dcef5b90cff9c37f5d8e556e94920bcc10a202666ab');
- const data=require('../v5-map-story-reference-data.js');a.deepEqual(Object.keys(data),[...keys,'reviewedFloorGroups','additionalRegionalCollectionRooms']);a.ok(keys.every(k=>Object.isFrozen(data[k])));a.ok(Object.isFrozen(data.additionalRegionalCollectionRooms));a.equal(data.additionalRegionalCollectionRooms.length,4);
+ const data=require('../v5-map-story-reference-data.js');a.deepEqual(Object.keys(data),[...keys,'reviewedFloorGroups','additionalRegionalCollectionRooms','wikiTrainerGroupRooms']);a.ok(keys.every(k=>Object.isFrozen(data[k])));a.ok(Object.isFrozen(data.additionalRegionalCollectionRooms));a.equal(data.additionalRegionalCollectionRooms.length,11);a.ok(Object.isFrozen(data.wikiTrainerGroupRooms));a.equal(data.wikiTrainerGroupRooms.length,9);
  a.ok(keys.every(k=>!read('v5-map-npc-card.js').includes('const '+k+'=Object.freeze(')));
 });
 test('actual browser loader order and exact paired trainer/Unova story descriptors match CommonJS',()=>{

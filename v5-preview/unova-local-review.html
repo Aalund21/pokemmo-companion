@@ -70,7 +70,7 @@ function showLookupRecord(record){
 function refreshLookupStatus(){
  if(!lookupStatus)return;
  const pin=host.querySelector('[data-wiki-location-pin]'),room=host.querySelector('[data-wiki-location-room]');
- const location=lookupRecord?[lookupRecord.name,lookupRecord.floor,lookupRecord.location].filter(Boolean).join(' · ')+'. ':'';
+ const location=lookupRecord?[lookupRecord.name,lookupRecord.floor,lookupRecord.location].filter(Boolean).join(' · ')+'. '+(lookupRecord.battleStageUnresolved?'Battle stage, roster and current placement are unverified. ':''):'';
  lookupStatus.textContent=location+(pin?'Marked original-map reference; exact current placement and walking route unverified.':room?'Original reference room only; exact interaction position and walking route unverified.':'No individual marker shown on this view. Use the source-listed directions or choose a section; no walking route is inferred.');
 }
 if(locationLookup){

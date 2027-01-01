@@ -11,8 +11,10 @@ test('map coverage distinguishes original target references, room/group context,
   assert.equal(counts.referenceUnavailable,0,category);
   for(const field of Object.keys(counts))assert.equal(counts[field],Object.values(r.regions).reduce((sum,c)=>sum+c[category][field],0),category+' '+field);
  }
- assert.deepEqual(r.totals.hidden,{listed:750,excluded:9,sourceOnly:14,roomOrGroup:12,nativeReference:715,wikiMapTarget:727,referenceUnavailable:0});
- assert.deepEqual(r.totals.reward,{listed:28,excluded:0,sourceOnly:27,roomOrGroup:0,nativeReference:1,wikiMapTarget:1,referenceUnavailable:0});
+ assert.deepEqual(r.totals.item,{listed:1085,excluded:9,sourceOnly:40,roomOrGroup:27,nativeReference:1009,wikiMapTarget:1036,wikiOnly:0,referenceUnavailable:0});
+ assert.deepEqual(r.totals.hidden,{listed:750,excluded:9,sourceOnly:14,roomOrGroup:12,nativeReference:715,wikiMapTarget:727,wikiOnly:0,referenceUnavailable:0});
+ assert.deepEqual(r.totals.reward,{listed:28,excluded:0,sourceOnly:22,roomOrGroup:5,nativeReference:1,wikiMapTarget:6,wikiOnly:0,referenceUnavailable:0});
+ assert.deepEqual(r.totals.trainer,{listed:1969,excluded:0,sourceOnly:103,roomOrGroup:227,nativeReference:1639,wikiMapTarget:1866,wikiOnly:169,referenceUnavailable:0});
  assert.equal(r.totals['derived-npc'].nativeReference,3);assert.equal(r.totals['derived-npc'].wikiMapTarget,0);
  for(const id of ['revive','great-guidance','dusk','rare','carbos'])assert.ok(!r.pending.some(x=>x.areaId==='unova:mistralton-cave'&&x.id===id),'reviewed Guidance Chamber alias '+id);
  const bill=r.pending.find(x=>x.areaId==='kanto:route-25'&&x.id==='ss-ticket');assert.equal(bill.status,'sourceOnly');assert.equal(bill.referenceUnavailable,false);
