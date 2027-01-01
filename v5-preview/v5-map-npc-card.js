@@ -1196,9 +1196,15 @@ function originalUnovaStoryActors(d,area,view,version,name,zone,specs){
  const source='https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132';
  const all=specs.map(([id,script,sprite,x,y,label])=>{
   const hits=view.markers.filter(m=>m?.key===zone+':actor:'+id),m=hits[0];
-  return hits.length===1&&m.type==='actor'&&m.script===script&&m.nativeSprite===sprite&&Number.isSafeInteger(m.sprite)&&m.sprite>=0&&m.x===(x+.5)/32&&m.y===(y+.5)/32&&m.label===label&&m.referenceSource===source&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceMapOnly===true&&[m.sw,m.sh].every(n=>Number.isFinite(n)&&n>0&&n<=128)?m:null;
+  return hits.length===1&&m.type==='actor'&&m.script===script&&m.nativeSprite===sprite&&m.x===(x+.5)/32&&m.y===(y+.5)/32&&m.label===label&&m.referenceSource===source&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceMapOnly===true?m:null;
  });
- return all.every(Boolean)&&temporaryStoryActorPlacements(all,view,'Unova').length===all.length?all:null;
+ if(!all.every(Boolean))return null;
+ // A missing approved image is not missing identity. Keep the complete
+ // original scene descriptor while drawing only available, non-overlapping
+ // appearances. The original Cheren scene stands on the container exit;
+ // the exact door remains a separate navigation reference.
+ const valid=all.every(m=>!view.markers.some(n=>n!==m&&['actor','object','interactable','warp'].includes(n.type)&&n.x===m.x&&n.y===m.y&&!(zone===193&&m.key==='193:actor:3'&&n.type==='warp'&&n.key==='193:0')));
+ return valid?all:null;
 }
 function coldStorageSceneActors(d,area,view,catalogVersion){
  const group='Team Plasma (Cold Storage container)';

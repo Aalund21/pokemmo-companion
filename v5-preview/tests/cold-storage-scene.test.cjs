@@ -21,3 +21,11 @@ test('Cold Storage exact scene proof suppresses missing, stale, duplicate or ove
  v.markers=[...markers,{type:'actor',x:markers[3].x,y:markers[3].y}];assert.equal(get(),null);
  v.markers=markers;v.cells=[];assert.equal(get(),null);
 });
+
+
+test('Cold Storage preserves original scene identity when approved Cheren image is missing or shares the original exit',()=>{
+ const {area,v,markers}=fixture(),cher=markers[0],copy={...cher};delete copy.sprite;delete copy.sw;delete copy.sh;
+ v.markers=[copy,...markers.slice(1),{key:'193:0',type:'warp',x:cher.x,y:cher.y}];
+ const group=Q.coldStorageSceneActors(battle,area,v,'v122');assert.equal(group.active.length,9);assert.equal(Q.temporaryStoryActorPlacements(group.active,v,'Unova').length,8);
+ const custody=Q.coldStorageSceneActors(clay,area,v,'v122');assert.equal(Q.temporaryStoryActorPlacements(custody.active,v,'Unova').length,1);
+});

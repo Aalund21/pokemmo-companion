@@ -295,3 +295,17 @@ test('Route 4 candidate trace uses actual raw aperture and rival identity and no
  const trace=()=>route4NimbasaStoryWalks(d,areas).flatMap(r=>r.walks);
  assert.equal(trace()[0]?.points.length,14);assert.equal(trace()[0]?.candidateApproach,true);model.edges.splice(5,1);assert.equal(trace().length,0);d.nativeWarps.records['326:1'].width=1;assert.equal(route4NimbasaStoryWalks(d,areas).length,0);
 });
+
+test('Driftveil Drawbridge uses two original seven-tile bridge apertures, not an inferred crossing',()=>{
+ const Q=require('../v5-guide-arrival-references.js'),door=(key,x,y,w,h,name,zone,matrix,back,bx,by)=>({key,type:'warp',conditional:false,x:x/32,y:y/32,footprint:[w,h],arrivalKey:back,destination:{name,zone,matrix,arrival:[bx/32,by/32]}});
+ const r={name:'Route 5',views:[{kind:'native',zone:329,matrix:'0',cells:[{x:0,y:0,size:1}],markers:[door('329:1',9.5,15.5,1,3,'Driftveil Drawbridge',253,null,'253:1',180.5,12.5)]}]},b={name:'Driftveil Drawbridge',views:[{kind:'native',zone:253,cells:[{x:0,y:0,size:1},{x:5,y:0,size:1}],markers:[door('253:1',180.5,12.5,1,7,'Route 5',329,'0','329:1',9.5,15.5),door('253:0',11.5,12.5,1,7,'Driftveil City',96,'0','96:0',86.5,47.5)]}]},c={name:'Driftveil City',views:[{kind:'native',zone:96,matrix:'0',cells:[{x:2,y:1,size:1}],markers:[door('96:0',86.5,47.5,1,3,'Driftveil Drawbridge',253,null,'253:0',11.5,12.5)]}]},catalog={version:'v122',areas:[r,b,c]};
+ const pair=(a,z,b,w)=>Q.unovaWideGatePair(catalog,a,z,b,w);
+ assert.equal(pair(r.name,329,b.name,253)?.destination.m.key,'253:1');assert.equal(pair(b.name,253,c.name,96)?.first.m.key,'253:0');assert.equal(pair(r.name,329,c.name,96),null);
+ b.views[0].markers[1].footprint=[1,6];assert.equal(pair(b.name,253,c.name,96),null);assert.equal(pair(r.name,329,b.name,253)?.destination.m.key,'253:1');
+});
+
+test('Driftveil Gym lobby is an original door, not proof of a scripted lift connection',()=>{
+ const Q=require('../v5-guide-arrival-references.js'),street={kind:'native',zone:96,matrix:'0',cells:[{x:1,y:0,size:1}],markers:[{key:'96:9',type:'warp',conditional:false,x:52.5/32,y:16.5/32,arrivalKey:'98:0',destination:{name:'Driftveil City',zone:98,arrival:[6.5/32,15.5/32]}}]},lobby={kind:'native',zone:98,cells:[{x:0,y:0,size:1}],markers:[{key:'98:0',type:'warp',conditional:false,x:6.5/32,y:15.5/32,footprint:[3,1],arrivalKey:'96:9',destination:{name:'Driftveil City',zone:96,matrix:'0',arrival:[52.5/32,16.5/32]}}]},mine={kind:'native',zone:97,cells:[{x:0,y:0,size:1}],markers:[]},catalog={version:'v122',areas:[{name:'Driftveil City',views:[street,lobby,mine]}]};
+ const pair=(a,b)=>Q.unovaWideGatePair(catalog,'Driftveil City',a,'Driftveil City',b);
+ assert.equal(pair(96,98)?.destination.m.key,'98:0');assert.equal(pair(98,96)?.destination.m.key,'96:9');assert.equal(pair(98,97),null);assert.equal(pair(97,98),null);lobby.markers[0].arrivalKey='wrong';assert.equal(pair(96,98),null);
+});

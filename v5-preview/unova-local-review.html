@@ -83,7 +83,7 @@ if(locationLookup){
 // an objective completed. Only the current same-origin Guide receives a state.
 if(guideEmbed){
  const query=new URLSearchParams(location.search);
- if(query.has('goal')||query.has('nextExit')||query.has('approach')){
+ if(query.has('goal')||query.has('nextExit')||query.has('approach')||query.has('drawbridgeCityArrival')){
   let prior=null,frame=0;
   const visible=(el)=>!!el&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
   const check=()=>{
@@ -97,12 +97,13 @@ if(guideEmbed){
    const arrival=[...host.querySelectorAll('[data-guide-gate-arrival],[data-guide-cave-arrival],[data-guide-navigation-arrival]')].find(visible);
    const bridgePreview=[...host.querySelectorAll('[data-guide-bridge-preview]')].find(visible);
    const casteliaPreview=[...host.querySelectorAll('[data-guide-castelia-preview]')].find(visible);
-   const state=casteliaPreview?'castelia-preview':pin?.hasAttribute('data-guide-castelia-north')?'castelia-north':pin?.hasAttribute('data-guide-castelia-scene')?('castelia-'+pin.dataset.guideCasteliaScene):pin?.hasAttribute('data-guide-city-gate-exit')?'city-gate':bridgePreview?'bridge-preview':pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-finale-stair')?'finale-stair':pin.hasAttribute('data-guide-finale-landing')?'finale-landing':pin.hasAttribute('data-guide-departure-origin')?'departure-origin':pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-navigation-arrival')?'navigation-arrival':arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):previousRoom?'departure-origin':room?'room':'unavailable';
+   const lift=[...host.querySelectorAll('[data-guide-driftveil-gym-lift]')].find(visible),clayArrival=[...host.querySelectorAll('[data-guide-drawbridge-city-entry]')].find(visible),coldLanding=[...host.querySelectorAll('[data-guide-cold-storage-landing]')].find(visible);
+   const state=lift?'driftveil-gym-lift':clayArrival?'drawbridge-city':coldLanding?'cold-storage-landing':casteliaPreview?'castelia-preview':pin?.hasAttribute('data-guide-castelia-north')?'castelia-north':pin?.hasAttribute('data-guide-castelia-scene')?('castelia-'+pin.dataset.guideCasteliaScene):pin?.hasAttribute('data-guide-city-gate-exit')?'city-gate':bridgePreview?'bridge-preview':pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-finale-stair')?'finale-stair':pin.hasAttribute('data-guide-finale-landing')?'finale-landing':pin.hasAttribute('data-guide-departure-origin')?'departure-origin':pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-navigation-arrival')?'navigation-arrival':arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):previousRoom?'departure-origin':room?'room':'unavailable';
    if(state===prior)return;prior=state;
    window.parent.postMessage({type:'pokemmo:guide-map-presentation-v1',query:location.search,state},location.origin);
   };
   const queue=()=>{if(!frame)frame=requestAnimationFrame(check)};
-  new MutationObserver(queue).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-label','data-guide-room-reference','data-guide-previous-room','data-guide-bridge-preview','data-guide-castelia-preview']});
+  new MutationObserver(queue).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-label','data-guide-room-reference','data-guide-previous-room','data-guide-bridge-preview','data-guide-castelia-preview','data-guide-driftveil-gym-lift']});
   queue();
  }
 }
@@ -269,6 +270,8 @@ async function loadGuideTargets(region,area,signal){
  const card=window.V5MapNpcCard,q=new URLSearchParams(location.search),goal=q.get('goal');
  const priorKey=q.get('fromGoal'),exit=q.get('nextExit'),gate=window.V5GuideArrivalReferences;
  const caveReturn=guideEmbed&&!locationLookup&&region==='Unova'&&area==='Route 3'&&exit==='Nacrene City'&&q.get('arrivalFrom')==='Wellspring Cave'&&q.get('arrivalGoal')===JSON.stringify(['unova:wellspring-cave','exits','handoff:unova:route-3'])&&['region','area','nextExit','arrivalFrom','arrivalGoal','guide'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','departureGoal','departureArea','hasPrior','originArea','approach','room','navigationArrival'].some(k=>q.has(k));
+ const drawbridgeCityArrival=guideEmbed&&!locationLookup&&region==='Unova'&&area==='Driftveil City'&&q.get('drawbridgeCityArrival')==='1'&&q.get('arrivalFrom')==='Driftveil Drawbridge'&&q.get('arrivalGoal')===JSON.stringify(['unova:driftveil-drawbridge','exits','handoff:unova:driftveil-city'])&&['region','area','arrivalFrom','arrivalGoal','drawbridgeCityArrival','guide'].every(k=>q.getAll(k).length===1)&&!['goal','nextExit','fromGoal','departureGoal','departureArea','hasPrior','originArea','approach','room','navigationArrival'].some(k=>q.has(k));
+ const drawbridgeJourney=guideEmbed&&!locationLookup&&region==='Unova'&&area==='Driftveil Drawbridge'&&exit==='Driftveil City'&&q.get('drawbridgeJourney')==='1'&&q.get('arrivalFrom')==='Route 5'&&q.get('arrivalGoal')===JSON.stringify(['unova:route-5','exits','handoff:unova:driftveil-drawbridge'])&&['region','area','nextExit','arrivalFrom','arrivalGoal','drawbridgeJourney','guide'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','departureGoal','departureArea','hasPrior','originArea','approach','room','navigationArrival'].some(k=>q.has(k));
  const directExit=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&['nextExit','region','area'].every(k=>q.getAll(k).length===1)&&gate?.unovaDirectHandoff(area,exit);
  const departure=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&q.get('hasPrior')==='1'&&
   ['fromGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&gate?.unovaHandoff(area,exit)&&card?.parseGuideObjective?.(priorKey);
@@ -276,12 +279,14 @@ async function loadGuideTargets(region,area,signal){
   ['region','area','storyScene','room'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','nextExit','approach','arrivalFrom','arrivalGoal','departureGoal','departureArea','originArea'].some(k=>q.has(k));
  const exitPriorKey=q.get('departureGoal'),departureArea=q.get('departureArea'),ordinaryDeparture=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('fromGoal')&&q.get('hasPrior')==='1'&&
   ['departureGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','approach','room','originArea'].some(k=>q.has(k))&&(!q.has('departureArea')||q.getAll('departureArea').length===1&&departureArea?.length>0&&departureArea.length<=160&&departureArea!==area)&&exit?.length>0&&exit.length<=100&&card?.parseGuideObjective?.(exitPriorKey);
- if(!(guideEmbed||locationLookup)||q.get('region')!==region||q.get('area')!==area||(!openingScene&&!caveReturn&&!directExit&&!departure&&!ordinaryDeparture&&!card?.parseGuideObjective?.(goal)))return null;
+ if(!(guideEmbed||locationLookup)||q.get('region')!==region||q.get('area')!==area||(!openingScene&&!caveReturn&&!drawbridgeCityArrival&&!drawbridgeJourney&&!directExit&&!departure&&!ordinaryDeparture&&!card?.parseGuideObjective?.(goal)))return null;
  try{
   const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area}):'/api/map-npc-references?'+new URLSearchParams({region,area});
   const res=await fetch(endpoint,{credentials:'same-origin',redirect:'error',signal});
   if(!res.ok){if(locationLookup&&![401,403,429].includes(res.status))await bundledLookupRecord(region,area,signal);return null;}
   const ref=await readHostedCatalog(res);if(ref.region!==region||ref.area!==area&&ref.requestedArea!==area)return null;
+  if(drawbridgeCityArrival)return ref.region==='Unova'&&ref.routeId==='unova:driftveil-city'&&ref.area===area&&ref.requestedArea===area?{drawbridgeCityArrival:true}:null;
+  if(drawbridgeJourney)return ref.region==='Unova'&&ref.routeId==='unova:driftveil-drawbridge'&&ref.area===area&&ref.requestedArea===area?{drawbridgeJourney:true}:null;
   if(caveReturn){
    if(ref.routeId!=='unova:route-3'||ref.area!=='Route 3'||ref.requestedArea!=='Route 3'||!gate?.unovaDirectHandoff('Wellspring Cave','Route 3')||!gate?.unovaGateHandoff('Route 3','Nacrene City'))return null;
    return {caveReturn:true};
@@ -330,6 +335,8 @@ async function loadGuideTargets(region,area,signal){
    const gateKind=q.get('advisoryGateDeparture'),prior=card.guideObjectiveDescriptor(ref,exitPriorKey);
    if(gateKind==='1'&&area==='Castelia Gate'&&exit==='Route 4'&&ref.area==='Castelia City'&&ref.requestedArea===area&&ref.routeId==='unova:castelia-city'&&exitPriorKey===JSON.stringify([ref.routeId,'trainers','npc:unova:castelia-city:rival-bianca'])&&prior?.roomOnly===true&&prior.id==='castelia-bianca-gate'&&prior.section==='51')return {exitPrior:prior,hasPrior:true,advisoryGateDeparture:true};
    if(gateKind==='nimbasa'&&area==='Route 4'&&exit==='Nimbasa City'&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='unova:route-4'&&exitPriorKey===JSON.stringify([ref.routeId,'trainers','npc:unova:route-4:rival-cheren'])&&prior?.id==='npc:unova:route-4:rival-cheren'&&prior.section==='326'&&prior.key==='326:actor:11'&&prior.script===5)return {exitPrior:prior,hasPrior:true,advisoryGateDeparture:'nimbasa'};
+   if(gateKind==='cold-storage-return'&&area==='Cold Storage'&&exit==='Driftveil City'&&ref.region==='Unova'&&ref.routeId==='unova:cold-storage'&&ref.area===area&&ref.requestedArea===area&&exitPriorKey===JSON.stringify([ref.routeId,'npcs','interaction:unova:cold-storage:cheren-container'])&&prior?.section==='193'&&prior.key==='193:actor:3'&&prior.script===3&&prior.expected==='interaction')return {exitPrior:prior,hasPrior:true,coldStorageReturn:true};
+   if(gateKind==='drawbridge'&&area==='Route 5'&&exit==='Driftveil Drawbridge'&&ref.region==='Unova'&&ref.routeId==='unova:route-5'&&ref.area===area&&ref.requestedArea===area&&exitPriorKey===JSON.stringify([ref.routeId,'npcs','interaction:unova:route-5:elesa-drawbridge'])&&prior?.section==='329'&&prior.key==='329:actor:14'&&prior.expected==='interaction')return {exitPrior:prior,hasPrior:true,advisoryGateDeparture:'drawbridge'};
    if(gateKind==='nimbasa-west'&&area==='Nimbasa City'&&exit==='Route 5'&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='unova:nimbasa-city'&&exitPriorKey===JSON.stringify([ref.routeId,'trainers','npc:unova:nimbasa-city:gym-leader-elesa'])&&prior?.id==='npc:unova:nimbasa-city:gym-leader-elesa'&&prior.section==='63'&&prior.key==='63:actor:5'&&prior.script===1)return {exitPrior:prior,hasPrior:true,advisoryGateDeparture:'nimbasa-west'};
    return null;
   }
@@ -1781,7 +1788,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  const canvas=el('canvas','',art);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const exitLayer=el('div','',art);exitLayer.setAttribute('aria-label','Map connections');exitLayer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
  const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area')||(locationLookup?locateQuery.get('area'):null),guideTo=guideQuery?.get('nextExit'),guideApproach=guideFrom==='Nuvema Town'&&['bianca-house','lab','mom','looker'].includes(guideQuery?.get('approach'))?guideQuery.get('approach'):null;
- const guideLayer=guideFrom&&(guideTo&&guideTo.length<=100||guideApproach||guideTargets?.goal||guideTargets?.openingScene)?el('div','',art):null;
+ const guideLayer=guideFrom&&(guideTo&&guideTo.length<=100||guideApproach||guideTargets?.goal||guideTargets?.openingScene||guideTargets?.drawbridgeCityArrival)?el('div','',art):null;
  if(guideLayer)guideLayer.style.cssText='position:absolute;inset:0;pointer-events:none';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
  const details=el('details','',section),summary=el('summary','Map landmarks',details),markerDetail=el('div','',details),records=el('div','',details);markerDetail.setAttribute('aria-live','polite');
@@ -1913,6 +1920,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  }
  function guideExitMarks(a,v){
   if(!guideLayer||v?.kind!=='native')return [];
+  if(guideTargets?.drawbridgeJourney||guideTargets?.advisoryGateDeparture==='drawbridge'){
+   const wide=window.V5GuideArrivalReferences?.unovaWideGatePair,departure=guideTargets?.drawbridgeJourney?wide?.(catalog,'Driftveil Drawbridge',253,'Driftveil City',96):wide?.(catalog,'Route 5',329,'Driftveil Drawbridge',253);
+   return departure?.first.area===a&&departure.first.v===v?[departure.first.m]:[];
+  }
   if(guideQuery?.has('advisoryGateDeparture')){
    if(['nimbasa','nimbasa-west'].includes(guideTargets?.advisoryGateDeparture)){
     const g=reviewedNimbasaGate(guideTargets.advisoryGateDeparture==='nimbasa-west');return g?[g.first,g.second].filter(r=>r.area===a&&r.v===v).map(r=>r.m):[];
@@ -2127,7 +2138,41 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(!pair(a,back)||!pair(d,e)||!b||!c||[b,c].some(m=>m.destination.arrival!=null||m.arrivalKey!=null)||mid.v.markers.some(m=>m.destination?.zone===31)||north.v.markers.some(m=>m.destination?.zone===30))return null;
   return {gym,street,mid,north,gate,a,b,c,d,e};
  }
+ function driftveilClayScene(a,v){
+  if(!guideTargets?.drawbridgeCityArrival||guideFrom!=='Driftveil City'||a?.name!==guideFrom||v?.zone!==96||v.matrix!=='0')return null;
+  const g=window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,'Driftveil Drawbridge',253,'Driftveil City',96);if(g?.destination.area!==a||g.destination.v!==v)return null;
+  const hits=v.markers.filter(m=>m.key==='96:actor:12'),m=hits[0];return hits.length===1&&m.type==='actor'&&m.script===2000&&m.conditional===true&&m.nativeSprite===89&&m.referenceCandidate===true&&m.referenceMapOnly===true&&m.label==='Clay (Cold Storage lead)'&&m.x===40.5/32&&m.y===48.5/32?{entry:g.destination.m,clay:m}:null;
+ }
+ // Keep the complete warehouse entry itinerary before the container scene.
+ // Original door apertures only: ice sliding, exact battle positions and
+ // state-dependent access have no proven walking trace.
+ function coldStorageStoryDoors(a){
+  const prior=guideTargets?.prior,g=guideTargets?.goal,landed=guideTargets?.hasPrior===true&&prior?.id==='cold-storage-container-door'&&prior.kind==='exits'&&prior.section==='192'&&prior.key==='192:1'&&prior.expected==='unova-story-landmark'&&g?.kind==='npcs'&&g.id==='interaction:unova:cold-storage:cheren-container'&&g.section==='193'&&g.key==='193:actor:3'&&g.script===3;
+  const returning=guideTargets?.coldStorageReturn===true&&guideTo==='Driftveil City';
+  if(!guideEmbed||guideTargets?.lookupOnly||guideTo&&!returning||guideFrom!=='Cold Storage'||a?.name!==guideFrom||catalog.version!=='v122'||!returning&&!landed&&(guideTargets?.hasPrior||guideTargets?.prior))return null;
+  const goal=returning?guideTargets.exitPrior:guideTargets?.goal;
+  if(goal?.area!==a.name||goal.region!=='Unova'||!((goal.kind==='npcs'&&goal.id==='interaction:unova:cold-storage:cheren-container'&&goal.section==='193'&&goal.key==='193:actor:3'&&goal.script===3)||(goal.kind==='exits'&&goal.id==='cold-storage-container-door'&&goal.section==='192'&&goal.key==='192:1'&&goal.expected==='unova-story-landmark')))return null;
+  const wide=window.V5GuideArrivalReferences?.unovaWideGatePair,warehouse=wide?.(catalog,a.name,191,a.name,192),container=wide?.(catalog,a.name,192,a.name,193);
+  return warehouse?.first.area===a&&warehouse.destination.v===container?.first.v&&container.destination.area===a?{warehouse,container,returning,landed}:null;
+ }
+ // The mine lifts are scripted, not reciprocal native portals. Keep the
+ // original street and lobby door, then explicitly select the actual lift
+ // chamber after using it in game. Never fabricate an elevator arrival.
+ function driftveilGymJourney(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||guideTo||guideFrom!=='Driftveil City'||a?.name!==guideFrom||catalog.version!=='v122')return null;
+  const goal=guideTargets?.goal,prior=guideTargets?.prior,clay=d=>d?.region==='Unova'&&d.area===a.name&&d.kind==='trainers'&&d.id==='npc:unova:driftveil-city:gym-leader-clay'&&d.section==='97'&&d.key==='97:actor:0'&&d.script===1&&d.expected==='interaction';
+  const entry=!guideTargets?.hasPrior&&!prior&&clay(goal),returning=guideTargets?.hasPrior&&clay(prior)&&goal?.roomOnly===true&&goal.id==='mmo-unova-96'&&goal.section==='96'&&goal.routeId==='unova:driftveil-city';
+  if(!entry&&!returning)return null;
+  const wide=window.V5GuideArrivalReferences?.unovaWideGatePair,door=wide?.(catalog,a.name,96,a.name,98),rooms=a.views.filter(v=>v.kind==='native'&&v.zone===97&&v.matrix==null),mine=rooms[0];
+  if(door?.first.area!==a||door.destination.area!==a||rooms.length!==1)return null;
+  const actors=door.destination.v.markers.filter(m=>m.key==='98:actor:1'&&m.type==='actor'&&m.script===3&&m.nativeSprite===187&&m.x===9.5/32&&m.y===9.5/32&&m.referenceCandidate===true);
+  return actors.length===1?{door,mine,guide:actors[0],returning}:null;
+ }
  function guideEntryIndex(a){
+  const driftveilGym=driftveilGymJourney(a);if(driftveilGym)return driftveilGym.returning?a.views.indexOf(driftveilGym.mine):driftveilGym.door.first.i;
+  const cold=coldStorageStoryDoors(a);if(cold)return cold.returning||cold.landed?cold.container.destination.i:cold.warehouse.first.i;
+  if(guideTargets?.drawbridgeCityArrival&&a.name==='Driftveil City'){const g=window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,'Driftveil Drawbridge',253,'Driftveil City',96);if(g?.destination.area===a)return g.destination.i;}
+
   const castelia=casteliaStoryRooms(a);if(castelia)return a.views.indexOf(castelia.street);
   const bridge=pinwheelBridgeChain();if(bridge?.f.area===a)return bridge.f.i;
   if(guideTargets?.pinwheelBridgeDeparture&&a.name==='Pinwheel Forest'){const inner=a.views.flatMap((v,i)=>v.zone===155&&v.kind==='native'?[i]:[]);if(inner.length===1)return inner[0];}
@@ -2331,6 +2376,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const compute=()=>{
    const from=guideTargets?.navigationArrival;
    if(!from||guideTargets.hasPrior||guideTargets.prior||guideTargets.lookupOnly||guideApproach||guideTo||a?.name!==guideFrom||catalog.version!=='v122')return null;
+   if(from==='Driftveil Drawbridge'){
+    const g=a.name==='Driftveil City'&&guideQuery?.get('arrivalChain')==='driftveil-city'&&guideQuery.getAll('arrivalChain').length===1?window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,'Driftveil Drawbridge',253,'Driftveil City',96):null;
+    return g?.destination.area===a?{area:a,i:g.destination.i,v:g.destination.v,marker:g.destination.m}:null;
+   }
    if(from==='Castelia Gate'){
     const g=a.name==='Route 4'?window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,'Castelia Gate',51,'Route 4',326):null;
     return g?.destination.area===a?{area:a,i:g.destination.i,v:g.destination.v,marker:g.destination.m}:null;
@@ -2377,7 +2426,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const areas=name=>catalog.areas.filter(x=>x.name===name),sources=areas(origin),destinations=areas(guideFrom);
    if(sources.length!==1||destinations.length!==1)return null;
    const source=sources[0],destination=destinations[0];
-   if(nacreneGym(destination))return null;
+   if(nacreneGym(destination)||coldStorageStoryDoors(destination)||driftveilGymJourney(destination))return null;
    const resolved=(where,d)=>{
     if(!d)return null;
     const room=Q?.unovaGuideRoomIndex?.(d,where.views,catalog.version);
@@ -2437,7 +2486,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  }
  function drawGuideExit(v,failures){
   if(!guideLayer)return;
-  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-bridge-preview');guideLayer.removeAttribute('data-guide-castelia-preview');guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');guideLayer.removeAttribute('data-guide-previous-room');
+  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-bridge-preview');guideLayer.removeAttribute('data-guide-castelia-preview');guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');guideLayer.removeAttribute('data-guide-previous-room');guideLayer.removeAttribute('data-guide-driftveil-gym-lift');
   if(failures)return;
   if(guideTargets?.pinwheelBridgeDeparture){
    const chain=pinwheelBridgeChain();if(!chain)return 'Original bridge gate itinerary unavailable; follow the written directions without a guessed route.';
@@ -2497,6 +2546,25 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    pin.setAttribute('role','img');pin.setAttribute('aria-label','Next doorway: '+(guideRoom(approachRoom.nextArea,approachRoom.next)||approachRoom.nextArea.name+' · '+approachRoom.next.label)+' · original map reference; current access unverified');
    pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
    return 'Next doorway: '+(guideRoom(approachRoom.nextArea,approachRoom.next)||approachRoom.nextArea.name+' · '+approachRoom.next.label)+'. Tap the doorway when reached. '+(candidate?'Original candidate approach to the door-side landmark; actual NPC position and doorway access unverified.':walk?'Reference walking segment; actual traversal unverified.':'Exact walking segment unavailable.');
+  }
+  const driftveilGym=driftveilGymJourney(area);
+  if(driftveilGym){
+   const {door,mine,guide,returning}=driftveilGym;
+   if(returning&&v===mine){guideLayer.dataset.guideDriftveilGymLift='';return 'Return by the scripted mine lifts to the Gym entrance room (section 98). The lift path and exact arrival are unverified; choose that room when you reach it.';}
+   const target=!returning&&v===door.first.v?door.first.m:v===door.destination.v?(returning?door.destination.m:guide):null;
+   if(target){const note=v===door.first.v?'Enter the original Driftveil Gym door. Exact walking route to the building unverified.':returning?'Leave the Gym through the original lobby door. Exact walking route unverified.':'Speak to the Gym guide, then take the mine lifts. Select section 97 after reaching the mine chamber; current lift movement and arrival tiles unverified.';const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideDriftveilGymDoor='';pin.setAttribute('role','img');pin.setAttribute('aria-label',note);pin.style.left=target.x/v.w*100+'%';pin.style.top=target.y/v.h*100+'%';return note;}
+  }
+  const cold=coldStorageStoryDoors(area);
+  if(cold){
+   if(cold.landed&&v===cold.container.destination.v){const entry=cold.container.destination.m,pin=el('div','',guideLayer);pin.dataset.guideColdStorageLanding='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original container doorway; actual player and battle positions unverified');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=entry.x/v.w*100+'%';pin.style.top=entry.y/v.h*100+'%';return 'Resolve the four required Team Plasma battles in the container. Original staging appearances only; exact battle order and walking positions unverified.';}
+   const target=cold.returning?(v===cold.container.destination.v?cold.container.destination.m:v===cold.warehouse.destination.v?cold.warehouse.destination.m:null):(v===cold.warehouse.first.v?cold.warehouse.first.m:v===cold.container.first.v?cold.container.first.m:null);
+   if(target){const note=cold.returning?(v===cold.container.destination.v?'Leave the cargo container after the rescue. Original exit shown; actual access unverified.':'Return through the warehouse and leave by its original entrance; exact ice movement unverified.'):(v===cold.warehouse.first.v?'Enter the original warehouse at the southwest side of Cold Storage. Exact walking tiles unavailable.':'Follow the written ice-slide sequence to the cargo container. Original doorway shown; exact ice movement unverified.');const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideColdStorageDoor='';pin.setAttribute('role','img');pin.setAttribute('aria-label',note);pin.style.left=target.x/v.w*100+'%';pin.style.top=target.y/v.h*100+'%';return note;}
+   if(cold.returning&&v===cold.warehouse.first.v)return 'Return north toward Driftveil City. The crossing from the warehouse yard has no verified walking seam; follow the written directions.';
+  }
+  const clayArrival=driftveilClayScene(area,v);
+  if(clayArrival){
+   for(const [m,key,note] of [[clayArrival.entry,'guideDrawbridgeCityEntry','Original bridge exit into Driftveil, not the current player position'],[clayArrival.clay,'guideDriftveilClay','Original conditional Clay appearance before Cold Storage; actual position unverified']]){const pin=el('div','',guideLayer);pin.dataset[key]='';pin.setAttribute('role','img');pin.setAttribute('aria-label',note);pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';}
+   return 'Meet Clay and Cheren before heading south to Cold Storage. Original bridge arrival and Clay scene reference shown; exact walking route and current NPC positions unverified.';
   }
   const navArrival=navigationArrival(area);
   const arrivalGoal=navArrival?.v===v?guideGoalMarker(area,v):null;
@@ -2629,6 +2697,12 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     return 'Last completed scene map retained. No verified next doorway or walking path. Use the map connections or select the next floor.';
    }
    return guideTargets?.advisoryGateDeparture==='nimbasa-west'&&area?.name==='Nimbasa City'&&v.zone===63?'Leave the Gym before heading to the northwest gate. Exact walking route unavailable.':undefined;
+  }
+  if(guideTargets?.drawbridgeJourney||guideTargets?.advisoryGateDeparture==='drawbridge'){
+   const inside=guideTargets.drawbridgeJourney,m=hits[0],wide=window.V5GuideArrivalReferences?.unovaWideGatePair;
+   const entry=inside?wide?.(catalog,'Route 5',329,'Driftveil Drawbridge',253)?.destination.m:window.V5MapNpcCard?.guideObjectiveMarker(guideTargets.exitPrior,v.zone,v.markers||[]);
+   if(entry){const mark=el('div','',guideLayer);mark.dataset.guideDrawbridgeStart='';mark.setAttribute('role','img');mark.setAttribute('aria-label',inside?'Original bridge entrance from Route 5; actual player position unverified':'Original Elesa appearance; actual position unverified');mark.style.background='transparent';mark.style.border='2px solid #ffdc75';mark.style.left=entry.x/v.w*100+'%';mark.style.top=entry.y/v.h*100+'%';}
+   const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideDrawbridgeDeparture='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original exit toward '+m.destination.name+'; current bridge state and exact walking tiles unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return inside?'Cross west toward Driftveil City. Original entry and exit shown; exact continuous walking tiles unavailable.':'Once the bridge has lowered, leave Route 5 toward the drawbridge. Exact walking tiles and current access unverified.';
   }
   if(['nimbasa','nimbasa-west'].includes(guideTargets?.advisoryGateDeparture)){
    const west=guideTargets.advisoryGateDeparture==='nimbasa-west',gate=reviewedNimbasaGate(west),m=hits[0],inside=gate?.entry.v===v&&gate.entry.area===area;
@@ -2826,6 +2900,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    if(forest?.inner===v){for(const [key,script,x,y] of [['155:actor:24',16,60.5,74.5],['155:actor:25',18,45.5,74.5],['155:actor:5',20,23.5,53.5],['155:actor:26',2000,43.5,29.5]]){
     const m=v.markers.filter(m=>m.key===key&&m.type==='actor'&&m.script===script&&m.conditional===true&&m.referenceMapOnly===true&&m.referenceCandidate===true&&m.x===x/32&&m.y===y/32);if(m.length===1)scopedTemporary.push(m[0]);
    }}
+   const driftveil=driftveilClayScene(area,v);if(driftveil?.clay&&Number.isSafeInteger(driftveil.clay.sprite)&&driftveil.clay.sw>0&&driftveil.clay.sh>0)scopedTemporary.push(driftveil.clay);
    if(castelia?.hideout===v){const m=window.V5MapNpcCard?.guideObjectiveMarker(guideTargets.casteliaStoryRooms.iris,v.zone,v.markers||[]);if(m?.key==='56:actor:7'&&m.type==='actor'&&m.conditional===true&&m.referenceMapOnly===true&&m.x===8.5/32&&m.y===9.5/32)scopedTemporary.push(m);}
    sceneActors.push(...scopedTemporary.filter(m=>!sceneActors.includes(m)));
   }
