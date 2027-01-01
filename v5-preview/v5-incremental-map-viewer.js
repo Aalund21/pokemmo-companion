@@ -3039,6 +3039,202 @@
    return {release,from:coastFuchsiaId,to:pair?coastFuchsiaGym:coastFuchsiaId,rooms,partial:true,kantoCoastFuchsiaGym:true,...(next?{boundaryZ:next.z+10}:{})};
   }catch{return null}
  }
+ // Original Fuchsia Gym exit and Safari fee entrance. Do not draw
+ // through Koga's invisible-wall puzzle nor through the paid gate.
+ const safariFeeRoom='11_0',safariCenter='1_63',kogaSpec={key:'object6',x:7,z:13,script:'unresolved',graphics:84,label:'Gym Leader Koga',role:'referenceTrainer'};
+ function kantoSafariDepartureScope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.prior;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoSafariDeparture===true&&targets.hasPrior===true&&!targets.lookupOnly&&g?.region==='Kanto'&&g.area==='Fuchsia City'&&g.routeId==='kanto:fuchsia-city'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:safari-zone'&&g.section===coastFuchsiaId&&p?.region==='Kanto'&&p.area===g.area&&p.kind==='trainers'&&p.id===coastKoga&&p.section===coastFuchsiaGym&&p.key===kogaSpec.key&&p.script===kogaSpec.script&&p.expected==='interaction'&&directory.names[coastFuchsiaId]==='Fuchsia City'&&referenceGroup(directory,coastFuchsiaId)?.name==='Fuchsia City'&&directory.names[coastFuchsiaGym]==='Fuchsia City · Gym'&&referenceGroup(directory,coastFuchsiaGym)?.name==='Fuchsia City';
+ }
+ function kantoSafariEntranceDoor(town,gate,directory){
+  if(town?.complete_terrain!==true||gate?.complete_terrain!==true||!Array.isArray(town.markers)||!Array.isArray(gate.markers))return null;
+  const pair=reciprocalGuideDoors(town,gate,coastFuchsiaId,safariFeeRoom,directory,1);
+  if(!pair||pair[0].key!=='w0'||pair[0].x!==24||pair[0].z!==5||pair[1].key!=='w2'||pair[1].x!==4||pair[1].z!==7)return null;
+  const exits=gate.markers.filter(m=>m.type==='warp'&&String(m.target)===coastFuchsiaId),spec={w1:5,w2:4,w3:3};
+  return exits.length===3&&new Set(exits.map(m=>m.key)).size===3&&exits.every(m=>own(spec,m.key)&&m.x===spec[m.key]&&m.z===7&&unconditionalGuideDoor(m)&&JSON.stringify(m.arrival)==='[24,5]'&&warpHitBox(m,gate,directory.names,1))?pair:null;
+ }
+ function kantoSafariFeeProof(gate,directory){
+  if(gate?.complete_terrain!==true||gate.bounds?.[0]!==0||gate.bounds?.[1]!==0||!Array.isArray(gate.markers))return null;
+  const matches=gate.markers.filter(m=>m.key==='w0'),m=matches[0];
+  // Retain the original fee gate even if access is conditional. This is
+  // only a landmark; do not certify crossing or draw beyond the trigger.
+  if(matches.length!==1||m.type!=='warp'||m.status!=='linked'||m.x!==4||m.z!==1||String(m.target)!==safariCenter||JSON.stringify(m.arrival)!=='[26,30]'||!warpHitBox(m,gate,directory.names,1)||referenceGroup(directory,safariCenter)?.name!=='Safari Zone')return null;
+  if(!billBorderClear(gate,4,4)||!billBorderClear(gate,4,3))return null;
+  return {x:4,z:3};
+ }
+ function kantoSafariFeeWalk(gate,entry,directory){
+  if(entry?.key!=='w2'||entry.x!==4||entry.z!==7||String(entry.target)!==coastFuchsiaId||JSON.stringify(entry.arrival)!=='[24,5]'||!unconditionalGuideDoor(entry)||!kantoSafariFeeProof(gate,directory))return null;
+  const walk=referenceWalkBetween(gate,1,entry,{key:'safari-fee-approach',x:4,z:4},true,false,true);
+  return walk?.length>1&&walk.every(p=>p[1]>=4.5)?walk:null;
+ }
+ async function planKantoSafariDeparture({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  if(!kantoSafariDepartureScope(region,release,directory,targets)||signal?.aborted||!matcher)return null;
+  try{
+   const known=['Fuchsia City','Safari Zone'].includes(referenceGroup(directory,safariFeeRoom)?.name);
+   const [gym,town,gate]=await Promise.all([coastFuchsiaGym,coastFuchsiaId,safariFeeRoom].map(id=>id===safariFeeRoom&&!known?null:client.section(region,id,release,signal).catch(()=>null))).then(a=>a.map(r=>r?.section));
+   if(signal?.aborted||!gym||!town)return null;
+   const actor=matcher(targets.prior,coastFuchsiaGym,gym.markers),gymPair=kantoCoastFuchsiaGymDoor(town,gym,directory);
+   if(!gymPair||!storyEntryMarker(actor,kogaSpec))return null;
+   const rooms=[{section:coastFuchsiaGym,exit:portalIdentity(gymPair[1]),next:coastFuchsiaId,walkSupported:false,sourceObjective:true,storySourceCue:true,storySourceMarker:kogaSpec},{section:coastFuchsiaId,entry:portalIdentity(gymPair[0]),incomingSection:coastFuchsiaGym,incomingPortal:portalIdentity(gymPair[1]),walkSupported:false}];
+   const pair=kantoSafariEntranceDoor(town,gate,directory);
+   if(pair){
+    const walk=referenceWalkBetween(town,1,gymPair[0],pair[0],true,false);
+    Object.assign(rooms[1],{exit:portalIdentity(pair[0]),next:safariFeeRoom,walkSupported:!!(walk?.length>1),storyPortalCue:!(walk?.length>1)});
+    rooms.push({section:safariFeeRoom,entry:portalIdentity(pair[1]),incomingSection:coastFuchsiaId,incomingPortal:portalIdentity(pair[0]),walkSupported:false});
+   }
+   return {release,from:coastFuchsiaGym,to:rooms.at(-1).section,rooms,partial:true,ordered:true,kantoSafariDeparture:true,isolatedLegs:true};
+  }catch{return null}
+ }
+ // The historical PokeMMO walking order enters Center, then East,
+ // North and West toward Gold Teeth. Do not take a Surf shortcut.
+ // https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/
+ const safariAreaIds=[safariCenter,'1_64','1_65','1_66'];
+ const safariGoldSpec={key:'object0',x:28,z:14,script:'unresolved',graphics:92};
+ const safariDoorSpecs=[
+  [[['w9',43,15],['w3',8,26]],[['w10',43,16],['w4',8,27]],[['w11',43,17],['w5',8,28]]],
+  [[['w0',8,9],['w6',48,31]],[['w1',8,10],['w7',48,32]],[['w2',8,11],['w8',48,33]]],
+  [[['w0',10,34],['w0',30,5]],[['w1',11,34],['w1',31,5]],[['w2',12,34],['w2',32,5]]]
+ ];
+ function kantoSafariGoldScope(region,release,directory,targets){
+  const g=targets?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoSafariGoldTeeth===true&&!targets.lookupOnly&&!targets.hasPrior&&!targets.prior&&g?.region==='Kanto'&&g.area==='Safari Zone'&&g.kind==='items'&&g.id==='gold-teeth-10'&&g.section==='1_66'&&g.key==='object0'&&g.script==='unresolved'&&g.expected==='item'&&referenceGroup(directory,safariCenter)?.name==='Safari Zone'&&directory.names[safariCenter]==='Safari Zone · Center';
+ }
+ function kantoSafariCenterEntry(gate,center,directory,matcher=root.V5MapNpcCard?.guideWarpMarker){
+  if(!matcher||!kantoSafariFeeProof(gate,directory)||center?.complete_terrain!==true||!Array.isArray(center.markers))return null;
+  const door=matcher({key:'w1',x:26,z:30,target:safariFeeRoom,arrival:[4,1],strictReciprocal:true},center.markers),fee=matcher({key:'w0',x:4,z:1,target:safariCenter,arrival:[26,30],strictReciprocal:true},gate.markers);
+  return door&&fee&&unconditionalGuideDoor(door)&&warpHitBox(door,center,directory.names,1)?door:null;
+ }
+ function kantoSafariGoldMarker(west,goal,matcher=root.V5MapNpcCard?.guideObjectiveMarker){
+  const m=matcher?.(goal,'1_66',west?.markers);
+  return storyEntryMarker(m,safariGoldSpec,true)&&m.itemRefId==='gold-teeth-10'&&m.nativeItemName==='Gold Teeth'&&m.referenceArea==='Safari Zone'?m:null;
+ }
+ async function planKantoSafariGoldTeeth({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker,itemMatcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  if(!kantoSafariGoldScope(region,release,directory,targets)||signal?.aborted||!matcher||!itemMatcher)return null;
+  try{
+   const ids=[safariFeeRoom,...safariAreaIds],known=id=>id===safariFeeRoom?['Fuchsia City','Safari Zone'].includes(referenceGroup(directory,id)?.name):referenceGroup(directory,id)?.name==='Safari Zone';
+   const data=await Promise.all(ids.map(id=>known(id)?client.section(region,id,release,signal).catch(()=>null):null)).then(rows=>rows.map(r=>r?.section));
+   if(signal?.aborted)return null;
+   const [gate,...areas]=data,entry=kantoSafariCenterEntry(gate,areas[0],directory,matcher);
+   if(!entry)return null;
+   // Bounded original alternatives: prefer the most fully supported
+   // corridor from the entrance, then fewest reference-step tiles.
+   const pairs=safariDoorSpecs.map((spec,i)=>spec.map(([a,b])=>coastalGatePair(areas[i],areas[i+1],directory,safariAreaIds[i],safariAreaIds[i+1],a,b,matcher)).filter(Boolean));
+   const gold=kantoSafariGoldMarker(areas[3],targets.goal,itemMatcher);
+   const candidates=[];
+   function visit(i,start,rooms,score,length,previous){
+    const room={section:safariAreaIds[i],entry:portalIdentity(start),...(previous?{incomingSection:safariAreaIds[i-1],incomingPortal:portalIdentity(previous)}:{}),walkSupported:false};
+    if(i===3){
+     const walk=gold&&guideReferenceWalk(areas[3],1,start,gold,{portalEndpoints:true});
+     candidates.push({rooms:[...rooms,room],score:score+Number(!!(walk?.length>1)),length:length+(walk?.length||0)});return;
+    }
+    if(!pairs[i].length){candidates.push({rooms:[...rooms,room],score,length});return;}
+    for(const [door,back] of pairs[i]){
+     const walk=guideReferenceWalk(areas[i],1,start,door,{portalEndpoints:true});
+     const supported=!!(walk?.length>1);
+     visit(i+1,back,[...rooms,{...room,exit:portalIdentity(door),next:safariAreaIds[i+1],walkSupported:supported,storyPortalCue:!supported}],score+Number(supported),length+(walk?.length||0),door);
+    }
+   }
+   visit(0,entry,[],0,0,null);
+   const best=candidates.sort((a,b)=>b.rooms.length-a.rooms.length||b.score-a.score||a.length-b.length)[0];
+   return best?{release,from:safariCenter,to:best.rooms.at(-1).section,rooms:best.rooms,partial:true,ordered:true,isolatedLegs:true,kantoSafariGoldTeeth:true}:null;
+  }catch{return null}
+ }
+ // A conditional walking return after the manual Surf receipt uses
+ // the same reviewed sector doors in reverse. Safari expiration, exit
+ // dialogue, fee state and Surf ability are not inferred.
+ const safariHouse='1_71',safariSurfSpec={key:'object0',x:6,z:5,script:'unresolved',graphics:47,label:'Secret house attendant',role:'referenceGift'};
+ function kantoSafariReturnScope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.prior;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoSafariReturn===true&&targets.hasPrior===true&&!targets.lookupOnly&&g?.region==='Kanto'&&g.area==='Safari Zone'&&g.routeId==='kanto:safari-zone'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:fuchsia-city'&&g.section===safariCenter&&p?.region===g.region&&p.area===g.area&&p.kind==='items'&&p.id==='hm-surf-12'&&p.section===safariHouse&&p.key==='object0'&&p.script==='unresolved'&&p.expected==='interaction'&&referenceGroup(directory,safariHouse)?.name==='Safari Zone';
+ }
+ function kantoSafariSurfMarker(house,prior,matcher=root.V5MapNpcCard?.guideObjectiveMarker){
+  const m=matcher?.(prior,safariHouse,house?.markers);
+  return storyEntryMarker(m,safariSurfSpec)&&m.referenceArea==='Safari Zone'?m:null;
+ }
+ function kantoSafariHouseDoor(west,house,directory){
+  if(west?.complete_terrain!==true||house?.complete_terrain!==true||!Array.isArray(west.markers)||!Array.isArray(house.markers))return null;
+  const pair=reciprocalGuideDoors(west,house,'1_66',safariHouse,directory,1);
+  if(!pair||pair[0].key!=='w9'||pair[0].x!==12||pair[0].z!==7||pair[1].key!=='w1'||pair[1].x!==4||pair[1].z!==9)return null;
+  const exits=house.markers.filter(m=>m.type==='warp'&&String(m.target)==='1_66'),spec={w0:3,w1:4,w2:5};
+  return exits.length===3&&new Set(exits.map(m=>m.key)).size===3&&exits.every(m=>own(spec,m.key)&&m.x===spec[m.key]&&m.z===9&&unconditionalGuideDoor(m)&&JSON.stringify(m.arrival)==='[12,7]'&&warpHitBox(m,house,directory.names,1))?pair:null;
+ }
+ async function planKantoSafariReturn({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker,itemMatcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  if(!kantoSafariReturnScope(region,release,directory,targets)||signal?.aborted||!matcher||!itemMatcher)return null;
+  try{
+   const ids=[safariHouse,...safariAreaIds.slice().reverse(),safariFeeRoom,coastFuchsiaId],
+    known=id=>id===safariFeeRoom?['Fuchsia City','Safari Zone'].includes(referenceGroup(directory,id)?.name):id===coastFuchsiaId?referenceGroup(directory,id)?.name==='Fuchsia City':referenceGroup(directory,id)?.name==='Safari Zone';
+   const data=await Promise.all(ids.map(id=>known(id)?client.section(region,id,release,signal).catch(()=>null):null)).then(rows=>rows.map(r=>r?.section));
+   if(signal?.aborted)return null;
+   const [house,west,north,east,center,gate,town]=data,actor=kantoSafariSurfMarker(house,targets.prior,itemMatcher),houseDoor=kantoSafariHouseDoor(west,house,directory);
+   if(!actor||!houseDoor)return null;
+   const centerDoor=kantoSafariCenterEntry(gate,center,directory,matcher),gateBack=centerDoor&&matcher({key:'w0',x:4,z:1,target:safariCenter,arrival:[26,30],strictReciprocal:true},gate.markers);
+   const townDoor=kantoSafariEntranceDoor(town,gate,directory);
+   const pairs=[[],...safariDoorSpecs.slice().reverse().map((spec,i)=>spec.map(([a,b])=>coastalGatePair(data[i+1],data[i+2],directory,ids[i+1],ids[i+2],b,a,matcher)).filter(Boolean)),centerDoor&&gateBack&&unconditionalGuideDoor(gateBack)?[[centerDoor,gateBack]]:[],townDoor?[[townDoor[1],townDoor[0]]]:[]];
+   const candidates=[];
+   function visit(i,start,rooms,score,length,previous){
+    const room={section:ids[i],entry:portalIdentity(start),incomingSection:ids[i-1],incomingPortal:portalIdentity(previous),walkSupported:false};
+    if(i===ids.length-1||!pairs[i]?.length){candidates.push({rooms:[...rooms,room],score,length});return;}
+    for(const [door,back] of pairs[i]){
+     // The fee building's script remains conditional on exit; keep the
+     // exact doorway reference rather than a guessed line through it.
+     const walk=i===5?null:guideReferenceWalk(data[i],1,start,door,{portalEndpoints:true}),supported=!!(walk?.length>1);
+     visit(i+1,back,[...rooms,{...room,exit:portalIdentity(door),next:ids[i+1],walkSupported:supported,storyPortalCue:!supported}],score+Number(supported),length+(walk?.length||0),door);
+    }
+   }
+   const first={section:safariHouse,exit:portalIdentity(houseDoor[1]),next:'1_66',sourceObjective:true,storySourceCue:true,storySourceMarker:safariSurfSpec,walkSupported:false};
+   visit(1,houseDoor[0],[first],0,0,houseDoor[1]);
+   const best=candidates.sort((a,b)=>b.rooms.length-a.rooms.length||b.score-a.score||a.length-b.length)[0];
+   return best?{release,from:safariHouse,to:best.rooms.at(-1).section,rooms:best.rooms,partial:true,ordered:true,isolatedLegs:true,kantoSafariReturn:true}:null;
+  }catch{return null}
+ }
+ // Original Safari city doorway to Warden's house. The Warden looks
+ // around; the map does not invent a facing direction or actual trade.
+ const safariWardenHouse='11_7',safariWardenSpec={key:'object0',x:3,z:5,script:'unresolved',graphics:33,label:'Safari Warden',role:'referenceGift'};
+ function kantoSafariWardenScope(region,release,directory,targets){
+  const g=targets?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoSafariWarden===true&&targets.hasPrior===true&&!targets.prior&&!targets.lookupOnly&&g?.region==='Kanto'&&g.area==='Fuchsia City'&&g.kind==='items'&&g.id==='strength'&&g.section===safariWardenHouse&&g.key==='object0'&&g.script==='unresolved'&&g.expected==='interaction'&&directory.names[coastFuchsiaId]==='Fuchsia City'&&referenceGroup(directory,coastFuchsiaId)?.name==='Fuchsia City'&&referenceGroup(directory,safariWardenHouse)?.name==='Fuchsia City';
+ }
+ function kantoSafariWardenDoor(town,house,directory){
+  if(town?.complete_terrain!==true||house?.complete_terrain!==true||!Array.isArray(town.markers)||!Array.isArray(house.markers))return null;
+  const p=reciprocalGuideDoors(town,house,coastFuchsiaId,safariWardenHouse,directory,1);
+  if(!p||p[0].key!=='w1'||p[0].x!==33||p[0].z!==31||p[1].key!=='w1'||p[1].x!==6||p[1].z!==9)return null;
+  const exits=house.markers.filter(m=>m.type==='warp'&&String(m.target)===coastFuchsiaId),spec={w0:[5,10],w1:[6,9],w2:[7,10]};
+  return exits.length===3&&new Set(exits.map(m=>m.key)).size===3&&exits.every(m=>own(spec,m.key)&&m.x===spec[m.key][0]&&m.z===spec[m.key][1]&&unconditionalGuideDoor(m)&&JSON.stringify(m.arrival)==='[33,31]'&&warpHitBox(m,house,directory.names,1))?p:null;
+ }
+ function kantoSafariWardenMarker(house,goal,matcher=root.V5MapNpcCard?.guideObjectiveMarker){
+  const m=matcher?.(goal,safariWardenHouse,house?.markers);
+  return storyEntryMarker(m,safariWardenSpec)&&m.referenceArea==='Fuchsia City'?m:null;
+ }
+ async function planKantoSafariWarden({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  if(!kantoSafariWardenScope(region,release,directory,targets)||signal?.aborted||!matcher)return null;
+  try{
+   const [town,gate,house]=await Promise.all([coastFuchsiaId,safariFeeRoom,safariWardenHouse].map(id=>id===safariFeeRoom&&!['Safari Zone','Fuchsia City'].includes(referenceGroup(directory,id)?.name)?null:client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   if(signal?.aborted)return null;
+   const start=kantoSafariEntranceDoor(town,gate,directory),p=kantoSafariWardenDoor(town,house,directory),actor=kantoSafariWardenMarker(house,targets.goal,matcher);
+   if(!start||!p||!actor)return null;
+   const walk=guideReferenceWalk(town,1,start[0],p[0],{portalEndpoints:true}),supported=!!(walk?.length>1);
+   return {release,from:coastFuchsiaId,to:safariWardenHouse,partial:true,ordered:true,rooms:[{section:coastFuchsiaId,entry:portalIdentity(start[0]),exit:portalIdentity(p[0]),next:safariWardenHouse,walkSupported:supported,storyPortalCue:!supported},{section:safariWardenHouse,entry:portalIdentity(p[1]),incomingSection:coastFuchsiaId,incomingPortal:portalIdentity(p[0]),walkSupported:false}],kantoSafariWarden:true};
+  }catch{return null}
+ }
+ function kantoWardenEastScope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.prior;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoWardenEastDeparture===true&&targets.hasPrior===true&&!targets.lookupOnly&&g?.region==='Kanto'&&g.area==='Fuchsia City'&&g.routeId==='kanto:fuchsia-city'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:route-15'&&g.section===coastFuchsiaId&&p?.region===g.region&&p.area===g.area&&p.kind==='items'&&p.id==='strength'&&p.section===safariWardenHouse&&p.key==='object0'&&p.script==='unresolved'&&p.expected==='interaction'&&directory.names[coastFuchsiaId]==='Fuchsia City'&&referenceGroup(directory,coastFuchsiaId)?.name==='Fuchsia City'&&referenceGroup(directory,safariWardenHouse)?.name==='Fuchsia City'&&directory.names[route15Id]==='Route 15'&&referenceGroup(directory,route15Id)?.name==='Route 15';
+ }
+ function kantoWardenEastWalk(town,entry,candidates){
+  if(!billBorderGrid(town,48,40)||entry?.key!=='w1'||entry.x!==33||entry.z!==31||String(entry.target)!==safariWardenHouse||JSON.stringify(entry.arrival)!=='[6,9]'||!unconditionalGuideDoor(entry)||!Array.isArray(candidates))return null;
+  return candidates.filter(z=>Number.isInteger(z)&&z>=0&&z<20&&billBorderClear(town,47,z+10)).map(z=>({z:z+10,points:referenceWalkBetween(town,1,entry,{key:'warden-east-boundary-'+(z+10),x:47,z:z+10},true,false,true)})).filter(v=>v.points?.length>1).sort((a,b)=>a.points.length-b.points.length||a.z-b.z)[0]||null;
+ }
+ async function planKantoWardenEastDeparture({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  if(!kantoWardenEastScope(region,release,directory,targets)||signal?.aborted||!matcher)return null;
+  try{
+   const [house,town,road]=await Promise.all([safariWardenHouse,coastFuchsiaId,route15Id].map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   if(signal?.aborted)return null;
+   const pair=kantoSafariWardenDoor(town,house,directory),actor=kantoSafariWardenMarker(house,targets.prior,matcher);
+   if(!pair||!actor)return null;
+   const candidates=kantoRoute15WestCandidates(road,town);
+   return {release,from:safariWardenHouse,to:coastFuchsiaId,rooms:[{section:safariWardenHouse,exit:portalIdentity(pair[1]),next:coastFuchsiaId,sourceObjective:true,storySourceCue:true,storySourceMarker:safariWardenSpec,walkSupported:false},{section:coastFuchsiaId,entry:portalIdentity(pair[0]),incomingSection:safariWardenHouse,incomingPortal:portalIdentity(pair[1]),walkSupported:false}],partial:true,ordered:true,kantoWardenEastDeparture:true,candidates};
+  }catch{return null}
+ }
  // West Underground Route 7–8 exit → Route 7 west boundary to Celadon.
  // Original Route7 24×20 / Celadon 60×40 with reciprocal -10/+10 offsets.
  const route7Id='3_25',route7TunnelRoom='1_33',celadonId='3_6';
@@ -3944,7 +4140,7 @@
    const openingStartCue=chainRoom?.openingStartCue&&s.complete_terrain===true&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)&&nativeMarkers.filter(m=>m.type==='warp'&&m.x===orderedTo.x&&m.z===orderedTo.z).length===1;
    const openingOutdoor=chainRoom?.openingOutdoor&&s.complete_terrain===true&&orderedSourceValid&&nativeMarkers.filter(m=>m.type==='warp'&&m.x===orderedFrom.x&&m.z===orderedFrom.z).length===1;
    const orderedCue=openingStartCue||openingOutdoor||chainRoom?.storySourceCue&&storyEntryMarker(orderedFrom,chainRoom.storySourceMarker)&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)||chainRoom?.storyPortalCue&&orderedSourceValid&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)||chainRoom?.sourceUnverified&&graniteObjectiveMarker(orderedFrom,chainRoom.sourceMarker)&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)||chainRoom?.destinationUnverified&&orderedSourceValid&&(chainRoom.storyDestinationMarker?storyEntryMarker(orderedFinal,chainRoom.storyDestinationMarker):graniteObjectiveMarker(orderedFinal,chainRoom.destinationMarker));
-   const orderedSkip=journey?.ordered&&journey.rooms.some(r=>r.section===id)&&!orderedReady&&!orderedCue&&!((journey.kantoRoute12Approach||journey.kantoRoute15Approach)&&chainRoom);
+   const orderedSkip=journey?.ordered&&journey.rooms.some(r=>r.section===id)&&!orderedReady&&!orderedCue&&!((journey.kantoRoute12Approach||journey.kantoRoute15Approach||(journey.kantoSafariDeparture||journey.kantoSafariGoldTeeth||journey.kantoSafariReturn||journey.kantoSafariWarden||journey.kantoWardenEastDeparture)&&!chainRoom?.exit)&&chainRoom);
    const coastalDoorCue=(journey?.kantoRoute12Approach||journey?.kantoRoute15Approach)&&chainRoom?.exit&&orderedTo&&unconditionalGuideDoor(orderedTo)&&warpHitBox(orderedTo,s,directory.names,unit);
    const orderedNext=orderedReady||orderedCue||coastalDoorCue?orderedTo:null;
 
@@ -4208,6 +4404,61 @@
      if(valid)draw('circle',{cx:door.x-x+.5,cy:door.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original street-level Game Corner door; current access unverified','data-guide-celadon-corner-door':''});
      if(walk?.length>1)drawReferencePath(walk,'Original Condominiums exit to the Game Corner street entrance; actual access unverified');
      info.textContent='Enter the street-level Game Corner. '+(walk?.length>1?'Original door approach shown.':'Exact walk unavailable.');
+    }
+   }
+   const wardenEastCue=activeGuide&&journey?.kantoWardenEastDeparture===true&&chainRoom&&portalValid&&!orderedSkip;
+   if(wardenEastCue){
+    guidePresentation(true);
+    if(id===safariWardenHouse){const actor=kantoSafariWardenMarker(s,guideTargets.prior),walk=actor&&departurePortal&&guideReferenceWalk(s,1,actor,departurePortal,{portalEndpoints:true});if(walk?.length>1)drawReferencePath(walk,'Original Warden interaction approach to doorway; actual facing and position unverified');info.textContent='Leave the Warden’s house through the marked doorway. '+(walk?.length>1?'Original approach shown.':'Exact original indoor walk unavailable.');}
+    else if(id===coastFuchsiaId&&arrivalPortal){
+     const walk=kantoWardenEastWalk(s,arrivalPortal,journey.candidates);
+     if(walk){drawReferencePath(walk.points,'Original city street to compatible Route 15 boundary; actual crossing unverified');draw('circle',{cx:47-x+.5,cy:walk.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original compatible Route 15 boundary; current crossing unverified','data-guide-warden-east':''});}
+     info.textContent='Leave Fuchsia City east toward Route 15. '+(walk?'Original road approach shown.':'Exact original boundary approach unavailable.')+' Actual crossing unverified.';
+    }
+   }
+   const safariWardenCue=activeGuide&&journey?.kantoSafariWarden===true&&chainRoom&&portalValid&&!orderedSkip;
+   if(safariWardenCue){
+    guidePresentation(true);
+    if(id===coastFuchsiaId)info.textContent='After actually returning to Fuchsia, approach the Warden’s house from the original Safari entrance. '+(chainRoom.walkSupported?'Original street approach shown.':'Exact original street walk unavailable.')+' Actual arrival is unverified.';
+    else if(id===safariWardenHouse){
+     const actor=kantoSafariWardenMarker(s,guideTargets.goal),walk=actor&&arrivalPortal&&guideReferenceWalk(s,1,arrivalPortal,actor,{portalEndpoints:true});
+     if(walk?.length>1)drawReferencePath(walk,'Original reference from doorway to Warden approach; actual facing and trade unverified');
+     info.textContent='Give the Gold Teeth to the Warden for HM04 Strength. '+(walk?.length>1?'Original interaction approach shown.':actor?'Original Warden reference shown; exact facing and walk unavailable.':'Exact original Warden reference unavailable.')+' Mark done only after receiving Strength.';
+    }
+   }
+   const safariReturnCue=activeGuide&&journey?.kantoSafariReturn===true&&chainRoom&&portalValid&&!orderedSkip;
+   if(safariReturnCue){
+    guidePresentation(true);
+    if(id===safariHouse){
+     const actor=kantoSafariSurfMarker(s,guideTargets.prior),walk=actor&&departurePortal&&guideReferenceWalk(s,1,actor,departurePortal,{portalEndpoints:true});
+     if(walk?.length>1)drawReferencePath(walk,'Original Secret House attendant interaction approach to exit; actual position and session unverified');
+     info.textContent='If still in the Safari session, leave the Secret House. '+(walk?.length>1?'Original doorway approach shown.':'Exact original indoor walk unavailable.')+' If the session has ended, use your actual location.';
+    }else if(id===safariFeeRoom)info.textContent=departurePortal?'Follow the exit attendant instructions and leave through the marked city doorway. Exact scripted passage unverified.':'Original exit gate shown; city doorway unavailable.';
+    else if(id===coastFuchsiaId)info.textContent='Fuchsia City return reference. Open the next Guide area after you actually leave the Safari session.';
+    else info.textContent=departurePortal?'If still in the Safari session, follow the marked return passage. '+(chainRoom.walkSupported?'Original return approach shown.':'Exact original walking segment unavailable.')+' No Surf shortcut or current session access is assumed.':'Next original return passage unavailable; use your actual in-game exit.';
+   }
+   const safariGoldCue=activeGuide&&journey?.kantoSafariGoldTeeth===true&&chainRoom&&portalValid&&!orderedSkip;
+   if(safariGoldCue){
+    guidePresentation(true);
+    if(id==='1_66'){
+     const gold=kantoSafariGoldMarker(s,guideTargets.goal),walk=gold&&arrivalPortal&&guideReferenceWalk(s,1,arrivalPortal,gold,{portalEndpoints:true});
+     if(walk?.length>1)drawReferencePath(walk,'Original western sector approach to Gold Teeth; actual admission and pickup unverified');
+     info.textContent='Collect the Gold Teeth in the west sector. '+(walk?.length>1?'Original item approach shown.':gold?'Original item reference shown; exact walk unavailable.':'Exact original Gold Teeth reference unavailable.')+' Mark done only after collection.';
+    }else{
+     const prefix=id===safariCenter?'Once admitted, start from the original center entrance. ':'';
+     info.textContent=prefix+(departurePortal?'Follow the marked passage to '+directory.names[nextRoom]+'. '+(chainRoom.walkSupported?'Original sector approach shown.':'Exact original walking segment unavailable.'):'Next original sector passage unavailable.')+' Actual Safari access and travel unverified.';
+    }
+   }
+   const safariDepartureCue=activeGuide&&journey?.kantoSafariDeparture===true&&portalValid&&chainRoom&&!orderedSkip;
+   if(safariDepartureCue){
+    guidePresentation(true);
+    if(id===coastFuchsiaGym)info.textContent='Leave Fuchsia Gym by the marked doorway. Use the written invisible-wall puzzle directions; no exact puzzle walk is claimed.';
+    else if(id===coastFuchsiaId)info.textContent=departurePortal?'Approach the Safari Zone entrance. '+(chainRoom.walkSupported?'Original street approach shown.':'Exact original street walk unavailable.')+' Pay the admission fee for this visit.':'Original gym exit shown. Exact Safari entrance reference unavailable.';
+    else if(id===safariFeeRoom&&arrivalPortal){
+     const fee=kantoSafariFeeProof(s,directory),walk=fee&&kantoSafariFeeWalk(s,arrivalPortal,directory);
+     if(walk?.length>1)drawReferencePath(walk,'Original approach to Safari admission; no crossing, payment or access inferred');
+     if(fee)draw('circle',{cx:fee.x-x+.5,cy:fee.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Safari fee trigger; payment and admission unverified','data-guide-safari-fee':''});
+     info.textContent='Pay the Safari admission fee before entering. '+(walk?.length>1?'Original fee approach shown.':fee?'Original fee landmark shown; exact walking path unavailable.':'Exact original fee approach unavailable.')+' No payment, admission or crossing is assumed.';
     }
    }
    const coastFuchsiaCue=activeGuide&&journey?.kantoCoastFuchsiaGym===true&&portalValid&&chainRoom;
@@ -4901,7 +5152,7 @@
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(orderedSkip){if(chainRoom?.openingUnavailable){guidePresentation(true);info.textContent=chainRoom.storyMessage;}else info.textContent=chainRoom?'The original reference walk is unavailable on this passage.':'Several passages share this floor. Start at the Guide entrance or use a reviewed staircase.';}
-   else if(arrival&&!coastFuchsiaCue&&!route15ApproachCue&&!route14WestCue&&!route13WestCue&&!route12SouthCue&&!route12ApproachCue&&!fujiSouthCue&&!towerFujiDepartureCue&&!towerFujiHouseCue&&!towerGuardContinuationCue&&!towerGuardArrivalCue&&!towerGhostAscentCue&&!towerGaryEntranceCue&&!towerGarySceneCue&&!lavenderTowerCue&&!route8EastReturnCue&&!route7EastArrivalCue&&!celadonEastReturnCue&&!hideoutCornerReturn&&!hideoutCityReturn&&!hideoutB1Landing&&!hideoutCarControl&&!hideoutSelectedLanding&&!hideoutLiftReturnCue&&!hideoutPrefixCue&&!celadonTeaReturnCue&&!celadonCornerCue&&!route7WestCue&&!route8WestCue&&!lavenderWestCue&&!route10SouthCue&&!route10NorthCue&&!route9CutCue&&!ceruleanEastCue&&!route5NorthCue&&!route6NorthCue&&!journey?.kantoSurgeDeparture&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
+   else if(arrival&&!wardenEastCue&&!safariWardenCue&&!safariReturnCue&&!safariGoldCue&&!safariDepartureCue&&!coastFuchsiaCue&&!route15ApproachCue&&!route14WestCue&&!route13WestCue&&!route12SouthCue&&!route12ApproachCue&&!fujiSouthCue&&!towerFujiDepartureCue&&!towerFujiHouseCue&&!towerGuardContinuationCue&&!towerGuardArrivalCue&&!towerGhostAscentCue&&!towerGaryEntranceCue&&!towerGarySceneCue&&!lavenderTowerCue&&!route8EastReturnCue&&!route7EastArrivalCue&&!celadonEastReturnCue&&!hideoutCornerReturn&&!hideoutCityReturn&&!hideoutB1Landing&&!hideoutCarControl&&!hideoutSelectedLanding&&!hideoutLiftReturnCue&&!hideoutPrefixCue&&!celadonTeaReturnCue&&!celadonCornerCue&&!route7WestCue&&!route8WestCue&&!lavenderWestCue&&!route10SouthCue&&!route10NorthCue&&!route9CutCue&&!ceruleanEastCue&&!route5NorthCue&&!route6NorthCue&&!journey?.kantoSurgeDeparture&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -4954,6 +5205,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={planKantoCoastFuchsiaGym,kantoCoastFuchsiaScope,kantoCoastFuchsiaGymDoor,kantoCoastFuchsiaWalk,planKantoRoute15Approach,kantoRoute15ApproachScope,coastalGatePair,kantoRoute15EastWalk,kantoRoute15WestCandidates,kantoRoute15WestWalk,planKantoRoute14West,kantoRoute14WestScope,kantoRoute14WestCandidates,kantoRoute14WestWalk,planKantoRoute13West,kantoRoute13WestScope,kantoRoute13WestCandidates,kantoRoute13WestWalk,planKantoRoute12SouthDeparture,kantoRoute12SouthScope,kantoRoute12ClearedProof,kantoRoute12SouthCandidates,kantoRoute12SouthWalk,planKantoRoute12Approach,kantoRoute12ApproachScope,route12GatePair,kantoRoute12NorthWalk,kantoRoute12SnorlaxWalk,planKantoFujiSouthDeparture,kantoFujiSouthScope,kantoFujiHouseDepartureWalk,kantoFujiSouthCandidates,kantoFujiSouthWalk,planKantoTowerFujiDeparture,kantoTowerFujiDepartureProof,kantoTowerFujiActor,planKantoTowerFujiHouse,kantoTowerFujiHouseScope,kantoTowerFujiHouseEntry,kantoTowerFujiHouseWalk,planKantoTowerGuardContinuation,kantoTowerGuardContinuationScope,kantoTowerGuardSightProof,kantoTowerGuardContinuationProof,planKantoTowerGuardArrival,kantoTowerGuardScope,kantoTowerFirstGuardProof,kantoTowerFirstGuardWalk,planKantoTowerGhostAscent,kantoTowerGhostAscentScope,kantoTowerGaryDepartureWalk,kantoTowerGhostProof,kantoTowerGhostWalk,planKantoTowerGaryArrival,kantoTowerGaryArrivalScope,kantoTowerGaryTriggerProof,kantoTowerGaryTriggerWalk,planKantoLavenderTowerArrival,kantoLavenderTowerScope,kantoLavenderTowerDoor,kantoLavenderTowerWalk,planKantoRoute8EastReturn,kantoRoute8EastReturnScope,kantoRoute8EastCandidates,kantoRoute8EastReturnWalk,planKantoRoute7EastArrival,kantoRoute7EastArrivalScope,kantoRoute7EastArrivalWalk,planKantoCeladonEastReturn,kantoCeladonEastReturnScope,kantoCeladonEastCandidates,kantoCeladonEastReturnWalk,kantoHideoutB1Landing,kantoHideoutB1ExitPair,kantoHideoutB1ExitWalk,planKantoHideoutScopeDeparture,kantoHideoutScopeDepartureProof,kantoHideoutB4LiftDoors,kantoHideoutScopeReturnWalk,kantoHideoutScopeProof,kantoHideoutGuardProof,kantoHideoutGuardApproach,kantoHideoutAfterGuardsWalk,kantoHideoutLiftControl,kantoHideoutLiftLanding,planKantoHideoutLiftReturn,kantoHideoutLiftReturnProof,kantoHideoutKeyReturnWalk,kantoHideoutLiftDoors,planKantoHideoutPoster,kantoHideoutPosterProof,kantoHideoutPosterWalk,kantoCornerPosterProof,kantoCornerPosterWalk,planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planKantoWardenEastDeparture,kantoWardenEastScope,kantoWardenEastWalk,planKantoSafariWarden,kantoSafariWardenScope,kantoSafariWardenDoor,kantoSafariWardenMarker,planKantoSafariReturn,kantoSafariReturnScope,kantoSafariSurfMarker,kantoSafariHouseDoor,planKantoSafariGoldTeeth,kantoSafariGoldScope,kantoSafariCenterEntry,kantoSafariGoldMarker,planKantoSafariDeparture,kantoSafariDepartureScope,kantoSafariEntranceDoor,kantoSafariFeeProof,kantoSafariFeeWalk,planKantoCoastFuchsiaGym,kantoCoastFuchsiaScope,kantoCoastFuchsiaGymDoor,kantoCoastFuchsiaWalk,planKantoRoute15Approach,kantoRoute15ApproachScope,coastalGatePair,kantoRoute15EastWalk,kantoRoute15WestCandidates,kantoRoute15WestWalk,planKantoRoute14West,kantoRoute14WestScope,kantoRoute14WestCandidates,kantoRoute14WestWalk,planKantoRoute13West,kantoRoute13WestScope,kantoRoute13WestCandidates,kantoRoute13WestWalk,planKantoRoute12SouthDeparture,kantoRoute12SouthScope,kantoRoute12ClearedProof,kantoRoute12SouthCandidates,kantoRoute12SouthWalk,planKantoRoute12Approach,kantoRoute12ApproachScope,route12GatePair,kantoRoute12NorthWalk,kantoRoute12SnorlaxWalk,planKantoFujiSouthDeparture,kantoFujiSouthScope,kantoFujiHouseDepartureWalk,kantoFujiSouthCandidates,kantoFujiSouthWalk,planKantoTowerFujiDeparture,kantoTowerFujiDepartureProof,kantoTowerFujiActor,planKantoTowerFujiHouse,kantoTowerFujiHouseScope,kantoTowerFujiHouseEntry,kantoTowerFujiHouseWalk,planKantoTowerGuardContinuation,kantoTowerGuardContinuationScope,kantoTowerGuardSightProof,kantoTowerGuardContinuationProof,planKantoTowerGuardArrival,kantoTowerGuardScope,kantoTowerFirstGuardProof,kantoTowerFirstGuardWalk,planKantoTowerGhostAscent,kantoTowerGhostAscentScope,kantoTowerGaryDepartureWalk,kantoTowerGhostProof,kantoTowerGhostWalk,planKantoTowerGaryArrival,kantoTowerGaryArrivalScope,kantoTowerGaryTriggerProof,kantoTowerGaryTriggerWalk,planKantoLavenderTowerArrival,kantoLavenderTowerScope,kantoLavenderTowerDoor,kantoLavenderTowerWalk,planKantoRoute8EastReturn,kantoRoute8EastReturnScope,kantoRoute8EastCandidates,kantoRoute8EastReturnWalk,planKantoRoute7EastArrival,kantoRoute7EastArrivalScope,kantoRoute7EastArrivalWalk,planKantoCeladonEastReturn,kantoCeladonEastReturnScope,kantoCeladonEastCandidates,kantoCeladonEastReturnWalk,kantoHideoutB1Landing,kantoHideoutB1ExitPair,kantoHideoutB1ExitWalk,planKantoHideoutScopeDeparture,kantoHideoutScopeDepartureProof,kantoHideoutB4LiftDoors,kantoHideoutScopeReturnWalk,kantoHideoutScopeProof,kantoHideoutGuardProof,kantoHideoutGuardApproach,kantoHideoutAfterGuardsWalk,kantoHideoutLiftControl,kantoHideoutLiftLanding,planKantoHideoutLiftReturn,kantoHideoutLiftReturnProof,kantoHideoutKeyReturnWalk,kantoHideoutLiftDoors,planKantoHideoutPoster,kantoHideoutPosterProof,kantoHideoutPosterWalk,kantoCornerPosterProof,kantoCornerPosterWalk,planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

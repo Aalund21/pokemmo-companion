@@ -422,6 +422,41 @@ async function loadGuideTargets(region,area,signal){
     const rockPrior=card.guideObjectiveDescriptor(rock,JSON.stringify([rock.routeId,'exits','kanto-rock-tunnel-cross'])),tunnelExit=card.guideObjectiveDescriptor(tunnel,JSON.stringify([tunnel.routeId,'exits','handoff:kanto:route-8']));if(rockPrior&&tunnelExit)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:underground-route-7-8',section:'3_26'},prior:null,hasPrior:false,rockPrior,tunnelExit,kantoRoute8West:true};
    }}catch{/* Exact original chained references unavailable. */}
   }
+  // After the manual Strength receipt, start at the original Warden
+  // house, then the verified city boundary toward Route 15.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Fuchsia City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:fuchsia-city'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-15'])&&priorKey===JSON.stringify([ref.routeId,'items','strength'])&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const prior=card.guideObjectiveDescriptor(ref,priorKey);
+   if(prior?.section==='11_7'&&prior.key==='object0'&&prior.script==='unresolved'&&prior.expected==='interaction')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-15',section:'3_7'},prior,hasPrior:true,kantoWardenEastDeparture:true};
+   return null;
+  }
+  // Exact Warden objective after a selected Safari exit. The recorded
+  // receipts and map choice do not establish actual arrival in Fuchsia.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Fuchsia City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:fuchsia-city'&&goal===JSON.stringify([ref.routeId,'items','strength'])&&q.get('arrivalFrom')==='Safari Zone'&&q.get('arrivalGoal')===JSON.stringify(['kanto:safari-zone','exits','handoff:kanto:fuchsia-city'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='safari-warden-return'&&q.get('hasPrior')==='1'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','hasPrior'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const destination=card.guideObjectiveDescriptor(ref,goal);
+   if(destination?.section==='11_7'&&destination.key==='object0'&&destination.script==='unresolved'&&destination.expected==='interaction')return {goal:destination,prior:null,hasPrior:true,kantoSafariWarden:true};
+   return null;
+  }
+  // A recorded Surf receipt permits a conditional return reference
+  // only. Safari timing may have already returned the player to town.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Safari Zone'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:safari-zone'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:fuchsia-city'])&&priorKey===JSON.stringify([ref.routeId,'items','hm-surf-12'])&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const prior=card.guideObjectiveDescriptor(ref,priorKey),destination=card.guideObjectiveDescriptor(ref,goal);
+   if(prior?.section==='1_71'&&prior.key==='object0'&&prior.script==='unresolved'&&prior.expected==='interaction'&&destination?.section==='1_63'&&destination.target==='11_0')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:fuchsia-city',section:'1_63'},prior,hasPrior:true,kantoSafariReturn:true};
+   return null;
+  }
+  // The selected fee-gated trip starts at the original center entrance
+  // only as a conditional reference, never as payment or admission.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Safari Zone'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:safari-zone'&&goal===JSON.stringify([ref.routeId,'items','gold-teeth-10'])&&q.get('arrivalFrom')==='Fuchsia City'&&q.get('arrivalGoal')===JSON.stringify(['kanto:fuchsia-city','exits','handoff:kanto:safari-zone'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='koga-safari-admission-reference'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const destination=card.guideObjectiveDescriptor(ref,goal);
+   if(destination?.section==='1_66'&&destination.key==='object0'&&destination.script==='unresolved'&&destination.expected==='item')return {goal:destination,prior:null,hasPrior:false,kantoSafariGoldTeeth:true};
+   return null;
+  }
+  // Fee-gated Safari approach: the completed objective is the verified
+  // Koga marker, not a payment or a claim of travel into Safari Zone.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Fuchsia City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:fuchsia-city'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:safari-zone'])&&priorKey===JSON.stringify([ref.routeId,'trainers','npc:kanto:fuchsia-city:gym-leader-koga'])&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const prior=card.guideObjectiveDescriptor(ref,priorKey);
+   if(prior?.section==='11_3'&&prior.key==='object6'&&prior.script==='unresolved'&&prior.expected==='interaction')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:safari-zone',section:'3_7'},prior,hasPrior:true,kantoSafariDeparture:true};
+   return null;
+  }
   // A selected Route15 western return starts at the original Fuchsia
   // east boundary. Do not jump directly to Koga's interior marker.
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Fuchsia City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:fuchsia-city'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:fuchsia-city:gym-leader-koga'])&&q.get('arrivalFrom')==='Route 15'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-15','exits','handoff:kanto:fuchsia-city'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='snorlax-fuchsia-east'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
@@ -685,7 +720,22 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoCoastFuchsiaGym){
+  if(guideTargets?.kantoWardenEastDeparture){
+   const warden=await viewer.planKantoWardenEastDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=warden?{...guideTargets,portalJourney:warden}:null;
+  }else if(guideTargets?.kantoSafariWarden){
+   const warden=await viewer.planKantoSafariWarden({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=warden?{...guideTargets,portalJourney:warden}:null;
+  }else if(guideTargets?.kantoSafariReturn){
+   const safari=await viewer.planKantoSafariReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=safari?{...guideTargets,portalJourney:safari}:null;
+  }else if(guideTargets?.kantoSafariGoldTeeth){
+   const safari=await viewer.planKantoSafariGoldTeeth({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=safari?{...guideTargets,portalJourney:safari}:null;
+  }else if(guideTargets?.kantoSafariDeparture){
+   const safari=await viewer.planKantoSafariDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=safari?{...guideTargets,portalJourney:safari}:null;
+  }else if(guideTargets?.kantoCoastFuchsiaGym){
    const city=await viewer.planKantoCoastFuchsiaGym({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(city)guideTargets={...guideTargets,portalJourney:city};
   }else if(guideTargets?.kantoRoute15Approach){

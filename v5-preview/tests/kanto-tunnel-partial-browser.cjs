@@ -31,6 +31,25 @@ function fixture(blocked=false){
  f.directory.names['11_3']='Fuchsia City · Gym';f.directory.groups['Fuchsia City'].push('11_3');f.sections['11_3']=room(15,23);f.sections['3_7'].markers.push(portal('w4',9,32,'11_3',[7,21]));
  for(let i=0;i<3;i++)f.sections['11_3'].markers.push(portal('w'+i,6+i,21,'3_7',[9,32]));f.sections['11_3'].markers.push(L.regionalMarkerAnnotation('BPRE','11_3',L.regionalActorRecords.find(r=>r.section==='11_3'&&r.trainerId==='npc:kanto:fuchsia-city:gym-leader-koga')));
 
+ f.directory.names['11_0']='Fuchsia City · Safari Zone entrance';f.directory.groups['Fuchsia City'].push('11_0');f.sections['11_0']=room(9,9);
+ f.directory.names['1_63']='Safari Zone · Center';f.directory.groups['Safari Zone']=['1_63'];f.sections['1_63']=room(52,36);
+ for(const [id,name,w,h] of [['1_64','East',48,36],['1_65','North',56,40],['1_66','West',48,36]]){f.directory.names[id]='Safari Zone · '+name;f.directory.groups['Safari Zone'].push(id);f.sections[id]=room(w,h)}
+ f.sections['1_63'].markers.push(portal('w1',26,30,'11_0',[4,1]));
+ for(let i=0;i<3;i++){
+  f.sections['1_63'].markers.push(portal('w'+(9+i),43,15+i,'1_64',[8,26+i]));f.sections['1_64'].markers.push(portal('w'+(3+i),8,26+i,'1_63',[43,15+i]));
+  f.sections['1_64'].markers.push(portal('w'+i,8,9+i,'1_65',[48,31+i]));f.sections['1_65'].markers.push(portal('w'+(6+i),48,31+i,'1_64',[8,9+i]));
+  f.sections['1_65'].markers.push(portal('w'+i,10+i,34,'1_66',[30+i,5]));f.sections['1_66'].markers.push(portal('w'+i,30+i,5,'1_65',[10+i,34]));
+ }
+ f.sections['1_66'].markers.push(L.regionalMarkerAnnotation('BPRE','1_66',{...L.regionalRecords.find(r=>r.section==='1_66'&&r.key==='object0'),nativeItemName:'Gold Teeth'}));
+ f.directory.names['1_71']='Safari Zone · Secret House';f.directory.groups['Safari Zone'].push('1_71');f.sections['1_71']=room(12,11);
+ f.sections['1_66'].markers.push(portal('w9',12,7,'1_71',[4,9]));
+ for(let i=0;i<3;i++)f.sections['1_71'].markers.push(portal('w'+i,3+i,9,'1_66',[12,7]));
+ f.sections['1_71'].markers.push(L.regionalMarkerAnnotation('BPRE','1_71',{...L.regionalActorRecords.find(r=>r.section==='1_71'&&r.key==='object0'),movement:8}));
+ f.directory.names['11_7']='Fuchsia City · Warden’s house';f.directory.groups['Fuchsia City'].push('11_7');f.sections['11_7']=room(14,12);
+ f.sections['3_7'].markers.push(portal('w1',33,31,'11_7',[6,9]));
+ f.sections['11_7'].markers.push(portal('w0',5,10,'3_7',[33,31]),portal('w1',6,9,'3_7',[33,31]),portal('w2',7,10,'3_7',[33,31]),L.regionalMarkerAnnotation('BPRE','11_7',L.regionalActorRecords.find(r=>r.section==='11_7'&&r.key==='object0')));
+ f.sections['3_7'].markers.push(portal('w0',24,5,'11_0',[4,7]));
+ f.sections['11_0'].markers.push(portal('w0',4,1,'1_63',[26,30]),portal('w1',5,7,'3_7',[24,5]),portal('w2',4,7,'3_7',[24,5]),portal('w3',3,7,'3_7',[24,5]));
  f.sections['3_33'].markers.push(portal('w0',9,11,'24_0',[1,6]),portal('w1',16,11,'24_0',[11,6]));
  f.sections['24_0'].markers.push(portal('w0',1,6,'3_33',[9,11]),portal('w1',1,7,'3_33',[9,11]),portal('w2',11,6,'3_33',[16,11]),portal('w3',11,7,'3_33',[16,11]));
 
@@ -287,6 +306,47 @@ try{for(const width of [390,1280]){
   await page.locator('[data-playthrough-open-area="kanto:fuchsia-city"]').click();await page.getByText(/Next: .*Koga/).waitFor();
   await m.getByText(/From the original Route 15 connection, approach Fuchsia Gym. Original gym doorway approach shown/).waitFor();a.equal(await m.locator('[data-guide-fuchsia-east]').count(),1);a.equal(await path(m).count(),1);
   await m.getByRole('button',{name:'Open Fuchsia City · Gym',exact:true}).click();await m.getByText(/In the original Fuchsia Gym, use the written invisible-wall puzzle directions to reach Koga/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Safari Zone/).waitFor();
+  const safariQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(safariQuery.get('goal'),JSON.stringify(['kanto:fuchsia-city','exits','handoff:kanto:safari-zone']));a.equal(safariQuery.get('fromGoal'),JSON.stringify(['kanto:fuchsia-city','trainers','npc:kanto:fuchsia-city:gym-leader-koga']));
+  await m.getByText(/Leave Fuchsia Gym by the marked doorway/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
+  const safariPrior=await page.evaluate(()=>JSON.stringify(V().drafts.storyEvidenceV5));
+  await m.getByRole('button',{name:'Next guide stair: Fuchsia City',exact:true}).click();await m.getByText(/Approach the Safari Zone entrance. Original street approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Fuchsia City · Safari Zone entrance',exact:true}).click();await m.getByText(/Pay the Safari admission fee before entering. Original fee approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-safari-fee]').count(),1);
+  a.equal(await page.evaluate(()=>JSON.stringify(V().drafts.storyEvidenceV5)),safariPrior,'map opening never records Safari admission or receipt');
+  await page.locator('[data-playthrough-open-area="kanto:safari-zone"]').click();await page.getByText(/Next:.*Gold Teeth/).waitFor();
+  const goldQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(goldQuery.get('arrivalChain'),'koga-safari-admission-reference');a.equal(goldQuery.get('goal'),JSON.stringify(['kanto:safari-zone','items','gold-teeth-10']));
+  await m.getByText(/Once admitted, start from the original center entrance/).waitFor();a.equal(await path(m).count(),1);
+  for(const sector of ['East','North','West']){
+   await m.getByRole('button',{name:'Next guide stair: Safari Zone · '+sector,exact:true}).click();
+   if(sector!=='West'){await m.getByText(/Follow the marked passage to Safari Zone/).waitFor();a.equal(await path(m).count(),1)}
+   else{await m.getByText(/Collect the Gold Teeth in the west sector. Original item approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await pin(m).count(),1)}
+  }
+  a.equal(await page.evaluate(()=>JSON.stringify(V().drafts.storyEvidenceV5)),safariPrior,'conditional sector map chain does not record admission or Gold Teeth');
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next:.*Surf/).waitFor();
+  const surfQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(surfQuery.get('fromGoal'),JSON.stringify(['kanto:safari-zone','items','gold-teeth-10']));a.equal(surfQuery.get('goal'),JSON.stringify(['kanto:safari-zone','items','hm-surf-12']));
+  await m.getByText(/Next room: Safari Zone · Secret House/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Safari Zone · Secret House',exact:true}).click();await m.getByText(/Original-map reference walk; current position, facing, access and traversal unverified/).waitFor();a.equal(await path(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Fuchsia City/).waitFor();const afterSurf=await page.evaluate(()=>JSON.stringify(V().drafts.storyEvidenceV5));
+  await m.getByText(/If still in the Safari session, leave the Secret House. Original doorway approach shown/).waitFor();a.equal(await path(m).count(),1);
+  for(const sector of ['West','North','East','Center']){
+   await m.getByRole('button',{name:'Next guide stair: Safari Zone · '+sector,exact:true}).click();await m.getByText(/If still in the Safari session, follow the marked return passage. Original return approach shown/).waitFor();a.equal(await path(m).count(),1);
+  }
+  await m.getByRole('button',{name:'Next guide stair: Fuchsia City · Safari Zone entrance',exact:true}).click();await m.getByText(/Follow the exit attendant instructions and leave through the marked city doorway/).waitFor();a.equal(await path(m).count(),0);
+  await m.getByRole('button',{name:'Next guide stair: Fuchsia City',exact:true}).click();await m.getByText(/Fuchsia City return reference/).waitFor();a.equal(await path(m).count(),0);
+  a.equal(await page.evaluate(()=>JSON.stringify(V().drafts.storyEvidenceV5)),afterSurf,'return map does not record travel or Warden reward');
+  await page.locator('[data-playthrough-open-area="kanto:fuchsia-city"]').click();await page.getByText(/Next:.*Strength/).waitFor();
+  const wardenQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(wardenQuery.get('arrivalChain'),'safari-warden-return');a.equal(wardenQuery.get('goal'),JSON.stringify(['kanto:fuchsia-city','items','strength']));
+  await m.getByText(/After actually returning to Fuchsia, approach the Warden’s house from the original Safari entrance. Original street approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Fuchsia City · Warden’s house',exact:true}).click();await m.getByText(/Give the Gold Teeth to the Warden for HM04 Strength. Original Warden reference shown/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
+  a.equal(await page.evaluate(()=>JSON.stringify(V().drafts.storyEvidenceV5)),afterSurf,'Warden map does not award the Strength HM');
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Route 15/).waitFor();
+  const departureQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(departureQuery.get('fromGoal'),JSON.stringify(['kanto:fuchsia-city','items','strength']));a.equal(departureQuery.get('goal'),JSON.stringify(['kanto:fuchsia-city','exits','handoff:kanto:route-15']));
+  await m.getByText(/Leave the Warden’s house through the marked doorway. Exact original indoor walk unavailable/).waitFor();a.equal(await path(m).count(),0);
+  await m.getByRole('button',{name:'Next guide stair: Fuchsia City',exact:true}).click();await m.getByText(/Leave Fuchsia City east toward Route 15. Original road approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-warden-east]').count(),1);
+
+
+
+
   f=fixture(false);f.sections['1_44'].markers.find(m=>m.key==='w1').arrival[0]=10;
   const partialHideoutURL=new URL('/unova-local-review.html',origin);partialHideoutURL.search=hideoutQuery;
   await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,partialHideoutURL.href);const partialHideout=page.frameLocator('iframe');
