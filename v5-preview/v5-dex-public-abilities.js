@@ -703,7 +703,7 @@ frisk:"Reveals opposing held items when this Pokémon enters battle.",
 gluttony:"Makes certain held Berries activate at higher HP than usual.",
 guts:"Boosts Attack when it has a major status condition; a burn does not apply its usual Attack penalty.",
 harvest:"Can restore a consumed held Berry at the end of a turn; sunlight makes restoration more reliable.",
-healer:"Can cure an adjacent ally’s status condition at the end of a turn.",
+healer:"Each turn, has a 50% chance to cure the status condition of each adjacent ally.",
 heavymetal:"Doubles this Pokémon’s weight.",
 honeygather:"Gives it a chance to collect Honey after battle, where supported.",
 hustle:"Raises Attack but lowers the accuracy of physical moves.",
@@ -751,7 +751,7 @@ reckless:"Boosts most attacks that cause recoil or crash damage.",
 regenerator:"Restores some HP when it switches out.",
 rivalry:"Attacks are stronger against the same sex and weaker against the opposite sex.",
 roughskin:"Damages attackers that make contact.",
-runaway:"Helps it flee from wild battles; it is not a way to switch out of trainer battles.",
+runaway:"Helps it flee wild battles. It also permits switching out despite binding moves, Mean Look, Ingrain, field traps and trapping abilities.",
 sandforce:"In sand, powers up Rock-, Ground-, and Steel-type moves and prevents sandstorm damage.",
 sandrush:"Doubles Speed during a sandstorm and prevents sandstorm damage.",
 sandveil:"Makes it harder to hit in a sandstorm and prevents sandstorm damage.",
@@ -782,7 +782,7 @@ telepathy:"Avoids damage from allies’ attacks.",
 thickfat:"Cuts damage taken from Fire and Ice attacks.",
 tintedlens:"Boosts damage when its attack is not very effective.",
 torrent:"Boosts Water moves when its HP is low.",
-toxicboost:"Boosts physical attacks while this Pokémon is poisoned.",
+toxicboost:"Doubles physical move power while this Pokémon is poisoned.",
 truant:"Prevents this Pokémon from attacking every other turn.",
 unaware:"Ignores the other Pokémon’s relevant stat changes when dealing or taking damage.",
 unburden:"Boosts Speed after its held item is used up or lost.",
@@ -800,6 +800,10 @@ function effect(name){
  const key=String(name??'').toLowerCase().replace(/[^a-z0-9]/g,'');
  return Object.hasOwn(effects,key)?effects[key]:null;
 }
+function effectSource(name){
+ const key=String(name??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ return ['healer','runaway','toxicboost'].includes(key)?'https://forums.pokemmo.com/index.php?/topic/202544-changelog-december-31st-2026/':null;
+}
 function get(id){
  if(!Number.isSafeInteger(id)||!Object.hasOwn(data,id))return null;
  const [names,flags]=data[id],slug=checked[id],speciesURL=slotEvidence[id]||(slug?'https://pikammo.fr/Pokemmo/en/pokedex/'+slug:null);
@@ -810,5 +814,5 @@ function get(id){
  }));
  return {rows,speciesURL};
 }
-return Object.freeze({get,effect,wiki,national});
+return Object.freeze({get,effect,effectSource,wiki,national});
 });

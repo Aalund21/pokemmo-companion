@@ -1077,6 +1077,15 @@ test('both Kanto underground tunnels map four crossings and each scoped pickup-t
     assert(from.ordered&&!from.partial);assert.deepEqual(from.rooms.map(r=>r.section),path.slice(2,-1));assert.equal(from.rooms[0].sourceObjective,true);assert.equal(V.guideJourneyRoom(from,from.from,null,true,Q.guideWarpMarker),from.rooms[0]);
    }
    for(const patch of [{hasPrior:true},{prior:{...priors[0],area:'Wrong tunnel'}},{prior:{...priors[0],key:'wrong'}},{arrival:{}}])assert.equal((await V.verifyGuideExitTargets({...args,targets:{goal,...patch}})).portalJourney,undefined);
+   // One corridor floor can lose its local grid without erasing the
+   // exact reciprocal portals or independent walking references.
+   const grid=rooms[path[2]].walkGrid;delete rooms[path[2]].walkGrid;
+   const partial=(await V.verifyGuideExitTargets(args)).portalJourney;
+   assert(partial.ordered&&partial.partial&&partial.sourceLeg&&partial.destinationLeg);
+   assert.deepEqual(partial.rooms.map(r=>r.walkSupported),[true,false,true]);assert.equal(partial.rooms[1].storyPortalCue,true);
+   assert.equal((await V.verifyGuideExitTargets({...args,targets:{goal,prior:priors[0],hasPrior:true}})).portalJourney,undefined);
+   rooms[path[2]].walkGrid=grid;
+   rooms[path[2]].complete_terrain=false;assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);rooms[path[2]].complete_terrain=true;
    const m=rooms[path[2]].markers.find(m=>m.target===path[3]);m.conditional=true;assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);delete m.conditional;
    const p=rooms[path[2]].markers.find(m=>m.key===priors[0].key);p.x++;assert.equal((await V.verifyGuideExitTargets({...args,targets:{goal,prior:priors[0]}})).portalJourney,undefined);p.x--;
    const bad={...directory,names:{...directory.names,[path[2]]:'Underground Path · Wrong tunnel'}};

@@ -99,7 +99,20 @@ test('Christmas community walkthrough stays edition-specific and explicitly unve
  const body=wiki.split('data-season-edition="'+key+'"')[1].split('</details>')[0];
  assert.equal(body.split('202257-xmas-2026-the-ultimate-christmas-event-guide/').length,2);
  assert.ok(body.indexOf('Official patch notes')<body.indexOf('Community Christmas guide (work in progress)'));
- assert.match(body,/Part 2 and exact den locations are not confirmed/);
+ assert.match(body,/no exact UTC cutoff or exact den locations are confirmed/);
+ assert.match(body,/Elfbot Dungeon returned on Elfbot Mountain/);
+ assert.match(body,/202544-changelog-december-31st-2026/);
  assert.match(body,/Claim only:/);
  assert.deepEqual(history.find(x=>x.name==='Christmas 2025').guide,['194733-xmas-2025-the-ultimate-christmas-event-guide/','Community Christmas guide']);
+});
+
+test('December 31 update supplements the existing holiday edition; no invented dungeon end or extra window',()=>{
+ const e=history.find(x=>x.name==='Christmas 2026'),update=e.update;
+ assert.equal(update.date,'2026-12-31');assert.equal(update.source,'202544-changelog-december-31st-2026/');
+ assert.match(update.summary,/Rudolph Stantler.*Snow Globe/);assert.match(update.summary,/top-50.*Starlight Bobble Hat.*Gilded Snow Globe/);
+ assert.match(update.summary,/party or PC.*three-slot picker/);assert.match(update.summary,/No separate dungeon closing time/);
+ assert.equal(e.claimEnd,'2027-01-11');assert.equal(forMonth(2026,11).filter(x=>x.event===e).length,1);
+ assert.match(visibleMonth(2026,11),/December 31, 2026 update:.*Elfbot Dungeon/);
+ const events=require('../v5-calendar-timeline.js').seasonal(history).filter(x=>x.meta===e);
+ assert.equal(events.length,2);assert.ok(events[0].links.some(([u])=>u.includes(update.source)));
 });

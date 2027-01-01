@@ -70,9 +70,19 @@ test('October encounter changelog seeds scoped review rows without changing veri
  assert.deepEqual(A.seed(migrated),migrated);
 });
 
- test('historical source review adds eight pending rows without changing existing reviews',()=>{
+ test('historical source review adds prior and December 31 pending rows without changing existing reviews',()=>{
  const old=A.initialChanges.filter(x=>!x.version.startsWith('source review '));
  const legacy={currentVersion:'reviewed-build',patches:old.map((x,i)=>({...x,id:i+1,status:'verified',commit:'1234567',verification:'Earlier review'}))};
  const next=A.seed(legacy);assert.deepEqual(next.patches.slice(0,old.length),legacy.patches);assert.equal(next.currentVersion,legacy.currentVersion);
- const added=next.patches.slice(old.length);assert.equal(added.length,8);assert.ok(added.every(x=>x.status==='pending'&&x.commit===null&&x.verification===null));assert.ok(added.some(x=>x.source.includes('201616')&&x.category==='timers'));assert.ok(added.some(x=>x.source.includes('199536')&&x.category==='encounters'));assert.deepEqual(A.seed(next),next);
+ const added=next.patches.slice(old.length);assert.equal(added.length,12);assert.equal(added.filter(x=>x.version==='source review 2026-12-31').length,4);assert.ok(added.every(x=>x.status==='pending'&&x.commit===null&&x.verification===null));assert.ok(added.some(x=>x.source.includes('201616')&&x.category==='timers'));assert.ok(added.some(x=>x.source.includes('199536')&&x.category==='encounters'));assert.deepEqual(A.seed(next),next);
  });
+
+test('December 31 staff changes remain pending review, never automatically updating observed rules or version',()=>{
+ const migrated=A.seed(null),latest=migrated.patches.filter(r=>r.version==='source review 2026-12-31');
+ assert.equal(latest.length,4);assert.equal(migrated.currentVersion,null);
+ assert.ok(latest.every(r=>r.status==='pending'&&r.commit===null&&r.verification===null&&r.source.includes('202544')));
+ assert.match(latest[0].summary,/12.5% full paralysis.*25%.*third.*1\/3.*2\/3/);
+ assert.ok(latest.some(r=>r.category==='story'&&r.summary.includes('Mine Badge')));
+ assert.ok(latest.some(r=>r.category==='economy'&&r.summary.includes('untradable')));
+ assert.deepEqual(A.seed(migrated),migrated);
+});

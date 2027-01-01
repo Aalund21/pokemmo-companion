@@ -21,6 +21,31 @@ const V5DexDetail=(function dex(levelup,selected){
   return {name:entry.name||move?.name||'#'+entry.id,method:entry.type??'Unknown',level:entry.level??null,type:move?.type??null,
    power,pp:move?.base_pp??null,accuracy,category,known:!!move};
  }
+ // December 31 official balancing facts apply to move metadata, not
+ // learnset compatibility. Keep historical snapshots and private imports
+ // unchanged; the current card projection carries its own dated source.
+ const balanceSource='https://forums.pokemmo.com/index.php?/topic/202544-changelog-december-31st-2026/';
+ const balanceMoves=Object.freeze({
+  'Rock Slide':{accuracy:95,note:'Flinch chance 20%'},'Crabhammer':{accuracy:95},
+  'Screech':{accuracy:100},'Metal Sound':{accuracy:100},'Steel Wing':{accuracy:100},'Frost Breath':{accuracy:100},
+  'Slash':{power:80},'Bone Rush':{power:30},'Night Daze':{power:90},'Iron Head':{note:'Flinch chance 20%'},
+  'Growth':{type:'GRASS'},'Protect':{pp:5},'Sandstorm':{pp:5},'Wish':{pp:5},
+  'Fake Out':{note:'Available only on the first turn on the field, except contests'}
+ });
+ function currentLearnset(selected){
+  if(!selected||!['public','imported'].includes(selected.kind)||!Array.isArray(selected.rows))return selected;
+  const fields={type:'Type',power:'Power',accuracy:'Accuracy',pp:'PP'};
+  let changed=false;
+  const rows=selected.rows.map(r=>{
+   if(r?.known!==true||!Object.hasOwn(balanceMoves,r.name))return r;
+   const {note,...values}=balanceMoves[r.name];
+   changed=true;
+   const parts=Object.entries(values).map(([k,v])=>fields[k]+' '+v);
+   if(note)parts.push(note);
+   return {...r,...(selected.kind==='public'?values:{}),balancePatch:selected.kind==='public'?note||null:parts.join(' · ')};
+  });
+  return changed?{...selected,rows,balanceSource}:selected;
+ }
  function reviewedLearnset(id){
   const pair=levelup.get(id);
   if(!pair)return null;
@@ -113,6 +138,6 @@ function genderPercentages(code){
    // A species reference is not a current encounter result, parent preview, or hidden unlock.
    guaranteesAbility:false,certifiesPair:false,sources:abilitySources};
  }
-return {types,match,defense,family,summary,moveDetails,reviewedLearnset,selectLearnset,genderLabel,genderProfile,genderPercentages,abilityRows,abilityEncounters,abilityLookup};
+return {types,match,defense,family,summary,moveDetails,reviewedLearnset,selectLearnset,currentLearnset,genderLabel,genderProfile,genderPercentages,abilityRows,abilityEncounters,abilityLookup};
 })(typeof module!=='undefined'&&module.exports?require('./v5-dex-levelup-data.js'):globalThis.V5DexLevelupData,typeof module!=='undefined'&&module.exports?require('./v5-dex-selected-moves-data.js'):globalThis.V5DexSelectedMovesData);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5DexDetail;
