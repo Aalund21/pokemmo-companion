@@ -422,6 +422,25 @@ async function loadGuideTargets(region,area,signal){
     const rockPrior=card.guideObjectiveDescriptor(rock,JSON.stringify([rock.routeId,'exits','kanto-rock-tunnel-cross'])),tunnelExit=card.guideObjectiveDescriptor(tunnel,JSON.stringify([tunnel.routeId,'exits','handoff:kanto:route-8']));if(rockPrior&&tunnelExit)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:underground-route-7-8',section:'3_26'},prior:null,hasPrior:false,rockPrior,tunnelExit,kantoRoute8West:true};
    }}catch{/* Exact original chained references unavailable. */}
   }
+  // Selected city return after the marked Silph departure, not a live arrival.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Saffron City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:saffron-city'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:saffron-city:gym-leader-sabrina'])&&q.get('arrivalFrom')==='Silph Co.'&&q.get('arrivalGoal')===JSON.stringify(['kanto:silph-co','exits','handoff:kanto:saffron-city'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='silph-saffron-exit'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const target=card.guideObjectiveDescriptor(ref,goal);
+   if(target?.section==='14_3'&&target.key==='object6'&&target.expected==='interaction')return {goal:target,prior:null,hasPrior:false,kantoSaffronGymArrival:true};
+   return null;
+  }
+  // Return from the exact last manually marked boardroom objective.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Silph Co.'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:silph-co'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:saffron-city'])&&[JSON.stringify([ref.routeId,'items','11f-master-ball']),JSON.stringify([ref.routeId,'trainers','npc:kanto:silph-co:11f-boss-giovanni'])].includes(q.get('fromGoal'))&&q.get('hasPrior')==='1'&&q.get('storyScene')==='silph-exit'&&['region','area','guide','goal','fromGoal','hasPrior','storyScene'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))){
+   const prior=card.guideObjectiveDescriptor(ref,q.get('fromGoal')),boss=card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers','npc:kanto:silph-co:11f-boss-giovanni']));
+   if(prior?.section==='1_57'&&prior.expected==='interaction'&&boss?.section==='1_57'&&boss.key==='object2')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:saffron-city',section:'1_57'},prior,boss,hasPrior:true,kantoSilphExit:true};
+   return null;
+  }
+  // A marked Giovanni victory gives a conditional boardroom reference;
+  // only the separate President interaction records the Master Ball.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Silph Co.'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:silph-co'&&goal===JSON.stringify([ref.routeId,'items','11f-master-ball'])&&q.get('fromGoal')===JSON.stringify([ref.routeId,'trainers','npc:kanto:silph-co:11f-boss-giovanni'])&&q.get('hasPrior')==='1'&&q.get('storyScene')==='silph-president-approach'&&['region','area','guide','goal','fromGoal','hasPrior','storyScene'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))){
+   const target=card.guideObjectiveDescriptor(ref,goal),prior=card.guideObjectiveDescriptor(ref,q.get('fromGoal'));
+   if(target?.section==='1_57'&&target.key==='object0'&&target.expected==='interaction'&&prior?.section==='1_57'&&prior.key==='object2'&&prior.expected==='interaction')return {goal:target,prior,hasPrior:true,kantoSilphPresidentApproach:true};
+   return null;
+  }
   // The marked 7F panel gives an original 11F landing reference. Separate
   // the guarding trainer, Card Key lock and moving Giovanni event.
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Silph Co.'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:silph-co'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:silph-co:11f-boss-giovanni'])&&q.get('fromGoal')===JSON.stringify([ref.routeId,'exits','silph-boardroom-panel'])&&q.get('hasPrior')==='1'&&q.get('storyScene')==='silph-giovanni-approach'&&['region','area','guide','goal','fromGoal','hasPrior','storyScene'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))){
@@ -813,7 +832,16 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release&&!guideTargets.kantoSilphLobbyLift&&!guideTargets.kantoSilphReturnLift&&!guideTargets.kantoSilphRivalApproach&&!guideTargets.kantoSilphBoardroomDeparture)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoSilphGiovanniApproach){
+  if(guideTargets?.kantoSaffronGymArrival){
+   const route=await viewer.planKantoSaffronGymArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoSilphExit){
+   const route=await viewer.planKantoSilphExit({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoSilphPresidentApproach){
+   const route=await viewer.planKantoSilphPresidentApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoSilphGiovanniApproach){
    const route=await viewer.planKantoSilphGiovanniApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    guideTargets=route?{...guideTargets,portalJourney:route}:null;
   }else if(guideTargets?.kantoSilphBoardroomDeparture){
