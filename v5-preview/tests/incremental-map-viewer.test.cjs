@@ -857,12 +857,16 @@ test('Johto and GBA fixed-look source evidence opens five room approaches and th
   const source=read(fromArea,'Johto'),dest=read(area,'Johto'),arrival=Q.guideObjectiveDescriptor(source,JSON.stringify([source.routeId,'exits',exitId])),goal=Q.guideObjectiveDescriptor(dest,JSON.stringify([dest.routeId,kind,id]));
   const raw=R.regionalActorRecords.find(r=>r.code==='IPKE'&&r.section===to&&r.key===key);assert(raw&&arrival&&goal,id);
   const marker=R.regionalMarkerAnnotation('IPKE',to,{...raw,movement,nativeRecordedFacing:facing});
-  const directory={unit:32,names:{[from]:fromLabel,[to]:toLabel},groups:{[fromArea]:[from],[area]:[to]}},rooms={[from]:room(aBounds,[arrival.goal],32),[to]:room(bBounds,[arrival.reciprocal,marker],32)};
+  // Ilex is the post-puzzle reward. Its exact source entrance supplies
+  // a map cue, never an inferred walking path to moving birds or reward.
+  const door=id==='cut'?{...arrival.goal,reciprocal:true,target_warp:0}:arrival.goal,back=id==='cut'?{...arrival.reciprocal,reciprocal:true,target_warp:1}:arrival.reciprocal;
+  const directory={unit:32,names:{[from]:fromLabel,[to]:toLabel},groups:{[fromArea]:[from],[area]:[to]}},rooms={[from]:room(aBounds,[door],32),[to]:room(bBounds,[back,marker],32)};
   const args={client:{async section(_,id){return rooms[id]}},region:'IPKE',release,directory,targets:{arrival,goal},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,areaResolver:Q.regionalAreaName};
-  assert.equal((await V.planGuideArrivalConnection(args))?.to,to,id);
+  const journey=await V.planGuideArrivalConnection(args);assert.equal(journey?.to,to,id);
+  if(id==='cut'){assert.equal(journey.johtoIlexPuzzle,true);assert.equal(journey.destinationLeg,false);}
   const src=routeRows.find(r=>r.id===source.routeId),dst=routeRows.find(r=>r.id===dest.routeId),hint=JSON.stringify([src.id,'exits',arrival.id]);assert.equal(C.guideMapArrivalHint({id:'test',startedAt:0},src,dst,hint,1)?.key,hint);
-  rooms[to]=room(bBounds,[arrival.reciprocal,R.regionalMarkerAnnotation('IPKE',to,{...raw,movement,nativeRecordedFacing:'unknown'})],32);assert.equal(await V.planGuideArrivalConnection(args),null,id);
-  rooms[to]=room(bBounds,[{...arrival.reciprocal,conditional:true},marker],32);assert.equal(await V.planGuideArrivalConnection(args),null,id);
+  rooms[to]=room(bBounds,[back,R.regionalMarkerAnnotation('IPKE',to,{...raw,movement,nativeRecordedFacing:'unknown'})],32);assert.equal(await V.planGuideArrivalConnection(args),null,id);
+  rooms[to]=room(bBounds,[{...back,conditional:true},marker],32);assert.equal(await V.planGuideArrivalConnection(args),null,id);
  }
 });
 

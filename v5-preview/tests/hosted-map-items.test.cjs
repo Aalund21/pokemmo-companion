@@ -1093,8 +1093,8 @@ test('source-reviewed story actions point to their exact mapped NPC or destinati
  ['sinnoh:canalave-city','canalave-library-meeting','npcs','40','o2'],
  ['hoenn:lilycove-city','hoenn-lilycove-center','npcs','13_6','object0'],
  ['hoenn:pacifidlog-town','hoenn-pacifidlog-center','npcs','7_0','object0'],
- ['johto:new-bark-town','elm-egg-delivery','items','61','o0'],
- ['johto:azalea-town','azalea-kurt','items','164','o0'],
+ ['johto:new-bark-town','elm-egg-delivery','npcs','61','o0'],
+ ['johto:azalea-town','azalea-kurt','npcs','164','o0'],
  ['hoenn:granite-cave','granite-letter','items','24_10','object0'],
  ['sinnoh:sandgem-town','sinnoh-rowan-return','items','422','o0'],
  ['johto:cherrygrove-city','cherrygrove-tour','items','67','o0'],
@@ -1118,7 +1118,13 @@ test('source-reviewed story actions point to their exact mapped NPC or destinati
    const r=regionalActorRecords.find(x=>x.code===code&&String(x.section)===section&&x.area===route.name&&x.key===key);
    m=regionalMarkerAnnotation(code,section,{key:r.key,type:r.type,role:r.role,script:r.script,x:r.x,z:r.z,graphics:r.graphics,nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass,nativeItemName:r.originalName});
   }
-  assert.equal(guideObjectiveMarker(d,section,[m]),m,event);assert.equal(guideObjectiveMarker(d,section,[m,m]),null);
+  if(event==='elm-egg-delivery'||event==='azalea-kurt'){
+   assert.equal(parsed[2],event==='elm-egg-delivery'?'interaction:johto:new-bark-town:elm':'interaction:johto:azalea-town:kurt');
+   assert.equal(d.giftNpcAlias,true);
+   assert.deepEqual(guideObjectiveMarker(d,section,[m]),{...m,referenceMapOnly:true},event);
+   const reward=event==='elm-egg-delivery'?'elm-everstone':'fast-ball';assert.equal(guideObjectiveDescriptor(ref,JSON.stringify([area,'items',reward])).id,reward);
+  }else assert.equal(guideObjectiveMarker(d,section,[m]),m,event);
+  assert.equal(guideObjectiveMarker(d,section,[m,m]),null);
   assert.equal(guideObjectiveMarker(d,section,[{...m,referenceCandidate:false}]),null);
   assert.equal(C.guideMapObjectiveKey({...route,id:'wrong-area'},step),null);
   assert.equal(JSON.stringify(route),original);
@@ -1444,7 +1450,7 @@ test('reviewed regional ordinary handoffs resolve forty exact source and destina
   assert.equal(d.section,section);assert.equal(d.goal.key,warp);assert.equal(d.target,backSection);assert.equal(d.reciprocal.key,back);assert.equal(d.directHandoff,true);
   assert.equal(Q.guideObjectiveMarker(d,section,[d.goal]),d.goal);
   for(const bad of [{conditional:true},{oneWay:true},{reciprocal:false},{footprint:[2,1]},{arrival:[-1,-1]}])assert.equal(Q.guideObjectiveMarker(d,section,[{...d.goal,...bad}]),null);
-  for(const patch of [{done:true},{advisoryHandoff:true},{travelHandoff:true}])assert.equal(C.guideMapStepKey(r,{...target,...patch}),null);
+  for(const patch of [{done:true},{advisoryHandoff:true},{travelHandoff:true}])assert.equal(C.guideMapStepKey(r,{...target,...patch}),rid==='johto:ilex-forest'&&did==='johto:route-34'&&patch.advisoryHandoff===true?key:null);
   assert.equal(C.guideMapStepKey({...r,connections:[...r.connections,{name:dest.name,requires:[]}]},target),null);
   assert.equal(C.guideMapStepKey({...r,connections:r.connections.map(c=>c.name===dest.name?{...c,requires:['Surf']}:c)},target),null);
   assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([rid,'exits','handoff:unknown'])),null);

@@ -2219,7 +2219,7 @@ const {chromium}=require('playwright');
     const ilexPair=towerDesc(azaleaRef,ilexArrival),ilexTarget=towerDesc(ilexRef,ilexGoal);
     const ilexRaw=require('../beta-map-content-links.cjs').regionalActorRecords.find(r=>r.code==='IPKE'&&r.section==='117'&&r.key===ilexTarget.key);assert(ilexRaw);
     let ilexStale=false;
-    const ilexSections=()=>({'100':arrivalRoom([0,0,1,1],[ilexPair.goal]),'117':arrivalRoom([0,0,2,3],[ilexPair.reciprocal,regionalMarkerAnnotation('IPKE','117',{...ilexRaw,movement:ilexStale?3:14,nativeRecordedFacing:'north'})])});
+    const ilexSections=()=>({'100':arrivalRoom([0,0,1,1],[{...ilexPair.goal,reciprocal:true,target_warp:0}]),'117':arrivalRoom([0,0,2,3],[{...ilexPair.reciprocal,reciprocal:true,target_warp:1},regionalMarkerAnnotation('IPKE','117',{...ilexRaw,movement:ilexStale?3:14,nativeRecordedFacing:'north'})])});
     Object.assign(parkDirectory.names,{'100':'Azalea Town · Ilex Forest gatehouse','117':'Ilex Forest · section 117'});
     Object.assign(parkDirectory.groups,{'Azalea Town':[100],'Ilex Forest':[117]});
     const gateRef=readFirst('Oreburgh Gate','Sinnoh'),gateSource=readFirst('Route 203','Sinnoh'),gateGoal=JSON.stringify([gateRef.routeId,'items','rock-smash']),gateArrival=JSON.stringify([gateSource.routeId,'exits','handoff:sinnoh:oreburgh-gate']);
@@ -2371,8 +2371,11 @@ const {chromium}=require('playwright');
      ilexStale=stale;
      await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Johto',area:'Ilex Forest',goal:ilexGoal,arrivalFrom:'Azalea Town',arrivalGoal:ilexArrival}));
      await guideFrame.locator('[data-guide-objective-pin]').waitFor();
-     if(stale){assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);await page.locator('body[data-guide-presentation="pin"]').waitFor();}
-     else {await guideFrame.locator('[data-guide-reference-path][aria-label*="documented arrival from Azalea Town"] polyline').first().waitFor({state:'attached'});await page.locator('body[data-guide-presentation="walk"]').waitFor();}
+     // Cut is awarded after the Farfetch’d puzzle. Even an otherwise
+     // walkable source grid must not send the player straight to the giver.
+     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+     if(stale){assert.equal(await guideFrame.locator('[data-guide-navigation-arrival]').count(),0);await page.locator('body[data-guide-presentation="pin"]').waitFor();}
+     else {await guideFrame.locator('[data-guide-navigation-arrival]').waitFor();await guideFrame.getByText(/Recover both Farfetch’d using the guide’s puzzle instructions/).waitFor();await page.locator('body[data-guide-presentation="pin"]').waitFor();}
     }
     ilexStale=false;
     const arrivalQuery={guide:'1',region:'Johto',area:'Route 33',goal:arrivalGoalKey,arrivalFrom:'Union Cave',arrivalGoal:arrivalKey};

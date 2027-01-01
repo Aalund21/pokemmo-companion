@@ -110,3 +110,16 @@ test('Hoenn five exact first-story opponents require confirmed one-attempt wins'
  assert.equal(L.completed(h,run,r,now).wins.length,5);
  assert.equal(A.recordLeagueCompletion([],h,run,r,now).length,6);
 });
+
+test('Unova map prior uses the actual latest win in any order and cannot carry failed attempts',()=>{
+ const id='unova:pokemon-league',r={id,trainers:['shauntal-1','marshal-2','grimsley-3','caitlin'].map(x=>({id:'npc:'+id+':elite-four-'+x,name:x}))},d=L.definition(r),e=(h,kind,at,opponent=null)=>L.apply(h,run,r,{kind,at,opponent,eventId:'e'+at,note:'Reviewed',confirmed:true,rosterConfirmed:true},now);
+ let h=e([],'start',2000);assert.equal(L.guideReferenceEntry(h,run,r,d.elite[3],now),true);assert.equal(L.guideReferencePrior(h,run,r,d.elite[3],now),null);
+ h=e(h,'victory',3000,d.elite[3]);assert.equal(L.guideUnovaSelectedOpponent(h,run,r,d.elite[0],now),true);assert.equal(L.guideUnovaSelectedOpponent(h,run,r,d.elite[3],now),false);assert.equal(L.guideReferencePrior(h,run,r,d.elite[1],now),JSON.stringify([id,'trainers',d.elite[3]]));
+ h=e(h,'victory',4000,d.elite[1]);assert.equal(L.guideReferencePrior(h,run,r,d.elite[2],now),JSON.stringify([id,'trainers',d.elite[1]]));h=e(h,'loss',5000,d.elite[2]);assert.equal(L.guideReferencePrior(h,run,r,d.elite[0],now),null);h=e(h,'start',6000);assert.equal(L.guideReferenceEntry(h,run,r,d.elite[2],now),true);assert.equal(L.guideReferencePrior(h,run,r,d.elite[2],now),null);assert.equal(L.guideReferenceEntry(h,{...run,id:'other'},r,d.elite[2],now),false);
+});
+
+test('first-story castle doorway is offered only after exact reviewed four-win Unova attempt',()=>{
+ const id='unova:pokemon-league',r={id,name:'Pokémon League',region:'Unova',connections:[{name:"N's Castle",direction:'story access',requires:null}],trainers:['shauntal-1','marshal-2','grimsley-3','caitlin'].map(x=>({id:'npc:'+id+':elite-four-'+x,name:x}))},dest={id:'unova:n-s-castle',name:"N's Castle",region:'Unova'},target={handoff:dest,advisoryHandoff:true},d=L.definition(r),e=(h,kind,at,opponent=null)=>L.apply(h,run,r,{kind,at,opponent,eventId:'e'+at,note:'Reviewed',confirmed:true,rosterConfirmed:true},now);
+ let h=e([],'start',2000);for(const [i,k] of d.elite.slice(0,3).entries())h=e(h,'victory',3000+i,k);assert.equal(L.guideUnovaCastleDeparture(h,run,r,target,now),null);
+ h=e(h,'victory',4000,d.elite[3]);assert.equal(L.guideUnovaCastleDeparture(h,run,r,target,now),JSON.stringify([id,'trainers',d.elite[3]]));const key=JSON.stringify([id,'exits','handoff:'+dest.id]);assert.equal(L.guideUnovaCastleArrivalHint(h,run,r,dest,key,now)?.unovaCastleArrival,true);assert.equal(L.guideUnovaCastleArrivalHint(h,{...run,id:'other'},r,dest,key,now),null);assert.equal(L.guideUnovaCastleArrivalHint(h,run,r,dest,'wrong',now),null);
+});

@@ -78,7 +78,23 @@ function overview(history,run,route,now=Date.now()){
  const ids=[...d.elite,...(d.champion?[d.champion]:[])];
  return {state:last?.status==='failed'?'restart-required':last?.status||'not-started',attempts:a.length,failed:a.filter(x=>x.status==='failed').length,total:ids.length,done:wins.length,rows:ids.map(id=>({id,name:name(id),state:wins.some(w=>w.id===id)?'won':next.includes(id)?'next':'pending'})),recent:a.slice(-5).reverse().map(x=>({status:x.status,wins:x.wins.length,startedAt:x.startedAt,endedAt:x.endedAt??null}))};
 }
+function guideUnovaCastleDeparture(history,run,route,target,now=Date.now()){
+ const dest=target?.handoff;
+ if(route?.id!=='unova:pokemon-league'||route.region!=='Unova'||route.name!=='Pokémon League'||dest?.id!=='unova:n-s-castle'||dest.region!=='Unova'||dest.name!=="N's Castle"||target.done||target.travelHandoff||target.advisoryHandoff!==true)return null;
+ const edge=(route.connections||[]).filter(x=>x.name===dest.name&&(x.region||route.region)===route.region);if(edge.length!==1||edge[0].direction!=='story access'||edge[0].requires!==null||edge[0].referenceOnly||edge[0].oneWay)return null;
+ const attempt=completed(history,run,route,now),last=attempt?.wins.at(-1);return last&&attempt.wins.length===4?JSON.stringify([route.id,'trainers',last.id]):null;
+}
+function guideUnovaCastleArrivalHint(history,run,route,dest,key,now=Date.now()){
+ if(!guideUnovaCastleDeparture(history,run,route,{handoff:dest,advisoryHandoff:true},now)||key!==JSON.stringify([route.id,'exits','handoff:'+dest.id]))return null;
+ return {runId:run.id,source:route.id,area:dest.id,key,at:now,navigationOnly:true,unovaCastleArrival:true};
+}
+function guideUnovaSelectedOpponent(history,run,route,opponent,now=Date.now()){
+ if(route?.id!=='unova:pokemon-league'||typeof opponent!=='string')return false;
+ const d=definition(route),attempt=reviewedAttempts(history,run,route,now)?.at(-1);
+ return d?.status==='reviewed-roster'&&!d.ordered&&attempt?.status==='active'&&nextOpponents(d,attempt).includes(opponent);
+}
 function guideReferencePrior(history,run,route,opponent,now=Date.now()){
+ if(route?.id==='unova:pokemon-league'){if(!guideUnovaSelectedOpponent(history,run,route,opponent,now))return null;const prior=reviewedAttempts(history,run,route,now)?.at(-1)?.wins.at(-1);return prior?JSON.stringify([route.id,'trainers',prior.id]):null;}
  if(!['hoenn:ever-grande-city','kanto:indigo-plateau','sinnoh:pokemon-league'].includes(route?.id)||typeof opponent!=='string')return null;
  const d=definition(route),attempt=reviewedAttempts(history,run,route,now)?.at(-1);
  if(d?.status!=='reviewed-roster'||attempt?.status!=='active'||!d.ordered||nextOpponents(d,attempt).length!==1||nextOpponents(d,attempt)[0]!==opponent)return null;
@@ -89,9 +105,10 @@ function guideReferencePrior(history,run,route,opponent,now=Date.now()){
 // Starting/restarting a validated active Sinnoh attempt permits the original
 // entrance reference for Aaron, even if earlier League story marks exist.
 function guideReferenceEntry(history,run,route,opponent,now=Date.now()){
+ if(route?.id==='unova:pokemon-league')return guideUnovaSelectedOpponent(history,run,route,opponent,now)&&reviewedAttempts(history,run,route,now)?.at(-1)?.wins.length===0;
  if(route?.id!=='sinnoh:pokemon-league'||opponent!=='npc:sinnoh:pokemon-league:elite-four-aaron')return false;
  const d=definition(route),attempt=reviewedAttempts(history,run,route,now)?.at(-1);
  return d?.status==='reviewed-roster'&&d.ordered&&attempt?.status==='active'&&attempt.wins.length===0&&nextOpponents(d,attempt).length===1&&nextOpponents(d,attempt)[0]===opponent;
 }
-return {definition,attempts,nextOpponents,apply,completed,overview,reviewedAttempts,guideReferencePrior,guideReferenceEntry};
+return {definition,attempts,nextOpponents,apply,completed,overview,reviewedAttempts,guideReferencePrior,guideReferenceEntry,guideUnovaSelectedOpponent,guideUnovaCastleDeparture,guideUnovaCastleArrivalHint};
 });
