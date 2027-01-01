@@ -16,6 +16,7 @@ test('Sinnoh Guide through Cynthia follows the full storyline with explicit retu
 
  function visit(n,id){assert.equal(first(n)?.sinnohVisit,id,JSON.stringify(first(n)));run=C.recordStoryGuideVisit(run,route(n),{stage:id,at:++t,confirmed:true,evidence:'Actual return'});if(n==='veilstone-city'&&id==='after-veilstone-gym'){const g=JSON.stringify(['sinnoh:veilstone-city','rooms','veilstone-dex-grunts-scene']),k=JSON.stringify(['sinnoh:veilstone-city','trainers','npc:sinnoh:veilstone-city:gym-leader-maylene']);assert.equal(C.guideSinnohMayleneMapPrior(run,route(n),g,h,t+1),k);assert.equal(C.guideSinnohMayleneMapPrior(run,route(n),g,h.filter(x=>x.objective!==k),t+1),null);}if(n==='twinleaf-town'&&id==='after-rowan')assert.equal(C.guideSinnohParcelReturnArrival(run,route(n),JSON.stringify(['sinnoh:twinleaf-town','rooms','sinnoh-parcel']),h,t+1),true);}
  for(const event of require('./sinnoh-guide-scenario.json')){
+  if(event.action==='mark'&&event.id==='sinnoh-byron-win'){const goal=JSON.stringify(['sinnoh:canalave-city','trainers','npc:sinnoh:canalave-city:gym-leader-byron']);assert.equal(C.guideSinnohIronReturnReference(run,route(event.area),goal,h,t+1),true);assert.equal(C.guideSinnohIronReturnReference(run,route(event.area),goal,h.filter(x=>x.areaId!=='sinnoh:iron-island'),t+1),false);}
   if(event.action==='mark')mark(event.area,event.id,event.index);
   else if(event.action==='handoff')handoff(event.area,event.next,event.travel);
   else if(event.action==='visit')visit(event.area,event.id);

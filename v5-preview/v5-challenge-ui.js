@@ -793,6 +793,9 @@ function activeGuide(r,run,o,ctx,q,g){
    const coronetArrival=r.id==='sinnoh:mt-coronet'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:route-208'])&&arrival?.fromArea==='Route 207'&&arrival.key===JSON.stringify(['sinnoh:route-207','exits','handoff:'+r.id])||
     r.id==='sinnoh:route-208'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:hearthome-city'])&&arrival?.fromArea==='Mt. Coronet'&&arrival.key===JSON.stringify(['sinnoh:mt-coronet','exits','handoff:'+r.id]);
    if(coronetArrival){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+   const northCoronetArrival=r.id==='sinnoh:route-216'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:route-217'])&&arrival?.fromArea==='Mt. Coronet'&&[JSON.stringify(['sinnoh:mt-coronet','exits','handoff:'+r.id]),JSON.stringify(['sinnoh:mt-coronet','exits','sinnoh-north-coronet-cross'])].includes(arrival.key);
+   if(northCoronetArrival){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+   if(r.id==='sinnoh:lake-verity'&&mapGoal===JSON.stringify([r.id,'trainers','npc:sinnoh:lake-verity:commander-mars-area'])&&arrival?.navigationOnly===true&&arrival.fromArea==='Verity Lakefront'&&arrival.key===JSON.stringify(['sinnoh:verity-lakefront','exits','handoff:'+r.id])){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
 
 
 
@@ -915,8 +918,10 @@ function activeGuide(r,run,o,ctx,q,g){
   const hint=currentGuideArrivalHint(run,r),league=V5Routes.find(x=>x.id==='unova:pokemon-league');
   if(hint?.unovaCastleArrival===true&&hint.navigationOnly===true&&hint.source===league?.id&&V5LeagueAttempts.guideUnovaCastleArrivalHint(V().drafts.leagueAttemptsV5||[],run,league,r,hint.key,hint.at)){mapQuery.set('arrivalFrom','Pokémon League');mapQuery.set('arrivalGoal',hint.key);mapQuery.set('navigationArrival','1');mapQuery.set('arrivalChain','league-castle');}
  }
+ const ironReturnReference=!!mapGoal&&C.guideSinnohIronReturnReference(run,r,mapGoal,V().drafts.storyEvidenceV5||[]);
+ if(ironReturnReference){for(const k of ['fromGoal','hasPrior','originArea','arrivalFrom','arrivalGoal','navigationArrival'])mapQuery.delete(k);mapQuery.set('ironReturnReference','1');}
  const url='./unova-local-review.html?'+mapQuery;
- const map=(!mapLocation?.crossArea&&leg?.markup)||'<iframe title="'+esc((caveReference?'Route 6':advisoryDeparture?.area||mapLocation?.area||r.name)+' area map')+'" src="'+esc(url)+'"></iframe>'+(caveReference?'<button type="button" data-guide-cave-reference="'+esc(caveReference)+'" data-guide-road-reference="'+esc(url)+'">View Chargestone entrance</button>':'');
+ const map=(!ironReturnReference&&!mapLocation?.crossArea&&leg?.markup)||'<iframe title="'+esc((caveReference?'Route 6':advisoryDeparture?.area||mapLocation?.area||r.name)+' area map')+'" src="'+esc(url)+'"></iframe>'+(caveReference?'<button type="button" data-guide-cave-reference="'+esc(caveReference)+'" data-guide-road-reference="'+esc(url)+'">View Chargestone entrance</button>':'');
  const label=target?'Next: '+target.title:steps.length?'Listed steps complete':'No reviewed steps listed';
  // A flexible Full Completion run can page past an unfinished optional stop.
  // Opening a map does not clear any objective or change the highlighted target.

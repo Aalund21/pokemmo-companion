@@ -1257,6 +1257,20 @@ async function sinnohStoryWorkflow(page,origin){
     const arrival={'route-206>route-207':['Eterna City','eterna-city'],'route-207>mt-coronet':['Route 206','route-206'],'mt-coronet>route-208':['Route 207','route-207'],'route-208>hearthome-city':['Mt. Coronet','mt-coronet']}[routePair];
     if(arrival){assert.equal(q.get('arrivalFrom'),arrival[0]);assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:'+arrival[1],'exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);}
    }
+   if(firstHandoff&&['canalave-city>pastoria-city','valor-lakefront>lake-valor','lake-valor>twinleaf-town','lake-verity>celestic-town','celestic-town>route-211','route-211>mt-coronet','mt-coronet>route-216','route-216>route-217','route-217>acuity-lakefront','acuity-lakefront>snowpoint-city','snowpoint-city>acuity-lakefront','acuity-lakefront>lake-acuity','lake-acuity>veilstone-city'].includes(routePair)){
+    const q=await early();assert.equal(q.get('goal'),JSON.stringify([area,'exits','handoff:sinnoh:'+event.next]));
+    const prev={'canalave-city>pastoria-city':['npcs','interaction:sinnoh:canalave-city:rowan'],'lake-valor>twinleaf-town':['trainers','npc:sinnoh:lake-valor:commander-saturn'],'lake-verity>celestic-town':['trainers','npc:sinnoh:lake-verity:commander-mars-area'],'mt-coronet>route-216':['exits','sinnoh-north-coronet-cross'],'route-217>acuity-lakefront':['items','rock-climb'],'snowpoint-city>acuity-lakefront':['trainers','npc:sinnoh:snowpoint-city:gym-leader-candice'],'lake-acuity>veilstone-city':['npcs','interaction:sinnoh:lake-acuity:barry-lake-scene']}[routePair];
+    if(prev){assert.equal(q.get('fromGoal'),JSON.stringify([area,...prev]));assert.equal(q.get('hasPrior'),'1');}
+    const arrival={'route-211>mt-coronet':['Celestic Town','celestic-town'],'acuity-lakefront>snowpoint-city':['Route 217','route-217'],'acuity-lakefront>lake-acuity':['Snowpoint City','snowpoint-city']}[routePair];
+    if(arrival){assert.equal(q.get('arrivalFrom'),arrival[0]);assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:'+arrival[1],'exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');}
+    if(routePair==='route-216>route-217'){assert.equal(q.get('arrivalFrom'),'Mt. Coronet');assert.ok([JSON.stringify(['sinnoh:mt-coronet','exits','sinnoh-north-coronet-cross']),JSON.stringify(['sinnoh:mt-coronet','exits','handoff:'+area])].includes(q.get('arrivalGoal')));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);}
+   }
+   if(firstHandoff&&['route-210>celestic-town','celestic-town>jubilife-city','jubilife-city>route-218','route-218>canalave-city','canalave-city>iron-island','iron-island>canalave-city'].includes(routePair)){
+    const q=await early(),boat=routePair==='canalave-city>iron-island';assert.equal(q.get('goal'),boat?JSON.stringify([area,'npcs','interaction:sinnoh:canalave-city:eldritch']):JSON.stringify([area,'exits','handoff:sinnoh:'+event.next]));
+    const prev={'route-210>celestic-town':['items','charm'],'celestic-town>jubilife-city':['items','hm-surf'],'canalave-city>iron-island':['npcs','interaction:sinnoh:canalave-city:barry-bridge'],'iron-island>canalave-city':['items','riley-hm-strength']}[routePair];
+    if(prev){assert.equal(q.get('fromGoal'),JSON.stringify([area,...prev]));assert.equal(q.get('hasPrior'),'1');}
+    if(routePair==='route-218>canalave-city'){assert.equal(q.get('arrivalFrom'),'Jubilife City');assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:jubilife-city','exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);}
+   }
    if(firstHandoff&&routePair==='pastoria-city>route-213'){
     const q=await early();assert.equal(q.get('goal'),JSON.stringify([area,'exits','handoff:sinnoh:route-213']));assert.equal(q.get('fromGoal'),JSON.stringify([area,'npcs','interaction:sinnoh:pastoria-city:marsh-incident-grunt']));assert.equal(q.get('hasPrior'),'1');
    }
@@ -1315,6 +1329,14 @@ async function sinnohStoryWorkflow(page,origin){
    if(event.id==='sinnoh-warehouse-fly'){
     const q=await early();assert.equal(q.get('area'),'Galactic Warehouse');assert.equal(q.get('originArea'),'Veilstone City');assert.equal(q.get('goal'),JSON.stringify(['sinnoh:galactic-warehouse','items','hm-fly']));assert.equal(q.get('fromGoal'),JSON.stringify([area,'rooms','veilstone-dex-grunts-scene']));assert.equal(q.get('hasPrior'),'1');
    }
+   if(['valor-saturn','verity-mars','sinnoh-north-coronet-cross','route217-rock-climb','sinnoh-candice-win','acuity-barry'].includes(event.id)){
+    const q=await early(),p={'valor-saturn':['Valor Lakefront','valor-lakefront'],'verity-mars':['Verity Lakefront','verity-lakefront'],'sinnoh-north-coronet-cross':['Route 211','route-211'],'route217-rock-climb':['Route 216','route-216'],'sinnoh-candice-win':['Acuity Lakefront','acuity-lakefront'],'acuity-barry':['Acuity Lakefront','acuity-lakefront']}[event.id];assert.equal(q.get('arrivalFrom'),p[0]);assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:'+p[1],'exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);
+   }
+   if(['celestic-grunt','sinnoh-canalave-barry'].includes(event.id)){
+    const q=await early(),p=event.id==='celestic-grunt'?['Route 210','route-210']:['Route 218','route-218'];assert.equal(q.get('arrivalFrom'),p[0]);assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:'+p[1],'exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);
+   }
+   if(event.id==='celestic-cyrus'){const q=await early();assert.equal(q.get('fromGoal'),JSON.stringify([area,'trainers','npc:sinnoh:celestic-town:galactic-grunt']));assert.equal(q.get('hasPrior'),'1');}
+   if(event.id==='sinnoh-byron-win'){const q=await early();assert.equal(q.get('ironReturnReference'),'1');assert.equal(q.get('fromGoal'),null);assert.equal(q.get('hasPrior'),null);}
    if(['sinnoh-wake-win','sinnoh-marsh-incident'].includes(event.id)){
     const q=await early(),previous=event.id==='sinnoh-wake-win'?'npc:sinnoh:pastoria-city:rival-barry':'npc:sinnoh:pastoria-city:gym-leader-crasher-wake';assert.equal(q.get('fromGoal'),JSON.stringify([area,'trainers',previous]));assert.equal(q.get('hasPrior'),'1');
    }
