@@ -235,3 +235,63 @@ test('Skyarrow city gate marks only exact native doors between diagnostic surfac
  const g=make();skyarrowCityGateReference(g.d,g.areas);assert.equal(g.entry.skyarrowCityGateDoor,true);assert.equal(g.exit.skyarrowCityGateDoor,true);assert.equal(g.entry.destination.arrival,undefined);assert.equal(g.exit.destination.arrival,undefined);
  for(const mutate of [x=>x.d.nativeWarps.records['249:1'].reciprocal=false,x=>x.d.nativeWarps.records['28:9'].anchor=[0,0,0,0],x=>x.exit.destination.arrival=[0,0],x=>x.gate.cells=[],x=>x.bridge.kind='native']){const x=make();mutate(x);skyarrowCityGateReference(x.d,x.areas);assert.equal(x.entry.skyarrowCityGateDoor,undefined);assert.equal(x.exit.skyarrowCityGateDoor,undefined);}
 });
+
+test('Castelia hideout and Gym references require both original reciprocal doorway pairs',()=>{
+ const {casteliaStoryDoors}=require('../beta-map-catalog.cjs');
+ function make(){
+  const cell=(x,y)=>({x,y,size:1}),w=(key,x,y,width,height,zone,arrivalKey,arrival)=>({key,type:'warp',conditional:false,x:x/32,y:y/32,footprint:[width,height],arrivalKey,destination:{name:'Castelia City',zone,arrival:arrival.map(x=>x/32)}});
+  const h1=w('31:3',6.5,32.5,1,3,56,'56:0',[6.5,12.5]),h2=w('56:0',6.5,12.5,3,1,31,'31:3',[6.5,32.5]),g1=w('31:2',25.5,48.5,1,1,29,'29:0',[31.5,48.5]),g2=w('29:0',31.5,48.5,3,1,31,'31:2',[25.5,48.5]),street={zone:31,kind:'native',cells:[cell(0,0),cell(0,1)],markers:[h1,g1]},hideout={zone:56,kind:'native',cells:[cell(0,0)],markers:[h2]},gym={zone:29,kind:'native',cells:[cell(0,1),cell(1,1)],markers:[g2]};
+  const raw=(zone,id,target_zone,target_warp,anchor,width,height)=>({zone,id,target_zone,target_warp,anchor,width,height,reciprocal:true});
+  const d={nativeWarps:{records:{'31:3':raw(31,3,56,0,[0,1,6,0],1,3),'56:0':raw(56,0,31,3,[0,0,6,12],3,1),'31:2':raw(31,2,29,0,[0,1,25,16],1,1),'29:0':raw(29,0,31,2,[0,1,31,16],3,1)}}};return {d,doors:[h1,h2,g1,g2],street,hideout,gym,areas:new Map([['Castelia City',{name:'Castelia City',views:[street,hideout,gym]}]])};
+ }
+ const good=make();casteliaStoryDoors(good.d,good.areas);assert(good.doors.every(m=>m.casteliaStoryDoor===true));
+ for(const mutate of [x=>x.d.nativeWarps.records['29:0'].reciprocal=false,x=>x.doors[2].destination.arrival=[0,0],x=>x.gym.cells.pop(),x=>x.street.markers.push({...x.doors[0],key:'duplicate'}),x=>x.d.nativeWarps.records['31:3'].height=1]){const x=make();mutate(x);casteliaStoryDoors(x.d,x.areas);assert(x.doors.every(m=>m.casteliaStoryDoor===undefined));}
+});
+
+test('Castelia north street chain retains two source doors without inventing missing reverse anchors',()=>{
+ const{casteliaNorthReference}=require('../beta-map-catalog.cjs');
+ function make(){
+  const cell={x:0,y:0,size:1},w=(key,x,y,width,height,name,zone,arrivalKey,arrival)=>({key,type:'warp',x:x/32,y:y/32,footprint:[width,height],conditional:false,...(arrivalKey?{arrivalKey}:{}),destination:{name,zone,...(arrival?{arrival:arrival.map(x=>x/32)}:{})}});
+  const a=w('31:0',9.5,16.5,14,1,'Castelia City',30),b=w('30:0',13.5,.5,6,1,'Castelia City',32),c=w('32:0',13.5,16.5,6,1,'Castelia Gate',51,'51:0',[4.5,14.5]),back=w('51:0',4.5,14.5,3,1,'Castelia City',32,'32:0',[13.5,16.5]),street={zone:31,kind:'native',cells:[cell],markers:[a]},mid={zone:30,kind:'native',cells:[cell],markers:[b]},north={zone:32,kind:'native',cells:[cell],markers:[c]},gate={zone:51,kind:'native',cells:[cell],markers:[back]};
+  const raw=(zone,id,target_zone,target_warp,anchor,width,height)=>({zone,id,target_zone,target_warp,anchor,width,height,reciprocal:true});
+  const d={nativeWarps:{records:{'31:0':raw(31,0,30,1,[0,0,9,16],14,1),'30:1':raw(30,1,31,0,null,1,8),'30:0':raw(30,0,32,4,[0,0,13,0],6,1),'32:4':raw(32,4,30,0,[0,1,12,31],8,1),'32:0':raw(32,0,51,0,[0,0,13,16],6,1),'51:0':raw(51,0,32,0,[0,0,4,14],3,1)}}};
+  return {d,doors:[a,b,c,back],a,b,c,back,mid,north,areas:new Map([['Castelia City',{views:[street,mid,north]}],['Castelia Gate',{views:[gate]}]])};
+ }
+ const good=make();casteliaNorthReference(good.d,good.areas);assert(good.doors.every(m=>m.casteliaNorthDoor===true));assert.equal(good.a.destination.arrival,undefined);assert.equal(good.b.destination.arrival,undefined);
+ for(const mutate of [x=>x.d.nativeWarps.records['30:1'].anchor=[0,0,1,1],x=>x.d.nativeWarps.records['32:4'].reciprocal=false,x=>x.back.destination.arrival=[0,0],x=>x.mid.markers.push({key:'30:1',type:'warp',destination:{zone:31}}),x=>x.north.cells=[]]){const x=make();mutate(x);casteliaNorthReference(x.d,x.areas);assert(x.doors.every(m=>m.casteliaNorthDoor===undefined));}
+});
+
+test('reviewed Castelia and Nimbasa wide-gate apertures accept only exact reciprocal covered tiles',()=>{
+ const Q=require('../v5-guide-arrival-references.js');
+ const specs=[
+ [['Castelia Gate',51,null,'51:1',4.5,1.5,3,1],['Route 4',326,'0','326:1',45.5,119.5,3,1]],
+ [['Route 4',326,'0','326:0',45.5,9.5,3,1],['Nimbasa Gate',90,null,'90:1',4.5,14.5,3,1]],
+ [['Nimbasa Gate',90,null,'90:0',4.5,1.5,3,1],['Nimbasa City',62,'0','62:0',45.5,63.5,3,1]],
+ [['Nimbasa City',62,'0','62:1',.5,21.5,1,3],['Nimbasa Gate',91,null,'91:0',15.5,4.5,1,3]],
+ [['Nimbasa Gate',91,null,'91:1',1.5,4.5,1,3],['Route 5',329,'0','329:0',57.5,21.5,1,3]]
+ ];
+ for(const [a,b] of specs){
+  const make=()=>{const view=(s,t)=>{const [name,zone,matrix,key,x,y,w,h]=s,[other,target,tm,back,bx,by]=t;const marker={key,type:'warp',conditional:false,x:x/32,y:y/32,footprint:[w,h],arrivalKey:back,destination:{name:other,zone:target,matrix:tm,arrival:[bx/32,by/32]}};const v={kind:'native',zone,matrix,markers:[marker],cells:[{x:Math.floor(x/32),y:Math.floor(y/32),size:1}]};return {name,views:[v]};};return {version:'v122',areas:[view(a,b),view(b,a)]};};
+  const call=c=>Q.unovaWideGatePair(c,a[0],a[1],b[0],b[1]),g=make();assert.equal(call(g)?.first.m.key,a[3]);assert.equal(call(g)?.destination.m.key,b[3]);assert.equal(Q.unovaWideGatePair(g,b[0],b[1],a[0],a[1])?.first.m.key,b[3]);
+  for(const change of [m=>m.conditional=true,m=>m.footprint=[1,1],m=>m.arrivalKey='wrong',m=>m.x+=1/32,m=>m.destination.arrival=[0,0],m=>m.referenceMapOnly=true,m=>m.requires=['Surf'],m=>m.reciprocal=false]){const c=make();change(c.areas[0].views[0].markers[0]);assert.equal(call(c),null);}
+  for(const mutate of [c=>c.areas[0].views[0].cells=[],c=>c.areas[0].views[0].markers.push({...c.areas[0].views[0].markers[0],key:'overlap'}),c=>c.areas.push(c.areas[1]),c=>c.version='v121']){const c=make();mutate(c);assert.equal(call(c),null);}
+ }
+});
+
+test('Nimbasa original amusement park and gym doors retain their exact multi-tile destinations',()=>{
+ const Q=require('../v5-guide-arrival-references.js'),door=(key,x,y,footprint,target,matrix,back,bx,by)=>({key,type:'warp',conditional:false,x:x/32,y:y/32,...(footprint?{footprint}:{}),arrivalKey:back,destination:{name:'Nimbasa City',zone:target,matrix,arrival:[bx/32,by/32]}});
+ const street={zone:62,matrix:'0',kind:'native',cells:[{x:1,y:1,size:1}],markers:[door('62:4',52.5,44.5,[1,5],64,null,'64:0',9.5,12.5)]},park={zone:64,matrix:null,kind:'native',cells:[{x:0,y:0,size:1},{x:1,y:0,size:1}],markers:[door('64:0',9.5,12.5,[1,4],62,'0','62:4',52.5,44.5),door('64:1',39.5,10.5,null,63,null,'63:0',13.5,45.5)]},gym={zone:63,matrix:null,kind:'native',cells:[{x:0,y:1,size:1}],markers:[door('63:0',13.5,45.5,[3,1],64,null,'64:1',39.5,10.5)]},catalog={version:'v122',areas:[{name:'Nimbasa City',views:[street,park,gym]}]};
+ const pair=(a,b)=>Q.unovaWideGatePair(catalog,'Nimbasa City',a,'Nimbasa City',b);
+ assert.equal(pair(62,64)?.destination.m.key,'64:0');assert.equal(pair(64,63)?.destination.m.key,'63:0');assert.equal(pair(63,64)?.destination.m.key,'64:1');assert.equal(pair(62,63),null);
+ park.markers[0].footprint=[1,3];assert.equal(pair(62,64),null);assert.equal(pair(64,63)?.destination.m.key,'63:0');
+});
+
+test('Route 4 candidate trace uses actual raw aperture and rival identity and no invented collision edges',()=>{
+ const {route4NimbasaStoryWalks}=require('../beta-map-catalog.cjs');
+ const gate={type:'warp',key:'51:1',x:4.5/32,y:1.5/32,footprint:[3,1],conditional:false,arrivalKey:'326:1',destination:{name:'Route 4',zone:326,matrix:'0',arrival:[45.5/32,119.5/32]}},back={type:'warp',key:'326:1',x:45.5/32,y:119.5/32,footprint:[3,1],conditional:false,arrivalKey:'51:1',destination:{name:'Castelia Gate',zone:51,arrival:[4.5/32,1.5/32]}},actor={key:'326:actor:11',type:'actor',script:5,conditional:true,x:46.5/32,y:104.5/32,referenceCandidate:true,referenceKind:'interaction',referenceTrainer:true};
+ const view={kind:'native',zone:326,matrix:'0',w:2,h:4,origin:[12,15],cells:[{x:1,y:3,size:1}],markers:[back,actor]},gateView={kind:'native',zone:51,w:1,h:1,origin:[0,0],cells:[{x:0,y:0,size:1}],markers:[gate]},areas=new Map([['Route 4',{name:'Route 4',views:[view]}],['Castelia Gate',{name:'Castelia Gate',views:[gateView]}]]);
+ const nodes=Array.from({length:14},(_,i)=>(i+9)*32+14),model={points:Object.fromEntries(nodes.map(n=>[n,0])),edges:nodes.slice(1).map((n,i)=>[nodes[i],n])};
+ const d={nativeWarps:{records:{'51:1':{zone:51,target_zone:326,target_warp:1,width:3,height:1,reciprocal:true,anchor:[0,0,4,1]},'326:1':{zone:326,target_zone:51,target_warp:1,width:3,height:1,reciprocal:true,anchor:[13,18,13,23]}}},nativeEntities:{records:{'326:actor:11':{kind:'actor',script:5,sprite:7,conditional:true,anchor:[13,18,14,8]}}},candidateNavigation:{cells:{'0_13_18':{zone:326,model:1,status:'mesh-supported candidate'}},models:{1:model}}};
+ const trace=()=>route4NimbasaStoryWalks(d,areas).flatMap(r=>r.walks);
+ assert.equal(trace()[0]?.points.length,14);assert.equal(trace()[0]?.candidateApproach,true);model.edges.splice(5,1);assert.equal(trace().length,0);d.nativeWarps.records['326:1'].width=1;assert.equal(route4NimbasaStoryWalks(d,areas).length,0);
+});

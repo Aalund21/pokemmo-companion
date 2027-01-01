@@ -267,5 +267,32 @@ function uniqueDoorChain(nodes,from,to,edge){
  const result=[];for(let b=to;b!==from;){const row=parent.get(b);if(!row)return null;result.unshift(row);b=row.from}
  return result.length<=8?result:null;
 }
-return Object.freeze({uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
+// These original gate apertures are larger than one tile. Permit only
+// the reviewed reciprocal pairs, never an arbitrary multi-tile portal.
+const wideGateSpecs=[
+ [['Castelia Gate',51,null,'51:1',4.5,1.5,3,1],['Route 4',326,'0','326:1',45.5,119.5,3,1]],
+ [['Route 4',326,'0','326:0',45.5,9.5,3,1],['Nimbasa Gate',90,null,'90:1',4.5,14.5,3,1]],
+ [['Nimbasa Gate',90,null,'90:0',4.5,1.5,3,1],['Nimbasa City',62,'0','62:0',45.5,63.5,3,1]],
+ [['Nimbasa City',62,'0','62:1',.5,21.5,1,3],['Nimbasa Gate',91,null,'91:0',15.5,4.5,1,3]],
+ [['Nimbasa Gate',91,null,'91:1',1.5,4.5,1,3],['Route 5',329,'0','329:0',57.5,21.5,1,3]],
+ [['Nimbasa City',62,'0','62:4',52.5,44.5,1,5],['Nimbasa City',64,null,'64:0',9.5,12.5,1,4]],
+ [['Nimbasa City',64,null,'64:1',39.5,10.5,1,1],['Nimbasa City',63,null,'63:0',13.5,45.5,3,1]]
+];
+function unovaWideGatePair(catalog,source,sourceZone,destination,destinationZone){
+ if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
+ const rows=wideGateSpecs.flatMap(pair=>[pair,[pair[1],pair[0]]]).filter(([a,b])=>a[0]===source&&a[1]===sourceZone&&b[0]===destination&&b[1]===destinationZone);
+ if(rows.length!==1)return null;
+ const find=(s,t)=>{
+  const [name,zone,matrix,key,x,y,w,h]=s,[other,target,tm,back,bx,by]=t,areas=catalog.areas.filter(a=>a.name===name),area=areas[0];
+  if(areas.length!==1||!Array.isArray(area.views))return null;
+  const views=area.views.filter(v=>v.kind==='native'&&v.zone===zone&&(v.matrix??null)===matrix),v=views[0];if(views.length!==1||!Array.isArray(v.markers)||!Array.isArray(v.cells))return null;
+  const out=v.markers.filter(m=>m.type==='warp'&&m.destination?.name===other&&m.destination.zone===target),hits=v.markers.filter(m=>m.key===key),m=hits[0];
+  if(hits.length!==1||out.length!==1||out[0]!==m||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.reciprocal===false||m.requires!==undefined&&(!Array.isArray(m.requires)||m.requires.length)||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint??[1,1])!==JSON.stringify([w,h])||m.arrivalKey!==back||(m.destination.matrix??null)!==tm||JSON.stringify(m.destination.arrival)!==JSON.stringify([bx/32,by/32]))return null;
+  for(let dx=0;dx<w;dx++)for(let dy=0;dy<h;dy++)if(v.cells.filter(c=>c.size===1&&m.x+dx/32>=c.x&&m.x+dx/32<c.x+1&&m.y+dy/32>=c.y&&m.y+dy/32<c.y+1).length!==1)return null;
+  if(v.markers.some(n=>{if(n===m||n.type!=='warp'||![n.x,n.y].every(Number.isFinite))return false;const f=Array.isArray(n.footprint)&&n.footprint.length===2&&n.footprint.every(k=>Number.isSafeInteger(k)&&k>0&&k<=32)?n.footprint:[1,1];return n.x<m.x+w/32&&n.x+f[0]/32>m.x&&n.y<m.y+h/32&&n.y+f[1]/32>m.y;}))return null;
+  return {area,v,m,i:area.views.indexOf(v)};
+ };
+ const [s,t]=rows[0],a=find(s,t),b=find(t,s);return a&&b?{first:a,destination:b}:null;
+}
+return Object.freeze({unovaWideGatePair,uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
 });

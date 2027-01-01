@@ -749,7 +749,7 @@ function movingStoryAppearance(d,area,view,catalog){
  if(rooms.length!==1)return null;const bedroom=rooms[0],cell=bedroom.cells?.[0];
  if(bedroom.kind!=='native'||bedroom.w!==1||bedroom.h!==1||bedroom.cells?.length!==1||cell.x!==0||cell.y!==0||cell.size!==1||!Array.isArray(bedroom.markers))return null;
  const hits=bedroom.markers.filter(m=>m?.key===key),m=hits[0];
- if(hits.length!==1||m.type!=='actor'||m.script!==script||m.sprite!==sprite||m.x!==(x+.5)/32||m.y!==(y+.5)/32||m.label!==label||m.referenceCandidate!==true||m.referenceKind!==kind||(m.referenceTrainer===true)!==trainer||m.referenceSource!==source)return null;
+ if(hits.length!==1||m.type!=='actor'||m.script!==script||(m.nativeSprite!==sprite||!Number.isSafeInteger(m.sprite)||m.sprite<0)||m.x!==(x+.5)/32||m.y!==(y+.5)/32||m.label!==label||m.referenceCandidate!==true||m.referenceKind!==kind||(m.referenceTrainer===true)!==trainer||m.referenceSource!==source)return null;
  return {sprite:m.sprite,label:scene[1],source:m.referenceSource,note:scene[2]+' · exact position unverified'};
 }
 // Four-region generic battle rooms. Reuse the existing source-listed role
@@ -1181,7 +1181,7 @@ function nimbasaRescueSceneActors(d,area,view,catalogVersion){
  if(d?.region!=='Unova'||d.area!=='Nimbasa City'||area?.name!=='Nimbasa City'||catalogVersion!=='v122'||!Array.isArray(area.views)||!area.views.includes(view)||area.views.filter(v=>v.zone===62&&v.matrix==='0').length!==1||view.kind!=='native'||view.zone!==62||view.matrix!=='0'||view.w!==2||view.h!==2||!Array.isArray(view.cells)||view.cells.length!==4||!view.cells.every(c=>Number.isInteger(c.x)&&Number.isInteger(c.y)&&c.x>=0&&c.x<2&&c.y>=0&&c.y<2&&c.size===1)||new Set(view.cells.map(c=>c.x+','+c.y)).size!==4||!Array.isArray(view.markers))return null;
  const plasma='https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/';
  const specs=[['62:actor:8',1+15.5/32,1+17.5/32,98,'Team Plasma (Day-Care rescue)',plasma],['62:actor:9',1+16.5/32,1+18.5/32,98,'Team Plasma (Day-Care rescue)',plasma],['62:actor:10',1+12.5/32,1+18.5/32,28,'Day-Care Man (Bicycle)','https://www.pikammo.fr/Pokemmo/en/locations/nimbasa-city']];
- const actors=specs.map(([key,x,y,sprite,label,source])=>{const hits=view.markers.filter(m=>m?.key===key),m=hits[0];return hits.length===1&&m.type==='actor'&&m.script===2000&&m.conditional===true&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceMapOnly===true&&m.sprite===sprite&&m.x===x&&m.y===y&&m.label===label&&m.referenceSource===source&&[m.sw,m.sh].every(n=>Number.isFinite(n)&&n>0&&n<=128)?m:null;});
+ const actors=specs.map(([key,x,y,sprite,label,source])=>{const hits=view.markers.filter(m=>m?.key===key),m=hits[0];return hits.length===1&&m.type==='actor'&&m.script===2000&&m.conditional===true&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceMapOnly===true&&m.nativeSprite===sprite&&Number.isSafeInteger(m.sprite)&&m.sprite>=0&&m.x===x&&m.y===y&&m.label===label&&m.referenceSource===source&&[m.sw,m.sh].every(n=>Number.isFinite(n)&&n>0&&n<=128)?m:null;});
  if(!actors.every(Boolean))return null;
  const battle=d.kind==='trainers'&&d.id==='npc:unova:nimbasa-city:team-plasma-grunt'&&d.routeId==='unova:nimbasa-city'&&d.section==='62'&&d.key===null&&d.expected==='unova-story-landmark';
  const gift=d.kind==='items'&&d.id==='bike'&&d.section==='62'&&d.key==='62:actor:10'&&d.script===2000&&d.expected==='interaction';
@@ -1196,7 +1196,7 @@ function originalUnovaStoryActors(d,area,view,version,name,zone,specs){
  const source='https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132';
  const all=specs.map(([id,script,sprite,x,y,label])=>{
   const hits=view.markers.filter(m=>m?.key===zone+':actor:'+id),m=hits[0];
-  return hits.length===1&&m.type==='actor'&&m.script===script&&m.sprite===sprite&&m.x===(x+.5)/32&&m.y===(y+.5)/32&&m.label===label&&m.referenceSource===source&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceMapOnly===true&&[m.sw,m.sh].every(n=>Number.isFinite(n)&&n>0&&n<=128)?m:null;
+  return hits.length===1&&m.type==='actor'&&m.script===script&&m.nativeSprite===sprite&&Number.isSafeInteger(m.sprite)&&m.sprite>=0&&m.x===(x+.5)/32&&m.y===(y+.5)/32&&m.label===label&&m.referenceSource===source&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.referenceMapOnly===true&&[m.sw,m.sh].every(n=>Number.isFinite(n)&&n>0&&n<=128)?m:null;
  });
  return all.every(Boolean)&&temporaryStoryActorPlacements(all,view,'Unova').length===all.length?all:null;
 }

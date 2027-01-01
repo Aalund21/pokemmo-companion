@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),{createServer}=require('../beta-server.cjs'),{chromium}=require('playwright'),L=require('../beta-map-content-links.cjs');
 const password='synthetic-cold-storage-scene',release='f'.repeat(64),pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64');
 const keys=[3,14,0,1,5,6,7,8,9,10,15].map(n=>'193:actor:'+n);
-const marker=key=>{const raw=L.records.find(x=>x.key===key);return {key,type:raw.type,script:raw.script,sprite:raw.sprite,x:(raw.anchor[2]+.5)/32,y:(raw.anchor[3]+.5)/32,conditional:key!=='193:actor:15',sw:16,sh:24,...L.markerAnnotation(raw.area,key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})}};
+const marker=key=>{const raw=L.records.find(x=>x.key===key);return {key,type:raw.type,script:raw.script,nativeSprite:raw.sprite,sprite:raw.sprite+1000,x:(raw.anchor[2]+.5)/32,y:(raw.anchor[3]+.5)/32,conditional:key!=='193:actor:15',sw:16,sh:24,...L.markerAnnotation(raw.area,key,raw.type,{kind:raw.type,script:raw.script,sprite:raw.sprite,anchor:raw.anchor})}};
 const server=createServer({password});
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
