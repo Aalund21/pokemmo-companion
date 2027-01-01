@@ -1243,13 +1243,27 @@ async function sinnohStoryWorkflow(page,origin){
  const main=page.locator('#content'),steps=main.getByRole('navigation',{name:'Walkthrough pages'}),status=main.locator('.guide-next');
  const ref=require('../reference/challenge-reference.json'),refs=new Map([...ref.objectives,...ref.storyReviewCandidates].map(x=>[x.id,x]));
  await main.getByRole('heading',{name:'Current area: Twinleaf Town',exact:true}).waitFor();
- const count=()=>page.evaluate(()=>V().drafts.storyEvidenceV5.length);
+ const count=()=>page.evaluate(()=>V().drafts.storyEvidenceV5.length),reviewedHandoffs=new Set();
  for(const event of require('./sinnoh-guide-scenario.json')){
   const area='sinnoh:'+event.area;
   assert.equal(await page.evaluate(()=>V().drafts.challengeV5.area),area);
   const early=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
   if(event.action==='handoff'){
-   const routePair=event.area+'>'+event.next;
+   const routePair=event.area+'>'+event.next,firstHandoff=!reviewedHandoffs.has(routePair);reviewedHandoffs.add(routePair);
+   if(firstHandoff&&['eterna-city>route-206','route-206>route-207','route-207>mt-coronet','mt-coronet>route-208','route-208>hearthome-city','hearthome-city>route-209'].includes(routePair)){
+    const q=await early();assert.equal(q.get('goal'),JSON.stringify([area,'exits','handoff:sinnoh:'+event.next]));
+    const prev={'eterna-city>route-206':['items','bike'],'hearthome-city>route-209':['trainers','npc:sinnoh:hearthome-city:gym-leader-fantina']}[routePair];
+    if(prev){assert.equal(q.get('fromGoal'),JSON.stringify([area,...prev]));assert.equal(q.get('hasPrior'),'1');}
+    const arrival={'route-206>route-207':['Eterna City','eterna-city'],'route-207>mt-coronet':['Route 206','route-206'],'mt-coronet>route-208':['Route 207','route-207'],'route-208>hearthome-city':['Mt. Coronet','mt-coronet']}[routePair];
+    if(arrival){assert.equal(q.get('arrivalFrom'),arrival[0]);assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:'+arrival[1],'exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);}
+   }
+   if(firstHandoff&&['route-209>solaceon-town','solaceon-town>solaceon-ruins','solaceon-ruins>solaceon-town','solaceon-town>route-210','route-210>route-215','route-215>veilstone-city'].includes(routePair)){
+    const q=await early();assert.equal(q.get('goal'),JSON.stringify([area,'exits','handoff:sinnoh:'+event.next]));
+    const prev={'route-209>solaceon-town':['trainers','npc:sinnoh:route-209:rival-barry'],'solaceon-ruins>solaceon-town':['items','hm-defog']}[routePair];
+    if(prev){assert.equal(q.get('fromGoal'),JSON.stringify([area,...prev]));assert.equal(q.get('hasPrior'),'1');}
+    const arrival={'solaceon-town>solaceon-ruins':['Route 209','route-209'],'solaceon-town>route-210':['Solaceon Ruins','solaceon-ruins'],'route-210>route-215':['Solaceon Town','solaceon-town'],'route-215>veilstone-city':['Route 210','route-210']}[routePair];
+    if(arrival){assert.equal(q.get('arrivalFrom'),arrival[0]);assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:'+arrival[1],'exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);}
+   }
    if(['route-204>ravaged-path','ravaged-path>route-204','route-204>floaroma-town','floaroma-town>floaroma-meadow','floaroma-meadow>floaroma-town','valley-windworks>route-205','route-205>eterna-forest','eterna-forest>route-205','route-205>eterna-city'].includes(routePair)){
     const q=await early();assert.equal(q.get('goal'),JSON.stringify([area,'exits','handoff:sinnoh:'+event.next]));
     const selected={'route-204>ravaged-path':'Jubilife City','route-204>floaroma-town':'Ravaged Path','floaroma-town>floaroma-meadow':'Route 205','route-205>eterna-forest':'Valley Windworks','route-205>eterna-city':'Eterna Forest'}[routePair];if(selected){assert.equal(q.get('arrivalFrom'),selected,routePair);assert.equal(q.get('navigationArrival'),'1',routePair);if(routePair==='route-205>eterna-city'){assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:eterna-forest','exits','sinnoh-forest-cross']));assert.equal(q.get('hasPrior'),null);}}
@@ -1282,6 +1296,18 @@ async function sinnohStoryWorkflow(page,origin){
    assert.equal(JSON.parse(await button.getAttribute('data-guide-confirm'))[3],key,event.id);
    if(["warehouse-east-stairs","warehouse-up-b1f","warehouse-west-panel","warehouse-next-panel","warehouse-up-1f","warehouse-2f-west-panel","warehouse-down-2f","warehouse-down-to-key","hq-enter-2f","hq-meeting-panel","hq-hall-west-panel","hq-rest-room-stairs","hq-3f-west-panel","hq-cyrus-stairs","hq-lab-panel","hq-control-room-door"].includes(event.id)){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,'exits',event.id]));const prior={"warehouse-up-b1f":"warehouse-east-stairs","warehouse-west-panel":"warehouse-up-b1f","warehouse-next-panel":"warehouse-west-panel","warehouse-up-1f":"warehouse-next-panel","warehouse-2f-west-panel":"warehouse-up-1f","warehouse-down-2f":"warehouse-2f-west-panel","warehouse-down-to-key":"warehouse-down-2f","hq-rest-room-stairs":"hq-hall-west-panel","hq-cyrus-stairs":"hq-3f-west-panel"}[event.id];if(prior)assert.equal(query.get('fromGoal'),JSON.stringify([area,'exits',prior]));}
    if(event.id.startsWith('sinnoh-vr-')){const query=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(query.get('goal'),JSON.stringify([area,event.id==='sinnoh-vr-basement-room'?'rooms':'exits',event.id]));}
+   if(['sinnoh-jupiter-win','eterna-bicycle','sinnoh-fantina-win'].includes(event.id)){
+    const q=await early(),prev={'sinnoh-jupiter-win':['Eterna City','T.G. Eterna Building','trainers','npc:sinnoh:eterna-city:gym-leader-gardenia'],'eterna-bicycle':['T.G. Eterna Building','Eterna City','trainers','npc:sinnoh:eterna-city:commander-jupiter'],'sinnoh-fantina-win':['Contest Hall','Hearthome City','npcs','interaction:sinnoh:hearthome-city:fantina-contest']}[event.id];
+    assert.equal(q.get('originArea'),prev[0]);assert.equal(q.get('area'),prev[1]);assert.equal(q.get('fromGoal'),JSON.stringify([area,prev[2],prev[3]]));assert.equal(q.get('hasPrior'),'1');
+   }
+   if(['sinnoh-defog','sinnoh-maylene-win'].includes(event.id)){
+    const q=await early(),p=event.id==='sinnoh-defog'?['Solaceon Town','solaceon-town']:['Route 215','route-215'];
+    assert.equal(q.get('arrivalFrom'),p[0]);assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:'+p[1],'exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);
+   }
+   if(['sinnoh-hearthome-contest','sinnoh-route209-rival'].includes(event.id)){
+    const q=await early(),p=event.id==='sinnoh-hearthome-contest'?['Contest Hall','Route 208','route-208']:['Route 209','Hearthome City','hearthome-city'];
+    assert.equal(q.get('area'),p[0]);assert.equal(q.get('arrivalFrom'),p[1]);assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:'+p[2],'exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);
+   }
    if(event.id==='sinnoh-ravaged-cross'||event.id==='sinnoh-forest-cross'){const q=await early();assert.equal(q.get('goal'),JSON.stringify([area,'exits',event.id]));assert.equal(q.get('arrivalFrom'),event.id==='sinnoh-ravaged-cross'?'Route 204':'Route 205');assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);}
    if(event.id==='floaroma-meadow-grunts'&&event.index===0){const q=await early();assert.equal(q.get('goal'),JSON.stringify([area,'rooms','meadow-grunt-first']));assert.equal(q.get('arrivalFrom'),'Floaroma Town');assert.equal(q.get('navigationArrival'),'1');}
    if(event.id==='sinnoh-windworks-grunt-2'){const q=await early();assert.equal(q.get('fromGoal'),JSON.stringify([area,'exits','sinnoh-windworks-door']));assert.equal(q.get('hasPrior'),'1');}
