@@ -1049,6 +1049,26 @@ async function openSelectiveRegion(name,target=null){
   if(name==='Hoenn'&&guideTargets&&!guideTargets.lookupOnly){
    const woods=await viewer.planHoennWoodsStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(woods)guideTargets={...guideTargets,...(woods.storyArrival?{hoennStoryArrival:woods}:{portalJourney:woods})};
+   const rusturf=await viewer.planHoennRusturfStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(rusturf)guideTargets={...guideTargets,...(rusturf.storyArrival?{hoennStoryArrival:rusturf}:{portalJourney:rusturf})};
+   const devon=await viewer.planHoennDevonReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(devon)guideTargets={...guideTargets,portalJourney:devon};
+   const devonOut=await viewer.planHoennDevonDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(devonOut)guideTargets={...guideTargets,portalJourney:devonOut};
+   const briney=await viewer.planHoennBrineyApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(briney)guideTargets={...guideTargets,portalJourney:briney};
+   const granite=await viewer.planHoennGraniteApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(granite)guideTargets={...guideTargets,portalJourney:granite};
+   const graniteOut=await viewer.planHoennGraniteReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(graniteOut)guideTargets={...guideTargets,portalJourney:graniteOut};
+   const slateport=await viewer.planHoennSlateportStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(slateport)guideTargets={...guideTargets,portalJourney:slateport};
+   const rival110=await viewer.planHoennRoute110RivalArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(rival110)guideTargets={...guideTargets,hoennStoryArrival:rival110};
+   const mauville=await viewer.planHoennMauvilleStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(mauville)guideTargets={...guideTargets,portalJourney:mauville};
+   const fiery=await viewer.planHoennFieryApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(fiery)guideTargets={...guideTargets,portalJourney:fiery};
   }
   if(guideTargets?.goal?.id==='secret-key-14'&&guideTargets?.prior?.id==='mansion-basement-stairs'){
    const arrival=await viewer.verifyMansionSecretKeyArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});if(arrival)guideTargets={...guideTargets,mansionSecretKeyArrival:arrival};
