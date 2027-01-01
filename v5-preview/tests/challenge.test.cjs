@@ -902,3 +902,19 @@ test('selected Nacrene west handoff uses only the latest exact manually confirme
  for(const rows of [[],[{...mark,scope:'wrong'}],[{...mark,source:'imported'}],[{...mark,kind:'trainer-victory'}],[mark,{...mark,objective:'optional-pickup',at:21}],[mark,{...mark,objective:'unrelated',at:20}]])assert.equal(C.guideNacreneWestHandoff(run,route,target,rows,100),false);
  assert.equal(C.guideNacreneWestHandoff(run,route,{handoff:{...dest,id:'unova:route-3'}},[mark],100),false);
 });
+
+test('Driftveil bridge navigation follows unique latest manually confirmed lowering, not a guessed crossing',()=>{
+ const run=C.newRun({id:'driftveil-chain',name:'Bridge',mode:'story',at:10},100),source={id:'unova:route-5',name:'Route 5',region:'Unova',connections:[{name:'Driftveil Drawbridge',direction:'west',requires:null}]},bridge={id:'unova:driftveil-drawbridge',name:'Driftveil Drawbridge',region:'Unova',connections:[{name:'Route 5',direction:'east side',requires:null},{name:'Driftveil City',direction:'west side',requires:null}]},city={id:'unova:driftveil-city',name:'Driftveil City',region:'Unova',connections:[{name:'Driftveil Drawbridge',direction:'east',requires:null}]},routes=[source,bridge,city],key=(a,b)=>JSON.stringify([a.id,'exits','handoff:'+b.id]),goal=JSON.stringify([source.id,'guide-action','route5-drawbridge-open']),action=C.guideActionTarget(source,goal),mark={runId:run.id,areaId:source.id,objective:goal,kind:'story-action',source:'manual-reviewed-observation',scope:action.scope,evidence:'Player confirmed bridge lowered',at:20};
+ const via=C.guideDriftveilBridgeHint(run,source,bridge,[mark],key(source,bridge),30);assert.equal(via?.driftveilBridgeArrival,true);assert.equal(via.navigationOnly,true);
+ const arrival=C.guideDriftveilCityHint(run,bridge,city,routes,[mark],via,key(bridge,city),40);assert.equal(arrival?.driftveilCityArrival,true);assert.deepEqual(C.guideMapArrivalReference(run,city,routes,[mark],arrival,50),{fromArea:'Driftveil Drawbridge',key:key(bridge,city),navigationOnly:true,driftveilCityArrival:true});
+ for(const h of [[],[{...mark,source:'imported'}],[{...mark,scope:'wrong'}],[mark,{...mark,objective:'other',at:21}],[mark,{...mark,at:20}]])assert.equal(C.guideDriftveilBridgeHint(run,source,bridge,h,key(source,bridge),30),null);
+ for(const invalid of [null,{...via,source:city.id},{...via,at:41},{...via,driftveilBridgeArrival:false},{...via,key:key(bridge,city)}])assert.equal(C.guideDriftveilCityHint(run,bridge,city,routes,[mark],invalid,key(bridge,city),40),null);
+ assert.equal(C.guideMapArrivalReference(run,city,routes,[mark,{...mark,objective:'other',at:41}],arrival,50),null);
+});
+
+test('Cold Storage return map requires unique latest manual rescue, without inferring city arrival',()=>{
+ const run=C.newRun({id:'cold-return',name:'Rescue',mode:'story',at:10},100),route={id:'unova:cold-storage',name:'Cold Storage',region:'Unova'},target={handoff:{id:'unova:driftveil-city',name:'Driftveil City',region:'Unova'},advisoryHandoff:true},goal=JSON.stringify([route.id,'guide-action','cold-storage-plasma']),action=C.guideActionTarget(route,goal),mark={runId:run.id,areaId:route.id,objective:goal,kind:'story-action',source:'manual-reviewed-observation',scope:action.scope,evidence:'Player confirmed rescue',at:20};
+ assert.equal(C.guideColdStorageReturnCue(run,route,target,[mark],30),true);
+ for(const h of [[],[{...mark,source:'imported'}],[{...mark,scope:'wrong'}],[mark,{...mark,objective:'other',at:21}],[mark,{...mark,at:20}]])assert.equal(C.guideColdStorageReturnCue(run,route,target,h,30),false);
+ assert.equal(C.guideColdStorageReturnCue(run,route,{...target,advisoryHandoff:false},[mark],30),false);
+});

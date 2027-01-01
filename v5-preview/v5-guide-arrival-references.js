@@ -276,7 +276,12 @@ const wideGateSpecs=[
  [['Nimbasa City',62,'0','62:1',.5,21.5,1,3],['Nimbasa Gate',91,null,'91:0',15.5,4.5,1,3]],
  [['Nimbasa Gate',91,null,'91:1',1.5,4.5,1,3],['Route 5',329,'0','329:0',57.5,21.5,1,3]],
  [['Nimbasa City',62,'0','62:4',52.5,44.5,1,5],['Nimbasa City',64,null,'64:0',9.5,12.5,1,4]],
- [['Nimbasa City',64,null,'64:1',39.5,10.5,1,1],['Nimbasa City',63,null,'63:0',13.5,45.5,3,1]]
+ [['Nimbasa City',64,null,'64:1',39.5,10.5,1,1],['Nimbasa City',63,null,'63:0',13.5,45.5,3,1]],
+ [['Route 5',329,'0','329:1',9.5,15.5,1,3],['Driftveil Drawbridge',253,null,'253:1',180.5,12.5,1,7]],
+ [['Driftveil Drawbridge',253,null,'253:0',11.5,12.5,1,7],['Driftveil City',96,'0','96:0',86.5,47.5,1,3]],
+ [['Cold Storage',191,'0','191:0',4.5,24.5,1,1],['Cold Storage',192,null,'192:0',7.5,31.5,3,1]],
+ [['Cold Storage',192,null,'192:1',5.5,7.5,1,1],['Cold Storage',193,null,'193:0',3.5,17.5,3,1]],
+ [['Driftveil City',96,'0','96:9',52.5,16.5,1,1],['Driftveil City',98,null,'98:0',6.5,15.5,3,1]]
 ];
 function unovaWideGatePair(catalog,source,sourceZone,destination,destinationZone){
  if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
