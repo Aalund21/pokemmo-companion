@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),D=require('../v5-map-crossing-reference-data.js'),C=require('../v5-challenge.js'),R=require('./regional-room-appearance-fixtures.cjs');
 const release='d'.repeat(64);
 test('exact early Sinnoh catalog handoffs preserve the logical destination and selected map hint, not a completed move',()=>{
- const refs=D.sinnohBoundaryRefs;assert.equal(Object.keys(refs).length,40);
+ const refs=D.sinnohBoundaryRefs;assert.equal(Object.keys(refs).length,42);
  for(const [k,d] of Object.entries(refs)){
   const [,id]=k.split('|'),ref=R.read(d.area,'Sinnoh'),key=JSON.stringify([d.routeId,'exits',id]),g=Q.guideObjectiveDescriptor(ref,key),src=require('../routes/'+d.routeId.replace(':','-')+'.json'),dest=require('../routes/'+id.replace('handoff:','').replace(':','-')+'.json');
   assert.equal(g.kind,'boundary-reference');assert.equal(g.goal,undefined);assert.equal(g.section,d.section);assert.equal(g.sinnohBoundaryReference,true);
@@ -344,4 +344,96 @@ test('Lake Acuity source phases share elevated lake entrance, selected Barry sce
  const c=await plan({goal:leave,prior:barry,hasPrior:true});assert.equal(c.mode,'acuityLeave');assert.deepEqual(c.frontPoints,[[308,229],[309,229]]);assert.equal(await plan({goal:leave}),null);
  const src=require('../routes/sinnoh-acuity-lakefront.json'),dst=require('../routes/sinnoh-lake-acuity.json'),veil=require('../routes/sinnoh-veilstone-city.json'),handoff=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst}),handoff);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,handoff,1)?.navigationOnly,true);assert.equal(C.guideMapStepKey(dst,{handoff:veil,travelHandoff:true}),JSON.stringify([dst.id,'exits','handoff:'+veil.id]));
  d.sections['317'].markers.find(m=>m.key==='o0').x++;assert.equal(await plan({goal:leave,prior:barry,hasPrior:true}),null);
+});
+
+test('Storage Key entry retains the original warehouse doorway and first eastern stair, never implies unlocking',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const city=R.read('Veilstone City','Sinnoh'),warehouse=R.read('Galactic Warehouse','Sinnoh'),desc=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc(city,'exits','handoff:sinnoh:galactic-warehouse'),prior=desc(city,'npcs','interaction:sinnoh:veilstone-city:storage-key-grunt'),stairs=desc(warehouse,'exits','warehouse-east-stairs'),plan=targets=>V.planSinnohWarehouseEntry({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,prior,hasPrior:true});assert.deepEqual(a?.rooms.map(r=>r.section),['132','143']);assert.equal(a.sourceLeg,false);assert.deepEqual(a.sinnohInteriorArrival.arrival,[8,11]);assert.equal(await plan({goal}),null);
+ const b=await plan({goal:stairs,navigationArrival:'Veilstone City'});assert.deepEqual(b?.rooms.map(r=>r.section),['143','310']);assert.equal(b.rooms[0].exit.key,'w1');assert.equal(await plan({goal:stairs}),null);
+ const src=require('../routes/sinnoh-veilstone-city.json'),dst=require('../routes/sinnoh-galactic-warehouse.json'),key=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,key,1)?.navigationOnly,true);
+ d.sections['143'].markers.find(m=>m.key==='w1').arrival=[4,16];assert.equal(await plan({goal,prior,hasPrior:true}),null);
+});
+
+test('Galactic Key return preserves original warehouse stairs and exterior landing',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const r=R.read('Galactic Warehouse','Sinnoh'),desc=(k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc('exits','handoff:sinnoh:veilstone-city'),prior=desc('items','galactic-key'),plan=targets=>V.planSinnohWarehouseReturn({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,prior,hasPrior:true});assert.deepEqual(a?.rooms.map(r=>r.section),['310','143','132']);assert.deepEqual(a.sinnohInteriorArrival.arrival,[701,591]);assert.equal(a.sourceLeg,false);assert.equal(await plan({goal}),null);
+ const src=require('../routes/sinnoh-galactic-warehouse.json'),dst=require('../routes/sinnoh-veilstone-city.json'),key=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,key,1)?.navigationOnly,true);
+ d.sections['310'].markers.find(m=>m.key==='o5').x++;assert.equal(await plan({goal,prior,hasPrior:true}),null);
+});
+
+test('Main Galactic HQ displays all three original candidate doors without inferring a route',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const city=R.read('Veilstone City','Sinnoh'),hq=R.read('Team Galactic HQ','Sinnoh'),desc=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc(city,'exits','handoff:sinnoh:team-galactic-hq'),stairs=desc(hq,'exits','hq-enter-2f'),plan=targets=>V.planSinnohHqGate({...options,targets,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,navigationArrival:'Galactic Warehouse'});assert.deepEqual(a?.points,[[714,589],[717,589],[720,589]]);assert.deepEqual(a.arrival,[701,591]);assert.equal(a.walk,null);assert.equal(await plan({goal}),null);
+ const b=await plan({goal:stairs,navigationArrival:'Veilstone City'});assert.deepEqual(b?.points,[[8,22],[29,22],[42,22]]);assert.deepEqual(b.stair,[19,14]);assert.equal(b.walk,null);assert.equal(await plan({goal:stairs}),null);
+ const src=require('../routes/sinnoh-veilstone-city.json'),dst=require('../routes/sinnoh-team-galactic-hq.json'),key=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,key,1)?.navigationOnly,true);
+ d.sections['305'].markers.find(m=>m.key==='w1').arrival=[718,589];assert.equal(await plan({goal,navigationArrival:'Galactic Warehouse'}),null);
+});
+
+test('Lake Pokémon release retains original control-room reverse exit and 4F return portal',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const r=R.read('Team Galactic HQ','Sinnoh'),desc=(k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc('exits','handoff:sinnoh:veilstone-city'),prior=desc('npcs','interaction:sinnoh:team-galactic-hq:release-switch'),plan=targets=>V.planSinnohHqReturn({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,prior,hasPrior:true});assert.deepEqual(a?.rooms.map(r=>r.section),['494','497','308','305','132']);assert.deepEqual(a.sinnohInteriorArrival.arrival,[720,589]);assert.equal(a.sourceLeg,false);assert.equal(a.rooms[3].walkSupported,true);assert.equal(await plan({goal}),null);
+ const src=require('../routes/sinnoh-team-galactic-hq.json'),dst=require('../routes/sinnoh-veilstone-city.json'),key=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),key);
+ d.sections['308'].markers.find(m=>m.key==='w2').arrival=[42,14];assert.equal(await plan({goal,prior,hasPrior:true}),null);
+});
+
+test('Late Oreburgh summit approach retains original south cave entrance with no false boundary path',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ const road=R.read('Route 207','Sinnoh'),city=R.read('Oreburgh City','Sinnoh'),desc=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc(road,'exits','handoff:sinnoh:mt-coronet'),boundary=desc(city,'exits','handoff:sinnoh:route-207'),plan=targets=>V.planSinnohSummitEntry({...options,targets,warpMatcher:Q.guideWarpMarker});
+ const a=await V.planSinnohBoundary({...options,targets:{goal:boundary}});assert.equal(a?.exit,null);assert.equal(a.walk,null);
+ const b=await plan({goal,navigationArrival:'Oreburgh City'});assert.deepEqual(b?.rooms.map(r=>r.section),['353','207']);assert.deepEqual(b.sinnohInteriorArrival.arrival,[4,8]);assert.equal(await plan({goal,navigationArrival:'Route 206'}),null);
+ d.sections['207'].markers.find(m=>m.key==='w0').arrival=[340,712];assert.equal(await plan({goal,navigationArrival:'Oreburgh City'}),null);
+});
+
+test('Summit retains all nine original maps and explicit alternative floor entrances without false routes',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ const r=R.read('Mt. Coronet','Sinnoh'),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'rooms','sinnoh-coronet-summit'])),plan=targets=>V.planSinnohSummitMaps({...options,targets,roomMatcher:Q.guideRoomMatch,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,navigationArrival:'Route 207'});assert.deepEqual(a?.rooms.map(r=>r.section),['207','208','209','211','212','210','213','214','215']);assert.deepEqual(a.rooms[1].exit,[[11,4],[21,4]]);assert.deepEqual(a.rooms[4].optional,[[17,6],[59,6]]);assert.deepEqual(a.rooms[8].exit,[[7,5]]);assert.equal(a.rooms.filter(r=>r.walk).length,1);assert.equal(await plan({goal}),null);
+ d.sections['215'].markers.find(m=>m.key==='w2').arrival=[32,53];assert.equal(await plan({goal,navigationArrival:'Route 207'}),null);
+});
+
+test('Spear Pillar shared portal after actual summit and selected first Grunt scene remain original references',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const c=R.read('Mt. Coronet','Sinnoh'),p=R.read('Spear Pillar','Sinnoh'),desc=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc(c,'exits','handoff:sinnoh:spear-pillar'),prior=desc(c,'rooms','sinnoh-coronet-summit'),grunts=desc(p,'rooms','spear-grunts-scene'),plan=targets=>V.planSinnohSpearGate({...options,targets,roomMatcher:Q.guideRoomMatch,warpMatcher:Q.guideWarpMarker,triggerMatcher:Q.guideRoomTrigger});
+ const a=await plan({goal,prior,hasPrior:true});assert.deepEqual(a?.point,[7,5]);assert.equal(a.walk,null);assert.equal(await plan({goal}),null);
+ const b=await plan({goal:grunts,navigationArrival:'Mt. Coronet'});assert.deepEqual(b?.point,[31,53]);assert.equal(b.walk,null);assert.equal(await plan({goal:grunts}),null);
+ const src=require('../routes/sinnoh-mt-coronet.json'),dst=require('../routes/sinnoh-spear-pillar.json'),key=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,key,1)?.navigationOnly,true);
+ d.sections['215'].markers.find(m=>m.key==='w2').arrival=[32,53];assert.equal(await plan({goal,prior,hasPrior:true}),null);
+});
+
+test('Distortion World scripted entry preserves original named floors, never invents platform or portal tiles',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const spear=R.read('Spear Pillar','Sinnoh'),distortion=R.read('Distortion World','Sinnoh'),desc=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc(spear,'exits','handoff:sinnoh:distortion-world'),prior=desc(spear,'rooms','spear-commanders-scene'),puzzle=desc(distortion,'rooms','sinnoh-distortion-puzzle'),plan=targets=>V.planSinnohDistortionMaps({...options,targets,roomMatcher:Q.guideRoomMatch,triggerMatcher:Q.guideRoomTrigger});
+ const a=await plan({goal,prior,hasPrior:true});assert.equal(a?.section,'220');assert.equal(a.mode,'depart');assert.equal(await plan({goal}),null);
+ const b=await plan({goal:puzzle,navigationArrival:'Spear Pillar'});assert.deepEqual(b?.rooms.map(r=>r.section),['573','574','575','576','577','579','580']);assert.ok(b.rooms.every(r=>!r.walk&&!r.entry.length&&!r.exit.length));assert.equal(await plan({goal:puzzle}),null);
+ const src=require('../routes/sinnoh-spear-pillar.json'),dst=require('../routes/sinnoh-distortion-world.json'),key=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,key,1)?.navigationOnly,true);
+ d.sections['575'].complete_terrain=false;assert.equal(await plan({goal:puzzle,navigationArrival:'Spear Pillar'}),null);
+});
+
+test('Distortion World one-way exit and Rowan late return show the original maps without guessing Fly landing',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const distortion=R.read('Distortion World','Sinnoh'),spring=R.read('Sendoff Spring','Sinnoh'),sandgem=R.read('Sandgem Town','Sinnoh'),desc=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc(distortion,'exits','handoff:sinnoh:sendoff-spring'),prior=desc(distortion,'rooms','distortion-giratina'),fly=desc(spring,'exits','handoff:sinnoh:sandgem-town'),rowan=desc(sandgem,'items','rowan-dex'),rowanExit=desc(sandgem,'exits','handoff:sinnoh:veilstone-city'),plan=targets=>V.planSinnohDistortionExit({...options,targets,roomMatcher:Q.guideRoomMatch}),lab=targets=>V.planSinnohRowanReturn({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,prior,hasPrior:true});assert.equal(a?.section,'582');assert.equal(a.walk,null);assert.equal(await plan({goal}),null);
+ const b=await plan({goal:fly,navigationArrival:'Distortion World'});assert.equal(b?.section,'267');assert.equal(b.walk,null);
+ const c=await lab({goal:rowan,rowanReturnReference:true});assert.deepEqual(c?.rooms.map(r=>r.section),['418','422']);assert.equal(c.sourceLeg,false);assert.equal(await lab({goal:rowan}),null);
+ const e=await lab({goal:rowanExit,prior:rowan,hasPrior:true});assert.deepEqual(e?.rooms.map(r=>r.section),['422','418']);assert.deepEqual(e.sinnohInteriorArrival.arrival,[168,842]);
+ const src=require('../routes/sinnoh-distortion-world.json'),dst=require('../routes/sinnoh-sendoff-spring.json'),key=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,key,1)?.navigationOnly,true);
+});
+
+test('Late Veilstone departure starts on the city map, not the earlier HM Fly warehouse',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}},r=R.read('Veilstone City','Sinnoh'),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'exits','handoff:sinnoh:route-214'])),plan=targets=>V.planSinnohLateVeilstone({...options,targets,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,lateVeilstoneReference:true});assert.deepEqual(a?.rooms.map(r=>r.section),['132','381','380']);assert.deepEqual(a.sinnohInteriorArrival.arrival,[718,645]);assert.equal(a.sourceLeg,false);assert.equal(await plan({goal}),null);
+ const route=require('../routes/sinnoh-veilstone-city.json'),run={id:'run',startedAt:0,rules:{mode:'story'}},rowanKey=JSON.stringify(['sinnoh:sandgem-town','guide-action','sinnoh-rowan-return']),mark={runId:'run',areaId:'sinnoh:sandgem-town',objective:rowanKey,kind:'story-action',scope:JSON.stringify(['guide-observation-v1','sinnoh:sandgem-town','sinnoh-rowan-return','dialogue-completed',null]),source:'manual-reviewed-observation',evidence:'Observed',at:1};
+ assert.equal(C.guideSinnohLateVeilstoneReference(run,route,JSON.stringify([route.id,'exits','handoff:sinnoh:route-214']),[mark],2),true);
+ assert.equal(C.guideSinnohLateVeilstoneReference(run,route,JSON.stringify([route.id,'exits','handoff:sinnoh:route-214']),[{...mark,source:'unverified'}],2),false);
 });
