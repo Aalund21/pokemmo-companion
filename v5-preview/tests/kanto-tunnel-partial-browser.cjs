@@ -11,6 +11,8 @@ function fixture(blocked=false){
  f.sections['3_28'].markers.push({type:'warp',key:'w0',status:'linked',x:8,z:19,target:'1_81',arrival:[17,2]},{type:'warp',key:'w1',status:'linked',x:8,z:57,target:'1_81',arrival:[18,37]});
  f.sections['1_81'].markers.push({type:'warp',key:'w0',status:'linked',x:17,z:2,target:'3_28',arrival:[8,19]},{type:'warp',key:'w5',status:'linked',x:18,z:37,target:'3_28',arrival:[8,57]});
  const portal=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,reciprocal:true});
+ f.directory.names['1_88']='Pokémon Tower · 1F';f.directory.groups['Pokémon Tower']=['1_88'];f.sections['1_88']=room(24,20);
+ f.sections['3_4'].markers.push(portal('w0',18,6,'1_88',[11,18]));f.sections['1_88'].markers.push(portal('w0',10,19,'3_4',[18,6]),portal('w1',11,18,'3_4',[18,6]),portal('w2',12,19,'3_4',[18,6]));
  f.sections['3_6'].markers.push(portal('w0',34,21,'10_14',[9,13]));for(let i=0;i<3;i++)f.sections['10_14'].markers.push(portal('w'+i,9+i,13,'3_6',[34,21]));
  f.sections['3_6'].markers.push(portal('w6',11,30,'10_16',[6,18]));for(let i=0;i<3;i++)f.sections['10_16'].markers.push(portal('w'+i,5+i,18,'3_6',[11,30]));f.sections['10_16'].markers.push(L.regionalMarkerAnnotation('BPRE','10_16',L.regionalActorRecords.find(r=>r.section==='10_16'&&r.trainerId==='npc:kanto:celadon-city:gym-leader-erika')));for(const [i,x,z] of [[8,6,8],[9,3,5],[10,9,6]])f.sections['10_16'].markers.push({type:'object',key:'object'+i,graphics:95,role:'Cut tree',script:'unresolved',x,z});
  f.sections['3_6'].markers.push(portal('w3',30,11,'10_7',[12,18]));
@@ -29,6 +31,7 @@ function fixture(blocked=false){
 
  for(const [from,k,x,z,to,b,u,v] of [['10_14','w3',15,2,'1_42','w0',12,2],['1_42','w1',17,2,'1_43','w1',28,2],['1_43','w0',21,2,'1_44','w0',18,2],['1_44','w1',15,18,'1_45','w0',11,15]]){f.sections[from].markers.push(portal(k,x,z,to,[u,v]));f.sections[to].markers.push(portal(b,u,v,from,[x,z]))}
  f.sections['1_43'].markers.push(portal('w3',28,16,'1_46',[2,5]),portal('w4',29,16,'1_46',[2,5]));
+ for(let i=0;i<3;i++)f.sections['1_42'].markers.push(portal('w'+(3+i),23+i,25,'1_46',[2,5]));
 
  f.sections['3_26'].markers.push(portal('w0',13,4,'1_35',[6,8]));f.sections['1_35'].markers.push(portal('w1',6,8,'3_26',[13,4]));
  for(const [from,to,l,r] of [['1_35','1_34',['w3',7,4],['w0',76,3]],['1_34','1_33',['w1',3,4],['w3',7,4]],['1_33','3_25',['w1',6,8],['w0',7,14]]]){f.sections[from].markers.push(portal(...l,to,r.slice(1)));f.sections[to].markers.push(portal(...r,from,l.slice(1)));}
@@ -197,6 +200,24 @@ try{for(const width of [390,1280]){
   await m.getByRole('button',{name:'Both guards defeated · preview Giovanni',exact:true}).click();await m.getByText(/After both guards are defeated and the barrier is open, approach Giovanni/).waitFor();a.equal(await m.locator('[data-guide-hideout-boss]').count(),1);a.equal(await path(m).count(),1);
   await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Silph Scope/).waitFor();
   await m.getByText(/Collect the Silph Scope. If you fought Giovanni from the original square directly south of him, turn east/).waitFor();a.equal(await m.locator('[data-guide-hideout-scope][data-guide-same-interaction]').count(),1);a.equal(await path(m).count(),0);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Celadon City/).waitFor();
+  await m.getByText(/After obtaining the Silph Scope, return south to the marked lift and select B1F. Original conditional return approach shown/).waitFor();a.equal(await m.locator('[data-guide-hideout-scope-lift]').count(),2);a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Rocket Hideout · Elevator',exact:true}).first().click();await m.getByText(/Use the marked floor selector in-game, choose B1F/).waitFor();
+  await m.getByRole('button',{name:'Preview B1F landing',exact:true}).click();await m.getByText(/B1F elevator landing preview. Head to the marked Game Corner stairs. Original approach shown/).waitFor();a.equal(await m.locator('[data-guide-hideout-b1-landing]').count(),1);a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Celadon City · Game Corner',exact:true}).click();await m.getByText(/Leave Game Corner through the marked street door. Original exit approach shown/).waitFor();a.equal(await m.locator('[data-guide-hideout-street-exit]').count(),1);a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Celadon City',exact:true}).first().click();await m.getByText(/Original Celadon street arrival reference. Confirm your arrival/).waitFor();a.equal(await m.locator('[data-guide-hideout-city-arrival]').count(),1);a.equal(await path(m).count(),0);
+  await page.locator('[data-playthrough-open-area="kanto:celadon-city"]').click();await page.getByText(/Next: Go to Route 7/).waitFor();
+  await m.getByText(/From the original Game Corner street entrance, head east toward Route 7. Original east boundary approach shown/).waitFor();a.equal(await m.locator('[data-guide-celadon-east-entry]').count(),1);a.equal(await m.locator('[data-guide-celadon-east-boundary]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-7"]').click();await page.getByText(/Next: Go to Underground Route 7-8/).waitFor();
+  await m.getByText(/From Celadon, approach the southern Underground Path entrance. Original doorway approach shown/).waitFor();a.equal(await new URL(await frame.getAttribute('src'),origin).searchParams.get('arrivalChain'),'hideout-celadon-east');a.equal(await m.locator('[data-guide-route7-east-arrival]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:underground-route-7-8"]').click();await page.getByText(/Next: Go to Route 8/).waitFor();
+  await m.getByText(/Passage 1 of 3/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Underground Path · East–west tunnel',exact:true}).click();await m.getByText(/Exact walking path on this floor is unavailable/).waitFor();a.equal(await path(m).count(),0);
+  await m.getByRole('button',{name:'Next guide stair: Underground Path · East entrance',exact:true}).click();await m.getByText(/Passage 3 of 3/).waitFor();a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-8"]').click();await page.getByText(/Next: Go to Lavender Town/).waitFor();
+  await m.getByText(/From the original east Underground Path doorway, head east toward Lavender Town. Original east boundary approach shown/).waitFor();a.equal(await m.locator('[data-guide-route8-east-return-entry]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:lavender-town"]').click();await page.getByText(/Next: Go to Pokémon Tower/).waitFor();
+  await m.getByText(/From Route 8, approach the original Pokémon Tower entrance. Original doorway approach shown/).waitFor();a.equal(await new URL(await frame.getAttribute('src'),origin).searchParams.get('arrivalChain'),'hideout-route8-east');a.equal(await m.locator('[data-guide-lavender-tower-arrival]').count(),1);a.equal(await path(m).count(),1);
   f=fixture(false);f.sections['1_44'].markers.find(m=>m.key==='w1').arrival[0]=10;
   const partialHideoutURL=new URL('/unova-local-review.html',origin);partialHideoutURL.search=hideoutQuery;
   await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,partialHideoutURL.href);const partialHideout=page.frameLocator('iframe');

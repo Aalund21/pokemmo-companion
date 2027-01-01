@@ -245,3 +245,68 @@ test('Silph Scope distinct post-Giovanni mark retains original same adjacent tur
  const grid=Buffer.from(section.walkGrid,'base64');grid[5*24+19]=0;section.walkGrid=grid.toString('base64');a.equal(proof()?.turn,false);
  targets.hasPrior=false;a.equal(proof(),null);targets.hasPrior=true;section.markers.push({...scope});a.equal(proof(),null);
 });
+
+test('Scope street handoff starts in original B4F and conditionally returns through barrier to elevator',async()=>{
+ const f=fixture(),r=R.read('Rocket Game Corner','Kanto'),prior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'rooms','hideout-scope'])),goal={region:'Kanto',area:'Rocket Game Corner',routeId:r.routeId,kind:'boundary-reference',id:'handoff:kanto:celadon-city',section:'1_45'};
+ f.directory.names['1_45']='Rocket Hideout · B4F';f.directory.names['1_46']='Rocket Hideout · Elevator';f.directory.groups['Rocket Hideout']=['1_45','1_46'];
+ const boss=L.regionalMarkerAnnotation('BPRE','1_45',L.regionalActorRecords.find(r=>r.section==='1_45'&&r.trainerId==='npc:kanto:rocket-game-corner:boss-giovanni-14')),scope={type:'object',key:'object1',x:20,z:5,graphics:92,script:'unresolved'};
+ const section={bounds:[0,0,24,26],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(24*26,3).toString('base64'),cells:[{x:0,z:0,w:24,h:26}],markers:[boss,scope,portal('w1',20,23,'1_46',[2,5]),portal('w2',21,23,'1_46',[2,5])]};
+ f.sections['1_45']=section;f.targets={goal,prior,kantoHideoutScopeDeparture:true,hasPrior:true};f.roomMatcher=Q.guideRoomMatch;f.appearanceMatcher=Q.guideRoomAppearance;
+ const plan=await V.planKantoHideoutScopeDeparture(f);a.ok(plan?.initialWalk);a.equal(plan.from,'1_45');a.deepEqual(plan.liftDoorKeys,['w1','w2']);a.equal(plan.rooms[0].exit,undefined);
+ const proof=V.kantoHideoutScopeDepartureProof('BPRE',f.release,f.directory,f.targets,section,Q.guideRoomMatch,Q.guideRoomAppearance);const doors=V.kantoHideoutB4LiftDoors(section,f.directory),walk=V.kantoHideoutScopeReturnWalk(section,proof,doors);a.deepEqual(walk[0],[19.5,5.5]);a.deepEqual(walk.at(-1),[20.5,22.5]);
+ const grid=Buffer.from(section.walkGrid,'base64');for(const x of [17,18])for(const z of [12,13])grid[z*24+x]=0;section.walkGrid=grid.toString('base64');a.equal((await V.planKantoHideoutScopeDeparture(f)).initialWalk,false);
+ section.markers[3].arrival[0]=1;a.deepEqual((await V.planKantoHideoutScopeDeparture(f)).liftDoorKeys,[]);f.targets.hasPrior=false;a.equal(await V.planKantoHideoutScopeDeparture(f),null);
+});
+
+test('Scope return manual B1F arrival and reciprocal street route remain separate from dynamic lift',()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'1_42':'Rocket Hideout · B1F','1_45':'Rocket Hideout · B4F','1_46':'Rocket Hideout · Elevator','10_14':'Celadon City · Game Corner'});f.directory.groups['Rocket Hideout']=['1_42','1_45','1_46'];f.directory.groups['Celadon City']=['10_14'];
+ const control={type:'background',key:'background0',x:0,z:2,kind:0,script:'unresolved',role:'Background interaction — role unverified'},car=room(5,7,[control,{type:'warp',key:'w0',x:1,z:5,status:'unresolved'},{type:'warp',key:'w1',x:2,z:5,status:'unresolved'}]);
+ const b1=room(28,34,[portal('w0',12,2,'10_14',[15,2]),...Array.from({length:3},(_,i)=>portal('w'+(3+i),23+i,25,'1_46',[2,5]))]),corner=room(18,15,[portal('w3',15,2,'1_42',[12,2])]),journey={kantoHideoutScopeDeparture:true,liftDoorKeys:['w1','w2']};
+ a.equal(V.kantoHideoutLiftControl(car,f.directory,journey,{from:'1_45',marker:portal('w1',20,23,'1_46',[2,5])},Q.nativeServiceReference),control);
+ a.equal(V.kantoHideoutLiftControl(car,f.directory,journey,{from:'1_43',marker:portal('w3',28,16,'1_46',[2,5])},Q.nativeServiceReference),null);
+ a.equal(V.kantoHideoutB1Landing(b1,f.directory,journey,null),null);const landing=V.kantoHideoutB1Landing(b1,f.directory,journey,{from:'1_46',hideoutFloorSelection:'B1F'});a.equal(landing,b1.markers[2]);
+ const pair=V.kantoHideoutB1ExitPair(b1,corner,f.directory);a.ok(pair);const walk=V.kantoHideoutB1ExitWalk(b1,landing,pair[0]);a.deepEqual(walk[0],[24.5,24.5]);
+ corner.markers[0].arrival[0]=11;a.equal(V.kantoHideoutB1ExitPair(b1,corner,f.directory),null);b1.markers[3].arrival[0]=1;a.equal(V.kantoHideoutB1Landing(b1,f.directory,journey,{from:'1_46',hideoutFloorSelection:'B1F'}),null);
+});
+
+test('selected post-Hideout Celadon return keeps original street entrance and compatible Route7 east boundary',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_6':'Celadon City','10_14':'Celadon City · Game Corner','3_25':'Route 7','1_45':'Rocket Hideout · B4F'});f.directory.groups['Celadon City']=['3_6','10_14'];f.directory.groups['Route 7']=['3_25'];f.directory.groups['Rocket Hideout']=['1_45'];
+ f.sections['3_6']=room(60,40,[portal('w0',34,21,'10_14',[9,13])]);f.sections['10_14']=room(18,15,Array.from({length:3},(_,i)=>portal('w'+i,9+i,13,'3_6',[34,21])));f.sections['3_25']=room(24,20);
+ const r=R.read('Rocket Game Corner','Kanto'),scopeRef=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'rooms','hideout-scope']));
+ f.targets={goal:{region:'Kanto',area:'Celadon City',routeId:'kanto:celadon-city',kind:'boundary-reference',id:'handoff:kanto:route-7',section:'3_6'},prior:null,hasPrior:true,kantoCeladonEastReturn:true,scopeRef};f.roomMatcher=Q.guideRoomMatch;
+ const plan=await V.planKantoCeladonEastReturn(f);a.equal(plan.entry.key,'w0');a.deepEqual(plan.east,Array.from({length:20},(_,i)=>i+10));const next=V.kantoCeladonEastReturnWalk(f.sections['3_6'],f.sections['3_6'].markers[0],plan.east);a.ok(next.walk.length>1);a.deepEqual(next.walk.at(-1),[59.5,next.z+.5]);
+ f.sections['3_25'].walkGrid=Buffer.alloc(24*20,0).toString('base64');a.deepEqual((await V.planKantoCeladonEastReturn(f)).east,[]);f.sections['10_14'].markers[2].arrival[0]=35;a.equal(await V.planKantoCeladonEastReturn(f),null);f.targets.hasPrior=false;a.equal(await V.planKantoCeladonEastReturn(f),null);
+});
+
+test('post-Scope selected Route7 arrival carries original street and exact southern tunnel entrance',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_6':'Celadon City','10_14':'Celadon City · Game Corner','3_25':'Route 7','1_33':'Underground Path · West entrance','1_45':'Rocket Hideout · B4F'});f.directory.groups['Celadon City']=['3_6','10_14'];f.directory.groups['Route 7']=['3_25'];f.directory.groups['Rocket Hideout']=['1_45'];f.directory.groups['Underground Path'].push('1_33');
+ f.sections['3_6']=room(60,40,[portal('w0',34,21,'10_14',[9,13])]);f.sections['10_14']=room(18,15,Array.from({length:3},(_,i)=>portal('w'+i,9+i,13,'3_6',[34,21])));f.sections['3_25']=room(24,20,[portal('w0',7,14,'1_33',[6,8])]);f.sections['1_33']=room(15,10,[portal('w1',6,8,'3_25',[7,14])]);
+ const r=R.read('Rocket Game Corner','Kanto'),scopeRef=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'rooms','hideout-scope']));
+ f.targets={goal:{region:'Kanto',area:'Route 7',routeId:'kanto:route-7',kind:'boundary-reference',id:'handoff:kanto:underground-route-7-8',section:'3_25'},prior:null,hasPrior:false,kantoRoute7EastArrival:true,scopeRef};f.roomMatcher=Q.guideRoomMatch;f.warpMatcher=Q.guideWarpMarker;
+ const plan=await V.planKantoRoute7EastArrival(f);a.ok(plan?.door);a.equal(plan.door.key,'w0');const walk=V.kantoRoute7EastArrivalWalk(f.sections['3_25'],plan.z,f.sections['3_25'].markers[0]);a.deepEqual(walk[0],[.5,plan.z+.5]);f.sections['1_33'].markers[0].arrival[0]=8;const limited=await V.planKantoRoute7EastArrival(f);a.ok(limited);a.equal(limited.door,null);
+ const hideout=R.routes.get('kanto:rocket-game-corner'),city=R.routes.get('kanto:celadon-city'),route7=R.routes.get('kanto:route-7'),run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),routes=[hideout,city,route7],mark={runId:run.id,areaId:hideout.id,objective:JSON.stringify([hideout.id,'items','silph-scope-18']),kind:'item-collected',source:'manual-reviewed-observation',evidence:'manual',at:200},via=C.guideMapNavigationHint(run,hideout,city,JSON.stringify([hideout.id,'exits','handoff:'+city.id]),250),key=JSON.stringify([city.id,'exits','handoff:'+route7.id]);
+ const hint=C.guideMapRoute7EastArrivalHint(run,city,route7,routes,[mark],via,key,300);a.ok(hint?.route7EastArrival);a.deepEqual(C.guideMapArrivalReference(run,route7,routes,[mark],hint,310),{fromArea:'Celadon City',key,navigationOnly:true,route7EastArrival:true});a.equal(C.guideMapRoute7EastArrivalHint(run,city,route7,routes,[],via,key,300),null);
+});
+
+test('selected east Underground exit retains exact Route8 doorway and compatible Lavender boundary',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_4':'Lavender Town','3_26':'Route 8','1_35':'Underground Path · East entrance'});f.directory.groups['Lavender Town']=['3_4'];f.directory.groups['Route 8']=['3_26'];f.directory.groups['Underground Path'].push('1_35');
+ f.sections['3_4']=room(24,20);f.sections['3_26']=room(72,20,[portal('w0',13,4,'1_35',[6,8])]);f.sections['1_35']=room(15,10,[portal('w1',6,8,'3_26',[13,4])]);
+ const r=R.read('Underground Route 7-8','Kanto'),tunnelExit=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'exits','handoff:kanto:route-8']));
+ f.targets={goal:{region:'Kanto',area:'Route 8',routeId:'kanto:route-8',kind:'boundary-reference',id:'handoff:kanto:lavender-town',section:'3_26'},prior:null,hasPrior:false,kantoRoute8EastReturn:true,tunnelExit};
+ const plan=await V.planKantoRoute8EastReturn(f);a.equal(plan.entry.key,'w0');a.equal(plan.east.length,20);const next=V.kantoRoute8EastReturnWalk(f.sections['3_26'],f.sections['3_26'].markers[0],plan.east);a.deepEqual(next.walk.at(-1),[71.5,next.z+.5]);f.sections['3_4'].walkGrid=Buffer.alloc(24*20,0).toString('base64');a.deepEqual((await V.planKantoRoute8EastReturn(f)).east,[]);f.sections['1_35'].markers[0].arrival[0]=14;a.equal(await V.planKantoRoute8EastReturn(f),null);
+});
+
+test('post-Scope selected Lavender return preserves east tunnel departure and original Tower doorway',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_4':'Lavender Town','3_26':'Route 8','1_35':'Underground Path · East entrance','1_88':'Pokémon Tower · 1F'});f.directory.groups['Lavender Town']=['3_4'];f.directory.groups['Route 8']=['3_26'];f.directory.groups['Underground Path'].push('1_35');f.directory.groups['Pokémon Tower']=['1_88'];
+ f.sections['3_4']=room(24,20,[portal('w0',18,6,'1_88',[11,18])]);f.sections['1_88']=room(24,20,[portal('w0',10,19,'3_4',[18,6]),portal('w1',11,18,'3_4',[18,6]),portal('w2',12,19,'3_4',[18,6])]);f.sections['3_26']=room(72,20,[portal('w0',13,4,'1_35',[6,8])]);f.sections['1_35']=room(15,10,[portal('w1',6,8,'3_26',[13,4])]);
+ const r=R.read('Underground Route 7-8','Kanto'),tunnelExit=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'exits','handoff:kanto:route-8']));
+ f.targets={goal:{region:'Kanto',area:'Lavender Town',routeId:'kanto:lavender-town',kind:'boundary-reference',id:'handoff:kanto:pokemon-tower',section:'3_4'},prior:null,hasPrior:false,kantoLavenderTowerArrival:true,tunnelExit};
+ const p=await V.planKantoLavenderTowerArrival(f);a.ok(p?.door);const walk=V.kantoLavenderTowerWalk(f.sections['3_4'],p.z,f.sections['3_4'].markers[0]);a.deepEqual(walk[0],[.5,p.z+.5]);f.sections['1_88'].markers[2].arrival[0]=19;const limited=await V.planKantoLavenderTowerArrival(f);a.ok(limited);a.equal(limited.door,null);
+ const hideout=R.routes.get('kanto:rocket-game-corner'),tunnel=R.routes.get('kanto:underground-route-7-8'),route8=R.routes.get('kanto:route-8'),town=R.routes.get('kanto:lavender-town'),run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),routes=[hideout,tunnel,route8,town],mark={runId:run.id,areaId:hideout.id,objective:JSON.stringify([hideout.id,'items','silph-scope-18']),kind:'item-collected',source:'manual-reviewed-observation',evidence:'manual',at:200},via=C.guideMapArrivalHint(run,tunnel,route8,JSON.stringify([tunnel.id,'exits','handoff:'+route8.id]),250),key=JSON.stringify([route8.id,'exits','handoff:'+town.id]);
+ const hint=C.guideMapLavenderTowerArrivalHint(run,route8,town,routes,[mark],via,key,300);a.ok(hint?.lavenderTowerArrival);a.deepEqual(C.guideMapArrivalReference(run,town,routes,[mark],hint,310),{fromArea:'Route 8',key,navigationOnly:true,lavenderTowerArrival:true});a.equal(C.guideMapLavenderTowerArrivalHint(run,route8,town,routes,[],via,key,300),null);
+});

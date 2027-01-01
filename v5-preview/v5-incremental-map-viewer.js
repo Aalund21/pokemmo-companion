@@ -2572,6 +2572,57 @@
    return {release,z:next.z,door:portalIdentity(doors[0][0])};
   }catch{return null}
  }
+ function kantoRoute8EastReturnScope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.tunnelExit,a=p?.goal,b=p?.reciprocal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoRoute8EastReturn===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.region==='Kanto'&&g.area==='Route 8'&&g.routeId==='kanto:route-8'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:lavender-town'&&g.section===route8Id&&p?.region==='Kanto'&&p.area==='Underground Route 7-8'&&p.kind==='exits'&&p.id==='handoff:kanto:route-8'&&p.section===route8TunnelRoom&&p.target===route8Id&&a?.key==='w1'&&a.x===6&&a.z===8&&String(a.target)===route8Id&&a.arrival?.[0]===13&&a.arrival?.[1]===4&&a.strictReciprocal===true&&b?.key==='w0'&&b.x===13&&b.z===4&&String(b.target)===route8TunnelRoom&&b.arrival?.[0]===6&&b.arrival?.[1]===8&&b.strictReciprocal===true&&directory.names[route8Id]==='Route 8'&&referenceGroup(directory,route8Id)?.name==='Route 8'&&directory.names[route8TunnelRoom]==='Underground Path · East entrance'&&referenceGroup(directory,route8TunnelRoom)?.name==='Underground Path';
+ }
+ function kantoRoute8EastCandidates(route,town){
+  const a=billBorderGrid(route,72,20),b=billBorderGrid(town,24,20);if(!a||!b)return [];
+  return Array.from({length:20},(_,z)=>z).filter(z=>a[z*72+71]>0&&a[z*72+71]===b[z*24]&&billBorderClear(route,71,z)&&billBorderClear(town,0,z));
+ }
+ function kantoRoute8EastReturnWalk(route,door,candidates){
+  if(!billBorderGrid(route,72,20)||door?.key!=='w0'||door.x!==13||door.z!==4||String(door.target)!==route8TunnelRoom||JSON.stringify(door.arrival)!=='[6,8]'||!unconditionalGuideDoor(door)||!Array.isArray(candidates))return null;
+  return candidates.filter(z=>Number.isInteger(z)&&z>=0&&z<20&&billBorderClear(route,71,z)).map(z=>({z,walk:referenceWalkBetween(route,1,door,{key:'route8-east-boundary-'+z,x:71,z},true,false,true)})).filter(r=>r.walk?.length>1).sort((a,b)=>a.walk.length-b.walk.length||a.z-b.z)[0]||null;
+ }
+ async function planKantoRoute8EastReturn({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoRoute8EastReturnScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  try{
+   const [route,room,town]=await Promise.all([route8Id,route8TunnelRoom,lavenderId].map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   if(route?.complete_terrain!==true||room?.complete_terrain!==true)return null;
+   const pair=reciprocalGuideDoors(route,room,route8Id,route8TunnelRoom,directory,1),p=targets.tunnelExit;
+   if(!pair||matcher(p.goal,room.markers)!==pair[1]||matcher(p.reciprocal,route.markers)!==pair[0]||signal?.aborted)return null;
+   const east=directory.names[lavenderId]==='Lavender Town'&&referenceGroup(directory,lavenderId)?.name==='Lavender Town'?kantoRoute8EastCandidates(route,town):[];
+   return {release,entry:portalIdentity(pair[0]),east};
+  }catch{return null}
+ }
+ // Original Lavender street door to Pokémon Tower: w0(18,6) ↔
+ // 1F w1(11,18), with two adjacent exit tiles to the same exterior.
+ const tower1Id='1_88';
+ function kantoLavenderTowerScope(region,release,directory,targets){
+  const g=targets?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoLavenderTowerArrival===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.region==='Kanto'&&g.area==='Lavender Town'&&g.routeId==='kanto:lavender-town'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:pokemon-tower'&&g.section===lavenderId&&directory.names[lavenderId]==='Lavender Town'&&referenceGroup(directory,lavenderId)?.name==='Lavender Town'&&directory.names[tower1Id]==='Pokémon Tower · 1F'&&referenceGroup(directory,tower1Id)?.name==='Pokémon Tower';
+ }
+ function kantoLavenderTowerDoor(town,tower,directory){
+  if(town?.complete_terrain!==true||tower?.complete_terrain!==true||!Array.isArray(town.markers)||!Array.isArray(tower.markers))return null;
+  const pair=reciprocalGuideDoors(town,tower,lavenderId,tower1Id,directory,1);
+  if(!pair||pair[0].key!=='w0'||pair[0].x!==18||pair[0].z!==6||pair[1].key!=='w1'||pair[1].x!==11||pair[1].z!==18)return null;
+  const aperture=tower.markers.filter(m=>m.type==='warp'&&String(m.target)===lavenderId),spec={w0:[10,19],w1:[11,18],w2:[12,19]};
+  return aperture.length===3&&new Set(aperture.map(m=>m.key)).size===3&&aperture.every(m=>own(spec,m.key)&&m.x===spec[m.key][0]&&m.z===spec[m.key][1]&&m.status==='linked'&&oneTileDoor(m)&&m.arrival?.[0]===18&&m.arrival?.[1]===6&&warpHitBox(m,tower,directory.names,1))?pair[0]:null;
+ }
+ function kantoLavenderTowerWalk(town,z,door){
+  if(!billBorderGrid(town,24,20)||!Number.isInteger(z)||z<0||z>=20||!billBorderClear(town,0,z)||door?.key!=='w0'||door.x!==18||door.z!==6||String(door.target)!==tower1Id||JSON.stringify(door.arrival)!=='[11,18]'||!unconditionalGuideDoor(door))return null;
+  return referenceWalkBetween(town,1,{key:'lavender-west-arrival-'+z,x:0,z},door,true,false,false,true);
+ }
+ async function planKantoLavenderTowerArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoLavenderTowerScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  const prior=await planKantoRoute8EastReturn({client,region,release,directory,targets:{goal:{region:'Kanto',area:'Route 8',routeId:'kanto:route-8',kind:'boundary-reference',id:'handoff:kanto:lavender-town',section:route8Id},prior:null,hasPrior:false,kantoRoute8EastReturn:true,tunnelExit:targets.tunnelExit},signal,matcher});if(!prior?.east.length||signal?.aborted)return null;
+  try{
+   const [route,town,tower]=await Promise.all([route8Id,lavenderId,tower1Id].map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   const entry=route&&matcher(prior.entry,route.markers),next=entry&&kantoRoute8EastReturnWalk(route,entry,prior.east);
+   if(!next||!billBorderGrid(town,24,20)||!billBorderClear(town,0,next.z)||signal?.aborted)return null;
+   const door=kantoLavenderTowerDoor(town,tower,directory);return {release,z:next.z,door:door?portalIdentity(door):null};
+  }catch{return null}
+ }
  // West Underground Route 7–8 exit → Route 7 west boundary to Celadon.
  // Original Route7 24×20 / Celadon 60×40 with reciprocal -10/+10 offsets.
  const route7Id='3_25',route7TunnelRoom='1_33',celadonId='3_6';
@@ -2611,6 +2662,47 @@
  function kantoCeladonCornerWalk(city,z,door){
   if(!billBorderGrid(city,60,40)||!Number.isInteger(z)||z<10||z>=30||!billBorderClear(city,59,z)||door?.key!=='w0'||door.x!==34||door.z!==21||String(door.target)!==celadonCornerId||door.arrival?.[0]!==9||door.arrival?.[1]!==13||!unconditionalGuideDoor(door))return null;
   return referenceWalkBetween(city,1,{key:'celadon-east-'+z,x:59,z},door,true,false,false,true);
+ }
+ // Selected return from the street-level Game Corner; go east toward
+ // Route 7 using the same reciprocal original offset, not a guessed warp.
+ function kantoCeladonEastReturnScope(region,release,directory,targets,roomMatcher=root.V5MapNpcCard?.guideRoomMatch){
+  const g=targets?.goal,p=targets?.scopeRef;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoCeladonEastReturn===true&&!targets.lookupOnly&&!targets.prior&&targets.hasPrior===true&&g?.region==='Kanto'&&g.area==='Celadon City'&&g.routeId==='kanto:celadon-city'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:route-7'&&g.section===celadonId&&p?.region==='Kanto'&&p.area==='Rocket Game Corner'&&p.kind==='rooms'&&p.id==='hideout-scope'&&p.section==='1_45'&&guideRoomSection(directory,p,roomMatcher)==='1_45'&&directory.names[celadonId]==='Celadon City'&&referenceGroup(directory,celadonId)?.name==='Celadon City'&&directory.names[celadonCornerId]==='Celadon City · Game Corner'&&referenceGroup(directory,celadonCornerId)?.name==='Celadon City'&&directory.names[route7Id]==='Route 7'&&referenceGroup(directory,route7Id)?.name==='Route 7';
+ }
+ function kantoCeladonEastCandidates(city,route){
+  const a=billBorderGrid(city,60,40),b=billBorderGrid(route,24,20);if(!a||!b)return [];
+  return Array.from({length:20},(_,z)=>z+10).filter(z=>a[z*60+59]>0&&a[z*60+59]===b[(z-10)*24]&&billBorderClear(city,59,z)&&billBorderClear(route,0,z-10));
+ }
+ function kantoCeladonEastReturnWalk(city,door,candidates){
+  if(!billBorderGrid(city,60,40)||door?.key!=='w0'||door.x!==34||door.z!==21||String(door.target)!==celadonCornerId||JSON.stringify(door.arrival)!=='[9,13]'||!unconditionalGuideDoor(door)||!Array.isArray(candidates))return null;
+  return candidates.filter(z=>Number.isInteger(z)&&z>=10&&z<30&&billBorderClear(city,59,z)).map(z=>({z,walk:referenceWalkBetween(city,1,door,{key:'celadon-east-boundary-'+z,x:59,z},true,false,true)})).filter(r=>r.walk?.length>1).sort((a,b)=>a.walk.length-b.walk.length||a.z-b.z)[0]||null;
+ }
+ async function planKantoCeladonEastReturn({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
+  if(!kantoCeladonEastReturnScope(region,release,directory,targets,roomMatcher)||signal?.aborted)return null;
+  try{
+   const [city,corner,route]=await Promise.all([celadonId,celadonCornerId,route7Id].map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   const door=kantoCeladonCornerDoor(city,corner,directory);if(!door||signal?.aborted)return null;
+   return {release,entry:portalIdentity(door),east:kantoCeladonEastCandidates(city,route)};
+  }catch{return null}
+ }
+ function kantoRoute7EastArrivalScope(region,release,directory,targets){
+  const g=targets?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoRoute7EastArrival===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.region==='Kanto'&&g.area==='Route 7'&&g.routeId==='kanto:route-7'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:underground-route-7-8'&&g.section===route7Id&&directory.names[route7Id]==='Route 7'&&referenceGroup(directory,route7Id)?.name==='Route 7'&&directory.names[route7TunnelRoom]==='Underground Path · West entrance'&&referenceGroup(directory,route7TunnelRoom)?.name==='Underground Path';
+ }
+ function kantoRoute7EastArrivalWalk(route,z,door){
+  if(!billBorderGrid(route,24,20)||!Number.isInteger(z)||z<0||z>=20||!billBorderClear(route,0,z)||door?.key!=='w0'||door.x!==7||door.z!==14||String(door.target)!==route7TunnelRoom||JSON.stringify(door.arrival)!=='[6,8]'||!unconditionalGuideDoor(door))return null;
+  return referenceWalkBetween(route,1,{key:'route7-west-approach-'+z,x:0,z},door,true,false,false,true);
+ }
+ async function planKantoRoute7EastArrival({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoRoute7EastArrivalScope(region,release,directory,targets)||!warpMatcher||signal?.aborted)return null;
+  const prior=await planKantoCeladonEastReturn({client,region,release,directory,targets:{goal:{region:'Kanto',area:'Celadon City',routeId:'kanto:celadon-city',kind:'boundary-reference',id:'handoff:kanto:route-7',section:celadonId},prior:null,hasPrior:true,kantoCeladonEastReturn:true,scopeRef:targets.scopeRef},signal,roomMatcher});if(!prior?.east.length||signal?.aborted)return null;
+  try{
+   const [city,route,room]=await Promise.all([celadonId,route7Id,route7TunnelRoom].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   const entry=warpMatcher(prior.entry,city.markers),next=entry&&kantoCeladonEastReturnWalk(city,entry,prior.east);
+   if(!next||!billBorderGrid(route,24,20)||!billBorderClear(route,0,next.z-10)||signal?.aborted)return null;
+   const pair=reciprocalGuideDoors(route,room,route7Id,route7TunnelRoom,directory,1),door=pair&&pair[0].key==='w0'&&pair[0].x===7&&pair[0].z===14&&pair[1].key==='w1'&&pair[1].x===6&&pair[1].z===8?portalIdentity(pair[0]):null;
+   return {release,z:next.z-10,door};
+  }catch{return null}
  }
  async function planKantoCeladonCorner({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
   if(!kantoCeladonCornerScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
@@ -2779,8 +2871,8 @@
  // Only a selected B2F native entrance and exact car controls permit a
  // separate manual preview of the documented B4F landing.
  function kantoHideoutLiftControl(section,directory,journey,entry,serviceMatcher=root.V5MapNpcCard?.nativeServiceReference){
-  const m=entry?.marker;
-  if(!serviceMatcher||journey?.kantoHideoutLiftReturn!==true||journey.liftDoorKeys?.join(',')!=='w3,w4'||entry?.from!=='1_43'||m?.type!=='warp'||m.status!=='linked'||!['w3','w4'].includes(m.key)||m.x!==28+Number(m.key[1])-3||m.z!==16||String(m.target)!=='1_46'||JSON.stringify(m.arrival)!=='[2,5]'||!oneTileDoor(m)||referenceGroup(directory,'1_46')?.name!=='Rocket Hideout'||section?.complete_terrain!==true||JSON.stringify(section.bounds)!=='[0,0,5,7]'||!Array.isArray(section.markers))return null;
+  const m=entry?.marker,returning=journey?.kantoHideoutScopeDeparture===true,keys=returning?['w1','w2']:['w3','w4'],from=returning?'1_45':'1_43';
+  if(!serviceMatcher||(!returning&&journey?.kantoHideoutLiftReturn!==true)||journey.liftDoorKeys?.join(',')!==keys.join(',')||entry?.from!==from||m?.type!=='warp'||m.status!=='linked'||!keys.includes(m.key)||m.x!==(returning?20:28)+keys.indexOf(m.key)||m.z!==(returning?23:16)||String(m.target)!=='1_46'||JSON.stringify(m.arrival)!=='[2,5]'||!oneTileDoor(m)||referenceGroup(directory,'1_46')?.name!=='Rocket Hideout'||section?.complete_terrain!==true||JSON.stringify(section.bounds)!=='[0,0,5,7]'||!Array.isArray(section.markers))return null;
   const controls=section.markers.filter(x=>x.key==='background0'),control=controls[0];
   if(controls.length!==1||serviceMatcher('Kanto','1_46',control)?.name!=='Elevator controls'||!coveredOriginalTile(section,0,2))return null;
   for(let i=0;i<2;i++){const hits=section.markers.filter(x=>x.key==='w'+i),w=hits[0];if(hits.length!==1||w.type!=='warp'||w.status==='linked'||w.x!==i+1||w.z!==5||!oneTileDoor(w)||!coveredOriginalTile(section,w.x,w.z))return null}
@@ -2831,6 +2923,53 @@
   if(!storyEntryMarker(boss,hideoutBossSpec)||scope?.key!=='object1'||scope.x!==20||scope.z!==5||scope.graphics!==92||!coveredOriginalTile(section,20,5))return null;
   const grid=billBorderGrid(section,24,26),turn=!!grid&&grid[5*24+19]>0&&billBorderClear(section,19,5);
   return {boss,scope,turn};
+ }
+ function kantoHideoutScopeDepartureProof(region,release,directory,targets,section,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,appearanceMatcher=root.V5MapNpcCard?.guideRoomAppearance){
+  const g=targets?.goal,p=targets?.prior;
+  if(region!=='BPRE'||!validRelease(release)||directory?.unit!==1||!appearanceMatcher||targets?.kantoHideoutScopeDeparture!==true||targets.lookupOnly||!targets.hasPrior||targets.originArea||g?.region!=='Kanto'||g.area!=='Rocket Game Corner'||g.routeId!=='kanto:rocket-game-corner'||g.kind!=='boundary-reference'||g.id!=='handoff:kanto:celadon-city'||g.section!=='1_45'||p?.region!=='Kanto'||p.area!=='Rocket Game Corner'||p.kind!=='rooms'||p.id!=='hideout-scope'||p.section!=='1_45'||guideRoomSection(directory,p,roomMatcher)!=='1_45'||section?.complete_terrain!==true||!Array.isArray(section.markers))return null;
+  const scope=appearanceMatcher(p,'1_45',section.markers),bosses=section.markers.filter(m=>m.key===hideoutBossSpec.key),boss=bosses.length===1?bosses[0]:null;
+  return scope?.key==='object1'&&scope.x===20&&scope.z===5&&scope.graphics===92&&storyEntryMarker(boss,hideoutBossSpec)?{scope,boss}:null;
+ }
+ function kantoHideoutB4LiftDoors(section,directory){
+  if(section?.complete_terrain!==true||!Array.isArray(section.markers)||referenceGroup(directory,'1_46')?.name!=='Rocket Hideout')return [];
+  const hits=['w1','w2'].map((key,i)=>{const a=section.markers.filter(m=>m.key===key),m=a[0];return a.length===1&&m.type==='warp'&&m.status==='linked'&&m.x===20+i&&m.z===23&&String(m.target)==='1_46'&&JSON.stringify(m.arrival)==='[2,5]'&&oneTileDoor(m)&&warpHitBox(m,section,directory.names,1)?m:null});
+  return hits.every(Boolean)?hits:[];
+ }
+ function kantoHideoutB1Landing(section,directory,journey,entry){
+  if(journey?.kantoHideoutScopeDeparture!==true||journey.liftDoorKeys?.join(',')!=='w1,w2'||entry?.from!=='1_46'||entry.hideoutFloorSelection!=='B1F'||section?.complete_terrain!==true||!Array.isArray(section.markers)||directory.names['1_42']!=='Rocket Hideout · B1F'||referenceGroup(directory,'1_42')?.name!=='Rocket Hideout')return null;
+  const exits=['w3','w4','w5'].map((key,i)=>{const h=section.markers.filter(m=>m.key===key),m=h[0];return h.length===1&&m.type==='warp'&&m.status==='linked'&&m.x===23+i&&m.z===25&&String(m.target)==='1_46'&&JSON.stringify(m.arrival)==='[2,5]'&&oneTileDoor(m)&&warpHitBox(m,section,directory.names,1)?m:null});
+  return exits.every(Boolean)?exits[1]:null;
+ }
+ function kantoHideoutB1ExitPair(b1,corner,directory){
+  if(referenceGroup(directory,'1_42')?.name!=='Rocket Hideout'||directory.names['1_42']!=='Rocket Hideout · B1F'||directory.names[celadonCornerId]!=='Celadon City · Game Corner'||referenceGroup(directory,celadonCornerId)?.name!=='Celadon City')return null;
+  const exact=(s,key,x,z,to,arr)=>{if(s?.complete_terrain!==true||!Array.isArray(s.markers))return null;const h=s.markers.filter(m=>m.key===key),m=h[0];return h.length===1&&m.type==='warp'&&m.status==='linked'&&m.x===x&&m.z===z&&String(m.target)===to&&JSON.stringify(m.arrival)===JSON.stringify(arr)&&unconditionalGuideDoor(m)&&warpHitBox(m,s,directory.names,1)?m:null};
+  const a=exact(b1,'w0',12,2,celadonCornerId,[15,2]),b=exact(corner,'w3',15,2,'1_42',[12,2]);return a&&b?[a,b]:null;
+ }
+ function kantoHideoutB1ExitWalk(section,landing,door){
+  if(!landing||landing.x!==24||landing.z!==25||!section.markers.includes(landing)||!door||door.key!=='w0'||door.x!==12||door.z!==2||String(door.target)!==celadonCornerId||!unconditionalGuideDoor(door)||!billBorderGrid(section,28,34)||!billBorderClear(section,24,24))return null;
+  return referenceWalkBetween(section,1,{key:'b1-lift-north',x:24,z:24},door,true,false,false,true);
+ }
+ function kantoHideoutScopeReturnWalk(section,proof,doors){
+  if(!proof?.scope||!section.markers.includes(proof.scope)||!section.markers.includes(proof.boss)||doors?.length!==2||doors.some(m=>!section.markers.includes(m))||!billBorderGrid(section,24,26)||!billBorderClear(section,19,5)||!billBorderClear(section,20,22))return null;
+  const paths=[];
+  for(const x of [17,18]){
+   if(![11,12,13,14].every(z=>billBorderClear(section,x,z)))continue;
+   const from={key:'scope-west',x:19,z:5},north={key:'barrier-north-'+x,x,z:11},south={key:'barrier-south-'+x,x,z:14},lift={key:'lift-north',x:20,z:22};
+   const a=referenceWalkBetween(section,1,from,north,true,false,true,true),gate=referenceWalkBetween(section,1,north,south,true,false,true,true),b=referenceWalkBetween(section,1,south,lift,true,false,true,true);
+   if(a?.length>1&&gate?.length===4&&gate.every((p,i)=>p[0]===x+.5&&p[1]===11.5+i)&&b?.length>1&&a.every(p=>p[1]<=11.5)&&b.every(p=>p[1]>=14.5))paths.push([...a,...gate.slice(1),...b.slice(1)]);
+  }
+  return paths.sort((a,b)=>a.length-b.length)[0]||null;
+ }
+ async function planKantoHideoutScopeDeparture({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,appearanceMatcher=root.V5MapNpcCard?.guideRoomAppearance}){
+  if(!targets?.kantoHideoutScopeDeparture||signal?.aborted)return null;
+  try{
+   const section=(await client.section(region,'1_45',release,signal)).section,proof=kantoHideoutScopeDepartureProof(region,release,directory,targets,section,roomMatcher,appearanceMatcher);if(!proof||signal?.aborted)return null;
+   const doors=kantoHideoutB4LiftDoors(section,directory);
+   const [b1,corner,city]=await Promise.all(['1_42',celadonCornerId,celadonId].map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   if(signal?.aborted)return null;
+   const pair=kantoHideoutB1ExitPair(b1,corner,directory),cityDoor=pair&&kantoCeladonCornerDoor(city,corner,directory),street=cityDoor&&corner.markers.find(m=>m.key==='w0');
+   return {release,from:'1_45',to:'1_45',rooms:[{section:'1_45',walkSupported:false}],partial:true,kantoHideoutScopeDeparture:true,liftDoorKeys:doors.map(m=>m.key),initialWalk:!!kantoHideoutScopeReturnWalk(section,proof,doors),b1Exit:pair?portalIdentity(pair[0]):null,cornerEntry:pair?portalIdentity(pair[1]):null,streetExit:street?portalIdentity(street):null,cityEntry:cityDoor?portalIdentity(cityDoor):null};
+  }catch{return null}
  }
  async function planKantoHideoutLiftReturn({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,appearanceMatcher=root.V5MapNpcCard?.guideRoomAppearance}){
   if(!targets?.kantoHideoutLiftReturn||signal?.aborted)return null;
@@ -3651,13 +3790,44 @@
      info.textContent='Enter the street-level Game Corner. '+(walk?.length>1?'Original door approach shown.':'Exact walk unavailable.');
     }
    }
+   const hideoutScopeDepartureCue=activeGuide&&journey?.kantoHideoutScopeDeparture===true&&id==='1_45';
+   if(hideoutScopeDepartureCue){
+    const proof=kantoHideoutScopeDepartureProof(region,release,directory,guideTargets,s),doors=proof&&kantoHideoutB4LiftDoors(s,directory),walk=proof&&journey.initialWalk&&kantoHideoutScopeReturnWalk(s,proof,doors);
+    guidePresentation(true);
+    if(doors?.length===2&&journey.liftDoorKeys.join(',')==='w1,w2')for(const m of doors)draw('circle',{cx:m.x-x+.5,cy:m.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original B4F elevator doorway; current access unverified','data-guide-hideout-scope-lift':''});
+    if(walk?.length>1)drawReferencePath(walk,'Conditional original return from west of the Scope ball through the open recorded barrier; actual current position, access and traversal unverified');
+    info.textContent=doors?.length===2?'After obtaining the Silph Scope, return south to the marked lift and select B1F. '+(walk?.length>1?'Original conditional return approach shown.':'Exact open-barrier approach unavailable.')+' Actual barrier and lift access are unverified.':'The original Scope room is retained. Exact lift doors are unavailable; use the written directions.';
+   }
    const hideoutCarControl=activeGuide&&id==='1_46'?kantoHideoutLiftControl(s,directory,journey,entry):null;
    const hideoutSelectedLanding=activeGuide&&id==='1_45'?kantoHideoutLiftLanding(s,directory,journey,entry):null;
    if(hideoutCarControl){
     guidePresentation(true);
     draw('circle',{cx:.5-x,cy:2.5-z,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original elevator floor selector; current access unverified','data-guide-hideout-lift-control':''});
-    info.textContent='Use the marked floor selector in-game, choose B4F, then exit. This is a dynamic lift; no ride or walking path is inferred. ';
-    const floorPreview=el('button','Preview B4F landing',info);floorPreview.type='button';floorPreview.onclick=()=>void open('1_45',true,null,{from:'1_46',hideoutFloorSelection:'B4F'});
+    const floor=journey.kantoHideoutScopeDeparture?'B1F':'B4F';
+    info.textContent='Use the marked floor selector in-game, choose '+floor+', then exit. This is a dynamic lift; no ride or walking path is inferred. ';
+    const floorPreview=el('button','Preview '+floor+' landing',info);floorPreview.type='button';floorPreview.onclick=()=>void open(floor==='B1F'?'1_42':'1_45',true,null,{from:'1_46',hideoutFloorSelection:floor});
+   }
+   const hideoutB1Landing=activeGuide&&id==='1_42'?kantoHideoutB1Landing(s,directory,journey,entry):null;
+   const hideoutCornerReturn=activeGuide&&journey?.kantoHideoutScopeDeparture===true&&id===celadonCornerId&&entry?.from==='1_42'&&root.V5MapNpcCard?.guideWarpMarker?.(journey.b1Exit,[entry.marker]);
+   const hideoutCityReturn=activeGuide&&journey?.kantoHideoutScopeDeparture===true&&id===celadonId&&entry?.from===celadonCornerId&&root.V5MapNpcCard?.guideWarpMarker?.(journey.streetExit,[entry.marker]);
+   if(hideoutB1Landing){
+    guidePresentation(true);
+    draw('circle',{cx:hideoutB1Landing.x-x+.5,cy:hideoutB1Landing.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Manually selected original B1F landing; actual arrival unverified','data-guide-hideout-b1-landing':''});
+    const door=portalMarker(journey.b1Exit),walk=door?kantoHideoutB1ExitWalk(s,hideoutB1Landing,door):null;
+    if(door)draw('circle',{cx:door.x-x+.5,cy:door.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Game Corner staircase; actual access unverified','data-guide-hideout-b1-exit':''});
+    if(walk?.length>1)drawReferencePath(walk,'Conditional original B1F north-of-lift approach; actual arrival and traversal unverified');
+    info.textContent=door?'B1F elevator landing preview. Head to the marked Game Corner stairs. '+(walk?.length>1?'Original approach shown.':'Exact approach unavailable.')+' Actual arrival and access unverified.':'B1F landing preview. Exact return stairs unavailable; use the written directions.';
+   }else if(hideoutCornerReturn){
+    guidePresentation(true);
+    const a=portalMarker(journey.cornerEntry),b=portalMarker(journey.streetExit),walk=a&&b?guideReferenceWalk(s,1,a,b,{portalEndpoints:true}):null;
+    if(a&&b)draw('circle',{cx:b.x-x+.5,cy:b.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Celadon street exit; current access unverified','data-guide-hideout-street-exit':''});
+    if(walk?.length>1)drawReferencePath(walk,'Original Game Corner staircase to street doorway; actual traversal unverified');
+    info.textContent=a&&b?'Leave Game Corner through the marked street door. '+(walk?.length>1?'Original exit approach shown.':'Exact approach unavailable.'): 'Game Corner return reference. Exact street door unavailable; use the written directions.';
+   }else if(hideoutCityReturn){
+    guidePresentation(true);
+    const a=portalMarker(journey.cityEntry);
+    if(a)draw('circle',{cx:a.x-x+.5,cy:a.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Celadon street arrival reference; actual arrival unverified','data-guide-hideout-city-arrival':''});
+    info.textContent='Original Celadon street arrival reference. Confirm your arrival and open Celadon City in the Guide.';
    }
    const hideoutLiftReturnCue=activeGuide&&journey?.kantoHideoutLiftReturn===true&&portalValid&&chainRoom;
    if(hideoutSelectedLanding){
@@ -3811,6 +3981,27 @@
     if(approach?.length>1)drawReferencePath(approach,'Original-map reference walk from the north boundary toward Cerulean Gym; actual arrival, traversal and access unverified');
     info.textContent='Return into Cerulean City.'+(arrival?' Original north-boundary reference shown; actual arrival unverified.':' Exact original return-side reference unavailable.')+(guideTargets.goal.id===billRocket?' Look for the Rocket encounter; its exact current position and access are not inferred.':approach?.length>1?' Follow the reference toward the original Gym doorway.': ' Exact Gym approach unavailable; use the interactive map.');
    }
+   const route7EastArrivalCue=activeGuide&&id===route7Id&&guideTargets?.route7EastPlan?.release===release&&kantoRoute7EastArrivalScope(region,release,directory,guideTargets);
+   if(route7EastArrivalCue){
+    const plan=guideTargets.route7EastPlan,z0=plan.z,door=portalMarker(plan.door),valid=Number.isInteger(z0)&&z0>=0&&z0<20&&billBorderGrid(s,24,20)&&billBorderClear(s,0,z0),walk=valid&&door?kantoRoute7EastArrivalWalk(s,z0,door):null;
+    if(valid){
+     guidePresentation(true);
+     draw('circle',{cx:.5-x,cy:z0-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 7 west arrival reference; actual arrival unverified','data-guide-route7-east-arrival':''});
+     if(door)draw('circle',{cx:door.x-x+.5,cy:door.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original west Underground Path entrance; current access unverified','data-guide-route7-east-door':''});
+     if(walk?.length>1)drawReferencePath(walk,'Original compatible west boundary to Underground Path doorway; actual arrival and traversal unverified');
+     info.textContent='From Celadon, approach the southern Underground Path entrance. '+(walk?.length>1?'Original doorway approach shown.':door?'Entrance marked; exact walk unavailable.':'Exact underground entrance unavailable.')+' Actual arrival and access are unverified.';
+    }
+   }
+   const celadonEastReturnCue=activeGuide&&id===celadonId&&guideTargets?.celadonEastPlan?.release===release&&kantoCeladonEastReturnScope(region,release,directory,guideTargets);
+   if(celadonEastReturnCue){
+    const door=portalMarker(guideTargets.celadonEastPlan.entry),next=door&&kantoCeladonEastReturnWalk(s,door,guideTargets.celadonEastPlan.east);
+    if(door){
+     guidePresentation(true);
+     draw('circle',{cx:door.x-x+.5,cy:door.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Game Corner street arrival reference; actual arrival unverified','data-guide-celadon-east-entry':''});
+     if(next){drawReferencePath(next.walk,'Original Game Corner street to compatible east boundary approach; actual position, access and traversal unverified');draw('circle',{cx:59.5-x,cy:next.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 7 east boundary approach; actual access unverified','data-guide-celadon-east-boundary':''});}
+     info.textContent='From the original Game Corner street entrance, head east toward Route 7. '+(next?'Original east boundary approach shown.':'Exact compatible east boundary approach unavailable.')+' Actual arrival and travel are unverified.';
+    }
+   }
    const celadonCornerCue=activeGuide&&id===celadonId&&kantoCeladonCornerScope(region,release,directory,guideTargets);
    if(celadonCornerCue){
     guidePresentation(true);const p=guideTargets.celadonCornerPlan,arrival=p?.release===release&&Number.isInteger(p.z)&&p.z>=10&&p.z<30&&billBorderGrid(s,60,40)&&billBorderClear(s,59,p.z)?p:null,door=arrival&&p.door&&root.V5MapNpcCard?.guideWarpMarker?.(p.door,nativeMarkers),valid=door&&warpHitBox(door,s,directory.names,1)&&unconditionalGuideDoor(door),walk=valid?kantoCeladonCornerWalk(s,p.z,door):null;
@@ -3827,12 +4018,33 @@
     if(next){drawReferencePath(next.walk,'Original-map reference walk from the west tunnel exit to Celadon City; actual traversal and border crossing unverified');draw('circle',{cx:.5-x,cy:next.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Celadon west boundary approach; actual crossing unverified','data-guide-route7-west-departure':''});}
     info.textContent='Head west through Route 7 to Celadon City.'+(next?' Original tunnel exit and compatible west boundary approach shown; actual arrival and crossing unverified.':valid?' Original tunnel exit marked; exact west walking path unavailable.':' Exact original exit reference unavailable.');
    }
+   const route8EastReturnCue=activeGuide&&id===route8Id&&guideTargets?.route8EastPlan?.release===release&&kantoRoute8EastReturnScope(region,release,directory,guideTargets);
+   if(route8EastReturnCue){
+    const door=portalMarker(guideTargets.route8EastPlan.entry),next=door&&kantoRoute8EastReturnWalk(s,door,guideTargets.route8EastPlan.east);
+    if(door){
+     guidePresentation(true);
+     draw('circle',{cx:door.x-x+.5,cy:door.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original east underground exit reference; actual arrival unverified','data-guide-route8-east-return-entry':''});
+     if(next){drawReferencePath(next.walk,'Original underground exit to compatible Lavender border approach; actual arrival and traversal unverified');draw('circle',{cx:71.5-x,cy:next.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Lavender east boundary approach; actual access unverified','data-guide-route8-east-return-boundary':''});}
+     info.textContent='From the original east Underground Path doorway, head east toward Lavender Town. '+(next?'Original east boundary approach shown.':'Exact compatible east boundary approach unavailable.')+' Actual arrival and crossing are unverified.';
+    }
+   }
    const route8WestCue=activeGuide&&id===route8Id&&kantoRoute8WestScope(region,release,directory,guideTargets);
    if(route8WestCue){
     guidePresentation(true);const p=guideTargets.route8WestPlan,door=p?.release===release?root.V5MapNpcCard?.guideWarpMarker?.(p.door,nativeMarkers):null,valid=door&&warpHitBox(door,s,directory.names,1)&&unconditionalGuideDoor(door)&&Number.isInteger(p.z)&&p.z>=0&&p.z<20&&billBorderGrid(s,72,20)&&billBorderClear(s,71,p.z),walk=valid?kantoRoute8WestWalk(s,p.z,door):null;
     if(valid){draw('circle',{cx:71.5-x,cy:p.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Lavender east arrival reference; actual crossing unverified','data-guide-route8-east-arrival':''});draw('circle',{cx:door.x-x+.5,cy:door.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original east Underground Path entrance; current access unverified','data-guide-route8-west-door':''});}
     if(walk?.length>1)drawReferencePath(walk,'Original-map reference walk from east Route 8 to the Underground Path entrance; actual arrival and traversal unverified');
     info.textContent='Head west along Route 8 to the northwest Underground Path stair building, not the Saffron entrance.'+(walk?.length>1?' Original underground entrance approach shown; current arrival and traversal unverified.':valid?' Original underground entrance marked; exact walking approach unavailable.':' Exact original entrance and arrival reference unavailable.');
+   }
+   const lavenderTowerCue=activeGuide&&id===lavenderId&&guideTargets?.lavenderTowerPlan?.release===release&&kantoLavenderTowerScope(region,release,directory,guideTargets);
+   if(lavenderTowerCue){
+    const p=guideTargets.lavenderTowerPlan,door=portalMarker(p.door),valid=Number.isInteger(p.z)&&p.z>=0&&p.z<20&&billBorderGrid(s,24,20)&&billBorderClear(s,0,p.z),walk=valid&&door?kantoLavenderTowerWalk(s,p.z,door):null;
+    if(valid){
+     guidePresentation(true);
+     draw('circle',{cx:.5-x,cy:p.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Lavender west boundary reference; actual arrival unverified','data-guide-lavender-tower-arrival':''});
+     if(door)draw('circle',{cx:door.x-x+.5,cy:door.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Pokémon Tower entrance; current access unverified','data-guide-lavender-tower-door':''});
+     if(walk?.length>1)drawReferencePath(walk,'Original Lavender west boundary to Tower entrance; actual arrival and traversal unverified');
+     info.textContent='From Route 8, approach the original Pokémon Tower entrance. '+(walk?.length>1?'Original doorway approach shown.':door?'Entrance marked; exact walk unavailable.':'Exact Tower entrance unavailable.')+' Actual arrival and access are unverified.';
+    }
    }
    const lavenderWestCue=activeGuide&&id===lavenderId&&kantoLavenderWestScope(region,release,directory,guideTargets);
    if(lavenderWestCue){
@@ -4120,7 +4332,7 @@
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(orderedSkip){if(chainRoom?.openingUnavailable){guidePresentation(true);info.textContent=chainRoom.storyMessage;}else info.textContent=chainRoom?'The original reference walk is unavailable on this passage.':'Several passages share this floor. Start at the Guide entrance or use a reviewed staircase.';}
-   else if(arrival&&!hideoutCarControl&&!hideoutSelectedLanding&&!hideoutLiftReturnCue&&!hideoutPrefixCue&&!celadonTeaReturnCue&&!celadonCornerCue&&!route7WestCue&&!route8WestCue&&!lavenderWestCue&&!route10SouthCue&&!route10NorthCue&&!route9CutCue&&!ceruleanEastCue&&!route5NorthCue&&!route6NorthCue&&!journey?.kantoSurgeDeparture&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
+   else if(arrival&&!lavenderTowerCue&&!route8EastReturnCue&&!route7EastArrivalCue&&!celadonEastReturnCue&&!hideoutCornerReturn&&!hideoutCityReturn&&!hideoutB1Landing&&!hideoutCarControl&&!hideoutSelectedLanding&&!hideoutLiftReturnCue&&!hideoutPrefixCue&&!celadonTeaReturnCue&&!celadonCornerCue&&!route7WestCue&&!route8WestCue&&!lavenderWestCue&&!route10SouthCue&&!route10NorthCue&&!route9CutCue&&!ceruleanEastCue&&!route5NorthCue&&!route6NorthCue&&!journey?.kantoSurgeDeparture&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -4173,6 +4385,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={kantoHideoutScopeProof,kantoHideoutGuardProof,kantoHideoutGuardApproach,kantoHideoutAfterGuardsWalk,kantoHideoutLiftControl,kantoHideoutLiftLanding,planKantoHideoutLiftReturn,kantoHideoutLiftReturnProof,kantoHideoutKeyReturnWalk,kantoHideoutLiftDoors,planKantoHideoutPoster,kantoHideoutPosterProof,kantoHideoutPosterWalk,kantoCornerPosterProof,kantoCornerPosterWalk,planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planKantoLavenderTowerArrival,kantoLavenderTowerScope,kantoLavenderTowerDoor,kantoLavenderTowerWalk,planKantoRoute8EastReturn,kantoRoute8EastReturnScope,kantoRoute8EastCandidates,kantoRoute8EastReturnWalk,planKantoRoute7EastArrival,kantoRoute7EastArrivalScope,kantoRoute7EastArrivalWalk,planKantoCeladonEastReturn,kantoCeladonEastReturnScope,kantoCeladonEastCandidates,kantoCeladonEastReturnWalk,kantoHideoutB1Landing,kantoHideoutB1ExitPair,kantoHideoutB1ExitWalk,planKantoHideoutScopeDeparture,kantoHideoutScopeDepartureProof,kantoHideoutB4LiftDoors,kantoHideoutScopeReturnWalk,kantoHideoutScopeProof,kantoHideoutGuardProof,kantoHideoutGuardApproach,kantoHideoutAfterGuardsWalk,kantoHideoutLiftControl,kantoHideoutLiftLanding,planKantoHideoutLiftReturn,kantoHideoutLiftReturnProof,kantoHideoutKeyReturnWalk,kantoHideoutLiftDoors,planKantoHideoutPoster,kantoHideoutPosterProof,kantoHideoutPosterWalk,kantoCornerPosterProof,kantoCornerPosterWalk,planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
