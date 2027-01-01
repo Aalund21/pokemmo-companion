@@ -502,6 +502,13 @@ async function loadGuideTargets(region,area,signal){
   // After the explicit poster mark, retain the Game Corner room before
   // the separate original Lift Key reference on B4F.
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Rocket Game Corner'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:rocket-game-corner'&&goal===JSON.stringify([ref.routeId,'rooms','hideout-lift-key-scene'])&&originArea==='Celadon City'&&targets.originCanonicalArea===originArea&&priorKey===JSON.stringify(['kanto:celadon-city','npcs','interaction:kanto:celadon-city:game-corner-poster'])&&q.get('hasPrior')==='1'&&targets.prior&&['region','area','guide','goal','originArea','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k)))targets.kantoHideoutPosterDeparture=true;
+  // The manually completed Lift Key scene is an original B4F reference
+  // with a published floor discrepancy. Retain the reverse stairs, not a
+  // direct walk through the wall to Giovanni or an inferred lift transfer.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Rocket Game Corner'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:rocket-game-corner'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:rocket-game-corner:boss-giovanni-14'])&&priorKey===JSON.stringify([ref.routeId,'rooms','hideout-lift-key-scene'])&&q.get('hasPrior')==='1'&&targets.prior&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k)))targets.kantoHideoutLiftReturn=true;
+  // The original boss and newly spawned Scope are adjacent, distinct
+  // actions; exact current placement is not inferred from a victory.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Rocket Game Corner'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:rocket-game-corner'&&goal===JSON.stringify([ref.routeId,'rooms','hideout-scope'])&&priorKey===JSON.stringify([ref.routeId,'trainers','npc:kanto:rocket-game-corner:boss-giovanni-14'])&&q.get('hasPrior')==='1'&&targets.prior&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k)))targets.kantoHideoutScope=true;
   // The prior Jupiter checkpoint is stored under Eterna City, while its
   // reviewed original entrance room exists only in the separately named T.G.
   // Eterna Building reference. Preserve this exact prior for the subsequent
@@ -589,7 +596,10 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoHideoutPosterDeparture){
+  if(guideTargets?.kantoHideoutLiftReturn){
+   const hideout=await viewer.planKantoHideoutLiftReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(hideout)guideTargets={...guideTargets,portalJourney:hideout};
+  }else if(guideTargets?.kantoHideoutPosterDeparture){
    const hideout=await viewer.planKantoHideoutPoster({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(hideout)guideTargets={...guideTargets,portalJourney:hideout};
   }else if(guideTargets?.kantoCeladonGym||guideTargets?.kantoCeladonTeaAfterGym){
