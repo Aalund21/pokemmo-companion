@@ -22,6 +22,23 @@ function fixture(blocked=false){
  f.directory.names['8_2']='Lavender Town · Volunteer Pokémon house';f.directory.groups['Lavender Town'].push('8_2');f.sections['8_2']=room(12,9);
  f.sections['3_4'].markers.push(portal('w2',10,11,'8_2',[4,7]));for(let i=0;i<3;i++)f.sections['8_2'].markers.push(portal('w'+i,3+i,7,'3_4',[10,11]));
  f.sections['8_2'].markers.push(L.regionalMarkerAnnotation('BPRE','8_2',L.regionalActorRecords.find(r=>r.section==='8_2'&&r.key==='object0')));
+ f.directory.names['3_30']='Route 12';f.directory.groups['Route 12']=['3_30'];f.sections['3_30']=room(24,120);
+ f.directory.names['3_31']='Route 13';f.directory.groups['Route 13']=['3_31'];f.sections['3_31']=room(72,20);
+ f.directory.names['3_32']='Route 14';f.directory.groups['Route 14']=['3_32'];f.sections['3_32']=room(24,60);
+ f.directory.names['3_33']='Route 15';f.directory.groups['Route 15']=['3_33'];f.sections['3_33']=room(72,20);
+ f.directory.names['24_0']='Route 15 · West entrance 1F';f.directory.groups['Route 15'].push('24_0');f.sections['24_0']=room(14,14);
+ f.directory.names['3_7']='Fuchsia City';f.directory.groups['Fuchsia City']=['3_7'];f.sections['3_7']=room(48,40);
+ f.directory.names['11_3']='Fuchsia City · Gym';f.directory.groups['Fuchsia City'].push('11_3');f.sections['11_3']=room(15,23);f.sections['3_7'].markers.push(portal('w4',9,32,'11_3',[7,21]));
+ for(let i=0;i<3;i++)f.sections['11_3'].markers.push(portal('w'+i,6+i,21,'3_7',[9,32]));f.sections['11_3'].markers.push(L.regionalMarkerAnnotation('BPRE','11_3',L.regionalActorRecords.find(r=>r.section==='11_3'&&r.trainerId==='npc:kanto:fuchsia-city:gym-leader-koga')));
+
+ f.sections['3_33'].markers.push(portal('w0',9,11,'24_0',[1,6]),portal('w1',16,11,'24_0',[11,6]));
+ f.sections['24_0'].markers.push(portal('w0',1,6,'3_33',[9,11]),portal('w1',1,7,'3_33',[9,11]),portal('w2',11,6,'3_33',[16,11]),portal('w3',11,7,'3_33',[16,11]));
+
+ f.directory.names['23_0']='Route 12 · North entrance 1F';f.directory.groups['Route 12'].push('23_0');f.sections['23_0']=room(12,14);
+ f.sections['3_30'].markers.push(portal('w1',14,15,'23_0',[5,1]),portal('w2',15,15,'23_0',[6,1]),portal('w3',14,21,'23_0',[5,11]),L.regionalMarkerAnnotation('BPRE','3_30',L.regionalActorRecords.find(r=>r.section==='3_30'&&r.key==='object4')));
+ f.sections['23_0'].markers.push(portal('w0',5,1,'3_30',[14,15]),portal('w1',6,1,'3_30',[15,15]),portal('w2',5,11,'3_30',[14,21]),portal('w3',6,11,'3_30',[14,21]));
+
+
 
 
 
@@ -248,6 +265,28 @@ try{for(const width of [390,1280]){
   await m.getByText(/Speak to Mr. Fuji on 7F. Original conditional approach shown/).waitFor();a.equal(await m.locator('[data-guide-tower-fuji]').count(),1);a.equal(await path(m).count(),1);
   await page.locator('[data-playthrough-open-area="kanto:lavender-town"]').click();await page.getByText(/Next: Poké Flute/).waitFor();
   await m.getByText(/Receive the Poké Flute from Mr. Fuji in the Volunteer Pokémon House. Original house approach shown/).waitFor();a.equal(await m.locator('[data-guide-fuji-house-arrival]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Route 12/).waitFor();
+  await m.getByText(/After receiving the Poké Flute, leave Mr. Fuji’s house through the marked doorway. Original conditional exit approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Lavender Town',exact:true}).first().click();await m.getByText(/From the original house street doorway, head south toward Route 12. Original south boundary approach shown/).waitFor();a.equal(await m.locator('[data-guide-fuji-south-entry]').count(),1);a.equal(await m.locator('[data-guide-fuji-south-boundary]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-12"]').click();await page.getByText(/Next: Clear Route 12 Snorlax/).waitFor();
+  await m.getByText(/From the north, enter the marked Route 12 gate. Original gate approach shown/).waitFor();a.equal(await m.locator('[data-guide-route12-north]').count(),1);a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:/^(Open |Next guide (stair|exit): )Route 12 · North entrance 1F$/}).first().click();await m.getByText(/Cross the original gate to the marked southern doorway. Original gate passage shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:/^Next guide stair: Route 12$/}).click();await m.getByText(/Continue south to the Route 12 Snorlax. Original encounter approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Route 13/).waitFor();
+  await m.getByText(/After resolving the Route 12 Snorlax obstruction, continue south toward Route 13. Original conditional south boundary approach shown/).waitFor();
+  a.equal(await m.locator('[data-guide-route12-cleared-origin]').count(),1);a.equal(await m.locator('[data-guide-route12-south-boundary]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-13"]').click();await page.getByText(/Next: Go to Route 14/).waitFor();
+  await m.getByText(/From the original Route 12 connection, continue across Route 13 toward its west boundary to Route 14. Original coastal boundary approach shown/).waitFor();
+  a.equal(await m.locator('[data-guide-route13-north]').count(),1);a.equal(await m.locator('[data-guide-route13-west]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-14"]').click();await page.getByText(/Next: Go to Route 15/).waitFor();
+  await m.getByText(/From the original Route 13 east-side connection, continue toward the lower west road to Route 15. Original lower road approach shown/).waitFor();a.equal(await m.locator('[data-guide-route14-east]').count(),1);a.equal(await m.locator('[data-guide-route14-west]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-15"]').click();await page.getByText(/Next: Go to Fuchsia City/).waitFor();
+  await m.getByText(/From the east, enter the marked Route 15 gate. Original gate approach shown/).waitFor();a.equal(await m.locator('[data-guide-route15-east]').count(),1);a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Route 15 · West entrance 1F',exact:true}).click();await m.getByText(/Cross the original gate to the marked western doorway. Original gate passage shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Route 15',exact:true}).click();await m.getByText(/Continue west from the original gate exit toward Fuchsia City. Original town boundary approach shown/).waitFor();a.equal(await m.locator('[data-guide-route15-west]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:fuchsia-city"]').click();await page.getByText(/Next: .*Koga/).waitFor();
+  await m.getByText(/From the original Route 15 connection, approach Fuchsia Gym. Original gym doorway approach shown/).waitFor();a.equal(await m.locator('[data-guide-fuchsia-east]').count(),1);a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Fuchsia City · Gym',exact:true}).click();await m.getByText(/In the original Fuchsia Gym, use the written invisible-wall puzzle directions to reach Koga/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
   f=fixture(false);f.sections['1_44'].markers.find(m=>m.key==='w1').arrival[0]=10;
   const partialHideoutURL=new URL('/unova-local-review.html',origin);partialHideoutURL.search=hideoutQuery;
   await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,partialHideoutURL.href);const partialHideout=page.frameLocator('iframe');
