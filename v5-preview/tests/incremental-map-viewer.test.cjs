@@ -1016,7 +1016,7 @@ test('Rock Tunnel crossing distinguishes repeated floors by exact clicked recipr
   const m=rooms[section].markers.find(m=>m.key===key),before={...m};Object.assign(m,patch);
   assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);Object.assign(m,before);for(const k of Object.keys(patch))if(!(k in before))delete m[k];
  }
- const old=rooms['1_82'].walkGrid;rooms['1_82'].walkGrid=Buffer.alloc(4096).toString('base64');assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);rooms['1_82'].walkGrid=old;
+ const old=rooms['1_82'].walkGrid;rooms['1_82'].walkGrid=Buffer.alloc(4096).toString('base64');const partial=(await V.verifyGuideExitTargets(args)).portalJourney;assert(partial?.partial);assert.deepEqual(partial.rooms.map(r=>r.walkSupported),[true,false,true,false,true]);assert.equal(partial.rooms[1].storyPortalCue,true);assert.equal(partial.rooms[3].storyPortalCue,true);delete rooms['1_82'].walkGrid;assert.deepEqual((await V.verifyGuideExitTargets(args)).portalJourney.rooms.map(r=>r.walkSupported),[true,false,true,false,true]);rooms['1_82'].walkGrid=old;
  rooms['1_81'].markers.push({...rooms['1_81'].markers[0]});assert.equal((await V.verifyGuideExitTargets(args)).portalJourney,undefined);rooms['1_81'].markers.pop();
 });
 

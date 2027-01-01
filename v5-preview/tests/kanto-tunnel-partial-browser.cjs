@@ -4,10 +4,15 @@ const L=require('../beta-map-content-links.cjs');
 const password='synthetic-tunnel-partial',server=createServer({password});
 function fixture(blocked=false){
  const f=F.fixture(),room=(w,h)=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers:[]});
- Object.assign(f.directory.names,{'1_31':'Underground Path · North–south tunnel','1_32':'Underground Path · South entrance','3_24':'Route 6','3_5':'Vermilion City','1_4':'S.S. Anne · Exterior','1_5':'S.S. Anne · 1F corridor','1_6':'S.S. Anne · 2F corridor','1_11':'S.S. Anne · Captain’s office','9_6':'Vermilion City · Gym'});
- f.directory.groups['Underground Path']=['1_30','1_31','1_32'];f.directory.groups['Route 6']=['3_24'];f.directory.groups['Vermilion City']=['3_5','9_6'];f.directory.groups['S.S. Anne']=['1_4','1_5','1_6','1_11'];
- Object.assign(f.sections,{'1_31':room(12,64),'1_32':room(15,10),'3_24':room(24,40),'3_5':room(48,40),'1_4':room(48,20),'1_5':room(32,24),'1_6':room(34,20),'1_11':room(10,10),'9_6':room(12,20)});
+ Object.assign(f.directory.names,{'1_31':'Underground Path · North–south tunnel','1_32':'Underground Path · South entrance','3_24':'Route 6','3_5':'Vermilion City','1_4':'S.S. Anne · Exterior','1_5':'S.S. Anne · 1F corridor','1_6':'S.S. Anne · 2F corridor','1_11':'S.S. Anne · Captain’s office','9_6':'Vermilion City · Gym','3_27':'Route 9','3_28':'Route 10','1_81':'Rock Tunnel · 1F','1_82':'Rock Tunnel · B1F','3_4':'Lavender Town','3_26':'Route 8'});
+ f.directory.groups['Underground Path']=['1_30','1_31','1_32'];f.directory.groups['Route 6']=['3_24'];f.directory.groups['Route 9']=['3_27'];f.directory.groups['Route 10']=['3_28'];f.directory.groups['Rock Tunnel']=['1_81','1_82'];f.directory.groups['Lavender Town']=['3_4'];f.directory.groups['Route 8']=['3_26'];f.directory.groups['Vermilion City']=['3_5','9_6'];f.directory.groups['S.S. Anne']=['1_4','1_5','1_6','1_11'];
+ Object.assign(f.sections,{'1_31':room(12,64),'1_32':room(15,10),'3_24':room(24,40),'3_5':room(48,40),'1_4':room(48,20),'1_5':room(32,24),'1_6':room(34,20),'1_11':room(10,10),'9_6':room(12,20),'3_27':room(72,20),'3_28':room(24,80),'1_81':room(48,40),'1_82':room(48,40),'3_4':room(24,20),'3_26':room(72,20)});
+ f.sections['3_27'].markers.push({type:'object',key:'object9',graphics:95,role:'Cut tree',script:'unresolved',x:2,z:8});
+ f.sections['3_28'].markers.push({type:'warp',key:'w0',status:'linked',x:8,z:19,target:'1_81',arrival:[17,2]},{type:'warp',key:'w1',status:'linked',x:8,z:57,target:'1_81',arrival:[18,37]});
+ f.sections['1_81'].markers.push({type:'warp',key:'w0',status:'linked',x:17,z:2,target:'3_28',arrival:[8,19]},{type:'warp',key:'w5',status:'linked',x:18,z:37,target:'3_28',arrival:[8,57]});
  const portal=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,reciprocal:true});
+ for(const [from,to,l,r] of [['1_81','1_82',['w1',45,2],['w0',38,28]],['1_82','1_81',['w1',33,3],['w2',4,2]],['1_81','1_82',['w3',20,13],['w2',27,12]],['1_82','1_81',['w3',2,3],['w4',45,21]]]){f.sections[from].markers.push(portal(...l,to,r.slice(1)));f.sections[to].markers.push(portal(...r,from,l.slice(1)));}
+ if(blocked)delete f.sections['1_82'].walkGrid;
  for(const [from,to,l,r] of [['1_30','1_31',['w3',7,4],['w0',4,3]],['1_31','1_32',['w1',3,60],['w3',7,4]],['1_32','3_24',['w1',6,8],['w0',19,13]]]){
   f.sections[from].markers.push(portal(...l,to,r.slice(1)));f.sections[to].markers.push(portal(...r,from,l.slice(1)));
  }
@@ -87,6 +92,41 @@ try{for(const width of [390,1280]){
   const gymQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(gymQuery.get('arrivalChain'),'ship-return');
   await m.getByText(/Original tree approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-ship-gym-tree]').count(),1);a.equal(await m.locator('[data-guide-ship-gym-arrival]').count(),1);
   await m.getByRole('button',{name:'Open Vermilion City · Gym',exact:true}).click();await m.getByText(/Solve the Gym’s two-switch trash-can puzzle/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Route 6/).waitFor();
+  await m.getByText(/After defeating Lt. Surge, leave by the marked Gym doorway/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
+  const doors=m.getByRole('button',{name:'Open Vermilion City',exact:true});a.equal(await doors.count(),3);await doors.first().click();await m.getByText(/Use Cut again if the tree is present/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-surge-return-tree]').count(),1);a.equal(await m.locator('[data-guide-surge-return-north]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-6"]').click();await page.getByText(/Next: Go to Underground Route 5-6/).waitFor();
+  const northQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(northQuery.get('arrivalChain'),'surge-north');
+  await m.getByText(/Head north toward the Route 6 underground entrance/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route6-north-arrival]').count(),1);a.equal(await m.locator('[data-guide-route6-north-door]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:underground-route-5-6"]').click();await page.getByText(/Next: Go to Route 5/).waitFor();
+  await m.getByText(/Passage 1 of 3/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Underground Path · North–south tunnel',exact:true}).click();await m.getByText(/Exact walking path on this floor is unavailable/).waitFor();a.equal(await path(m).count(),0);
+  await m.getByRole('button',{name:'Next guide stair: Underground Path · North entrance',exact:true}).click();await m.getByText(/Passage 3 of 3/).waitFor();a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-5"]').click();await page.getByText(/Next: Go to Cerulean City/).waitFor();
+  await m.getByText(/Head north through Route 5 to Cerulean City/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route5-north-arrival]').count(),1);a.equal(await m.locator('[data-guide-route5-north-departure]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:cerulean-city"]').click();await page.getByText(/Next: Go to Route 9/).waitFor();
+  const eastQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(eastQuery.get('arrivalChain'),'route5-return');a.equal(eastQuery.get('hasPrior'),'1');a.equal(eastQuery.has('fromGoal'),false);
+  await m.getByText(/Original south-to-east approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-cerulean-east-arrival]').count(),1);a.equal(await m.locator('[data-guide-cerulean-east-departure]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-9"]').click();await page.getByText(/Next: Go to Route 10/).waitFor();
+  const route9Query=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(route9Query.get('arrivalChain'),'cerulean-east');
+  await m.getByText(/Original tree approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route9-cut-tree]').count(),1);a.equal(await m.locator('[data-guide-route9-east-boundary]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-10"]').click();await page.getByText(/Next: Go to Rock Tunnel/).waitFor();
+  const route10Query=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(route10Query.get('arrivalChain'),'route9-east');
+  await m.getByText(/Original north-mouth approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route10-west-arrival]').count(),1);a.equal(await m.locator('[data-guide-route10-north-mouth]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:rock-tunnel"]').click();
+  await m.getByText(/Passage 1 of 5/).waitFor();a.equal(await path(m).count(),1);
+  for(const [i,section] of [[2,'Rock Tunnel · B1F'],[3,'Rock Tunnel · 1F'],[4,'Rock Tunnel · B1F'],[5,'Rock Tunnel · 1F']]){
+   await m.getByRole('button',{name:'Next guide stair: '+section,exact:true}).click();
+   if(i%2===0){await m.getByText(/Exact walking path on this floor is unavailable/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);}else{await m.getByText(new RegExp('Passage '+i+' of 5')).waitFor();a.equal(await path(m).count(),1);}
+  }
+  await m.getByRole('button',{name:'Next guide exit: Route 10',exact:true}).click();await m.getByRole('heading',{name:'Route 10 · 3_28'}).waitFor();a.equal(await path(m).count(),0);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Route 10/).waitFor();
+  await page.locator('[data-playthrough-open-area="kanto:route-10"]').click();await page.getByText(/Next: Go to Lavender Town/).waitFor();
+  const southQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(southQuery.get('arrivalChain'),'rock-south');
+  await m.getByText(/Original southern exit and compatible south-boundary approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route10-south-arrival]').count(),1);a.equal(await m.locator('[data-guide-route10-south-departure]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:lavender-town"]').click();await page.getByText(/Next: Go to Route 8/).waitFor();
+  const westQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(westQuery.get('arrivalChain'),'rock-lavender');
+  await m.getByText(/Original north-to-west approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-lavender-north-arrival]').count(),1);a.equal(await m.locator('[data-guide-lavender-west-departure]').count(),1);
   // Checkpoint is not a certified route through the gate. Missing exterior
   // terrain preserves the next reviewed door, not a false walking line.
   f=fixture(false);delete f.sections['1_4'].walkGrid;const shipURL=new URL('/unova-local-review.html',origin);shipURL.search=shipQuery;

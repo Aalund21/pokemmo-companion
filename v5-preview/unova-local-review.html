@@ -374,6 +374,52 @@ async function loadGuideTargets(region,area,signal){
     }}
    }catch{/* Exact entrance reference unavailable; no inferred border path. */}
   }
+  // Preserve the selected southern road approach into Lavender, then the
+  // original west road toward Route 8; no automatic crossing is inferred.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Lavender Town'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:lavender-town'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-8'])&&q.get('arrivalFrom')==='Route 10'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-10','exits','handoff:kanto:lavender-town'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='rock-lavender'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Rock Tunnel'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const source=await readHostedCatalog(response);if(source.region===region&&source.area==='Rock Tunnel'&&source.routeId==='kanto:rock-tunnel'){const rockPrior=card.guideObjectiveDescriptor(source,JSON.stringify([source.routeId,'exits','kanto-rock-tunnel-cross']));if(rockPrior)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-8',section:'3_4'},prior:null,hasPrior:false,rockPrior,kantoLavenderWest:true};}}}catch{/* Exact road arrival proof unavailable. */}
+  }
+  // Latest confirmed original Rock Tunnel crossing requests the exact
+  // southern mouth reference, never the northern Pokémon Center entry.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 10'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-10'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:lavender-town'])&&q.get('arrivalFrom')==='Rock Tunnel'&&q.get('arrivalGoal')===JSON.stringify(['kanto:rock-tunnel','exits','kanto-rock-tunnel-cross'])&&q.get('arrivalChain')==='rock-south'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','arrivalChain'].every(k=>q.getAll(k).length===1)&&q.getAll('hasPrior').length<=1&&(!q.has('hasPrior')||q.get('hasPrior')==='1')&&!['navigationArrival','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Rock Tunnel'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const source=await readHostedCatalog(response);if(source.region===region&&source.area==='Rock Tunnel'&&source.routeId==='kanto:rock-tunnel'){const rockPrior=card.guideObjectiveDescriptor(source,q.get('arrivalGoal'));if(rockPrior)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:lavender-town',section:'3_28'},prior:null,hasPrior:q.get('hasPrior')==='1',rockPrior,kantoRoute10South:true};}}}catch{/* Exact southern cave proof unavailable. */}
+  }
+  // Selected advisory Route 10 retains the compatible west border and
+  // original north Rock Tunnel mouth, never the distinct southern mouth.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 10'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-10'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:rock-tunnel'])&&q.get('arrivalFrom')==='Route 9'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-9','exits','handoff:kanto:route-10'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='route9-east'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Underground Route 5-6'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const source=await readHostedCatalog(response);if(source.region===region&&source.area==='Underground Route 5-6'&&source.routeId==='kanto:underground-route-5-6'){const route5Prior=card.guideObjectiveDescriptor(source,JSON.stringify([source.routeId,'exits','handoff:kanto:route-5']));if(route5Prior)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:rock-tunnel',section:'3_28'},prior:null,hasPrior:false,route5Prior,kantoRoute10North:true};}}}catch{/* No original chained origin, no inferred arrival. */}
+  }
+  // Selected advisory Route 9 brings the original east-boundary approach
+  // to the actual Route 9 Cut tree; no automatic clearance or travel.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 9'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-9'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-10'])&&q.get('arrivalFrom')==='Cerulean City'&&q.get('arrivalGoal')===JSON.stringify(['kanto:cerulean-city','exits','handoff:kanto:route-9'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='cerulean-east'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Underground Route 5-6'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const source=await readHostedCatalog(response);if(source.region===region&&source.area==='Underground Route 5-6'&&source.routeId==='kanto:underground-route-5-6'){const route5Prior=card.guideObjectiveDescriptor(source,JSON.stringify([source.routeId,'exits','handoff:kanto:route-5']));if(route5Prior)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-10',section:'3_27'},prior:null,hasPrior:false,route5Prior,kantoRoute9Cut:true};}}}catch{/* No inferred arrival without original reference. */}
+  }
+  // Only the selected north tunnel→Route 5→Cerulean return can request
+  // this Cut-gated east road approach. Older Misty/Rocket marks remain saved.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Cerulean City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:cerulean-city'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-9'])&&q.get('arrivalFrom')==='Route 5'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-5','exits','handoff:kanto:cerulean-city'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='route5-return'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&q.getAll('hasPrior').length<=1&&(!q.has('hasPrior')||q.get('hasPrior')==='1')&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Underground Route 5-6'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const source=await readHostedCatalog(response);if(source.region===region&&source.area==='Underground Route 5-6'&&source.routeId==='kanto:underground-route-5-6'){const route5Prior=card.guideObjectiveDescriptor(source,JSON.stringify([source.routeId,'exits','handoff:kanto:route-5']));if(route5Prior)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-9',section:'3_3'},prior:null,hasPrior:q.get('hasPrior')==='1',route5Prior,kantoCeruleanEast:true};}}}catch{/* No inferred arrival if exact original tunnel reference unavailable. */}
+  }
+  // Retain the explicitly selected north tunnel exit when the Guide
+  // returns to Route 5. The Cerulean road is a boundary, not a warp.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 5'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-5'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:cerulean-city'])&&q.get('arrivalFrom')==='Underground Route 5-6'&&q.get('arrivalGoal')===JSON.stringify(['kanto:underground-route-5-6','exits','handoff:kanto:route-5'])&&['region','area','guide','goal','arrivalFrom','arrivalGoal'].every(k=>q.getAll(k).length===1)&&q.getAll('navigationArrival').length<=1&&(!q.has('navigationArrival')||q.get('navigationArrival')==='1')&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Underground Route 5-6'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const source=await readHostedCatalog(response);if(source.region===region&&source.area==='Underground Route 5-6'&&source.routeId==='kanto:underground-route-5-6'){const route5Prior=card.guideObjectiveDescriptor(source,q.get('arrivalGoal'));if(route5Prior)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:cerulean-city',section:'3_23'},prior:null,hasPrior:false,route5Prior,kantoRoute5North:true};}}}catch{/* No original exit proof; do not infer arrival. */}
+  }
+  // The explicit post-Surge selection retains the matching original south
+  // border reference and exact south tunnel entrance, not observed travel.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 6'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-6'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:underground-route-5-6'])&&q.get('arrivalFrom')==='Vermilion City'&&q.get('arrivalGoal')===JSON.stringify(['kanto:vermilion-city','exits','handoff:kanto:route-6'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='surge-north'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{
+    const rows=await Promise.all(['Vermilion City','Underground Route 5-6'].map(async name=>{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:name}),{credentials:'same-origin',redirect:'error',signal});return response.ok?readHostedCatalog(response):null}));
+    const [city,tunnel]=rows;
+    if(city?.region===region&&city.area==='Vermilion City'&&city.routeId==='kanto:vermilion-city'&&tunnel?.region===region&&tunnel.area==='Underground Route 5-6'&&tunnel.routeId==='kanto:underground-route-5-6'){
+     const surgePrior=card.guideObjectiveDescriptor(city,JSON.stringify([city.routeId,'trainers','npc:kanto:vermilion-city:gym-leader-lt-surge'])),route6Prior=card.guideObjectiveDescriptor(tunnel,JSON.stringify([tunnel.routeId,'exits','handoff:kanto:route-6']));
+     if(surgePrior&&route6Prior)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:underground-route-5-6',section:'3_24'},prior:null,hasPrior:false,surgePrior,route6Prior,kantoRoute6North:true};
+    }
+   }catch{/* No inferred arrival if exact original references unavailable. */}
+  }
+  // After the confirmed Surge battle, preserve the prior Gym room.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Vermilion City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:vermilion-city'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-6'])&&priorKey===JSON.stringify([ref.routeId,'trainers','npc:kanto:vermilion-city:gym-leader-lt-surge'])&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const prior=card.guideObjectiveDescriptor(ref,priorKey);if(prior)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-6',section:'3_5'},prior,hasPrior:true,kantoSurgeDeparture:true};
+  }
   // The selected Route 6 continuation can show the original dock approach,
   // not a direct ship warp. Independently load both reviewed reciprocal pairs.
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Vermilion City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:vermilion-city'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:s-s-anne'])&&q.get('arrivalFrom')==='Route 6'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-6','exits','handoff:kanto:vermilion-city'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='route6-tunnel'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
@@ -508,7 +554,31 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoShipGym){
+  if(guideTargets?.kantoLavenderWest){
+   const west=await viewer.planKantoLavenderWest({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(west)guideTargets={...guideTargets,lavenderWestPlan:west};
+  }else if(guideTargets?.kantoRoute10South){
+   const south=await viewer.planKantoRoute10South({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(south)guideTargets={...guideTargets,route10SouthPlan:south};
+  }else if(guideTargets?.kantoRoute10North){
+   const north=await viewer.planKantoRoute10North({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(north)guideTargets={...guideTargets,route10NorthPlan:north};
+  }else if(guideTargets?.kantoRoute9Cut){
+   const cut=await viewer.planKantoRoute9Cut({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(cut)guideTargets={...guideTargets,route9CutPlan:cut};
+  }else if(guideTargets?.kantoCeruleanEast){
+   const east=await viewer.planKantoCeruleanEast({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(east)guideTargets={...guideTargets,ceruleanEastPlan:east};
+  }else if(guideTargets?.kantoRoute5North){
+   const north=await viewer.planKantoRoute5North({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(north)guideTargets={...guideTargets,route5NorthPlan:north};
+  }else if(guideTargets?.kantoRoute6North){
+   const north=await viewer.planKantoRoute6North({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(north)guideTargets={...guideTargets,route6NorthPlan:north};
+  }else if(guideTargets?.kantoSurgeDeparture){
+   const departure=await viewer.planKantoSurgeDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(departure)guideTargets={...guideTargets,portalJourney:departure};
+  }else if(guideTargets?.kantoShipGym){
    const gym=await viewer.planKantoShipGym({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(gym)guideTargets={...guideTargets,portalJourney:gym};
   }else if(guideTargets?.kantoVermilionTicket){
@@ -547,7 +617,7 @@ async function openSelectiveRegion(name,target=null){
    const portalJourney=await viewer.planRegionalNavigationArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
-  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!guideTargets.kantoBillDeparture&&!guideTargets.kantoBillReturn&&!guideTargets.kantoBillCerulean&&!guideTargets.kantoCeruleanSouth&&!guideTargets.kantoRoute5Approach&&!guideTargets.kantoRoute6Departure&&!guideTargets.kantoVermilionTicket&&!guideTargets.kantoShipGym&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
+  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!guideTargets.kantoBillDeparture&&!guideTargets.kantoBillReturn&&!guideTargets.kantoBillCerulean&&!guideTargets.kantoCeruleanSouth&&!guideTargets.kantoRoute5Approach&&!guideTargets.kantoRoute6Departure&&!guideTargets.kantoVermilionTicket&&!guideTargets.kantoShipGym&&!guideTargets.kantoSurgeDeparture&&!guideTargets.kantoRoute6North&&!guideTargets.kantoRoute5North&&!guideTargets.kantoCeruleanEast&&!guideTargets.kantoRoute9Cut&&!guideTargets.kantoRoute10North&&!guideTargets.kantoRoute10South&&!guideTargets.kantoLavenderWest&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
    const portalJourney=await viewer.planGuideDoorwayApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
