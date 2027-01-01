@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),test=require('node:test'),V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),D=require('../v5-map-crossing-reference-data.js'),C=require('../v5-challenge.js'),R=require('./regional-room-appearance-fixtures.cjs');
 const release='a'.repeat(64),refs=D.hoennOpeningBoundaryRefs;
-function goal(d){const id='handoff:hoenn:'+d.exitName.toLowerCase().replace(/ /g,'-');return Q.guideObjectiveDescriptor(R.read(d.area,'Hoenn'),JSON.stringify([d.routeId,'exits',id]))}
+function goal(d){const id=d.goalId||'handoff:hoenn:'+d.exitName.toLowerCase().replace(/ /g,'-');return Q.guideObjectiveDescriptor(R.read(d.area,'Hoenn'),JSON.stringify([d.routeId,'exits',id]))}
 function opts(d,sections,directory,extra={}){return {client:{section:async(_,id)=>({section:sections[id]})},region:'BPEE',release,directory,targets:{goal:goal(d),hasPrior:false,...extra}}}
 function synthetic(){
  const directory={unit:1,names:{},groups:{}},sections={};
@@ -13,7 +13,7 @@ function synthetic(){
  return {sections,directory};
 }
 test('early Hoenn land handoffs use exact map-only boundary references, never linked native portals',async()=>{
- const {sections,directory}=synthetic();assert.equal(Object.keys(refs).length,40);
+ const {sections,directory}=synthetic();assert.equal(Object.keys(refs).length,59);
  for(const [key,d] of Object.entries(refs)){
   const g=goal(d);assert.equal(g.kind,'boundary-reference',key);assert.equal(g.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(g,d.section,sections[d.section].markers),null);
   assert.equal(V.warpHitBox(sections[d.section].markers.find(m=>m.key===d.goal.key),sections[d.section],directory.names,1),null);
@@ -28,11 +28,11 @@ test('early Hoenn land handoffs use exact map-only boundary references, never li
 });
 test('approved Hoenn source first roads retain mismatched border candidates without fabricated walking, and Route 102 has a 65-point local approach',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
  const p=require(process.env.HOENN_OPENING_METADATA).regions.BPEE,sections=p.sections,directory={unit:1,names:p.names,groups:p.groups};
- for(const [key,d] of Object.entries(refs)){const plan=await V.planHoennOpeningBoundary(opts(d,sections,directory));assert.ok(plan,key);assert.equal(plan.compatible,!['0_9>0_16','0_16>0_9','0_16>0_10','0_10>0_16'].includes(d.section+'>'+d.target),key);assert.equal(plan.walk,null)}
+ for(const [key,d] of Object.entries(refs)){const plan=await V.planHoennOpeningBoundary(opts(d,sections,directory));assert.ok(plan,key);assert.equal(plan.compatible,!['0_9>0_16','0_16>0_9','0_16>0_10','0_10>0_16','0_36>0_37','0_37>0_36'].includes(d.section+'>'+d.target),key);assert.equal(plan.walk,null)}
  const d=refs['hoenn:route-102|handoff:hoenn:petalburg-city'],plan=await V.planHoennOpeningBoundary(opts(d,sections,directory,{navigationArrival:'Oldale Town'}));assert.deepEqual(plan.arrival,[49,11]);assert.deepEqual(plan.exit,[0,6]);assert.equal(plan.walk.length,65);
  const o=refs['hoenn:oldale-town|handoff:hoenn:route-103'],opening=await V.planHoennOpeningBoundary(opts(o,sections,directory,{navigationArrival:'Route 101'}));assert.deepEqual(opening.arrival,[9,19]);assert.equal(opening.walk,null);
- const routes=['littleroot-town','route-101','oldale-town','route-103','route-102','petalburg-city','route-104','rustboro-city','route-116','dewford-town','route-106','route-109','slateport-city','route-110','mauville-city','route-111','route-112','route-113','fallarbor-town','route-114','route-115','route-117','verdanturf-town'].map(n=>require('../routes/hoenn-'+n+'.json'));
- for(const d of Object.values(refs)){const r=routes.find(r=>r.id===d.routeId),dest=routes.find(r=>r.name===d.exitName),key=C.guideMapStepKey(r,{handoff:dest,advisoryHandoff:r.connections.find(c=>c.name===dest.name)?.requires===null,scriptedHandoff:d.selectedRun===0?'hoenn-route112-north':d.selectedRun===1?'hoenn-route111-south':undefined});assert.ok(key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},r,dest,key,1)?.navigationOnly,true);}
+ const routes=['littleroot-town','route-101','oldale-town','route-103','route-102','petalburg-city','route-104','rustboro-city','route-116','dewford-town','route-106','route-109','slateport-city','route-110','mauville-city','route-111','route-112','route-113','fallarbor-town','route-114','route-115','route-117','verdanturf-town','lavaridge-town','route-118','route-119','fortree-city','route-120','route-121','lilycove-city','route-122'].map(n=>require('../routes/hoenn-'+n+'.json'));
+ for(const d of Object.values(refs)){const r=routes.find(r=>r.id===d.routeId),dest=routes.find(r=>r.name===d.exitName),key=C.guideMapStepKey(r,{handoff:dest,advisoryHandoff:r.connections.find(c=>c.name===dest.name)?.requires===null||d.section==='0_18'&&d.target==='0_25'||d.section==='0_36'&&d.target==='0_37'||d.section==='0_37'&&d.target==='0_36'||d.section==='0_27'&&d.target==='0_12',scriptedHandoff:d.goalId==='handoff:hoenn:route-111-south'?'hoenn-route112-south':d.section==='0_27'&&d.target==='0_12'?'hoenn-jagged-lavaridge':d.selectedRun===0?'hoenn-route112-north':d.selectedRun===1?'hoenn-route111-south':undefined});assert.ok(key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},r,dest,key,1)?.navigationOnly,d.section==='0_25'&&d.target==='0_18'?undefined:true);}
 });
 
 test('approved Hoenn selected arrives at Birch’s bag and first rival, then original laboratory and first Norman dialogue; no dynamic actor or Gym puzzle walk',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
@@ -181,4 +181,98 @@ test('Fiery Path selects southern and northern junctions explicitly, keeping the
   const r=require('../routes/hoenn-'+from+'.json'),t=require('../routes/hoenn-'+to+'.json');assert.equal(C.guideMapStepKey(r,{handoff:t}),null);assert.equal(C.guideMapStepKey(r,{handoff:t,scriptedHandoff:'wrong'}),null);assert.equal(C.guideMapStepKey(r,{handoff:t,scriptedHandoff:phase}),JSON.stringify([r.id,'exits','handoff:'+t.id]));
  }
  d.sections['24_14'].markers.find(m=>m.key==='w1').arrival=[11,36];assert.equal(await path(out,cross,null),null);assert.equal(await path(entry,null,'Route 111'),null);
+});
+
+test('Meteor Falls Cozmo source doorway and southern Route 115 exit stay distinct; cable station is an actual transport objective',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
+ const L=require('../beta-map-content-links.cjs'),d=structuredClone(require(process.env.HOENN_OPENING_METADATA).regions.BPEE),directory={unit:1,names:d.names,groups:d.groups};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>L.regionalMarkerAnnotation('BPEE',id,m));
+ const options={region:'BPEE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker},q=(area,kind,id)=>{const r=R.read(area,'Hoenn');return Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,kind,id]))};
+ const entry=q('Route 114','exits','handoff:hoenn:meteor-falls'),cozmo=q('Meteor Falls','npcs','interaction:hoenn:meteor-falls:cozmo-rescue'),out=q('Meteor Falls','exits','handoff:hoenn:route-115'),south=q('Route 115','exits','handoff:hoenn:rustboro-city'),cable=q('Route 112','npcs','interaction:hoenn:route-112:cable-car-attendant');
+ const plan=(goal,prior,nav)=>V.planHoennMeteorStory({...options,targets:{goal,prior,hasPrior:!!prior,navigationArrival:nav,exitRelease:release}});
+ const a=await plan(entry,null,'Fallarbor Town');assert.deepEqual(a.rooms.map(r=>r.section),['0_29','24_0']);assert.equal(a.rooms[0].exit.key,'w0');assert.deepEqual(a.hoennInteriorArrival.arrival,[39,7]);assert.equal(a.hoennInteriorArrival.walk,null);
+ const b=await plan(cozmo,null,'Route 114');assert.deepEqual(b.arrival,[27,18]);assert.equal(b.walk,null);
+ const c=await plan(out,cozmo,null);assert.deepEqual(c.rooms.map(r=>r.section),['24_0','0_30']);assert.equal(c.rooms[0].exit.key,'w1');assert.equal(c.rooms[0].walkSupported,false);assert.equal(await plan(out,null,null),null);
+ const e=await V.planHoennOpeningBoundary({...options,targets:{goal:south,hasPrior:false,navigationArrival:'Meteor Falls'}});assert.deepEqual(e.arrival,[27,37]);assert.equal(e.walk,null);
+ const f=await V.planHoennCableApproach({...options,targets:{goal:cable,hasPrior:false,navigationArrival:'Route 111'}});assert.deepEqual(f.rooms.map(r=>r.section),['0_27','19_0']);assert.equal(f.rooms[0].exit.key,'w0');assert.deepEqual(f.hoennInteriorArrival.arrival,[39,46]);assert.equal(f.hoennInteriorArrival.walk,null);assert.equal(f.rooms[1].storyDestinationMarker.key,'object0');
+ d.sections['24_0'].markers.find(m=>m.key==='w1').arrival=[8,63];assert.equal(await plan(out,cozmo,null),null);
+});
+
+test('Later Rusturf Strength uses distinct east and west entrances; selected cable transfer starts at the upper station and descends Jagged Pass separately',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
+ const L=require('../beta-map-content-links.cjs'),d=structuredClone(require(process.env.HOENN_OPENING_METADATA).regions.BPEE),directory={unit:1,names:d.names,groups:d.groups};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>L.regionalMarkerAnnotation('BPEE',id,m));
+ const options={region:'BPEE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,roomMatcher:Q.guideRoomMatch,appearance:Q.guideRoomAppearance,alternate:Q.guideRoomAlternateAppearance},q=(area,kind,id)=>{const r=R.read(area,'Hoenn');return Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,kind,id]))};
+ const gift=q('Rusturf Tunnel','items','strength'),east=q('Rusturf Tunnel','exits','handoff:hoenn:verdanturf-town'),west=q('Rusturf Tunnel','exits','handoff:hoenn:route-116'),town=q('Verdanturf Town','exits','handoff:hoenn:route-117'),first=q('Mt. Chimney','rooms','chimney-grunts-scene'),meteor=q('Mt. Chimney','rooms','chimney-meteorite'),descent=q('Mt. Chimney','exits','handoff:hoenn:jagged-pass'),out=q('Jagged Pass','exits','handoff:hoenn:route-112');
+ const plan=(func,goal,prior,nav)=>func({...options,targets:{goal,prior,hasPrior:!!prior,navigationArrival:nav,exitRelease:release}});
+ const a=await plan(V.planHoennRusturfLate,gift,null,'Route 116');assert.deepEqual(a.arrival,[4,10]);assert.equal(a.walk,null);
+ const b=await plan(V.planHoennRusturfLate,east,gift,null);assert.deepEqual(b.rooms.map(r=>r.section),['24_4','0_14']);assert.equal(b.rooms[0].exit.key,'w1');assert.equal(b.rooms[0].walkSupported,false);
+ const c=await plan(V.planHoennRusturfLate,west,null,'Verdanturf Town');assert.deepEqual(c.hoennInteriorArrival.arrival,[29,16]);assert.equal(c.rooms[0].exit.key,'w0');assert.equal(c.hoennInteriorArrival.walk,null);assert.equal(await plan(V.planHoennRusturfLate,east,null,null),null);
+ const e=await plan(V.planHoennOpeningBoundary,town,null,'Rusturf Tunnel');assert.deepEqual(e.arrival,[8,1]);assert.equal(e.walk.length,18);
+ const f=await plan(V.planHoennChimneyArrival,first,null,'Route 112');assert.deepEqual(f.rooms.map(r=>r.section),['19_1','24_12']);assert.equal(f.rooms[0].exit.key,'w0');assert.ok(f.rooms.every(r=>!r.walkSupported));assert.equal(await plan(V.planHoennChimneyArrival,first,null,'Jagged Pass'),null);
+ const g=await plan(V.planHoennJaggedDescent,descent,meteor,null);assert.deepEqual(g.rooms.map(r=>r.section),['24_12','24_13']);assert.equal(g.rooms[0].exit.key,'w2');
+ const h=await plan(V.planHoennJaggedDescent,out,null,'Mt. Chimney');assert.deepEqual(h.hoennInteriorArrival.arrival,[13,5]);assert.equal(h.rooms[0].exit.key,'w0');assert.equal(h.hoennInteriorArrival.walk,null);
+ const station=q('Route 112','exits','handoff:hoenn:mt-chimney');assert.equal(station.section,'19_0');assert.equal(station.hoennCableTransfer,true);assert.equal(station.goal,undefined);assert.equal(Q.guideObjectiveMarker(station,'19_0',d.sections['19_0'].markers),null);
+ const road=require('../routes/hoenn-route-112.json'),summit=require('../routes/hoenn-mt-chimney.json'),k=JSON.stringify([road.id,'exits','handoff:'+summit.id]);assert.equal(C.guideMapStepKey(road,{handoff:summit,advisoryHandoff:true}),null);assert.equal(C.guideMapStepKey(road,{handoff:summit,advisoryHandoff:true,scriptedHandoff:'hoenn-cable-summit'}),k);assert.equal(C.guideMapNavigationHint({id:'r',startedAt:0},road,summit,k,1)?.navigationOnly,true);
+ d.sections['24_13'].markers.find(m=>m.key==='w3').arrival=[20,41];assert.equal(await plan(V.planHoennJaggedDescent,descent,meteor,null),null);
+});
+
+test('Downhill Lavaridge approach retains the selected Jagged exit, Flannery door and Go-Goggles return, then a distinct southern Route 111 reference',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
+ const L=require('../beta-map-content-links.cjs'),d=structuredClone(require(process.env.HOENN_OPENING_METADATA).regions.BPEE),directory={unit:1,names:d.names,groups:d.groups};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>L.regionalMarkerAnnotation('BPEE',id,m));
+ const options={region:'BPEE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,roomMatcher:Q.guideRoomMatch,appearance:Q.guideRoomAppearance,alternate:Q.guideRoomAlternateAppearance},q=(area,kind,id)=>{const r=R.read(area,'Hoenn');return Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,kind,id]))};
+ const lava=q('Route 112','exits','handoff:hoenn:lavaridge-town'),flannery=q('Lavaridge Town','trainers','npc:hoenn:lavaridge-town:gym-leader-flannery'),gift=q('Lavaridge Town','rooms','lavaridge-go-goggles'),south=q('Route 112','exits','handoff:hoenn:route-111-south'),mau=q('Route 111','exits','handoff:hoenn:mauville-city');
+ const plan=(func,goal,prior,nav,extra={})=>func({...options,targets:{goal,prior,hasPrior:!!prior,navigationArrival:nav,...extra}});
+ const a=await plan(V.planHoennOpeningBoundary,lava,null,'Jagged Pass');assert.deepEqual(a.arrival,[6,46]);assert.equal(a.walk.length,11);
+ const b=await plan(V.planHoennLavaridgeStory,flannery,null,'Route 112');assert.deepEqual(b.rooms.map(r=>r.section),['0_12','4_1']);assert.equal(b.rooms[0].exit.key,'w1');assert.equal(b.hoennInteriorArrival.walk.length,21);assert.equal(b.rooms[1].walkSupported,false);
+ const c=await plan(V.planHoennLavaridgeStory,gift,flannery,null);assert.deepEqual(c.rooms.map(r=>r.section),['4_1','0_12']);assert.equal(c.rooms[0].exit.key,'w0');assert.ok(c.rooms.every(r=>!r.walkSupported));assert.equal(await plan(V.planHoennLavaridgeStory,gift,null,null),null);
+ const e=await plan(V.planHoennOpeningBoundary,south,null,'Lavaridge Town');assert.deepEqual(e.arrival,[0,47]);assert.deepEqual(e.exit,[39,46]);assert.equal(e.walk,null);
+ const f=await plan(V.planHoennOpeningBoundary,mau,null,'Route 112',{hoennSouthJunctionArrival:true});assert.deepEqual(f.arrival,[0,66]);assert.equal(f.walk,null);
+ const wrong=await plan(V.planHoennOpeningBoundary,mau,null,'Route 112');assert.deepEqual(wrong.arrival,[0,28]);
+ const road=require('../routes/hoenn-route-112.json'),lv=require('../routes/hoenn-lavaridge-town.json'),r111=require('../routes/hoenn-route-111.json'),lavaKey=JSON.stringify([road.id,'exits','handoff:'+lv.id]),southKey=JSON.stringify([road.id,'exits','handoff:hoenn:route-111-south']);
+ assert.equal(C.guideMapStepKey(road,{handoff:lv,advisoryHandoff:true}),null);assert.equal(C.guideMapStepKey(road,{handoff:lv,advisoryHandoff:true,scriptedHandoff:'hoenn-jagged-lavaridge'}),lavaKey);assert.equal(C.guideMapNavigationHint({id:'r',startedAt:0},road,lv,lavaKey,1)?.navigationOnly,true);
+ assert.equal(C.guideMapStepKey(road,{handoff:r111,scriptedHandoff:'hoenn-route112-south'}),southKey);assert.equal(C.guideMapNavigationHint({id:'r',startedAt:0},road,r111,southKey,1)?.navigationOnly,true);
+ d.sections['4_1'].markers.find(m=>m.key==='w0').arrival=[6,15];assert.equal(await plan(V.planHoennLavaridgeStory,flannery,null,'Route 112'),null);
+});
+
+test('Post-Flannery Route 104 returns through both correct Woods doors before east Petalburg border; Norman and Surf use exact distinct doors',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
+ const L=require('../beta-map-content-links.cjs'),d=structuredClone(require(process.env.HOENN_OPENING_METADATA).regions.BPEE),directory={unit:1,names:d.names,groups:d.groups};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>L.regionalMarkerAnnotation('BPEE',id,m));
+ const options={region:'BPEE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker},q=(area,kind,id)=>{const r=R.read(area,'Hoenn');return Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,kind,id]))};
+ const woods=q('Route 104','exits','handoff:hoenn:petalburg-city'),norman=q('Petalburg City','trainers','npc:hoenn:petalburg-city:gym-leader-norman'),facade=q('Petalburg City','items','norman-facade'),surf=q('Petalburg City','items','wally-surf'),east=q('Petalburg City','exits','handoff:hoenn:route-102');
+ const plan=(func,goal,prior,nav)=>func({...options,targets:{goal,prior,hasPrior:!!prior,navigationArrival:nav}});
+ const a=await plan(V.planHoennWoodsSouthReturn,woods,null,'Rustboro City');assert.deepEqual(a.rooms.map(r=>r.section),['0_19','24_11','0_19']);assert.deepEqual(a.rooms.map(r=>r.exit?.key),['w2','w2',undefined]);assert.deepEqual(a.hoennSouthBoundary.arrival,[10,38]);assert.deepEqual(a.hoennSouthBoundary.exit,[39,63]);assert.equal(a.hoennSouthBoundary.walk.length,54);assert.equal(a.hoennInteriorArrival.firstRoomOnly,true);assert.equal(await plan(V.planHoennWoodsSouthReturn,woods,null,'Petalburg Woods'),null);
+ const b=await plan(V.planHoennNormanStory,norman,null,'Route 104');assert.deepEqual(b.rooms.map(r=>r.section),['0_0','8_1']);assert.equal(b.rooms[0].exit.key,'w2');assert.deepEqual(b.hoennInteriorArrival.arrival,[0,13]);assert.equal(b.hoennInteriorArrival.walk,null);assert.equal(await plan(V.planHoennNormanStory,norman,null,'Route 102'),null);
+ const c=await plan(V.planHoennNormanStory,surf,facade,null);assert.deepEqual(c.rooms.map(r=>r.section),['8_1','0_0','8_0']);assert.deepEqual(c.rooms.map(r=>r.exit?.key),['w0','w1',undefined]);assert.equal(c.rooms[2].storyDestinationMarker.key,'object0');assert.equal(await plan(V.planHoennNormanStory,surf,norman,null),null);
+ const e=await plan(V.planHoennSurfDeparture,east,surf,null);assert.deepEqual(e.rooms.map(r=>r.section),['8_0','0_0']);assert.equal(e.rooms[0].exit.key,'w0');assert.equal(e.hoennDepartureWalk,null);
+ d.sections['8_0'].markers.find(m=>m.key==='w0').arrival=[8,5];assert.equal(await plan(V.planHoennNormanStory,surf,facade,null),null);
+});
+
+test('Hoenn Surf corridors retain source border references without treating unclassified water as walkable, and Weather Institute uses its exact Route 119 alias',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
+ const L=require('../beta-map-content-links.cjs'),d=structuredClone(require(process.env.HOENN_OPENING_METADATA).regions.BPEE),directory={unit:1,names:d.names,groups:d.groups};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>L.regionalMarkerAnnotation('BPEE',id,m));
+ const options={region:'BPEE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,roomMatcher:Q.guideRoomMatch,triggerMatcher:Q.guideRoomTrigger},q=(area,kind,id)=>{const r=R.read(area,'Hoenn');return Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,kind,id]))};
+ const surf103=q('Route 103','exits','handoff:hoenn:route-110'),surf118=q('Route 118','exits','handoff:hoenn:route-119'),entry=q('Route 119','exits','handoff:hoenn:weather-institute'),shelly=q('Weather Institute','trainers','npc:hoenn:weather-institute:aqua-admin-shelly'),out=q('Weather Institute','exits','handoff:hoenn:route-119'),rival=q('Route 119','rooms','route119-rival-scene');
+ const plan=(func,goal,prior,nav)=>func({...options,targets:{goal,prior,hasPrior:!!prior,navigationArrival:nav,exitRelease:release}});
+ const a=await plan(V.planHoennOpeningBoundary,surf103,null,'Oldale Town'),b=await plan(V.planHoennOpeningBoundary,surf118,null,'Mauville City');assert.equal(a.surfaceUnverified,true);assert.equal(b.surfaceUnverified,true);assert.equal(a.walk,null);assert.equal(b.walk,null);
+ for(const goal of [entry,out]){const verified=await V.verifyGuideExitTargets({...options,matcher:Q.guideWarpMarker,objectiveMatcher:Q.guideObjectiveMarker,targets:{goal}});assert.equal(verified.exitRelease,release);}
+ const c=await plan(V.planHoennWeatherStory,entry,null,'Route 118');assert.deepEqual(c.rooms.map(r=>r.section),['0_34','32_0']);assert.equal(c.rooms[0].exit.key,'w0');assert.equal(c.hoennInteriorArrival.walk,null);
+ const e=await plan(V.planHoennWeatherStory,shelly,null,'Route 119');assert.deepEqual(e.rooms.map(r=>r.section),['32_0','32_1']);assert.equal(e.rooms[0].exit.key,'w2');assert.deepEqual(e.hoennInteriorArrival.arrival,[9,12]);assert.equal(e.rooms[1].storyDestinationMarker.key,'object2');
+ const f=await plan(V.planHoennWeatherStory,out,shelly,null);assert.deepEqual(f.rooms.map(r=>r.section),['32_1','32_0','0_34']);assert.deepEqual(f.rooms.map(r=>r.exit?.key),['w0','w0',undefined]);assert.equal(f.rooms[1].walkSupported,true);
+ const g=await plan(V.planHoennWeatherStory,rival,null,'Weather Institute');assert.deepEqual(g.arrival,[6,32]);assert.equal(g.walk,null);assert.equal(g.triggerApproach,true);
+ d.sections['32_1'].markers.find(m=>m.key==='w0').arrival=[18,1];assert.equal(await plan(V.planHoennWeatherStory,out,shelly,null),null);assert.equal(await plan(V.planHoennWeatherStory,rival,null,'Weather Institute'),null);
+});
+
+test('Fortree obstruction and gym stay sequential, Lilycove Center keeps original doorway and local reference, Surf remains unverified',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
+ const L=require('../beta-map-content-links.cjs'),d=structuredClone(require(process.env.HOENN_OPENING_METADATA).regions.BPEE),directory={unit:1,names:d.names,groups:d.groups};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>L.regionalMarkerAnnotation('BPEE',id,m));
+ const options={region:'BPEE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker},q=(area,kind,id)=>{const r=R.read(area,'Hoenn');return Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,kind,id]))};
+ const scope=q('Route 120','items','scope'),blocker=q('Fortree City','npcs','interaction:hoenn:fortree-city:kecleon-gym-blocker'),winona=q('Fortree City','trainers','npc:hoenn:fortree-city:gym-leader-winona'),east=q('Fortree City','exits','handoff:hoenn:route-120'),center=q('Lilycove City','npcs','map-service:bpee:13_6:object0'),west=q('Lilycove City','exits','handoff:hoenn:route-121');
+ const plan=(func,goal,prior,nav)=>func({...options,targets:{goal,prior,hasPrior:!!prior,navigationArrival:nav,exitRelease:release}});
+ const a=await plan(V.planHoennFortreeStory,scope,null,'Fortree City');assert.deepEqual(a.arrival,[0,7]);assert.equal(a.walk,null);
+ const b=await plan(V.planHoennFortreeStory,blocker,null,'Route 120');assert.deepEqual(b.arrival,[39,7]);assert.equal(b.walk,null);
+ const c=await plan(V.planHoennFortreeStory,winona,blocker,null);assert.deepEqual(c.rooms.map(r=>r.section),['0_4','12_1']);assert.equal(c.rooms[0].exit.key,'w2');assert.equal(c.rooms[1].walkSupported,false);assert.equal(await plan(V.planHoennFortreeStory,winona,null,null),null);
+ const e=await plan(V.planHoennFirstGymDeparture,east,winona,null);assert.deepEqual(e.rooms.map(r=>r.section),['12_1','0_4']);assert.equal(e.rooms[0].exit.key,'w0');
+ const f=await plan(V.planHoennLilycoveCenter,center,null,'Route 121');assert.deepEqual(f.rooms.map(r=>r.section),['0_5','13_6']);assert.deepEqual(f.hoennInteriorArrival.arrival,[0,15]);assert.equal(f.hoennInteriorArrival.walk.length,27);assert.match(f.rooms[1].storyMessage,/No Fly access/);
+ const g=await plan(V.planHoennLilycoveCenter,west,center,null);assert.deepEqual(g.rooms.map(r=>r.section),['13_6','0_5']);assert.equal(g.hoennDepartureWalk.walk.length,27);
+ d.sections['0_4'].markers.find(m=>m.key==='object6').x+=1;assert.equal(await plan(V.planHoennFortreeStory,winona,blocker,null),null);
+ d.sections['13_6'].markers.find(m=>m.key==='w0').arrival=[8,14];assert.equal(await plan(V.planHoennLilycoveCenter,center,null,'Route 121'),null);
 });

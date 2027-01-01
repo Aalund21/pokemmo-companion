@@ -751,7 +751,7 @@ function activeGuide(r,run,o,ctx,q,g){
   const leaguePrior=target?.leagueEvent?.kind==='victory'?V5LeagueAttempts.guideReferencePrior(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent):null;
   const leagueScoped=target?.leagueEvent?.kind==='victory'&&['hoenn:ever-grande-city','kanto:indigo-plateau','sinnoh:pokemon-league','unova:pokemon-league'].includes(r.id);
   const mappedPriorScene=!leagueScoped&&prior.length===1?C.guideMapPriorLocation(r,prior[0]):null;
-  const visitPrior=C.guideStriatonGymMapPrior(run,r,mapGoal,V().drafts.storyEvidenceV5||[]);
+  const visitPrior=C.guideStriatonGymMapPrior(run,r,mapGoal,V().drafts.storyEvidenceV5||[])||C.guideHoennNormanMapPrior(run,r,mapGoal,V().drafts.storyEvidenceV5||[]);
   const mapPrior=leagueScoped?leaguePrior:visitPrior|| (prior.length===1?(mappedPriorScene?.goal||C.guideMapObjectiveKey(r,prior[0])):null);
   const wardenDeparture=mapGoal===JSON.stringify(['kanto:fuchsia-city','exits','handoff:kanto:route-15'])&&mapPrior===JSON.stringify(['kanto:fuchsia-city','items','strength']);
   if(mapPrior&&(!wardenDeparture||V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,mapPrior))){
@@ -767,6 +767,11 @@ function activeGuide(r,run,o,ctx,q,g){
    // This is a selected map entrance after the latest rescue, not an
    // assertion that older Striaton objectives are incomplete.
    if(target?.visit==='after-dreamyard'&&mapGoal===JSON.stringify([r.id,'items','fennel-cgear'])&&arrival?.fromArea==='Dreamyard'&&arrival.navigationOnly===true&&arrival.key===JSON.stringify(['unova:dreamyard','exits','handoff:'+r.id])&&C.guideStriatonReturnVisit(run,r,V().drafts.storyEvidenceV5||[]))mapQuery.delete('hasPrior');
+   // Hoenn's exact, latest selected map entrance supersedes older
+   // local objectives for reference presentation only. The source hint
+   // has already been validated against the current run, route, latest
+   // mark and visit boundary. Never delete progress or infer traversal.
+   if(r.region==='Hoenn'&&arrival?.navigationOnly===true&&arrival.fromArea!==r.name&&typeof arrival.key==='string')mapQuery.delete('hasPrior');
    // A later explicit west-gate map selection replaces the older local
    // Morty context for the eastbound reference only; it is not travel evidence.
    if(r.id==='johto:ecruteak-city'&&mapGoal===JSON.stringify([r.id,'exits','handoff:johto:route-42'])&&target.advisoryHandoff===true&&target.handoff?.id==='johto:route-42'&&arrival?.fromArea==='Route 38'&&arrival.navigationOnly===true&&arrival.key===JSON.stringify(['johto:route-38','exits','handoff:'+r.id]))mapQuery.delete('hasPrior');
