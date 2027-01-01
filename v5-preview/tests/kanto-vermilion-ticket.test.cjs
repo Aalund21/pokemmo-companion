@@ -170,3 +170,27 @@ test('Celadon arrival and Erika-to-Tea transition retain front Gym entrance and 
  f.targets={goal,prior,hasPrior:true,kantoCeladonTeaAfterGym:true};f.matcher=Q.guideObjectiveMarker;
  const plan=await V.planKantoCeladonGym(f);a.ok(plan?.walkSupported);a.ok(plan.teaWalkSupported);a.deepEqual(plan.rooms.map(x=>x.section),['10_16','3_6','10_7']);const walk=V.celadonGymLocalWalk(f.sections['10_16'],f.sections['10_16'].markers[1],erika);a.deepEqual(walk.at(-1),[6.5,5.5]);a.ok(!walk.some(([x,z])=>x===6.5&&z===8.5));f.sections['10_16'].markers.pop();const limited=await V.planKantoCeladonGym(f);a.ok(limited);a.equal(limited.walkSupported,false);
 });
+
+test('poster after exact prior guard uses conditional one-tile reference, not inferred live clearance',()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ const guard=L.regionalMarkerAnnotation('BPRE','10_14',{...L.regionalActorRecords.find(r=>r.section==='10_14'&&r.trainerId==='npc:kanto:rocket-game-corner:team-rocket-grunt-1'),trainerId:357}), poster=L.regionalMarkerAnnotation('BPRE','10_14',L.regionalActorRecords.find(r=>r.section==='10_14'&&r.npcId==='interaction:kanto:celadon-city:game-corner-poster'));
+ const r=R.read('Rocket Game Corner','Kanto'),c=R.read('Celadon City','Kanto'),prior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'trainers','npc:kanto:rocket-game-corner:team-rocket-grunt-1'])),goal=Q.guideObjectiveDescriptor(c,JSON.stringify([c.routeId,'npcs','interaction:kanto:celadon-city:game-corner-poster']));
+ Object.assign(f.directory.names,{'3_6':'Celadon City','10_14':'Celadon City · Game Corner'});f.directory.groups['Celadon City']=['3_6','10_14'];
+ const map=room(18,15,[guard,poster]),targets={goal,prior,hasPrior:true,originArea:'Rocket Game Corner',originCanonicalArea:'Rocket Game Corner',kantoCornerPoster:true},proof=()=>V.kantoCornerPosterProof('BPRE',f.release,f.directory,targets,map,Q.guideObjectiveMarker);
+ a.ok(proof());a.deepEqual(V.kantoCornerPosterWalk(map,proof()),[[11.5,3.5],[11.5,2.5]]);a.deepEqual(map.markers,[guard,poster]);
+ map.markers.push({type:'object',key:'other',x:11,z:2});a.equal(V.kantoCornerPosterWalk(map,proof()),null);map.markers.pop();
+ targets.hasPrior=false;a.equal(proof(),null);targets.hasPrior=true;targets.lookupOnly=true;a.equal(proof(),null);targets.lookupOnly=false;map.markers.push({...guard});a.equal(proof(),null);
+});
+
+test('completed poster retains Game Corner and exact four original Hideout stair pairs without spinner walking',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ const guard=L.regionalMarkerAnnotation('BPRE','10_14',{...L.regionalActorRecords.find(r=>r.section==='10_14'&&r.trainerId==='npc:kanto:rocket-game-corner:team-rocket-grunt-1'),trainerId:357}),poster=L.regionalMarkerAnnotation('BPRE','10_14',L.regionalActorRecords.find(r=>r.section==='10_14'&&r.npcId==='interaction:kanto:celadon-city:game-corner-poster'));
+ Object.assign(f.directory.names,{'3_6':'Celadon City','10_14':'Celadon City · Game Corner'});f.directory.groups['Celadon City']=['3_6','10_14'];f.sections['10_14']=room(18,15,[guard,poster]);
+ for(const [id,w,h,n] of [['1_42',28,34,1],['1_43',32,22,2],['1_44',22,27,3],['1_45',24,26,4]]){f.directory.names[id]='Rocket Hideout · B'+n+'F';f.sections[id]=room(w,h)}
+ f.directory.groups['Rocket Hideout']=['1_42','1_43','1_44','1_45'];
+ for(const [from,k,x,z,to,b,u,v] of [['10_14','w3',15,2,'1_42','w0',12,2],['1_42','w1',17,2,'1_43','w1',28,2],['1_43','w0',21,2,'1_44','w0',18,2],['1_44','w1',15,18,'1_45','w0',11,15]]){f.sections[from].markers.push(portal(k,x,z,to,[u,v]));f.sections[to].markers.push(portal(b,u,v,from,[x,z]))}
+ const r=R.read('Rocket Game Corner','Kanto'),c=R.read('Celadon City','Kanto'),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'rooms','hideout-lift-key-scene'])),prior=Q.guideObjectiveDescriptor(c,JSON.stringify([c.routeId,'npcs','interaction:kanto:celadon-city:game-corner-poster']));
+ f.targets={goal,prior,hasPrior:true,originArea:'Celadon City',originCanonicalArea:'Celadon City',kantoHideoutPosterDeparture:true};f.matcher=Q.guideObjectiveMarker;f.roomMatcher=Q.guideRoomMatch;
+ const plan=await V.planKantoHideoutPoster(f);a.ok(plan?.initialWalk);a.deepEqual(plan.rooms.map(x=>[x.section,x.walkSupported]),[['10_14',false],['1_42',true],['1_43',true],['1_44',false],['1_45',false]]);
+ f.sections['1_44'].markers[1].arrival[0]=10;const prefix=await V.planKantoHideoutPoster(f);a.ok(prefix.blockedNext);a.deepEqual(prefix.rooms.map(x=>x.section),['10_14','1_42','1_43','1_44']);a.equal(prefix.rooms.at(-1).exit,undefined);f.sections['1_44'].markers[1].arrival[0]=11;f.sections['1_42'].markers[0].arrival[0]=14;const first=await V.planKantoHideoutPoster(f);a.ok(first.blockedNext);a.equal(first.to,'10_14');a.equal(first.initialWalk,false);f.targets.hasPrior=false;a.equal(await V.planKantoHideoutPoster(f),null);
+});

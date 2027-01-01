@@ -2700,6 +2700,56 @@
   if(!storyEntryMarker(actor,cornerGruntSpec)||entry?.key!=='w0'||entry.x!==9||entry.z!==13||String(entry.target)!==celadonId||entry.arrival?.[0]!==34||entry.arrival?.[1]!==21||!unconditionalGuideDoor(entry)||!billBorderGrid(room,18,15)||!billBorderClear(room,11,3))return null;
   return referenceWalkBetween(room,1,entry,{key:'corner-grunt-south-approach',x:11,z:3},true,false,true);
  }
+ // The original guard leaves after the battle; the poster sign allows
+ // any facing. This is a conditional ONE-tile approach toward the sign
+ // after an explicit guard completion, not a claim that the live guard
+ // has moved or the player stands on that tile.
+ // Source: pret/pokefirered data/maps/CeladonCity_GameCorner/map.json
+ // and scripts.inc EventScript_RocketGrunt / EventScript_DefeatedGrunt.
+ const cornerPosterSpec={key:'background34',x:11,z:1,script:'unresolved',type:'background',label:'Game Corner poster switch',role:'referenceNpc',mapOnly:true};
+ function kantoCornerPosterProof(region,release,directory,targets,section,matcher=root.V5MapNpcCard?.guideObjectiveMarker){
+  const g=targets?.goal,p=targets?.prior;
+  if(region!=='BPRE'||!validRelease(release)||directory?.unit!==1||!matcher||targets?.kantoCornerPoster!==true||targets.lookupOnly||!targets.hasPrior||targets.originArea!=='Rocket Game Corner'||targets.originCanonicalArea!=='Rocket Game Corner'||g?.region!=='Kanto'||g.area!=='Celadon City'||g.kind!=='npcs'||g.id!=='interaction:kanto:celadon-city:game-corner-poster'||g.section!==celadonCornerId||g.key!==cornerPosterSpec.key||g.script!==cornerPosterSpec.script||g.expected!=='interaction'||p?.region!=='Kanto'||p.area!=='Rocket Game Corner'||p.kind!=='trainers'||p.id!=='npc:kanto:rocket-game-corner:team-rocket-grunt-1'||p.section!==celadonCornerId||p.key!==cornerGruntSpec.key||p.script!==cornerGruntSpec.script||p.expected!=='interaction'||directory.names[celadonCornerId]!=='Celadon City · Game Corner'||referenceGroup(directory,celadonCornerId)?.name!=='Celadon City'||section?.complete_terrain!==true)return null;
+  const poster=matcher(g,celadonCornerId,section.markers),guard=matcher(p,celadonCornerId,section.markers);
+  return storyEntryMarker(poster,cornerPosterSpec)&&storyEntryMarker(guard,cornerGruntSpec)?{poster,guard}:null;
+ }
+ function kantoCornerPosterWalk(section,proof){
+  if(!storyEntryMarker(proof?.poster,cornerPosterSpec)||!storyEntryMarker(proof?.guard,cornerGruntSpec)||!billBorderGrid(section,18,15)||!section.markers.includes(proof.poster)||!section.markers.includes(proof.guard))return null;
+  const after={...section,markers:section.markers.filter(m=>m!==proof.guard)};
+  if(!billBorderClear(after,11,3)||!billBorderClear(after,11,2))return null;
+  return referenceWalkBetween(after,1,{key:'guard-south-approach',x:11,z:3},{key:'poster-south-approach',x:11,z:2},true,false,true,true);
+ }
+ // Original staircase chain after the poster, not an elevator shortcut.
+ // B3F contains a spinner puzzle; never infer a walk through it.
+ const hideoutFloorIds=['10_14','1_42','1_43','1_44','1_45'];
+ const hideoutStairs=[['w3',15,2,'w0',12,2],['w1',17,2,'w1',28,2],['w0',21,2,'w0',18,2],['w1',15,18,'w0',11,15]];
+ function kantoHideoutPosterProof(region,release,directory,targets,section,matcher=root.V5MapNpcCard?.guideObjectiveMarker,roomMatcher=root.V5MapNpcCard?.guideRoomMatch){
+  const g=targets?.goal,p=targets?.prior;
+  if(region!=='BPRE'||!validRelease(release)||directory?.unit!==1||!matcher||targets?.kantoHideoutPosterDeparture!==true||targets.lookupOnly||!targets.hasPrior||targets.originArea!=='Celadon City'||targets.originCanonicalArea!=='Celadon City'||g?.region!=='Kanto'||g.area!=='Rocket Game Corner'||g.kind!=='rooms'||g.id!=='hideout-lift-key-scene'||g.section!=='1_45'||guideRoomSection(directory,g,roomMatcher)!=='1_45'||p?.region!=='Kanto'||p.area!=='Celadon City'||p.kind!=='npcs'||p.id!=='interaction:kanto:celadon-city:game-corner-poster'||p.section!==celadonCornerId||p.key!==cornerPosterSpec.key||p.script!==cornerPosterSpec.script||p.expected!=='interaction'||directory.names[celadonCornerId]!=='Celadon City · Game Corner'||referenceGroup(directory,celadonCornerId)?.name!=='Celadon City'||section?.complete_terrain!==true)return null;
+  const poster=matcher(p,celadonCornerId,section.markers),guards=section.markers.filter(m=>m.key===cornerGruntSpec.key),guard=guards.length===1?guards[0]:null;
+  return storyEntryMarker(poster,cornerPosterSpec)&&storyEntryMarker(guard,cornerGruntSpec)?{poster,guard}:null;
+ }
+ function kantoHideoutPosterWalk(section,proof,door){
+  if(!storyEntryMarker(proof?.poster,cornerPosterSpec)||!storyEntryMarker(proof?.guard,cornerGruntSpec)||!billBorderGrid(section,18,15)||!section.markers.includes(proof.poster)||!section.markers.includes(proof.guard)||door?.key!=='w3'||door.x!==15||door.z!==2||String(door.target)!=='1_42'||door.arrival?.[0]!==12||door.arrival?.[1]!==2||!unconditionalGuideDoor(door))return null;
+  const after={...section,markers:section.markers.filter(m=>m!==proof.guard)};
+  return billBorderClear(after,11,2)?referenceWalkBetween(after,1,{key:'poster-south-approach',x:11,z:2},door,true,false,false,true):null;
+ }
+ async function planKantoHideoutPoster({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
+  if(!targets?.kantoHideoutPosterDeparture||!matcher||signal?.aborted)return null;
+  try{
+   const sections=await Promise.all(hideoutFloorIds.map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   const proof=kantoHideoutPosterProof(region,release,directory,targets,sections[0],matcher,roomMatcher);if(!proof||signal?.aborted)return null;
+   const doors=[];
+   for(let i=0;i<hideoutStairs.length;i++){
+    const [ka,xa,za,kb,xb,zb]=hideoutStairs[i],a=sections[i],b=sections[i+1],from=hideoutFloorIds[i],to=hideoutFloorIds[i+1];if(directory.names[to]!=='Rocket Hideout · B'+(i+1)+'F'||referenceGroup(directory,to)?.name!=='Rocket Hideout'||a?.complete_terrain!==true||b?.complete_terrain!==true||!Array.isArray(a.markers)||!Array.isArray(b.markers))break;
+    const exact=(s,k,x,z,target,arr)=>{const hits=s.markers.filter(m=>m.key===k);const m=hits[0];return hits.length===1&&m.type==='warp'&&m.status==='linked'&&m.x===x&&m.z===z&&String(m.target)===target&&JSON.stringify(m.arrival)===JSON.stringify(arr)&&unconditionalGuideDoor(m)&&warpHitBox(m,s,directory.names,1)?m:null};
+    const first=exact(a,ka,xa,za,to,[xb,zb]),back=exact(b,kb,xb,zb,from,[xa,za]);if(!first||!back)break;doors.push([first,back]);
+   }
+   if(signal?.aborted)return null;
+   const prefix=hideoutFloorIds.slice(0,doors.length+1),rooms=prefix.map((section,i)=>({section,...(i?{entry:portalIdentity(doors[i-1][1])}:{}),...(i<doors.length?{exit:portalIdentity(doors[i][0]),next:hideoutFloorIds[i+1]}:{}),walkSupported:i>0&&i<3&&i<doors.length&&!!guideReferenceWalk(sections[i],1,doors[i-1][1],doors[i][0],{portalEndpoints:true})}));
+   return {release,from:hideoutFloorIds[0],to:prefix.at(-1),rooms,partial:true,kantoHideoutPoster:true,blockedNext:doors.length<hideoutStairs.length,initialWalk:!!doors.length&&!!kantoHideoutPosterWalk(sections[0],proof,doors[0][0])};
+  }catch{return null}
+ }
  async function planKantoCornerGrunt({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
   const g=targets?.goal;
   if(region!=='BPRE'||!validRelease(release)||directory?.unit!==1||targets.navigationArrival!=='Celadon City'||targets.lookupOnly||targets.prior||targets.hasPrior||targets.arrival||!matcher||g?.region!=='Kanto'||g.area!=='Rocket Game Corner'||g.id!=='npc:kanto:rocket-game-corner:team-rocket-grunt-1'||g.kind!=='trainers'||g.section!==celadonCornerId||g.key!==cornerGruntSpec.key||g.script!==cornerGruntSpec.script||g.expected!=='interaction'||directory.names[celadonId]!=='Celadon City'||directory.names[celadonCornerId]!=='Celadon City · Game Corner'||referenceGroup(directory,celadonId)?.name!=='Celadon City'||referenceGroup(directory,celadonCornerId)?.name!=='Celadon City'||signal?.aborted)return null;
@@ -3252,9 +3302,16 @@
    const sceneGroup=sceneRoom?root.V5MapNpcCard?.regionalRoomAppearanceActors?.(guideTargets.goal,guideTargets.roomAppearances,id,s,unit)||[]:[];
    const sceneGroupSet=new Set(sceneGroup);
    const activeGuide=doc.body?.classList.contains('guide-embed')&&guideTargets&&!guideTargets.lookupOnly&&s.complete_terrain===true;
+   const cornerPosterProof=activeGuide&&id===celadonCornerId?kantoCornerPosterProof(region,release,directory,guideTargets,s):null;
+   const cornerPosterWalk=cornerPosterProof?kantoCornerPosterWalk(s,cornerPosterProof):null;
+   const hideoutPosterProof=activeGuide&&journey?.kantoHideoutPoster===true&&id===celadonCornerId?kantoHideoutPosterProof(region,release,directory,guideTargets,s):null;
    const stagedActors=activeGuide?new Set(root.V5MapNpcCard?.guideStoryStagingActors?.(regionName,id,nativeMarkers)||[]):new Set();
    // A directly selected objective still keeps its reviewed native marker.
    // The phase-specific filter is only presentation, not collision or routing.
+   // A manually completed original guard scene may show the conditional
+   // reference without the old guard sprite; leave normal maps unchanged.
+   if(cornerPosterProof&&cornerPosterWalk?.length>1)stagedActors.add(cornerPosterProof.guard);
+   if(hideoutPosterProof&&journey.initialWalk)stagedActors.add(hideoutPosterProof.guard);
    const selectedActor=activeGuide&&guideTargets.goal?.kind!=='rooms'?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.goal,id,nativeMarkers):null;
    const openingActor=activeGuide&&openingOutdoor?kantoOpeningActor(s,guideTargets.goal):null;
    const labBack=activeGuide&&scriptedLabSelected&&id===kantoLabId&&journey?.scriptedLab?.to===id?root.V5MapNpcCard?.guideWarpMarker?.(journey.scriptedLab.back,nativeMarkers):null;
@@ -3492,6 +3549,29 @@
      if(walk?.length>1)drawReferencePath(walk,'Original Condominiums exit to the Game Corner street entrance; actual access unverified');
      info.textContent='Enter the street-level Game Corner. '+(walk?.length>1?'Original door approach shown.':'Exact walk unavailable.');
     }
+   }
+   const hideoutPrefixCue=activeGuide&&journey?.kantoHideoutPoster===true&&journey.blockedNext===true&&portalValid&&chainRoom&&id===journey.to&&!departurePortal;
+   if(hideoutPrefixCue){
+    guidePresentation(true);
+    const m=arrivalPortal||hideoutPosterProof?.poster;
+    if(m)draw('circle',{cx:m.x-x+.5,cy:m.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Last reviewed reference; current arrival and access unverified','data-guide-hideout-prefix-end':''});
+    info.textContent='The next exact original staircase is unavailable. Stay on this reviewed floor and use the written puzzle directions; no later walking path or arrival is inferred.';
+   }
+   if(activeGuide&&journey?.kantoHideoutPoster===true&&portalValid&&chainRoom){
+    if(hideoutPosterProof&&departurePortal){
+     const walk=journey.initialWalk?kantoHideoutPosterWalk(s,hideoutPosterProof,departurePortal):null;
+     guidePresentation(true);
+     if(walk?.length>1)drawReferencePath(walk,'Original reference from poster after the switch and guard departure; current position and access unverified');
+     info.textContent='After revealing the stairs, go down to Rocket Hideout B1F. '+(walk?.length>1?'Original staircase approach shown.':'Original staircase marked; exact approach unavailable.')+' Actual switch and access unverified.';
+    }else if(departurePortal&&arrivalPortal){
+     guidePresentation(true);
+     info.textContent=id==='1_44'?'Follow the documented spinner puzzle to the marked B4F staircase. Exact movement through the puzzle is unverified.':'Take the marked stairs down to '+directory.names[nextRoom]+'. '+(chainRoom.walkSupported?'Original staircase approach shown.':'Exact approach unavailable.')+' Actual access unverified.';
+    }
+   }
+   if(cornerPosterProof){
+    guidePresentation(true);
+    if(cornerPosterWalk?.length>1)drawReferencePath(cornerPosterWalk,'Original reference approach after the guard leaves; current position, guard state and traversal unverified');
+    info.textContent='After the guard leaves, interact with the poster. '+(cornerPosterWalk?.length>1?'Original one-tile approach shown.':'Original poster marked; exact walk unavailable.')+' Actual guard state and stairs access are unverified.';
    }
    if(activeGuide&&journey?.kantoCornerGrunt===true&&id===celadonCornerId&&portalValid&&arrivalPortal&&storyEntryMarker(goal,cornerGruntSpec)){
     const walk=journey.walkSupported?kantoCornerGruntWalk(s,arrivalPortal,goal):null;
@@ -3891,7 +3971,7 @@
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(orderedSkip){if(chainRoom?.openingUnavailable){guidePresentation(true);info.textContent=chainRoom.storyMessage;}else info.textContent=chainRoom?'The original reference walk is unavailable on this passage.':'Several passages share this floor. Start at the Guide entrance or use a reviewed staircase.';}
-   else if(arrival&&!celadonTeaReturnCue&&!celadonCornerCue&&!route7WestCue&&!route8WestCue&&!lavenderWestCue&&!route10SouthCue&&!route10NorthCue&&!route9CutCue&&!ceruleanEastCue&&!route5NorthCue&&!route6NorthCue&&!journey?.kantoSurgeDeparture&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
+   else if(arrival&&!hideoutPrefixCue&&!celadonTeaReturnCue&&!celadonCornerCue&&!route7WestCue&&!route8WestCue&&!lavenderWestCue&&!route10SouthCue&&!route10NorthCue&&!route9CutCue&&!ceruleanEastCue&&!route5NorthCue&&!route6NorthCue&&!journey?.kantoSurgeDeparture&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -3944,6 +4024,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planKantoHideoutPoster,kantoHideoutPosterProof,kantoHideoutPosterWalk,kantoCornerPosterProof,kantoCornerPosterWalk,planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

@@ -496,6 +496,12 @@ async function loadGuideTargets(region,area,signal){
     }else if(priorKey)targets.prior=null;
    }catch{if(priorKey)targets.prior=null;/* The source map may not be available. */}
   }
+  // The poster is the next exact source-linked scene in the same original
+  // Game Corner room, though its canonical NPC record belongs to Celadon.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Celadon City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:celadon-city'&&goal===JSON.stringify([ref.routeId,'npcs','interaction:kanto:celadon-city:game-corner-poster'])&&originArea==='Rocket Game Corner'&&targets.originCanonicalArea===originArea&&priorKey===JSON.stringify(['kanto:rocket-game-corner','trainers','npc:kanto:rocket-game-corner:team-rocket-grunt-1'])&&q.get('hasPrior')==='1'&&targets.prior&&['region','area','guide','goal','originArea','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k)))targets.kantoCornerPoster=true;
+  // After the explicit poster mark, retain the Game Corner room before
+  // the separate original Lift Key reference on B4F.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Rocket Game Corner'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:rocket-game-corner'&&goal===JSON.stringify([ref.routeId,'rooms','hideout-lift-key-scene'])&&originArea==='Celadon City'&&targets.originCanonicalArea===originArea&&priorKey===JSON.stringify(['kanto:celadon-city','npcs','interaction:kanto:celadon-city:game-corner-poster'])&&q.get('hasPrior')==='1'&&targets.prior&&['region','area','guide','goal','originArea','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k)))targets.kantoHideoutPosterDeparture=true;
   // The prior Jupiter checkpoint is stored under Eterna City, while its
   // reviewed original entrance room exists only in the separately named T.G.
   // Eterna Building reference. Preserve this exact prior for the subsequent
@@ -583,7 +589,10 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoCeladonGym||guideTargets?.kantoCeladonTeaAfterGym){
+  if(guideTargets?.kantoHideoutPosterDeparture){
+   const hideout=await viewer.planKantoHideoutPoster({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(hideout)guideTargets={...guideTargets,portalJourney:hideout};
+  }else if(guideTargets?.kantoCeladonGym||guideTargets?.kantoCeladonTeaAfterGym){
    const gym=await viewer.planKantoCeladonGym({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(gym)guideTargets={...guideTargets,portalJourney:gym};
   }else if(guideTargets?.kantoCeladonTea||guideTargets?.kantoCeladonTeaReturn){
