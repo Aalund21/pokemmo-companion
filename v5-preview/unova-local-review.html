@@ -966,15 +966,15 @@ async function loadGuideTargets(region,area,signal){
   if(destination.kind==='rooms'&&['late-rival-scene','winstrate-family-scene'].includes(destination.id))targets.trainerVisitRef=ref;
   if(guideEmbed&&!locationLookup&&region==='Unova'&&area==='Pokémon League'&&ref.routeId==='unova:pokemon-league'&&ref.area===area&&ref.requestedArea===area&&q.get('leagueEntry')==='1'&&q.getAll('leagueEntry').length===1&&!['fromGoal','originArea','arrivalFrom','arrivalGoal','nextExit','departureGoal','approach','room'].some(k=>q.has(k)))targets.unovaLeagueEntry=true;
   if(region==='Sinnoh'&&q.get('leagueEntry')==='1'&&!q.has('fromGoal')&&destination.kind==='trainers'&&destination.id==='npc:sinnoh:pokemon-league:elite-four-aaron')targets.leagueEntry=true;
-  const source=q.get('arrivalFrom'),arrivalKey=q.get('arrivalGoal'),parsed=card.parseGuideObjective(arrivalKey);
-  if(!targets.hasPrior&&!targets.prior&&q.get('navigationArrival')==='1'&&q.getAll('navigationArrival').length===1&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&parsed[2]==='handoff:'+ref.routeId&&['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)){
+  const source=q.get('arrivalFrom'),arrivalKey=q.get('arrivalGoal'),parsed=card.parseGuideObjective(arrivalKey),hoennSouthAlias=region==='Hoenn'&&area==='Route 111'&&ref.routeId==='hoenn:route-111'&&source==='Route 112'&&parsed?.[0]==='hoenn:route-112'&&parsed?.[2]==='handoff:hoenn:route-111-south';
+  if(!targets.hasPrior&&!targets.prior&&q.get('navigationArrival')==='1'&&q.getAll('navigationArrival').length===1&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&(parsed[2]==='handoff:'+ref.routeId||hoennSouthAlias)&&['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)){
    try{
     const nimbasaAlias=region==='Unova'&&source==='Nimbasa Gate'&&area==='Nimbasa City'&&parsed[0]==='unova:route-4'&&ref.routeId==='unova:nimbasa-city';
     const westAlias=region==='Unova'&&source==='Nimbasa Gate'&&area==='Route 5'&&parsed[0]==='unova:nimbasa-city'&&ref.routeId==='unova:route-5';
     const referenceSource=nimbasaAlias?'Route 4':westAlias?'Nimbasa City':source;
     const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area:referenceSource}):'/api/map-npc-references?'+new URLSearchParams({region,area:referenceSource});
     const r=await fetch(endpoint,{credentials:'same-origin',redirect:'error',signal});
-    if(r.ok){const previous=await readHostedCatalog(r);if(previous.region===region&&previous.routeId===parsed[0]&&(previous.area===referenceSource||previous.requestedArea===referenceSource)&&(!(nimbasaAlias||westAlias)||previous.area===referenceSource&&previous.requestedArea===referenceSource))targets.navigationArrival=source;}
+    if(r.ok){const previous=await readHostedCatalog(r);if(previous.region===region&&previous.routeId===parsed[0]&&(previous.area===referenceSource||previous.requestedArea===referenceSource)&&(!(nimbasaAlias||westAlias)||previous.area===referenceSource&&previous.requestedArea===referenceSource)){targets.navigationArrival=source;if(hoennSouthAlias)targets.hoennSouthJunctionArrival=true;}}
    }catch{/* No unverified arrival origin. */}
   }
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 5'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-5'&&destination.kantoRoute5Entrance===true&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:underground-route-5-6'])&&targets.navigationArrival==='Cerulean City'&&arrivalKey===JSON.stringify(['kanto:cerulean-city','exits','handoff:kanto:route-5'])&&!targets.hasPrior&&!targets.prior&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k)))targets.kantoRoute5Approach=true;
@@ -1069,6 +1069,30 @@ async function openSelectiveRegion(name,target=null){
    if(mauville)guideTargets={...guideTargets,portalJourney:mauville};
    const fiery=await viewer.planHoennFieryApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(fiery)guideTargets={...guideTargets,portalJourney:fiery};
+   const meteor=await viewer.planHoennMeteorStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(meteor)guideTargets={...guideTargets,...(meteor.storyArrival?{hoennStoryArrival:meteor}:{portalJourney:meteor})};
+   const cable=await viewer.planHoennCableApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(cable)guideTargets={...guideTargets,portalJourney:cable};
+   const lateRusturf=await viewer.planHoennRusturfLate({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(lateRusturf)guideTargets={...guideTargets,...(lateRusturf.storyArrival?{hoennStoryArrival:lateRusturf}:{portalJourney:lateRusturf})};
+   const chimney=await viewer.planHoennChimneyArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(chimney)guideTargets={...guideTargets,portalJourney:chimney};
+   const jagged=await viewer.planHoennJaggedDescent({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(jagged)guideTargets={...guideTargets,portalJourney:jagged};
+   const lavaridge=await viewer.planHoennLavaridgeStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(lavaridge)guideTargets={...guideTargets,portalJourney:lavaridge};
+   const woodsReturn=await viewer.planHoennWoodsSouthReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(woodsReturn)guideTargets={...guideTargets,portalJourney:woodsReturn};
+   const norman=await viewer.planHoennNormanStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(norman)guideTargets={...guideTargets,portalJourney:norman};
+   const surfOut=await viewer.planHoennSurfDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(surfOut)guideTargets={...guideTargets,portalJourney:surfOut};
+   const weather=await viewer.planHoennWeatherStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(weather)guideTargets={...guideTargets,...(weather.storyArrival?{hoennStoryArrival:weather}:{portalJourney:weather})};
+   const fortree=await viewer.planHoennFortreeStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(fortree)guideTargets={...guideTargets,...(fortree.storyArrival?{hoennStoryArrival:fortree}:{portalJourney:fortree})};
+   const lilycove=await viewer.planHoennLilycoveCenter({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(lilycove)guideTargets={...guideTargets,portalJourney:lilycove};
   }
   if(guideTargets?.goal?.id==='secret-key-14'&&guideTargets?.prior?.id==='mansion-basement-stairs'){
    const arrival=await viewer.verifyMansionSecretKeyArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});if(arrival)guideTargets={...guideTargets,mansionSecretKeyArrival:arrival};

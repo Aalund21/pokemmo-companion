@@ -1469,6 +1469,7 @@ function guideObjectiveDescriptor(ref,raw){
   return gifts.length===1&&gifts[0].name===r.appearanceGiftName&&gifts[0].kind==='gift'&&!gifts[0].identityUnknown&&!gifts[0].stageUnresolved&&npcs.length===1&&role.name===r.appearanceName&&role.kind==='Gift / reward reference'&&role.itemIds?.length===1&&role.itemIds[0]===r.appearanceGiftId&&link?.kind==='interaction'&&link.script===r.appearanceScript&&link.name===r.appearanceName&&link.giftNpcAliasId===r.appearanceNpcId&&link.giftNpcAliasSource===role.source&&link.giftIds?.length===1&&link.giftIds[0]===r.appearanceGiftId?r:null;
  }
  if(kind==='exits'){
+  if(ref.routeId==='hoenn:route-112'&&ref.region==='Hoenn'&&ref.area==='Route 112'&&ref.requestedArea==='Route 112'&&id==='handoff:hoenn:mt-chimney')return {kind:'boundary-reference',id,region:'Hoenn',area:'Route 112',routeId:ref.routeId,section:'19_0',exitName:'Mt. Chimney',referenceMapOnly:true,hoennCableTransfer:true};
   const boundary=crossingReferenceData.hoennOpeningBoundaryRefs?.[ref.routeId+'|'+id];
   if(boundary)return ref.region==='Hoenn'&&ref.area===boundary.area&&ref.requestedArea===ref.area?{kind:'boundary-reference',id,region:ref.region,area:ref.area,routeId:ref.routeId,section:boundary.section,target:boundary.target,exitName:boundary.exitName,referenceMapOnly:true,hoennOpeningBoundary:true}:null;
  const exit=guideCrossingRefs[ref.routeId+'|'+id];
