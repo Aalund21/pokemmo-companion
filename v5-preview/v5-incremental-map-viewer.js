@@ -2623,6 +2623,192 @@
    const door=kantoLavenderTowerDoor(town,tower,directory);return {release,z:next.z,door:door?portalIdentity(door):null};
   }catch{return null}
  }
+ // Original Tower Rival scene: enters 1F, takes northeast stairs, then
+ // the original 2F encounter has two trigger positions. Source:
+ // pret/pokefirered PokemonTower_1F/2F map.json and 2F scripts.inc.
+ const tower2Id='1_89',towerGaryTiles=[[17,5],[16,6]];
+ function kantoTowerGaryArrivalScope(region,release,directory,targets,roomMatcher=root.V5MapNpcCard?.guideRoomMatch){
+  const g=targets?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoTowerGaryArrival===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&targets.navigationArrival==='Lavender Town'&&g?.region==='Kanto'&&g.area==='Pokémon Tower'&&g.kind==='rooms'&&g.id==='tower-gary-scene'&&g.section===tower2Id&&guideRoomSection(directory,g,roomMatcher)===tower2Id&&directory.names[tower1Id]==='Pokémon Tower · 1F'&&referenceGroup(directory,tower1Id)?.name==='Pokémon Tower'&&directory.names[lavenderId]==='Lavender Town'&&referenceGroup(directory,lavenderId)?.name==='Lavender Town';
+ }
+ function kantoTowerGaryTriggerProof(section,goal,entry,directory,appearanceMatcher=root.V5MapNpcCard?.guideRoomAppearance){
+  const actor=appearanceMatcher?.(goal,tower2Id,section?.markers);
+  if(!actor||actor.key!=='object0'||actor.x!==16||actor.z!==5||actor.graphics!==72||directory.names[tower2Id]!=='Pokémon Tower · 2F'||referenceGroup(directory,tower2Id)?.name!=='Pokémon Tower'||section?.complete_terrain!==true||entry?.key!=='w1'||entry.x!==18||entry.z!==10||String(entry.target)!==tower1Id||JSON.stringify(entry.arrival)!=='[18,9]'||!unconditionalGuideDoor(entry)||!warpHitBox(entry,section,directory.names,1)||!coveredOriginalTriggerTiles(section,towerGaryTiles))return null;
+  return towerGaryTiles;
+ }
+ function kantoTowerGaryTriggerWalk(section,entry,tiles){
+  if(tiles!==towerGaryTiles)return null;
+  return tiles.map(([x,z],i)=>referenceWalkBetween(section,1,entry,{key:'tower-gary-event-'+i,x,z},true,false,true)).filter(w=>w?.length>1).sort((a,b)=>a.length-b.length)[0]||null;
+ }
+ async function planKantoTowerGaryArrival({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,appearanceMatcher=root.V5MapNpcCard?.guideRoomAppearance}){
+  if(!kantoTowerGaryArrivalScope(region,release,directory,targets,roomMatcher)||signal?.aborted)return null;
+  try{
+   const [town,one,two]=await Promise.all([lavenderId,tower1Id,tower2Id].map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   const street=kantoLavenderTowerDoor(town,one,directory);if(!street||signal?.aborted)return null;
+   const entry=one.markers.find(m=>m.key==='w1'),stair=two&&reciprocalGuideDoors(one,two,tower1Id,tower2Id,directory,1),valid=stair&&stair[0].key==='w3'&&stair[0].x===18&&stair[0].z===9&&stair[1].key==='w1'&&stair[1].x===18&&stair[1].z===10;
+   const rooms=[{section:tower1Id,entry:portalIdentity(entry),...(valid?{exit:portalIdentity(stair[0]),next:tower2Id}:{}),walkSupported:!!valid&&!!guideReferenceWalk(one,1,entry,stair[0],{portalEndpoints:true})}];
+   if(valid)rooms.push({section:tower2Id,entry:portalIdentity(stair[1]),walkSupported:false});
+   return {release,from:tower1Id,to:valid?tower2Id:tower1Id,rooms,partial:true,kantoTowerGaryArrival:true,blockedNext:!valid};
+  }catch{return null}
+ }
+ // Original 2F→6F ascent after Gary, stopping before the Marowak
+ // encounter. Source: pret/pokefirered PokemonTower_2F–6F map.json;
+ // 6F trigger positions are (11,15) and (12,16), not the 7F arrival.
+ const towerAscentIds=['1_89','1_90','1_91','1_92','1_93'],towerAscentDoors=[['w0',4,10],['w1',18,10],['w0',4,10],['w1',18,10]],towerGhostTiles=[[11,15],[12,16]];
+ function kantoTowerGhostAscentScope(region,release,directory,targets,roomMatcher=root.V5MapNpcCard?.guideRoomMatch){
+  const g=targets?.goal,p=targets?.prior,e=targets?.ghostExit;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoTowerGhostAscent===true&&!targets.lookupOnly&&targets.hasPrior===true&&g?.region==='Kanto'&&g.area==='Pokémon Tower'&&g.kind==='boundary-reference'&&g.id==='tower-ghost'&&g.section==='1_93'&&p?.region==='Kanto'&&p.area==='Pokémon Tower'&&p.kind==='rooms'&&p.id==='tower-gary-scene'&&p.section===tower2Id&&guideRoomSection(directory,p,roomMatcher)===tower2Id&&e?.region==='Kanto'&&e.area==='Pokémon Tower'&&e.kind==='exits'&&e.id==='tower-ghost'&&e.referenceMapOnly===true&&e.section==='1_93'&&e.target==='1_94'&&e.goal?.key==='w0'&&e.goal.x===11&&e.goal.z===16&&String(e.goal.target)==='1_94'&&JSON.stringify(e.goal.arrival)==='[11,16]'&&e.goal.strictReciprocal===true;
+ }
+ function kantoTowerGaryDepartureWalk(section,prior,door,appearanceMatcher=root.V5MapNpcCard?.guideRoomAppearance){
+  const actor=appearanceMatcher?.(prior,tower2Id,section?.markers);
+  if(!actor||actor.key!=='object0'||actor.x!==16||actor.z!==5||actor.graphics!==72||!coveredOriginalTriggerTiles(section,towerGaryTiles)||door?.key!=='w0'||door.x!==4||door.z!==10||String(door.target)!=='1_90'||JSON.stringify(door.arrival)!=='[4,10]'||!unconditionalGuideDoor(door))return null;
+  return towerGaryTiles.map(([x,z],i)=>referenceWalkBetween(section,1,{key:'tower-gary-return-'+i,x,z},door,true,false,false,true)).filter(w=>w?.length>1).sort((a,b)=>a.length-b.length)[0]||null;
+ }
+ function kantoTowerGhostProof(section,targets,entry,directory,matcher=root.V5MapNpcCard?.guideWarpMarker){
+  const e=targets?.ghostExit,gate=matcher?.(e?.goal,section?.markers);
+  if(!gate||!warpHitBox(gate,section,directory.names,1)||!coveredOriginalTriggerTiles(section,towerGhostTiles)||entry?.key!=='w1'||entry.x!==18||entry.z!==10||String(entry.target)!=='1_92'||JSON.stringify(entry.arrival)!=='[18,10]'||!unconditionalGuideDoor(entry)||!warpHitBox(entry,section,directory.names,1))return null;
+  return towerGhostTiles;
+ }
+ function kantoTowerGhostWalk(section,entry,tiles){
+  if(tiles!==towerGhostTiles)return null;
+  return tiles.map(([x,z],i)=>referenceWalkBetween(section,1,entry,{key:'tower-ghost-event-'+i,x,z},true,false,true)).filter(w=>w?.length>1).sort((a,b)=>a.length-b.length)[0]||null;
+ }
+ async function planKantoTowerGhostAscent({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,appearanceMatcher=root.V5MapNpcCard?.guideRoomAppearance}){
+  if(!kantoTowerGhostAscentScope(region,release,directory,targets,roomMatcher)||!appearanceMatcher||signal?.aborted)return null;
+  try{
+   const sections=await Promise.all(towerAscentIds.map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section)),actor=appearanceMatcher(targets.prior,tower2Id,sections[0]?.markers);
+   if(!actor||actor.key!=='object0'||actor.x!==16||actor.z!==5||actor.graphics!==72||sections[0]?.complete_terrain!==true||signal?.aborted)return null;
+   const doors=[];
+   for(let i=0;i<towerAscentDoors.length;i++){
+    const from=towerAscentIds[i],to=towerAscentIds[i+1],[key,x,z]=towerAscentDoors[i],a=sections[i],b=sections[i+1];if(directory.names[to]!=='Pokémon Tower · '+(i+3)+'F'||referenceGroup(directory,to)?.name!=='Pokémon Tower'||a?.complete_terrain!==true||b?.complete_terrain!==true)break;
+    const pair=reciprocalGuideDoors(a,b,from,to,directory,1);
+    if(!pair||pair.some(m=>m.key!==key||m.x!==x||m.z!==z))break;doors.push(pair);
+   }
+   if(signal?.aborted)return null;
+   const prefix=towerAscentIds.slice(0,doors.length+1),rooms=prefix.map((section,i)=>({section,...(i?{entry:portalIdentity(doors[i-1][1])}:{}),...(i<doors.length?{exit:portalIdentity(doors[i][0]),next:towerAscentIds[i+1]}:{}),walkSupported:i>0&&i<doors.length&&!!guideReferenceWalk(sections[i],1,doors[i-1][1],doors[i][0],{portalEndpoints:true})}));
+   return {release,from:tower2Id,to:prefix.at(-1),rooms,partial:true,kantoTowerGhostAscent:true,blockedNext:doors.length<4,initialWalk:!!doors.length&&!!kantoTowerGaryDepartureWalk(sections[0],targets.prior,doors[0][0],appearanceMatcher)};
+  }catch{return null}
+ }
+ // Original 6F→7F staircase after the explicit Ghost objective.
+ // Source: pret/pokefirered PokemonTower_6F and PokemonTower_7F map.json,
+ // 7F scripts.inc (the first guard faces east, sight range four, moves and
+ // disappears after victory). Use original sightline positions only,
+ // not the guard's dynamic interaction square or a claimed player tile.
+ const towerGhostFloor='1_93',towerRescueFloor='1_94',towerFirstGuard='npc:kanto:pokemon-tower:team-rocket-grunt-1-7f',towerFirstSight=[[10,10],[11,10],[12,10],[13,10]];
+ function kantoTowerGuardScope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.prior,e=p?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoTowerGuardArrival===true&&!targets.lookupOnly&&targets.hasPrior===true&&g?.region==='Kanto'&&g.area==='Pokémon Tower'&&g.kind==='trainers'&&g.id===towerFirstGuard&&g.section===towerRescueFloor&&g.key==='object1'&&g.script==='unresolved'&&g.expected==='interaction'&&p?.region==='Kanto'&&p.area==='Pokémon Tower'&&p.kind==='exits'&&p.id==='tower-ghost'&&p.referenceMapOnly===true&&p.section===towerGhostFloor&&p.target===towerRescueFloor&&e?.key==='w0'&&e.x===11&&e.z===16&&String(e.target)===towerRescueFloor&&JSON.stringify(e.arrival)==='[11,16]'&&e.strictReciprocal===true&&directory.names[towerGhostFloor]==='Pokémon Tower · 6F'&&directory.names[towerRescueFloor]==='Pokémon Tower · 7F'&&referenceGroup(directory,towerGhostFloor)?.name==='Pokémon Tower'&&referenceGroup(directory,towerRescueFloor)?.name==='Pokémon Tower';
+ }
+ function kantoTowerFirstGuardProof(section,goal,entry,directory,matcher=root.V5MapNpcCard?.guideObjectiveMarker){
+  const actor=matcher?.(goal,towerRescueFloor,section?.markers);
+  if(!actor||actor.key!=='object1'||actor.type!=='object'||actor.x!==9||actor.z!==10||actor.graphics!==49||actor.referenceTrainer!==true||actor.referenceMapOnly!==true||actor.trainerId!==towerFirstGuard||!coveredOriginalTile(section,actor.x,actor.z)||!coveredOriginalTriggerTiles(section,towerFirstSight)||entry?.key!=='w0'||entry.x!==11||entry.z!==16||String(entry.target)!==towerGhostFloor||JSON.stringify(entry.arrival)!=='[11,16]'||!unconditionalGuideDoor(entry)||!warpHitBox(entry,section,directory.names,1))return null;
+  return towerFirstSight;
+ }
+ function kantoTowerFirstGuardWalk(section,entry,tiles){
+  if(tiles!==towerFirstSight)return null;
+  return tiles.map(([x,z],i)=>referenceWalkBetween(section,1,entry,{key:'tower-first-guard-sight-'+i,x,z},true,false,true)).filter(w=>w?.length>1).sort((a,b)=>a.length-b.length)[0]||null;
+ }
+ async function planKantoTowerGuardArrival({client,region,release,directory,targets,signal}){
+  if(!kantoTowerGuardScope(region,release,directory,targets)||signal?.aborted)return null;
+  try{
+   const [six,seven]=await Promise.all([towerGhostFloor,towerRescueFloor].map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   if(signal?.aborted)return null;
+   const pair=six?.complete_terrain===true&&coveredOriginalTriggerTiles(six,towerGhostTiles)&&seven?.complete_terrain===true&&reciprocalGuideDoors(six,seven,towerGhostFloor,towerRescueFloor,directory,1),valid=pair&&pair.every(m=>m.key==='w0'&&m.x===11&&m.z===16);
+   const rooms=[{section:towerGhostFloor,...(valid?{exit:portalIdentity(pair[0]),next:towerRescueFloor}:{}),walkSupported:false}];
+   if(valid)rooms.push({section:towerRescueFloor,entry:portalIdentity(pair[1]),walkSupported:false});
+   return {release,from:towerGhostFloor,to:valid?towerRescueFloor:towerGhostFloor,rooms,partial:true,kantoTowerGuardArrival:true,blockedNext:!valid};
+  }catch{return null}
+ }
+ // Continue the original 7F encounter sequence using the same reference
+ // endpoint shown in the previous step. Source guards have variable battle
+ // positions; this conditional line is never a measured player position.
+ const towerGuardSpecs=[{x:9,z:10,facing:1,tiles:towerFirstSight},{x:13,z:8,facing:-1,tiles:[[12,8],[11,8],[10,8],[9,8]]},{x:9,z:6,facing:1,tiles:[[10,6],[11,6],[12,6],[13,6]]}];
+ function towerGuardIdentity(goal,i){
+  return !!goal&&goal.region==='Kanto'&&goal.area==='Pokémon Tower'&&goal.kind==='trainers'&&goal.id==='npc:kanto:pokemon-tower:team-rocket-grunt-'+(i+1)+'-7f'&&goal.section===towerRescueFloor&&goal.key==='object'+(i+1)&&goal.script==='unresolved'&&goal.expected==='interaction';
+ }
+ function kantoTowerGuardContinuationScope(region,release,directory,targets){
+  const list=targets?.towerGuards,i=Array.isArray(list)?list.indexOf(targets.goal):-1;
+  if(region!=='BPRE'||!validRelease(release)||directory?.unit!==1||targets?.kantoTowerGuardContinuation!==true||targets.lookupOnly||targets.hasPrior!==true||!Array.isArray(list)||list.length!==3||i<1||i>2||targets.prior!==list[i-1]||!list.every(towerGuardIdentity)||directory.names[towerGhostFloor]!=='Pokémon Tower · 6F'||directory.names[towerRescueFloor]!=='Pokémon Tower · 7F'||referenceGroup(directory,towerGhostFloor)?.name!=='Pokémon Tower'||referenceGroup(directory,towerRescueFloor)?.name!=='Pokémon Tower')return -1;
+  return i;
+ }
+ function kantoTowerGuardSightProof(section,goal,i,matcher=root.V5MapNpcCard?.guideObjectiveMarker){
+  const spec=towerGuardSpecs[i],actor=spec&&towerGuardIdentity(goal,i)&&matcher?.(goal,towerRescueFloor,section?.markers);
+  return actor&&actor.type==='object'&&actor.key===goal.key&&actor.x===spec.x&&actor.z===spec.z&&actor.graphics===49&&actor.referenceTrainer===true&&actor.referenceMapOnly===true&&actor.trainerId===goal.id&&coveredOriginalTile(section,actor.x,actor.z)&&coveredOriginalTriggerTiles(section,spec.tiles)?spec.tiles:null;
+ }
+ function kantoTowerGuardContinuationProof(section,targets,entry,directory,i,matcher=root.V5MapNpcCard?.guideObjectiveMarker){
+  if(![1,2].includes(i)||!Array.isArray(targets?.towerGuards)||targets.towerGuards.length!==3||!targets.towerGuards.every(towerGuardIdentity)||targets.goal!==targets.towerGuards[i]||targets.prior!==targets.towerGuards[i-1])return null;
+  const tiles=kantoTowerGuardSightProof(section,targets.goal,i,matcher);
+  if(!tiles)return null;
+  const first=kantoTowerFirstGuardProof(section,targets.towerGuards[0],entry,directory,matcher);
+  let walk=first&&kantoTowerFirstGuardWalk(section,entry,first),start=null;
+  for(let n=1;n<=i&&walk?.length>1;n++){
+   const next=kantoTowerGuardSightProof(section,targets.towerGuards[n],n,matcher);
+   if(!next){walk=null;break;}
+   const [left,top]=section.bounds,[px,pz]=walk.at(-1);start=[px+left-.5,pz+top-.5];
+   if(!start.every(Number.isSafeInteger)||!coveredOriginalTriggerTiles(section,[start])){walk=null;break;}
+   walk=next.map(([x,z],j)=>referenceWalkBetween(section,1,{key:'tower-prior-guard-'+n,x:start[0],z:start[1]},{key:'tower-next-guard-'+n+'-'+j,x,z},true,false,true,true)).filter(w=>w?.length>1).sort((a,b)=>a.length-b.length)[0]||null;
+  }
+  return {tiles,walk:walk?.length>1?walk:null,start:walk?.length>1?start:null};
+ }
+ async function planKantoTowerGuardContinuation({client,region,release,directory,targets,signal}){
+  const index=kantoTowerGuardContinuationScope(region,release,directory,targets);
+  if(index<1||signal?.aborted)return null;
+  try{
+   const [six,seven]=await Promise.all([towerGhostFloor,towerRescueFloor].map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   if(signal?.aborted)return null;
+   const pair=six?.complete_terrain===true&&seven?.complete_terrain===true&&reciprocalGuideDoors(six,seven,towerGhostFloor,towerRescueFloor,directory,1),valid=pair&&pair.every(m=>m.key==='w0'&&m.x===11&&m.z===16);
+   return {release,from:towerRescueFloor,to:towerRescueFloor,rooms:[{section:towerRescueFloor,walkSupported:false}],partial:true,kantoTowerGuardContinuation:true,guardIndex:index,...(valid?{originalEntry:portalIdentity(pair[1])}:{})};
+  }catch{return null}
+ }
+ // Original Fuji rescue dialogue and separate scripted house arrival.
+ // PokemonTower_7F scripts.inc gives a direct script warp to the
+ // Volunteer Pokémon House (4,7). This is not a walking passage or
+ // proof that the PokeMMO player arrived or collected the Flute.
+ const towerFujiHouse='8_2',towerFujiScene='tower-fuji-rescue-scene';
+ function kantoTowerFujiActor(section,goal,matcher=root.V5MapNpcCard?.guideRoomAppearance){
+  const actor=matcher?.(goal,towerRescueFloor,section?.markers);
+  return actor&&actor.key==='object0'&&actor.type==='object'&&actor.graphics===78&&actor.x===11&&actor.z===4&&coveredOriginalTile(section,11,4)&&coveredOriginalTriggerTiles(section,[[11,5]])?actor:null;
+ }
+ function kantoTowerFujiDepartureProof(section,targets,entry,directory,matcher=root.V5MapNpcCard?.guideObjectiveMarker,appearance=root.V5MapNpcCard?.guideRoomAppearance){
+  if(targets?.goal?.id!==towerFujiScene||!Array.isArray(targets.towerGuards)||targets.towerGuards.length!==3||targets.prior!==targets.towerGuards[2]||!kantoTowerFujiActor(section,targets.goal,appearance))return null;
+  const prior=kantoTowerGuardContinuationProof(section,{...targets,goal:targets.towerGuards[2],prior:targets.towerGuards[1]},entry,directory,2,matcher);
+  if(!prior?.walk?.length)return {walk:null};
+  const [left,top]=section.bounds,[px,pz]=prior.walk.at(-1),start=[px+left-.5,pz+top-.5];
+  if(!start.every(Number.isSafeInteger)||!coveredOriginalTriggerTiles(section,[start]))return {walk:null};
+  const walk=referenceWalkBetween(section,1,{key:'tower-fuji-prior',x:start[0],z:start[1]},{key:'tower-fuji-front',x:11,z:5},true,false,true,true);
+  return {walk:walk?.length>1?walk:null,start:walk?.length>1?start:null};
+ }
+ async function planKantoTowerFujiDeparture({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
+  const g=targets?.goal,list=targets?.towerGuards;
+  if(targets?.kantoTowerFujiDeparture!==true||targets.hasPrior!==true||targets.lookupOnly||!Array.isArray(list)||list.length!==3||targets.prior!==list[2]||g?.region!=='Kanto'||g.area!=='Pokémon Tower'||g.id!==towerFujiScene||guideRoomSection(directory,g,roomMatcher)!==towerRescueFloor)return null;
+  const prev=await planKantoTowerGuardContinuation({client,region,release,directory,targets:{...targets,goal:list[2],prior:list[1],kantoTowerGuardContinuation:true},signal});
+  return prev?{...prev,kantoTowerGuardContinuation:false,kantoTowerFujiDeparture:true}:null;
+ }
+ function kantoTowerFujiHouseScope(region,release,directory,targets,roomMatcher=root.V5MapNpcCard?.guideRoomMatch){
+  const g=targets?.goal,f=targets?.fujiRoom;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoTowerFujiHouse===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.region==='Kanto'&&g.area==='Lavender Town'&&g.kind==='items'&&g.id==='poke-flute'&&g.section===towerFujiHouse&&g.key==='object0'&&g.script==='unresolved'&&g.expected==='interaction'&&f?.id===towerFujiScene&&guideRoomSection(directory,f,roomMatcher)===towerRescueFloor&&directory.names[towerFujiHouse]==='Lavender Town · Volunteer Pokémon house'&&referenceGroup(directory,towerFujiHouse)?.name==='Lavender Town'&&directory.names[lavenderId]==='Lavender Town'&&referenceGroup(directory,lavenderId)?.name==='Lavender Town';
+ }
+ function kantoTowerFujiHouseEntry(town,house,directory){
+  if(town?.complete_terrain!==true||house?.complete_terrain!==true||!Array.isArray(town.markers)||!Array.isArray(house.markers))return null;
+  const pair=reciprocalGuideDoors(town,house,lavenderId,towerFujiHouse,directory,1);
+  if(!pair||pair[0].key!=='w2'||pair[0].x!==10||pair[0].z!==11||pair[1].key!=='w1'||pair[1].x!==4||pair[1].z!==7)return null;
+  const exit=house.markers.filter(m=>m.type==='warp'&&String(m.target)===lavenderId),spec={w0:3,w1:4,w2:5};
+  return exit.length===3&&new Set(exit.map(m=>m.key)).size===3&&exit.every(m=>own(spec,m.key)&&m.x===spec[m.key]&&m.z===7&&m.status==='linked'&&oneTileDoor(m)&&m.arrival?.[0]===10&&m.arrival?.[1]===11&&warpHitBox(m,house,directory.names,1))?pair[1]:null;
+ }
+ function kantoTowerFujiHouseWalk(section,goal,entry,matcher=root.V5MapNpcCard?.guideObjectiveMarker){
+  const actor=matcher?.(goal,towerFujiHouse,section?.markers);
+  if(!actor||actor.key!=='object0'||actor.type!=='object'||actor.graphics!==78||actor.x!==3||actor.z!==3||actor.referenceGift!==true||actor.referenceMapOnly!==true||JSON.stringify(actor.giftIds)!=='["poke-flute"]'||!coveredOriginalTriggerTiles(section,[[4,6],[3,4]])||entry?.key!=='w1'||entry.x!==4||entry.z!==7||String(entry.target)!==lavenderId||JSON.stringify(entry.arrival)!=='[10,11]')return null;
+  return referenceWalkBetween(section,1,{key:'fuji-house-landing',x:4,z:6},{key:'fuji-house-front',x:3,z:4},true,false,true,true);
+ }
+ async function planKantoTowerFujiHouse({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,appearance=root.V5MapNpcCard?.guideRoomAppearance}){
+  if(!kantoTowerFujiHouseScope(region,release,directory,targets,roomMatcher)||signal?.aborted)return null;
+  try{
+   const [tower,town,house]=await Promise.all([towerRescueFloor,lavenderId,towerFujiHouse].map(id=>client.section(region,id,release,signal).catch(()=>null))).then(rows=>rows.map(r=>r?.section));
+   if(signal?.aborted)return null;
+   const entry=kantoTowerFujiActor(tower,targets.fujiRoom,appearance)&&kantoTowerFujiHouseEntry(town,house,directory);
+   return {release,from:towerFujiHouse,to:towerFujiHouse,rooms:[{section:towerFujiHouse,walkSupported:false}],partial:true,kantoTowerFujiHouse:true,...(entry?{originalEntry:portalIdentity(entry)}:{})};
+  }catch{return null}
+ }
  // West Underground Route 7–8 exit → Route 7 west boundary to Celadon.
  // Original Route7 24×20 / Celadon 60×40 with reciprocal -10/+10 offsets.
  const route7Id='3_25',route7TunnelRoom='1_33',celadonId='3_6';
@@ -3790,6 +3976,52 @@
      info.textContent='Enter the street-level Game Corner. '+(walk?.length>1?'Original door approach shown.':'Exact walk unavailable.');
     }
    }
+   const towerGuardContinuationCue=activeGuide&&journey?.kantoTowerGuardContinuation===true&&portalValid&&chainRoom&&id===towerRescueFloor;
+   if(towerGuardContinuationCue){
+    guidePresentation(true);
+    const entry0=portalMarker(journey.originalEntry),proof=kantoTowerGuardContinuationProof(s,guideTargets,entry0,directory,journey.guardIndex);
+    if(proof?.tiles)for(const [tx,tz] of proof.tiles)draw('rect',{x:tx-x+.1,y:tz-z+.1,width:.8,height:.8,rx:'.12',fill:'#ffdc7540',stroke:'#ffdc75','stroke-width':'2','stroke-dasharray':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original next Rocket guard sightline; actual activation unverified','data-guide-tower-guard-sight':''});
+    if(proof?.walk?.length>1&&proof.start){
+     const [tx,tz]=proof.start;draw('circle',{cx:tx-x+.5,cy:tz-z+.5,r:'.32',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Prior original Guide encounter approach; actual battle position unverified','data-guide-tower-prior-guard':''});
+     drawReferencePath(proof.walk,'Conditional walk from the preceding original Guide encounter approach; actual battle positions and traversal unverified');
+    }
+    info.textContent='Approach Rocket guard '+(journey.guardIndex+1)+'. '+(proof?.walk?'Original conditional encounter approach shown.':proof?'Original sightline marked; exact approach unavailable.':'Exact original encounter approach unavailable.')+' The preceding battle can end elsewhere; current position unverified.';
+   }
+   const towerGuardArrivalCue=activeGuide&&journey?.kantoTowerGuardArrival===true&&portalValid&&chainRoom;
+   if(towerGuardArrivalCue){
+    guidePresentation(true);
+    if(id===towerGhostFloor){
+     info.textContent=departurePortal?'After resolving the ghost, take the adjacent marked staircase to 7F. No separate walk is needed from either original ghost trigger; actual location and access unverified.':'Keep the reviewed 6F encounter floor. The next exact original staircase is unavailable; no later arrival is inferred.';
+    }else if(id===towerRescueFloor&&arrivalPortal){
+     const tiles=kantoTowerFirstGuardProof(s,guideTargets.goal,arrivalPortal,directory),walk=tiles&&kantoTowerFirstGuardWalk(s,arrivalPortal,tiles);
+     if(tiles)for(const [tx,tz] of tiles)draw('rect',{x:tx-x+.1,y:tz-z+.1,width:.8,height:.8,rx:'.12',fill:'#ffdc7540',stroke:'#ffdc75','stroke-width':'2','stroke-dasharray':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original first Rocket guard sightline; actual activation unverified','data-guide-tower-guard-sight':''});
+     if(walk?.length>1)drawReferencePath(walk,'Original 7F staircase approach to first Rocket guard sightline; actual activation and traversal unverified');
+     info.textContent='Approach the first Rocket guard. '+(walk?.length>1?'Original encounter approach shown.':tiles?'Original sightline marked; exact approach unavailable.':'Exact original encounter approach unavailable.')+' The guard can move during the battle; current position unverified.';
+    }
+   }
+   const towerGhostAscentCue=activeGuide&&journey?.kantoTowerGhostAscent===true&&portalValid&&chainRoom;
+   if(towerGhostAscentCue){
+    guidePresentation(true);
+    if(id===tower2Id&&departurePortal){
+     const walk=journey.initialWalk?kantoTowerGaryDepartureWalk(s,guideTargets.prior,departurePortal):null;
+     if(walk?.length>1)drawReferencePath(walk,'Conditional original path from a rival trigger tile after battle; actual current position and traversal unverified');
+     info.textContent='After defeating Gary, take the western stairs to 3F. '+(walk?.length>1?'Original conditional staircase approach shown.':'Exact approach unavailable.')+' Actual position and access unverified.';
+    }else if(departurePortal&&arrivalPortal)info.textContent='Take the marked stairs up to '+directory.names[nextRoom]+'. '+(chainRoom.walkSupported?'Original staircase approach shown.':'Exact floor walk unavailable; stairs marked.')+' Actual access unverified.';
+    else if(id==='1_93'&&arrivalPortal&&!journey.blockedNext){
+     const tiles=kantoTowerGhostProof(s,guideTargets,arrivalPortal,directory),walk=tiles&&kantoTowerGhostWalk(s,arrivalPortal,tiles);
+     if(tiles)for(const [tx,tz] of tiles)draw('rect',{x:tx-x+.1,y:tz-z+.1,width:.8,height:.8,rx:'.12',fill:'#ffdc7540',stroke:'#ffdc75','stroke-width':'2','stroke-dasharray':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Marowak ghost trigger; actual activation unverified','data-guide-tower-ghost-trigger':''});
+     if(walk?.length>1)drawReferencePath(walk,'Original approach to Marowak ghost event, not the 7F staircase; actual activation and access unverified');
+     info.textContent='Use the Silph Scope to resolve the ghost before going upstairs. '+(walk?.length>1?'Original encounter approach shown.':tiles?'Original encounter positions marked; exact approach unavailable.':'Exact original encounter positions unavailable.')+' No clearance of the 7F stairs is inferred.';
+    }else{
+     if(arrivalPortal)draw('circle',{cx:arrivalPortal.x-x+.5,cy:arrivalPortal.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Last original ascent reference; current arrival unverified','data-guide-tower-ascent-prefix':''});
+     info.textContent='The next exact original staircase is unavailable. Keep this reviewed floor; no later arrival is inferred.';
+    }
+   }
+   const towerGaryEntranceCue=activeGuide&&journey?.kantoTowerGaryArrival===true&&id===tower1Id&&portalValid&&chainRoom;
+   if(towerGaryEntranceCue){
+    guidePresentation(true);
+    info.textContent=departurePortal?'From the original Tower street entrance, take the northeast stairs to 2F. '+(chainRoom.walkSupported?'Original staircase approach shown.':'Exact staircase approach unavailable.')+' Actual arrival and access unverified.':'Original Tower 1F entrance retained; exact next staircase unavailable. Use the written Guide.';
+   }
    const hideoutScopeDepartureCue=activeGuide&&journey?.kantoHideoutScopeDeparture===true&&id==='1_45';
    if(hideoutScopeDepartureCue){
     const proof=kantoHideoutScopeDepartureProof(region,release,directory,guideTargets,s),doors=proof&&kantoHideoutB4LiftDoors(s,directory),walk=proof&&journey.initialWalk&&kantoHideoutScopeReturnWalk(s,proof,doors);
@@ -4324,6 +4556,30 @@
     }
     const refNote=el('span',(guideTargets.sceneContinued?'Continue the same recorded encounter; no second approach tile. ':guideTargets.goal.message+' ')+(guideTargets.goal.roomOnly?' Reference room; current access and exact walking path unverified.':' Moving story scene; exact position and walk unverified.'),info);refNote.dataset.guideRoomReference='';if(guideTargets.lookupOnly)refNote.dataset.wikiLocationRoom='';
    }
+   const towerFujiDepartureCue=activeGuide&&journey?.kantoTowerFujiDeparture===true&&portalValid&&chainRoom&&id===towerRescueFloor&&sceneRoom;
+   if(towerFujiDepartureCue){
+    const entry0=portalMarker(journey.originalEntry),proof=kantoTowerFujiDepartureProof(s,guideTargets,entry0,directory);
+    if(proof?.walk?.length>1)drawReferencePath(proof.walk,'Conditional original approach from third Rocket guard sightline to Fuji; actual position and dialogue unverified');
+    if(proof)draw('circle',{cx:11-x+.5,cy:5-z+.5,r:'.32',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Fuji interaction approach; current position unverified','data-guide-tower-fuji':''});
+    info.textContent='Speak to Mr. Fuji on 7F. '+(proof?.walk?'Original conditional approach shown.':proof?'Original interaction approach marked; exact walk unavailable.':'Exact original approach unavailable.')+' His original dialogue transfers you to the house. Open Lavender only after the actual scene; do not mark the Flute collected yet.';
+   }
+   const towerFujiHouseCue=activeGuide&&journey?.kantoTowerFujiHouse===true&&portalValid&&chainRoom&&id===towerFujiHouse;
+   if(towerFujiHouseCue){
+    guidePresentation(true);
+    const entry0=portalMarker(journey.originalEntry),walk=entry0&&kantoTowerFujiHouseWalk(s,guideTargets.goal,entry0);
+    if(entry0)draw('circle',{cx:4-x+.5,cy:7-z+.5,r:'.32',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original scripted house arrival; current position unverified','data-guide-fuji-house-arrival':''});
+    if(walk?.length>1)drawReferencePath(walk,'Original house entrance approach from conditional scripted arrival to Fuji; actual arrival and receipt unverified');
+    info.textContent='Receive the Poké Flute from Mr. Fuji in the Volunteer Pokémon House. '+(walk?.length>1?'Original house approach shown.':entry0?'Original scripted arrival marked; exact approach unavailable.':'Exact original arrival unavailable.')+' Only confirm after receiving the item.';
+   }
+   const towerGarySceneCue=activeGuide&&journey?.kantoTowerGaryArrival===true&&id===tower2Id&&portalValid&&arrivalPortal&&sceneRoom;
+   if(towerGarySceneCue){
+    const tiles=kantoTowerGaryTriggerProof(s,guideTargets.goal,arrivalPortal,directory),walk=tiles&&kantoTowerGaryTriggerWalk(s,arrivalPortal,tiles);
+    if(tiles){
+     for(const [tx,tz] of tiles)draw('rect',{x:tx-x+.1,y:tz-z+.1,width:.8,height:.8,rx:'.12',fill:'#ffdc7540',stroke:'#ffdc75','stroke-width':'2','stroke-dasharray':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original rival event trigger; current event state unverified','data-guide-tower-gary-trigger':''});
+     if(walk?.length>1)drawReferencePath(walk,'Original staircase approach to one rival encounter tile; actual activation and traversal unverified');
+     info.textContent='Head north toward Gary. '+(walk?.length>1?'Original rival-event approach shown.':'Original rival-event positions marked; exact approach unavailable.')+' The scripted encounter and current position are unverified.';
+    }
+   }
    if(hideoutScopeProof){
     guidePresentation(true);
     const m=hideoutScopeProof.scope;
@@ -4332,7 +4588,7 @@
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(orderedSkip){if(chainRoom?.openingUnavailable){guidePresentation(true);info.textContent=chainRoom.storyMessage;}else info.textContent=chainRoom?'The original reference walk is unavailable on this passage.':'Several passages share this floor. Start at the Guide entrance or use a reviewed staircase.';}
-   else if(arrival&&!lavenderTowerCue&&!route8EastReturnCue&&!route7EastArrivalCue&&!celadonEastReturnCue&&!hideoutCornerReturn&&!hideoutCityReturn&&!hideoutB1Landing&&!hideoutCarControl&&!hideoutSelectedLanding&&!hideoutLiftReturnCue&&!hideoutPrefixCue&&!celadonTeaReturnCue&&!celadonCornerCue&&!route7WestCue&&!route8WestCue&&!lavenderWestCue&&!route10SouthCue&&!route10NorthCue&&!route9CutCue&&!ceruleanEastCue&&!route5NorthCue&&!route6NorthCue&&!journey?.kantoSurgeDeparture&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
+   else if(arrival&&!towerFujiDepartureCue&&!towerFujiHouseCue&&!towerGuardContinuationCue&&!towerGuardArrivalCue&&!towerGhostAscentCue&&!towerGaryEntranceCue&&!towerGarySceneCue&&!lavenderTowerCue&&!route8EastReturnCue&&!route7EastArrivalCue&&!celadonEastReturnCue&&!hideoutCornerReturn&&!hideoutCityReturn&&!hideoutB1Landing&&!hideoutCarControl&&!hideoutSelectedLanding&&!hideoutLiftReturnCue&&!hideoutPrefixCue&&!celadonTeaReturnCue&&!celadonCornerCue&&!route7WestCue&&!route8WestCue&&!lavenderWestCue&&!route10SouthCue&&!route10NorthCue&&!route9CutCue&&!ceruleanEastCue&&!route5NorthCue&&!route6NorthCue&&!journey?.kantoSurgeDeparture&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -4385,6 +4641,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={planKantoLavenderTowerArrival,kantoLavenderTowerScope,kantoLavenderTowerDoor,kantoLavenderTowerWalk,planKantoRoute8EastReturn,kantoRoute8EastReturnScope,kantoRoute8EastCandidates,kantoRoute8EastReturnWalk,planKantoRoute7EastArrival,kantoRoute7EastArrivalScope,kantoRoute7EastArrivalWalk,planKantoCeladonEastReturn,kantoCeladonEastReturnScope,kantoCeladonEastCandidates,kantoCeladonEastReturnWalk,kantoHideoutB1Landing,kantoHideoutB1ExitPair,kantoHideoutB1ExitWalk,planKantoHideoutScopeDeparture,kantoHideoutScopeDepartureProof,kantoHideoutB4LiftDoors,kantoHideoutScopeReturnWalk,kantoHideoutScopeProof,kantoHideoutGuardProof,kantoHideoutGuardApproach,kantoHideoutAfterGuardsWalk,kantoHideoutLiftControl,kantoHideoutLiftLanding,planKantoHideoutLiftReturn,kantoHideoutLiftReturnProof,kantoHideoutKeyReturnWalk,kantoHideoutLiftDoors,planKantoHideoutPoster,kantoHideoutPosterProof,kantoHideoutPosterWalk,kantoCornerPosterProof,kantoCornerPosterWalk,planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planKantoTowerFujiDeparture,kantoTowerFujiDepartureProof,kantoTowerFujiActor,planKantoTowerFujiHouse,kantoTowerFujiHouseScope,kantoTowerFujiHouseEntry,kantoTowerFujiHouseWalk,planKantoTowerGuardContinuation,kantoTowerGuardContinuationScope,kantoTowerGuardSightProof,kantoTowerGuardContinuationProof,planKantoTowerGuardArrival,kantoTowerGuardScope,kantoTowerFirstGuardProof,kantoTowerFirstGuardWalk,planKantoTowerGhostAscent,kantoTowerGhostAscentScope,kantoTowerGaryDepartureWalk,kantoTowerGhostProof,kantoTowerGhostWalk,planKantoTowerGaryArrival,kantoTowerGaryArrivalScope,kantoTowerGaryTriggerProof,kantoTowerGaryTriggerWalk,planKantoLavenderTowerArrival,kantoLavenderTowerScope,kantoLavenderTowerDoor,kantoLavenderTowerWalk,planKantoRoute8EastReturn,kantoRoute8EastReturnScope,kantoRoute8EastCandidates,kantoRoute8EastReturnWalk,planKantoRoute7EastArrival,kantoRoute7EastArrivalScope,kantoRoute7EastArrivalWalk,planKantoCeladonEastReturn,kantoCeladonEastReturnScope,kantoCeladonEastCandidates,kantoCeladonEastReturnWalk,kantoHideoutB1Landing,kantoHideoutB1ExitPair,kantoHideoutB1ExitWalk,planKantoHideoutScopeDeparture,kantoHideoutScopeDepartureProof,kantoHideoutB4LiftDoors,kantoHideoutScopeReturnWalk,kantoHideoutScopeProof,kantoHideoutGuardProof,kantoHideoutGuardApproach,kantoHideoutAfterGuardsWalk,kantoHideoutLiftControl,kantoHideoutLiftLanding,planKantoHideoutLiftReturn,kantoHideoutLiftReturnProof,kantoHideoutKeyReturnWalk,kantoHideoutLiftDoors,planKantoHideoutPoster,kantoHideoutPosterProof,kantoHideoutPosterWalk,kantoCornerPosterProof,kantoCornerPosterWalk,planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

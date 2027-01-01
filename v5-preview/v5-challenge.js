@@ -633,6 +633,9 @@ function billReturnBoundary(source,dest){
 }
 function guideMapStepKey(route,target){
  if(!target||target.done)return null;
+ // A selected post-guard rescue is a conversation at the top of the
+ // Tower, not a walking exit from 1F. Opening Lavender is still manual.
+ if(route?.id==='kanto:pokemon-tower'&&route.region==='Kanto'&&route.name==='Pokémon Tower'&&target.scriptedHandoff==='tower-fuji'&&!target.action&&!target.travelHandoff&&target.handoff?.id==='kanto:lavender-town'&&target.handoff.region==='Kanto'&&target.handoff.name==='Lavender Town')return JSON.stringify([route.id,'rooms','tower-fuji-rescue-scene']);
  // Advisory road boundary after Bill: request the prior cottage map only.
  // The viewer still requires the exact last confirmed ticket objective,
  // reciprocal cottage doorway and compatible original boundary tiles.
@@ -918,6 +921,11 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
    const castelia=valid.casteliaGate===true,west=valid.nimbasaWest===true,objective=JSON.stringify([source.id,west?'guide-action':'trainers',west?'nimbasa-bolt-badge':castelia?'npc:unova:castelia-city:rival-bianca':'npc:unova:route-4:rival-cheren']),last=events.filter(x=>x.at===latest),mark=last[0];
    if(hint[castelia?'casteliaGate':west?'nimbasaWest':'nimbasaGate']===true&&last.length===1&&latest>boundary&&mark.areaId===source.id&&mark.objective===objective&&mark.kind===(west?'story-action':'trainer-victory')&&mark.source==='manual-reviewed-observation'&&label(mark.evidence))return {fromArea:castelia?'Castelia Gate':'Nimbasa Gate',key:valid.key,navigationOnly:true};
    return null;
+  }
+  if(valid?.navigationOnly===true&&source?.id==='kanto:pokemon-tower'&&route.id==='kanto:lavender-town'&&valid.key===JSON.stringify([source.id,'exits','handoff:'+route.id])){
+   const marks=[1,2,3].map(n=>events.filter(x=>x.areaId===source.id&&x.objective===JSON.stringify([source.id,'trainers','npc:kanto:pokemon-tower:team-rocket-grunt-'+n+'-7f'])&&x.kind==='trainer-victory'&&x.source==='manual-reviewed-observation'&&label(x.evidence)));
+   const last=events.filter(x=>x.at===latest);
+   if(marks.every(a=>a.length===1)&&marks[0][0].at<marks[1][0].at&&marks[1][0].at<marks[2][0].at&&last.length===1&&last[0]===marks[2][0]&&latest>boundary)return {fromArea:source.name,key:valid.key,navigationOnly:true,towerFujiArrival:true};
   }
   if(valid)return {fromArea:source.name,key:valid.key,...(valid.navigationOnly?{navigationOnly:true}:{})};
  }
@@ -1256,7 +1264,7 @@ function kantoGuideHandoff(route,routes,observed){
     if(scope&&has('kanto-erika-win')&&has('celadon-tea'))choice=['kanto:route-7','east','Return east toward Lavender via the Route 7–8 tunnel.'];
     else if(!scope)choice=['kanto:rocket-game-corner','interior','Enter the street-level Game Corner. The poster and basement access are separate steps.'];break;
    case 'kanto:rocket-game-corner':if(scope)choice=['kanto:celadon-city','street entrance','Leave the hideout and return to Celadon. '+storyRouteNote(referencePack()?.objectives.find(x=>x.id==='hideout-scope'))];break;
-   case 'kanto:pokemon-tower':if(rescued)choice=['kanto:lavender-town','entrance','After the rescue, go to Mr. Fuji’s house in Lavender and receive the Poké Flute separately.'];else if(!scope)choice=['kanto:lavender-town','entrance','Leave the tower to obtain the Silph Scope in Celadon.'];break;
+   case 'kanto:pokemon-tower':if(rescued)choice=['kanto:lavender-town','entrance',flute?'Return to Lavender Town.':'Speak to Mr. Fuji on 7F after the three Rocket victories. Follow his dialogue to the Volunteer Pokémon House, then receive the Poké Flute separately.'];else if(!scope)choice=['kanto:lavender-town','entrance','Leave the tower to obtain the Silph Scope in Celadon.'];break;
   }
  }else
  switch(route.id){
@@ -1333,7 +1341,7 @@ function kantoGuideHandoff(route,routes,observed){
  const reception=route.id==='kanto:route-22'&&id==='kanto:route-23'&&has('kanto-brock-win','kanto-route22-rival')&&exactReq('Brock defeated');
  const advisory=referenceOnly===true&&(edges[0].requires===null||ship||cutApproach||safari||guard||silphEntry||uncertainCoast||returnGuard||surf||reception);
  if(!advisory&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
- return {area:dest,advisory,note:note+' Open the next map when you get there.'};
+ return {area:dest,advisory,...(route.id==='kanto:pokemon-tower'&&id==='kanto:lavender-town'&&rescued&&!flute?{scriptedHandoff:'tower-fuji'}:{}),note:note+' Open the next map when you get there.'};
 }
 function johtoGuideHandoff(route,routes,observed){
  const has=(...ids)=>ids.every(id=>observed.has(id));

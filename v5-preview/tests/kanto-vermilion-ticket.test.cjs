@@ -310,3 +310,85 @@ test('post-Scope selected Lavender return preserves east tunnel departure and or
  const hideout=R.routes.get('kanto:rocket-game-corner'),tunnel=R.routes.get('kanto:underground-route-7-8'),route8=R.routes.get('kanto:route-8'),town=R.routes.get('kanto:lavender-town'),run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),routes=[hideout,tunnel,route8,town],mark={runId:run.id,areaId:hideout.id,objective:JSON.stringify([hideout.id,'items','silph-scope-18']),kind:'item-collected',source:'manual-reviewed-observation',evidence:'manual',at:200},via=C.guideMapArrivalHint(run,tunnel,route8,JSON.stringify([tunnel.id,'exits','handoff:'+route8.id]),250),key=JSON.stringify([route8.id,'exits','handoff:'+town.id]);
  const hint=C.guideMapLavenderTowerArrivalHint(run,route8,town,routes,[mark],via,key,300);a.ok(hint?.lavenderTowerArrival);a.deepEqual(C.guideMapArrivalReference(run,town,routes,[mark],hint,310),{fromArea:'Route 8',key,navigationOnly:true,lavenderTowerArrival:true});a.equal(C.guideMapLavenderTowerArrivalHint(run,route8,town,routes,[],via,key,300),null);
 });
+
+test('selected Tower entry starts at 1F and uses exact original Gary encounter trigger references',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_4':'Lavender Town','1_88':'Pokémon Tower · 1F','1_89':'Pokémon Tower · 2F'});f.directory.groups['Lavender Town']=['3_4'];f.directory.groups['Pokémon Tower']=['1_88','1_89'];
+ f.sections['3_4']=room(24,20,[portal('w0',18,6,'1_88',[11,18])]);f.sections['1_88']=room(24,20,[portal('w0',10,19,'3_4',[18,6]),portal('w1',11,18,'3_4',[18,6]),portal('w2',12,19,'3_4',[18,6]),portal('w3',18,9,'1_89',[18,10])]);const actor=L.regionalMarkerAnnotation('BPRE','1_89',L.regionalActorRecords.find(r=>r.section==='1_89'&&r.trainerId==='npc:kanto:pokemon-tower:rival-gary-area'));f.sections['1_89']=room(24,20,[portal('w1',18,10,'1_88',[18,9]),actor]);
+ const r=R.read('Pokémon Tower','Kanto'),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'rooms','tower-gary-scene']));f.targets={goal,prior:null,hasPrior:false,kantoTowerGaryArrival:true,navigationArrival:'Lavender Town'};f.roomMatcher=Q.guideRoomMatch;
+ const plan=await V.planKantoTowerGaryArrival(f);a.equal(plan.from,'1_88');a.equal(plan.to,'1_89');a.ok(plan.rooms[0].walkSupported);
+ const tiles=V.kantoTowerGaryTriggerProof(f.sections['1_89'],goal,f.sections['1_89'].markers[0],f.directory,Q.guideRoomAppearance);a.deepEqual(tiles,[[17,5],[16,6]]);const walk=V.kantoTowerGaryTriggerWalk(f.sections['1_89'],f.sections['1_89'].markers[0],tiles);a.ok(walk?.length>1);a.ok(tiles.some(([x,z])=>JSON.stringify(walk.at(-1))===JSON.stringify([x+.5,z+.5])));
+ f.sections['1_89'].markers.push({type:'object',key:'blocked',x:17,z:5});a.equal(V.kantoTowerGaryTriggerProof(f.sections['1_89'],goal,f.sections['1_89'].markers[0],f.directory,Q.guideRoomAppearance),null);
+ f.sections['1_89'].markers[0].arrival[0]=17;const prefix=await V.planKantoTowerGaryArrival(f);a.ok(prefix.blockedNext);a.equal(prefix.to,'1_88');a.equal(prefix.rooms[0].exit,undefined);
+});
+
+test('Gary completion retains exact original ascent through 6F ghost triggers and never infers 7F access',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});f.directory.groups['Pokémon Tower']=[];
+ for(let i=0;i<6;i++){const id='1_'+(89+i);f.directory.names[id]='Pokémon Tower · '+(i+2)+'F';f.directory.groups['Pokémon Tower'].push(id);f.sections[id]=room(24,20)}
+ const actor=L.regionalMarkerAnnotation('BPRE','1_89',L.regionalActorRecords.find(r=>r.section==='1_89'&&r.trainerId==='npc:kanto:pokemon-tower:rival-gary-area'));f.sections['1_89'].markers.push(actor);
+ for(let i=0;i<4;i++){const from='1_'+(89+i),to='1_'+(90+i),k='w'+(i%2),x=i%2?18:4;f.sections[from].markers.push(portal(k,x,10,to,[x,10]));f.sections[to].markers.push(portal(k,x,10,from,[x,10]))}f.sections['1_93'].markers.push(portal('w0',11,16,'1_94',[11,16]));f.sections['1_94'].markers.push(portal('w0',11,16,'1_93',[11,16]));
+ const r=R.read('Pokémon Tower','Kanto'),prior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'rooms','tower-gary-scene'])),ghostExit=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'exits','tower-ghost']));
+ f.targets={goal:{region:'Kanto',area:'Pokémon Tower',routeId:r.routeId,kind:'boundary-reference',id:'tower-ghost',section:'1_93'},prior,hasPrior:true,kantoTowerGhostAscent:true,ghostExit};f.roomMatcher=Q.guideRoomMatch;f.appearanceMatcher=Q.guideRoomAppearance;
+ const plan=await V.planKantoTowerGhostAscent(f);a.ok(plan.initialWalk);a.equal(plan.to,'1_93');a.deepEqual(plan.rooms.map(r=>r.section),['1_89','1_90','1_91','1_92','1_93']);a.equal(plan.rooms.at(-1).exit,undefined);
+ const entry=f.sections['1_93'].markers.find(m=>m.key==='w1'),tiles=V.kantoTowerGhostProof(f.sections['1_93'],f.targets,entry,f.directory,Q.guideWarpMarker),walk=V.kantoTowerGhostWalk(f.sections['1_93'],entry,tiles);a.deepEqual(tiles,[[11,15],[12,16]]);a.ok(walk?.length>1);a.ok(tiles.some(([x,z])=>JSON.stringify(walk.at(-1))===JSON.stringify([x+.5,z+.5])));
+ f.sections['1_93'].markers.push({type:'object',key:'blocked',x:12,z:16});a.equal(V.kantoTowerGhostProof(f.sections['1_93'],f.targets,entry,f.directory,Q.guideWarpMarker),null);
+ f.sections['1_92'].markers.find(m=>m.key==='w1').arrival[0]=17;const prefix=await V.planKantoTowerGhostAscent(f);a.ok(prefix.blockedNext);a.equal(prefix.to,'1_92');a.equal(prefix.rooms.at(-1).exit,undefined);
+});
+
+
+test('Explicit ghost completion retains 6F, opens exact reciprocal 7F stair then approaches original first guard sightline',async()=>{
+ const f=fixture(),room=(markers=[])=>({bounds:[0,0,24,20],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(24*20,3).toString('base64'),cells:[{x:0,z:0,w:24,h:20}],markers});
+ Object.assign(f.directory.names,{'1_93':'Pokémon Tower · 6F','1_94':'Pokémon Tower · 7F'});f.directory.groups['Pokémon Tower']=['1_93','1_94'];
+ const first=L.regionalMarkerAnnotation('BPRE','1_94',L.regionalActorRecords.find(r=>r.section==='1_94'&&r.key==='object1'));
+ f.sections['1_93']=room([portal('w0',11,16,'1_94',[11,16])]);f.sections['1_94']=room([portal('w0',11,16,'1_93',[11,16]),first]);
+ const r=R.read('Pokémon Tower','Kanto'),prior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'exits','tower-ghost'])),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'trainers','npc:kanto:pokemon-tower:team-rocket-grunt-1-7f']));
+ f.targets={goal,prior,hasPrior:true,kantoTowerGuardArrival:true};
+ const plan=await V.planKantoTowerGuardArrival(f);a.equal(plan.from,'1_93');a.equal(plan.to,'1_94');a.equal(plan.rooms[0].walkSupported,false);a.equal(plan.rooms[0].next,'1_94');a.equal(plan.rooms[1].walkSupported,false);
+ const seven=f.sections['1_94'],entry=seven.markers[0],tiles=V.kantoTowerFirstGuardProof(seven,goal,entry,f.directory,Q.guideObjectiveMarker);a.deepEqual(tiles,[[10,10],[11,10],[12,10],[13,10]]);const walk=V.kantoTowerFirstGuardWalk(seven,entry,tiles);a.ok(walk?.length>1);a.ok(tiles.some(([x,z])=>JSON.stringify(walk.at(-1))===JSON.stringify([x+.5,z+.5])));
+ const noGrid={...seven};delete noGrid.walkGrid;a.equal(V.kantoTowerFirstGuardWalk(noGrid,entry,tiles),null);
+ seven.markers.push({type:'object',key:'blocked',x:11,z:10});a.equal(V.kantoTowerFirstGuardProof(seven,goal,entry,f.directory,Q.guideObjectiveMarker),null);seven.markers.pop();first.x=8;a.equal(V.kantoTowerFirstGuardProof(seven,goal,entry,f.directory,Q.guideObjectiveMarker),null);first.x=9;
+ a.equal(await V.planKantoTowerGuardArrival({...f,targets:{...f.targets,hasPrior:false}}),null);
+ a.equal(await V.planKantoTowerGuardArrival({...f,targets:{...f.targets,goal:{...goal,id:'npc:kanto:pokemon-tower:team-rocket-grunt-2-7f'}}}),null);
+ entry.arrival[0]=10;const prefix=await V.planKantoTowerGuardArrival(f);a.equal(prefix.from,'1_93');a.equal(prefix.to,'1_93');a.equal(prefix.blockedNext,true);a.equal(prefix.rooms[0].exit,undefined);
+});
+
+
+test('Second and third 7F guard reference starts at the preceding conditional Guide endpoint, not an assumed battle tile',async()=>{
+ const f=fixture(),room=(markers=[])=>({bounds:[0,0,24,20],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(24*20,3).toString('base64'),cells:[{x:0,z:0,w:24,h:20}],markers});
+ Object.assign(f.directory.names,{'1_93':'Pokémon Tower · 6F','1_94':'Pokémon Tower · 7F'});f.directory.groups['Pokémon Tower']=['1_93','1_94'];
+ const actors=L.regionalActorRecords.filter(r=>r.section==='1_94').map(r=>L.regionalMarkerAnnotation('BPRE','1_94',r));f.sections['1_93']=room([portal('w0',11,16,'1_94',[11,16])]);f.sections['1_94']=room([portal('w0',11,16,'1_93',[11,16]),...actors]);
+ const r=R.read('Pokémon Tower','Kanto'),towerGuards=[1,2,3].map(n=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'trainers','npc:kanto:pokemon-tower:team-rocket-grunt-'+n+'-7f'])));
+ const seven=f.sections['1_94'],entry=seven.markers[0],first=V.kantoTowerFirstGuardProof(seven,towerGuards[0],entry,f.directory,Q.guideObjectiveMarker);let walk=V.kantoTowerFirstGuardWalk(seven,entry,first);
+ for(let i=1;i<3;i++){
+  f.targets={goal:towerGuards[i],prior:towerGuards[i-1],towerGuards,hasPrior:true,kantoTowerGuardContinuation:true};const plan=await V.planKantoTowerGuardContinuation(f);a.equal(plan.from,'1_94');a.equal(plan.to,'1_94');a.equal(plan.guardIndex,i);a.equal(plan.rooms.length,1);
+  const proof=V.kantoTowerGuardContinuationProof(seven,f.targets,entry,f.directory,i,Q.guideObjectiveMarker);a.equal(proof.tiles.length,4);a.ok(proof.walk?.length>1);a.deepEqual(proof.walk[0],walk.at(-1));a.deepEqual(proof.start,walk.at(-1).map(x=>x-.5));walk=proof.walk;
+  a.equal(V.kantoTowerGuardContinuationProof({...seven,walkGrid:undefined},f.targets,entry,f.directory,i,Q.guideObjectiveMarker).walk,null);a.equal(V.kantoTowerGuardContinuationProof(seven,f.targets,null,f.directory,i,Q.guideObjectiveMarker).walk,null);
+  a.equal(await V.planKantoTowerGuardContinuation({...f,targets:{...f.targets,prior:f.targets.goal}}),null);
+ }
+ actors[0].x=8;const missingPrior=V.kantoTowerGuardContinuationProof(seven,f.targets,entry,f.directory,2,Q.guideObjectiveMarker);a.equal(missingPrior.walk,null);a.equal(missingPrior.tiles.length,4);
+});
+
+
+test('Fuji uses an explicit 7F dialogue reference and a separate original scripted house arrival, never a walking line between maps',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'1_93':'Pokémon Tower · 6F','1_94':'Pokémon Tower · 7F','3_4':'Lavender Town','8_2':'Lavender Town · Volunteer Pokémon house'});f.directory.groups['Pokémon Tower']=['1_93','1_94'];f.directory.groups['Lavender Town']=['3_4','8_2'];
+ const guards=L.regionalActorRecords.filter(r=>r.section==='1_94').map(r=>L.regionalMarkerAnnotation('BPRE','1_94',r)),fuji={key:'object0',type:'object',script:'unresolved',graphics:78,x:11,z:4,role:'Native object — role unverified'};
+ f.sections['1_93']=room(24,20,[portal('w0',11,16,'1_94',[11,16])]);f.sections['1_94']=room(24,20,[portal('w0',11,16,'1_93',[11,16]),...guards,fuji]);
+ const r=R.read('Pokémon Tower','Kanto'),towerGuards=[1,2,3].map(n=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'trainers','npc:kanto:pokemon-tower:team-rocket-grunt-'+n+'-7f']))),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'rooms','tower-fuji-rescue-scene']));
+ f.targets={goal,prior:towerGuards[2],towerGuards,hasPrior:true,kantoTowerFujiDeparture:true};
+ const departure=await V.planKantoTowerFujiDeparture({...f,roomMatcher:Q.guideRoomMatch});a.equal(departure.from,'1_94');a.equal(departure.to,'1_94');a.equal(departure.rooms.length,1);
+ const proof=V.kantoTowerFujiDepartureProof(f.sections['1_94'],f.targets,f.sections['1_94'].markers[0],f.directory,Q.guideObjectiveMarker,Q.guideRoomAppearance);a.ok(proof.walk?.length>1);a.deepEqual(proof.walk.at(-1),[11.5,5.5]);a.equal(V.kantoTowerFujiDepartureProof(f.sections['1_94'],f.targets,null,f.directory,Q.guideObjectiveMarker,Q.guideRoomAppearance).walk,null);
+ f.sections['3_4']=room(24,20,[portal('w2',10,11,'8_2',[4,7])]);const house=room(12,9,[0,1,2].map(i=>portal('w'+i,i+3,7,'3_4',[10,11])));house.markers.push(L.regionalMarkerAnnotation('BPRE','8_2',L.regionalActorRecords.find(r=>r.section==='8_2'&&r.key==='object0')));f.sections['8_2']=house;
+ const lavender=R.read('Lavender Town','Kanto'),reward=Q.guideObjectiveDescriptor(lavender,JSON.stringify([lavender.routeId,'items','poke-flute']));f.targets={goal:reward,prior:null,hasPrior:false,kantoTowerFujiHouse:true,fujiRoom:goal};
+ const plan=await V.planKantoTowerFujiHouse({...f,roomMatcher:Q.guideRoomMatch,appearance:Q.guideRoomAppearance});a.equal(plan.from,'8_2');a.equal(plan.to,'8_2');a.equal(plan.rooms.length,1);a.equal(plan.originalEntry.key,'w1');const walk=V.kantoTowerFujiHouseWalk(house,reward,house.markers[1],Q.guideObjectiveMarker);a.deepEqual(walk[0],[4.5,6.5]);a.deepEqual(walk.at(-1),[3.5,4.5]);a.equal(V.kantoTowerFujiHouseWalk({...house,walkGrid:undefined},reward,house.markers[1],Q.guideObjectiveMarker),null);
+ fuji.x=10;const missing=await V.planKantoTowerFujiHouse({...f,roomMatcher:Q.guideRoomMatch,appearance:Q.guideRoomAppearance});a.equal(missing.originalEntry,undefined);a.equal(missing.from,'8_2');
+});
+
+test('Only three unique chronological manually reviewed Tower guard victories retain selected Fuji house reference',()=>{
+ const tower=R.routes.get('kanto:pokemon-tower'),lavender=R.routes.get('kanto:lavender-town'),routes=[tower,lavender],run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),key=JSON.stringify([tower.id,'exits','handoff:'+lavender.id]),hint=C.guideMapNavigationHint(run,tower,lavender,key,400),history=[1,2,3].map((n,i)=>({runId:run.id,areaId:tower.id,objective:JSON.stringify([tower.id,'trainers','npc:kanto:pokemon-tower:team-rocket-grunt-'+n+'-7f']),kind:'trainer-victory',source:'manual-reviewed-observation',evidence:'Synthetic reviewed victory',at:200+i}));
+ a.ok(hint);a.deepEqual(C.guideMapArrivalReference(run,lavender,routes,history,hint,410),{fromArea:'Pokémon Tower',key,navigationOnly:true,towerFujiArrival:true});
+ for(const bad of [history.slice(1),[...history,history[0]],[history[0],{...history[1],at:205},history[2]],[history[0],history[1],{...history[2],source:'unreviewed'}],[...history,{...history[0],objective:'other',at:300}]]){
+  a.notEqual(C.guideMapArrivalReference(run,lavender,routes,bad,hint,410)?.towerFujiArrival,true);
+ }
+ a.equal(C.guideMapArrivalReference(run,lavender,routes,history,null,410),null);
+});
