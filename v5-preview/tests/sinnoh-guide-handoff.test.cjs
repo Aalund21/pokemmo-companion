@@ -14,7 +14,7 @@ test('Sinnoh Guide through Cynthia follows the full storyline with explicit retu
   h=A.record(h,run,r,R,C,{objective:key,at:++t,confirmed:true,evidence:'Observed outcome',kind:target?target[0]==='trainers'?'trainer-victory':'item-collected':'story-action',result:target?.[0]==='trainers'?'victory':q?.result??null,stage:target?.[0]==='trainers'?'story':null,actionCompleted:true});profile.drafts.storyEvidenceV5=h;
  };
 
- function visit(n,id){assert.equal(first(n)?.sinnohVisit,id,JSON.stringify(first(n)));run=C.recordStoryGuideVisit(run,route(n),{stage:id,at:++t,confirmed:true,evidence:'Actual return'});}
+ function visit(n,id){assert.equal(first(n)?.sinnohVisit,id,JSON.stringify(first(n)));run=C.recordStoryGuideVisit(run,route(n),{stage:id,at:++t,confirmed:true,evidence:'Actual return'});if(n==='twinleaf-town'&&id==='after-rowan')assert.equal(C.guideSinnohParcelReturnArrival(run,route(n),JSON.stringify(['sinnoh:twinleaf-town','rooms','sinnoh-parcel']),h,t+1),true);}
  for(const event of require('./sinnoh-guide-scenario.json')){
   if(event.action==='mark')mark(event.area,event.id,event.index);
   else if(event.action==='handoff')handoff(event.area,event.next,event.travel);
