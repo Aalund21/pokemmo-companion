@@ -4,13 +4,22 @@ const L=require('../beta-map-content-links.cjs');
 const password='synthetic-tunnel-partial',server=createServer({password});
 function fixture(blocked=false){
  const f=F.fixture(),room=(w,h)=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers:[]});
- Object.assign(f.directory.names,{'1_31':'Underground Path · North–south tunnel','1_32':'Underground Path · South entrance','3_24':'Route 6','3_5':'Vermilion City','1_4':'S.S. Anne · Exterior','1_5':'S.S. Anne · 1F corridor','1_6':'S.S. Anne · 2F corridor','1_11':'S.S. Anne · Captain’s office','9_6':'Vermilion City · Gym','3_27':'Route 9','3_28':'Route 10','1_81':'Rock Tunnel · 1F','1_82':'Rock Tunnel · B1F','3_4':'Lavender Town','3_26':'Route 8'});
- f.directory.groups['Underground Path']=['1_30','1_31','1_32'];f.directory.groups['Route 6']=['3_24'];f.directory.groups['Route 9']=['3_27'];f.directory.groups['Route 10']=['3_28'];f.directory.groups['Rock Tunnel']=['1_81','1_82'];f.directory.groups['Lavender Town']=['3_4'];f.directory.groups['Route 8']=['3_26'];f.directory.groups['Vermilion City']=['3_5','9_6'];f.directory.groups['S.S. Anne']=['1_4','1_5','1_6','1_11'];
- Object.assign(f.sections,{'1_31':room(12,64),'1_32':room(15,10),'3_24':room(24,40),'3_5':room(48,40),'1_4':room(48,20),'1_5':room(32,24),'1_6':room(34,20),'1_11':room(10,10),'9_6':room(12,20),'3_27':room(72,20),'3_28':room(24,80),'1_81':room(48,40),'1_82':room(48,40),'3_4':room(24,20),'3_26':room(72,20)});
+ Object.assign(f.directory.names,{'1_31':'Underground Path · North–south tunnel','1_32':'Underground Path · South entrance','3_24':'Route 6','3_5':'Vermilion City','1_4':'S.S. Anne · Exterior','1_5':'S.S. Anne · 1F corridor','1_6':'S.S. Anne · 2F corridor','1_11':'S.S. Anne · Captain’s office','9_6':'Vermilion City · Gym','3_27':'Route 9','3_28':'Route 10','1_81':'Rock Tunnel · 1F','1_82':'Rock Tunnel · B1F','3_4':'Lavender Town','3_26':'Route 8','1_35':'Underground Path · East entrance','1_33':'Underground Path · West entrance','1_34':'Underground Path · East–west tunnel','3_25':'Route 7','3_6':'Celadon City','10_14':'Celadon City · Game Corner','10_7':'Celadon City · Condominiums 1F','10_16':'Celadon City · Gym'});
+ f.directory.groups['Underground Path']=['1_30','1_31','1_32','1_35','1_33','1_34'];f.directory.groups['Route 6']=['3_24'];f.directory.groups['Route 9']=['3_27'];f.directory.groups['Route 10']=['3_28'];f.directory.groups['Rock Tunnel']=['1_81','1_82'];f.directory.groups['Lavender Town']=['3_4'];f.directory.groups['Route 8']=['3_26'];f.directory.groups['Route 7']=['3_25'];f.directory.groups['Celadon City']=['3_6','10_14','10_7','10_16'];f.directory.groups['Vermilion City']=['3_5','9_6'];f.directory.groups['S.S. Anne']=['1_4','1_5','1_6','1_11'];
+ Object.assign(f.sections,{'1_31':room(12,64),'1_32':room(15,10),'3_24':room(24,40),'3_5':room(48,40),'1_4':room(48,20),'1_5':room(32,24),'1_6':room(34,20),'1_11':room(10,10),'9_6':room(12,20),'3_27':room(72,20),'3_28':room(24,80),'1_81':room(48,40),'1_82':room(48,40),'3_4':room(24,20),'3_26':room(72,20),'1_35':room(15,10),'1_33':room(15,10),'1_34':room(80,10),'3_25':room(24,20),'3_6':room(60,40),'10_14':room(18,15),'10_7':room(15,20),'10_16':room(14,20)});
  f.sections['3_27'].markers.push({type:'object',key:'object9',graphics:95,role:'Cut tree',script:'unresolved',x:2,z:8});
  f.sections['3_28'].markers.push({type:'warp',key:'w0',status:'linked',x:8,z:19,target:'1_81',arrival:[17,2]},{type:'warp',key:'w1',status:'linked',x:8,z:57,target:'1_81',arrival:[18,37]});
  f.sections['1_81'].markers.push({type:'warp',key:'w0',status:'linked',x:17,z:2,target:'3_28',arrival:[8,19]},{type:'warp',key:'w5',status:'linked',x:18,z:37,target:'3_28',arrival:[8,57]});
  const portal=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,reciprocal:true});
+ f.sections['3_6'].markers.push(portal('w0',34,21,'10_14',[9,13]));for(let i=0;i<3;i++)f.sections['10_14'].markers.push(portal('w'+i,9+i,13,'3_6',[34,21]));
+ f.sections['3_6'].markers.push(portal('w6',11,30,'10_16',[6,18]));for(let i=0;i<3;i++)f.sections['10_16'].markers.push(portal('w'+i,5+i,18,'3_6',[11,30]));f.sections['10_16'].markers.push(L.regionalMarkerAnnotation('BPRE','10_16',L.regionalActorRecords.find(r=>r.section==='10_16'&&r.trainerId==='npc:kanto:celadon-city:gym-leader-erika')));for(const [i,x,z] of [[8,6,8],[9,3,5],[10,9,6]])f.sections['10_16'].markers.push({type:'object',key:'object'+i,graphics:95,role:'Cut tree',script:'unresolved',x,z});
+ f.sections['3_6'].markers.push(portal('w3',30,11,'10_7',[12,18]));
+ for(let i=0;i<3;i++)f.sections['10_7'].markers.push(portal('w'+i,11+i,i===1?18:19,'3_6',[30,11]));
+ f.sections['10_7'].markers.push(L.regionalMarkerAnnotation('BPRE','10_7',L.regionalActorRecords.find(r=>r.section==='10_7'&&r.giftIds?.includes('tea'))));
+ f.sections['10_14'].markers.push(L.regionalMarkerAnnotation('BPRE','10_14',{...L.regionalActorRecords.find(r=>r.section==='10_14'&&r.trainerId==='npc:kanto:rocket-game-corner:team-rocket-grunt-1'),trainerId:357}));
+ f.sections['3_26'].markers.push(portal('w0',13,4,'1_35',[6,8]));f.sections['1_35'].markers.push(portal('w1',6,8,'3_26',[13,4]));
+ for(const [from,to,l,r] of [['1_35','1_34',['w3',7,4],['w0',76,3]],['1_34','1_33',['w1',3,4],['w3',7,4]],['1_33','3_25',['w1',6,8],['w0',7,14]]]){f.sections[from].markers.push(portal(...l,to,r.slice(1)));f.sections[to].markers.push(portal(...r,from,l.slice(1)));}
+ if(blocked)delete f.sections['1_34'].walkGrid;
  for(const [from,to,l,r] of [['1_81','1_82',['w1',45,2],['w0',38,28]],['1_82','1_81',['w1',33,3],['w2',4,2]],['1_81','1_82',['w3',20,13],['w2',27,12]],['1_82','1_81',['w3',2,3],['w4',45,21]]]){f.sections[from].markers.push(portal(...l,to,r.slice(1)));f.sections[to].markers.push(portal(...r,from,l.slice(1)));}
  if(blocked)delete f.sections['1_82'].walkGrid;
  for(const [from,to,l,r] of [['1_30','1_31',['w3',7,4],['w0',4,3]],['1_31','1_32',['w1',3,60],['w3',7,4]],['1_32','3_24',['w1',6,8],['w0',19,13]]]){
@@ -127,6 +136,34 @@ try{for(const width of [390,1280]){
   await page.locator('[data-playthrough-open-area="kanto:lavender-town"]').click();await page.getByText(/Next: Go to Route 8/).waitFor();
   const westQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(westQuery.get('arrivalChain'),'rock-lavender');
   await m.getByText(/Original north-to-west approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-lavender-north-arrival]').count(),1);a.equal(await m.locator('[data-guide-lavender-west-departure]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-8"]').click();await page.getByText(/Next: Go to Underground Route 7-8/).waitFor();
+  const route8Query=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(route8Query.get('arrivalChain'),'lavender-west');
+  await m.getByText(/Original underground entrance approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route8-east-arrival]').count(),1);a.equal(await m.locator('[data-guide-route8-west-door]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:underground-route-7-8"]').click();await page.getByText(/Next: Go to Route 7/).waitFor();
+  await m.getByText(/Passage 1 of 3/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Underground Path · East–west tunnel',exact:true}).click();await m.getByText(/Exact walking path on this floor is unavailable/).waitFor();a.equal(await path(m).count(),0);
+  await m.getByRole('button',{name:'Next guide stair: Underground Path · West entrance',exact:true}).click();await m.getByText(/Passage 3 of 3/).waitFor();a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-7"]').click();await page.getByText(/Next: Go to Celadon City/).waitFor();
+  await m.getByText(/Head west through Route 7 to Celadon City/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route7-west-arrival]').count(),1);a.equal(await m.locator('[data-guide-route7-west-departure]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:celadon-city"]').click();
+  console.log('Celadon checkpoint',await page.locator('.guide-map-frame iframe').getAttribute('src'));
+  await page.getByText(/Next:.*Erika/i).waitFor();
+  const cornerQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(cornerQuery.get('arrivalChain'),'route7-return');
+  await m.getByText(/Approach the original Celadon Gym entrance. Original approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:/Open .*Gym/}).click();await m.getByText(/Challenge Erika.*Original approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();console.log('Erika return checkpoint',await frame.getAttribute('src'));
+  await page.getByText(/Next:.*Tea/i).waitFor();
+  await m.getByText(/Leave the Gym by its marked front door. Original approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Celadon City',exact:true}).nth(1).click();
+  await m.getByText(/Enter the front Condominiums door for Tea. Original approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:/Open .*Condominiums 1F/}).click();await m.getByText(/Speak to the Tea giver. Original approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Rocket Game Corner/).waitFor();
+  console.log('Tea return checkpoint',await frame.getAttribute('src'));
+  await m.getByText(/Leave the Condominiums through the front door. Original approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Celadon City',exact:true}).nth(1).click();await m.getByText(/Enter the street-level Game Corner. Original door approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:rocket-game-corner"]').click();
+  console.log('Game Corner checkpoint',await frame.getAttribute('src'));
+  await m.getByText(/Original approach shown; face north/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-navigation-arrival]').count(),1);a.equal(await pin(m).count(),1);
   // Checkpoint is not a certified route through the gate. Missing exterior
   // terrain preserves the next reviewed door, not a false walking line.
   f=fixture(false);delete f.sections['1_4'].walkGrid;const shipURL=new URL('/unova-local-review.html',origin);shipURL.search=shipQuery;
