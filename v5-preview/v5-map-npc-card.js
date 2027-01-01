@@ -509,6 +509,7 @@ const guideRoomReferences=Object.freeze({
  // PokeMMO story corroboration: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html
  // https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/
 
+ "kanto:pokemon-tower|tower-fuji-rescue-scene":{"region":"Kanto","area":"Pokémon Tower","section":"1_94","group":"Pokémon Tower","label":"Pokémon Tower · 7F","roomOnly":true,"message":"Speak to Mr. Fuji after the three Rocket victories. The original scene transfers you to his house; actual current dialogue and access are unverified.","appearanceKey":"object0","appearanceScript":"unresolved","appearanceGraphics":78,"appearanceX":11,"appearanceZ":4,"appearanceName":"Mr. Fuji"},
  "kanto:pokemon-tower|tower-gary-scene":{"region":"Kanto","area":"Pokémon Tower","section":"1_89","group":"Pokémon Tower","label":"Pokémon Tower · 2F","roomOnly":true,"message":"Go upstairs to the second floor and defeat your rival before continuing the tower ascent.","appearanceKey":"object0","appearanceScript":"unresolved","appearanceGraphics":72,"appearanceX":16,"appearanceZ":5,"appearanceName":"Rival Gary"},
  "kanto:rocket-game-corner|hideout-lift-key-scene":{"region":"Kanto","area":"Rocket Game Corner","section":"1_45","group":"Rocket Hideout","label":"Rocket Hideout · B4F","roomOnly":true,"message":"Defeat the Rocket Grunt to obtain the Lift Key, then use the elevator. The original key ball appears on B4F after the battle; published PokeMMO floor references differ.","appearanceKey":"object3","appearanceScript":"unresolved","appearanceGraphics":92,"appearanceX":3,"appearanceZ":2,"appearanceName":"Lift Key item ball"},
  "hoenn:rustboro-city|devon-stone-rewards":{"region":"Hoenn","area":"Rustboro City","section":"11_2","group":"Rustboro City","label":"Rustboro City · Devon Corporation 3F","roomOnly":true,"message":"After returning the Devon Goods, speak to Mr. Stone on the third floor for the Letter and PokéNav. Both rewards belong to this conversation; the original two object records are alternate appearances.","appearanceKey":"object0","appearanceScript":"unresolved","appearanceGraphics":48,"appearanceX":17,"appearanceZ":5,"appearanceName":"Mr. Stone","alternateKey":"object2","alternateScript":"unresolved","alternateGraphics":48,"alternateX":15,"alternateZ":5,"alternateName":"Mr. Stone (alternate)"},
@@ -874,7 +875,7 @@ function guideRoomAlternateAppearance(descriptor,section,markers){
 // permanent gift giver, or alternate form (e.g. restored Bill).
 const guideTransientStoryRoles=Object.freeze([
  ['kanto:route-22','late-rival-scene'],['kanto:cerulean-city','route24-rival-scene'],
- ['kanto:pokemon-tower','tower-gary-scene'],['kanto:route-25','bill-ticket'],
+ ['kanto:pokemon-tower','tower-gary-scene'],['kanto:pokemon-tower','tower-fuji-rescue-scene'],['kanto:route-25','bill-ticket'],
  ['johto:cherrygrove-city','johto-route29-rival'],['johto:ecruteak-city','ecruteak-rocket-scene'],
  ['johto:goldenrod-radio-tower','johto-rainbow-wing'],['johto:dragon-s-den','johto-rising-badge'],
  ['johto:team-rocket-hq','hq-ariana-scene',true],

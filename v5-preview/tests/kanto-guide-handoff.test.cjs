@@ -99,7 +99,7 @@ test('Surge to Fuji: actual rendered steps, two underground bypasses, optional F
  markFirst('pokemon-tower','tower-gary');markFirst('pokemon-tower','tower-ghost');
  const target=refs.get('tower-rocket-rescue');
  for(const [kind,id] of target.targets){let key=JSON.stringify([target.areaId,kind,id]);assert.equal(first('pokemon-tower')?.action?.key,key,JSON.stringify(first('pokemon-tower')));h=A.record(h,run,route('pokemon-tower'),R,C,{objective:key,at:run.startedAt+h.length+1,confirmed:true,evidence:'Actual victory',kind:'trainer-victory',result:'victory',stage:'story',actionCompleted:true});profile.drafts.storyEvidenceV5=h;}
- handoff('pokemon-tower','lavender-town');assert.notEqual(plan(run,h).find(x=>x.id==='tower-fuji-flute').evidenceState,'observed');
+ handoff('pokemon-tower','lavender-town');assert.equal(first('pokemon-tower').scriptedHandoff,'tower-fuji');assert.match(first('pokemon-tower').note,/Speak to Mr. Fuji on 7F/);assert.equal(C.guideMapStepKey(route('pokemon-tower'),first('pokemon-tower')),JSON.stringify(['kanto:pokemon-tower','rooms','tower-fuji-rescue-scene']));assert.notEqual(plan(run,h).find(x=>x.id==='tower-fuji-flute').evidenceState,'observed');
  markFirst('lavender-town','tower-fuji-flute');handoff('lavender-town','route-12');
 });
 test('Kanto middle handoffs never assume Tea, Flash or Snorlax clearance and respect saved progress',()=>{

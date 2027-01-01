@@ -13,6 +13,18 @@ function fixture(blocked=false){
  const portal=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,reciprocal:true});
  f.directory.names['1_88']='Pokémon Tower · 1F';f.directory.groups['Pokémon Tower']=['1_88'];f.sections['1_88']=room(24,20);
  f.sections['3_4'].markers.push(portal('w0',18,6,'1_88',[11,18]));f.sections['1_88'].markers.push(portal('w0',10,19,'3_4',[18,6]),portal('w1',11,18,'3_4',[18,6]),portal('w2',12,19,'3_4',[18,6]));
+ f.directory.names['1_89']='Pokémon Tower · 2F';f.directory.groups['Pokémon Tower'].push('1_89');f.sections['1_89']=room(24,20);f.sections['1_88'].markers.push(portal('w3',18,9,'1_89',[18,10]));f.sections['1_89'].markers.push(portal('w1',18,10,'1_88',[18,9]),L.regionalMarkerAnnotation('BPRE','1_89',L.regionalActorRecords.find(r=>r.section==='1_89'&&r.trainerId==='npc:kanto:pokemon-tower:rival-gary-area')));
+ for(let n=3;n<=7;n++){const id='1_'+(87+n);f.directory.names[id]='Pokémon Tower · '+n+'F';f.directory.groups['Pokémon Tower'].push(id);f.sections[id]=room(24,20)}
+ for(let i=0;i<4;i++){const from='1_'+(89+i),to='1_'+(90+i),k='w'+(i%2),x=i%2?18:4;f.sections[from].markers.push(portal(k,x,10,to,[x,10]));f.sections[to].markers.push(portal(k,x,10,from,[x,10]))}
+ f.sections['1_93'].markers.push(portal('w0',11,16,'1_94',[11,16]));f.sections['1_94'].markers.push(portal('w0',11,16,'1_93',[11,16]));
+ for(const r of L.regionalActorRecords.filter(r=>r.section==='1_94'))f.sections['1_94'].markers.push(L.regionalMarkerAnnotation('BPRE','1_94',r));
+ f.sections['1_94'].markers.push({key:'object0',type:'object',script:'unresolved',graphics:78,x:11,z:4,role:'Native object — role unverified'});
+ f.directory.names['8_2']='Lavender Town · Volunteer Pokémon house';f.directory.groups['Lavender Town'].push('8_2');f.sections['8_2']=room(12,9);
+ f.sections['3_4'].markers.push(portal('w2',10,11,'8_2',[4,7]));for(let i=0;i<3;i++)f.sections['8_2'].markers.push(portal('w'+i,3+i,7,'3_4',[10,11]));
+ f.sections['8_2'].markers.push(L.regionalMarkerAnnotation('BPRE','8_2',L.regionalActorRecords.find(r=>r.section==='8_2'&&r.key==='object0')));
+
+
+
  f.sections['3_6'].markers.push(portal('w0',34,21,'10_14',[9,13]));for(let i=0;i<3;i++)f.sections['10_14'].markers.push(portal('w'+i,9+i,13,'3_6',[34,21]));
  f.sections['3_6'].markers.push(portal('w6',11,30,'10_16',[6,18]));for(let i=0;i<3;i++)f.sections['10_16'].markers.push(portal('w'+i,5+i,18,'3_6',[11,30]));f.sections['10_16'].markers.push(L.regionalMarkerAnnotation('BPRE','10_16',L.regionalActorRecords.find(r=>r.section==='10_16'&&r.trainerId==='npc:kanto:celadon-city:gym-leader-erika')));for(const [i,x,z] of [[8,6,8],[9,3,5],[10,9,6]])f.sections['10_16'].markers.push({type:'object',key:'object'+i,graphics:95,role:'Cut tree',script:'unresolved',x,z});
  f.sections['3_6'].markers.push(portal('w3',30,11,'10_7',[12,18]));
@@ -218,6 +230,24 @@ try{for(const width of [390,1280]){
   await m.getByText(/From the original east Underground Path doorway, head east toward Lavender Town. Original east boundary approach shown/).waitFor();a.equal(await m.locator('[data-guide-route8-east-return-entry]').count(),1);a.equal(await path(m).count(),1);
   await page.locator('[data-playthrough-open-area="kanto:lavender-town"]').click();await page.getByText(/Next: Go to Pokémon Tower/).waitFor();
   await m.getByText(/From Route 8, approach the original Pokémon Tower entrance. Original doorway approach shown/).waitFor();a.equal(await new URL(await frame.getAttribute('src'),origin).searchParams.get('arrivalChain'),'hideout-route8-east');a.equal(await m.locator('[data-guide-lavender-tower-arrival]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:pokemon-tower"]').click();await page.getByText(/Next: Rival Gary/).waitFor();
+  await m.getByText(/From the original Tower street entrance, take the northeast stairs to 2F. Original staircase approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Pokémon Tower · 2F',exact:true}).click();await m.getByText(/Head north toward Gary. Original rival-event approach shown/).waitFor();a.equal(await m.locator('[data-guide-tower-gary-trigger]').count(),2);a.equal(await path(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Resolve Pokémon Tower Marowak ghost/).waitFor();
+  await m.getByText(/After defeating Gary, take the western stairs to 3F. Original conditional staircase approach shown/).waitFor();a.equal(await path(m).count(),1);
+  for(let n=3;n<=5;n++){await m.getByRole('button',{name:'Open Pokémon Tower · '+n+'F',exact:true}).click();await m.getByText(new RegExp('Take the marked stairs up to Pokémon Tower · '+(n+1)+'F')).waitFor();a.equal(await path(m).count(),1)}
+  await m.getByRole('button',{name:'Open Pokémon Tower · 6F',exact:true}).click();await m.getByText(/Use the Silph Scope to resolve the ghost before going upstairs. Original encounter approach shown/).waitFor();a.equal(await m.locator('[data-guide-tower-ghost-trigger]').count(),2);a.equal(await path(m).count(),1);a.equal(await pin(m).count(),0);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Team Rocket Grunt 1/).waitFor();
+  await m.getByText(/After resolving the ghost, take the adjacent marked staircase to 7F/).waitFor();a.equal(await pin(m).count(),1);a.equal(await path(m).count(),0);
+  await m.getByRole('button',{name:'Open Pokémon Tower · 7F',exact:true}).click();await m.getByText(/Approach the first Rocket guard. Original encounter approach shown/).waitFor();a.equal(await m.locator('[data-guide-tower-guard-sight]').count(),4);a.equal(await path(m).count(),1);
+  for(let n=2;n<=3;n++){
+   await page.locator('[data-guide-step-tap]').click();await page.getByText(new RegExp('Next: Team Rocket Grunt '+n)).waitFor();
+   await m.getByText(new RegExp('Approach Rocket guard '+n+'. Original conditional encounter approach shown')).waitFor();a.equal(await m.locator('[data-guide-tower-guard-sight]').count(),4);a.equal(await m.locator('[data-guide-tower-prior-guard]').count(),1);a.equal(await path(m).count(),1);
+  }
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Lavender Town/).waitFor();
+  await m.getByText(/Speak to Mr. Fuji on 7F. Original conditional approach shown/).waitFor();a.equal(await m.locator('[data-guide-tower-fuji]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:lavender-town"]').click();await page.getByText(/Next: Poké Flute/).waitFor();
+  await m.getByText(/Receive the Poké Flute from Mr. Fuji in the Volunteer Pokémon House. Original house approach shown/).waitFor();a.equal(await m.locator('[data-guide-fuji-house-arrival]').count(),1);a.equal(await path(m).count(),1);
   f=fixture(false);f.sections['1_44'].markers.find(m=>m.key==='w1').arrival[0]=10;
   const partialHideoutURL=new URL('/unova-local-review.html',origin);partialHideoutURL.search=hideoutQuery;
   await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,partialHideoutURL.href);const partialHideout=page.frameLocator('iframe');
