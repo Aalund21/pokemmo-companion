@@ -1450,7 +1450,7 @@ test('reviewed regional ordinary handoffs resolve forty exact source and destina
   assert.equal(d.section,section);assert.equal(d.goal.key,warp);assert.equal(d.target,backSection);assert.equal(d.reciprocal.key,back);assert.equal(d.directHandoff,true);
   assert.equal(Q.guideObjectiveMarker(d,section,[d.goal]),d.goal);
   for(const bad of [{conditional:true},{oneWay:true},{reciprocal:false},{footprint:[2,1]},{arrival:[-1,-1]}])assert.equal(Q.guideObjectiveMarker(d,section,[{...d.goal,...bad}]),null);
-  for(const patch of [{done:true},{advisoryHandoff:true},{travelHandoff:true}])assert.equal(C.guideMapStepKey(r,{...target,...patch}),rid==='johto:ilex-forest'&&did==='johto:route-34'&&patch.advisoryHandoff===true?key:null);
+  for(const patch of [{done:true},{advisoryHandoff:true},{travelHandoff:true}])assert.equal(C.guideMapStepKey(r,{...target,...patch}),((rid==='johto:ilex-forest'&&did==='johto:route-34')||(rid==='johto:team-rocket-hq'&&did==='johto:mahogany-town'))&&patch.advisoryHandoff===true?key:null);
   assert.equal(C.guideMapStepKey({...r,connections:[...r.connections,{name:dest.name,requires:[]}]},target),null);
   assert.equal(C.guideMapStepKey({...r,connections:r.connections.map(c=>c.name===dest.name?{...c,requires:['Surf']}:c)},target),null);
   assert.equal(Q.guideObjectiveDescriptor(ref,JSON.stringify([rid,'exits','handoff:unknown'])),null);

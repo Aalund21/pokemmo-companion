@@ -1433,8 +1433,12 @@
    return {release,from:ids[0],to:ids[3],sourceLeg:false,destinationLeg:rooms[3].walkSupported,partial:rooms.some(r=>!r.walkSupported),ordered:true,rooms,shipReturnJourney:true};
   }catch{return null}
  }
- async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,groupMatcher=root.V5MapNpcCard?.guideRegionalSceneGroupMarkers,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
+ async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,groupMatcher=root.V5MapNpcCard?.guideRegionalSceneGroupMarkers,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,prior=targets?.prior;
+  if(region==='IPKE'&&goal?.id==='handoff:johto:goldenrod-city'&&goal.area==='Goldenrod Radio Tower'&&prior?.kind==='rooms'&&prior.id==='johto-rainbow-wing')return planJohtoRadioFinaleReturn({client,region,release,directory,targets,signal,roomMatcher});
+  if(region==='IPKE'&&johtoHqReturnGoal(goal)&&johtoHqWhirlpoolGoal(prior))return planJohtoHqReturn({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&(johtoDisguiseGoal(goal)||johtoDisguiseGoal(prior)&&johtoRadioEntryGoal(goal)))return planJohtoDisguiseJourney({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoTownStorySpec(goal,prior))return planJohtoTownStory({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&johtoBurnedSilverGoal(prior)&&johtoBeastsGoal(goal))return planJohtoBurnedBeasts({client,region,release,directory,targets,signal,matcher,groupMatcher});
   if(region==='IPKE'&&johtoBeastsGoal(prior)&&johtoBurnedTownExit(goal))return planJohtoBurnedReturn({client,region,release,directory,targets,signal,matcher,warpMatcher,groupMatcher});
   if(region==='IPKE'&&johtoStoryGateCorridorGoal(goal)&&prior)return planJohtoStoryGateCorridor({client,region,release,directory,targets,signal,matcher,warpMatcher});
@@ -1680,6 +1684,8 @@
  // not an inferred story gate, live player position or a verified walk.
  async function planGuideDoorwayApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
   const goal=targets?.goal,prior=targets?.prior,to=goal?.section,unit=directory.unit===1?1:32;
+  if(region==='IPKE'&&(johtoDisguiseGoal(goal)||johtoDisguiseGoal(prior)&&johtoRadioEntryGoal(goal)))return planJohtoDisguiseJourney({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoTownStorySpec(goal,prior))return planJohtoTownStory({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&johtoMortyGoal(goal)&&!prior)return planJohtoMortyApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
   if(region==='IPKE'&&johtoBugsyGoal(goal)&&!prior)return planJohtoBugsyApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
   if(region==='IPKE'&&johtoStoryGateCorridorGoal(goal))return planJohtoStoryGateCorridor({client,region,release,directory,targets,signal,matcher,warpMatcher});
@@ -1770,16 +1776,23 @@
  // Unlike a portal chain to a building, begin on the destination side;
  // the player has already chosen to open the next area. No arrival is
  // inferred if multiple doors, unknown sections or story gates compete.
- async function planRegionalNavigationArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
+ async function planRegionalNavigationArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,groupMatcher=root.V5MapNpcCard?.guideRegionalSceneGroupMarkers,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
   const goal=targets?.goal,to=goal?.section,source=targets?.navigationArrival,unit=directory.unit===1?1:32;
   if(!validRelease(release)||!matcher||!to||!source||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.leagueEntry||codes[goal.region]!==region||signal?.aborted)return null;
   if(region==='BPRE'&&source==='Celadon City'&&goal.id==='npc:kanto:rocket-game-corner:team-rocket-grunt-1')return planKantoCornerGrunt({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoTownStorySpec(goal,null))return planJohtoTownStory({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&source==='Route 43'&&johtoMahoganyLanceGoal(goal))return planJohtoMahoganyLanceApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&source==='Mahogany Town'&&johtoHqPasswordGoal(goal))return planJohtoHqPasswordArrival({client,region,release,directory,targets,signal,matcher,groupMatcher});
+  if(region==='IPKE'&&source==='Route 44'&&johtoIceWaterfallGoal(goal))return planJohtoIceWaterfallArrival({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&(source==='Ice Path'&&johtoClairGoal(goal)||source==='Blackthorn City'&&johtoShrineGoal(goal)))return planJohtoClairShrineApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&source==='Team Rocket HQ'&&johtoPryceGoal(goal))return planJohtoPryceApproach({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&source==='Route 29'&&johtoElmDeliveryGoal(goal))return planJohtoElmDeliveryApproach({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&source==='Route 37'&&johtoTheaterRocketGoal(goal))return planJohtoTheaterApproach({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&source==='Burned Tower'&&johtoMortyGoal(goal))return planJohtoMortyApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
   if(region==='IPKE'&&source==='Olivine City'&&johtoLighthouseGoal(goal))return planJohtoLighthouseAscent({client,region,release,directory,targets,signal});
   if(region==='IPKE'&&source==='Ecruteak City'&&johtoBurnedSilverGoal(goal))return planJohtoBurnedRivalArrival({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&johtoStoryGateCorridorGoal(goal))return planJohtoStoryGateCorridor({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&source==='Ecruteak City'&&johtoRoute42StrengthGoal(goal))return planJohtoRoute42StrengthArrival({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&source==='National Park'&&johtoSudowoodoGoal(goal))return planJohtoSudowoodoArrival({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&source==='Azalea Town'&&johtoIlexCutGoal(goal))return planJohtoIlexPuzzleArrival({client,region,release,directory,targets,signal,matcher,warpMatcher});
   if(region==='IPKE'&&source==='Azalea Town'&&johtoWellGruntRoom(goal))return planJohtoWellGruntsEntry({client,region,release,directory,targets,signal,warpMatcher,roomMatcher});
@@ -2589,6 +2602,18 @@
  // The first corridor retains the actual SquirtBottle gift room; the other
  // two begin on the original outdoor map, not an assumed entrance tile.
  const johtoStoryGateCorridors=Object.freeze([
+  {id:'handoff:johto:goldenrod-radio-tower',area:'Goldenrod City',specificPairs:true,ids:['76','112'],cross:0,labels:['Goldenrod City','Radio Tower · 1F'],groups:['Goldenrod City','Radio Tower'],doors:[[['w7',342,349,0],['w0',2,14,7]]],message:'Continue to the marked Radio Tower entrance. Current disguise, Card Key and access state remain unverified.',arrival:'Goldenrod Radio Tower lobby'},
+  {id:'handoff:johto:goldenrod-city',area:'Goldenrod Radio Tower',specificPairs:true,ids:['189','188','187','186','112','76'],cross:4,labels:['Radio Tower · 5F','Radio Tower · 4F','Radio Tower · 3F','Radio Tower · 2F','Radio Tower · 1F','Goldenrod City'],groups:['Radio Tower','Radio Tower','Radio Tower','Radio Tower','Radio Tower','Goldenrod City'],doors:[[['w0',3,5,1],['w1',3,5,0]],[['w0',12,5,1],['w1',12,5,0]],[['w0',3,5,1],['w1',3,5,0]],[['w0',23,5,1],['w1',23,5,0]],[['w0',2,14,7],['w7',342,349,0]]],source:{kind:'trainers',id:'npc:johto:goldenrod-radio-tower:executive-petrel-area',section:'189',key:'o2',script:3,expected:'interaction',marker:{key:'o2',x:5,z:13,script:3,graphics:293,label:'Executive Petrel',role:'referenceTrainer'}},suppressWalk:true,message:'After confirming the Basement Key, return by the marked western staircase. The eastern Card Key shutter is not presumed open.',arrival:'Goldenrod Radio Tower street'},
+  {id:'handoff:johto:goldenrod-tunnel',area:'Goldenrod City',specificPairs:true,ids:['76','118'],cross:0,labels:['Goldenrod City','Goldenrod Tunnel 1F'],groups:['Goldenrod City','Goldenrod Tunnel'],doors:[[['w10',347,334,0],['w0',5,9,10]]],message:'Use the marked north underground entrance for the Basement Key story. The other street entrance is not selected for this route.',arrival:'Goldenrod north underground'},
+  {id:'handoff:johto:goldenrod-city',area:'Goldenrod Tunnel',specificPairs:true,ids:['202','201','118','76'],cross:2,labels:['Goldenrod City · Tunnel warehouse','Goldenrod City · section 201','Goldenrod Tunnel 1F','Goldenrod City'],groups:['Goldenrod City','Goldenrod City','Goldenrod Tunnel','Goldenrod City'],doors:[[['w0',3,18,1],['w1',26,14,0]],[['w0',27,4,5],['w5',25,3,0]],[['w0',5,9,10],['w10',347,334,0]]],source:{kind:'items',id:'card-key-8',section:'202',key:'o3',script:2,expected:'interaction',marker:{key:'o3',x:20,z:13,script:2,graphics:341,label:'Radio Director',role:'referenceGift'}},suppressWalk:true,message:'After receiving the Card Key, retrace the original warehouse doors toward the north underground entrance. Confirm the actual switch maze and basement access; no walking route through the puzzle is inferred.',arrival:'Goldenrod north underground street'},
+  {id:'handoff:johto:ice-path',area:'Route 44',ids:['46','120'],cross:0,labels:['Route 44','Ice Path · 1F'],groups:['Route 44','Ice Path'],doors:[[['w0',633,169,0],['w0',11,58,0]]],message:'Head east to the marked Ice Path entrance. The original route terrain is shown; current field and walking conditions are unverified.',arrival:'Ice Path west entrance'},
+  {id:'handoff:johto:blackthorn-city',area:'Ice Path',ids:['120','89'],cross:0,labels:['Ice Path · 1F','Blackthorn City'],groups:['Ice Path','Blackthorn City'],doors:[[['w1',55,40,0],['w0',697,144,1]]],source:{kind:'npcs',id:'interaction:johto:ice-path:kimono-girl',section:'120',key:'o2',script:3,expected:'interaction',marker:{key:'o2',x:55,z:29,script:3,graphics:232,label:'Kimono Girl',role:'referenceNpc'}},suppressWalk:true,message:'After helping the Kimono Girl, follow the final ice-puzzle directions and use the marked Blackthorn exit. Her current tile and ice movement remain unverified.',arrival:'Blackthorn north entrance'},
+  {id:'handoff:johto:dragon-s-den',area:'Blackthorn City',ids:['141','89','125'],cross:1,labels:['Blackthorn City · Gym','Blackthorn City','Dragon’s Den · Entrance'],groups:['Blackthorn City','Blackthorn City','Dragon’s Den'],doors:[[['w0',13,87,1],['w1',668,151,0]],[['w2',672,132,0],['w0',6,9,2]]],source:{kind:'trainers',id:'npc:johto:blackthorn-city:gym-leader-clair',section:'141',key:'o0',script:1,expected:'interaction',marker:{key:'o0',x:12,z:3,script:1,graphics:359,label:'Gym Leader Clair',role:'referenceTrainer'}},suppressWalk:true,message:'After defeating Clair, leave the Gym. Use Surf behind the Gym to reach Dragon’s Den once access is confirmed. No current puzzle or water route is inferred.',arrival:'Dragon’s Den entrance'},
+  {id:'handoff:johto:route-43',area:'Mahogany Town',ids:['87','142','45'],cross:0,labels:['Mahogany Town','Route 43 · section 142','Route 43'],groups:['Mahogany Town','Route 43','Route 43'],doors:[[['w0',524,165,0],['w0',5,12,0]],[['w1',5,2,0],['w0',524,156,1]]],message:'Head north through the original Mahogany gatehouse toward the Lake of Rage. Avoid the separate toll gate if following the grass route.',arrival:'Route 43 south gate'},
+  {id:'handoff:johto:mahogany-town',area:'Route 43',ids:['45','142','87'],cross:1,labels:['Route 43','Route 43 · section 142','Mahogany Town'],groups:['Route 43','Route 43','Mahogany Town'],doors:[[['w0',524,156,1],['w1',5,2,0]],[['w0',5,12,0],['w0',524,165,0]]],message:'After resolving the Lake of Rage scene, head south to the marked Mahogany gatehouse. The current Lake of Rage road seam is unverified.',arrival:'Mahogany north gate'},
+  {id:'handoff:johto:team-rocket-hq',area:'Mahogany Town',ids:['116','247'],cross:0,labels:['Mahogany Town · section 116','Team Rocket HQ · section 247'],groups:['Mahogany Town','Team Rocket HQ'],doors:[[['w1',6,3,0],['w0',51,4,1]]],source:{kind:'npcs',id:'interaction:johto:mahogany-town:lance-souvenir-shop',section:'116',key:'o7',script:6,expected:'interaction',marker:{key:'o7',x:5,z:7,script:6,graphics:364,label:'Lance (Team Rocket HQ entrance)',role:'referenceNpc'}},message:'After Lance reveals the Rocket HQ stairs, descend using the marked original staircase. Current access must be confirmed in game; no walking approach or unlocked state is inferred.',arrival:'Team Rocket HQ entrance'},
+  {id:'handoff:johto:ecruteak-city',area:'Route 38',ids:['42','172','78'],cross:1,labels:['Route 38','Route 38 · section 172','Ecruteak City'],groups:['Route 38','Route 38','Ecruteak City'],doors:[[['w0',351,166,1],['w1',1,7,0]],[['w0',10,7,8],['w8',358,166,0]]],message:'Return east to the marked Ecruteak gatehouse. The Route 39 seam and current street approach are unverified.',arrival:'Ecruteak west gate'},
+  {id:'handoff:johto:route-42',area:'Ecruteak City',ids:['78','132','44'],cross:0,labels:['Ecruteak City','Route 42 · section 132','Route 42'],groups:['Ecruteak City','Route 42','Route 42'],doors:[[['w10',415,175,0],['w0',1,7,10]],[['w1',10,7,0],['w0',422,175,1]]],message:'Cross Ecruteak to the marked east gate toward Mahogany. Exact current street walking approach is unverified.',arrival:'Route 42 west gate'},
   {id:'handoff:johto:glitter-lighthouse',area:'Olivine City',ids:['77','115'],cross:0,labels:['Olivine City','Lighthouse · 1F'],groups:['Olivine City','Lighthouse'],doors:[[['w3',301,263,0],['w0',8,17,3]]],message:'Enter the marked lighthouse doorway. Exact current walking approach and elevator access are unverified.',arrival:'Olivine lighthouse entrance'},
   {id:'handoff:johto:route-38',area:'Ecruteak City',ids:['80','78','172','42'],cross:1,labels:['Ecruteak City · Gym','Ecruteak City','Route 38 · section 172','Route 38'],groups:['Ecruteak City','Ecruteak City','Route 38','Route 38'],doors:[[['w0',16,53,7],['w7',376,183,0]],[['w8',358,166,0],['w0',10,7,8]],[['w1',1,7,0],['w0',351,166,1]]],source:{kind:'trainers',id:'npc:johto:ecruteak-city:gym-leader-morty',section:'80',key:'o1',script:2,expected:'interaction',marker:{key:'o1',x:10,z:8,script:2,graphics:355,label:'Gym Leader Morty',role:'referenceTrainer'}},message:'After defeating Morty, leave the Gym at the marked doorway. The current puzzle and exact walking approach are unverified.',arrival:'Route 38 east gate'},
   {id:'handoff:johto:route-35',area:'Goldenrod City',ids:['184','76','101','39'],cross:1,labels:['Flower Shop','Goldenrod City','Route 35 gatehouse','Route 35'],groups:['Goldenrod City','Goldenrod City','Route 35','Route 35'],doors:[[['w0',5,9,4],['w4',371,332,0]],[['w0',358,325,0],['w0',5,12,0]],[['w1',5,2,0],['w0',358,316,1]]],source:{kind:'items',id:'squirt',section:'184',key:'o0',script:1,expected:'interaction',marker:{key:'o0',x:3,z:5,script:1,graphics:325,label:'Flower shop woman',role:'referenceGift'}},message:'Leave the Flower Shop after receiving the SquirtBottle. Exact current walking approach is unverified.',arrival:'Goldenrod City north gate'},
@@ -2601,22 +2626,22 @@
  }
  async function planJohtoStoryGateCorridor({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
   const g=targets?.goal,p=targets?.prior,spec=johtoStoryGateCorridorGoal(g),nav=targets?.navigationArrival;
-  const incoming=nav==='Goldenrod City'&&spec?.area==='Route 35'?{id:'101',label:'Route 35 gatehouse',group:'Route 35',pair:[['w1',5,2,0],['w0',358,316,1]]}:nav==='Route 35'&&spec?.area==='National Park'?{id:'102',label:'Route 35 · National Park / Pokéathlon gatehouse',group:'Route 35',pair:[['w1',25,2,0],['w0',40,86,1]]}:null;
+  const incoming=nav==='Goldenrod Tunnel'&&spec?.id==='handoff:johto:goldenrod-radio-tower'?{id:'118',label:'Goldenrod Tunnel 1F',group:'Goldenrod Tunnel',pair:[['w0',5,9,10],['w10',347,334,0]]}:nav==='Goldenrod Radio Tower'&&spec?.id==='handoff:johto:goldenrod-tunnel'?{id:'112',label:'Radio Tower · 1F',group:'Radio Tower',pair:[['w0',2,14,7],['w7',342,349,0]]}:nav==='Route 38'&&spec?.area==='Ecruteak City'&&spec.id==='handoff:johto:route-42'?{id:'172',label:'Route 38 · section 172',group:'Route 38',pair:[['w0',10,7,8],['w8',358,166,0]]}:nav==='Goldenrod City'&&spec?.area==='Route 35'?{id:'101',label:'Route 35 gatehouse',group:'Route 35',pair:[['w1',5,2,0],['w0',358,316,1]]}:nav==='Route 35'&&spec?.area==='National Park'?{id:'102',label:'Route 35 · National Park / Pokéathlon gatehouse',group:'Route 35',pair:[['w1',25,2,0],['w0',40,86,1]]}:null;
   if(region!=='IPKE'||!validRelease(release)||!spec||targets.exitRelease!==release||targets.lookupOnly||targets.arrival||nav&&!incoming||targets.originArea||targets.leagueEntry||directory.unit!==32||!matcher||!warpMatcher||!spec.ids.every((id,i)=>directory.names[id]===spec.labels[i]&&referenceGroup(directory,id)?.name===spec.groups[i])||signal?.aborted)return null;
   if(spec.source?(targets.hasPrior!==true||p?.region!=='Johto'||p.area!==spec.area||['kind','id','section','key','script','expected'].some(k=>p[k]!==spec.source[k])):p||targets.hasPrior)return null;
   const sections=await Promise.all(spec.ids.map(async id=>{try{return (await client.section(region,id,release,signal)).section}catch{return null}}));
   if(signal?.aborted||!sections[0]?.complete_terrain)return null;
   let arrived=null;
   if(incoming&&directory.names[incoming.id]===incoming.label&&referenceGroup(directory,incoming.id)?.name===incoming.group){
-   try{const old=(await client.section(region,incoming.id,release,signal)).section;const pair=johtoNamedPair(old,sections[0],incoming.id,spec.ids[0],incoming.pair,directory);if(pair)arrived=pair[1];}catch{/* Keep only the known next doorway. */}
+   try{const old=(await client.section(region,incoming.id,release,signal)).section;const pair=(spec.specificPairs?johtoHqSpecificPair:johtoNamedPair)(old,sections[0],incoming.id,spec.ids[0],incoming.pair,directory);if(pair)arrived=pair[1];}catch{/* Keep only the known next doorway. */}
   }
   if(signal?.aborted)return null;
   const rooms=[{section:spec.ids[0],...(arrived?{entry:openingPortalIdentity(arrived)}:{}),...(spec.source?{sourceObjective:true}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The next original gate reference is unavailable. No route is inferred.'}];
   if(!spec.source||johtoGiftSceneProof(sections[0],p,spec.source.marker,matcher)){
    for(let i=0;i<spec.doors.length;i++){
-    const pair=johtoNamedPair(sections[i],sections[i+1],spec.ids[i],spec.ids[i+1],spec.doors[i],directory);
+    const pair=(spec.specificPairs?johtoHqSpecificPair:johtoNamedPair)(sections[i],sections[i+1],spec.ids[i],spec.ids[i+1],spec.doors[i],directory);
     if(!pair||i===spec.cross&&(warpMatcher(g.goal,sections[i].markers)!==pair[0]||warpMatcher(g.reciprocal,sections[i+1].markers)!==pair[1]))break;
-    const current=rooms.at(-1),entry=current.entry?sections[i].markers.find(m=>m.key===current.entry.key):null,walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+    const current=rooms.at(-1),entry=current.entry?sections[i].markers.find(m=>m.key===current.entry.key):null,walk=entry&&!spec.suppressWalk?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
     Object.assign(current,{exit:openingPortalIdentity(pair[0]),next:spec.ids[i+1],openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(i===0?(spec.source?{storySourceCue:true,storySourceMarker:spec.source.marker}:arrived?{storyPortalCue:!(walk?.length>1)}:{openingStartCue:true}):{storyPortalCue:!(walk?.length>1)}),storyMessage:i===0?spec.message:'Use the marked original gatehouse doorway when you reach it. Exact current route and access are unverified.'});
     rooms.push({section:spec.ids[i+1],incomingSection:spec.ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:i===spec.doors.length-1?'Original '+spec.arrival+' landing. Continue with the next Guide step; current arrival is not measured.':'The next original gate reference is unavailable. No route is inferred.'});
    }
@@ -2656,6 +2681,191 @@
     rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:i===2?'Continue the lighthouse puzzle from this floor. The next exact exterior/drop passage to Jasmine is unverified; no guessed path is shown.':'The next original staircase reference is unavailable; no route is inferred.'});
    }
    return {release,from:'115',to:'223',rooms,ordered:true,entranceCorridor:true,partial:true,sourceLeg:false,destinationLeg:false,johtoLighthouseAscent:true};
+  }catch{return null}
+ }
+ const johtoDisguiseMarker=Object.freeze({key:'o8',x:15,z:6,script:10,graphics:222,label:'Team Rocket Grunt (disguise)',role:'referenceNpc',mapOnly:true});
+ function johtoDisguiseGoal(g){return g?.region==='Johto'&&g.area==='Goldenrod Tunnel'&&g.kind==='npcs'&&g.id==='interaction:johto:goldenrod-tunnel:rocket-uniform-grunt'&&g.section==='199'&&g.key==='o8'&&g.script===10&&g.expected==='interaction'}
+ function johtoRadioEntryGoal(g){return g?.region==='Johto'&&g.area==='Goldenrod City'&&g.kind==='exits'&&g.id==='handoff:johto:goldenrod-radio-tower'&&g.directHandoff===true&&g.referenceMapOnly===true&&g.section==='76'&&g.target==='112'}
+ async function planJohtoDisguiseJourney({client,region,release,directory,targets,signal,matcher,warpMatcher}){
+  const g=targets.goal,p=targets.prior,returning=johtoDisguiseGoal(p)&&johtoRadioEntryGoal(g);
+  const ids=returning?['199','118','76','112']:['76','118','199'],labels=returning?['Goldenrod Tunnel · section 199','Goldenrod Tunnel 1F','Goldenrod City','Radio Tower · 1F']:['Goldenrod City','Goldenrod Tunnel 1F','Goldenrod Tunnel · section 199'],groups=returning?['Goldenrod Tunnel','Goldenrod Tunnel','Goldenrod City','Radio Tower']:['Goldenrod City','Goldenrod Tunnel','Goldenrod Tunnel'];
+  if(region!=='IPKE'||!validRelease(release)||!returning&&!johtoDisguiseGoal(g)||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.leagueEntry||directory.unit!==32||ids.some((id,i)=>directory.names[id]!==labels[i]||referenceGroup(directory,id)?.name!==groups[i])||!matcher||!warpMatcher||signal?.aborted)return null;
+  if(returning?targets.hasPrior!==true||targets.exitRelease!==release||targets.originArea!=='Goldenrod Tunnel':p||targets.originArea!=='Goldenrod City')return null;
+  try{
+   const sections=await Promise.all(ids.map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+   const rooms=[{section:ids[0],...(returning?{sourceObjective:true}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The next exact original underground doorway is unavailable; no route is inferred.'}];
+   if(returning&&!johtoGiftSceneProof(sections[0],p,johtoDisguiseMarker,matcher))return {release,from:ids[0],to:ids.at(-1),rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false};
+   const pairs=returning?[[['w5',4,4,6],['w6',8,4,5]],[['w0',5,9,10],['w10',347,334,0]],[['w7',342,349,0],['w0',2,14,7]]]:[[['w10',347,334,0],['w0',5,9,10]],[['w6',8,4,5],['w5',4,4,6]]];
+   for(let i=0;i<pairs.length;i++){
+    const pair=johtoHqSpecificPair(sections[i],sections[i+1],ids[i],ids[i+1],pairs[i],directory);
+    if(!pair||returning&&i===2&&(warpMatcher(g.goal,sections[i].markers)!==pair[0]||warpMatcher(g.reciprocal,sections[i+1].markers)!==pair[1]))break;
+    const cur=rooms.at(-1);Object.assign(cur,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingDoorwayCue:true,openingUnavailable:false,walkSupported:false,...(i===0?(returning?{storySourceCue:true,storySourceMarker:johtoDisguiseMarker}:{openingStartCue:true}):{storyPortalCue:true}),storyMessage:i===0?(returning?'After obtaining the disguise, return through the marked original north tunnel entrance.':'Enter the marked north underground entrance for the disguise scene.'):returning?'Use the marked original doorway toward the Radio Tower. Current actor and access state remain unverified.':'Use the marked original north stairs to the underground disguise room.'});
+    const last=!returning&&i===pairs.length-1?johtoGiftSceneProof(sections[i+1],g,johtoDisguiseMarker,matcher):null;
+    rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(last?{destinationUnverified:true,storyDestinationMarker:johtoDisguiseMarker,storyMessage:'Speak to the Rocket Grunt to obtain the disguise. The photo NPC is not the required story objective; current interaction position is unverified.'}:{openingUnavailable:true,storyMessage:returning&&i===pairs.length-1?'Original Radio Tower lobby landing. Confirm the actual guard and disguise encounter.':'The next original passage or story actor is unavailable; no route is inferred.'})});
+   }
+   return {release,from:ids[0],to:ids.at(-1),rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false};
+  }catch{return null}
+ }
+ async function planJohtoRadioFinaleReturn({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
+  const g=targets.goal,p=roomMatcher?.(targets.prior);
+  if(region!=='IPKE'||!validRelease(release)||g?.region!=='Johto'||g.area!=='Goldenrod Radio Tower'||g.kind!=='exits'||g.id!=='handoff:johto:goldenrod-city'||g.section!=='112'||g.target!=='76'||!p||p.id!=='johto-rainbow-wing'||p.section!=='190'||p.area!==g.area||targets.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||targets.exitRelease!==release||directory.unit!==32||directory.names['190']!=='Radio Tower · observation deck'||referenceGroup(directory,'190')?.name!=='Radio Tower'||signal?.aborted)return null;
+  try{
+   const section=(await client.section(region,'190',release,signal)).section;if(signal?.aborted||!section?.complete_terrain)return null;
+   const actor=section.markers.filter(m=>m.key==='o1'&&m.type==='object'&&m.x===25&&m.z===1&&m.script===0&&m.graphics===341);
+   if(actor.length!==1)return null;
+   return {release,from:'190',to:'76',rooms:[{section:'190',sourceObjective:true,exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'After receiving the Rainbow Wing, use the observation-deck elevator to return downstairs. Its destination is dynamic, so no exact return portal or walking line is inferred.'}],ordered:true,partial:true,sourceLeg:false,destinationLeg:false};
+  }catch{return null}
+ }
+ const johtoMahoganyLanceMarker=Object.freeze({key:'o7',x:5,z:7,script:6,graphics:364,label:'Lance (Team Rocket HQ entrance)',role:'referenceNpc'});
+ function johtoMahoganyLanceGoal(g){
+  return g?.region==='Johto'&&g.area==='Mahogany Town'&&g.kind==='npcs'&&g.id==='interaction:johto:mahogany-town:lance-souvenir-shop'&&g.section==='116'&&g.key==='o7'&&g.script===6&&g.expected==='interaction';
+ }
+ async function planJohtoMahoganyLanceApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const g=targets?.goal,nav=targets?.navigationArrival;
+  if(region!=='IPKE'||!validRelease(release)||!johtoMahoganyLanceGoal(g)||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.originArea||targets.leagueEntry||nav&&nav!=='Route 43'||directory.unit!==32||directory.names['87']!=='Mahogany Town'||directory.names['116']!=='Mahogany Town · section 116'||['87','116'].some(id=>referenceGroup(directory,id)?.name!=='Mahogany Town')||!matcher||signal?.aborted)return null;
+  try{
+   const [town,shop]=await Promise.all(['87','116'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted||!town?.complete_terrain)return null;
+   let entered=null;
+   if(nav&&directory.names['142']==='Route 43 · section 142'&&referenceGroup(directory,'142')?.name==='Route 43'){
+    const gate=(await client.section(region,'142',release,signal)).section,pair=johtoNamedPair(gate,town,'142','87',[['w0',5,12,0],['w0',524,165,0]],directory);if(pair)entered=pair[1];
+   }
+   const rooms=[{section:'87',...(entered?{entry:openingPortalIdentity(entered)}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Meet Lance inside the souvenir shop. The next original doorway reference is unavailable.'}];
+   const door=johtoNamedPair(town,shop,'87','116',[['w5',528,174,0],['w0',5,9,5]],directory);
+   if(door){
+    const walk=entered?guideReferenceWalk(town,32,entered,door[0],{portalEndpoints:true}):null;
+    Object.assign(rooms[0],{exit:openingPortalIdentity(door[0]),next:'116',openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(entered?{storyPortalCue:!(walk?.length>1)}:{openingStartCue:true}),storyMessage:'Go to the marked original souvenir shop doorway to meet Lance. Current street position and access are unverified.'});
+    const last=johtoGiftSceneProof(shop,g,johtoMahoganyLanceMarker,matcher);
+    rooms.push({section:'116',incomingSection:'87',incomingPortal:openingPortalIdentity(door[0]),entry:openingPortalIdentity(door[1]),exit:null,next:null,walkSupported:false,...(last?{destinationUnverified:true,storyDestinationMarker:johtoMahoganyLanceMarker,storyMessage:'Speak to Lance to reveal the hidden stairs. Original story appearance only; current actor position and stairs state are not inferred.'}:{openingUnavailable:true,storyMessage:'The exact original Lance scene is unavailable; no interaction tile inferred.'})});
+   }
+   return {release,from:'87',to:'116',rooms,ordered:true,entranceCorridor:true,partial:true,sourceLeg:false,destinationLeg:false,johtoMahoganyLanceApproach:true};
+  }catch{return null}
+ }
+ // Team Rocket HQ has several B2F/B3F links. The historical
+ // password route uses the southeast stair, not an arbitrary portal.
+ function johtoHqPasswordGoal(g){
+  return g?.region==='Johto'&&g.area==='Team Rocket HQ'&&g.kind==='npcs'&&g.id==='interaction:johto:team-rocket-hq:password-grunts'&&g.section==='249'&&g.expected==='interaction'&&g.key===null;
+ }
+ const johtoHqPasswordMarker=Object.freeze({key:'o4',x:38,z:15,script:3403,graphics:221,label:'Password Grunt (Rocket HQ)',role:'referenceNpc',mapOnly:true});
+ function johtoHqSpecificPair(a,b,from,to,spec,d){
+  if(!spec||a?.complete_terrain!==true||b?.complete_terrain!==true)return null;
+  const one=(s,row,dest,other)=>{const [key,x,z,tw]=row,m=s.markers.filter(v=>v.key===key&&v.type==='warp'&&v.status==='linked'&&v.reciprocal===true&&v.x===x&&v.z===z&&String(v.target)===dest&&v.target_warp===tw&&JSON.stringify(v.arrival)===JSON.stringify(other.slice(1,3))&&unconditionalGuideDoor(v)&&guideDoorCovered(v,s,d.names,32)&&s.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length===1);return m.length===1?m[0]:null};
+  const first=one(a,spec[0],to,spec[1]),second=one(b,spec[1],from,spec[0]);return first&&second?[first,second]:null;
+ }
+ function johtoHqDirectory(d){
+  return d?.unit===32&&['247','248','249'].every(id=>d.names[id]==='Team Rocket HQ · section '+id&&referenceGroup(d,id)?.name==='Team Rocket HQ');
+ }
+ async function planJohtoHqPasswordArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,groupMatcher=root.V5MapNpcCard?.guideRegionalSceneGroupMarkers}){
+  const g=targets?.goal,nav=targets?.navigationArrival;
+  if(region!=='IPKE'||!validRelease(release)||!johtoHqPasswordGoal(g)||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.originArea||targets.leagueEntry||nav&&nav!=='Mahogany Town'||!johtoHqDirectory(directory)||!matcher||!groupMatcher||signal?.aborted)return null;
+  try{
+   const [first,second,third]=await Promise.all(['247','248','249'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));if(signal?.aborted||!first?.complete_terrain)return null;
+   let entered=null;
+   if(nav&&directory.names['116']==='Mahogany Town · section 116'&&referenceGroup(directory,'116')?.name==='Mahogany Town'){
+    const shop=(await client.section(region,'116',release,signal)).section,pair=johtoNamedPair(shop,first,'116','247',[['w1',6,3,0],['w0',51,4,1]],directory);if(pair)entered=pair[1];
+   }
+   const ids=['247','248','249'],sections=[first,second,third],doors=[[['w1',10,29,0],['w0',10,29,1]],[['w1',51,29,0],['w0',51,29,1]]],rooms=[{section:'247',...(entered?{entry:openingPortalIdentity(entered)}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Follow the original HQ first-floor corridor. The next passage is unverified.'}];
+   for(let i=0;i<doors.length;i++){
+    const pair=johtoHqSpecificPair(sections[i],sections[i+1],ids[i],ids[i+1],doors[i],directory);if(!pair)break;
+    const cur=rooms.at(-1);Object.assign(cur,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingUnavailable:false,walkSupported:false,...(cur.entry?{storyPortalCue:true}:{openingStartCue:true}),storyMessage:i===0?'Follow the statue corridors toward the marked B2F staircase. Traps and exact current walking approach are unverified.':'Go toward the southeast B3F staircase. Exact current corridor and battle state are unverified.'});
+    const actors=i===1?groupMatcher(g,'249',third.markers):[],last=i===1?matcher(g,'249',third.markers):null;
+    rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(actors.length===2&&actors.includes(last)&&storyEntryMarker(last,johtoHqPasswordMarker)?{destinationUnverified:true,storyDestinationMarker:johtoHqPasswordMarker,storyMessage:'Obtain both passwords from the two original grunt references. Each battle and dialogue needs actual player confirmation; no live position or walking route inferred.'}:{openingUnavailable:true,storyMessage:'The next original passage or complete password group is unavailable. No route is inferred.'})});
+   }
+   return {release,from:'247',to:'249',rooms,ordered:true,entranceCorridor:true,partial:true,sourceLeg:false,destinationLeg:false,johtoHqPasswordArrival:true};
+  }catch{return null}
+ }
+ const johtoHqWhirlpoolMarker=Object.freeze({key:'o0',x:15,z:24,script:0,graphics:364,label:'Lance (after transmitter shutdown)',role:'referenceGift'});
+ function johtoHqWhirlpoolGoal(g){return g?.region==='Johto'&&g.area==='Team Rocket HQ'&&g.kind==='items'&&g.id==='b2f-hm-whirlpool'&&g.section==='248'&&g.key==='o0'&&g.script===0&&g.expected==='interaction'}
+ function johtoHqReturnGoal(g){return g?.region==='Johto'&&g.area==='Team Rocket HQ'&&g.kind==='exits'&&g.id==='handoff:johto:mahogany-town'&&g.directHandoff===true&&!g.referenceMapOnly&&g.section==='247'&&g.target==='116'}
+ async function planJohtoHqReturn({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,p=targets?.prior;
+  if(region!=='IPKE'||!validRelease(release)||!johtoHqReturnGoal(g)||!johtoHqWhirlpoolGoal(p)||targets.hasPrior!==true||targets.exitRelease!==release||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||!johtoHqDirectory(directory)||directory.names['116']!=='Mahogany Town · section 116'||directory.names['87']!=='Mahogany Town'||['116','87'].some(id=>referenceGroup(directory,id)?.name!=='Mahogany Town')||!matcher||!warpMatcher||signal?.aborted)return null;
+  try{
+   const ids=['248','247','116','87'],sections=await Promise.all(ids.map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+   const rooms=[{section:'248',sourceObjective:true,exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'After receiving Whirlpool, return to the shop. The exact original next passage is unavailable.'}];
+   if(johtoGiftSceneProof(sections[0],p,johtoHqWhirlpoolMarker,matcher)){
+    const specs=[[['w0',10,29,1],['w1',10,29,0]],[['w0',51,4,1],['w1',6,3,0]],[['w0',5,9,5],['w5',528,174,0]]];
+    for(let i=0;i<specs.length;i++){
+     const pair=johtoNamedPair(sections[i],sections[i+1],ids[i],ids[i+1],specs[i],directory);if(!pair||i===1&&(warpMatcher(g.goal,sections[i].markers)!==pair[0]||warpMatcher(g.reciprocal,sections[i+1].markers)!==pair[1]))break;
+     const cur=rooms.at(-1),entry=i?sections[i].markers.find(m=>m.key===cur.entry.key):null,walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+     Object.assign(cur,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingUnavailable:false,openingDoorwayCue:i!==0,walkSupported:!!(walk?.length>1),...(i===0?{storySourceCue:true,storySourceMarker:johtoHqWhirlpoolMarker}:{storyPortalCue:!(walk?.length>1)}),storyMessage:i===0?'Leave the transmitter floor after receiving Whirlpool. Exact current walking approach is unverified.':'Use the marked original doorway or staircase; current passage conditions remain unverified.'});
+     rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:i===2?'Original Mahogany souvenir shop landing. Continue with the next Guide step; actual arrival is not measured.':'The next original connection is unavailable. No route is inferred.'});
+    }
+   }
+   return {release,from:'248',to:'87',rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,navigationArrival:true,arrivalFrom:'Team Rocket HQ',johtoHqReturn:true};
+  }catch{return null}
+ }
+ const johtoPryceMarker=Object.freeze({key:'o0',x:7,z:4,script:1,graphics:358,label:'Gym Leader Pryce',role:'referenceTrainer'});
+ function johtoPryceGoal(g){return g?.region==='Johto'&&g.area==='Mahogany Town'&&g.kind==='trainers'&&g.id==='npc:johto:mahogany-town:gym-leader-pryce'&&g.section==='140'&&g.key==='o0'&&g.script===1&&g.expected==='interaction'}
+ async function planJohtoPryceApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const g=targets?.goal,nav=targets?.navigationArrival,ids=['87','397','396','140'],labels=['Mahogany Town','Mahogany Town · Gym room 1','Mahogany Town · Gym room 2','Mahogany Town · Gym leader room'];
+  if(region!=='IPKE'||!validRelease(release)||!johtoPryceGoal(g)||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.originArea||targets.leagueEntry||nav&&nav!=='Team Rocket HQ'||directory.unit!==32||ids.some((id,i)=>directory.names[id]!==labels[i]||referenceGroup(directory,id)?.name!=='Mahogany Town')||!matcher||signal?.aborted)return null;
+  try{
+   const sections=await Promise.all(ids.map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+   let entered=null;
+   if(nav&&directory.names['116']==='Mahogany Town · section 116'&&referenceGroup(directory,'116')?.name==='Mahogany Town'&&johtoHqDirectory(directory)){
+    const [hq,shop]=await Promise.all(['247','116'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+    const here=johtoNamedPair(shop,sections[0],'116','87',[['w0',5,9,5],['w5',528,174,0]],directory);if(here&&johtoNamedPair(hq,shop,'247','116',[['w0',51,4,1],['w1',6,3,0]],directory))entered=here[1];
+   }
+   const rooms=[{section:'87',...(entered?{entry:openingPortalIdentity(entered)}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Go to Pryce’s Gym after the Rocket HQ story. The original entrance is unavailable.'}];
+   const specs=[[['w2',523,183,0],['w0',4,19,2]],[['w1',3,2,0],['w0',6,15,1]],[['w1',6,2,0],['w0',5,19,1]]];
+   for(let i=0;i<specs.length;i++){
+    const pair=johtoNamedPair(sections[i],sections[i+1],ids[i],ids[i+1],specs[i],directory);if(!pair)break;
+    const cur=rooms.at(-1);Object.assign(cur,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingDoorwayCue:true,openingUnavailable:false,walkSupported:false,...(cur.entry?{storyPortalCue:true}:{openingStartCue:true}),storyMessage:i?'Follow the ice puzzle to the marked original doorway. Exact slide and puzzle state are not inferred.':'Enter the marked original Mahogany Gym doorway after the headquarters story.'});
+    const last=i===2?johtoGiftSceneProof(sections[i+1],g,johtoPryceMarker,matcher):null;
+    rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(last?{destinationUnverified:true,storyDestinationMarker:johtoPryceMarker,storyMessage:'Challenge Pryce after solving the Gym ice puzzles. Actual standing tile and battle state remain unverified.'}:{openingUnavailable:true,storyMessage:'The next exact original room is unavailable; no route is inferred.'})});
+   }
+   return {release,from:'87',to:'140',rooms,ordered:true,entranceCorridor:true,partial:true,sourceLeg:false,destinationLeg:false,johtoPryceApproach:true};
+  }catch{return null}
+ }
+ function johtoIceWaterfallGoal(g){return g?.region==='Johto'&&g.area==='Ice Path'&&g.kind==='items'&&g.id==='waterfall'&&g.section==='120'&&g.key==='o0'&&g.script===7149&&g.expected==='item'}
+ async function planJohtoIceWaterfallArrival({client,region,release,directory,targets,signal,matcher}){
+  const g=targets.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoIceWaterfallGoal(g)||targets.navigationArrival!=='Route 44'||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.originArea||targets.leagueEntry||directory.unit!==32||directory.names['46']!=='Route 44'||directory.names['120']!=='Ice Path · 1F'||referenceGroup(directory,'46')?.name!=='Route 44'||referenceGroup(directory,'120')?.name!=='Ice Path'||!matcher||signal?.aborted)return null;
+  try{
+   const [a,b]=await Promise.all(['46','120'].map(id=>client.section(region,id,release,signal))).then(x=>x.map(v=>v.section));if(signal?.aborted)return null;
+   const pair=johtoNamedPair(a,b,'46','120',[['w0',633,169,0],['w0',11,58,0]],directory),item=matcher(g,'120',b.markers);
+   if(!pair||!item||item.key!=='o0'||item.x!==47||item.z!==10||item.script!==7149||item.graphics!==87)return null;
+   return {release,from:'120',to:'120',back:openingPortalIdentity(pair[1]),navigationArrival:true,arrivalFrom:'Route 44',destinationLeg:false,sourceLeg:false,partial:true};
+  }catch{return null}
+ }
+ const johtoClairMarker=Object.freeze({key:'o0',x:12,z:3,script:1,graphics:359,label:'Gym Leader Clair',role:'referenceTrainer'});
+ const johtoShrineMarker=Object.freeze({key:'o0',x:6,z:9,script:1,graphics:387,label:'Shrine master',role:'referenceGift'});
+ function johtoClairGoal(g){return g?.region==='Johto'&&g.area==='Blackthorn City'&&g.kind==='trainers'&&g.id==='npc:johto:blackthorn-city:gym-leader-clair'&&g.section==='141'&&g.key==='o0'&&g.script===1&&g.expected==='interaction'}
+ function johtoShrineGoal(g){return g?.region==='Johto'&&g.area==="Dragon's Den"&&g.kind==='items'&&g.id==='dratini'&&g.section==='288'&&g.key==='o0'&&g.script===1&&g.expected==='interaction'}
+ async function planJohtoClairShrineApproach({client,region,release,directory,targets,signal,matcher}){
+  const g=targets.goal,nav=targets.navigationArrival,clair=johtoClairGoal(g),shrine=johtoShrineGoal(g),ids=clair?['89','141']:['125','253','288'],labels=clair?['Blackthorn City','Blackthorn City · Gym']:['Dragon’s Den · Entrance','Dragon’s Den · section 253','Dragon’s Den · Shrine'],group=clair?'Blackthorn City':'Dragon’s Den',previous=clair?'Ice Path':'Blackthorn City';
+  if(region!=='IPKE'||!validRelease(release)||!clair&&!shrine||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.originArea||targets.leagueEntry||nav&&nav!==previous||directory.unit!==32||ids.some((id,i)=>directory.names[id]!==labels[i]||referenceGroup(directory,id)?.name!==group)||!matcher||signal?.aborted)return null;
+  try{
+   const sections=await Promise.all(ids.map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+   let entered=null;
+   if(nav){const outside=clair?'120':'89',label=clair?'Ice Path · 1F':'Blackthorn City',group=clair?'Ice Path':'Blackthorn City',spec=clair?[['w1',55,40,0],['w0',697,144,1]]:[['w2',672,132,0],['w0',6,9,2]];
+    if(directory.names[outside]===label&&referenceGroup(directory,outside)?.name===group){const a=(await client.section(region,outside,release,signal)).section,pair=johtoNamedPair(a,sections[0],outside,ids[0],spec,directory);if(pair)entered=pair[1]}
+   }
+   if(signal?.aborted)return null;
+   const rooms=[{section:ids[0],...(entered?{entry:openingPortalIdentity(entered)}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The next exact original doorway is unavailable; no route is inferred.'}];
+   const doors=clair?[[['w1',668,151,0],['w0',13,87,1]]]:[[['w1',6,5,0],['w0',28,6,1]],[['w2',28,50,0],['w0',6,19,2]]];
+   for(let i=0;i<doors.length;i++){
+    const pair=johtoNamedPair(sections[i],sections[i+1],ids[i],ids[i+1],doors[i],directory);if(!pair)break;
+    const room=rooms.at(-1),entry=room.entry?sections[i].markers.find(m=>m.key===room.entry.key):null,walk=shrine&&i===0&&entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+    Object.assign(room,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(entry?{storyPortalCue:!(walk?.length>1)}:{openingStartCue:true}),storyMessage:clair?'Enter the marked Blackthorn Gym doorway. The rotating-platform puzzle and walking approach are unverified.':i===0?'Use the marked original stairs into Dragon’s Den. Current access is not assumed.':'Use Surf and the Whirlpool route to reach the marked shrine entrance. Current water route and field access are unverified.'});
+    const marker=clair?johtoClairMarker:johtoShrineMarker,last=i===doors.length-1?johtoGiftSceneProof(sections[i+1],g,marker,matcher):null;
+    rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(last?{destinationUnverified:true,storyDestinationMarker:marker,storyMessage:clair?'Challenge Clair after solving the rotating-platform puzzle. Defeating Clair does not yet award the Rising Badge.':'Complete the shrine elder’s trial. The Rising Badge and any later Dratini reward require separate player confirmation.'}:{openingUnavailable:true,storyMessage:'The next original passage or interaction is unavailable. No route is inferred.'})});
+   }
+   return {release,from:ids[0],to:ids.at(-1),rooms,ordered:true,entranceCorridor:true,partial:true,sourceLeg:false,destinationLeg:false};
+  }catch{return null}
+ }
+ function johtoRoute42StrengthGoal(g){
+  return g?.region==='Johto'&&g.area==='Route 42'&&g.kind==='items'&&g.id==='strength'&&g.section==='44'&&g.key==='o10'&&g.script===0&&g.expected==='interaction';
+ }
+ async function planJohtoRoute42StrengthArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const g=targets?.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoRoute42StrengthGoal(g)||targets.lookupOnly||targets.prior||targets.hasPrior||targets.arrival||targets.navigationArrival!=='Ecruteak City'||targets.originArea||targets.leagueEntry||directory.unit!==32||directory.names['132']!=='Route 42 · section 132'||directory.names['44']!=='Route 42'||['132','44'].some(id=>referenceGroup(directory,id)?.name!=='Route 42')||!matcher||signal?.aborted)return null;
+  try{
+   const [gate,road]=await Promise.all(['132','44'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));if(signal?.aborted)return null;
+   const pair=johtoNamedPair(gate,road,'132','44',[['w1',10,7,0],['w0',422,175,1]],directory),actor=matcher(g,'44',road.markers);
+   if(!pair||!actor||actor.type!=='object'||actor.key!=='o10'||actor.x!==436||actor.z!==171||actor.script!==0||actor.graphics!==333||actor.referenceArea!=='Route 42'||actor.referenceGift!==true||actor.referenceCandidate!==true)return null;
+   return {release,from:'44',to:'44',back:openingPortalIdentity(pair[1]),navigationArrival:true,arrivalFrom:'Ecruteak City',destinationLeg:false,sourceLeg:false,partial:true,johtoStrengthArrival:true};
   }catch{return null}
  }
  function johtoSudowoodoGoal(g){
@@ -2760,6 +2970,47 @@
   }catch{return null}
  }
  const johtoMortyMarker=Object.freeze({key:'o1',x:10,z:8,script:2,graphics:355,label:'Gym Leader Morty',role:'referenceTrainer'});
+ // The Cianwood medicine, leader battle and Fly gift are separate
+ // manually confirmed objectives. This original portal sequence never
+ // assumes the gym puzzle state or the moving gift-giver's current tile.
+ const johtoTownStoryStops=Object.freeze({
+  secret:{area:'Cianwood City',kind:'items',id:'secret',section:'233',key:'o0',script:1,label:'Cianwood City · section 233',marker:{key:'o0',x:5,z:5,script:1,graphics:168,label:'Pharmacist',role:'referenceGift'}},
+  chuck:{area:'Cianwood City',kind:'trainers',id:'npc:johto:cianwood-city:gym-leader-conditional',section:'139',key:'o0',script:1,label:'Cianwood City · Gym',marker:{key:'o0',x:13,z:10,script:1,graphics:356,label:'Gym Leader Chuck',role:'referenceTrainer'}},
+  fly:{area:'Cianwood City',kind:'items',id:'fly',section:'75',key:'o0',script:1,label:'Cianwood City',marker:{key:'o0',x:173,z:360,script:1,graphics:329,label:'Chuck’s wife',role:'referenceGift'}},
+  jasmine:{area:'Olivine City',kind:'trainers',id:'npc:johto:olivine-city:gym-leader-conditional',section:'138',key:'o0',script:1,label:'Olivine City · Gym',marker:{key:'o0',x:6,z:5,script:1,graphics:357,label:'Gym Leader Jasmine',role:'referenceTrainer'}}
+ });
+ function johtoTownStoryStop(g){
+  return g?.region==='Johto'&&g.expected==='interaction'?Object.values(johtoTownStoryStops).find(x=>['area','kind','id','section','key','script'].every(k=>g[k]===x[k]))||null:null;
+ }
+ function johtoTownStorySpec(g,p){
+  const to=johtoTownStoryStop(g),from=johtoTownStoryStop(p),x=johtoTownStoryStops;
+  if(to===x.secret&&!p)return {to,ids:['75','233'],doors:[[ ['w2',179,370,0],['w0',5,9,2] ]],name:'pharmacy',message:'Enter the marked Cianwood pharmacy. The Surf crossing and exact current street approach are unverified.',last:'Speak to the pharmacist for the SecretPotion. Original interaction reference only; exact standing tile is unverified.'};
+  if(to===x.chuck&&from===x.secret)return {to,from,ids:['233','75','139'],doors:[[ ['w0',5,9,2],['w2',179,370,0] ],[ ['w0',172,357,0],['w0',13,19,0] ]],name:'medicine-gym',message:'After receiving the SecretPotion, leave the pharmacy through its original doorway.',last:'Challenge Chuck after following the Gym puzzle instructions. The current puzzle state and exact walking approach are unverified.'};
+  if(to===x.fly&&from===x.chuck)return {to,from,ids:['139','75'],doors:[[ ['w0',13,19,0],['w0',172,357,0] ]],name:'chuck-fly',message:'After defeating Chuck, leave the Gym by the marked original doorway. The exact route out through the puzzle is unverified.',last:'Speak to Chuck’s wife for Fly. Her original figure is a reference; she may move and the exact current walking approach is unverified.'};
+  if(to===x.jasmine&&!p)return {to,ids:['77','138'],doors:[[ ['w0',269,238,0],['w0',6,27,0] ]],name:'jasmine-gym',message:'After resolving Amphy’s medicine story, enter the marked Olivine Gym. Actual gate access is not inferred.',last:'Challenge Jasmine in the Gym after the medicine delivery. The exact current walking approach is unverified.'};
+  return null;
+ }
+ async function planJohtoTownStory({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const g=targets?.goal,p=targets?.prior,spec=johtoTownStorySpec(g,p),nav=targets?.navigationArrival;
+  if(region!=='IPKE'||!validRelease(release)||!spec||!matcher||targets.lookupOnly||targets.leagueEntry||targets.originArea||targets.arrival||!!p!==(targets.hasPrior===true)||nav&&(spec.name!=='pharmacy'||nav!=='Route 41')&&(spec.name!=='jasmine-gym'||nav!=='Glitter Lighthouse')||directory.unit!==32||signal?.aborted)return null;
+  const {ids,to,from,doors}=spec;
+  const town=to.area,townId=town==='Cianwood City'?'75':'77';
+  if(!ids.every(id=>directory.names[id]===(id===townId?town:id===to.section?to.label:from?.label)&&referenceGroup(directory,id)?.name===town))return null;
+  try{
+   const sections=await Promise.all(ids.map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+   const rooms=[{section:ids[0],...(from?{sourceObjective:true}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The next original doorway reference is unavailable; no walking route is inferred.'}];
+   if(from&&!johtoGiftSceneProof(sections[0],p,from.marker,matcher))return {release,from:ids[0],to:ids.at(-1),rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false};
+   for(let i=0;i<doors.length;i++){
+    const pair=johtoNamedPair(sections[i],sections[i+1],ids[i],ids[i+1],doors[i],directory);if(!pair)break;
+    const cur=rooms.at(-1),entry=i?sections[i].markers.find(m=>m.key===cur.entry.key):null,walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+    Object.assign(cur,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(i===0?(from?{storySourceCue:true,storySourceMarker:from.marker}:{openingStartCue:true}):{storyPortalCue:!(walk?.length>1)}),storyMessage:i? 'Walk to the marked original Gym doorway. Current obstacles and player position are not verified.':spec.message});
+    const last=i===doors.length-1?johtoGiftSceneProof(sections[i+1],g,to.marker,matcher):null;
+    rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(last?{destinationUnverified:true,storyDestinationMarker:to.marker,storyMessage:spec.last}:{openingUnavailable:true,storyMessage:'The next exact original interaction or doorway reference is unavailable. No walking route is inferred.'})});
+   }
+   return {release,from:ids[0],to:ids.at(-1),rooms,ordered:true,entranceCorridor:!from,partial:true,sourceLeg:false,destinationLeg:false,johtoTownStory:spec.name};
+  }catch{return null}
+ }
  function johtoMortyGoal(g){
   return g?.region==='Johto'&&g.area==='Ecruteak City'&&g.kind==='trainers'&&g.id==='npc:johto:ecruteak-city:gym-leader-morty'&&g.section==='80'&&g.key==='o1'&&g.script===2&&g.expected==='interaction';
  }
@@ -5291,7 +5542,7 @@
    return {release,from:celadonCornerId,to:celadonCornerId,rooms:[{section:celadonCornerId,entry:portalIdentity(entry),exit:null,next:null,walkSupported:false}],sourceLeg:false,destinationLeg:false,partial:true,navigationArrival:true,arrivalFrom:'Celadon City',kantoCornerGrunt:true,walkSupported:!!walk&&walk.length>1};
   }catch{return null}
  }
- async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
+ async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,groupMatcher=root.V5MapNpcCard?.guideRegionalSceneGroupMarkers,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,to=goal?.section;
   if(!matcher||!to||['exits','rooms'].includes(goal.kind)||targets.prior)return null;
   if(targets.leagueEntry===true)return planAaronEntry({client,region,release,directory,targets,signal,matcher});
@@ -5301,6 +5552,11 @@
   if(region==='IPKE'&&johtoEggGoal(goal))return planJohtoEggApproach({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&johtoFalknerGoal(goal))return planJohtoFalknerApproach({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&johtoKurtGoal(goal))return planJohtoKurtApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoTownStorySpec(goal,null))return planJohtoTownStory({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoMahoganyLanceGoal(goal))return planJohtoMahoganyLanceApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoHqPasswordGoal(goal))return planJohtoHqPasswordArrival({client,region,release,directory,targets,signal,matcher,groupMatcher});
+  if(region==='IPKE'&&(johtoClairGoal(goal)||johtoShrineGoal(goal)))return planJohtoClairShrineApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoPryceGoal(goal))return planJohtoPryceApproach({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&johtoLighthouseGoal(goal))return planJohtoLighthouseAscent({client,region,release,directory,targets,signal});
   if(region==='IPKE'&&johtoTheaterRocketGoal(goal))return planJohtoTheaterApproach({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&johtoBugsyGoal(goal))return planJohtoBugsyApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
