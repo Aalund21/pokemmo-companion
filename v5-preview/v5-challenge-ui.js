@@ -790,6 +790,10 @@ function activeGuide(r,run,o,ctx,q,g){
    const forestArrival=r.id==='sinnoh:eterna-forest'&&mapGoal===JSON.stringify([r.id,'exits','sinnoh-forest-cross'])&&arrival?.fromArea==='Route 205'&&arrival.key===JSON.stringify(['sinnoh:route-205','exits','handoff:'+r.id])||
     r.id==='sinnoh:route-205'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:eterna-city'])&&arrival?.fromArea==='Eterna Forest'&&[JSON.stringify(['sinnoh:eterna-forest','exits','handoff:'+r.id]),JSON.stringify(['sinnoh:eterna-forest','exits','sinnoh-forest-cross'])].includes(arrival.key);
    if(forestArrival&&(arrival?.navigationOnly===true||arrival?.key===JSON.stringify(['sinnoh:eterna-forest','exits','sinnoh-forest-cross']))){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+   const coronetArrival=r.id==='sinnoh:mt-coronet'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:route-208'])&&arrival?.fromArea==='Route 207'&&arrival.key===JSON.stringify(['sinnoh:route-207','exits','handoff:'+r.id])||
+    r.id==='sinnoh:route-208'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:hearthome-city'])&&arrival?.fromArea==='Mt. Coronet'&&arrival.key===JSON.stringify(['sinnoh:mt-coronet','exits','handoff:'+r.id]);
+   if(coronetArrival){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+
 
 
 
@@ -808,6 +812,9 @@ function activeGuide(r,run,o,ctx,q,g){
   }
   if(r.id==='hoenn:mossdeep-city'&&mapGoal===JSON.stringify([r.id,'items','dive'])&&!mapLocation.crossArea&&!mapPrior&&C.guideHoennSpaceReturnArrival(run,r,mapGoal,V().drafts.storyEvidenceV5||[])){
    mapQuery.delete('hasPrior');mapQuery.delete('originArea');mapQuery.set('arrivalFrom','Mossdeep Space Center');mapQuery.set('arrivalGoal',JSON.stringify(['hoenn:mossdeep-space-center','exits','handoff:hoenn:mossdeep-city']));mapQuery.set('navigationArrival','1');
+  }
+  if(r.id==='sinnoh:hearthome-city'&&mapLocation.crossArea&&mapLocation.area==='Contest Hall'&&mapGoal===JSON.stringify([r.id,'npcs','interaction:sinnoh:hearthome-city:fantina-contest'])&&!mapPrior&&!hasPrior){
+   const arrival=C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r));if(arrival?.fromArea==='Route 208'&&arrival.key===JSON.stringify(['sinnoh:route-208','exits','handoff:'+r.id])){mapQuery.delete('originArea');mapQuery.delete('hasPrior');mapQuery.set('arrivalFrom','Route 208');mapQuery.set('arrivalGoal',arrival.key);mapQuery.set('navigationArrival','1');}
   }
   if(r.id==='sinnoh:twinleaf-town'&&mapGoal===JSON.stringify([r.id,'rooms','sinnoh-parcel'])&&!mapLocation.crossArea&&!mapPrior&&C.guideSinnohParcelReturnArrival(run,r,mapGoal,V().drafts.storyEvidenceV5||[])){mapQuery.delete('hasPrior');mapQuery.delete('originArea');mapQuery.set('arrivalFrom','Route 201');mapQuery.set('arrivalGoal',JSON.stringify(['sinnoh:route-201','exits','handoff:sinnoh:twinleaf-town']));mapQuery.set('navigationArrival','1');}
   if(r.id==='sinnoh:twinleaf-town'&&mapGoal===JSON.stringify([r.id,'npcs','interaction:sinnoh:twinleaf-town:barry-home'])&&!hasPrior&&!mapPrior&&!mapLocation.crossArea&&!mapQuery.has('arrivalFrom'))mapQuery.set('storyScene','sinnoh-opening');
