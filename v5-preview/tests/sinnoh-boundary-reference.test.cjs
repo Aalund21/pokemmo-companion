@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),D=require('../v5-map-crossing-reference-data.js'),C=require('../v5-challenge.js'),R=require('./regional-room-appearance-fixtures.cjs');
 const release='d'.repeat(64);
 test('exact early Sinnoh catalog handoffs preserve the logical destination and selected map hint, not a completed move',()=>{
- const refs=D.sinnohBoundaryRefs;assert.equal(Object.keys(refs).length,33);
+ const refs=D.sinnohBoundaryRefs;assert.equal(Object.keys(refs).length,40);
  for(const [k,d] of Object.entries(refs)){
   const [,id]=k.split('|'),ref=R.read(d.area,'Sinnoh'),key=JSON.stringify([d.routeId,'exits',id]),g=Q.guideObjectiveDescriptor(ref,key),src=require('../routes/'+d.routeId.replace(':','-')+'.json'),dest=require('../routes/'+id.replace('handoff:','').replace(':','-')+'.json');
   assert.equal(g.kind,'boundary-reference');assert.equal(g.goal,undefined);assert.equal(g.section,d.section);assert.equal(g.sinnohBoundaryReference,true);
@@ -229,4 +229,119 @@ test('Pastoria rival, Wake and Great Marsh incident preserve the original Gym an
  const c=await plan({goal:depart,prior:grunt,hasPrior:true});assert.deepEqual(c.rooms.map(r=>r.section),['120','374','373']);assert.deepEqual(c.sinnohInteriorArrival.arrival,[646,812]);
  const e=await plan({goal:chase,navigationArrival:'Pastoria City'});assert.deepEqual(e.arrival,[646,812]);assert.equal(e.walk,null);assert.equal(await plan({goal:chase,navigationArrival:'Valor Lakefront'}),null);
  d.sections['120'].markers.find(m=>m.key==='o21').x++;assert.equal(await plan({goal:depart,prior:grunt,hasPrior:true}),null);
+});
+
+test('Route 210 after Old Charm preserves the southern and northern original road sections without drawing through an unverified seam',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const road=R.read('Route 210','Sinnoh'),city=R.read('Celestic Town','Sinnoh'),key=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=key(road,'exits','handoff:sinnoh:celestic-town'),charm=key(road,'items','charm'),grunt=key(city,'trainers','npc:sinnoh:celestic-town:galactic-grunt'),plan=targets=>V.planSinnohRoute210North({...options,targets,matcher:Q.guideObjectiveMarker});
+ const a=await plan({goal,prior:charm,hasPrior:true});assert.deepEqual([a.south,a.north,a.exit,a.sourceActor],['362','363',[480,530],[561,580]]);assert.equal(a.walk,null);
+ const b=await plan({goal:grunt,navigationArrival:'Route 210'});assert.deepEqual(b.arrival,[479,530]);assert.equal(b.walk,null);
+ const src=require('../routes/sinnoh-route-210.json'),dst=require('../routes/sinnoh-celestic-town.json'),handoff=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),handoff);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,handoff,1)?.navigationOnly,true);
+ assert.equal(await plan({goal}),null);assert.equal(await plan({goal:grunt,navigationArrival:'Route 211'}),null);
+ d.sections['362'].markers.find(m=>m.key==='o20').x++;assert.equal(await plan({goal,prior:charm,hasPrior:true}),null);
+});
+
+test('Celestic Grunt to original ruin doorway, then actual Surf gift to outdoor Fly reference',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const city=R.read('Celestic Town','Sinnoh'),key=(k,id)=>Q.guideObjectiveDescriptor(city,JSON.stringify([city.routeId,k,id])),grunt=key('trainers','npc:sinnoh:celestic-town:galactic-grunt'),cyrus=key('trainers','npc:sinnoh:celestic-town:galactic-boss-cyrus'),surf=key('items','hm-surf'),flight=key('exits','handoff:sinnoh:jubilife-city'),plan=targets=>V.planSinnohCelesticRuin({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal:cyrus,prior:grunt,hasPrior:true});assert.deepEqual(a.rooms.map(r=>r.section),['442','449']);assert.equal(a.rooms[0].exit.key,'w4');assert.equal(a.rooms[1].destinationUnverified,true);
+ const b=await plan({goal:flight,prior:surf,hasPrior:true});assert.deepEqual(b.rooms.map(r=>r.section),['449','442']);assert.deepEqual(b.sinnohInteriorArrival.arrival,[463,521]);assert.equal(await plan({goal:flight,prior:cyrus,hasPrior:true}),null);
+ const src=require('../routes/sinnoh-celestic-town.json'),dst=require('../routes/sinnoh-jubilife-city.json'),handoff=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,travelHandoff:true}),handoff);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,handoff,1),null);
+ d.sections['449'].markers.find(m=>m.key==='w0').arrival=[463,522];assert.equal(await plan({goal:cyrus,prior:grunt,hasPrior:true}),null);
+});
+
+test('Jubilife west gate and the two Route 218 gateways retain Canalave bridge scene without inferring Surf travel',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const city=R.read('Jubilife City','Sinnoh'),road=R.read('Route 218','Sinnoh'),dest=R.read('Canalave City','Sinnoh'),key=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),go=key(city,'exits','handoff:sinnoh:route-218'),cross=key(road,'exits','handoff:sinnoh:canalave-city'),barry=key(dest,'npcs','interaction:sinnoh:canalave-city:barry-bridge'),plan=targets=>V.planSinnohCanalaveArrival({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal:go,hasPrior:true});assert.deepEqual(a.rooms.map(r=>r.section),['3','389','388']);assert.deepEqual(a.sinnohInteriorArrival.arrival,[121,758]);
+ const b=await plan({goal:cross,navigationArrival:'Jubilife City'});assert.deepEqual(b.rooms.map(r=>r.section),['388','390','33']);assert.equal(b.rooms[0].walkSupported,false);assert.deepEqual(b.sinnohCanalaveEastArrival.arrival,[121,758]);assert.deepEqual(b.sinnohInteriorArrival.arrival,[63,754]);
+ const c=await plan({goal:barry,navigationArrival:'Route 218'});assert.deepEqual(c.arrival,[63,754]);assert.equal(c.walk,null);
+ const r1=require('../routes/sinnoh-jubilife-city.json'),r2=require('../routes/sinnoh-route-218.json'),r3=require('../routes/sinnoh-canalave-city.json');for(const [x,y] of [[r1,r2],[r2,r3]])assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},x,y,JSON.stringify([x.id,'exits','handoff:'+y.id]),1)?.navigationOnly,true);
+ assert.equal(await plan({goal:cross}),null);d.sections['388'].markers.find(m=>m.key==='w3').arrival=[1,8];assert.equal(await plan({goal:cross,navigationArrival:'Jubilife City'}),null);
+});
+
+test('Iron Island travel uses the original Canalave sailor and dock-side return references without inferring a ship crossing',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const city=R.read('Canalave City','Sinnoh'),island=R.read('Iron Island','Sinnoh'),key=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),barry=key(city,'npcs','interaction:sinnoh:canalave-city:barry-bridge'),sailor=key(city,'npcs','interaction:sinnoh:canalave-city:eldritch'),strength=key(island,'items','riley-hm-strength'),back=key(island,'exits','handoff:sinnoh:canalave-city'),plan=targets=>V.planSinnohIronBoat({...options,targets,matcher:Q.guideObjectiveMarker});
+ const a=await plan({goal:sailor,prior:barry,hasPrior:true});assert.deepEqual(a.point,[45,750]);assert.equal(a.walk,null);
+ const b=await plan({goal:back,prior:strength,hasPrior:true});assert.deepEqual(b.point,[99,502]);assert.equal(b.walk,null);assert.equal(await plan({goal:back}),null);
+ const src=require('../routes/sinnoh-canalave-city.json'),dst=require('../routes/sinnoh-iron-island.json');
+ assert.equal(C.guideMapStepKey(src,{handoff:dst,travelHandoff:true}),JSON.stringify([src.id,'npcs','interaction:sinnoh:canalave-city:eldritch']));assert.equal(C.guideMapStepKey(dst,{handoff:src,travelHandoff:true}),JSON.stringify([dst.id,'exits','handoff:'+src.id]));
+ d.sections['288'].markers.find(m=>m.key==='o0').x++;assert.equal(await plan({goal:back,prior:strength,hasPrior:true}),null);
+});
+
+test('Canalave gym reference after a Strength receipt preserves the original dock landmark without inferring the boat landing',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const city=R.read('Canalave City','Sinnoh'),key=JSON.stringify([city.routeId,'trainers','npc:sinnoh:canalave-city:gym-leader-byron']),goal=Q.guideObjectiveDescriptor(city,key),plan=targets=>V.planSinnohIronReturnGym({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,ironReturnReference:true});assert.deepEqual(a.rooms.map(r=>r.section),['33','35']);assert.deepEqual(a.sinnohIronReturnDock.point,[45,750]);assert.equal(a.rooms[0].walkSupported,false);assert.equal(a.rooms[1].destinationUnverified,true);
+ assert.equal(await plan({goal}),null);assert.equal(await plan({goal,ironReturnReference:true,hasPrior:true}),null);
+ d.sections['33'].markers.find(m=>m.key==='o16').x++;assert.equal(await plan({goal,ironReturnReference:true}),null);
+});
+
+test('Canalave Library meeting retains the reverse original staircase itinerary before optional Fly',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const city=R.read('Canalave City','Sinnoh'),key=(k,id)=>Q.guideObjectiveDescriptor(city,JSON.stringify([city.routeId,k,id])),prior=key('npcs','interaction:sinnoh:canalave-city:rowan'),goal=key('exits','handoff:sinnoh:pastoria-city'),plan=targets=>V.planSinnohLibraryDeparture({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,prior,hasPrior:true});assert.deepEqual(a.rooms.map(r=>r.section),['40','39','38','33']);assert.deepEqual(a.sinnohInteriorArrival.arrival,[37,718]);assert.equal(await plan({goal}),null);
+ const src=require('../routes/sinnoh-canalave-city.json'),dst=require('../routes/sinnoh-pastoria-city.json'),handoff=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,travelHandoff:true}),handoff);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,handoff,1),null);
+ d.sections['39'].markers.find(m=>m.key==='w0').arrival=[11,5];assert.equal(await plan({goal,prior,hasPrior:true}),null);
+});
+
+test('Lake Valor story references validate shared source phase entrances and cavern without selecting a current phase',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const front=R.read('Valor Lakefront','Sinnoh'),lake=R.read('Lake Valor','Sinnoh'),key=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),entry=key(front,'exits','handoff:sinnoh:lake-valor'),saturn=key(lake,'trainers','npc:sinnoh:lake-valor:commander-saturn'),exit=key(lake,'exits','handoff:sinnoh:twinleaf-town'),plan=targets=>V.planSinnohValorCrisis({...options,targets,matcher:Q.guideObjectiveMarker});
+ const a=await plan({goal:entry});assert.deepEqual(a.frontPoints,[[717,760],[717,761]]);
+ const b=await plan({goal:saturn,navigationArrival:'Valor Lakefront'});assert.equal(b.first,'314');assert.equal(b.regular,'315');assert.deepEqual(b.caveDoor,[32,32]);assert.equal(b.walk,null);
+ const c=await plan({goal:exit,prior:saturn,hasPrior:true});assert.equal(c.first,'316');assert.deepEqual(c.caveLanding,[14,29]);assert.equal(await plan({goal:exit}),null);
+ const src=require('../routes/sinnoh-valor-lakefront.json'),dst=require('../routes/sinnoh-lake-valor.json'),twin=require('../routes/sinnoh-twinleaf-town.json');const g=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),g);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,g,1)?.navigationOnly,true);assert.equal(C.guideMapStepKey(dst,{handoff:twin,travelHandoff:true}),JSON.stringify([dst.id,'exits','handoff:'+twin.id]));
+ d.sections['316'].markers.find(m=>m.key==='w1').arrival=[32,33];assert.equal(await plan({goal:saturn,navigationArrival:'Valor Lakefront'}),null);
+});
+
+test('Later Lake Verity rescue selects the original later phase reference and actual Mars return before Fly',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const lake=R.read('Lake Verity','Sinnoh'),key=(k,id)=>Q.guideObjectiveDescriptor(lake,JSON.stringify([lake.routeId,k,id])),mars=key('trainers','npc:sinnoh:lake-verity:commander-mars-area'),exit=key('exits','handoff:sinnoh:celestic-town'),plan=targets=>V.planSinnohLakeGate({...options,targets,matcher:Q.guideObjectiveMarker,appearance:Q.guideRoomAppearance,roomMatcher:Q.guideRoomMatch});
+ const a=await plan({goal:mars,navigationArrival:'Verity Lakefront'});assert.equal(a.section,'312');assert.equal(a.mode,'laterArrival');assert.deepEqual(a.points,[[46,54],[47,54]]);assert.equal(a.walk,null);
+ const b=await plan({goal:exit,prior:mars,hasPrior:true});assert.equal(b.section,'312');assert.equal(b.mode,'laterLeave');assert.deepEqual(b.frontPoints,[[80,843],[81,843]]);assert.equal(await plan({goal:exit}),null);
+ const src=require('../routes/sinnoh-lake-verity.json'),dst=require('../routes/sinnoh-celestic-town.json');assert.equal(C.guideMapStepKey(src,{handoff:dst,travelHandoff:true}),JSON.stringify([src.id,'exits','handoff:'+dst.id]));
+ d.sections['312'].markers.find(m=>m.key==='o7').x++;assert.equal(await plan({goal:exit,prior:mars,hasPrior:true}),null);
+});
+
+test('Northern Coronet starts at eastern Route 211, retains basement floors and requires actual north exit observation',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const road=R.read('Route 211','Sinnoh'),cave=R.read('Mt. Coronet','Sinnoh'),key=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),enter=key(road,'exits','handoff:sinnoh:mt-coronet'),cross=key(cave,'exits','sinnoh-north-coronet-cross'),leave=key(cave,'exits','handoff:sinnoh:route-216'),plan=targets=>V.planSinnohCoronetNorth({...options,targets,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal:enter,navigationArrival:'Celestic Town'});assert.deepEqual(a.rooms.map(r=>r.section),['366','218']);assert.deepEqual(a.sinnohInteriorArrival.arrival,[29,35]);
+ const b=await plan({goal:cross,navigationArrival:'Route 211'});assert.deepEqual(b.rooms.map(r=>r.section),['218','219','217']);assert.deepEqual(b.sinnohInteriorArrival.arrival,[29,35]);console.log('Northern Coronet original local segments',b.sinnohInteriorArrival.walk?.length||0,b.rooms.map(r=>r.walkSupported));
+ const c=await plan({goal:leave,prior:cross,hasPrior:true});assert.deepEqual(c.rooms.map(r=>r.section),['217','383']);assert.deepEqual(c.sinnohInteriorArrival.arrival,[375,403]);assert.equal(await plan({goal:leave}),null);
+ const src=require('../routes/sinnoh-route-211.json'),dst=require('../routes/sinnoh-mt-coronet.json'),out=require('../routes/sinnoh-route-216.json');for(const [x,y] of [[src,dst],[dst,out]])assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},x,y,JSON.stringify([x.id,'exits','handoff:'+y.id]),1)?.navigationOnly,true);
+ d.sections['218'].markers.find(m=>m.key==='w3').arrival=[420,527];assert.equal(await plan({goal:cross,navigationArrival:'Route 211'}),null);
+});
+
+test('Northern snow roads preserve Coronet landing, Rock Climb pickup and Snowpoint Gym exit without unsupported seam paths',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const r216=R.read('Route 216','Sinnoh'),r217=R.read('Route 217','Sinnoh'),city=R.read('Snowpoint City','Sinnoh'),key=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),road=key(r216,'exits','handoff:sinnoh:route-217'),item=key(r217,'items','rock-climb'),north=key(r217,'exits','handoff:sinnoh:acuity-lakefront'),gym=key(city,'trainers','npc:sinnoh:snowpoint-city:gym-leader-candice'),leave=key(city,'exits','handoff:sinnoh:acuity-lakefront'),plan=targets=>V.planSinnohSnowRoad({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal:road,navigationArrival:'Mt. Coronet'});assert.deepEqual(a.arrival,[375,403]);assert.equal(a.walk,null);
+ const b=await plan({goal:north,prior:item,hasPrior:true});assert.deepEqual(b.arrival,[296,305]);assert.equal(b.exit,null);
+ const c=await plan({goal:gym,navigationArrival:'Acuity Lakefront'});assert.deepEqual(c.rooms.map(r=>r.section),['165','167']);assert.equal(c.rooms[1].destinationUnverified,true);
+ const e=await plan({goal:leave,prior:gym,hasPrior:true});assert.deepEqual(e.rooms.map(r=>r.section),['167','165']);assert.deepEqual(e.sinnohBoundaryDeparture.arrival,[367,222]);assert.equal(e.sinnohBoundaryDeparture.walk,null);
+ d.sections['385'].markers.find(m=>m.key==='o10').x++;assert.equal(await plan({goal:north,prior:item,hasPrior:true}),null);
+});
+
+test('Lake Acuity source phases share elevated lake entrance, selected Barry scene and return before Fly',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const front=R.read('Acuity Lakefront','Sinnoh'),lake=R.read('Lake Acuity','Sinnoh'),key=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),enter=key(front,'exits','handoff:sinnoh:lake-acuity'),barry=key(lake,'npcs','interaction:sinnoh:lake-acuity:barry-lake-scene'),leave=key(lake,'exits','handoff:sinnoh:veilstone-city'),plan=targets=>V.planSinnohAcuityGate({...options,targets,matcher:Q.guideObjectiveMarker});
+ const a=await plan({goal:enter});assert.deepEqual(a.points,[[308,229],[309,229]]);assert.equal(a.walk,null);
+ const b=await plan({goal:barry,navigationArrival:'Acuity Lakefront'});assert.deepEqual(b.points,[[14,50],[15,50]]);assert.equal(b.section,'317');
+ const c=await plan({goal:leave,prior:barry,hasPrior:true});assert.equal(c.mode,'acuityLeave');assert.deepEqual(c.frontPoints,[[308,229],[309,229]]);assert.equal(await plan({goal:leave}),null);
+ const src=require('../routes/sinnoh-acuity-lakefront.json'),dst=require('../routes/sinnoh-lake-acuity.json'),veil=require('../routes/sinnoh-veilstone-city.json'),handoff=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst}),handoff);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,handoff,1)?.navigationOnly,true);assert.equal(C.guideMapStepKey(dst,{handoff:veil,travelHandoff:true}),JSON.stringify([dst.id,'exits','handoff:'+veil.id]));
+ d.sections['317'].markers.find(m=>m.key==='o0').x++;assert.equal(await plan({goal:leave,prior:barry,hasPrior:true}),null);
 });
