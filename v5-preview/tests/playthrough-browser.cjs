@@ -719,10 +719,11 @@ async function simpleGameWorkflow(page,origin){
  await findPage(()=>badge.isVisible());
  await badge.click();
  assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits?.length??0),1);
- // Confirming the badge is a newer visit boundary, not a coordinate at
- // Cheren’s earlier encounter. Do not route from that old completed step.
+ // An explicitly confirmed badge is the latest original Gym reference,
+ // not Cheren's earlier encounter and not a measured player coordinate.
  const cutMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
- assert.equal(cutMap.get('fromGoal'),null);assert.equal(cutMap.get('hasPrior'),'1');
+ assert.equal(cutMap.get('fromGoal'),JSON.stringify(['unova:striaton-city','trainers','npc:unova:striaton-city:gym-leader-conditional']));assert.equal(cutMap.get('hasPrior'),'1');
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.some(x=>x.objective===JSON.stringify(['unova:striaton-city','trainers','npc:unova:striaton-city:gym-leader-conditional']))),false);
  assert.match(cutMap.get('goal')||'',/striaton-city.*fennel-cut/);
  await markStep(/Cut/i);
  await openNext('Dreamyard');
