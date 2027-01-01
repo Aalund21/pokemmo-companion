@@ -883,3 +883,22 @@ test('Wellspring return cue requires the unique latest manual rescue, never an i
  for(const h of [[],[{...mark,source:'imported'}],[{...mark,kind:'trainer-victory'}],[{...mark,scope:'other'}],[{...mark,at:101}],[mark,{...mark,at:21}],[mark,{...mark,objective:'other',at:21}],[mark,{...mark,objective:'other',at:20}]])assert.equal(C.guideWellspringReturn(run,road,{handoff:town},h,100),false);
  assert.equal(C.guideWellspringReturn({...run,storyGuideVisits:[{runId:run.id,at:21}]},road,{handoff:town},[mark],100),false);
 });
+
+test('selected Skyarrow bridge and Castelia gate hints preserve only the unique latest manual skull evidence',()=>{
+ const run=C.newRun({id:'skyarrow-chain',name:'Bridge',mode:'story',at:10},100),forest={id:'unova:pinwheel-forest',name:'Pinwheel Forest',region:'Unova',connections:[{name:'Skyarrow Bridge',direction:'bridge side',requires:[]}]},bridge={id:'unova:skyarrow-bridge',name:'Skyarrow Bridge',region:'Unova',connections:[{name:'Pinwheel Forest',direction:'forest gate',requires:null},{name:'Castelia City',direction:'city gate',requires:null}]},city={id:'unova:castelia-city',name:'Castelia City',region:'Unova',connections:[{name:'Skyarrow Bridge',direction:'east',requires:null}]},routes=[forest,bridge,city],key=(a,b)=>JSON.stringify([a.id,'exits','handoff:'+b.id]),mark={runId:run.id,areaId:forest.id,objective:JSON.stringify([forest.id,'items','skull']),kind:'item-collected',source:'manual-reviewed-observation',evidence:'Player confirmed skull',at:20};
+ const via=C.guidePinwheelBridgeHint(run,forest,bridge,[mark],key(forest,bridge),30);assert.equal(via.pinwheelBridgeArrival,true);assert.equal(via.navigationOnly,true);
+ const arrival=C.guideSkyarrowCasteliaHint(run,bridge,city,routes,[mark],via,key(bridge,city),40);assert.equal(arrival.skyarrowCasteliaArrival,true);
+ assert.deepEqual(C.guideMapArrivalReference(run,city,routes,[mark],arrival,50),{fromArea:'Skyarrow Bridge',key:key(bridge,city),navigationOnly:true,skyarrowCasteliaArrival:true});
+ for(const h of [[],[{...mark,source:'imported'}],[{...mark,kind:'trainer-victory'}],[mark,{...mark,objective:'unrelated',at:21}],[mark,{...mark,at:20}]])assert.equal(C.guidePinwheelBridgeHint(run,forest,bridge,h,key(forest,bridge),30),null);
+ for(const bad of [null,{...via,pinwheelBridgeArrival:false},{...via,source:city.id},{...via,at:41},{...via,key:key(bridge,city)}])assert.equal(C.guideSkyarrowCasteliaHint(run,bridge,city,routes,[mark],bad,key(bridge,city),40),null);
+ assert.equal(C.guideSkyarrowCasteliaHint(run,bridge,city,routes,[mark,{...mark,objective:'unrelated',at:35}],via,key(bridge,city),40),null);
+ assert.equal(C.guideMapArrivalReference(run,city,routes,[mark,{...mark,objective:'unrelated',at:41}],arrival,50),null);
+});
+
+test('selected Nacrene west handoff uses only the latest exact manually confirmed badge',()=>{
+ const run=C.newRun({id:'nacrene-west',name:'West',mode:'completion',at:10},100),route={id:'unova:nacrene-city',region:'Unova',name:'Nacrene City'},dest={id:'unova:pinwheel-forest',region:'Unova',name:'Pinwheel Forest'},target={handoff:dest},key=JSON.stringify([route.id,'guide-action','nacrene-basic-badge']),action=C.guideActionTarget(route,key);
+ assert(action);const mark={runId:run.id,areaId:route.id,objective:key,scope:action.scope,kind:'story-action',source:'manual-reviewed-observation',evidence:'Player confirmed badge',at:20};
+ assert.equal(C.guideNacreneWestHandoff(run,route,target,[mark],100),true);
+ for(const rows of [[],[{...mark,scope:'wrong'}],[{...mark,source:'imported'}],[{...mark,kind:'trainer-victory'}],[mark,{...mark,objective:'optional-pickup',at:21}],[mark,{...mark,objective:'unrelated',at:20}]])assert.equal(C.guideNacreneWestHandoff(run,route,target,rows,100),false);
+ assert.equal(C.guideNacreneWestHandoff(run,route,{handoff:{...dest,id:'unova:route-3'}},[mark],100),false);
+});

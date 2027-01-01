@@ -95,12 +95,14 @@ if(guideEmbed){
    const previousRoom=[...host.querySelectorAll('[data-guide-previous-room]')].find(visible);
    const trigger=[...host.querySelectorAll('[data-guide-scene-trigger]')].find(visible);
    const arrival=[...host.querySelectorAll('[data-guide-gate-arrival],[data-guide-cave-arrival],[data-guide-navigation-arrival]')].find(visible);
-   const state=pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-finale-stair')?'finale-stair':pin.hasAttribute('data-guide-finale-landing')?'finale-landing':pin.hasAttribute('data-guide-departure-origin')?'departure-origin':pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-navigation-arrival')?'navigation-arrival':arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):previousRoom?'departure-origin':room?'room':'unavailable';
+   const bridgePreview=[...host.querySelectorAll('[data-guide-bridge-preview]')].find(visible);
+   const casteliaPreview=[...host.querySelectorAll('[data-guide-castelia-preview]')].find(visible);
+   const state=casteliaPreview?'castelia-preview':pin?.hasAttribute('data-guide-city-gate-exit')?'city-gate':bridgePreview?'bridge-preview':pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-finale-stair')?'finale-stair':pin.hasAttribute('data-guide-finale-landing')?'finale-landing':pin.hasAttribute('data-guide-departure-origin')?'departure-origin':pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-navigation-arrival')?'navigation-arrival':arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):previousRoom?'departure-origin':room?'room':'unavailable';
    if(state===prior)return;prior=state;
    window.parent.postMessage({type:'pokemmo:guide-map-presentation-v1',query:location.search,state},location.origin);
   };
   const queue=()=>{if(!frame)frame=requestAnimationFrame(check)};
-  new MutationObserver(queue).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-label','data-guide-room-reference','data-guide-previous-room']});
+  new MutationObserver(queue).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-label','data-guide-room-reference','data-guide-previous-room','data-guide-bridge-preview','data-guide-castelia-preview']});
   queue();
  }
 }
@@ -313,7 +315,15 @@ async function loadGuideTargets(region,area,signal){
    if(!gate.unovaDirectExit(area,exit,ref))return null;
    const prior=departure?card.guideObjectiveDescriptor(ref,priorKey):null;
    const exitContext=await resolveExitPrior();
-   return {directExit:true,...(prior&&gate.unovaDirectDeparture(area,exit,priorKey,ref,prior)?{gateDeparture:prior,hasPrior:true}:{}),...(exitContext||{})};
+   // Exact last Gym victory can retain the original room itinerary without
+   // claiming that the player already climbed the missing basement floor.
+   const lenora=exitContext?.exitPrior,nacreneReturn=area==='Nacrene City'&&exit==='Pinwheel Forest'&&exitPriorKey===JSON.stringify([ref.routeId,'trainers','npc:unova:nacrene-city:gym-leader-lenora'])&&lenora?.section==='19'&&lenora.key==='19:actor:0'&&lenora.script===2&&ref.routeId==='unova:nacrene-city'?{
+    goal:lenora,prior:card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers','npc:unova:nacrene-city:n'])),roles:{
+     museum:card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs','interaction:unova:nacrene-city:fossil-restorer'])),
+     library:card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs','interaction:unova:nacrene-city:gym-guide-water']))
+    }
+   }:null;
+   return {directExit:true,...(prior&&gate.unovaDirectDeparture(area,exit,priorKey,ref,prior)?{gateDeparture:prior,hasPrior:true}:{}),...(exitContext||{}),...(nacreneReturn?{nacreneReturn}:{} )};
   }
   if(q.has('advisoryGateDeparture')){
    if(!ordinaryDeparture||q.getAll('advisoryGateDeparture').length!==1||departureArea)return null;
@@ -323,7 +333,11 @@ async function loadGuideTargets(region,area,signal){
    if(gateKind==='nimbasa-west'&&area==='Nimbasa City'&&exit==='Route 5'&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='unova:nimbasa-city'&&exitPriorKey===JSON.stringify([ref.routeId,'trainers','npc:unova:nimbasa-city:gym-leader-elesa'])&&prior?.id==='npc:unova:nimbasa-city:gym-leader-elesa'&&prior.section==='63'&&prior.key==='63:actor:5'&&prior.script===1)return {exitPrior:prior,hasPrior:true,advisoryGateDeparture:'nimbasa-west'};
    return null;
   }
-  if(ordinaryDeparture)return await resolveExitPrior();
+  if(ordinaryDeparture){
+   const context=await resolveExitPrior(),prior=context?.exitPrior;
+   if(area==='Pinwheel Forest'&&exit==='Skyarrow Bridge'&&ref.routeId==='unova:pinwheel-forest'&&ref.requestedArea===area&&exitPriorKey===JSON.stringify([ref.routeId,'items','skull'])&&prior?.section==='155'&&prior.key==='155:actor:26'&&prior.script===2000&&prior.expected==='gift')return {...context,pinwheelBridgeDeparture:true};
+   return context;
+  }
   if(departure){
    const prior=card.guideObjectiveDescriptor(ref,priorKey);
    return gate.unovaGateDeparture(area,exit,priorKey,ref,prior)?{gateDeparture:prior,hasPrior:true}:null;
@@ -915,6 +929,7 @@ async function loadGuideTargets(region,area,signal){
    }catch{/* No unverified arrival origin. */}
   }
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 5'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-5'&&destination.kantoRoute5Entrance===true&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:underground-route-5-6'])&&targets.navigationArrival==='Cerulean City'&&arrivalKey===JSON.stringify(['kanto:cerulean-city','exits','handoff:kanto:route-5'])&&!targets.hasPrior&&!targets.prior&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k)))targets.kantoRoute5Approach=true;
+  if(guideEmbed&&!locationLookup&&region==='Unova'&&area==='Castelia City'&&ref.routeId==='unova:castelia-city'&&ref.requestedArea===area&&targets.navigationArrival==='Skyarrow Bridge'&&q.get('arrivalChain')==='skyarrow-castelia'&&q.getAll('arrivalChain').length===1&&arrivalKey===JSON.stringify(['unova:skyarrow-bridge','exits','handoff:unova:castelia-city'])&&destination.kind==='trainers'&&destination.id==='npc:unova:castelia-city:team-plasma-grunt'&&destination.section==='31'&&destination.key==='31:3'&&destination.expected==='unova-story-landmark'&&!targets.hasPrior&&!targets.prior)targets.skyarrowCasteliaArrival=true;
   if(region==='Unova'&&!targets.hasPrior&&!targets.prior){
    if(gate?.unovaGateGoal(source,arrivalKey,destination))targets.gateArrival=source;
    else if(['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)&&!q.has('nextExit')&&!q.has('approach')&&!q.has('room')){
@@ -923,7 +938,7 @@ async function loadGuideTargets(region,area,signal){
      // If the canonical handoff or native doorway is unavailable, never
      // replace the requested entrance cue with a moving story actor pin.
      if(gate.unovaDirectRescue(destination))targets.directRescueRequested=true;
-     if(gate.unovaDirectGoal(source,arrivalKey,destination,ref))targets.directArrival=source;
+     if(gate.unovaDirectGoal(source,arrivalKey,destination,ref)){targets.directArrival=source;if(source==='Nacrene City'&&gate.pinwheelStoryArrival(destination))targets.pinwheelStoryArrival=true;}
     }
    }
   }
@@ -1921,6 +1936,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(a.name==='Celestial Tower'&&v.label==='Section '+v.zone&&a.views.filter(x=>x.zone===v.zone).length===1){
    return ({338:'1F',339:'2F',340:'3F',341:'4F',342:'Rooftop'})[v.zone]||null;
   }
+  if(a.name==='Castelia City'&&v.zone===31&&a.views.filter(x=>x.zone===31).length===1&&v.markers.some(m=>m.key==='31:3'&&m.destination?.zone===56)&&v.markers.some(m=>m.key==='31:2'&&m.destination?.zone===29))return 'Gym street · Hideout';
   if(a.name!=='Nuvema Town')return null;
   return v.zone===391?'Player’s room · 2F':v.zone===390?'Home · 1F':v.zone===396?'Juniper’s lab':null;
  }
@@ -2023,7 +2039,63 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   });
   return matches.length===1?matches[0]:null;
  }
+ function nacreneReturnRooms(a){
+  const ctx=guideTargets?.nacreneReturn;
+  if(!ctx||guideFrom!=='Nacrene City'||guideTo!=='Pinwheel Forest'||a?.name!=='Nacrene City'||catalog.version!=='v122')return null;
+  const gym=window.V5MapNpcCard?.nacreneGymDoors(catalog,ctx.goal,ctx.prior,ctx.roles);
+  if(!gym?.stairs?.entry||gym.stairs.marker.nacreneStairLandmark!==true||gym.library?.marker.nacreneLibraryDoor!==true)return null;
+  const museum=gym.library.view,back=window.V5MapNpcCard?.guideStoryLandmarkBack(ctx.prior,museum.zone,museum.markers||[]),out=back&&resolveConnection(back);
+  const library=gym.stairs.view,libraryBack=gym.stairs.entry,prev=resolveConnection(libraryBack);
+  if(out?.area!==a||a.views[out.index]!==gym.entry.view||prev?.area!==a||a.views[prev.index]!==museum)return null;
+  return {gym,museum,library,back,libraryBack};
+ }
+ function pinwheelArrivalRooms(a){
+  if(!guideTargets?.pinwheelStoryArrival||guideTargets.directArrival!=='Nacrene City'||guideFrom!=='Pinwheel Forest'||a?.name!=='Pinwheel Forest'||catalog.version!=='v122')return null;
+  const road=reviewedGuideDirect(catalog,'Nacrene City','Pinwheel Forest'),outer=road?.destination;
+  const inside=a.views.filter(v=>v.kind==='native'&&v.zone===155&&v.matrix==null);if(outer?.area!==a||outer.v.zone!==154||outer.m.key!=='verified:pinwheel-east:13'||inside.length!==1)return null;
+  const inner=inside[0],spec=(v,key,x,y,height,next)=>{
+   const hits=v.markers.filter(m=>m.key===key||m.type==='warp'&&m.x===x/32&&m.y===y/32),m=hits[0];
+   if(hits.length!==1||m.key!==key||m.pinwheelStoryDoor!==true||m.type!=='warp'||m.conditional||m.oneWay||m.referenceMapOnly||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint)!==JSON.stringify([1,height])||m.destination?.name!==a.name||m.destination.zone!==next.zone||v.markers.filter(n=>n.type==='warp'&&n.destination?.zone===next.zone).length!==1)return null;
+   if(!Array.from({length:height},(_,j)=>v.cells.filter(c=>c.size===1&&m.x>=c.x&&m.x<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length===1).every(Boolean))return null;
+   return m;
+  };
+  const door=spec(outer.v,'154:0',8.5,12.5,4,inner),back=spec(inner,'155:0',86.5,73.5,5,outer.v);
+  if(!door||!back||door.arrivalKey!==back.key||back.arrivalKey!==door.key||JSON.stringify(door.destination.arrival)!==JSON.stringify([back.x,back.y])||JSON.stringify(back.destination.arrival)!==JSON.stringify([door.x,door.y])||resolveConnection(door)?.area!==a||resolveConnection(back)?.area!==a)return null;
+  return {outer,inner,door,back};
+ }
+ function pinwheelBridgeChain(){
+  if(!guideTargets?.pinwheelBridgeDeparture||guideFrom!=='Pinwheel Forest'||guideTo!=='Skyarrow Bridge'||catalog.version!=='v122')return null;
+  const find=(name,zone,kind)=>{const areas=catalog.areas.filter(a=>a.name===name);if(areas.length!==1)return null;const area=areas[0],views=area.views.filter(v=>v.zone===zone&&v.kind===kind);return views.length===1?{area,v:views[0],i:area.views.indexOf(views[0])}:null;};
+  const f=find('Pinwheel Forest',155,'native'),g=find('Bridge Gate',250,'native'),h=find('Bridge Gate',251,'native'),b=find('Skyarrow Bridge',249,'diagnostic');if(!f||!g||!h||!b)return null;
+  const marker=(r,key,x,y,w,h,target)=>{
+   const hits=r.v.markers.filter(m=>m.key===key||m.type==='warp'&&m.x===x/32&&m.y===y/32),m=hits[0];if(hits.length!==1||m.key!==key||m.pinwheelBridgeDoor!==true||m.type!=='warp'||m.conditional||m.oneWay||m.referenceMapOnly||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint)!==JSON.stringify([w,h])||m.destination?.name!==target.area.name||m.destination.zone!==target.v.zone||r.v.markers.filter(n=>n.type==='warp'&&n.destination?.zone===target.v.zone).length!==1)return null;
+   for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(r.v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length!==1)return null;
+   const dest=resolveConnection(m);return dest?.area===target.area&&dest.index===target.i?m:null;
+  };
+  const a=marker(f,'155:1',72.5,23.5,4,1,g),c=marker(g,'250:0',15.5,30.5,3,1,f),e=marker(g,'250:1',20.5,25.5,1,2,h),i=marker(h,'251:0',1.5,4.5,1,3,g),j=marker(h,'251:1',12.5,.5,3,1,b);
+  const pair=(m,n)=>m&&n&&m.arrivalKey===n.key&&n.arrivalKey===m.key&&JSON.stringify(m.destination.arrival)===JSON.stringify([n.x,n.y])&&JSON.stringify(n.destination.arrival)===JSON.stringify([m.x,m.y]);
+  if(!pair(a,c)||!pair(e,i)||!j||j.destination.arrival!=null||j.arrivalKey!=null)return null;
+  return {f,g,h,b,a,c,e,i,j};
+ }
+ function skyarrowCityGate(){
+  if(!guideTargets?.skyarrowCasteliaArrival||guideFrom!=='Castelia City'||guideTo||catalog.version!=='v122')return null;
+  const find=(name,zone,kind)=>{const areas=catalog.areas.filter(a=>a.name===name);if(areas.length!==1)return null;const area=areas[0],views=area.views.filter(v=>v.zone===zone&&v.kind===kind);return views.length===1?{area,v:views[0],i:area.views.indexOf(views[0])}:null;};
+  const gate=find('Bridge Gate',252,'native'),bridge=find('Skyarrow Bridge',249,'diagnostic'),city=find('Castelia City',28,'diagnostic'),street=find('Castelia City',31,'native');if(!gate||!bridge||!city||!street)return null;
+  const marker=(key,x,y,w,h,target)=>{
+   const hits=gate.v.markers.filter(m=>m.key===key||m.type==='warp'&&m.x===x/32&&m.y===y/32),m=hits[0];
+   if(hits.length!==1||m.key!==key||m.skyarrowCityGateDoor!==true||m.type!=='warp'||m.conditional||m.oneWay||m.referenceMapOnly||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint)!==JSON.stringify([w,h])||m.destination?.name!==target.area.name||m.destination.zone!==target.v.zone||m.destination.arrival!=null||m.arrivalKey!=null||gate.v.markers.filter(n=>n.type==='warp'&&n.destination?.zone===target.v.zone).length!==1)return null;
+   for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(gate.v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length!==1)return null;
+   const d=resolveConnection(m);return d?.area===target.area&&d.index===target.i?m:null;
+  };
+  const entry=marker('252:0',8.5,11.5,3,1,bridge),exit=marker('252:1',1.5,3.5,1,3,city);
+  return entry&&exit?{gate,bridge,city,street,entry,exit}:null;
+ }
  function guideEntryIndex(a){
+  const bridge=pinwheelBridgeChain();if(bridge?.f.area===a)return bridge.f.i;
+  if(guideTargets?.pinwheelBridgeDeparture&&a.name==='Pinwheel Forest'){const inner=a.views.flatMap((v,i)=>v.zone===155&&v.kind==='native'?[i]:[]);if(inner.length===1)return inner[0];}
+  const pinwheel=pinwheelArrivalRooms(a);if(pinwheel)return a.views.indexOf(pinwheel.outer.v);
+  if(guideTargets?.pinwheelStoryArrival&&a.name==='Pinwheel Forest'){const road=reviewedGuideDirect(catalog,'Nacrene City',a.name);if(road?.destination.area===a)return a.views.indexOf(road.destination.v);const outdoors=a.views.flatMap((v,i)=>v.kind==='native'&&v.zone===154&&v.matrix==='0'?[i]:[]);if(outdoors.length===1)return outdoors[0];}
+  const back=nacreneReturnRooms(a);if(back)return a.views.indexOf(back.gym.basement?.back?back.gym.basement.view:back.library);
   const approach=doorwayApproach(a);
   if(approach?.from.area===a)return approach.rooms[0].i;
   // Do not jump to the town gate when the actual last Gym room is known
@@ -2081,7 +2153,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const ref=hits[0];if(!Array.isArray(ref.points)||ref.points.length<2||ref.points.length>512)return null;
   const path=ref.from===prior.key?ref.points:[...ref.points].reverse();
   if(!path.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isFinite(x)&&x%1===.5)&&p[0]>=0&&p[0]<v.w*32&&p[1]>=0&&p[1]<v.h*32))return null;
-  const near=(p,m)=>m===wideGymDoor&&v.zone===7&&m.key==='7:0'&&m.striatonGymDoor===true&&JSON.stringify(m.footprint)==='[3,1]'?[0,1,2].some(dx=>Math.abs(p[0]-m.x*32-dx)+Math.abs(p[1]-m.y*32)===1):Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===(m.type==='boundary'||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true?0:1);
+  const near=(p,m)=>m===wideGymDoor&&(v.zone===7&&m.key==='7:0'&&m.striatonGymDoor===true||v.zone===18&&m.key==='18:0'&&m.nacreneLibraryDoor===true&&m.x===8.5/32&&m.y===30.5/32)&&JSON.stringify(m.footprint)==='[3,1]'?[0,1,2].some(dx=>Math.abs(p[0]-m.x*32-dx)+Math.abs(p[1]-m.y*32)===1):Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===(m.type==='boundary'||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true?0:1);
   if(!near(path[0],prior)||!near(path.at(-1),goal)||!path.slice(1).every((p,i)=>Math.abs(p[0]-path[i][0])+Math.abs(p[1]-path[i][1])===1))return null;
   return {points:path.map(p=>p.join(',')).join(' '),label:'Original-map mesh reference walk; exact PokeMMO walking tiles and current position not verified'};
  }
@@ -2323,8 +2395,29 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  }
  function drawGuideExit(v,failures){
   if(!guideLayer)return;
-  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');guideLayer.removeAttribute('data-guide-previous-room');
+  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-bridge-preview');guideLayer.removeAttribute('data-guide-castelia-preview');guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');guideLayer.removeAttribute('data-guide-previous-room');
   if(failures)return;
+  if(guideTargets?.pinwheelBridgeDeparture){
+   const chain=pinwheelBridgeChain();if(!chain)return 'Original bridge gate itinerary unavailable; follow the written directions without a guessed route.';
+   if(v===chain.b.v&&area===chain.b.area){guideLayer.dataset.guideBridgePreview='';return 'Skyarrow Bridge terrain preview only. Its exact arrival and walking tiles are unavailable; cross the bridge in game.';}
+   let target=null,note='';
+   if(v===chain.f.v&&area===chain.f.area){
+    target=chain.a;note='After recovering the Dragon Skull, return it to Lenora, then use the northern gate toward Skyarrow Bridge. Exact forest walking route unverified.';
+    const hits=v.markers.filter(m=>m.key==='155:actor:26'&&m.type==='actor'&&m.script===2000&&m.referenceMapOnly===true&&m.referenceCandidate===true&&m.conditional===true&&m.x===43.5/32&&m.y===29.5/32);
+    if(hits.length===1){const marker=el('div','',guideLayer);marker.dataset.guidePinwheelLastScene='';marker.setAttribute('role','img');marker.setAttribute('aria-label','Original final Dragon Skull scene; current position unverified');marker.style.background='transparent';marker.style.border='1.5px solid #ffc46d';marker.style.width='10px';marker.style.height='10px';marker.style.left=hits[0].x/v.w*100+'%';marker.style.top=hits[0].y/v.h*100+'%';}
+   }else if(v===chain.g.v&&area===chain.g.area){target=chain.e;note='Continue through the next original gate doorway. Exact walking tiles unverified.';}
+   else if(v===chain.h.v&&area===chain.h.area){target=chain.j;note='Exit to Skyarrow Bridge. The destination is an original terrain preview; exact arrival and walking tiles are unavailable.';}
+   if(target){const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guidePinwheelBridgeDoor='';pin.setAttribute('role','img');pin.setAttribute('aria-label',note);pin.style.left=target.x/v.w*100+'%';pin.style.top=target.y/v.h*100+'%';return note;}
+   return 'Select the original path through the forest and bridge gates.';
+  }
+  const cityGate=skyarrowCityGate();
+  if(cityGate){
+   if(v===cityGate.gate.v&&area===cityGate.gate.area){
+    const begin=el('div','',guideLayer);begin.dataset.guideCityGateArrival='';begin.setAttribute('role','img');begin.setAttribute('aria-label','Original city-side gate arrival after crossing the bridge; actual position unverified');begin.style.background='transparent';begin.style.border='2px solid #ffdc75';begin.style.left=cityGate.entry.x/v.w*100+'%';begin.style.top=cityGate.entry.y/v.h*100+'%';
+    const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideCityGateExit='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original exit into Castelia City; exact walking tiles unavailable');pin.style.left=cityGate.exit.x/v.w*100+'%';pin.style.top=cityGate.exit.y/v.h*100+'%';return 'After crossing Skyarrow Bridge, leave the city-side gate. Exact walking tiles unavailable.';
+   }
+   if(v===cityGate.city.v&&area===cityGate.city.area){guideLayer.dataset.guideCasteliaPreview='';return 'Castelia city overview is diagnostic. Follow the written directions in game and choose Gym street · Hideout to view the next original street reference.';}
+  }
   const approach=doorwayApproach(area),approachRoom=approach?.rooms.find(r=>r.v===v);
   if(approachRoom?.exit){
    const m=approachRoom.exit,knownStart=approachRoom.entry||approach.from.marker;
@@ -2346,6 +2439,29 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const m=navArrival.marker,pin=el('div','',guideLayer);pin.dataset.guideNavigationArrival='';
    pin.setAttribute('role','img');pin.setAttribute('aria-label','Original-map arrival from '+guideTargets.navigationArrival+'; exact destination path unavailable');
    pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+  }
+  if(!guideTo&&!guideApproach&&area?.name===guideFrom&&guideTargets?.pinwheelStoryArrival){
+   const story=pinwheelArrivalRooms(area);
+   if(!story)return 'Original forest entrance reference unavailable; follow the written chase directions.';
+   if(v===story.outer.v){
+    const entry=story.outer.m,actors=v.markers.filter(m=>m.key==='154:actor:1'&&m.pinwheelBurghScene===true&&m.type==='actor'&&m.script===2000&&m.conditional===true&&m.x===14.5/32&&m.y===8.5/32),actor=actors[0];
+    if(actor&&actors.length===1){const paths=(v.referenceWalks||[]).filter(w=>w.candidateApproach===true&&(w.from===entry.key&&w.to===actor.key||w.from===actor.key&&w.to===entry.key));if(paths.length===1){const ref=gateMeshSegment(v,entry,actor);if(ref)drawReferenceCorridor({...ref,label:'Original candidate approach to the Burgh appearance; exact PokeMMO position and walking route unverified'},v);}
+     const marker=el('div','',guideLayer);marker.dataset.guidePinwheelBurgh='';marker.setAttribute('role','img');marker.setAttribute('aria-label','Original conditional Burgh sprite appearance; actual position unverified');marker.style.background='transparent';marker.style.border='1.5px solid #8cf5df';marker.style.width='10px';marker.style.height='10px';marker.style.left=actor.x/v.w*100+'%';marker.style.top=actor.y/v.h*100+'%';
+    }
+    const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guidePinwheelPortal='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original entrance to the interior forest; exact walking route and access unverified');pin.style.background='transparent';pin.style.width='10px';pin.style.height='10px';pin.style.left=story.door.x/v.w*100+'%';pin.style.top=story.door.y/v.h*100+'%';
+    return 'Follow Burgh toward the forest entrance. Original conditional appearance and entrance shown; the route from Burgh to the doorway is unverified.';
+   }
+   if(v===story.inner){
+    const entry=story.back,pin=el('div','',guideLayer);pin.dataset.guidePinwheelInnerArrival='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original interior forest arrival; exact walking path unverified');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=entry.x/v.w*100+'%';pin.style.top=entry.y/v.h*100+'%';
+    // Original conditional chase sprites, not an inferred battle order or
+    // a fixed live NPC position. No separate victory marks are invented.
+    for(const [key,script,x,y] of [['155:actor:24',16,60.5,74.5],['155:actor:25',18,45.5,74.5],['155:actor:5',20,23.5,53.5],['155:actor:26',2000,43.5,29.5]]){
+     const hits=v.markers.filter(m=>m.key===key&&m.type==='actor'&&m.script===script&&m.conditional===true&&m.referenceMapOnly===true&&m.referenceCandidate===true&&m.x===x/32&&m.y===y/32);if(hits.length!==1)continue;
+     const marker=el('div','',guideLayer);marker.dataset.guidePinwheelChase=key;marker.setAttribute('role','img');marker.setAttribute('aria-label',key==='155:actor:26'?'Original final Dragon Skull scene; actual position unverified':'Original conditional Team Plasma chase sprite; exact order and position unverified');marker.style.background='transparent';marker.style.border='1.5px solid #ffc46d';marker.style.width='10px';marker.style.height='10px';marker.style.left=hits[0].x/v.w*100+'%';marker.style.top=hits[0].y/v.h*100+'%';
+    }
+    return 'Pursue the Team Plasma encounters through the interior forest and retrieve the Dragon Skull. Original scene landmarks are shown; exact encounter order, walking tiles and current positions are unverified.';
+   }
+   return 'Select the original forest entrance or interior chase map.';
   }
   if(!guideTo&&!guideApproach&&area?.name===guideFrom&&guideTargets?.directRescueRequested){
    const entry=meshGateArrival(area,v,null);
@@ -2383,6 +2499,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(!guideTo&&guideTargets?.goal){
    const gym=nacreneGym(area),gymDoor=gym&&[gym.entry,gym.library,gym.stairs].find(r=>r?.view===v);
    if(gymDoor){
+    if(gymDoor.stage==='stairs'&&gymDoor.entry?.nacreneLibraryDoor===true&&gymDoor.marker.nacreneStairLandmark===true&&Array.isArray(arrival)&&arrival[0]===gymDoor.entry.x&&arrival[1]===gymDoor.entry.y){
+     const paths=(v.referenceWalks||[]).filter(w=>w.candidateApproach===true&&(w.from===gymDoor.entry.key&&w.to===gymDoor.marker.key||w.to===gymDoor.entry.key&&w.from===gymDoor.marker.key));
+     if(paths.length===1){const candidate=gateMeshSegment(v,gymDoor.entry,gymDoor.marker,gymDoor.entry);if(candidate)drawReferenceCorridor({...candidate,label:'Original candidate approach to the bookshelf stairs; puzzle state and exact walking route unverified'},v);}
+    }
     const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideGymDoor=gymDoor.stage;pin.setAttribute('role','img');pin.setAttribute('aria-label',gymDoor.note);pin.style.background='transparent';pin.style.width='10px';pin.style.height='10px';pin.style.left=gymDoor.marker.x/v.w*100+'%';pin.style.top=gymDoor.marker.y/v.h*100+'%';return gymDoor.note;
    }
    const journey=meshJourney(area),departing=journey?.from.v===v,arriving=journey?.to.v===v;
@@ -2414,6 +2534,21 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     return;
    }
    if(!guideApproach)return;
+  }
+  const nacreneBack=nacreneReturnRooms(area);
+  if(nacreneBack){
+   const {gym,museum,library,back,libraryBack}=nacreneBack,exit=reviewedGuideDirect(catalog,guideFrom,guideTo);
+   let target=null,walk=null,note='';
+   if(gym.basement?.back&&v===gym.basement.view){target=gym.basement.back;note='Original basement stairs; leave upstairs after the theft scene. Exact position and access unverified.';}
+   else if(v===library){target=libraryBack;const paths=(v.referenceWalks||[]).filter(w=>w.candidateApproach===true&&(w.from===gym.stairs.marker.key&&w.to===libraryBack.key||w.to===gym.stairs.marker.key&&w.from===libraryBack.key));
+    if(paths.length===1){const candidate=gateMeshSegment(v,gym.stairs.marker,libraryBack,libraryBack);if(candidate)walk={...candidate,label:'Original upstairs return from the bookshelf stairs toward the museum; exact walking route unverified'};}
+    note=(gym.basement?.back?'Return upstairs after the theft scene. ':'Basement map unavailable. After the theft scene, climb the stairs into this library. ')+ 'Then leave by the south door to the museum.';
+   }else if(v===museum){target=back;note='Leave through the south museum door. Exact museum walking route unverified.';}
+   else if(v===gym.entry.view&&exit?.first.v===v){target=exit.first.m;const entry=gym.entry.marker;
+    if(Array.isArray(arrival)&&arrival[0]===entry.x&&arrival[1]===entry.y&&entry.nacreneMuseumLandmark===true){const actual=v.markers.filter(m=>m.key===entry.key&&m.type==='warp'&&m.nacreneMuseumLandmark===true&&m.x===entry.x&&m.y===entry.y);const candidate=actual.length===1&&gateMeshSegment(v,actual[0],target);if(candidate)walk={...candidate,label:'Original candidate route from the museum entrance to Pinwheel Forest; exact walking route unverified'};}
+    note='After leaving the museum, use the original west road toward Pinwheel Forest. Exact current access unverified.';
+   }
+   if(target){if(walk)drawReferenceCorridor(walk,v);const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideNacreneReturn='';pin.setAttribute('role','img');pin.setAttribute('aria-label',note);pin.style.left=target.x/v.w*100+'%';pin.style.top=target.y/v.h*100+'%';return note;}
   }
   const hits=guideApproach?approachMarks(area,v):guideExitMarks(area,v);
   if(hits.length!==1){
@@ -2710,7 +2845,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
  if(restore?.entry){
   const hits=catalog.areas.filter(a=>a.name===restore.entry);
-  if(hits.length===1){const approach=doorwayApproach(hits[0]);if(approach)choose(approach.from.area,null,null,approach.from.i);else choose(hits[0],null,null,guideEntryIndex(hits[0]));}
+  if(hits.length===1){const cityGate=skyarrowCityGate(),approach=doorwayApproach(hits[0]);if(cityGate&&cityGate.city.area===hits[0])choose(cityGate.gate.area,null,null,cityGate.gate.i);else if(approach)choose(approach.from.area,null,null,approach.from.i);else choose(hits[0],null,null,guideEntryIndex(hits[0]));}
   else{stage.openRegion();search.value=restore.entry;names();find.click();status.textContent='Choose a matching Unova area or change your search.'}
  }else if(restore){
   if(restore.area){
