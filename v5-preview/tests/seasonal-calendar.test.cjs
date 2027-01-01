@@ -46,7 +46,8 @@ test('the unannounced watch is an editorial list, never a scheduled action', () 
   const watch = render(2026,11,helpers).split('<h3>Upcoming / watch</h3>')[1];
   assert.match(watch,/No next editions with confirmed dates/);
   assert.match(watch,/Christmas.*Lunar New Year.*Halloween/);
-  assert.doesNotMatch(watch,/\b2027\b|<button|<form|data-vact|\.ics/);
+  assert.match(watch,/checked January 1, 2027/);
+  assert.doesNotMatch(watch.replace('(checked January 1, 2027)',''),/\b2027\b|<button|<form|data-vact|\.ics/);
 });
 
 test('current holidays do not reuse prior year dates or assume an anniversary recurs',()=>{
@@ -110,7 +111,7 @@ test('December 31 update supplements the existing holiday edition; no invented d
  const e=history.find(x=>x.name==='Christmas 2026'),update=e.update;
  assert.equal(update.date,'2026-12-31');assert.equal(update.source,'202544-changelog-december-31st-2026/');
  assert.match(update.summary,/Rudolph Stantler.*Snow Globe/);assert.match(update.summary,/top-50.*Starlight Bobble Hat.*Gilded Snow Globe/);
- assert.match(update.summary,/party or PC.*three-slot picker/);assert.match(update.summary,/No separate dungeon closing time/);
+ assert.match(update.summary,/party or PC.*three-slot picker/);assert.match(update.summary,/No separate dungeon closing time/);assert.match(update.summary,/January 1 staff follow-up: Lunar Dance may be used once per Christmas dungeon run.*initially displays 10 PP.*first use exhausts its PP/);
  assert.equal(e.claimEnd,'2027-01-11');assert.equal(forMonth(2026,11).filter(x=>x.event===e).length,1);
  assert.match(visibleMonth(2026,11),/December 31, 2026 update:.*Elfbot Dungeon/);
  const events=require('../v5-calendar-timeline.js').seasonal(history).filter(x=>x.meta===e);

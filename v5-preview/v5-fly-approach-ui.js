@@ -71,7 +71,7 @@ function panel(){
     rows.forEach((x,i)=>{
      const headline=(x.method==='fly'?'Fly to '+x.start.area:'Walk from '+x.start.area)+(x.walkingTransitions===null?'':' · '+x.walkingTransitions+' remaining area transitions');
      body+='<details '+(i===0&&(status==='available'||isSighting&&status==='locked'&&!q.options.some(y=>y.status==='available'))?'open':'')+'><summary>'+esc(headline)+'</summary>'+
-     (x.method==='fly'&&status==='available'&&by.has(x.start.id)?'<p>Fly to '+esc(x.start.area)+(x.steps.length?', then follow the reviewed area chain below.':'. No further area travel is needed.')+'</p>'+approachMap(f.region,name(x.start.id),'landing'):'')+
+     (x.method==='fly'&&status==='available'&&by.has(x.start.id)?'<p>Fly to '+esc(x.start.area)+(x.steps.length?', then follow the reviewed area chain below.':'. No further area travel is needed.')+'</p>'+(['Kanto','Hoenn'].includes(f.region)?'<small>In PokeMMO, select a flight point on the Town Map, then Fly. Interface → Quick Map Fly restores first-click flying.</small>':'')+approachMap(f.region,name(x.start.id),'landing'):'')+
      x.reasons.map(z=>'<p>'+esc(z.reason)+'</p>').join('')+
      (x.steps.length?x.steps.map(e=>'<div class="vrow fly-route-row"><div><b>'+esc(name(e.from)+' → '+name(e.to))+'</b><small>'+esc(e.direction+(e.requires.length?' · '+e.requires.join(', '):''))+'</small>'+e.throughNotes.map(t=>'<small>'+esc(t)+'</small>').join('')+'<small>'+esc(e.source)+'</small>'+'</div>'+mapLink(e.to)+'</div>').join(''):status==='available'?'<p>No additional area transitions; check the exact in-area destination separately.</p>':'<p>No actionable area chain shown.</p>')+
      '</details>';

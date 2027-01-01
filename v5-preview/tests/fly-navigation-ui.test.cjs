@@ -57,6 +57,15 @@ function verify({routes,G,R,F,A,uiSource,indexSource}){
   assert(!panel().includes('data-fly-landing-map'),'wrong regional access');
   delete V().drafts.atlasRegionalAccessV5;f.landings=[];
  });
+ check('GBA flight point instruction appears only for a confirmed Fly option',()=>{
+  globalThis.V5FlyNavigation.openTarget('Kanto','Route 1');
+  V().drafts.atlasRegionalAccessV5={records:[{region:'Kanto',ability:'Fly',available:true}]};
+  const from=key('Kanto','Cerulean City'),to=key('Kanto','Route 1'),landing=key('Kanto','Pallet Town');
+  submit('plan',{from,to,departure:'yes'});submit('landing',{area:landing,state:'yes'});assert(panel().includes('data-fly-landing-map')&&panel().includes('Interface → Quick Map Fly'),'available GBA game-client note');
+  submit('landing',{area:landing,state:'no'});assert(!panel().includes('Quick Map Fly'),'locked landing has no actionable note');
+  submit('landing',{area:landing,state:'yes'});submit('plan',{from,to,departure:'unknown'});assert(!panel().includes('Quick Map Fly'),'unconfirmed departure');
+  delete V().drafts.atlasRegionalAccessV5;V().drafts.flyApproachV5.landings=[];
+ });
  check('named chamber keeps route parent and exact independent native map',()=>{
   const report={kind:'alpha',species:'Axew',region:'Unova',area:'Guidance Chamber',observedAt:10,expiresAt:20};
   assert(globalThis.V5FlyNavigation.openSighting(report),'source-backed chamber handoff');
