@@ -11,8 +11,24 @@ function descriptorKind(d){
  if(!d)return 'sourceOnly';
  return d.sharedMembers||d.sharedGuideTarget||d.variantMembers||d.variantRef||d.kind==='rooms'||(!d.key&&d.expected!=='native-trainer')?'roomOrGroup':'nativeReference';
 }
+// Explain why a record has no target, without inferring that it is absent from the game.
+function pendingReason(row,category,status,context,ref){
+ if(row.reportedUnavailable===true)return 'historical-or-unavailable';
+ if(row.identityUnknown===true)return 'identity-unresolved';
+ if(status==='excluded')return 'canonical-identity-excluded';
+ if(!context)return 'reference-context-unavailable';
+ if(row.availabilityDisputed===true)return 'availability-disputed';
+ if(category==='derived-npc')return 'source-role-no-exact-actor';
+ if(row.stageUnresolved===true)return 'battle-stage-unresolved';
+ if(row.repeat)return 'repeatable-or-dynamic-reference';
+ if(category==='reward')return 'reward-condition-no-exact-room';
+ const links=[...(ref?.mapObjectiveItemLinks||[]).filter(x=>x.id===row.id),...Object.values(ref?.mapInteractionLinks||{}).filter(x=>x.trainerId===row.id||x.npcId===row.id||x.giftNpcAliasId===row.id||x.giftIds?.includes(row.id))];
+ if(links.length>1)return 'multiple-original-candidates';
+ if(links.length===1)return 'original-candidate-not-addressable';
+ return row.floor?'floor-source-only':'source-location-only';
+}
 function audit(source){
- const rows=readRoutes(source),lookup=createReferenceIndex(source),regions={},totals=init(),areas=[],pending=[],seen=new Set();
+ const rows=readRoutes(source),lookup=createReferenceIndex(source),regions={},totals=init(),areas=[],pending=[],pendingReasons={},seen=new Set();
  if(!Array.isArray(rows))throw Error('Expected canonical route array');
  for(const r of rows){
   if(!r?.id||!r.region||!r.name||seen.has(r.id))throw Error('Missing or duplicate canonical area: '+r?.id);
@@ -28,11 +44,14 @@ function audit(source){
    const guide=eligible&&context?Q.guideObjectiveDescriptor(ref,key):null,wiki=eligible&&record?Q.wikiMapDescriptor(ref,key,r.region,mapArea):null;
    const status=eligible?descriptorKind(guide||wiki):'excluded';
    for(const c of [counts,group,totals]){c[category][status]++;if(wiki)c[category].wikiMapTarget++;if(wiki&&!guide)c[category].wikiOnly++;if(eligible&&!context)c[category].referenceUnavailable++}
-   if(status==='sourceOnly'||status==='excluded')pending.push({areaId:r.id,region:r.region,area:r.name,category,id:x.id,name:x.name,status,referenceUnavailable:eligible&&!context,source:x.source||r.source?.revision||r.source?.url||null});
+   if(status==='sourceOnly'||status==='excluded'){
+    const reason=pendingReason(x,category,status,context,ref);pendingReasons[reason]=(pendingReasons[reason]||0)+1;
+    pending.push({areaId:r.id,region:r.region,area:r.name,category,id:x.id,name:x.name,status,reason,referenceUnavailable:eligible&&!context,source:x.source||r.source?.revision||r.source?.url||null});
+   }
   }
   areas.push({areaId:r.id,region:r.region,area:r.name,counts});
  }
- return {scope:'Committed source-listed records and current map resolver only; not a census of game content or verified player position/path. Wiki-only references do not establish Guide destinations or current battle stages.',areas:areas.length,totals,regions,areaCoverage:areas,pending};
+ return {scope:'Committed source-listed records and current map resolver only; not a census of game content or verified player position/path. Wiki-only references do not establish Guide destinations or current battle stages.',areas:areas.length,totals,regions,areaCoverage:areas,pendingReasons,pending};
 }
 if(require.main===module){
  const args=process.argv.slice(2);if(args.length>1||args.some(x=>x!=='--pending'&&x!=='--areas'))throw Error('Usage: node v5-preview/tools/map-objective-coverage.cjs [--areas | --pending]');

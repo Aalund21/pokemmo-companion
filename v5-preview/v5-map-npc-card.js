@@ -357,7 +357,7 @@ function wikiMapDescriptor(ref,raw,region,area){
 const regionalGroupedTrainerRooms=Object.freeze({"kanto:mt-moon":{"region":"Kanto","area":"Mt. Moon","room":"rocket-moon-b2f-room","floor":"B2F","trainerIds":["npc:kanto:mt-moon:grunt-3","npc:kanto:mt-moon:grunt-4"],"roleKeys":["1_3:object3","1_3:object4"],"roleIds":["map-battle-role:bpre:1_3:object3","map-battle-role:bpre:1_3:object4"],"roleSource":"https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"},"johto:slowpoke-well":{"region":"Johto","area":"Slowpoke Well","room":"rocket-well-b1f-room","trainerSource":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945","trainerIds":["npc:johto:slowpoke-well:grunt-1","npc:johto:slowpoke-well:grunt-2","npc:johto:slowpoke-well:grunt-3"],"roleKeys":["177:o1","177:o2","177:o3"],"roleIds":["map-battle-role:ipke:177:o1","map-battle-role:ipke:177:o2","map-battle-role:ipke:177:o3"],"roleSource":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/"}});
 const emptyStoryRooms=Object.freeze([]),emptyStoryIndex=Object.freeze({});
 const storyReferenceData=typeof module==='object'&&module.exports?require('./v5-map-story-reference-data.js'):(root.V5MapStoryReferenceData||emptyStoryIndex);
-const {plasmaTrainerRooms=emptyStoryIndex,reviewedTrainerGroupScenes=emptyStoryRooms,reviewedRegionalCollectionRooms=emptyStoryRooms,additionalRegionalCollectionRooms=emptyStoryRooms,wikiTrainerGroupRooms=emptyStoryRooms,reviewedMmoTrainerAreas=emptyStoryRooms,reviewedUnovaCollectibleAreas=emptyStoryRooms,pairedTrainerRooms=emptyStoryIndex,unovaCollectionRooms=emptyStoryRooms,unovaStoryLandmarks=emptyStoryIndex,reviewedFloorGroups=emptyStoryRooms}=storyReferenceData;
+const {plasmaTrainerRooms=emptyStoryIndex,reviewedTrainerGroupScenes=emptyStoryRooms,reviewedRegionalCollectionRooms=emptyStoryRooms,additionalRegionalCollectionRooms=emptyStoryRooms,wikiTrainerGroupRooms=emptyStoryRooms,reviewedMmoTrainerAreas=emptyStoryRooms,additionalRegionalTrainerRooms=emptyStoryRooms,reviewedUnovaCollectibleAreas=emptyStoryRooms,pairedTrainerRooms=emptyStoryIndex,unovaCollectionRooms=emptyStoryRooms,unovaStoryLandmarks=emptyStoryIndex,reviewedFloorGroups=emptyStoryRooms}=storyReferenceData;
 // Held rewards are obtained with the traded/loaned Pokémon, not from
 // a separate pickup. Keep the exact recorded item and trade identities.
 const heldRewardRooms=Object.freeze({
@@ -375,8 +375,9 @@ const sharedStoryTrainerScenes=Object.freeze([{"routeId":"sinnoh:jubilife-city",
 const sharedStoryTrainerIndex=new Map(sharedStoryTrainerScenes.filter(s=>s.routeId!=="sinnoh:jubilife-city").flatMap(s=>s.trainers.map(t=>[s.routeId+"|"+t.id,s])));
 const reviewedFloorRoomIndex=new Map(),reviewedFloorTrainerIndex=new Map();
 const allRegionalCollectionRooms=[...reviewedRegionalCollectionRooms,...additionalRegionalCollectionRooms];
-const regionalCollectionRoomIndex=new Map(allRegionalCollectionRooms.map(s=>[s.routeId+'|'+s.room,s]));
-function collectionRoomSpec(s){return {region:s.region,area:s.area,section:s.section,group:s.group,label:s.label,message:s.message,roomOnly:true,...(s.pairLabelSections?{pairLabelSections:s.pairLabelSections}:{})};}
+const allMmoTrainerAreas=[...reviewedMmoTrainerAreas,...additionalRegionalTrainerRooms];
+const regionalCollectionRoomIndex=new Map([...allRegionalCollectionRooms,...additionalRegionalTrainerRooms].map(s=>[s.routeId+'|'+s.room,s]));
+function collectionRoomSpec(s){return {region:s.region,area:s.area,section:s.section,group:s.group,label:s.label,message:s.message,roomOnly:true,...(s.pairLabelSections?{pairLabelSections:s.pairLabelSections}:{}),...(s.johtoFinaleRoom===true?{johtoFinaleRoom:true}:{})};}
 for(const s of reviewedFloorGroups){
  const key=s.routeId+'|'+s.room;
  reviewedFloorRoomIndex.set(key,s);
@@ -972,7 +973,7 @@ function roofBossRoomContext(room,key,raw,ref){
 function reviewedRoomBattleContext(goal,raw,ref){
  const room=guideRoomMatch(goal),key=parseGuideObjective(raw);
  const group=room&&reviewedTrainerGroupScenes.find(s=>s.room===room.id&&s.routeId===room.routeId&&s.room!=='winstrate-family-scene');
- const mmo=room&&reviewedMmoTrainerAreas.find(s=>s.room===room.id&&s.routeId===room.routeId);
+ const mmo=room&&allMmoTrainerAreas.find(s=>s.room===room.id&&s.routeId===room.routeId);
  const floor=room&&reviewedFloorRoomIndex.get(room.routeId+'|'+room.id);
  const spec=group||mmo||floor;
  if(!spec)return roofBossRoomContext(room,key,raw,ref)||anonymousRoomBattleContext(room,key,raw,ref);
@@ -1371,11 +1372,11 @@ function guideObjectiveDescriptor(ref,raw){
  // Independently source-listed PokeMMO trainer areas, including additions
  // that cannot be matched to an original actor. Preserve exact IDs and
  // let a later reviewed individual actor association take precedence.
- const mmoArea=reviewedMmoTrainerAreas.filter(s=>s.routeId===ref.routeId&&(kind==='trainers'&&s.trainers.some(t=>t.id===id)||kind==='rooms'&&s.room===id));
+ const mmoArea=allMmoTrainerAreas.filter(s=>s.routeId===ref.routeId&&(kind==='trainers'&&s.trainers.some(t=>t.id===id)||kind==='rooms'&&s.room===id));
  if(mmoArea.length===1){
-  const s=mmoArea[0],targets=kind==='trainers'?s.trainers.filter(t=>t.id===id):s.trainers;
-  if(!targets.some(t=>Object.values(ref.mapInteractionLinks||{}).some(l=>l.trainerId===t.id))){
-   if(ref.region!==s.region||ref.area!==s.area||ref.source?.url!==s.source||s.view&&ref.requestedArea&&ref.requestedArea!==s.area||s.mapArea&&ref.requestedArea!==s.mapArea||!targets.length||!targets.every(t=>{const rows=(ref.trainers||[]).filter(r=>r.id===t.id),r=rows[0];return rows.length===1&&r.name===t.name&&(r.source??null)===(t.source??null)&&(r.floor??null)===(t.floor??null)&&(!s.view||((r.rematchListed??null)===(t.rematchListed??null)&&(r.location??null)===(t.location??null)))&&(!s.exactRecord||((r.location??null)===(t.location??null)&&(r.listedReward??null)===(t.reward??null)))&&(!t.levels||r.rematchListed===t.rematchListed&&Array.isArray(r.team)&&r.team.length===t.levels.length&&r.team.every((p,i)=>p.level===t.levels[i]))&&!r.identityUnknown&&!r.stageUnresolved&&!r.reportedUnavailable&&!r.availabilityDisputed&&!r.repeat;}))return null;
+  const s=mmoArea[0],selected=kind==='trainers'?s.trainers.filter(t=>t.id===id):s.trainers,targets=s.verifiedFloorContext?s.trainers:selected;
+  if(!selected.some(t=>Object.values(ref.mapInteractionLinks||{}).some(l=>l.trainerId===t.id))){
+   if(ref.region!==s.region||ref.area!==s.area||ref.source?.url!==s.source||s.view&&ref.requestedArea&&ref.requestedArea!==s.area||s.mapArea&&ref.requestedArea!==s.mapArea||!targets.length||!targets.every(t=>{const rows=(ref.trainers||[]).filter(r=>r.id===t.id),r=rows[0];return rows.length===1&&r.name===t.name&&(r.source??null)===(t.source??null)&&(r.floor??null)===(t.floor??null)&&(!s.view||((r.rematchListed??null)===(t.rematchListed??null)&&(r.location??null)===(t.location??null)))&&(!s.exactRecord||((r.location??null)===(t.location??null)&&(r.listedReward??null)===(t.reward??null)))&&(!s.verifiedFloorContext||(r.rematchListed??null)===(t.rematchListed??null))&&(!t.levels||r.rematchListed===t.rematchListed&&Array.isArray(r.team)&&r.team.length===t.levels.length&&r.team.every((p,i)=>p.level===t.levels[i]))&&!r.identityUnknown&&!r.stageUnresolved&&!r.reportedUnavailable&&!r.availabilityDisputed&&!r.repeat;}))return null;
    return guideRoomReference(ref,[s.routeId,'rooms',s.room]);
   }
  }
@@ -1569,15 +1570,16 @@ function guideObjectiveDescriptor(ref,raw){
  if(kind==='items')for(const r of ref.mapObjectiveItemLinks||[])if(r.id===id&&['item','hidden'].includes(r.kind))push(r.section,r.key,r.script,r.kind);
  for(const [key,link] of Object.entries(ref.mapInteractionLinks||{})){
   if(!link||!['gift','interaction'].includes(link.kind))continue;
+  const unovaGiftAlias=kind==='npcs'&&unova&&link.kind==='gift'&&link.giftNpcAliasId===id&&ref.npcs?.filter(n=>n.id===id&&n.name===link.giftNpcAliasName&&n.source===link.giftNpcAliasSource&&Array.isArray(n.itemIds)&&n.itemIds.length===1&&n.itemIds[0]===link.id).length===1&&ref.gifts?.filter(g=>g.id===link.id&&!g.identityUnknown&&!g.stageUnresolved&&g.reportedUnavailable!==true).length===1;
   const alias=kind==='npcs'&&!unova&&link.kind==='interaction'&&link.giftNpcAliasId===id&&!link.npcId&&!link.trainerId&&!link.tradeId&&!link.shopName&&Array.isArray(link.giftIds)&&link.giftIds.length>0&&new Set(link.giftIds).size===link.giftIds.length&&rows.some(n=>n.id===id&&n.name===link.name&&n.source===link.giftNpcAliasSource&&Array.isArray(n.itemIds)&&n.itemIds.length===link.giftIds.length&&new Set(n.itemIds).size===link.giftIds.length&&n.itemIds.every(id=>link.giftIds.includes(id)&&ref.gifts?.filter(g=>g.id===id&&!g.identityUnknown&&!g.stageUnresolved&&g.reportedUnavailable!==true).length===1));
-  const belongs=kind==='trainers'?link.trainerId===id:kind==='npcs'?link.kind==='interaction'&&(unova?link.id===id:link.npcId===id||alias):unova?
+  const belongs=kind==='trainers'?link.trainerId===id:kind==='npcs'?(unovaGiftAlias||link.kind==='interaction'&&(unova?link.id===id:link.npcId===id||alias)):unova?
    link.kind==='gift'&&link.id===id||link.kind==='interaction'&&(ref.npcs||[]).filter(n=>n.id===link.id).length===1&&(ref.npcs||[]).some(n=>n.id===link.id&&n.itemIds?.includes(id)):
    Array.isArray(link.giftIds)&&link.giftIds.includes(id);
   if(!belongs)continue;
   if(link.trainerSignature&&!trainerSignatureMatch(ref.trainers,link.trainerId,link.trainerSignature))return null;
   if(link.reviewedTrainerIdentity&&!reviewedTrainerIdentityMatch(ref.trainers,link.trainerId,link.reviewedTrainerIdentity))return null;
   const sep=key.indexOf(':');if(sep<=0)continue;
-  push(key.slice(0,sep),unova?key:key.slice(sep+1),link.script,unova?link.kind:'interaction',link.sharedGuideTarget,alias);
+  push(key.slice(0,sep),unova?key:key.slice(sep+1),link.script,unova?link.kind:'interaction',link.sharedGuideTarget,alias||unovaGiftAlias);
  }
  if(unova&&kind==='trainers')for(const [script,trainer] of Object.entries(ref.scriptLinks||{}))if(trainer===id&&/^\d+$/.test(script)&&Number.isSafeInteger(Number(script))){
   // A reviewed healing role can enrich an already linked native trainer.
@@ -1684,6 +1686,7 @@ function guideObjectiveMarker(descriptor,section,markers){
   if(descriptor.expected==='native-trainer')return m.type==='actor';
   if(m.key!==descriptor.key||m.referenceCandidate!==true||m.referenceArea!==undefined&&m.referenceArea!==descriptor.area||descriptor.region!=='Unova'&&m.referenceArea!==descriptor.area)return false;
   if(['item','hidden'].includes(descriptor.expected))return m.itemRefId===descriptor.id&&itemKind(m)===descriptor.expected;
+  if(descriptor.giftNpcAlias===true&&descriptor.region==='Unova')return m.referenceKind==='gift'&&m.referenceGiftNpcAliasId===descriptor.id&&m.type==='actor';
   return m.referenceKind===descriptor.expected&&(descriptor.kind!=='trainers'||m.referenceTrainer===true)&&(descriptor.kind!=='npcs'||descriptor.region==='Unova'||(descriptor.giftNpcAlias===true?m.referenceGift===true&&m.referenceGiftNpcAliasId===descriptor.id:m.referenceNpc===true))&&(m.type==='actor'||m.type==='object'||m.type==='interactable'||m.type==='background');
  });
  return hits.length===1?(descriptor.giftNpcAlias===true?{...hits[0],referenceMapOnly:true}:hits[0]):null;

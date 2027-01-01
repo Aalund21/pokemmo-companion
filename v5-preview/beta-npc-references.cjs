@@ -39,7 +39,9 @@ const {sourceListedGiftNpcReferences}=require('./v5-route-npc-leads.js');
    }
    if(role.kind==='trade'&&!(route.exchangeReferences||[]).some(t=>t.id===role.id))continue;
    if(role.kind==='shop'&&!(route.shopReferences||[]).some(s=>s.floor===role.floor&&(!role.shopName||s.name===role.shopName)))continue;
-   out[key]=role;
+   const {giftNpcAliasId,giftNpcAliasSource,giftNpcAliasName,...plain}=role;
+   if(giftNpcAliasId){const hits=npcs.filter(n=>n.id===giftNpcAliasId),n=hits[0];out[key]=hits.length===1&&role.kind==='gift'&&n.name===giftNpcAliasName&&n.source===giftNpcAliasSource&&Array.isArray(n.itemIds)&&n.itemIds.length===1&&n.itemIds[0]===role.id?role:plain;}
+   else out[key]=role;
   }return out
  }
 
