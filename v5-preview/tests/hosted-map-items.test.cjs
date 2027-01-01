@@ -1017,7 +1017,7 @@ test('Unova named story battles bind to exact native actor keys while preserving
   const r=records.find(r=>r.area===area&&r.key===key),ref=lookup(area);assert.equal(r.trainerId,id);assert.equal(ref.mapInteractionLinks[key].trainerId,id);
   const desc=guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',id]));assert.equal(desc.key,key);
   const m={key,type:r.type,script:r.script,...markerAnnotation(area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})};
-  assert.equal(m.referenceTrainer,true);assert.equal(guideObjectiveMarker(desc,desc.section,[m]),m);
+  assert.equal(m.referenceTrainer,true);assert.equal(guideObjectiveMarker(desc,desc.section,[m]),area==='Chargestone Cave'?null:m);
   assert.equal(markerAnnotation(area,key,r.type,{kind:r.type,script:r.script,sprite:r.sprite+1,anchor:r.anchor}).referenceTrainer,undefined);
  }
  const league=lookup('Pokémon League');

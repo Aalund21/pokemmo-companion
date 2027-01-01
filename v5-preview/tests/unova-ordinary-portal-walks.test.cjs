@@ -309,3 +309,46 @@ test('Driftveil Gym lobby is an original door, not proof of a scripted lift conn
  const pair=(a,b)=>Q.unovaWideGatePair(catalog,'Driftveil City',a,'Driftveil City',b);
  assert.equal(pair(96,98)?.destination.m.key,'98:0');assert.equal(pair(98,96)?.destination.m.key,'96:9');assert.equal(pair(98,97),null);assert.equal(pair(97,98),null);lobby.markers[0].arrivalKey='wrong';assert.equal(pair(96,98),null);
 });
+
+test('Driftveil standard roads require every original reciprocal boundary lane and no competing warp',()=>{
+ const {driftveilRoadBoundaries}=require('../beta-map-catalog.cjs'),Q=require('../v5-guide-arrival-references.js');
+ function fixture(){
+  const city={name:'Driftveil City',views:[{kind:'native',label:'Outdoor map',zone:96,matrix:'0',origin:[5,12],w:3,h:2,cells:[{x:0,y:0,size:1},{x:0,y:1,size:1}],markers:[]}]},cold={name:'Cold Storage',views:[{kind:'native',label:'Outdoor map',zone:191,matrix:'0',origin:[5,14],w:2,h:1,cells:[{x:0,y:0,size:1}],markers:[]}]},road={name:'Route 6',views:[{kind:'native',label:'Outdoor map',zone:331,matrix:'0',origin:[3,11],w:2,h:2,cells:[{x:1,y:1,size:1}],markers:[]}]};
+  const areas=new Map([city,cold,road].map(a=>[a.name,a])),regional=new Map([['0,5,12',[{v:city.views[0]}]],['0,5,13',[{v:city.views[0]}]],['0,5,14',[{v:cold.views[0]}]],['0,4,12',[{v:road.views[0]}]]]);
+  const nav={cells:{},models:{}},native={seams:[],edges:[]};
+  for(const [i,z,k] of [[1,96,'0_5_12'],[2,96,'0_5_13'],[3,191,'0_5_14'],[4,331,'0_4_12']]){nav.cells[k]={zone:z,model:i,status:'mesh-supported candidate'};nav.models[i]={points:{}};}
+  const add=(a,t,b,u)=>{const z=nav.cells[a].zone,w=nav.cells[b].zone;native.seams.push([a,t,b,u]);native.edges.push({kind:'boundary',source:z,target:w,cell:a,tile:t,dest_cell:b,dest_tile:u,reciprocal:true},{kind:'boundary',source:w,target:z,cell:b,tile:u,dest_cell:a,dest_tile:t,reciprocal:true});nav.models[nav.cells[a].model].points[t]=0;nav.models[nav.cells[b].model].points[u]=0;};
+  for(const x of [15,16,17,18,19])add('0_5_14',x,'0_5_13',992+x);
+  for(const y of [20,21])add('0_5_12',y*32,'0_4_12',y*32+31);
+  const d={candidateNavigation:nav,nativeZoneNavigation:native,nativeWarps:{records:{}},zoneDirectory:[{zone:96,name:city.name},{zone:191,name:cold.name},{zone:331,name:road.name}]};return {d,areas,regional,city,cold,road};
+ }
+ const g=fixture(),rows=driftveilRoadBoundaries(g.d,g.areas,g.regional),catalog={version:'v122',areas:[...g.areas.values()]};assert.equal(rows.length,4);assert.equal(Q.reviewedDriftveilRoad(catalog,'Driftveil City','Cold Storage')?.first.m.key,'verified:driftveil-south');assert.equal(Q.reviewedDriftveilRoad(catalog,'Cold Storage','Driftveil City')?.first.m.key,'verified:cold-storage-north');assert.equal(Q.reviewedDriftveilRoad(catalog,'Driftveil City','Route 6')?.first.m.key,'verified:driftveil-west');assert.equal(Q.reviewedDriftveilRoad(catalog,'Route 6','Chargestone Cave'),null);
+ const south=g.city.views[0].markers.find(m=>m.key==='verified:driftveil-south');south.hitbox=[0,0,1,1];assert.equal(Q.reviewedDriftveilRoad(catalog,'Driftveil City','Cold Storage'),null);
+ for(const mutate of [x=>x.d.nativeZoneNavigation.seams.shift(),x=>x.d.nativeZoneNavigation.edges[0].reciprocal=false,x=>x.d.candidateNavigation.models[3].points[15]=9,x=>x.city.views[0].markers.push({key:'blocked',type:'actor',x:15.5/32,y:63.5/32})]){const f=fixture();mutate(f);assert.equal(driftveilRoadBoundaries(f.d,f.areas,f.regional).some(r=>r.m.key==='verified:driftveil-south'),false);}
+});
+
+test('Chargestone native doors support exact separate B1F stairs without assuming battle location',()=>{
+ const Q=require('../v5-guide-arrival-references.js');
+ const gate=(key,x,y,back,z,bx,by,name='Chargestone Cave',matrix=null)=>({key,type:'warp',conditional:false,x:x/32,y:y/32,arrivalKey:back,destination:{name,zone:z,matrix,arrival:[bx/32,by/32]}});
+ const view=(zone,matrix,coords,markers)=>({zone,matrix,kind:'native',cells:coords.map(([x,y])=>({x,y,size:1})),markers});
+ const a=view(194,'0',[[0,0]],[gate('194:0',11.5,19.5,'195:0',195,7.5,60.5)]),
+ b=view(195,null,[[0,1],[1,1],[2,1],[2,0]],[gate('195:0',7.5,60.5,'194:0',194,11.5,19.5,'Chargestone Cave','0'),gate('195:3',22.5,42.5,'196:0',196,23.5,10.5),gate('195:2',66.5,50.5,'196:1',196,61.5,18.5),gate('195:1',75.5,5.5,'107:5',107,39.5,55.5,'Mistralton City','0')]),
+ c=view(196,null,[[0,0],[1,0]],[gate('196:0',23.5,10.5,'195:3',195,22.5,42.5),gate('196:1',61.5,18.5,'195:2',195,66.5,50.5)]),
+ d=view(107,'0',[[1,1]],[gate('107:5',39.5,55.5,'195:1',195,75.5,5.5)]);
+ const catalog={version:'v122',areas:[{name:'Chargestone Cave',views:[a,b,c]},{name:'Mistralton City',views:[d]}]};
+ for(const [x,y] of [['194:0','195:0'],['195:3','196:0'],['196:1','195:2'],['195:1','107:5']]){assert.equal(Q.reviewedChargestoneDoor(catalog,x)?.destination.m.key,y);assert.equal(Q.reviewedChargestoneDoor(catalog,y)?.destination.m.key,x);}
+ assert.equal(Q.reviewedChargestoneDoor(catalog,'195:4'),null);
+ b.markers[1].arrivalKey='196:1';assert.equal(Q.reviewedChargestoneDoor(catalog,'195:3'),null);assert.equal(Q.reviewedChargestoneDoor(catalog,'196:1')?.destination.m.key,'195:2');
+});
+
+test('Celestial Tower original floor stairs are descending references without fabricated paired arrival',()=>{
+ const Q=require('../v5-guide-arrival-references.js'),mk=(zone,x,y)=>({zone,kind:'native',w:1,h:1,cells:[{x:0,y:0,size:1}],markers:zone===338?[]:[{key:zone+':0',type:'warp',conditional:false,x:x/32,y:y/32,footprint:[1,3],destination:{name:'Celestial Tower',zone:zone-1}}]}),a={name:'Celestial Tower',views:[mk(338),mk(339,17.5,22.5),mk(340,15.5,8.5),mk(341,16.5,20.5),mk(342,21.5,14.5)]},catalog={version:'v122',areas:[a]};
+ for(const z of [339,340,341,342]){const r=Q.celestialStairReference(catalog,z);assert.equal(r?.m.key,z+':0');assert.equal(r.below.zone,z-1);assert.equal(r.m.destination.arrival,undefined);}
+ a.views[4].markers[0].destination.arrival=[.5,.5];assert.equal(Q.celestialStairReference(catalog,342),null);assert.equal(Q.celestialStairReference(catalog,341)?.m.key,'341:0');
+ assert.equal(Q.celestialStairReference(catalog,338),null);
+});
+
+test('Mistralton City to Gym native door does not model the cannon puzzle',()=>{
+ const Q=require('../v5-guide-arrival-references.js'),name='Mistralton City',out={zone:107,matrix:'0',kind:'native',cells:[{x:0,y:0,size:1}],markers:[{key:'107:2',type:'warp',conditional:false,x:14.5/32,y:12.5/32,arrivalKey:'108:0',destination:{name,zone:108,arrival:[14.5/32,40.5/32]}}]},inside={zone:108,kind:'native',cells:[{x:0,y:1,size:1}],markers:[{key:'108:0',type:'warp',conditional:false,x:14.5/32,y:40.5/32,footprint:[3,1],arrivalKey:'107:2',destination:{name,zone:107,matrix:'0',arrival:[14.5/32,12.5/32]}}]},catalog={version:'v122',areas:[{name,views:[out,inside]}]};
+ assert.equal(Q.unovaWideGatePair(catalog,name,107,name,108)?.destination.m.key,'108:0');inside.markers[0].footprint=[2,1];assert.equal(Q.unovaWideGatePair(catalog,name,107,name,108),null);
+});
