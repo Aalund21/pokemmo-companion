@@ -422,6 +422,42 @@ async function loadGuideTargets(region,area,signal){
     const rockPrior=card.guideObjectiveDescriptor(rock,JSON.stringify([rock.routeId,'exits','kanto-rock-tunnel-cross'])),tunnelExit=card.guideObjectiveDescriptor(tunnel,JSON.stringify([tunnel.routeId,'exits','handoff:kanto:route-8']));if(rockPrior&&tunnelExit)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:underground-route-7-8',section:'3_26'},prior:null,hasPrior:false,rockPrior,tunnelExit,kantoRoute8West:true};
    }}catch{/* Exact original chained references unavailable. */}
   }
+  // A selected Route15 western return starts at the original Fuchsia
+  // east boundary. Do not jump directly to Koga's interior marker.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Fuchsia City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:fuchsia-city'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:fuchsia-city:gym-leader-koga'])&&q.get('arrivalFrom')==='Route 15'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-15','exits','handoff:kanto:fuchsia-city'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='snorlax-fuchsia-east'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Route 12'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const prev=await readHostedCatalog(response);if(prev.region===region&&prev.area==='Route 12'&&prev.requestedArea===prev.area&&prev.routeId==='kanto:route-12'){const snorlaxPrior=card.guideObjectiveDescriptor(prev,JSON.stringify([prev.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock'])),destination=card.guideObjectiveDescriptor(ref,goal);if(snorlaxPrior?.section==='3_30'&&destination?.section==='11_3')return {goal:destination,prior:null,hasPrior:false,snorlaxPrior,kantoCoastFuchsiaGym:true};}}}catch{/* No inferred original arrival. */}
+  }
+  // Keep the selected Route14 lower-road approach through Route15's
+  // exact original gate, not across a guessed outdoor ledge or Cut shortcut.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 15'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-15'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:fuchsia-city'])&&q.get('arrivalFrom')==='Route 14'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-14','exits','handoff:kanto:route-15'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='snorlax-route15-west'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Route 12'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const prev=await readHostedCatalog(response);if(prev.region===region&&prev.area==='Route 12'&&prev.requestedArea===prev.area&&prev.routeId==='kanto:route-12'){const snorlaxPrior=card.guideObjectiveDescriptor(prev,JSON.stringify([prev.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock']));if(snorlaxPrior?.section==='3_30')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:fuchsia-city',section:'3_33'},prior:null,hasPrior:false,snorlaxPrior,kantoRoute15Approach:true};}}}catch{/* No inferred original arrival. */}
+  }
+  // Continue the explicitly selected Route13 western reference into
+  // the original east side of Route14, then toward the lower west road.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 14'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-14'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-15'])&&q.get('arrivalFrom')==='Route 13'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-13','exits','handoff:kanto:route-14'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='snorlax-route14-west'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Route 12'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const prev=await readHostedCatalog(response);if(prev.region===region&&prev.area==='Route 12'&&prev.requestedArea===prev.area&&prev.routeId==='kanto:route-12'){const snorlaxPrior=card.guideObjectiveDescriptor(prev,JSON.stringify([prev.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock']));if(snorlaxPrior?.section==='3_30')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-15',section:'3_32'},prior:null,hasPrior:false,snorlaxPrior,kantoRoute14West:true};}}}catch{/* No inferred original arrival. */}
+  }
+  // Carry the selected original post-Snorlax boundary into Route 13.
+  // The next coastal map is advisory; only compatible original tiles
+  // may establish the western reference toward Route 14.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 13'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-13'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-14'])&&q.get('arrivalFrom')==='Route 12'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-12','exits','handoff:kanto:route-13'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='snorlax-route13-south'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Route 12'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const prev=await readHostedCatalog(response);if(prev.region===region&&prev.area==='Route 12'&&prev.requestedArea===prev.area&&prev.routeId==='kanto:route-12'){const snorlaxPrior=card.guideObjectiveDescriptor(prev,JSON.stringify([prev.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock']));if(snorlaxPrior?.section==='3_30')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-14',section:'3_31'},prior:null,hasPrior:false,snorlaxPrior,kantoRoute13West:true};}}}catch{/* No inferred original arrival. */}
+  }
+  // After the exact manually marked Route 12 obstruction, retain the
+  // prior original encounter area and approach the compatible coast.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 12'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-12'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-13'])&&priorKey===JSON.stringify([ref.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock'])&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const prior=card.guideObjectiveDescriptor(ref,priorKey);if(prior?.section==='3_30')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-13',section:'3_30'},prior,hasPrior:true,kantoRoute12SouthDeparture:true};
+  }
+  // A selected post-Flute Route 12 arrival starts at the compatible
+  // original north boundary and must pass through the north gate.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 12'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-12'&&goal===JSON.stringify([ref.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock'])&&q.get('arrivalFrom')==='Lavender Town'&&q.get('arrivalGoal')===JSON.stringify(['kanto:lavender-town','exits','handoff:kanto:route-12'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='fuji-route12-south'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Lavender Town'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const prev=await readHostedCatalog(response);if(prev.region===region&&prev.area==='Lavender Town'&&prev.requestedArea===prev.area&&prev.routeId==='kanto:lavender-town'){const destination=card.guideObjectiveDescriptor(ref,goal),fujiPrior=card.guideObjectiveDescriptor(prev,JSON.stringify([prev.routeId,'items','poke-flute']));if(destination?.section==='3_30'&&fujiPrior?.section==='8_2')return {goal:destination,prior:null,hasPrior:false,fujiPrior,kantoRoute12Approach:true};}}}catch{/* No inferred boundary arrival. */}
+  }
+  // After the explicit Flute receipt, leave the original house, then
+  // approach Lavender's south boundary. Do not jump to the coastal road.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Lavender Town'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:lavender-town'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-12'])&&priorKey===JSON.stringify([ref.routeId,'items','poke-flute'])&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const prior=card.guideObjectiveDescriptor(ref,priorKey);if(prior?.section==='8_2')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-12',section:'3_4'},prior,hasPrior:true,kantoFujiSouthDeparture:true};
+  }
   // The post-guard handoff is an original 7F conversation. Preserve the
   // exact prior guard reference, then show the separate house receipt.
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Pokémon Tower'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:pokemon-tower'&&goal===JSON.stringify([ref.routeId,'rooms','tower-fuji-rescue-scene'])&&priorKey===JSON.stringify([ref.routeId,'trainers','npc:kanto:pokemon-tower:team-rocket-grunt-3-7f'])&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
@@ -649,7 +685,28 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoTowerFujiDeparture){
+  if(guideTargets?.kantoCoastFuchsiaGym){
+   const city=await viewer.planKantoCoastFuchsiaGym({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(city)guideTargets={...guideTargets,portalJourney:city};
+  }else if(guideTargets?.kantoRoute15Approach){
+   const route=await viewer.planKantoRoute15Approach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(route)guideTargets={...guideTargets,portalJourney:route};
+  }else if(guideTargets?.kantoRoute14West){
+   const route=await viewer.planKantoRoute14West({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(route)guideTargets={...guideTargets,portalJourney:route};
+  }else if(guideTargets?.kantoRoute13West){
+   const route=await viewer.planKantoRoute13West({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(route)guideTargets={...guideTargets,portalJourney:route};
+  }else if(guideTargets?.kantoRoute12SouthDeparture){
+   const departure=await viewer.planKantoRoute12SouthDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(departure)guideTargets={...guideTargets,portalJourney:departure};
+  }else if(guideTargets?.kantoRoute12Approach){
+   const route=await viewer.planKantoRoute12Approach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(route)guideTargets={...guideTargets,portalJourney:route};
+  }else if(guideTargets?.kantoFujiSouthDeparture){
+   const departure=await viewer.planKantoFujiSouthDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(departure)guideTargets={...guideTargets,portalJourney:departure};
+  }else if(guideTargets?.kantoTowerFujiDeparture){
    const tower=await viewer.planKantoTowerFujiDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(tower)guideTargets={...guideTargets,portalJourney:tower};
   }else if(guideTargets?.kantoTowerFujiHouse){

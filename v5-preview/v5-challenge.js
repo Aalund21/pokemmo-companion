@@ -641,6 +641,10 @@ function guideMapStepKey(route,target){
  // reciprocal cottage doorway and compatible original boundary tiles.
  if(target.advisoryHandoff===true&&!target.travelHandoff&&!target.action&&billReturnBoundary(route,target.handoff))return JSON.stringify([route.id,'exits','handoff:'+target.handoff.id]);
  if(route?.id==='kanto:celadon-city'&&route.region==='Kanto'&&route.name==='Celadon City'&&target.advisoryHandoff===true&&!target.travelHandoff&&!target.action&&target.handoff?.id==='kanto:rocket-game-corner'&&target.handoff.region==='Kanto'&&target.handoff.name==='Rocket Game Corner'&&guideMapNavigationHint({id:'reference',startedAt:0},route,target.handoff,JSON.stringify([route.id,'exits','handoff:'+target.handoff.id]),0))return JSON.stringify([route.id,'exits','handoff:'+target.handoff.id]);
+ // The source catalog still marks the Route 13 direction unknown.
+ // Allow only this exact advisory handoff to request a reviewed original
+ // reference; the viewer checks compatible native boundary geometry.
+ if(route?.id==='kanto:route-13'&&route.region==='Kanto'&&route.name==='Route 13'&&target.advisoryHandoff===true&&!target.action&&!target.travelHandoff&&target.handoff?.id==='kanto:route-14'&&target.handoff.name==='Route 14'&&target.handoff.region==='Kanto'&&guideMapNavigationHint({id:'reference',startedAt:0},route,target.handoff,JSON.stringify([route.id,'exits','handoff:'+target.handoff.id]),0))return JSON.stringify([route.id,'exits','handoff:'+target.handoff.id]);
  const advisoryDoor=guideAdvisoryDoorKey(route,target);if(advisoryDoor)return advisoryDoor;
  // Both alternatives are legitimate original reward balls; before the player
  // chooses, open their shared room rather than guessing which one to mark.
@@ -845,6 +849,27 @@ function guideMapLavenderTowerArrivalHint(run,source,dest,routes,history,via,key
  if(!next||prior?.fromArea!=='Underground Route 7-8'||prior.key!==JSON.stringify([via.source,'exits','handoff:'+source.id])||last.length!==1||mark.areaId!=='kanto:rocket-game-corner'||mark.objective!==JSON.stringify(['kanto:rocket-game-corner','items','silph-scope-18'])||mark.kind!=='item-collected'||mark.source!=='manual-reviewed-observation'||!label(mark.evidence)||mark.at>via.at)return null;
  return {...next,lavenderTowerArrival:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at}};
 }
+// A second selected coastal transition must retain the exact Route12
+// obstruction mark and the previous Route13 arrival. The catalog's
+// advisory direction is not converted into an actual access claim.
+function guideMapRoute14WestArrivalHint(run,source,dest,routes,history,via,key,now=Date.now()){
+ if(!run?.id||source?.id!=='kanto:route-13'||source.name!=='Route 13'||dest?.id!=='kanto:route-14'||dest.name!=='Route 14'||via?.source!=='kanto:route-12'||via.area!==source.id||via.navigationOnly!==true||via.route14WestArrival||!Number.isSafeInteger(via.at)||via.at>now)return null;
+ const prior=guideMapArrivalReference(run,source,routes,history,via,now),next=guideMapNavigationHint(run,source,dest,key,now);
+ if(!next||prior?.route13SouthArrival!==true||prior.fromArea!=='Route 12'||prior.key!==JSON.stringify([via.source,'exits','handoff:'+source.id]))return null;
+ return {...next,route14WestArrival:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true}};
+}
+function guideMapRoute15WestArrivalHint(run,source,dest,routes,history,via,key,now=Date.now()){
+ if(!run?.id||source?.id!=='kanto:route-14'||source.name!=='Route 14'||dest?.id!=='kanto:route-15'||dest.name!=='Route 15'||via?.source!=='kanto:route-13'||via.area!==source.id||via.navigationOnly!==true||via.route14WestArrival!==true||via.route15WestArrival||!Number.isSafeInteger(via.at)||via.at>now)return null;
+ const prior=guideMapArrivalReference(run,source,routes,history,via,now),next=guideMapNavigationHint(run,source,dest,key,now),before=via.via;
+ if(!next||prior?.route14WestArrival!==true||prior.fromArea!=='Route 13'||prior.key!==JSON.stringify([via.source,'exits','handoff:'+source.id])||!before)return null;
+ return {...next,route15WestArrival:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true,route14WestArrival:true,via:{runId:before.runId,source:before.source,area:before.area,key:before.key,at:before.at,navigationOnly:true}}};
+}
+function guideMapFuchsiaArrivalHint(run,source,dest,routes,history,via,key,now=Date.now()){
+ if(!run?.id||source?.id!=='kanto:route-15'||source.name!=='Route 15'||dest?.id!=='kanto:fuchsia-city'||dest.name!=='Fuchsia City'||via?.source!=='kanto:route-14'||via.area!==source.id||via.navigationOnly!==true||via.route15WestArrival!==true||via.fuchsiaArrival||!Number.isSafeInteger(via.at)||via.at>now)return null;
+ const prior=guideMapArrivalReference(run,source,routes,history,via,now),next=guideMapNavigationHint(run,source,dest,key,now),before=via.via,first=before?.via;
+ if(!next||prior?.route15WestArrival!==true||prior.fromArea!=='Route 14'||prior.key!==JSON.stringify([via.source,'exits','handoff:'+source.id])||!before||!first)return null;
+ return {...next,fuchsiaArrival:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true,route15WestArrival:true,via:{runId:before.runId,source:before.source,area:before.area,key:before.key,at:before.at,navigationOnly:true,route14WestArrival:true,via:{runId:first.runId,source:first.source,area:first.area,key:first.key,at:first.at,navigationOnly:true}}}};
+}
 function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const validTime=x=>Number.isSafeInteger(x?.at)&&x.at>=run.startedAt&&x.at<=now;
  const events=Array.isArray(history)?history.filter(x=>x?.runId===run.id&&validTime(x)):[];
@@ -854,6 +879,18 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const lookup=id=>{const a=routes.filter(r=>r.id===id);return a.length===1?a[0]:null};
  if(hint?.runId===run.id&&hint.area===route.id&&validTime(hint)&&hint.at>=latest&&hint.at>boundary&&!events.some(x=>x.areaId===route.id&&x.at>=hint.at)){
   const source=lookup(hint.source);
+  if(hint.fuchsiaArrival===true){
+   const checked=hint.navigationOnly===true&&guideMapFuchsiaArrivalHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
+   return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,fuchsiaArrival:true}:null;
+  }
+  if(hint.route15WestArrival===true){
+   const checked=hint.navigationOnly===true&&guideMapRoute15WestArrivalHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
+   return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,route15WestArrival:true}:null;
+  }
+  if(hint.route14WestArrival===true){
+   const checked=hint.navigationOnly===true&&guideMapRoute14WestArrivalHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
+   return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,route14WestArrival:true}:null;
+  }
   if(hint.lavenderTowerArrival===true){
    const checked=hint.navigationOnly===true&&guideMapLavenderTowerArrivalHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
    return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,lavenderTowerArrival:true}:null;
@@ -921,6 +958,14 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
    const castelia=valid.casteliaGate===true,west=valid.nimbasaWest===true,objective=JSON.stringify([source.id,west?'guide-action':'trainers',west?'nimbasa-bolt-badge':castelia?'npc:unova:castelia-city:rival-bianca':'npc:unova:route-4:rival-cheren']),last=events.filter(x=>x.at===latest),mark=last[0];
    if(hint[castelia?'casteliaGate':west?'nimbasaWest':'nimbasaGate']===true&&last.length===1&&latest>boundary&&mark.areaId===source.id&&mark.objective===objective&&mark.kind===(west?'story-action':'trainer-victory')&&mark.source==='manual-reviewed-observation'&&label(mark.evidence))return {fromArea:castelia?'Castelia Gate':'Nimbasa Gate',key:valid.key,navigationOnly:true};
    return null;
+  }
+  if(valid?.navigationOnly===true&&source?.id==='kanto:route-12'&&route.id==='kanto:route-13'&&valid.key===JSON.stringify([source.id,'exits','handoff:'+route.id])){
+   const marks=events.filter(x=>x.areaId===source.id&&x.objective===JSON.stringify([source.id,'guide-action','kanto-route12-snorlax'])&&x.kind==='story-action'&&x.source==='manual-reviewed-observation'&&label(x.evidence)),last=events.filter(x=>x.at===latest);
+   if(marks.length===1&&last.length===1&&last[0]===marks[0]&&latest>boundary)return {fromArea:source.name,key:valid.key,navigationOnly:true,route13SouthArrival:true};
+  }
+  if(valid?.navigationOnly===true&&source?.id==='kanto:lavender-town'&&route.id==='kanto:route-12'&&valid.key===JSON.stringify([source.id,'exits','handoff:'+route.id])){
+   const marks=events.filter(x=>x.areaId===source.id&&x.objective===JSON.stringify([source.id,'items','poke-flute'])&&x.kind==='item-collected'&&x.source==='manual-reviewed-observation'&&label(x.evidence)),last=events.filter(x=>x.at===latest);
+   if(marks.length===1&&last.length===1&&last[0]===marks[0]&&latest>boundary)return {fromArea:source.name,key:valid.key,navigationOnly:true,fujiSouthArrival:true};
   }
   if(valid?.navigationOnly===true&&source?.id==='kanto:pokemon-tower'&&route.id==='kanto:lavender-town'&&valid.key===JSON.stringify([source.id,'exits','handoff:'+route.id])){
    const marks=[1,2,3].map(n=>events.filter(x=>x.areaId===source.id&&x.objective===JSON.stringify([source.id,'trainers','npc:kanto:pokemon-tower:team-rocket-grunt-'+n+'-7f'])&&x.kind==='trainer-victory'&&x.source==='manual-reviewed-observation'&&label(x.evidence)));
@@ -2255,5 +2300,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapCeruleanReturnHint,guideMapVermilionArrivalHint,guideMapShipBoardingHint,guideMapCeruleanEastHint,guideCeruleanEastKey,guideMapRoute9ArrivalHint,guideRoute9EastKey,guideMapRoute10ArrivalHint,guideRoute10RockKey,guideRoute10SouthKey,guideMapLavenderArrivalHint,guideMapRoute8ArrivalHint,guideMapCeladonArrivalHint,guideMapRoute7EastArrivalHint,guideMapLavenderTowerArrivalHint,guideVermilionTicketKey,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideNimbasaGateDeparture,guideNimbasaWestDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapCeruleanReturnHint,guideMapVermilionArrivalHint,guideMapShipBoardingHint,guideMapCeruleanEastHint,guideCeruleanEastKey,guideMapRoute9ArrivalHint,guideRoute9EastKey,guideMapRoute10ArrivalHint,guideRoute10RockKey,guideRoute10SouthKey,guideMapLavenderArrivalHint,guideMapRoute8ArrivalHint,guideMapCeladonArrivalHint,guideMapRoute7EastArrivalHint,guideMapLavenderTowerArrivalHint,guideMapRoute14WestArrivalHint,guideMapRoute15WestArrivalHint,guideMapFuchsiaArrivalHint,guideVermilionTicketKey,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideNimbasaGateDeparture,guideNimbasaWestDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

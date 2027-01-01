@@ -392,3 +392,125 @@ test('Only three unique chronological manually reviewed Tower guard victories re
  }
  a.equal(C.guideMapArrivalReference(run,lavender,routes,history,null,410),null);
 });
+
+
+test('Explicit Flute receipt preserves house exit and compatible zero-offset Route 12 south boundary',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_4':'Lavender Town','8_2':'Lavender Town · Volunteer Pokémon house','3_30':'Route 12'});f.directory.groups['Lavender Town']=['3_4','8_2'];f.directory.groups['Route 12']=['3_30'];
+ f.sections['3_4']=room(24,20,[portal('w2',10,11,'8_2',[4,7])]);f.sections['3_30']=room(24,120);const house=f.sections['8_2']=room(12,9,[0,1,2].map(i=>portal('w'+i,i+3,7,'3_4',[10,11])));house.markers.push(L.regionalMarkerAnnotation('BPRE','8_2',L.regionalActorRecords.find(r=>r.section==='8_2'&&r.key==='object0')));
+ const r=R.read('Lavender Town','Kanto'),prior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'items','poke-flute']));f.targets={goal:{region:'Kanto',area:'Lavender Town',routeId:r.routeId,kind:'boundary-reference',id:'handoff:kanto:route-12',section:'3_4'},prior,hasPrior:true,kantoFujiSouthDeparture:true};
+ const plan=await V.planKantoFujiSouthDeparture(f);a.equal(plan.from,'8_2');a.equal(plan.to,'3_4');a.equal(plan.rooms[0].next,'3_4');a.equal(plan.candidates.length,24);
+ const walk=V.kantoFujiHouseDepartureWalk(house,prior,house.markers[1],Q.guideObjectiveMarker);a.ok(walk?.length>1);a.deepEqual(walk[0],[3.5,4.5]);
+ const next=V.kantoFujiSouthWalk(f.sections['3_4'],f.sections['3_4'].markers[0],plan.candidates);a.ok(next.points.length>1);a.deepEqual(next.points.at(-1),[next.x+.5,19.5]);
+ delete f.sections['3_30'].walkGrid;const missing=await V.planKantoFujiSouthDeparture(f);a.equal(missing.to,'3_4');a.deepEqual(missing.candidates,[]);a.equal(V.kantoFujiSouthWalk(f.sections['3_4'],f.sections['3_4'].markers[0],missing.candidates),null);
+ a.equal(await V.planKantoFujiSouthDeparture({...f,targets:{...f.targets,hasPrior:false}}),null);house.markers[1].arrival[0]=9;const partial=await V.planKantoFujiSouthDeparture(f);a.equal(partial.to,'8_2');a.equal(partial.rooms[0].exit,undefined);
+});
+
+
+test('Selected Route 12 arrival uses the reviewed north gate and distinct southern return, not a route-wide straight shortcut',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_4':'Lavender Town','8_2':'Lavender Town · Volunteer Pokémon house','3_30':'Route 12','23_0':'Route 12 · North entrance 1F'});f.directory.groups['Lavender Town']=['3_4','8_2'];f.directory.groups['Route 12']=['3_30','23_0'];
+ f.sections['3_4']=room(24,20,[portal('w2',10,11,'8_2',[4,7])]);f.sections['8_2']=room(12,9,[0,1,2].map(i=>portal('w'+i,i+3,7,'3_4',[10,11])));
+ const actor=L.regionalMarkerAnnotation('BPRE','3_30',L.regionalActorRecords.find(r=>r.section==='3_30'&&r.key==='object4')),route12=f.sections['3_30']=room(24,120,[portal('w1',14,15,'23_0',[5,1]),portal('w2',15,15,'23_0',[6,1]),portal('w3',14,21,'23_0',[5,11]),actor]),gate=f.sections['23_0']=room(12,14,[portal('w0',5,1,'3_30',[14,15]),portal('w1',6,1,'3_30',[15,15]),portal('w2',5,11,'3_30',[14,21]),portal('w3',6,11,'3_30',[14,21])]);
+ const lav=R.read('Lavender Town','Kanto'),r=R.read('Route 12','Kanto'),fujiPrior=Q.guideObjectiveDescriptor(lav,JSON.stringify([lav.routeId,'items','poke-flute'])),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock']));
+ f.targets={goal,prior:null,hasPrior:false,fujiPrior,kantoRoute12Approach:true};const plan=await V.planKantoRoute12Approach({...f,matcher:Q.guideWarpMarker});a.deepEqual(plan.rooms.map(x=>[x.section,x.phase]),[['3_30','north'],['23_0','gate'],['3_30','south']]);a.equal(plan.ordered,true);
+ const door=route12.markers.find(x=>x.key===plan.rooms[0].exit.key),north=V.kantoRoute12NorthWalk(route12,plan.boundaryX,door);a.ok(north?.length>1);a.deepEqual(north[0],[plan.boundaryX+.5,.5]);
+ const walk=V.kantoRoute12SnorlaxWalk(route12,goal,route12.markers[2],Q.guideObjectiveMarker);a.ok(walk?.length>1);a.deepEqual(walk.at(-1),[14.5,69.5]);
+ a.equal(V.guideJourneyRoom(plan,'3_30',null,true,Q.guideWarpMarker).phase,'north');a.equal(V.guideJourneyRoom(plan,'3_30',{from:'23_0',marker:gate.markers[2]},false,Q.guideWarpMarker).phase,'south');a.equal(V.guideJourneyRoom(plan,'3_30',{from:'23_0',marker:gate.markers[0]},false,Q.guideWarpMarker),null);
+ gate.markers[2].arrival[0]=13;const prefix=await V.planKantoRoute12Approach({...f,matcher:Q.guideWarpMarker});a.equal(prefix.rooms.length,2);a.equal(prefix.rooms[1].exit,undefined);a.equal(await V.planKantoRoute12Approach({...f,targets:{...f.targets,fujiPrior:null},matcher:Q.guideWarpMarker}),null);
+ actor.x=13;a.equal(V.kantoRoute12SnorlaxWalk(route12,goal,route12.markers[2],Q.guideObjectiveMarker),null);
+});
+
+test('Selected Lavender south handoff carries a reference only for latest exact manually reviewed Flute receipt',()=>{
+ const lavender=R.routes.get('kanto:lavender-town'),route12=R.routes.get('kanto:route-12'),routes=[lavender,route12],run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),key=JSON.stringify([lavender.id,'exits','handoff:'+route12.id]),hint=C.guideMapNavigationHint(run,lavender,route12,key,400),mark={runId:run.id,areaId:lavender.id,objective:JSON.stringify([lavender.id,'items','poke-flute']),kind:'item-collected',source:'manual-reviewed-observation',evidence:'Synthetic item receipt',at:200};
+ a.ok(hint);a.deepEqual(C.guideMapArrivalReference(run,route12,routes,[mark],hint,410),{fromArea:'Lavender Town',key,navigationOnly:true,fujiSouthArrival:true});
+ for(const bad of [[],[mark,mark],[{...mark,source:'unreviewed'}],[{...mark,kind:'trainer-victory'}],[mark,{...mark,objective:'another',at:300}]]){
+  a.notEqual(C.guideMapArrivalReference(run,route12,routes,bad,hint,410)?.fujiSouthArrival,true);
+ }
+ a.equal(C.guideMapArrivalReference(run,route12,routes,[mark],null,410),null);
+});
+
+
+test('Only the explicitly cleared Route 12 Snorlax supports a conditional south-border route; hidden Leftovers remains separate',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_30':'Route 12','3_31':'Route 13'});f.directory.groups['Route 12']=['3_30'];f.directory.groups['Route 13']=['3_31'];
+ const actor=L.regionalMarkerAnnotation('BPRE','3_30',L.regionalActorRecords.find(r=>r.section==='3_30'&&r.key==='object4')),hidden=L.regionalMarkerAnnotation('BPRE','3_30',{...L.regionalRecords.find(r=>r.section==='3_30'&&r.key==='background3'),nativeItemName:'Leftovers'}),route12=f.sections['3_30']=room(24,120,[actor,hidden]),route13=f.sections['3_31']=room(72,20);
+ const r=R.read('Route 12','Kanto'),prior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock']));f.targets={goal:{region:'Kanto',area:'Route 12',routeId:r.routeId,kind:'boundary-reference',id:'handoff:kanto:route-13',section:'3_30'},prior,hasPrior:true,kantoRoute12SouthDeparture:true};
+ const plan=await V.planKantoRoute12SouthDeparture(f);a.equal(plan.from,'3_30');a.equal(plan.to,'3_30');a.equal(plan.candidates.length,24);
+ const proof=V.kantoRoute12ClearedProof(route12,prior,Q.guideObjectiveMarker);a.equal(proof.actor,actor);a.equal(proof.hidden,hidden);
+ const next=V.kantoRoute12SouthWalk(route12,prior,plan.candidates,Q.guideObjectiveMarker);a.ok(next.points.length>1);a.deepEqual(next.points[0],[14.5,69.5]);a.deepEqual(next.points.at(-1),[next.x+.5,119.5]);a.equal(route12.markers.length,2);a.equal(route12.markers[1],hidden);
+ delete route13.walkGrid;const missing=await V.planKantoRoute12SouthDeparture(f);a.deepEqual(missing.candidates,[]);a.equal(V.kantoRoute12SouthWalk(route12,prior,missing.candidates,Q.guideObjectiveMarker),null);
+ a.equal(await V.planKantoRoute12SouthDeparture({...f,targets:{...f.targets,hasPrior:false}}),null);hidden.x=15;a.equal(V.kantoRoute12SouthWalk(route12,prior,plan.candidates,Q.guideObjectiveMarker),null);hidden.x=14;actor.graphics=108;a.equal(V.kantoRoute12SouthWalk(route12,prior,plan.candidates,Q.guideObjectiveMarker),null);
+});
+
+
+test('Route 13 uses the same selected original +48 north boundary and zero-offset west coast reference',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_30':'Route 12','3_31':'Route 13','3_32':'Route 14'});f.directory.groups['Route 12']=['3_30'];f.directory.groups['Route 13']=['3_31'];f.directory.groups['Route 14']=['3_32'];
+ const actor=L.regionalMarkerAnnotation('BPRE','3_30',L.regionalActorRecords.find(r=>r.section==='3_30'&&r.key==='object4')),route12=f.sections['3_30']=room(24,120,[actor]),route13=f.sections['3_31']=room(72,20),route14=f.sections['3_32']=room(24,60);
+ const r=R.read('Route 12','Kanto'),snorlaxPrior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock'])),source=V.kantoRoute12SouthWalk(route12,snorlaxPrior,V.kantoRoute12SouthCandidates(route12,route13),Q.guideObjectiveMarker);
+ f.targets={goal:{region:'Kanto',area:'Route 13',routeId:'kanto:route-13',kind:'boundary-reference',id:'handoff:kanto:route-14',section:'3_31'},prior:null,hasPrior:false,snorlaxPrior,kantoRoute13West:true};
+ const plan=await V.planKantoRoute13West({...f,matcher:Q.guideObjectiveMarker});a.equal(plan.from,'3_31');a.equal(plan.boundaryX,source.x+48);a.equal(plan.candidates.length,20);const next=V.kantoRoute13WestWalk(route13,plan.boundaryX,plan.candidates);a.ok(next.points.length>1);a.deepEqual(next.points[0],[plan.boundaryX+.5,.5]);a.deepEqual(next.points.at(-1),[.5,next.z+.5]);
+ a.equal(await V.planKantoRoute13West({...f,targets:{...f.targets,hasPrior:true},matcher:Q.guideObjectiveMarker}),null);delete route14.walkGrid;const missing=await V.planKantoRoute13West({...f,matcher:Q.guideObjectiveMarker});a.equal(missing.boundaryX,plan.boundaryX);a.deepEqual(missing.candidates,[]);a.equal(V.kantoRoute13WestWalk(route13,missing.boundaryX,missing.candidates),null);
+ actor.graphics=108;const badPrior=await V.planKantoRoute13West({...f,matcher:Q.guideObjectiveMarker});a.equal(badPrior.boundaryX,undefined);
+});
+
+test('Route13 selected handoff reference requires exact latest Snorlax obstruction mark rather than a catch or arbitrary route visit',()=>{
+ const source=R.routes.get('kanto:route-12'),dest=R.routes.get('kanto:route-13'),next=R.routes.get('kanto:route-14'),routes=[source,dest,next],run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),key=JSON.stringify([source.id,'exits','handoff:'+dest.id]),hint=C.guideMapNavigationHint(run,source,dest,key,400),mark={runId:run.id,areaId:source.id,objective:JSON.stringify([source.id,'guide-action','kanto-route12-snorlax']),kind:'story-action',source:'manual-reviewed-observation',evidence:'Synthetic completed obstruction',at:200};
+ a.ok(hint);a.deepEqual(C.guideMapArrivalReference(run,dest,routes,[mark],hint,410),{fromArea:'Route 12',key,navigationOnly:true,route13SouthArrival:true});
+ for(const bad of [[],[mark,mark],[{...mark,kind:'item-collected'}],[{...mark,objective:JSON.stringify([source.id,'guide-action','kanto-route16-snorlax'])}],[mark,{...mark,objective:'other',at:300}]])a.notEqual(C.guideMapArrivalReference(run,dest,routes,bad,hint,410)?.route13SouthArrival,true);
+ a.equal(C.guideMapStepKey(dest,{handoff:next,advisoryHandoff:true}),JSON.stringify([dest.id,'exits','handoff:'+next.id]));
+ a.equal(C.guideMapStepKey(dest,{handoff:source,advisoryHandoff:true}),null);
+});
+
+
+test('Route14 carries the exact selected Route13 coastal boundary into the lower west road at offset +40',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_30':'Route 12','3_31':'Route 13','3_32':'Route 14','3_33':'Route 15'});for(let i=12;i<=15;i++)f.directory.groups['Route '+i]=['3_'+(i+18)];
+ const actor=L.regionalMarkerAnnotation('BPRE','3_30',L.regionalActorRecords.find(r=>r.section==='3_30'&&r.key==='object4')),route12=f.sections['3_30']=room(24,120,[actor]),route13=f.sections['3_31']=room(72,20),route14=f.sections['3_32']=room(24,60),route15=f.sections['3_33']=room(72,20);
+ const r=R.read('Route 12','Kanto'),snorlaxPrior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock'])),source=V.kantoRoute12SouthWalk(route12,snorlaxPrior,V.kantoRoute12SouthCandidates(route12,route13),Q.guideObjectiveMarker),west=V.kantoRoute13WestWalk(route13,source.x+48,V.kantoRoute13WestCandidates(route13,route14));
+ f.targets={goal:{region:'Kanto',area:'Route 14',routeId:'kanto:route-14',kind:'boundary-reference',id:'handoff:kanto:route-15',section:'3_32'},prior:null,hasPrior:false,snorlaxPrior,kantoRoute14West:true};
+ const plan=await V.planKantoRoute14West({...f,matcher:Q.guideObjectiveMarker});a.equal(plan.boundaryZ,west.z);a.deepEqual(plan.candidates,Array.from({length:20},(_,i)=>i+40));const next=V.kantoRoute14WestWalk(route14,plan.boundaryZ,plan.candidates);a.ok(next.points.length>1);a.deepEqual(next.points[0],[23.5,west.z+.5]);a.deepEqual(next.points.at(-1),[.5,next.z+.5]);
+ delete route15.walkGrid;const missing=await V.planKantoRoute14West({...f,matcher:Q.guideObjectiveMarker});a.equal(missing.boundaryZ,west.z);a.deepEqual(missing.candidates,[]);a.equal(V.kantoRoute14WestWalk(route14,missing.boundaryZ,missing.candidates),null);
+ a.equal(await V.planKantoRoute14West({...f,targets:{...f.targets,lookupOnly:true},matcher:Q.guideObjectiveMarker}),null);
+});
+
+test('Route14 hint needs the actual selected Route13 entry and still-latest exact obstruction observation',()=>{
+ const source=R.routes.get('kanto:route-12'),coast=R.routes.get('kanto:route-13'),dest=R.routes.get('kanto:route-14'),routes=[source,coast,dest],run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),first=JSON.stringify([source.id,'exits','handoff:'+coast.id]),key=JSON.stringify([coast.id,'exits','handoff:'+dest.id]),via=C.guideMapNavigationHint(run,source,coast,first,400),mark={runId:run.id,areaId:source.id,objective:JSON.stringify([source.id,'guide-action','kanto-route12-snorlax']),kind:'story-action',source:'manual-reviewed-observation',evidence:'Synthetic completed obstruction',at:200};
+ const hint=C.guideMapRoute14WestArrivalHint(run,coast,dest,routes,[mark],via,key,450);a.ok(hint?.route14WestArrival);a.deepEqual(C.guideMapArrivalReference(run,dest,routes,[mark],hint,470),{fromArea:'Route 13',key,navigationOnly:true,route14WestArrival:true});
+ a.equal(C.guideMapRoute14WestArrivalHint(run,coast,dest,routes,[mark],null,key,450),null);a.equal(C.guideMapRoute14WestArrivalHint(run,coast,dest,routes,[],via,key,450),null);a.equal(C.guideMapArrivalReference(run,dest,routes,[mark,{...mark,objective:'other',at:460}],hint,470),null);
+});
+
+
+test('Route15 selected lower-road arrival crosses exact gate doors in order and keeps the two outdoor reference legs distinct',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_30':'Route 12','3_31':'Route 13','3_32':'Route 14','3_33':'Route 15','24_0':'Route 15 · West entrance 1F','3_7':'Fuchsia City'});for(let i=12;i<=15;i++)f.directory.groups['Route '+i]=['3_'+(i+18)];f.directory.groups['Route 15'].push('24_0');f.directory.groups['Fuchsia City']=['3_7'];
+ const actor=L.regionalMarkerAnnotation('BPRE','3_30',L.regionalActorRecords.find(r=>r.section==='3_30'&&r.key==='object4')),route12=f.sections['3_30']=room(24,120,[actor]),route13=f.sections['3_31']=room(72,20),route14=f.sections['3_32']=room(24,60),route15=f.sections['3_33']=room(72,20,[portal('w0',9,11,'24_0',[1,6]),portal('w1',16,11,'24_0',[11,6])]),gate=f.sections['24_0']=room(14,14,[portal('w0',1,6,'3_33',[9,11]),portal('w1',1,7,'3_33',[9,11]),portal('w2',11,6,'3_33',[16,11]),portal('w3',11,7,'3_33',[16,11])]),town=f.sections['3_7']=room(48,40);
+ const r=R.read('Route 12','Kanto'),snorlaxPrior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock']));
+ f.targets={goal:{region:'Kanto',area:'Route 15',routeId:'kanto:route-15',kind:'boundary-reference',id:'handoff:kanto:fuchsia-city',section:'3_33'},prior:null,hasPrior:false,snorlaxPrior,kantoRoute15Approach:true};
+ const plan=await V.planKantoRoute15Approach({...f,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});a.deepEqual(plan.rooms.map(x=>[x.section,x.phase]),[['3_33','east'],['24_0','gate'],['3_33','west']]);a.equal(plan.ordered,true);a.equal(plan.rooms[0].exit.key,'w1');a.equal(plan.rooms[1].exit.key,'w0');a.equal(plan.rooms[2].entry.key,'w0');a.equal(plan.rooms[1].walkSupported,true);
+ const east=V.kantoRoute15EastWalk(route15,plan.boundaryZ,route15.markers[1]);a.ok(east?.length>1);a.deepEqual(east[0],[71.5,plan.boundaryZ+.5]);const west=V.kantoRoute15WestWalk(route15,route15.markers[0],plan.candidates);a.ok(west?.points.length>1);a.deepEqual(west.points.at(-1),[.5,west.z+.5]);
+ a.equal(V.guideJourneyRoom(plan,'3_33',null,true,Q.guideWarpMarker).phase,'east');a.equal(V.guideJourneyRoom(plan,'3_33',{from:'24_0',marker:gate.markers[0]},false,Q.guideWarpMarker).phase,'west');a.equal(V.guideJourneyRoom(plan,'3_33',{from:'24_0',marker:gate.markers[2]},false,Q.guideWarpMarker),null);
+ gate.markers[0].arrival[0]=8;const prefix=await V.planKantoRoute15Approach({...f,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});a.equal(prefix.rooms.length,2);a.equal(prefix.rooms[1].exit,undefined);a.equal(await V.planKantoRoute15Approach({...f,targets:{...f.targets,snorlaxPrior:null},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker}),null);
+});
+test('Route15 selected chain rejects absent or stale Route14 continuation and unrelated obstruction marks',()=>{
+ const r12=R.routes.get('kanto:route-12'),r13=R.routes.get('kanto:route-13'),r14=R.routes.get('kanto:route-14'),r15=R.routes.get('kanto:route-15'),routes=[r12,r13,r14,r15],run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),k1=JSON.stringify([r12.id,'exits','handoff:'+r13.id]),k2=JSON.stringify([r13.id,'exits','handoff:'+r14.id]),key=JSON.stringify([r14.id,'exits','handoff:'+r15.id]),first=C.guideMapNavigationHint(run,r12,r13,k1,400),mark={runId:run.id,areaId:r12.id,objective:JSON.stringify([r12.id,'guide-action','kanto-route12-snorlax']),kind:'story-action',source:'manual-reviewed-observation',evidence:'Synthetic obstruction',at:200};
+ const via=C.guideMapRoute14WestArrivalHint(run,r13,r14,routes,[mark],first,k2,450),hint=C.guideMapRoute15WestArrivalHint(run,r14,r15,routes,[mark],via,key,500);a.ok(hint?.route15WestArrival);a.deepEqual(C.guideMapArrivalReference(run,r15,routes,[mark],hint,520),{fromArea:'Route 14',key,navigationOnly:true,route15WestArrival:true});a.equal(C.guideMapRoute15WestArrivalHint(run,r14,r15,routes,[mark],null,key,500),null);a.equal(C.guideMapRoute15WestArrivalHint(run,r14,r15,routes,[{...mark,kind:'item-collected'}],via,key,500),null);a.equal(C.guideMapArrivalReference(run,r15,routes,[mark,{...mark,objective:'other',at:510}],hint,520),null);
+});
+
+
+test('Fuchsia arrival retains the selected Route15 gate exit, city east approach and exact gym doorway, not a guessed Koga puzzle path',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_30':'Route 12','3_31':'Route 13','3_32':'Route 14','3_33':'Route 15','24_0':'Route 15 · West entrance 1F','3_7':'Fuchsia City','11_3':'Fuchsia City · Gym'});for(let i=12;i<=15;i++)f.directory.groups['Route '+i]=['3_'+(i+18)];f.directory.groups['Route 15'].push('24_0');f.directory.groups['Fuchsia City']=['3_7','11_3'];
+ const actor=L.regionalMarkerAnnotation('BPRE','3_30',L.regionalActorRecords.find(r=>r.section==='3_30'&&r.key==='object4'));f.sections['3_30']=room(24,120,[actor]);f.sections['3_31']=room(72,20);f.sections['3_32']=room(24,60);const route15=f.sections['3_33']=room(72,20,[portal('w0',9,11,'24_0',[1,6]),portal('w1',16,11,'24_0',[11,6])]);f.sections['24_0']=room(14,14,[portal('w0',1,6,'3_33',[9,11]),portal('w1',1,7,'3_33',[9,11]),portal('w2',11,6,'3_33',[16,11]),portal('w3',11,7,'3_33',[16,11])]);const town=f.sections['3_7']=room(48,40,[portal('w4',9,32,'11_3',[7,21])]),gym=f.sections['11_3']=room(15,23,[0,1,2].map(i=>portal('w'+i,6+i,21,'3_7',[9,32])));gym.markers.push(L.regionalMarkerAnnotation('BPRE','11_3',L.regionalActorRecords.find(r=>r.section==='11_3'&&r.trainerId==='npc:kanto:fuchsia-city:gym-leader-koga')));
+ const r=R.read('Route 12','Kanto'),ref=R.read('Fuchsia City','Kanto'),snorlaxPrior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock'])),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers','npc:kanto:fuchsia-city:gym-leader-koga']));
+ f.targets={goal,prior:null,hasPrior:false,snorlaxPrior,kantoCoastFuchsiaGym:true};const plan=await V.planKantoCoastFuchsiaGym({...f,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});a.equal(plan.from,'3_7');a.equal(plan.to,'11_3');a.equal(plan.rooms[0].exit.key,'w4');a.equal(plan.rooms[1].walkSupported,false);
+ const prev=V.kantoRoute15WestWalk(route15,route15.markers[0],V.kantoRoute15WestCandidates(route15,town));a.equal(plan.boundaryZ,prev.z+10);const walk=V.kantoCoastFuchsiaWalk(town,plan.boundaryZ,town.markers[0]);a.ok(walk?.length>1);a.deepEqual(walk[0],[47.5,plan.boundaryZ+.5]);
+ gym.markers[1].arrival[0]=8;const partial=await V.planKantoCoastFuchsiaGym({...f,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});a.equal(partial.to,'3_7');a.equal(partial.rooms[0].exit,undefined);a.equal(await V.planKantoCoastFuchsiaGym({...f,targets:{...f.targets,snorlaxPrior:null},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker}),null);
+});
+
+test('Fuchsia arrival hint maintains all selected coastal handoffs and exact latest Snorlax obstruction evidence',()=>{
+ const r12=R.routes.get('kanto:route-12'),r13=R.routes.get('kanto:route-13'),r14=R.routes.get('kanto:route-14'),r15=R.routes.get('kanto:route-15'),city=R.routes.get('kanto:fuchsia-city'),routes=[r12,r13,r14,r15,city],run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),k=(a,b)=>JSON.stringify([a.id,'exits','handoff:'+b.id]),first=C.guideMapNavigationHint(run,r12,r13,k(r12,r13),400),mark={runId:run.id,areaId:r12.id,objective:JSON.stringify([r12.id,'guide-action','kanto-route12-snorlax']),kind:'story-action',source:'manual-reviewed-observation',evidence:'Synthetic obstruction',at:200};
+ const via14=C.guideMapRoute14WestArrivalHint(run,r13,r14,routes,[mark],first,k(r13,r14),450),via15=C.guideMapRoute15WestArrivalHint(run,r14,r15,routes,[mark],via14,k(r14,r15),500),hint=C.guideMapFuchsiaArrivalHint(run,r15,city,routes,[mark],via15,k(r15,city),550);a.ok(hint?.fuchsiaArrival);a.deepEqual(C.guideMapArrivalReference(run,city,routes,[mark],hint,570),{fromArea:'Route 15',key:k(r15,city),navigationOnly:true,fuchsiaArrival:true});
+ a.equal(C.guideMapFuchsiaArrivalHint(run,r15,city,routes,[mark],null,k(r15,city),550),null);a.equal(C.guideMapFuchsiaArrivalHint(run,r15,city,routes,[],via15,k(r15,city),550),null);a.equal(C.guideMapArrivalReference(run,city,routes,[mark,{...mark,objective:'other',at:560}],hint,570),null);
+});
