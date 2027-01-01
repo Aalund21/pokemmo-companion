@@ -1,15 +1,25 @@
 'use strict';
 const a=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs'),F=require('./kanto-route5-approach-fixtures.cjs'),{code,release}=require('./kanto-bill-departure-fixtures.cjs');
+const L=require('../beta-map-content-links.cjs');
 const password='synthetic-tunnel-partial',server=createServer({password});
 function fixture(blocked=false){
  const f=F.fixture(),room=(w,h)=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers:[]});
- Object.assign(f.directory.names,{'1_31':'Underground Path · North–south tunnel','1_32':'Underground Path · South entrance','3_24':'Route 6','3_5':'Vermilion City'});
- f.directory.groups['Underground Path']=['1_30','1_31','1_32'];f.directory.groups['Route 6']=['3_24'];f.directory.groups['Vermilion City']=['3_5'];
- Object.assign(f.sections,{'1_31':room(12,64),'1_32':room(15,10),'3_24':room(24,40),'3_5':room(48,40)});
+ Object.assign(f.directory.names,{'1_31':'Underground Path · North–south tunnel','1_32':'Underground Path · South entrance','3_24':'Route 6','3_5':'Vermilion City','1_4':'S.S. Anne · Exterior','1_5':'S.S. Anne · 1F corridor','1_6':'S.S. Anne · 2F corridor','1_11':'S.S. Anne · Captain’s office','9_6':'Vermilion City · Gym'});
+ f.directory.groups['Underground Path']=['1_30','1_31','1_32'];f.directory.groups['Route 6']=['3_24'];f.directory.groups['Vermilion City']=['3_5','9_6'];f.directory.groups['S.S. Anne']=['1_4','1_5','1_6','1_11'];
+ Object.assign(f.sections,{'1_31':room(12,64),'1_32':room(15,10),'3_24':room(24,40),'3_5':room(48,40),'1_4':room(48,20),'1_5':room(32,24),'1_6':room(34,20),'1_11':room(10,10),'9_6':room(12,20)});
  const portal=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,reciprocal:true});
  for(const [from,to,l,r] of [['1_30','1_31',['w3',7,4],['w0',4,3]],['1_31','1_32',['w1',3,60],['w3',7,4]],['1_32','3_24',['w1',6,8],['w0',19,13]]]){
   f.sections[from].markers.push(portal(...l,to,r.slice(1)));f.sections[to].markers.push(portal(...r,from,l.slice(1)));
  }
+ for(let i=0;i<3;i++)f.sections['3_5'].markers.push(portal('w'+i,22+i,34,'1_4',[32,5]));
+ f.sections['1_4'].markers.push(portal('w1',32,5,'3_5',[23,34]),portal('w2',32,14,'1_5',[19,1]));
+ f.sections['3_5'].markers.push({type:'object',key:'object6',x:19,z:24,graphics:95,role:'Cut tree',script:'unresolved'},portal('w9',14,25,'9_6',[5,19]));
+ for(let i=0;i<3;i++)f.sections['9_6'].markers.push(portal('w'+i,4+i,19,'3_5',[14,25]));
+ f.sections['9_6'].markers.push(L.regionalMarkerAnnotation('BPRE','9_6',L.regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='9_6'&&r.trainerId==='npc:kanto:vermilion-city:gym-leader-lt-surge')));
+ f.sections['1_5'].markers.push(portal('w2',19,1,'1_4',[32,14]),portal('w0',3,8,'1_6',[2,2]));
+ f.sections['1_6'].markers.push(portal('w0',2,2,'1_5',[3,8]),L.regionalMarkerAnnotation('BPRE','1_6',L.regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='1_6'&&r.trainerId==='npc:kanto:s-s-anne:rival-gary-17')));
+ f.sections['1_6'].markers.push(portal('w2',30,2,'1_11',[3,7]));
+ f.sections['1_11'].markers.push(portal('w0',3,7,'1_6',[30,2]),L.regionalMarkerAnnotation('BPRE','1_11',L.regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='1_11'&&r.giftIds?.includes('hm-cut-12'))),{type:'background',key:'b1',x:5,z:3});
  if(blocked)delete f.sections['1_31'].walkGrid;
  return f;
 }
@@ -52,11 +62,47 @@ try{for(const width of [390,1280]){
   a.equal(route6Query.get('arrivalFrom'),'Underground Route 5-6');a.equal(route6Query.get('arrivalGoal'),JSON.stringify(['kanto:underground-route-5-6','exits','handoff:kanto:route-6']));
   await m.getByText(/Head south through Route 6 to Vermilion City/).waitFor();
   a.equal(await m.locator('[data-guide-route6-arrival]').count(),1);a.equal(await m.locator('[data-guide-route6-south]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:vermilion-city"]').click();await page.getByText(/Next: Go to S.S. Anne/).waitFor();
+  const cityQuery=new URL(await page.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+  a.equal(cityQuery.get('arrivalChain'),'route6-tunnel');a.equal(cityQuery.get('arrivalFrom'),'Route 6');
+  await m.getByText(/Go to the southern docks and show your S.S. Ticket/).waitFor();a.equal(await m.locator('[data-guide-vermilion-arrival]').count(),1);a.equal(await m.locator('[data-guide-vermilion-ticket]').count(),1);a.equal(await path(m).count(),1);
+  a.match(await page.locator('.guide-step').innerText(),/boarding is available/);a.equal(await page.locator('[data-guide-confirm]').count(),0);
+  // The selected advisory ship map starts at the original exterior and
+  // keeps each walking leg separate; no new completion or boarding state.
+  await page.locator('[data-playthrough-open-area="kanto:s-s-anne"]').click();await page.getByText(/Next:.*Gary/).waitFor();
+  const shipQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(shipQuery.get('arrivalChain'),'vermilion-dock');
+  await m.getByText(/Passage 1 of 3. Next room: S.S. Anne · 1F corridor/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: S.S. Anne · 1F corridor',exact:true}).click();await m.getByText(/Passage 2 of 3/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: S.S. Anne · 2F corridor',exact:true}).click();await m.getByText(/Original rival-event approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await pin(m).count(),1);a.equal(await m.locator('[data-guide-ship-rival-trigger]').count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next:.*Cut/).waitFor();
+  await m.getByText(/Next room: S.S. Anne · Captain’s office/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);a.equal(await m.locator('[data-guide-ship-rival-trigger]').count(),0);
+  await m.getByRole('button',{name:'Open S.S. Anne · Captain’s office',exact:true}).click();await m.getByText(/Next objective marker/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Vermilion City/).waitFor();
+  await m.getByText(/Leave the captain’s office by the marked door/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: S.S. Anne · 2F corridor',exact:true}).click();await m.getByText(/Passage 2 of 4/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: S.S. Anne · 1F corridor',exact:true}).click();await m.getByText(/Passage 3 of 4/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: S.S. Anne · Exterior',exact:true}).click();await m.getByText(/Passage 4 of 4/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide exit: Vermilion City',exact:true}).click();await m.getByRole('heading',{name:'Vermilion City · 3_5'}).waitFor();a.equal(await path(m).count(),0);
+  await page.locator('[data-playthrough-open-area="kanto:vermilion-city"]').click();await page.getByText(/Next:.*Surge/).waitFor();
+  const gymQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(gymQuery.get('arrivalChain'),'ship-return');
+  await m.getByText(/Original tree approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-ship-gym-tree]').count(),1);a.equal(await m.locator('[data-guide-ship-gym-arrival]').count(),1);
+  await m.getByRole('button',{name:'Open Vermilion City · Gym',exact:true}).click();await m.getByText(/Solve the Gym’s two-switch trash-can puzzle/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
+  // Checkpoint is not a certified route through the gate. Missing exterior
+  // terrain preserves the next reviewed door, not a false walking line.
+  f=fixture(false);delete f.sections['1_4'].walkGrid;const shipURL=new URL('/unova-local-review.html',origin);shipURL.search=shipQuery;
+  await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,shipURL.href);
+  const partialShip=page.frameLocator('iframe');await partialShip.getByText(/Follow the original marked ship entrance or stairs/).waitFor();a.equal(await path(partialShip).count(),0);a.equal(await pin(partialShip).count(),1);
+  // A later direct area selection or an incomplete original dock must not
+  // fabricate boarding, a ticket cue, or a path.
+  f=fixture(false);f.sections['3_5'].markers=f.sections['3_5'].markers.filter(m=>m.key!=='w2');const cityURL=new URL('/unova-local-review.html',origin);cityURL.search=cityQuery;
+  await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,cityURL.href);
+  const badCity=page.frameLocator('iframe');await badCity.getByText(/Exact ticket-check walking reference unavailable/).waitFor();a.equal(await badCity.locator('[data-guide-vermilion-arrival]').count(),1);a.equal(await badCity.locator('[data-guide-vermilion-ticket]').count(),0);a.equal(await path(badCity).count(),0);
+  f=fixture(false);cityURL.searchParams.delete('arrivalChain');await page.locator('iframe').evaluate((el,url)=>el.src=url,cityURL.href);await badCity.getByRole('heading',{name:'Vermilion City · 3_5'}).waitFor();a.equal(await badCity.locator('[data-guide-vermilion-arrival]').count(),0);a.equal(await path(badCity).count(),0);
   f=fixture(false);delete f.sections['3_5'].walkGrid;const missing=new URL('/unova-local-review.html',origin);missing.search=route6Query;
   await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,missing.href);
   const bad=page.frameLocator('iframe');await bad.getByText(/Head south through Route 6 to Vermilion City/).waitFor();a.equal(await bad.locator('[data-guide-route6-arrival]').count(),1);a.equal(await path(bad).count(),0);
 
   f=fixture(false);const u=new URL('/unova-local-review.html',origin);u.search=q;await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,u.href);await through(page.frameLocator('iframe'),false);
-  a.deepEqual(errors,[]);console.log(width+'px: real Guide Route 5 → tunnel → Route 6 → Vermilion approach, partial floor and missing border proof passed');
+  a.deepEqual(errors,[]);console.log(width+'px: real Guide Route 5 → tunnel → Route 6 → Vermilion ticket and ship exterior approach, partial floor and missing border proof passed');
  }finally{await ctx.close()}
 }}finally{await browser.close();server.closeAllConnections();server.close()}})().catch(e=>{console.error(e);server.closeAllConnections();server.close();process.exitCode=1});

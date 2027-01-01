@@ -706,7 +706,9 @@ function activeGuide(r,run,o,ctx,q,g){
  const mapQuery=new URLSearchParams({region:r.region,area:r.id==='unova:shopping-mall-nine'?'Shopping Mall':r.name,guide:'1'});
  // Only an actionable, single canonical objective may request a map marker.
  // Prior is the actual last recorded objective, not the previous display row.
- const mapLocation=C.guideMapStepLocation(r,target),mapGoal=mapLocation?.goal;
+ const arrivalHint=r.id==='kanto:vermilion-city'?C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r)):null;
+ const ticketKey=!hasPrior&&!prior.length?C.guideVermilionTicketKey(r,target,arrivalHint):null;
+ const mapLocation=ticketKey?{area:r.name,goal:ticketKey,crossArea:false}:C.guideMapStepLocation(r,target),mapGoal=mapLocation?.goal;
  if(mapGoal){
   mapQuery.set('goal',mapGoal);
   if(mapLocation.crossArea){mapQuery.set('area',mapLocation.area);mapQuery.set('originArea',r.name);mapQuery.set('hasPrior','1');}
@@ -726,8 +728,8 @@ function activeGuide(r,run,o,ctx,q,g){
   }
   if(!mapPrior&&!mapLocation.crossArea&&target?.leagueEvent?.kind==='victory'&&V5LeagueAttempts.guideReferenceEntry(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent))mapQuery.set('leagueEntry','1');
   if(!mapPrior&&!mapLocation.crossArea){
-   const arrival=C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r));
-   if(arrival){mapQuery.set('arrivalFrom',arrival.fromArea);mapQuery.set('arrivalGoal',arrival.key);if(arrival.navigationOnly)mapQuery.set('navigationArrival','1');}
+   const arrival=arrivalHint||C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r));
+   if(arrival){mapQuery.set('arrivalFrom',arrival.fromArea);mapQuery.set('arrivalGoal',arrival.key);if(arrival.navigationOnly)mapQuery.set('navigationArrival','1');if(ticketKey&&arrival.vermilionArrival)mapQuery.set('arrivalChain','route6-tunnel');if(arrival.shipBoarding)mapQuery.set('arrivalChain','vermilion-dock');if(arrival.shipGymArrival)mapQuery.set('arrivalChain','ship-return');}
   }
   if(r.id==='kanto:pallet-town'&&mapGoal===JSON.stringify([r.id,'npcs','interaction:kanto:pallet-town:oak-starter-approach'])&&!hasPrior&&!mapPrior&&!mapLocation.crossArea&&!mapQuery.has('arrivalFrom'))mapQuery.set('storyScene','kanto-opening');
  }
@@ -771,7 +773,8 @@ function activeGuide(r,run,o,ctx,q,g){
  const exitPrior=prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
  const billHandoff=r.id==='kanto:route-25'&&step?.handoff?.id==='kanto:route-24'&&prior.length===1&&prior[0]===JSON.stringify([r.id,'items','ss-ticket'])&&C.guideMapStepKey(r,step)===JSON.stringify([r.id,'exits','handoff:kanto:route-24']);
  const ceruleanHandoff=step===target&&step?.handoff?.id==='kanto:cerulean-city'&&r.id==='kanto:route-24'&&!step.travelHandoff?C.guideMapCeruleanReturnHint(run,r,step.handoff,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r),C.guideMapStepKey(r,step)):null;
- const handoffEntry=ceruleanHandoff||(step===target&&step?.handoff&&(!step.advisoryHandoff||advisoryDeparture||billHandoff)&&!step.travelHandoff?
+ const shipHandoff=step===target&&ticketKey?C.guideMapShipBoardingHint(run,r,step.handoff,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r),ticketKey):null;
+ const handoffEntry=shipHandoff||ceruleanHandoff||(step===target&&step?.handoff&&(!step.advisoryHandoff||advisoryDeparture||billHandoff)&&!step.travelHandoff?
   C.guideMapArrivalHint(run,r,step.handoff,exitPrior)||C.guideMapArrivalHint(run,r,step.handoff,C.guideMapStepKey(r,step))||
   C.guideMapNavigationHint(run,r,step.handoff,JSON.stringify([r.id,'exits','handoff:'+step.handoff.id])):null);
  const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion'||optionalKantoOrder)?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'"'+(handoffEntry?' data-guide-arrival="'+esc(handoffEntry.key)+'"':'')+'>Open '+esc(step.handoff.name)+'</button>':'';
@@ -938,7 +941,7 @@ function openRunArea(id,{objectives=false,arrival=null}={}){
  const d=store();
  if(!d.run||!V5Routes.some(r=>r.id===id))return false;
  view();runView='active';objectiveContext=objectives?{run:d.run.id,area:id}:null;
- if(d.area!==id){const source=route(),dest=V5Routes.find(r=>r.id===id);setGuideArrivalHint(C.guideMapCeruleanReturnHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapArrivalHint(d.run,source,dest,arrival)||C.guideMapNavigationHint(d.run,source,dest,arrival),d.run);d.area=id;save()}
+ if(d.area!==id){const source=route(),dest=V5Routes.find(r=>r.id===id);setGuideArrivalHint(C.guideMapShipBoardingHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapVermilionArrivalHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapCeruleanReturnHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapArrivalHint(d.run,source,dest,arrival)||C.guideMapNavigationHint(d.run,source,dest,arrival),d.run);d.area=id;save()}
  go('Adventure','Playthrough');
  if(objectives)document.querySelector('[data-guide-context-tools] [data-guide-objectives]')?.focus();
  return true;

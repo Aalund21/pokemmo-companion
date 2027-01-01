@@ -715,6 +715,9 @@ function guideMapNavigationHint(run,source,dest,key,now=Date.now()){
  if(casteliaGate||nimbasaGate||westGate)return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,...(casteliaGate?{casteliaGate:true}:nimbasaGate?{nimbasaGate:true}:{nimbasaWest:true})};
  if(billReturnBoundary(source,dest)==='bill-return')return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,billReturn:true};
  if(source.id==='kanto:cerulean-city'&&source.region==='Kanto'&&source.name==='Cerulean City'&&dest.id==='kanto:route-5'&&dest.name==='Route 5'&&forward[0].direction==='south'&&reverse[0].direction==='north'&&Array.isArray(forward[0].requires)&&!forward[0].requires.length&&Array.isArray(reverse[0].requires)&&!reverse[0].requires.length)return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,ceruleanSouth:true};
+ // A first-story ship return is an explicit reference only; the reverse
+ // boarding gate is deliberately not relaxed into an unconditional edge.
+ if(source.id==='kanto:s-s-anne'&&source.name==='S.S. Anne'&&source.region==='Kanto'&&dest.id==='kanto:vermilion-city'&&dest.name==='Vermilion City'&&forward[0].direction==='harbor'&&reverse[0].direction==='harbor'&&Array.isArray(forward[0].requires)&&!forward[0].requires.length&&JSON.stringify(reverse[0].requires)===JSON.stringify(['S.S. Ticket acquired','S.S. Anne boarding available']))return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,shipGymArrival:true};
  if(!Array.isArray(reverse[0].requires)||reverse[0].requires.length)return null;
  const nuvema=source.id==='unova:nuvema-town'&&dest.id==='unova:route-1'&&forward[0].direction==='north'&&forward[0].requires===null;
  if(!nuvema&&(!Array.isArray(forward[0].requires)||forward[0].requires.length))return null;
@@ -728,6 +731,27 @@ function guideMapCeruleanReturnHint(run,source,dest,routes,history,via,key,now=D
  if(prior?.fromArea!=='Route 25'||prior.navigationOnly!==true||prior.key!==JSON.stringify(['kanto:route-25','exits','handoff:kanto:route-24']))return null;
  return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,ceruleanReturn:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true,billReturn:true}};
 }
+// Preserve the explicit Route 6 handoff only when it follows the south
+// Underground Path exit. This does not certify the road crossing or boarding.
+function guideMapVermilionArrivalHint(run,source,dest,routes,history,via,key,now=Date.now()){
+ if(!run?.id||source?.id!=='kanto:route-6'||source.name!=='Route 6'||dest?.id!=='kanto:vermilion-city'||dest.name!=='Vermilion City'||via?.source!=='kanto:underground-route-5-6'||via.area!==source.id||via.vermilionArrival||via.ceruleanReturn||via.navigationOnly!==undefined&&via.navigationOnly!==true||!Number.isSafeInteger(via.at)||via.at>now)return null;
+ const next=guideMapNavigationHint(run,source,dest,key,now),prior=guideMapArrivalReference(run,source,routes,history,via,now);
+ if(!next||prior?.fromArea!=='Underground Route 5-6'||prior.key!==JSON.stringify([via.source,'exits','handoff:'+source.id]))return null;
+ return {...next,vermilionArrival:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,...(via.navigationOnly?{navigationOnly:true}:{})}};
+}
+function guideVermilionTicketKey(route,target,arrival){
+ const dest=target?.handoff,edges=(route?.connections||[]).filter(e=>e.name==='S.S. Anne'&&(e.region||route.region)==='Kanto'),e=edges[0];
+ return route?.id==='kanto:vermilion-city'&&route.region==='Kanto'&&route.name==='Vermilion City'&&target?.advisoryHandoff===true&&!target.done&&!target.action&&!target.travelHandoff&&dest?.id==='kanto:s-s-anne'&&dest.name==='S.S. Anne'&&dest.region==='Kanto'&&edges.length===1&&e.direction==='harbor'&&!e.referenceOnly&&!e.conditional&&!e.oneWay&&JSON.stringify(e.requires)===JSON.stringify(['S.S. Ticket acquired','S.S. Anne boarding available'])&&arrival?.vermilionArrival===true&&arrival.fromArea==='Route 6'&&arrival.key===JSON.stringify(['kanto:route-6','exits','handoff:kanto:vermilion-city'])?JSON.stringify([route.id,'exits','handoff:kanto:s-s-anne']):null;
+}
+// Selecting the next ship map after the ticket-check approach requests an
+// original exterior reference, not the fact of boarding or an arrival tile.
+function guideMapShipBoardingHint(run,source,dest,routes,history,via,key,now=Date.now()){
+ if(!run?.id||via?.vermilionArrival!==true||via.shipBoarding||source?.id!=='kanto:vermilion-city'||dest?.id!=='kanto:s-s-anne'||!Number.isSafeInteger(now)||!Number.isSafeInteger(via.at)||via.at>now)return null;
+ const checked=guideMapArrivalReference(run,source,routes,history,via,now);
+ const rows=(Array.isArray(history)?history:[]).filter(x=>x?.runId===run.id&&x.areaId==='kanto:route-25'&&x.objective===JSON.stringify(['kanto:route-25','items','ss-ticket'])&&x.kind==='item-collected'&&x.source==='manual-reviewed-observation'&&label(x.evidence)&&x.at>=run.startedAt&&x.at<=via.at);
+ if(rows.length!==1||key!==guideVermilionTicketKey(source,{advisoryHandoff:true,handoff:dest},checked))return null;
+ return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,shipBoarding:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true,vermilionArrival:true,via:via.via}};
+}
 function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const validTime=x=>Number.isSafeInteger(x?.at)&&x.at>=run.startedAt&&x.at<=now;
  const events=Array.isArray(history)?history.filter(x=>x?.runId===run.id&&validTime(x)):[];
@@ -737,11 +761,23 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const lookup=id=>{const a=routes.filter(r=>r.id===id);return a.length===1?a[0]:null};
  if(hint?.runId===run.id&&hint.area===route.id&&validTime(hint)&&hint.at>=latest&&hint.at>boundary&&!events.some(x=>x.areaId===route.id&&x.at>=hint.at)){
   const source=lookup(hint.source);
+  if(hint.shipBoarding===true){
+   const checked=hint.navigationOnly===true&&guideMapShipBoardingHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
+   return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,shipBoarding:true}:null;
+  }
+  if(hint.vermilionArrival===true){
+   const checked=hint.navigationOnly===true&&guideMapVermilionArrivalHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
+   return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,vermilionArrival:true}:null;
+  }
   if(hint.ceruleanReturn===true){
    const checked=hint.navigationOnly===true&&guideMapCeruleanReturnHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
    return checked?{fromArea:source.name,key:checked.key,navigationOnly:true}:null;
   }
   const valid=guideMapArrivalHint(run,source,route,hint.key,hint.at)||(hint.navigationOnly===true?guideMapNavigationHint(run,source,route,hint.key,hint.at):null);
+  if(valid?.shipGymArrival===true){
+   const marks=events.filter(x=>x.at===latest),mark=marks[0];
+   return hint.shipGymArrival===true&&hint.navigationOnly===true&&latest>boundary&&marks.length===1&&mark.areaId===source.id&&mark.objective===JSON.stringify([source.id,'items','hm-cut-12'])&&mark.kind==='item-collected'&&mark.source==='manual-reviewed-observation'&&label(mark.evidence)?{fromArea:source.name,key:valid.key,navigationOnly:true,shipGymArrival:true}:null;
+  }
   if(valid?.ceruleanSouth===true){
    const latestMarks=events.filter(x=>x.at===latest),last=latestMarks[0],objectives=[['kanto:route-25','items','ss-ticket','item-collected'],['kanto:cerulean-city','trainers','npc:kanto:cerulean-city:gym-leader-misty','trainer-victory'],['kanto:cerulean-city','trainers','npc:kanto:cerulean-city:team-rocket-grunt','trainer-victory']];
    const records=objectives.map(([area,kind,id,event])=>events.filter(x=>x.areaId===area&&x.objective===JSON.stringify([area,kind,id])&&x.kind===event&&x.source==='manual-reviewed-observation'&&label(x.evidence)));
@@ -2085,5 +2121,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapCeruleanReturnHint,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideNimbasaGateDeparture,guideNimbasaWestDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapCeruleanReturnHint,guideMapVermilionArrivalHint,guideMapShipBoardingHint,guideVermilionTicketKey,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideNimbasaGateDeparture,guideNimbasaWestDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

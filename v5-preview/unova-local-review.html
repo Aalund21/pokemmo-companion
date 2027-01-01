@@ -374,9 +374,33 @@ async function loadGuideTargets(region,area,signal){
     }}
    }catch{/* Exact entrance reference unavailable; no inferred border path. */}
   }
+  // The selected Route 6 continuation can show the original dock approach,
+  // not a direct ship warp. Independently load both reviewed reciprocal pairs.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Vermilion City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:vermilion-city'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:s-s-anne'])&&q.get('arrivalFrom')==='Route 6'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-6','exits','handoff:kanto:vermilion-city'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='route6-tunnel'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{
+    const rows=await Promise.all(['Underground Route 5-6','S.S. Anne'].map(async name=>{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:name}),{credentials:'same-origin',redirect:'error',signal});return response.ok?readHostedCatalog(response):null}));
+    const [tunnel,ship]=rows;
+    if(tunnel?.region===region&&tunnel.area==='Underground Route 5-6'&&tunnel.routeId==='kanto:underground-route-5-6'&&ship?.region===region&&ship.area==='S.S. Anne'&&ship.routeId==='kanto:s-s-anne'){
+     const route6Prior=card.guideObjectiveDescriptor(tunnel,JSON.stringify([tunnel.routeId,'exits','handoff:kanto:route-6'])),shipReturn=card.guideObjectiveDescriptor(ship,JSON.stringify([ship.routeId,'exits','handoff:kanto:vermilion-city']));
+     if(route6Prior&&shipReturn)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:s-s-anne',section:'3_5'},prior:null,hasPrior:false,route6Prior,shipReturn,kantoVermilionTicket:true};
+    }
+   }catch{/* No inferred dock approach when exact source records are missing. */}
+  }
   const destination=card.guideObjectiveDescriptor(ref,goal);
   if(!destination)return null;
   const targets={goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal')),hasPrior:q.get('hasPrior')==='1'||q.has('fromGoal'),roomAppearances:card.roomAppearanceRefs?.(ref,destination)||null};
+  // The selected return after the Cut gift requests the town approach,
+  // not a jump straight into Surge's gated puzzle room.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Vermilion City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:vermilion-city'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:vermilion-city:gym-leader-lt-surge'])&&q.get('arrivalFrom')==='S.S. Anne'&&q.get('arrivalGoal')===JSON.stringify(['kanto:s-s-anne','exits','handoff:kanto:vermilion-city'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='ship-return'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'S.S. Anne'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const ship=await readHostedCatalog(response);if(ship.region===region&&ship.area==='S.S. Anne'&&ship.routeId==='kanto:s-s-anne'){const shipReturn=card.guideObjectiveDescriptor(ship,q.get('arrivalGoal'));if(shipReturn)return {...targets,kantoShipGym:true,shipReturn};}}}catch{/* No assumed approach from missing ship reference. */}
+  }
+  // The player selected the gated ship map, without asserting that they
+  // boarded or landed. The reverse source descriptor is independently used
+  // to verify the original exterior landing and city dock geometry.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='S.S. Anne'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:s-s-anne'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:s-s-anne:rival-gary-17'])&&q.get('arrivalFrom')==='Vermilion City'&&q.get('arrivalGoal')===JSON.stringify(['kanto:vermilion-city','exits','handoff:kanto:s-s-anne'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='vermilion-dock'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const shipReturn=card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits','handoff:kanto:vermilion-city']));
+   if(shipReturn)return {...targets,shipReturn,kantoShipArrival:true};
+  }
   if(guideEmbed&&region==='Kanto'&&area==='Pallet Town'&&ref.region===region&&ref.area===area&&ref.routeId==='kanto:pallet-town'&&q.get('storyScene')==='kanto-opening'&&goal===JSON.stringify([ref.routeId,'npcs','interaction:kanto:pallet-town:oak-starter-approach'])&&['region','area','guide','goal','storyScene'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k)))targets.kantoOpening=true;
   // A separately named building/scene may still belong to the current
   // Guide step. Resolve the previous area's exact objective independently.
@@ -484,7 +508,13 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoRoute6Departure){
+  if(guideTargets?.kantoShipGym){
+   const gym=await viewer.planKantoShipGym({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(gym)guideTargets={...guideTargets,portalJourney:gym};
+  }else if(guideTargets?.kantoVermilionTicket){
+   const vermilionPlan=await viewer.planKantoVermilionTicket({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(vermilionPlan)guideTargets={...guideTargets,vermilionPlan};
+  }else if(guideTargets?.kantoRoute6Departure){
    const route6Plan=await viewer.planKantoRoute6Departure({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(route6Plan)guideTargets={...guideTargets,route6Plan};
   }else if(guideTargets?.kantoCeruleanSouth||guideTargets?.kantoRoute5Approach){
@@ -517,7 +547,7 @@ async function openSelectiveRegion(name,target=null){
    const portalJourney=await viewer.planRegionalNavigationArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
-  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!guideTargets.kantoBillDeparture&&!guideTargets.kantoBillReturn&&!guideTargets.kantoBillCerulean&&!guideTargets.kantoCeruleanSouth&&!guideTargets.kantoRoute5Approach&&!guideTargets.kantoRoute6Departure&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
+  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!guideTargets.kantoBillDeparture&&!guideTargets.kantoBillReturn&&!guideTargets.kantoBillCerulean&&!guideTargets.kantoCeruleanSouth&&!guideTargets.kantoRoute5Approach&&!guideTargets.kantoRoute6Departure&&!guideTargets.kantoVermilionTicket&&!guideTargets.kantoShipGym&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
    const portalJourney=await viewer.planGuideDoorwayApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
