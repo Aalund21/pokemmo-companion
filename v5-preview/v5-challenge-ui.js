@@ -900,6 +900,10 @@ const guidePresentationNotes=Object.freeze({
  'bridge-preview':'Skyarrow Bridge terrain preview only. Exact arrival and walking tiles unavailable; cross the bridge in game.',
  'city-gate':'City-side gate shown after the bridge. Take the marked exit into Castelia; the exact walking route is unavailable.',
  'castelia-preview':'City overview is diagnostic. Follow the directions below, then select Gym street · Hideout for the next reference.',
+ 'castelia-hideout':'Enter the marked Plasma hideout after the outside battle. Exact walking route unavailable.',
+ 'castelia-inside':'Resolve the hideout dialogue, then leave through the marked door. No gift or story state is inferred.',
+ 'castelia-gym':'After the hideout scene, enter the marked Gym across the street. Exact walking route unavailable.',
+ 'castelia-north':'Follow the marked original exit toward the next north street or gate. Exact walking route and some arrival tiles are unavailable.',
  trigger:'Original story trigger highlighted. Current activation tile and walking path unverified.',
  unavailable:'No walking line or destination marker on this map. Use the step below.'
 });

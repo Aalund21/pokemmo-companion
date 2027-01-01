@@ -97,7 +97,7 @@ if(guideEmbed){
    const arrival=[...host.querySelectorAll('[data-guide-gate-arrival],[data-guide-cave-arrival],[data-guide-navigation-arrival]')].find(visible);
    const bridgePreview=[...host.querySelectorAll('[data-guide-bridge-preview]')].find(visible);
    const casteliaPreview=[...host.querySelectorAll('[data-guide-castelia-preview]')].find(visible);
-   const state=casteliaPreview?'castelia-preview':pin?.hasAttribute('data-guide-city-gate-exit')?'city-gate':bridgePreview?'bridge-preview':pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-finale-stair')?'finale-stair':pin.hasAttribute('data-guide-finale-landing')?'finale-landing':pin.hasAttribute('data-guide-departure-origin')?'departure-origin':pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-navigation-arrival')?'navigation-arrival':arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):previousRoom?'departure-origin':room?'room':'unavailable';
+   const state=casteliaPreview?'castelia-preview':pin?.hasAttribute('data-guide-castelia-north')?'castelia-north':pin?.hasAttribute('data-guide-castelia-scene')?('castelia-'+pin.dataset.guideCasteliaScene):pin?.hasAttribute('data-guide-city-gate-exit')?'city-gate':bridgePreview?'bridge-preview':pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-finale-stair')?'finale-stair':pin.hasAttribute('data-guide-finale-landing')?'finale-landing':pin.hasAttribute('data-guide-departure-origin')?'departure-origin':pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-navigation-arrival')?'navigation-arrival':arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):previousRoom?'departure-origin':room?'room':'unavailable';
    if(state===prior)return;prior=state;
    window.parent.postMessage({type:'pokemmo:guide-map-presentation-v1',query:location.search,state},location.origin);
   };
@@ -874,6 +874,7 @@ async function loadGuideTargets(region,area,signal){
     }else if(priorKey)targets.prior=null;
    }catch{if(priorKey)targets.prior=null;/* The source map may not be available. */}
   }
+  if(guideEmbed&&!locationLookup&&region==='Unova'&&area==='Castelia Gate'&&ref.routeId==='unova:castelia-city'&&ref.area==='Castelia City'&&ref.requestedArea===area&&originArea==='Castelia City'&&targets.originCanonicalArea==='Castelia City'&&q.get('hasPrior')==='1'&&['region','area','goal','originArea','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['nextExit','approach','room','arrivalFrom','arrivalGoal'].some(k=>q.has(k))&&goal===JSON.stringify([ref.routeId,'trainers','npc:unova:castelia-city:rival-bianca'])&&priorKey===JSON.stringify([ref.routeId,'trainers','npc:unova:castelia-city:gym-leader-burgh'])&&destination.roomOnly===true&&destination.id==='castelia-bianca-gate'&&destination.section==='51'&&targets.prior?.section==='29'&&targets.prior.key==='29:actor:9'&&targets.prior.script===20)targets.casteliaNorthJourney=true;
   // The poster is the next exact source-linked scene in the same original
   // Game Corner room, though its canonical NPC record belongs to Celadon.
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Celadon City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:celadon-city'&&goal===JSON.stringify([ref.routeId,'npcs','interaction:kanto:celadon-city:game-corner-poster'])&&originArea==='Rocket Game Corner'&&targets.originCanonicalArea===originArea&&priorKey===JSON.stringify(['kanto:rocket-game-corner','trainers','npc:kanto:rocket-game-corner:team-rocket-grunt-1'])&&q.get('hasPrior')==='1'&&targets.prior&&['region','area','guide','goal','originArea','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k)))targets.kantoCornerPoster=true;
@@ -902,6 +903,12 @@ async function loadGuideTargets(region,area,signal){
      }
     }
    }catch{/* Prior entrance remains unknown if the alias is unavailable. */}
+  }
+  // After the outside Grunt, preserve the hideout scene before the Gym.
+  // These are original room references, not proof that the story is done.
+  if(guideEmbed&&region==='Unova'&&area==='Castelia City'&&q.get('hasPrior')==='1'&&['region','area','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['nextExit','approach','room','arrivalFrom','arrivalGoal'].some(k=>q.has(k))&&destination.id==='npc:unova:castelia-city:gym-leader-burgh'&&destination.section==='29'&&destination.key==='29:actor:9'&&destination.script===20&&targets.prior?.id==='npc:unova:castelia-city:team-plasma-grunt'&&targets.prior.section==='31'&&targets.prior.key==='31:3'){
+   const iris=card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs','interaction:unova:castelia-city:iris']));
+   if(iris?.section==='56'&&iris.key==='56:actor:7'&&iris.script===2000)targets.casteliaStoryRooms={iris};
   }
   // Map-only first-visit Museum references are scoped to the exact canonical
   // Guide target/prior. A direct Wiki lookup, a conflicting parameter or
@@ -1866,11 +1873,16 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const gateArea=gates[0],gateViews=gateArea.views.filter(v=>v.kind==='native'&&v.matrix==null&&(west?![90,92].includes(v.zone):v.zone===90));
    const strict=(m,v)=>m&&!m.referenceMapOnly&&m.reciprocal!==false&&(!m.requires||Array.isArray(m.requires)&&!m.requires.length)&&[m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5)&&v.cells.some(c=>m.x>=c.x&&m.x<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size)&&v.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length===1;
    const outgoing=(area,other,zone=null)=>area.views.flatMap(v=>(v.markers||[]).filter(m=>m.type==='warp'&&m.destination?.name===other.name&&(zone==null||m.destination?.zone===zone)));
-   if(outgoing(source.area,dest.area).length||outgoing(dest.area,source.area).length)return null;
+   // The winter Route 5/Nimbasa variant has its own original direct
+   // warp. It must not invalidate the independently reviewed standard
+   // matrix gate, but a competing portal on that same matrix still does.
+   const sameMatrixDirect=(row,other)=>row.area.views.filter(v=>v.kind==='native'&&(v.matrix??null)===(row.v.matrix??null)).flatMap(v=>v.markers.filter(m=>m.type==='warp'&&m.destination?.name===other.name));
+   if(sameMatrixDirect(source,dest.area).length||sameMatrixDirect(dest,source.area).length)return null;
    const chains=[];
    for(const v of gateViews){
     if(gateArea.views.filter(x=>x.zone===v.zone&&x.matrix==null).length!==1)continue;
-    const a=meshPortalPair(source.area,source.v,v,gateArea),b=meshPortalPair(gateArea,v,dest.v,dest.area);
+    const wide=window.V5GuideArrivalReferences?.unovaWideGatePair,pa=wide?.(catalog,source.area.name,source.v.zone,gateArea.name,v.zone),pb=wide?.(catalog,gateArea.name,v.zone,dest.area.name,dest.v.zone);
+    const a=pa&&pa.first.v===source.v&&pa.destination.v===v?[pa.first.m,pa.destination.m]:null,b=pb&&pb.first.v===v&&pb.destination.v===dest.v?[pb.first.m,pb.destination.m]:null;
     if(!a||!b||a[1]===b[0]||a[1].key===b[0].key||!strict(a[0],source.v)||!strict(a[1],v)||!strict(b[0],v)||!strict(b[1],dest.v))continue;
     if(!west&&(b[0].key!=='90:0'||b[1].key!=='62:0'))continue;
     if(outgoing(source.area,gateArea,v.zone).length!==1||outgoing(dest.area,gateArea,v.zone).length!==1||v.markers.filter(m=>m.type==='warp'&&m.destination?.name===source.area.name).length!==1||v.markers.filter(m=>m.type==='warp'&&m.destination?.name===dest.area.name).length!==1)continue;
@@ -1910,9 +1922,8 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    if(gates.length!==1||gates[0]!==a||destinations.length!==1)return [];
    const b=destinations[0],views=b.views.filter(x=>x.kind==='native'&&x.zone===326&&x.matrix==='0');
    if(views.length!==1)return [];
-   const pair=meshPortalPair(a,v,views[0],b);
-   const strict=(m,view)=>m&&!m.referenceMapOnly&&m.reciprocal!==false&&(!m.requires||Array.isArray(m.requires)&&!m.requires.length)&&[m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5)&&view.cells.some(c=>m.x>=c.x&&m.x<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size)&&view.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length===1;
-   return pair?.[0]?.key==='51:1'&&pair[1]?.key==='326:1'&&strict(pair[0],v)&&strict(pair[1],views[0])?[pair[0]]:[];
+   const pair=window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,'Castelia Gate',51,'Route 4',326);
+   return pair?.first.area===a&&pair.first.v===v&&pair.destination.v===views[0]?[pair.first.m]:[];
   }
   if(window.V5GuideArrivalReferences?.unovaDirectHandoff(guideFrom,guideTo)){
    const direct=guideTargets?.directExit&&reviewedGuideDirect(catalog,guideFrom,guideTo);
@@ -2090,7 +2101,34 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const entry=marker('252:0',8.5,11.5,3,1,bridge),exit=marker('252:1',1.5,3.5,1,3,city);
   return entry&&exit?{gate,bridge,city,street,entry,exit}:null;
  }
+ function casteliaStoryRooms(a){
+  if(!guideTargets?.casteliaStoryRooms||a?.name!=='Castelia City'||guideFrom!==a.name||guideTo||catalog.version!=='v122')return null;
+  const prior=guideTargets.prior,Q=window.V5MapNpcCard,views=[31,56,29].map(z=>a.views.filter(v=>v.kind==='native'&&v.zone===z&&v.matrix==null));if(views.some(x=>x.length!==1))return null;
+  const [street,hideout,gym]=views.map(x=>x[0]);if(!Q?.guideStoryLandmarkView(prior,street)||!Q.guideStoryLandmarkView(prior,hideout,true))return null;
+  const marker=(v,key,x,y,w,h,target)=>{
+   const hits=v.markers.filter(m=>m.key===key||m.type==='warp'&&m.x===x/32&&m.y===y/32),m=hits[0];if(hits.length!==1||m.key!==key||m.casteliaStoryDoor!==true||m.type!=='warp'||m.conditional||m.oneWay||m.referenceMapOnly||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint??[1,1])!==JSON.stringify([w,h])||m.destination?.name!==a.name||m.destination.zone!==target.zone||v.markers.filter(n=>n.type==='warp'&&n.destination?.zone===target.zone).length!==1)return null;
+   for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length!==1)return null;
+   const resolved=resolveConnection(m);return resolved?.area===a&&a.views[resolved.index]===target?m:null;
+  };
+  const enter=marker(street,'31:3',6.5,32.5,1,3,hideout),leave=marker(hideout,'56:0',6.5,12.5,3,1,street),gymDoor=marker(street,'31:2',25.5,48.5,1,1,gym),gymExit=marker(gym,'29:0',31.5,48.5,3,1,street),pair=(m,n)=>m&&n&&m.arrivalKey===n.key&&n.arrivalKey===m.key&&JSON.stringify(m.destination.arrival)===JSON.stringify([n.x,n.y])&&JSON.stringify(n.destination.arrival)===JSON.stringify([m.x,m.y]);
+  if(!pair(enter,leave)||!pair(gymDoor,gymExit)||Q.guideStoryLandmarkBack(prior,56,hideout.markers||[])!==leave)return null;
+  return {street,hideout,gym,enter,leave,gymDoor,gymExit};
+ }
+ function casteliaNorthJourney(){
+  if(!guideTargets?.casteliaNorthJourney||guideFrom!=='Castelia Gate'||guideTo||catalog.version!=='v122')return null;
+  const find=(name,zone)=>{const rows=catalog.areas.filter(a=>a.name===name);if(rows.length!==1)return null;const area=rows[0],views=area.views.filter(v=>v.zone===zone&&v.kind==='native'&&v.matrix==null);return views.length===1?{area,v:views[0],i:area.views.indexOf(views[0])}:null;};
+  const gym=find('Castelia City',29),street=find('Castelia City',31),mid=find('Castelia City',30),north=find('Castelia City',32),gate=find('Castelia Gate',51);if(!gym||!street||!mid||!north||!gate)return null;
+  const marker=(r,key,x,y,w,h,target,flag)=>{
+   const hits=r.v.markers.filter(m=>m.key===key||m.type==='warp'&&m.x===x/32&&m.y===y/32),m=hits[0];if(hits.length!==1||m.key!==key||m[flag]!==true||m.type!=='warp'||m.conditional||m.oneWay||m.referenceMapOnly||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint??[1,1])!==JSON.stringify([w,h])||m.destination?.name!==target.area.name||m.destination.zone!==target.v.zone||r.v.markers.filter(n=>n.type==='warp'&&n.destination?.zone===target.v.zone).length!==1)return null;
+   for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(r.v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length!==1)return null;
+   const dest=resolveConnection(m);return dest?.area===target.area&&dest.index===target.i?m:null;
+  };
+  const a=marker(gym,'29:0',31.5,48.5,3,1,street,'casteliaStoryDoor'),back=marker(street,'31:2',25.5,48.5,1,1,gym,'casteliaStoryDoor'),b=marker(street,'31:0',9.5,16.5,14,1,mid,'casteliaNorthDoor'),c=marker(mid,'30:0',13.5,.5,6,1,north,'casteliaNorthDoor'),d=marker(north,'32:0',13.5,16.5,6,1,gate,'casteliaNorthDoor'),e=marker(gate,'51:0',4.5,14.5,3,1,north,'casteliaNorthDoor'),pair=(m,n)=>m&&n&&m.arrivalKey===n.key&&n.arrivalKey===m.key&&JSON.stringify(m.destination.arrival)===JSON.stringify([n.x,n.y])&&JSON.stringify(n.destination.arrival)===JSON.stringify([m.x,m.y]);
+  if(!pair(a,back)||!pair(d,e)||!b||!c||[b,c].some(m=>m.destination.arrival!=null||m.arrivalKey!=null)||mid.v.markers.some(m=>m.destination?.zone===31)||north.v.markers.some(m=>m.destination?.zone===30))return null;
+  return {gym,street,mid,north,gate,a,b,c,d,e};
+ }
  function guideEntryIndex(a){
+  const castelia=casteliaStoryRooms(a);if(castelia)return a.views.indexOf(castelia.street);
   const bridge=pinwheelBridgeChain();if(bridge?.f.area===a)return bridge.f.i;
   if(guideTargets?.pinwheelBridgeDeparture&&a.name==='Pinwheel Forest'){const inner=a.views.flatMap((v,i)=>v.zone===155&&v.kind==='native'?[i]:[]);if(inner.length===1)return inner[0];}
   const pinwheel=pinwheelArrivalRooms(a);if(pinwheel)return a.views.indexOf(pinwheel.outer.v);
@@ -2153,7 +2191,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const ref=hits[0];if(!Array.isArray(ref.points)||ref.points.length<2||ref.points.length>512)return null;
   const path=ref.from===prior.key?ref.points:[...ref.points].reverse();
   if(!path.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isFinite(x)&&x%1===.5)&&p[0]>=0&&p[0]<v.w*32&&p[1]>=0&&p[1]<v.h*32))return null;
-  const near=(p,m)=>m===wideGymDoor&&(v.zone===7&&m.key==='7:0'&&m.striatonGymDoor===true||v.zone===18&&m.key==='18:0'&&m.nacreneLibraryDoor===true&&m.x===8.5/32&&m.y===30.5/32)&&JSON.stringify(m.footprint)==='[3,1]'?[0,1,2].some(dx=>Math.abs(p[0]-m.x*32-dx)+Math.abs(p[1]-m.y*32)===1):Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===(m.type==='boundary'||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true?0:1);
+  const near=(p,m)=>m===wideGymDoor&&(v.zone===7&&m.key==='7:0'&&m.striatonGymDoor===true||v.zone===18&&m.key==='18:0'&&m.nacreneLibraryDoor===true&&m.x===8.5/32&&m.y===30.5/32||v.zone===326&&v.matrix==='0'&&m.key==='326:1'&&m.route4CherenGate===true&&m.x===45.5/32&&m.y===119.5/32)&&JSON.stringify(m.footprint)==='[3,1]'?[0,1,2].some(dx=>Math.abs(p[0]-m.x*32-dx)+Math.abs(p[1]-m.y*32)===1):Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===(m.type==='boundary'||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true?0:1);
   if(!near(path[0],prior)||!near(path.at(-1),goal)||!path.slice(1).every((p,i)=>Math.abs(p[0]-path[i][0])+Math.abs(p[1]-path[i][1])===1))return null;
   return {points:path.map(p=>p.join(',')).join(' '),label:'Original-map mesh reference walk; exact PokeMMO walking tiles and current position not verified'};
  }
@@ -2293,6 +2331,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const compute=()=>{
    const from=guideTargets?.navigationArrival;
    if(!from||guideTargets.hasPrior||guideTargets.prior||guideTargets.lookupOnly||guideApproach||guideTo||a?.name!==guideFrom||catalog.version!=='v122')return null;
+   if(from==='Castelia Gate'){
+    const g=a.name==='Route 4'?window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,'Castelia Gate',51,'Route 4',326):null;
+    return g?.destination.area===a?{area:a,i:g.destination.i,v:g.destination.v,marker:g.destination.m}:null;
+   }
    if(from==='Nimbasa Gate'){
     const g=a.name==='Nimbasa City'?reviewedNimbasaGate():a.name==='Route 5'?reviewedNimbasaGate(true):null;
     return g?.destination.area===a?{area:a,i:a.views.indexOf(g.destination.v),v:g.destination.v,marker:g.destination.m}:null;
@@ -2317,7 +2359,6 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
        m.destination.arrival[0]===back.x&&m.destination.arrival[1]===back.y&&back.destination.arrival[0]===m.x&&back.destination.arrival[1]===m.y;
     });
     if(hits.length===1){
-     if(from==='Castelia Gate'&&(a.name!=='Route 4'||v.zone!==51||m.key!=='51:1'||next.zone!==326||next.matrix!=='0'||hits[0].key!=='326:1'))continue;
      pairs.push({area:a,i:t.index,v:next,marker:hits[0]});
     }
    }
@@ -2359,7 +2400,8 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const nodes=[...owner.keys()].filter(v=>v.kind==='native'&&Array.isArray(v.markers)&&Array.isArray(v.cells));
    if(nodes.length>24)return null;
    const edge=(x,y)=>{
-    const pair=meshPortalPair(owner.get(x),x,y,owner.get(y));
+    const a=owner.get(x),b=owner.get(y),wide=window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,a.name,x.zone,b.name,y.zone);
+    const pair=wide?.first.v===x&&wide.destination.v===y?[wide.first.m,wide.destination.m]:meshPortalPair(a,x,y,b);
     const valid=(m,v)=>m&&!m.referenceMapOnly&&(!m.requires||Array.isArray(m.requires)&&!m.requires.length)&&
      [m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5)&&v.cells.some(c=>m.x>=c.x&&m.x<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size)&&
      v.markers.filter(o=>o.type==='warp'&&o.x===m.x&&o.y===m.y).length===1;
@@ -2409,6 +2451,31 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    else if(v===chain.h.v&&area===chain.h.area){target=chain.j;note='Exit to Skyarrow Bridge. The destination is an original terrain preview; exact arrival and walking tiles are unavailable.';}
    if(target){const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guidePinwheelBridgeDoor='';pin.setAttribute('role','img');pin.setAttribute('aria-label',note);pin.style.left=target.x/v.w*100+'%';pin.style.top=target.y/v.h*100+'%';return note;}
    return 'Select the original path through the forest and bridge gates.';
+  }
+  const castelia=casteliaStoryRooms(area);
+  if(castelia){
+   let target=null,note='',phase='';
+   if(v===castelia.street){
+    const returned=Array.isArray(arrival)&&arrival[0]===castelia.enter.x&&arrival[1]===castelia.enter.y;
+    target=returned?castelia.gymDoor:castelia.enter;phase=returned?'gym':'hideout';note=returned?'After resolving the hideout scene, enter Burgh’s Gym across the street. Exact walking tiles unavailable.':'After defeating the outside Grunt, enter the Plasma hideout and resolve the story scene. Exact walking tiles and access unverified.';
+   }else if(v===castelia.hideout){
+    target=castelia.leave;phase='inside';note='Resolve the hideout dialogue and meet Iris, then return outside and enter Burgh’s Gym. No scene completion or gift is inferred.';
+    const marker=window.V5MapNpcCard?.guideObjectiveMarker(guideTargets.casteliaStoryRooms.iris,v.zone,v.markers||[]);
+    if(marker?.key==='56:actor:7'&&marker.conditional===true&&marker.referenceMapOnly===true&&marker.x===8.5/32&&marker.y===9.5/32){
+     const p=el('div','',guideLayer);p.dataset.guideCasteliaIris='';p.setAttribute('role','img');p.setAttribute('aria-label','Original conditional Iris appearance; current position and gift state unverified');p.style.background='transparent';p.style.border='1.5px solid #8cf5df';p.style.width='10px';p.style.height='10px';p.style.left=marker.x/v.w*100+'%';p.style.top=marker.y/v.h*100+'%';
+    }
+   }
+   if(target){const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideCasteliaScene=phase;pin.setAttribute('role','img');pin.setAttribute('aria-label',note);pin.style.left=target.x/v.w*100+'%';pin.style.top=target.y/v.h*100+'%';return note;}
+  }
+  const northJourney=casteliaNorthJourney();
+  if(northJourney){
+   let target=null,note='';
+   if(area===northJourney.gym.area&&v===northJourney.gym.v){target=northJourney.a;note='After Burgh, leave the Gym. The exact walking route is unverified.';}
+   else if(area===northJourney.street.area&&v===northJourney.street.v){target=northJourney.b;note='Take the north street exit. Exact next-map arrival coordinates are unavailable.';}
+   else if(area===northJourney.mid.area&&v===northJourney.mid.v){target=northJourney.c;note='Continue north through the next street section. Exact arrival and walking tiles are unavailable.';}
+   else if(area===northJourney.north.area&&v===northJourney.north.v){target=northJourney.d;note='Enter the original north gate toward Route 4 to meet Bianca. Exact walking tiles unavailable.';}
+   if(target){const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideCasteliaNorth='';pin.setAttribute('role','img');pin.setAttribute('aria-label',note);pin.style.left=target.x/v.w*100+'%';pin.style.top=target.y/v.h*100+'%';return note;}
+   if(area===northJourney.gate.area&&v===northJourney.gate.v){const m=northJourney.e,pin=el('div','',guideLayer);pin.dataset.guideCasteliaNorthArrival='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original gate entrance from Castelia City; find Bianca, whose exact story position is unverified');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return 'Original gate entrance from Castelia City. Find Bianca and battle her here; exact NPC position and walking path are unverified.';}
   }
   const cityGate=skyarrowCityGate();
   if(cityGate){
@@ -2513,7 +2580,8 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     if(guideApproach){const approaches=approachMarks(area,v);if(approaches.length===1)drawReferenceCorridor(approachReference(catalog.version,guideFrom,guideApproach,v,approaches[0]));else if(approachRoom?.entry)drawReferenceCorridor(meshSegment(v,approachRoom.entry,m),v);}
     else if(departing||arriving){const ref=departing?journey.first:journey.last;if(ref)drawReferenceCorridor({...ref,label:ref.label+(journey.partial?'; partial journey, other segment unavailable':'')},v);}
     else if(!guideTargets.lookupOnly){
-     const entry=approachRoom?.entry||(navArrival?.v===v?navArrival.marker:null),fromEntry=meshSegment(v,entry,m);
+     const entry=approachRoom?.entry||(navArrival?.v===v?navArrival.marker:null),route4=guideFrom==='Route 4'&&guideTargets.navigationArrival==='Castelia Gate'&&navArrival?.v===v&&entry?.route4CherenGate===true&&guideTargets.goal?.id==='npc:unova:route-4:rival-cheren'&&m.key==='326:actor:11'&&m.route4CherenLandmark===true&&m.script===5&&m.conditional===true&&(v.referenceWalks||[]).filter(w=>w.candidateApproach===true&&(w.from===entry.key&&w.to===m.key||w.to===entry.key&&w.from===m.key)).length===1;
+     const fromEntry=route4?gateMeshSegment(v,entry,m,entry):meshSegment(v,entry,m);
      if(fromEntry)fromEntry.label='Original-map mesh reference walk from the documented room entrance; exact PokeMMO walking tiles and current position not verified';
      const candidate=!fromEntry&&accumulaDoorCandidateWalk(v,entry,m,guideTargets.goal,guideTargets.prior),gymEntry=!fromEntry&&!candidate&&striatonGymEntranceWalk(v,entry,guideTargets.goal);
      const dreamyardEntry=!fromEntry&&!candidate&&!gymEntry&&dreamyardBiancaApproach(v,entry,guideTargets.goal);
@@ -2751,6 +2819,16 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    guideTargets.openingScene.map(d=>window.V5MapNpcCard?.guideObjectiveMarker?.(d,v.zone,v.markers||[])).filter(Boolean):[];
   const sceneActors=!failures&&area?.name===guideFrom?window.V5MapNpcCard?.unovaRoomAppearanceActors?.(guideTargets?.goal,guideTargets?.roomAppearances,area.views,v,catalog.version)||[]:[];
   if(openingRivals.length===2)sceneActors.push(...openingRivals);
+  const scopedTemporary=[];
+  if(!failures&&guideEmbed&&!guideTargets?.lookupOnly){
+   const forest=pinwheelArrivalRooms(area),castelia=casteliaStoryRooms(area);
+   if(forest?.outer.v===v){const m=v.markers.filter(m=>m.key==='154:actor:1'&&m.pinwheelBurghScene===true&&m.conditional===true&&m.type==='actor'&&m.script===2000&&m.x===14.5/32&&m.y===8.5/32);if(m.length===1)scopedTemporary.push(m[0]);}
+   if(forest?.inner===v){for(const [key,script,x,y] of [['155:actor:24',16,60.5,74.5],['155:actor:25',18,45.5,74.5],['155:actor:5',20,23.5,53.5],['155:actor:26',2000,43.5,29.5]]){
+    const m=v.markers.filter(m=>m.key===key&&m.type==='actor'&&m.script===script&&m.conditional===true&&m.referenceMapOnly===true&&m.referenceCandidate===true&&m.x===x/32&&m.y===y/32);if(m.length===1)scopedTemporary.push(m[0]);
+   }}
+   if(castelia?.hideout===v){const m=window.V5MapNpcCard?.guideObjectiveMarker(guideTargets.casteliaStoryRooms.iris,v.zone,v.markers||[]);if(m?.key==='56:actor:7'&&m.type==='actor'&&m.conditional===true&&m.referenceMapOnly===true&&m.x===8.5/32&&m.y===9.5/32)scopedTemporary.push(m);}
+   sceneActors.push(...scopedTemporary.filter(m=>!sceneActors.includes(m)));
+  }
   const rescueScene=!failures&&guideEmbed&&!guideTargets?.lookupOnly&&area?.name===guideFrom?(window.V5MapNpcCard?.nimbasaRescueSceneActors?.(guideTargets?.goal,area,v,catalog.version)||window.V5MapNpcCard?.coldStorageSceneActors?.(guideTargets?.goal,area,v,catalog.version)||window.V5MapNpcCard?.relicCastleSceneActors?.(guideTargets?.goal,area,v,catalog.version)):null;
   if(rescueScene?.active.length)sceneActors.push(...rescueScene.active.filter(m=>!sceneActors.includes(m)));
   const sceneActorSet=new Set(sceneActors),rescueStaging=new Set(rescueScene?.all||[]);
@@ -2782,7 +2860,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   let temporaryCount=0;
   const continuedScene=guideTargets?.goal?.kind==='rooms'&&guideTargets?.prior?.kind==='rooms'&&guideTargets.goal.routeId===guideTargets.prior.routeId&&guideTargets.goal.id===guideTargets.prior.id&&guideTargets.goal.section===guideTargets.prior.section;
   if(guideEmbed&&!guideTargets?.lookupOnly&&guideLayer){
-   const activeScene=!continuedScene&&(guideLayer.hasAttribute('data-guide-room-reference')||openingRivals.length===2||rescueScene?.active.length)?sceneActors:[];
+   const activeScene=!continuedScene&&(guideLayer.hasAttribute('data-guide-room-reference')||openingRivals.length===2||rescueScene?.active.length||scopedTemporary.length)?sceneActors:[];
    const direct=goalMarker?.type==='actor'&&goalMarker.referenceCandidate===true&&(goalMarker.conditional||goalMarker.referenceMapOnly)&&markerRows.includes(goalMarker)?goalMarker:null;
    const placements=window.V5MapNpcCard?.temporaryStoryActorPlacements?.([...activeScene,...(direct?[direct]:[])],v,'Unova')||[];
    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
@@ -2845,7 +2923,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
  if(restore?.entry){
   const hits=catalog.areas.filter(a=>a.name===restore.entry);
-  if(hits.length===1){const cityGate=skyarrowCityGate(),approach=doorwayApproach(hits[0]);if(cityGate&&cityGate.city.area===hits[0])choose(cityGate.gate.area,null,null,cityGate.gate.i);else if(approach)choose(approach.from.area,null,null,approach.from.i);else choose(hits[0],null,null,guideEntryIndex(hits[0]));}
+  if(hits.length===1){const northJourney=casteliaNorthJourney(),cityGate=skyarrowCityGate(),approach=doorwayApproach(hits[0]);if(northJourney&&northJourney.gate.area===hits[0])choose(northJourney.gym.area,null,null,northJourney.gym.i);else if(cityGate&&cityGate.city.area===hits[0])choose(cityGate.gate.area,null,null,cityGate.gate.i);else if(approach)choose(approach.from.area,null,null,approach.from.i);else choose(hits[0],null,null,guideEntryIndex(hits[0]));}
   else{stage.openRegion();search.value=restore.entry;names();find.click();status.textContent='Choose a matching Unova area or change your search.'}
  }else if(restore){
   if(restore.area){

@@ -332,6 +332,34 @@ function skyarrowCityGateReference(d,areas){
  const entry=marker('252:0',8.5,11.5,3,1,'Skyarrow Bridge',249),exit=marker('252:1',1.5,3.5,1,3,'Castelia City',28);
  if(entry&&exit){entry.skyarrowCityGateDoor=true;exit.skyarrowCityGateDoor=true;}
 }
+// Castelia's hideout and Gym share the original street. Verify both
+// reciprocal doorway records independently of any scene or puzzle state.
+function casteliaStoryDoors(d,areas){
+ const a=areas.get('Castelia City'),raw=d.nativeWarps?.records||{},views=[31,56,29].map(z=>a?.views.filter(v=>v.kind==='native'&&v.zone===z&&v.matrix==null)||[]);if(views.some(x=>x.length!==1))return;
+ const [street,hideout,gym]=views.map(x=>x[0]),check=(r,zone,id,target,back,anchor,w,h)=>r?.zone===zone&&r.id===id&&r.target_zone===target&&r.target_warp===back&&r.reciprocal===true&&!r.conditional&&r.width===w&&r.height===h&&JSON.stringify(r.anchor)===JSON.stringify(anchor);
+ if(!check(raw['31:3'],31,3,56,0,[0,1,6,0],1,3)||!check(raw['56:0'],56,0,31,3,[0,0,6,12],3,1)||!check(raw['31:2'],31,2,29,0,[0,1,25,16],1,1)||!check(raw['29:0'],29,0,31,2,[0,1,31,16],3,1))return;
+ const marker=(v,key,x,y,w,h)=>{const rows=v.markers.filter(m=>m.key===key||m.type==='warp'&&m.x===x/32&&m.y===y/32),m=rows[0];if(rows.length!==1||m.key!==key||m.type!=='warp'||m.conditional||m.oneWay||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint??[1,1])!==JSON.stringify([w,h]))return null;
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length!==1)return null;return m;};
+ const h1=marker(street,'31:3',6.5,32.5,1,3),h2=marker(hideout,'56:0',6.5,12.5,3,1),g1=marker(street,'31:2',25.5,48.5,1,1),g2=marker(gym,'29:0',31.5,48.5,3,1),pair=(v,m,q,n)=>m&&n&&m.destination?.name===a.name&&n.destination?.name===a.name&&m.destination.zone===q.zone&&n.destination.zone===v.zone&&m.arrivalKey===n.key&&n.arrivalKey===m.key&&JSON.stringify(m.destination.arrival)===JSON.stringify([n.x,n.y])&&JSON.stringify(n.destination.arrival)===JSON.stringify([m.x,m.y])&&v.markers.filter(o=>o.type==='warp'&&o.destination?.zone===q.zone).length===1&&q.markers.filter(o=>o.type==='warp'&&o.destination?.zone===v.zone).length===1;
+ if(!pair(street,h1,hideout,h2)||!pair(street,g1,gym,g2))return;
+ for(const m of [h1,h2,g1,g2])m.casteliaStoryDoor=true;
+}
+// The original Gym street leads through two north street sections to
+// Castelia Gate. Two raw reciprocal destinations are not rendered at their
+// original entry coordinates. Keep each outgoing doorway as reference,
+// never synthesize either missing return marker or a path between them.
+function casteliaNorthReference(d,areas){
+ const city=areas.get('Castelia City'),gate=areas.get('Castelia Gate'),raw=d.nativeWarps?.records||{},find=(a,z)=>{const v=a?.views.filter(q=>q.zone===z&&q.kind==='native'&&q.matrix==null)||[];return v.length===1?v[0]:null;};
+ const street=find(city,31),middle=find(city,30),north=find(city,32),end=find(gate,51);
+ if(!street||!middle||!north||!end)return;
+ const check=(r,z,id,t,back,anchor,w,h)=>r?.zone===z&&r.id===id&&r.target_zone===t&&r.target_warp===back&&r.reciprocal===true&&!r.conditional&&r.width===w&&r.height===h&&(anchor===null?r.anchor==null:JSON.stringify(r.anchor)===JSON.stringify(anchor));
+ if(!check(raw['31:0'],31,0,30,1,[0,0,9,16],14,1)||!check(raw['30:1'],30,1,31,0,null,1,8)||!check(raw['30:0'],30,0,32,4,[0,0,13,0],6,1)||!check(raw['32:4'],32,4,30,0,[0,1,12,31],8,1)||!check(raw['32:0'],32,0,51,0,[0,0,13,16],6,1)||!check(raw['51:0'],51,0,32,0,[0,0,4,14],3,1))return;
+ const marker=(v,key,x,y,w,h,name,zone)=>{const rows=v.markers.filter(m=>m.key===key||m.type==='warp'&&m.x===x/32&&m.y===y/32),m=rows[0];if(rows.length!==1||m.key!==key||m.type!=='warp'||m.conditional||m.oneWay||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint??[1,1])!==JSON.stringify([w,h])||m.destination?.name!==name||m.destination.zone!==zone||v.markers.filter(n=>n.type==='warp'&&n.destination?.zone===zone).length!==1)return null;
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length!==1)return null;return m;};
+ const a=marker(street,'31:0',9.5,16.5,14,1,'Castelia City',30),b=marker(middle,'30:0',13.5,.5,6,1,'Castelia City',32),c=marker(north,'32:0',13.5,16.5,6,1,'Castelia Gate',51),back=marker(end,'51:0',4.5,14.5,3,1,'Castelia City',32);
+ if(!a||!b||!c||!back||[a,b].some(m=>m.destination.arrival!=null||m.arrivalKey!=null)||middle.markers.some(m=>m.key==='30:1'||m.destination?.zone===31)||north.markers.some(m=>m.key==='32:4'||m.destination?.zone===30)||c.arrivalKey!==back.key||back.arrivalKey!==c.key||JSON.stringify(c.destination.arrival)!==JSON.stringify([back.x,back.y])||JSON.stringify(back.destination.arrival)!==JSON.stringify([c.x,c.y]))return;
+ for(const m of [a,b,c,back])m.casteliaNorthDoor=true;
+}
 // Only these original Striaton story door pairs can widen a three-tile
 // exit. The source record, named actor(s), exact coordinates and reciprocal
 // markers must all agree. No assertion of current puzzle or encounter state.
@@ -445,6 +473,25 @@ function accumulaStoryReferences(d,areas,boundary){
  const plans=[{v:r,keys:[north.key],candidate:bianca?[bianca.key]:[],pairs:bianca?[[bianca.key,north.key]]:[]},{v:t,keys:[south.key,door.key],candidate:[door.key,outside.key,...(n?[n.key]:[])],pairs:[[south.key,door.key],[south.key,outside.key],...(n?[[door.key,n.key],[outside.key,n.key]]:[])]},{v:c,keys:[entry.key],candidate:[entry.key,...(juniper?[juniper.key]:[])],pairs:juniper?[[entry.key,juniper.key]]:[]}];
  return plans.map(o=>({v:o.v,walks:referenceWalks(d,o.v,new Set(o.keys),[],new Set(o.candidate)).filter(w=>o.pairs.some(([a,b])=>w.from===a&&w.to===b||w.from===b&&w.to===a)).map(w=>({...w,candidateApproach:true}))}));
 }
+// Original approaches selected only for the reviewed Route 4 rival and
+// Nimbasa amusement-park story doors. Missing mesh edges remain missing.
+function route4NimbasaStoryWalks(d,areas){
+ const catalog={version:'v122',areas:[...areas.values()]},wide=(a,z,b,w)=>reviewedGates.unovaWideGatePair(catalog,a,z,b,w);
+ const rawDoor=r=>{const m=r.m,v=r.v,n=d.nativeWarps?.records?.[m.key],t=m.arrivalKey?.split(':').map(Number),f=m.footprint??[1,1];return n?.zone===v.zone&&t?.length===2&&n.target_zone===t[0]&&n.target_warp===t[1]&&n.reciprocal===true&&!n.conditional&&n.width===f[0]&&n.height===f[1]&&Array.isArray(v.origin)&&JSON.stringify(n.anchor)===JSON.stringify([Math.floor(m.x)+v.origin[0],Math.floor(m.y)+v.origin[1],Math.floor(m.x%1*32),Math.floor(m.y%1*32)]);};
+ const proven=p=>p&&rawDoor(p.first)&&rawDoor(p.destination),rows=[];
+ const actor=(v,key,script,x,y,sprite)=>{const raw=d.nativeEntities?.records?.[key],hits=v.markers.filter(m=>m.key===key),m=hits[0];return hits.length===1&&raw?.kind==='actor'&&raw.script===script&&raw.sprite===sprite&&raw.conditional===true&&m.type==='actor'&&m.script===script&&m.conditional===true&&m.referenceCandidate===true&&m.referenceTrainer===true&&m.referenceKind==='interaction'&&!m.referenceMapOnly&&m.x===x/32&&m.y===y/32&&JSON.stringify(raw.anchor)===JSON.stringify([Math.floor(m.x)+v.origin[0],Math.floor(m.y)+v.origin[1],Math.floor(m.x%1*32),Math.floor(m.y%1*32)])?m:null;};
+ const route=wide('Castelia Gate',51,'Route 4',326);
+ if(proven(route)){
+  const {v,m}=route.destination,g=actor(v,'326:actor:11',5,46.5,104.5,7);
+  if(g){m.route4CherenGate=true;g.route4CherenLandmark=true;const keys=[m.key,g.key];rows.push({v,walks:referenceWalks(d,v,new Set(keys),[],new Set(keys)).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}))});}
+ }
+ const park=wide('Nimbasa City',62,'Nimbasa City',64),gym=wide('Nimbasa City',64,'Nimbasa City',63);
+ if(proven(park)&&proven(gym)&&park.destination.v===gym.first.v){
+  const v=park.destination.v,m=park.destination.m,exit=gym.first.m,g=actor(v,'64:actor:4',2000,26.5,13.5,103);
+  if(g){m.nimbasaStoryMesh=true;exit.nimbasaStoryMesh=true;g.nimbasaStoryMesh=true;const keys=[m.key,exit.key,g.key];rows.push({v,walks:referenceWalks(d,v,new Set(keys),[[m.key,exit.key]],new Set(keys)).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}))});}
+ }
+ return rows;
+}
 async function readViewer(index){
  const raw=await inflate(index.viewer.data,{maxOutputLength:index.viewer.plainBytes});
  if(raw.length!==index.viewer.plainBytes)throw Error('Viewer length mismatch');
@@ -513,7 +560,7 @@ async function buildCatalog(index){
    if(seen.has(key)||!Number.isFinite(x)||!Number.isFinite(y))return;
    if(!cells.some(c=>x>=c.x&&y>=c.y&&x<c.x+c.size&&y<c.y+c.size))return;
    seen.add(key);const sprite=idFor(frame?.image);
-   result.push({key,type,x:x-minX,y:y-minY,label,conditional,...(sprite!==null&&frame.width>0&&frame.height>0?{sprite,sw:frame.width,sh:frame.height}:{}),...(record?.script!=null?{script:record.script}:{}),...(kind==='native'?markerAnnotation(zoneNames.get(zone),key,type,record):{})});
+   result.push({key,type,x:x-minX,y:y-minY,label,conditional,...(sprite!==null&&frame.width>0&&frame.height>0?{sprite,sw:frame.width,sh:frame.height}:{}),...(kind==='native'&&type==='actor'&&Number.isSafeInteger(record?.sprite)&&record.sprite>=0?{nativeSprite:record.sprite}:{}),...(record?.script!=null?{script:record.script}:{}),...(kind==='native'?markerAnnotation(zoneNames.get(zone),key,type,record):{})});
   }
   if(kind==='diagnostic'){
    if(!rail)return result;
@@ -740,7 +787,7 @@ async function buildCatalog(index){
  }
  const route1Boundary=route1AccumulaBoundary(d,areas,regionalViews),storyWalks=[...accumulaStoryReferences(d,areas,route1Boundary),...striatonStoryReferences(d,areas),...dreamyardStoryReferences(d,areas),...nacreneMuseumReference(d,areas),...nacreneGymReference(d,areas)];
  for(const row of nacreneWestReference(d,nacreneRoad)){const earlier=storyWalks.find(x=>x.v===row.v);if(earlier)earlier.walks.push(...row.walks);else storyWalks.push(row);}
- storyWalks.push(...pinwheelStoryReference(d,areas,nacreneRoad));pinwheelBridgeReference(d,areas);skyarrowCityGateReference(d,areas);
+ storyWalks.push(...pinwheelStoryReference(d,areas,nacreneRoad));pinwheelBridgeReference(d,areas);skyarrowCityGateReference(d,areas);casteliaStoryDoors(d,areas);casteliaNorthReference(d,areas);storyWalks.push(...route4NimbasaStoryWalks(d,areas));
  const route3Boundary=striatonRoute3Boundary(d,areas,regionalViews);storyWalks.push(...striatonRoute3Reference(d,route3Boundary),...route3TwinsReference(d,route3Boundary));
  const ordinary=ordinaryPortalReferences([...areas.values()],d.nativeWarps?.records||{}),extraWalks=[];
  for(const {v,m} of [...(nuvemaNorthArrival(d,areas)||[]),...(route2StriatonBoundary(d,areas,regionalViews)||[]),...(route3Boundary||[]),...(nacreneRoad||[])]){
@@ -789,4 +836,4 @@ async function buildCatalog(index){
  return appendBoundedPortalWalks(catalog,extraWalks);
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonRoute3Boundary,striatonRoute3Reference,route3TwinsReference,wellspringStoryDoor,nacreneMuseumReference,nacreneGymReference,nacrenePinwheelBoundary,nacreneWestReference,pinwheelStoryReference,pinwheelBridgeReference,skyarrowCityGateReference,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
+module.exports={route4NimbasaStoryWalks,buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonRoute3Boundary,striatonRoute3Reference,route3TwinsReference,wellspringStoryDoor,nacreneMuseumReference,nacreneGymReference,nacrenePinwheelBoundary,nacreneWestReference,pinwheelStoryReference,pinwheelBridgeReference,skyarrowCityGateReference,casteliaStoryDoors,casteliaNorthReference,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
