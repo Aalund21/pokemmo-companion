@@ -368,3 +368,38 @@ test('Dive source maps do not invent surface coordinates; Seafloor and Sky Pilla
  const e=await plan(V.planHoennSkyReturn,skyOut,ray,null);assert.equal(e.rooms.length,9);assert.deepEqual(e.rooms.map(r=>r.exit?.key),['w0','w0','w1','w0','w0','w0','w0','w0',undefined]);assert.ok(e.rooms.filter(r=>['24_80','24_81','24_82'].includes(r.section)).every(r=>r.walkSupported===false));
  d.sections['24_82'].markers.find(m=>m.key==='w1').arrival=[8,1];assert.equal(await plan(V.planHoennSkyReturn,skyOut,ray,null),null);
 });
+
+test('Pacifidlog Center preserves the original east landing and exact nurse doorway without inferring Surf or Fly access',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
+ const L=require('../beta-map-content-links.cjs'),d=structuredClone(require(process.env.HOENN_OPENING_METADATA).regions.BPEE),directory={unit:1,names:d.names,groups:d.groups};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>L.regionalMarkerAnnotation('BPEE',id,m));
+ const options={region:'BPEE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})},matcher:Q.guideObjectiveMarker},r=R.read('Pacifidlog Town','Hoenn'),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'npcs','map-service:bpee:7_0:object0']));
+ const plan=nav=>V.planHoennPacifidlogCenter({...options,targets:{goal,hasPrior:false,navigationArrival:nav}});
+ const a=await plan('Route 131');assert.deepEqual(a.rooms.map(r=>r.section),['0_15','7_0']);assert.deepEqual(a.hoennInteriorArrival.arrival,[19,16]);assert.equal(a.hoennInteriorArrival.walk,null);assert.match(a.rooms[1].storyMessage,/No Fly access is inferred/);assert.equal(await plan('Sootopolis City'),null);
+ d.sections['7_0'].markers.find(m=>m.key==='w1').arrival=[9,15];assert.equal(await plan('Route 131'),null);
+});
+
+test('Sootopolis Steven, Wallace B1F dialogue, reverse Cave of Origin door chain and Juan Gym retain distinct manual story outcomes',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
+ const L=require('../beta-map-content-links.cjs'),d=structuredClone(require(process.env.HOENN_OPENING_METADATA).regions.BPEE),directory={unit:1,names:d.names,groups:d.groups};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>L.regionalMarkerAnnotation('BPEE',id,m));
+ const options={region:'BPEE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,roomMatcher:Q.guideRoomMatch,appearance:Q.guideRoomAppearance},q=(area,kind,id)=>{const r=R.read(area,'Hoenn');return Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,kind,id]))};
+ const steven=q('Sootopolis City','npcs','interaction:hoenn:sootopolis-city:steven-origin'),entry=q('Sootopolis City','exits','handoff:hoenn:cave-of-origin'),wallace=q('Cave of Origin','npcs','interaction:hoenn:cave-of-origin:wallace-sky-pillar'),out=q('Cave of Origin','exits','handoff:hoenn:sootopolis-city'),waterfall=q('Sootopolis City','rooms','wallace-waterfall'),juan=q('Sootopolis City','trainers','npc:hoenn:sootopolis-city:gym-leader-juan');
+ const plan=(goal,prior,nav)=>V.planHoennSootopolisStory({...options,targets:{goal,prior,hasPrior:!!prior,navigationArrival:nav,exitRelease:release}});
+ const a=await plan(entry,steven,null);assert.deepEqual(a.rooms.map(r=>r.section),['0_7','24_37']);assert.equal(a.rooms[0].walkSupported,false);assert.equal(await plan(entry,null,null),null);
+ const b=await plan(wallace,null,'Sootopolis City');assert.deepEqual(b.rooms.map(r=>r.section),['24_37','24_38','24_42']);assert.deepEqual(b.hoennInteriorArrival.arrival,[9,20]);assert.equal(b.hoennInteriorArrival.walk.length,14);assert.equal(b.rooms[1].walkSupported,true);assert.equal(b.rooms[2].walkSupported,false);
+ const c=await plan(out,wallace,null);assert.deepEqual(c.rooms.map(r=>r.section),['24_42','24_38','24_37','0_7']);assert.equal(c.rooms.filter(r=>r.walkSupported).length,2);assert.equal(await plan(out,null,null),null);
+ const e=await plan(juan,waterfall,null);assert.deepEqual(e.rooms.map(r=>r.section),['0_7','15_0']);assert.equal(e.rooms[1].walkSupported,false);assert.equal(await plan(juan,steven,null),null);
+ d.sections['24_42'].markers.find(m=>m.key==='w0').arrival=[15,5];assert.equal(await plan(wallace,null,'Sootopolis City'),null);
+});
+
+test('Ever Grande separates the south cave entrance, Wally, confirmed north exit, League lobby and fresh consecutive attempt',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
+ const L=require('../beta-map-content-links.cjs'),d=structuredClone(require(process.env.HOENN_OPENING_METADATA).regions.BPEE),directory={unit:1,names:d.names,groups:d.groups};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>L.regionalMarkerAnnotation('BPEE',id,m));
+ const options={region:'BPEE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker},q=(area,kind,id)=>{const r=R.read(area,'Hoenn');return Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,kind,id]))};
+ const entry=q('Ever Grande City','exits','handoff:hoenn:victory-road'),wally=q('Victory Road','trainers','npc:hoenn:victory-road:wally'),cross=q('Victory Road','exits','hoenn-victory-cross'),league=q('Victory Road','exits','handoff:hoenn:pokemon-league'),sidney=q('Ever Grande City','trainers','npc:hoenn:ever-grande-city:elite-four-sidney');
+ const plan=(goal,prior,nav,leagueEntry=false)=>V.planHoennVictoryLeague({...options,targets:{goal,prior,hasPrior:!!prior,navigationArrival:nav,exitRelease:release,leagueEntry}});
+ const a=await plan(entry,null,'Route 128');assert.deepEqual(a.rooms.map(r=>r.section),['0_8','24_43']);assert.deepEqual(a.hoennInteriorArrival.arrival,[0,59]);assert.equal(a.hoennInteriorArrival.walk,null);
+ const b=await plan(wally,null,'Ever Grande City');assert.deepEqual(b.arrival,[15,40]);assert.equal(b.walk,null);
+ const c=await plan(league,cross,null);assert.deepEqual(c.rooms.map(r=>r.section),['0_8','16_10']);assert.deepEqual(c.hoennInteriorArrival.arrival,[18,27]);assert.equal(c.hoennInteriorArrival.walk.length,37);assert.equal(await plan(league,null,null),null);
+ const e=await plan(sidney,null,null,true);assert.deepEqual(e.rooms.map(r=>r.section),['16_10','16_9','16_0']);assert.equal(e.rooms[1].walkSupported,true);assert.equal(await plan(sidney,null,null,false),null);
+ d.sections['16_9'].markers.find(m=>m.key==='w3').arrival=[10,1];assert.equal(await plan(sidney,null,null,true),null);
+});

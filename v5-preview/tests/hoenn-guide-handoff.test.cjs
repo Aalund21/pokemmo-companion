@@ -81,6 +81,6 @@ test('Hoenn actual Guide complete storyline through Wallace keeps repeated visit
  const league=route('ever-grande-city'),d=L.definition(league);let attempts=[],i=0;
  function event(kind,opponent){attempts=L.apply(attempts,run,league,{kind,opponent,at:++t,eventId:'hoenn-event-'+(++i),note:'Actual attempt event',confirmed:true,rosterConfirmed:true});profile.drafts.leagueAttemptsV5=attempts;}
  assert.equal(first('ever-grande-city').leagueEvent.kind,'start');event('start',null);event('victory',d.elite[0]);event('loss',d.elite[1]);assert.equal(first('ever-grande-city').leagueEvent.kind,'start');assert.equal(F.status(h,attempts,run,routes,'Hoenn',L).ready,false);event('start',null);
- for(const id of [...d.elite,d.champion]){assert.equal(first('ever-grande-city').leagueEvent.opponent,id);event('victory',id)}
+ assert.equal(L.guideReferenceEntry(attempts,run,league,d.elite[0],t+1),true);assert.equal(L.guideReferenceEntry(attempts,run,league,d.elite[1],t+1),false);for(const id of [...d.elite,d.champion]){assert.equal(first('ever-grande-city').leagueEvent.opponent,id);event('victory',id)}assert.equal(L.guideReferenceEntry(attempts,run,league,d.elite[0],t+1),false);
  assert.equal(F.status(h,attempts,run,routes,'Hoenn',L).ready,true);assert.ok(steps('ever-grande-city').some(x=>x.done&&x.title==='Hoenn storyline complete'));
 });

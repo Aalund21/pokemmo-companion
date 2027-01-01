@@ -106,7 +106,7 @@ function guideReferencePrior(history,run,route,opponent,now=Date.now()){
 // entrance reference for Aaron, even if earlier League story marks exist.
 function guideReferenceEntry(history,run,route,opponent,now=Date.now()){
  if(route?.id==='unova:pokemon-league')return guideUnovaSelectedOpponent(history,run,route,opponent,now)&&reviewedAttempts(history,run,route,now)?.at(-1)?.wins.length===0;
- if(route?.id!=='sinnoh:pokemon-league'||opponent!=='npc:sinnoh:pokemon-league:elite-four-aaron')return false;
+ if(!(route?.id==='sinnoh:pokemon-league'&&opponent==='npc:sinnoh:pokemon-league:elite-four-aaron'||route?.id==='hoenn:ever-grande-city'&&opponent==='npc:hoenn:ever-grande-city:elite-four-sidney'))return false;
  const d=definition(route),attempt=reviewedAttempts(history,run,route,now)?.at(-1);
  return d?.status==='reviewed-roster'&&d.ordered&&attempt?.status==='active'&&attempt.wins.length===0&&nextOpponents(d,attempt).length===1&&nextOpponents(d,attempt)[0]===opponent;
 }
