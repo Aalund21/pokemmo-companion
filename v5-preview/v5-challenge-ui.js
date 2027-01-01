@@ -751,7 +751,7 @@ function activeGuide(r,run,o,ctx,q,g){
   const leaguePrior=target?.leagueEvent?.kind==='victory'?V5LeagueAttempts.guideReferencePrior(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent):null;
   const leagueScoped=target?.leagueEvent?.kind==='victory'&&['hoenn:ever-grande-city','kanto:indigo-plateau','sinnoh:pokemon-league','unova:pokemon-league'].includes(r.id);
   const mappedPriorScene=!leagueScoped&&prior.length===1?C.guideMapPriorLocation(r,prior[0]):null;
-  const visitPrior=C.guideStriatonGymMapPrior(run,r,mapGoal,V().drafts.storyEvidenceV5||[])||C.guideHoennNormanMapPrior(run,r,mapGoal,V().drafts.storyEvidenceV5||[]);
+  const visitPrior=C.guideStriatonGymMapPrior(run,r,mapGoal,V().drafts.storyEvidenceV5||[])||C.guideHoennNormanMapPrior(run,r,mapGoal,V().drafts.storyEvidenceV5||[])||C.guideSinnohMayleneMapPrior(run,r,mapGoal,V().drafts.storyEvidenceV5||[]);
   const mapPrior=leagueScoped?leaguePrior:visitPrior|| (prior.length===1?(mappedPriorScene?.goal||C.guideMapObjectiveKey(r,prior[0])):null);
   const wardenDeparture=mapGoal===JSON.stringify(['kanto:fuchsia-city','exits','handoff:kanto:route-15'])&&mapPrior===JSON.stringify(['kanto:fuchsia-city','items','strength']);
   if(mapPrior&&(!wardenDeparture||V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,mapPrior))){
