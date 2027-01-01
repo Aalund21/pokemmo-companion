@@ -1,0 +1,61 @@
+'use strict';
+const L=require('../beta-map-content-links.cjs'),a=require('node:assert/strict'),test=require('node:test'),Q=require('../v5-map-npc-card.js'),V=require('../v5-incremental-map-viewer.js'),C=require('../v5-challenge.js'),R=require('./regional-room-appearance-fixtures.cjs');
+const release='d'.repeat(64),route=R.routes.get('kanto:route-6'),tunnel=R.routes.get('kanto:underground-route-5-6'),cityRoute=R.routes.get('kanto:vermilion-city'),shipRoute=R.routes.get('kanto:s-s-anne');
+const portal=(key,x,z,target,arrival)=>({key,type:'warp',status:'linked',x,z,target,arrival,reciprocal:true});
+function fixture(){
+ const room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ const south=room(15,10,[portal('w1',6,8,'3_24',[19,13])]),outside=room(24,40,[portal('w0',19,13,'1_32',[6,8])]),city=room(48,40,Array.from({length:3},(_,i)=>portal('w'+i,22+i,34,'1_4',[32,5]))),ship=room(48,20,[portal('w1',32,5,'3_5',[23,34])]);
+ const directory={unit:1,names:{'1_32':'Underground Path · South entrance','3_24':'Route 6','3_5':'Vermilion City','1_4':'S.S. Anne · Exterior'},groups:{'Underground Path':['1_32'],'Route 6':['3_24'],'Vermilion City':['3_5'],'S.S. Anne':['1_4']}},sections={'1_32':south,'3_24':outside,'3_5':city,'1_4':ship};
+ const route6Prior=Q.guideObjectiveDescriptor(R.read(tunnel.name,'Kanto'),JSON.stringify([tunnel.id,'exits','handoff:'+route.id])),shipReturn=Q.guideObjectiveDescriptor(R.read(shipRoute.name,'Kanto'),JSON.stringify([shipRoute.id,'exits','handoff:'+cityRoute.id]));
+ return {city,ship,outside,south,sections,matcher:Q.guideWarpMarker,region:'BPRE',release,directory,targets:{goal:{region:'Kanto',area:cityRoute.name,routeId:cityRoute.id,kind:'boundary-reference',id:'handoff:'+shipRoute.id,section:'3_5'},route6Prior,shipReturn,prior:null,hasPrior:false,kantoVermilionTicket:true},client:{async section(_,id){return{section:sections[id]}}}};
+}
+test('selected original Route 6 approach continues to a ticket-check tile, not onto the ship',async()=>{
+ const f=fixture(),p=await V.planKantoVermilionTicket(f);a.ok(p?.door);a.equal(p.x,31);const tiles=V.kantoVermilionTicketProof(f.city,f.city.markers[1],f.directory),walk=V.kantoVermilionTicketWalk(f.city,p.x,tiles);a.deepEqual(walk[0],[31.5,.5]);a.ok([[22.5,33.5],[23.5,33.5]].some(t=>JSON.stringify(t)===JSON.stringify(walk.at(-1))));
+});
+test('incomplete, wrong, occupied, or blocked proof cannot draw a ticket path',async()=>{
+ for(const change of [f=>f.city.markers.pop(),f=>f.ship.markers[0].arrival[0]=22,f=>f.city.markers.push({key:'object0',type:'object',x:22,z:33}),f=>f.city.markers[0].target='1_32']){const f=fixture();change(f);const p=await V.planKantoVermilionTicket(f);a.ok(p);a.equal(p.door,undefined)}
+ const f=fixture();delete f.city.walkGrid;a.equal(await V.planKantoVermilionTicket(f),null);
+ const blocked=fixture(),grid=Buffer.from(blocked.city.walkGrid,'base64');grid.fill(0,20*48,21*48);blocked.city.walkGrid=grid.toString('base64');const p=await V.planKantoVermilionTicket(blocked);a.ok(p.door);a.equal(V.kantoVermilionTicketWalk(blocked.city,p.x,V.kantoVermilionTicketProof(blocked.city,blocked.city.markers[1],blocked.directory)),null);
+});
+test('chained handoff requires selected tunnel exit and preserves boarding advisory',()=>{
+ const run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),routes=[route,tunnel,cityRoute,shipRoute],key=JSON.stringify([route.id,'exits','handoff:'+cityRoute.id]),prior=C.guideMapArrivalHint(run,tunnel,route,JSON.stringify([tunnel.id,'exits','handoff:'+route.id]),200),hint=C.guideMapVermilionArrivalHint(run,route,cityRoute,routes,[],prior,key,300);
+ a.ok(hint);const arrival=C.guideMapArrivalReference(run,cityRoute,routes,[],hint,310);a.ok(arrival?.vermilionArrival);const target={advisoryHandoff:true,handoff:shipRoute};a.equal(C.guideVermilionTicketKey(cityRoute,target,arrival),JSON.stringify([cityRoute.id,'exits','handoff:'+shipRoute.id]));a.equal(C.guideVermilionTicketKey(cityRoute,{...target,advisoryHandoff:false},arrival),null);a.equal(C.guideVermilionTicketKey(cityRoute,target,{...arrival,vermilionArrival:false}),null);a.equal(C.guideMapVermilionArrivalHint(run,route,cityRoute,routes,[],null,key,300),null);a.equal(C.guideMapArrivalReference(run,cityRoute,routes,[],{...hint,via:{...prior,runId:'wrong'}},310),null);
+});
+
+test('explicit ticket-map selection requests original ship exterior but never certifies boarding',()=>{
+ const run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),routes=[route,tunnel,cityRoute,shipRoute],roadKey=JSON.stringify([route.id,'exits','handoff:'+cityRoute.id]),shipKey=JSON.stringify([cityRoute.id,'exits','handoff:'+shipRoute.id]),prior=C.guideMapArrivalHint(run,tunnel,route,JSON.stringify([tunnel.id,'exits','handoff:'+route.id]),200),history=[{runId:run.id,at:150,areaId:'kanto:route-25',objective:JSON.stringify(['kanto:route-25','items','ss-ticket']),kind:'item-collected',source:'manual-reviewed-observation',evidence:'Synthetic review'}],via=C.guideMapVermilionArrivalHint(run,route,cityRoute,routes,history,prior,roadKey,300),hint=C.guideMapShipBoardingHint(run,cityRoute,shipRoute,routes,history,via,shipKey,400);
+ a.ok(hint?.shipBoarding);a.equal(C.guideMapShipBoardingHint(run,cityRoute,shipRoute,routes,[],via,shipKey,400),null);a.equal(C.guideMapShipBoardingHint(run,cityRoute,shipRoute,routes,history,null,shipKey,400),null);a.deepEqual(C.guideMapArrivalReference(run,shipRoute,routes,history,hint,410),{fromArea:'Vermilion City',key:shipKey,navigationOnly:true,shipBoarding:true});a.equal(C.guideMapArrivalReference(run,shipRoute,routes,history,{...hint,via:{...via,runId:'wrong'}},410),null);
+});
+function shipFixture(){
+ const f=fixture(),room=(w,h,markers)=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ f.ship.markers.push(portal('w2',32,14,'1_5',[19,1]));f.sections['1_5']=room(32,24,[portal('w2',19,1,'1_4',[32,14]),portal('w0',3,8,'1_6',[2,2])]);f.sections['1_6']=room(34,20,[portal('w0',2,2,'1_5',[3,8]),L.regionalMarkerAnnotation('BPRE','1_6',L.regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='1_6'&&r.trainerId==='npc:kanto:s-s-anne:rival-gary-17'))]);
+ Object.assign(f.directory.names,{'1_5':'S.S. Anne · 1F corridor','1_6':'S.S. Anne · 2F corridor'});f.directory.groups['S.S. Anne']=['1_4','1_5','1_6'];
+ const goal=Q.guideObjectiveDescriptor(R.read(shipRoute.name,'Kanto'),JSON.stringify([shipRoute.id,'trainers','npc:kanto:s-s-anne:rival-gary-17']));
+ f.targets={goal,shipReturn:f.targets.shipReturn,kantoShipArrival:true,prior:null,hasPrior:false};f.matcher=Q.guideObjectiveMarker;f.warpMatcher=Q.guideWarpMarker;return f;
+}
+test('ship exterior continues through two original portals, not a guessed walk to Gary',async()=>{
+ const f=shipFixture(),plan=await V.planGuideEntranceConnection(f);a.ok(plan?.shipBoardingReference);a.deepEqual(plan.rooms.map(r=>r.section),['1_4','1_5','1_6']);a.deepEqual(plan.rooms.map(r=>r.walkSupported),[true,true,false]);
+ delete f.ship.walkGrid;const p=await V.planGuideEntranceConnection(f);a.deepEqual(p.rooms.map(r=>r.walkSupported),[false,true,false]);a.equal(p.rooms[0].storyPortalCue,true);
+ const invalid=shipFixture();invalid.city.markers.pop();a.equal(await V.planGuideEntranceConnection(invalid),null);const missing=shipFixture();missing.targets.shipReturn=null;a.equal(await V.planGuideEntranceConnection(missing),null);
+});
+
+test('original rival trigger row is a distinct endpoint from conditional Gary at captain door',()=>{
+ const f=shipFixture(),s=f.sections['1_6'],entry=s.markers[0],gary=s.markers[1],tiles=V.kantoShipRivalTriggerProof(s,f.targets.goal,entry,f.directory,gary);a.deepEqual(tiles,[[30,6],[31,6],[32,6]]);const walk=V.kantoShipRivalTriggerWalk(s,entry,tiles);a.ok(walk.length>1);a.equal(walk.at(-1)[1],6.5);a.ok(walk.at(-1)[0]>=30.5&&walk.at(-1)[0]<=32.5);
+ s.markers.push({type:'object',key:'other',x:31,z:6});a.equal(V.kantoShipRivalTriggerProof(s,f.targets.goal,entry,f.directory,gary),null);a.equal(V.kantoShipRivalTriggerWalk(s,entry,null),null);
+});
+
+test('confirmed Cut retains captain room and explicit ship return corridor without guessed interaction start',async()=>{
+ const f=shipFixture(),captain=L.regionalMarkerAnnotation('BPRE','1_11',L.regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='1_11'&&r.giftIds?.includes('hm-cut-12')));f.sections['1_11']={bounds:[0,0,10,10],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(100,3).toString('base64'),cells:[{x:0,z:0,w:10,h:10}],markers:[portal('w0',3,7,'1_6',[30,2]),captain]};f.sections['1_6'].markers.push(portal('w2',30,2,'1_11',[3,7]));f.directory.names['1_11']='S.S. Anne · Captain’s office';f.directory.groups['S.S. Anne'].push('1_11');const ref=R.read('S.S. Anne','Kanto'),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([shipRoute.id,'exits','handoff:'+cityRoute.id])),prior=Q.guideObjectiveDescriptor(ref,JSON.stringify([shipRoute.id,'items','hm-cut-12']));f.targets={goal,prior,hasPrior:true,exitRelease:release};
+ const p=await V.planGuidePortalConnection(f);a.ok(p?.shipReturnJourney);a.deepEqual(p.rooms.map(r=>r.section),['1_11','1_6','1_5','1_4']);a.deepEqual(p.rooms.map(r=>r.walkSupported),[false,true,true,true]);a.equal(p.rooms[0].storySourceCue,true);
+ delete f.sections['1_5'].walkGrid;const q=await V.planGuidePortalConnection(f);a.deepEqual(q.rooms.map(r=>r.walkSupported),[false,true,false,true]);f.sections['1_6'].markers.find(m=>m.key==='w2').arrival[1]=6;a.equal(await V.planGuidePortalConnection(f),null);
+});
+
+test('ship return hint preserves the Cut gate only after the latest exact confirmed gift',()=>{
+ const run=C.newRun({name:'Synthetic',id:'t',mode:'story',at:100}),routes=[shipRoute,cityRoute],key=JSON.stringify([shipRoute.id,'exits','handoff:'+cityRoute.id]),hint=C.guideMapNavigationHint(run,shipRoute,cityRoute,key,300),history=[{runId:run.id,at:200,areaId:shipRoute.id,objective:JSON.stringify([shipRoute.id,'items','hm-cut-12']),kind:'item-collected',source:'manual-reviewed-observation',evidence:'Synthetic review'}];a.ok(hint?.shipGymArrival);a.equal(C.guideMapArrivalReference(run,cityRoute,routes,[],hint,310),null);a.deepEqual(C.guideMapArrivalReference(run,cityRoute,routes,history,hint,310),{fromArea:'S.S. Anne',key,navigationOnly:true,shipGymArrival:true});a.equal(C.guideMapArrivalReference(run,cityRoute,routes,[...history,{...history[0],at:250,objective:'unrelated'}],hint,310),null);
+});
+test('ship-to-Gym plan routes only to the Cut tree and does not infer puzzle access',async()=>{
+ const f=fixture(),R0=R.routes.get(cityRoute.id),ref=R.read(cityRoute.name,'Kanto'),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([R0.id,'trainers','npc:kanto:vermilion-city:gym-leader-lt-surge'])),actor=L.regionalMarkerAnnotation('BPRE','9_6',L.regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='9_6'&&r.trainerId===goal.id));
+ const tree={type:'object',key:'object6',x:19,z:24,graphics:95,role:'Cut tree',script:'unresolved'};f.city.markers.push(tree,portal('w9',14,25,'9_6',[5,19]));f.sections['9_6']={bounds:[0,0,12,20],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(240,3).toString('base64'),cells:[{x:0,z:0,w:12,h:20}],markers:[actor,...Array.from({length:3},(_,i)=>portal('w'+i,4+i,19,'3_5',[14,25]))]};f.directory.names['9_6']='Vermilion City · Gym';f.directory.groups['Vermilion City'].push('9_6');f.targets={goal,shipReturn:f.targets.shipReturn,kantoShipGym:true,hasPrior:false,prior:null};f.matcher=Q.guideObjectiveMarker;f.warpMatcher=Q.guideWarpMarker;
+ const p=await V.planKantoShipGym(f);a.ok(p?.shipGymApproach);a.equal(p.sourceLeg,false);a.equal(p.destinationLeg,false);const matched=V.kantoShipGymTree(f.city,Q.fieldObstacleReference);a.equal(matched,tree);const walk=V.kantoShipGymTreeWalk(f.city,f.city.markers[1],matched);a.ok(walk.length>1);a.ok([[18.5,24.5],[20.5,24.5],[19.5,23.5],[19.5,25.5]].some(x=>JSON.stringify(x)===JSON.stringify(walk.at(-1))));
+ f.city.markers=f.city.markers.filter(m=>m!==tree);a.equal(V.kantoShipGymTree(f.city,Q.fieldObstacleReference),null);a.ok(await V.planKantoShipGym(f));f.sections['9_6'].markers.pop();a.equal(await V.planKantoShipGym(f),null);
+});

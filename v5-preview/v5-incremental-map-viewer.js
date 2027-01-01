@@ -1179,22 +1179,26 @@
   const goal=targets.goal,prior=targets.prior,spec=storyEntrySpec(region,goal),p=spec?.priorItems&&prior&&own(spec.priorItems,prior.id)?spec.priorItems[prior.id]:null;
   const city=spec?.cityPrior&&prior?.id===spec.cityPrior.id?spec.cityPrior:null,expectedPrior=p||city;
   if(!spec||!validRelease(release)||directory.unit!==spec.unit||!warpMatcher||targets.arrival&&(prior||!storyEntryArrivalMatches(spec,targets.arrival))||targets.leagueEntry||!prior&&targets.hasPrior||prior&&(!expectedPrior||prior.kind!==(city?'trainers':'items')||prior.region!==goal.region||prior.area!==goal.area||prior.section!==expectedPrior.section||prior.key!==expectedPrior.key||prior.script!==expectedPrior.script||prior.expected!==(city?'interaction':expectedPrior.expected||'item')))return null;
-  const ids=city?[city.section,...spec.ids]:spec.ids,group=referenceGroup(directory,spec.ids[1]),outside=referenceGroup(directory,spec.ids[0]);
+  const ship=targets.kantoShipArrival===true&&spec.area==='S.S. Anne'&&!prior&&!targets.hasPrior&&!targets.arrival?targets.shipReturn:null;
+  if(targets.kantoShipArrival===true&&(!ship||ship.region!=='Kanto'||ship.area!=='S.S. Anne'||ship.id!=='handoff:kanto:vermilion-city'||ship.kind!=='exits'||ship.section!==shipExterior||ship.target!==vermilionId||directory.names?.[vermilionId]!=='Vermilion City'||referenceGroup(directory,vermilionId)?.name!=='Vermilion City'))return null;
+  const ids=ship?[vermilionId,...spec.ids]:city?[city.section,...spec.ids]:spec.ids,group=referenceGroup(directory,spec.ids[1]),outside=referenceGroup(directory,spec.ids[0]);
   if(!group||group.name!==spec.group||outside?.name!==spec.outside||(!spec.entryWithinGroup&&group.ids.includes(spec.ids[0])||!!spec.entryWithinGroup&&!group.ids.includes(spec.ids[0]))||!spec.ids.slice(1).every(id=>group.ids.includes(id)&&(spec.entryWithinGroup||!outside.ids.includes(id)))||!spec.ids.every(id=>directory.names[id]===spec.labels[id])||city&&(directory.names[city.section]!==city.labelRoom||referenceGroup(directory,city.section)?.name!==spec.outside||group.ids.includes(city.section)))return null;
   try{
-   const expectedDoors=city?[city.door,...spec.doors]:spec.doors;
+   const expectedDoors=ship?[[['w1',23,34],['w1',32,5]],...spec.doors]:city?[city.door,...spec.doors]:spec.doors;
    const sequence=await loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher,ids,expectedDoors,unit:spec.unit});
    if(!sequence)return null;const {sections,doors}=sequence;
+   if(ship&&(warpMatcher(ship.reciprocal,sections.get(vermilionId).markers)!==doors[0][0]||warpMatcher(ship.goal,sections.get(shipExterior).markers)!==doors[0][1]||!kantoVermilionTicketProof(sections.get(vermilionId),doors[0][0],directory)))return null;
    const start=city?0:p?p.index:1,first=expectedPrior?matcher(prior,ids[start],sections.get(ids[start]).markers):null,last=matcher(goal,ids.at(-1),sections.get(ids.at(-1)).markers);
    if(expectedPrior&&!storyEntryMarker(first,expectedPrior,!city)||!storyEntryMarker(last,spec.end))return null;
    const rooms=[];
    for(let i=start;i<ids.length;i++){
     const sourceObjective=!!expectedPrior&&i===start,final=i===ids.length-1,entry=sourceObjective?first:doors[i-1][1],exit=final?null:doors[i][0],sourceCue=!!city&&i===0,cityCue=!!city&&i===1;
     const walk=final||sourceCue||cityCue?null:guideReferenceWalk(sections.get(ids[i]),spec.unit,entry,exit,{portalEndpoints:true});
-    if(!final&&!sourceCue&&!cityCue&&(!walk||walk.length<2))return null;
-    rooms.push({section:ids[i],...(sourceObjective?{sourceObjective:true,storySourceMarker:expectedPrior}:{incomingSection:ids[i-1],incomingPortal:portalIdentity(doors[i-1][0]),entry:portalIdentity(entry)}),exit:exit?portalIdentity(exit):null,next:exit?ids[i+1]:null,walkSupported:!final&&!sourceCue&&!cityCue,...(sourceCue?{storySourceCue:true,storyMessage:'Leave the Gym by the marked door. The gym puzzle approach is unverified; no walking line is drawn.'}:{}),...(cityCue?{storyPortalCue:true,storyMessage:'Head north, speak to Barry, then enter the marked library door. The exact outdoor walking path is unverified.'}:{}),...(final?{destinationUnverified:true,storyDestinationMarker:spec.end,storyMessage:spec.message}:{})});
+    const shipCue=!!ship&&!final&&(!walk||walk.length<2);
+    if(!final&&!sourceCue&&!cityCue&&!shipCue&&(!walk||walk.length<2))return null;
+    rooms.push({section:ids[i],...(sourceObjective?{sourceObjective:true,storySourceMarker:expectedPrior}:{incomingSection:ids[i-1],incomingPortal:portalIdentity(doors[i-1][0]),entry:portalIdentity(entry)}),exit:exit?portalIdentity(exit):null,next:exit?ids[i+1]:null,walkSupported:!final&&!sourceCue&&!cityCue&&!shipCue,...(shipCue?{storyPortalCue:true,storyMessage:'Follow the original marked ship entrance or stairs only if boarding is available. Exact walk unavailable.'}:{}),...(sourceCue?{storySourceCue:true,storyMessage:'Leave the Gym by the marked door. The gym puzzle approach is unverified; no walking line is drawn.'}:{}),...(cityCue?{storyPortalCue:true,storyMessage:'Head north, speak to Barry, then enter the marked library door. The exact outdoor walking path is unverified.'}:{}),...(final?{destinationUnverified:true,storyDestinationMarker:spec.end,storyMessage:spec.message}:{})});
    }
-   return {release,from:ids[start],to:ids.at(-1),sourceLeg:rooms[0].walkSupported,destinationLeg:false,partial:true,ordered:true,rooms,...(!prior?{entranceCorridor:true}:{})};
+   return {release,from:ids[start],to:ids.at(-1),sourceLeg:rooms[0].walkSupported,destinationLeg:false,partial:true,ordered:true,rooms,...(!prior?{entranceCorridor:true}:{}),...(ship?{shipBoardingReference:true}:{})};
   }catch{return null}
  }
  function guideJourneyRoom(journey,id,entry,initial,matcher=root.V5MapNpcCard?.guideWarpMarker){
@@ -1348,8 +1352,27 @@
  // reciprocal portal. A supported local segment may be displayed on its own,
  // but a missing segment is never drawn or described as a complete walk.
  // Fetch only the two relevant sections.
+ // Return from the captain's office after the exact confirmed Cut gift.
+ // The original corridor is independently bound to each reciprocal room
+ // and the exterior-to-city portal. No automatic reboarding or player tile.
+ async function planKantoShipReturn({client,region,release,directory,targets,signal,matcher,warpMatcher}){
+  const g=targets?.goal,p=targets?.prior,ids=['1_11','1_6','1_5','1_4','3_5'],labels=['S.S. Anne · Captain’s office','S.S. Anne · 2F corridor','S.S. Anne · 1F corridor','S.S. Anne · Exterior','Vermilion City'];
+  if(region!=='BPRE'||directory?.unit!==1||!validRelease(release)||targets.exitRelease!==release||targets.lookupOnly||targets.arrival||targets.leagueEntry||targets.hasPrior!==true||g?.region!=='Kanto'||g.area!=='S.S. Anne'||g.kind!=='exits'||g.id!=='handoff:kanto:vermilion-city'||g.section!=='1_4'||g.target!=='3_5'||g.referenceMapOnly||p?.region!=='Kanto'||p.area!==g.area||p.kind!=='items'||p.id!=='hm-cut-12'||p.section!=='1_11'||p.key!=='object0'||p.expected!=='interaction'||p.script!=='unresolved'||!matcher||!warpMatcher||ids.some((id,i)=>directory.names?.[id]!==labels[i]||referenceGroup(directory,id)?.name!==(i<4?'S.S. Anne':'Vermilion City')))return null;
+  const captain={key:'object0',x:5,z:4,script:'unresolved',graphics:63,label:'Captain',role:'referenceGift'};
+  try{
+   const sequence=await loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher,ids,expectedDoors:[[['w0',3,7],['w2',30,2]],[['w0',2,2],['w0',3,8]],[['w2',19,1],['w2',32,14]],[['w1',32,5],['w1',23,34]]],unit:1});
+   if(!sequence)return null;const {sections,doors}=sequence,actor=matcher(p,ids[0],sections.get(ids[0]).markers);
+   if(!storyEntryMarker(actor,captain)||warpMatcher(g.goal,sections.get('1_4').markers)!==doors[3][0]||warpMatcher(g.reciprocal,sections.get('3_5').markers)!==doors[3][1])return null;
+   const rooms=ids.slice(0,4).map((id,i)=>{
+    const entry=i?doors[i-1][1]:actor,exit=doors[i][0],walk=i?guideReferenceWalk(sections.get(id),1,entry,exit,{portalEndpoints:true}):null,walkSupported=!!(walk?.length>1);
+    return {section:id,...(i?{incomingSection:ids[i-1],incomingPortal:portalIdentity(doors[i-1][0]),entry:portalIdentity(entry)}:{sourceObjective:true,storySourceMarker:captain,storySourceCue:true,storyMessage:'Leave the captain’s office by the marked door after getting Cut. Exact interaction start is not verified.'}),exit:i<3?portalIdentity(exit):null,next:i<3?ids[i+1]:null,walkSupported,...(i&&!walkSupported?{storyPortalCue:true,storyMessage:'The next original ship doorway is marked. Exact walking path on this floor is unavailable.'}:{})};
+   });
+   return {release,from:ids[0],to:ids[3],sourceLeg:false,destinationLeg:rooms[3].walkSupported,partial:rooms.some(r=>!r.walkSupported),ordered:true,rooms,shipReturnJourney:true};
+  }catch{return null}
+ }
  async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,prior=targets?.prior;
+  if(region==='BPRE'&&goal?.kind==='exits'&&goal.area==='S.S. Anne'&&goal.id==='handoff:kanto:vermilion-city'&&prior?.id==='hm-cut-12')return planKantoShipReturn({client,region,release,directory,targets,signal,matcher,warpMatcher});
   // 5F Card Key: the documented return through the southern 9F panel
   // establishes an original-map approach, never a measured player position.
   // PokeMMO walkthrough topic 187806 and the original Silph room layout.
@@ -2237,6 +2260,86 @@
    return signal?.aborted?null:{release,entry:portalIdentity(pair[1]),south};
   }catch{return null}
  }
+ // Source-reviewed ORIGINAL Vermilion ticket check (22/23,33), just
+ // north of the three dock warps (22–24,34). Stop before boarding. The
+ // original exterior reciprocal pair is independently checked; no ferry,
+ // current NPC position, ticket possession or ship access is inferred.
+ // Source: pret/pokefirered data/maps/VermilionCity/map.json.
+ const ticketTiles=Object.freeze([[22,33],[23,33]]),shipExterior='1_4';
+ function kantoVermilionScope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.shipReturn,a=p?.goal,b=p?.reciprocal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoVermilionTicket===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.region==='Kanto'&&g.area==='Vermilion City'&&g.routeId==='kanto:vermilion-city'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:s-s-anne'&&g.section===vermilionId&&directory.names?.[vermilionId]==='Vermilion City'&&referenceGroup(directory,vermilionId)?.name==='Vermilion City'&&p?.region==='Kanto'&&p.area==='S.S. Anne'&&p.kind==='exits'&&p.id==='handoff:kanto:vermilion-city'&&p.section===shipExterior&&p.target===vermilionId&&a?.key==='w1'&&a.x===32&&a.z===5&&String(a.target)===vermilionId&&a.arrival?.[0]===23&&a.arrival?.[1]===34&&a.strictReciprocal===true&&b?.key==='w1'&&b.x===23&&b.z===34&&String(b.target)===shipExterior&&b.arrival?.[0]===32&&b.arrival?.[1]===5&&b.strictReciprocal===true&&directory.names[shipExterior]==='S.S. Anne · Exterior'&&referenceGroup(directory,shipExterior)?.name==='S.S. Anne';
+ }
+ function kantoVermilionTicketProof(city,door,directory){
+  if(city?.complete_terrain!==true||!Array.isArray(city.markers)||!door||door.key!=='w1'||door.x!==23||door.z!==34||String(door.target)!==shipExterior||!warpHitBox(door,city,directory.names,1))return null;
+  const docks=city.markers.filter(m=>m.type==='warp'&&String(m.target)===shipExterior);
+  if(docks.length!==3||!coveredOriginalTriggerTiles(city,ticketTiles))return null;
+  for(let i=0;i<3;i++){
+   const hits=docks.filter(m=>m.key==='w'+i),m=hits[0];
+   if(hits.length!==1||m.x!==22+i||m.z!==34||m.status!=='linked'||!oneTileDoor(m)||m.arrival?.length!==2||m.arrival[0]!==32||m.arrival[1]!==5||m.target_warp!==undefined&&String(m.target_warp)!=='1'||!warpHitBox(m,city,directory.names,1))return null;
+  }
+  return ticketTiles;
+ }
+ function kantoVermilionTicketWalk(city,x,tiles){
+  if(!billBorderGrid(city,48,40)||!Number.isInteger(x)||x<12||x>=36||!billBorderClear(city,x,0)||tiles!==ticketTiles)return null;
+  return tiles.map(([tx,tz],i)=>referenceWalkBetween(city,1,{key:'vermilion-north-'+x,x,z:0},{key:'ticket-check-'+i,x:tx,z:tz},true,false,true,true)).filter(p=>p?.length>1).sort((a,b)=>a.length-b.length)[0]||null;
+ }
+ async function planKantoVermilionTicket({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoVermilionScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  const base=await planKantoRoute6Departure({client,region,release,directory,targets:{goal:{region:'Kanto',area:'Route 6',routeId:'kanto:route-6',kind:'boundary-reference',id:'handoff:kanto:vermilion-city',section:route6Id},route6Prior:targets.route6Prior,prior:null,hasPrior:false,kantoRoute6Departure:true},signal,matcher});
+  if(!base||signal?.aborted||!base.south.length)return null;
+  try{
+   const [route,city]=await Promise.all([route6Id,vermilionId].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   const entry=matcher(base.entry,route.markers),next=entry&&kantoRoute6SouthWalk(route,entry,base.south);
+   if(!next||!billBorderGrid(city,48,40)||!billBorderClear(city,next.x+12,0)||signal?.aborted)return null;
+   const plan={release,x:next.x+12};
+   try{
+    const ship=(await client.section(region,shipExterior,release,signal)).section,p=targets.shipReturn;
+    const pair=ship.complete_terrain===true&&reciprocalGuideDoors(city,ship,vermilionId,shipExterior,directory,1);
+    if(pair&&matcher(p.reciprocal,city.markers)===pair[0]&&matcher(p.goal,ship.markers)===pair[1]&&kantoVermilionTicketProof(city,pair[0],directory))plan.door=portalIdentity(pair[0]);
+   }catch{/* Keep north arrival reference if original ship proof is absent. */}
+   return signal?.aborted?null:plan;
+  }catch{return null}
+ }
+ // Original S.S. Anne 2F encounter trigger is three tiles at z=6,
+ // not Gary's conditional original actor standing on the captain's door.
+ // Source: pret/pokefirered data/maps/SSAnne_2F_Corridor/map.json.
+ const shipRivalTiles=Object.freeze([[30,6],[31,6],[32,6]]);
+ function kantoShipRivalTriggerProof(section,goal,entry,directory,actor){
+  const spec=storyEntrySpec('BPRE',goal),room='1_6';
+  if(spec?.area!=='S.S. Anne'||directory?.unit!==1||directory.names?.[room]!=='S.S. Anne · 2F corridor'||directory.names['1_5']!=='S.S. Anne · 1F corridor'||referenceGroup(directory,room)?.name!=='S.S. Anne'||referenceGroup(directory,'1_5')?.name!=='S.S. Anne'||section?.complete_terrain!==true||!storyEntryMarker(actor,spec.end)||!coveredOriginalTile(section,30,2)||entry?.key!=='w0'||entry.x!==2||entry.z!==2||String(entry.target)!=='1_5'||entry.arrival?.[0]!==3||entry.arrival?.[1]!==8||!unconditionalGuideDoor(entry)||!warpHitBox(entry,section,directory.names,1)||!coveredOriginalTriggerTiles(section,shipRivalTiles))return null;
+  return shipRivalTiles;
+ }
+ function kantoShipRivalTriggerWalk(section,entry,tiles){
+  if(tiles!==shipRivalTiles)return null;
+  return tiles.map(([x,z],i)=>referenceWalkBetween(section,1,entry,{key:'ship-rival-event-'+i,x,z},true,false,true)).filter(p=>p?.length>1).sort((a,b)=>a.length-b.length)[0]||null;
+ }
+ // Original dock return → tree outside Vermilion Gym. The Cut gift is
+ // not proof that the tree has been cleared, or the two-switch puzzle solved.
+ // Source: pret/pokefirered VermilionCity and VermilionCity_Gym map.json.
+ const vermilionGymId='9_6',surgeId='npc:kanto:vermilion-city:gym-leader-lt-surge';
+ function kantoShipGymTree(city,obstacle=root.V5MapNpcCard?.fieldObstacleReference){
+  if(city?.complete_terrain!==true||!Array.isArray(city.markers)||!obstacle)return null;
+  const hits=city.markers.filter(m=>m.key==='object6'),m=hits[0];
+  return hits.length===1&&m.x===19&&m.z===24&&m.type==='object'&&m.script==='unresolved'&&m.graphics===95&&obstacle('Kanto',m)?.move==='Cut'&&coveredOriginalTile(city,19,24)?m:null;
+ }
+ function kantoShipGymTreeWalk(city,dock,tree){
+  if(!billBorderGrid(city,48,40)||dock?.key!=='w1'||dock.x!==23||dock.z!==34||String(dock.target)!==shipExterior||dock.arrival?.[0]!==32||dock.arrival?.[1]!==5||!unconditionalGuideDoor(dock)||tree?.key!=='object6'||tree.x!==19||tree.z!==24)return null;
+  return [[18,24],[20,24],[19,23],[19,25]].filter(([x,z])=>billBorderClear(city,x,z)).map(([x,z],i)=>referenceWalkBetween(city,1,dock,{key:'gym-cut-tree-approach-'+i,x,z},true,false,true)).filter(p=>p?.length>1).sort((a,b)=>a.length-b.length)[0]||null;
+ }
+ async function planKantoShipGym({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,p=targets?.shipReturn;
+  if(region!=='BPRE'||!validRelease(release)||directory?.unit!==1||targets?.kantoShipGym!==true||targets.lookupOnly||targets.hasPrior||targets.prior||g?.region!=='Kanto'||g.area!=='Vermilion City'||g.kind!=='trainers'||g.id!==surgeId||g.section!==vermilionGymId||g.key!=='object0'||g.expected!=='interaction'||g.script!=='unresolved'||p?.region!=='Kanto'||p.area!=='S.S. Anne'||p.kind!=='exits'||p.id!=='handoff:kanto:vermilion-city'||p.section!==shipExterior||p.target!==vermilionId||!matcher||!warpMatcher||directory.names?.[vermilionId]!=='Vermilion City'||directory.names[vermilionGymId]!=='Vermilion City · Gym'||directory.names[shipExterior]!=='S.S. Anne · Exterior'||referenceGroup(directory,vermilionId)?.name!=='Vermilion City'||referenceGroup(directory,vermilionGymId)?.name!=='Vermilion City'||referenceGroup(directory,shipExterior)?.name!=='S.S. Anne'||signal?.aborted)return null;
+  try{
+   const [ship,city,gym]=await Promise.all([shipExterior,vermilionId,vermilionGymId].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if([ship,city,gym].some(s=>s.complete_terrain!==true||!Array.isArray(s.markers))||signal?.aborted)return null;
+   const docks=reciprocalGuideDoors(ship,city,shipExterior,vermilionId,directory,1),door=reciprocalGuideDoors(city,gym,vermilionId,vermilionGymId,directory,1),surge=matcher(g,vermilionGymId,gym.markers);
+   if(!docks||!door||warpMatcher(p.goal,ship.markers)!==docks[0]||warpMatcher(p.reciprocal,city.markers)!==docks[1]||docks[1].key!=='w1'||docks[1].x!==23||docks[1].z!==34||docks[0].key!=='w1'||docks[0].x!==32||docks[0].z!==5||door[0].key!=='w9'||door[0].x!==14||door[0].z!==25||door[1].key!=='w1'||door[1].x!==5||door[1].z!==19||!surge||surge.type!=='object'||surge.x!==5||surge.z!==2||!coveredOriginalTile(gym,5,2))return null;
+   const aperture=gym.markers.filter(m=>m.type==='warp'&&String(m.target)===vermilionId);
+   if(aperture.length!==3||!aperture.every(m=>/^w[0-2]$/.test(m.key)&&m.x===4+Number(m.key[1])&&m.z===19&&m.status==='linked'&&oneTileDoor(m)&&m.arrival?.[0]===14&&m.arrival?.[1]===25&&warpHitBox(m,gym,directory.names,1))||new Set(aperture.map(m=>m.key)).size!==3)return null;
+   return {release,from:vermilionId,to:vermilionGymId,door:portalIdentity(door[0]),back:portalIdentity(door[1]),dock:portalIdentity(docks[1]),sourceLeg:false,destinationLeg:false,partial:true,doorwayApproach:true,shipGymApproach:true};
+  }catch{return null}
+ }
  async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,to=goal?.section;
   if(!matcher||!to||['exits','rooms'].includes(goal.kind)||targets.prior)return null;
@@ -2977,6 +3080,25 @@
      else if(journey?.partial&&(departing||arriving))info.textContent+=' Partial journey: '+(points?'other room’s walking segment unavailable.':'no supported walking segment on this floor.');
     }
    }
+   if(activeGuide&&journey?.shipBoardingReference===true&&id==='1_6'&&chainRoom?.destinationUnverified&&portalValid&&orderedSourceValid){
+    const tiles=kantoShipRivalTriggerProof(s,guideTargets.goal,arrivalPortal,directory,orderedFinal),walk=tiles&&kantoShipRivalTriggerWalk(s,arrivalPortal,tiles);
+    if(tiles){
+     if(walk?.length>1)drawReferencePath(walk,'Original-map reference walk to the rival event row; actual position and event activation unverified');
+     draw('rect',{x:30-x+.1,y:6-z+.1,width:2.8,height:.8,rx:'.12',fill:'#ffdc7540',stroke:'#ffdc75','stroke-width':'2','stroke-dasharray':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original rival event row; current event activation unverified','data-guide-ship-rival-trigger':''});
+     info.textContent='Face Gary before obtaining Cut. '+(walk?.length>1?'Original rival-event approach shown; actual traversal and event activation unverified.':'Original rival-event area shown; exact approach unavailable.')+' His current position is not inferred.';
+    }
+   }
+   if(activeGuide&&journey?.shipGymApproach===true){
+    if(id===vermilionId&&portalValid&&departurePortal){
+     const dock=root.V5MapNpcCard?.guideWarpMarker?.(journey.dock,nativeMarkers),tree=kantoShipGymTree(s),walk=dock&&warpHitBox(dock,s,directory.names,1)&&tree?kantoShipGymTreeWalk(s,dock,tree):null;
+     if(dock&&warpHitBox(dock,s,directory.names,1))draw('circle',{cx:dock.x-x+.5,cy:dock.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original S.S. Anne return doorway; current arrival unverified','data-guide-ship-gym-arrival':''});
+     if(tree)draw('circle',{cx:tree.x-x+.5,cy:tree.z-z+.5,r:'.36',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Cut-tree obstacle; current state unverified','data-guide-ship-gym-tree':''});
+     if(walk?.length>1)drawReferencePath(walk,'Original-map reference walk from the ship dock to the Cut-tree approach; actual arrival, traversal and tree state unverified');
+     info.textContent='Use Cut on the tree blocking the Gym if present, then enter the marked Gym door. '+(walk?.length>1?'Original tree approach shown; actual arrival and access unverified.':'Exact walking approach unavailable.')+' No route through the field gate is inferred.';
+    }else if(id===vermilionGymId&&portalValid&&arrivalPortal){
+     info.textContent='Solve the Gym’s two-switch trash-can puzzle before facing Lt. Surge. Original actor marker shown; no path through the puzzle is inferred.';
+    }
+   }
    if(activeGuide&&journey?.cityGymApproach===true){
     const spec=sinnohGymApproachScope(region,release,directory,guideTargets);
     if(spec&&id===spec.source&&journey.manualLift===true&&sinnohGymSourceProof(spec,s,guideTargets.prior,root.V5MapNpcCard.guideObjectiveMarker)){
@@ -3045,6 +3167,17 @@
     const next=arrival?kantoRoute6SouthWalk(s,arrival,plan.south):null;
     if(next){drawReferencePath(next.walk,'Original-map reference walk toward Vermilion City; actual traversal and border crossing unverified');draw('circle',{cx:next.x-x+.5,cy:39.5-z,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Vermilion south-edge approach; actual crossing unverified','data-guide-route6-south':''});}
     info.textContent='Head south through Route 6 to Vermilion City.'+(next?' Original tunnel exit and south boundary approach shown; actual arrival and crossing unverified.':arrival?' Original tunnel exit shown; exact south walking path unavailable.':' Exact original exit reference unavailable.');
+   }
+   const vermilionCue=activeGuide&&id===vermilionId&&kantoVermilionScope(region,release,directory,guideTargets);
+   if(vermilionCue){
+    guidePresentation(true);const plan=guideTargets.vermilionPlan;
+    const arrival=plan?.release===release&&Number.isInteger(plan.x)&&plan.x>=12&&plan.x<36&&billBorderGrid(s,48,40)&&billBorderClear(s,plan.x,0)?plan:null;
+    if(arrival)draw('circle',{cx:arrival.x-x+.5,cy:.5-z,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 6 north arrival reference; actual position unverified','data-guide-vermilion-arrival':''});
+    const door=arrival&&plan.door&&root.V5MapNpcCard?.guideWarpMarker?.(plan.door,nativeMarkers),tiles=door&&kantoVermilionTicketProof(s,door,directory);
+    const walk=tiles&&kantoVermilionTicketWalk(s,arrival.x,tiles);
+    if(walk?.length>1)drawReferencePath(walk,'Original-map reference walk to the ticket-check area; actual traversal and boarding unverified');
+    if(tiles)draw('rect',{x:22-x+.1,y:33-z+.1,width:1.8,height:.8,rx:'.12',fill:'#ffdc7540',stroke:'#ffdc75','stroke-width':'2','stroke-dasharray':'3 2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original ship ticket check; current access unverified','data-guide-vermilion-ticket':''});
+    info.textContent='Go to the southern docks and show your S.S. Ticket. '+(walk?.length>1?'Original ticket-check approach shown; actual arrival and traversal unverified.':tiles?'Original ticket-check area shown; exact walking path unavailable.':'Exact ticket-check walking reference unavailable.')+' Board only when available; this is not the inter-region ferry.';
    }
    let route5Cue=false;
    if(activeGuide&&(guideTargets?.kantoCeruleanSouth===true||guideTargets?.kantoRoute5Approach===true)&&[billCerulean,route5Id].includes(id)&&kantoRoute5Scope(region,release,directory,guideTargets)){
@@ -3247,7 +3380,7 @@
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(orderedSkip){if(chainRoom?.openingUnavailable){guidePresentation(true);info.textContent=chainRoom.storyMessage;}else info.textContent=chainRoom?'The original reference walk is unavailable on this passage.':'Several passages share this floor. Start at the Guide entrance or use a reviewed staircase.';}
-   else if(arrival&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
+   else if(arrival&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -3300,6 +3433,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

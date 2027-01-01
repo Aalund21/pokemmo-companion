@@ -209,6 +209,7 @@
       "v5-preview/tests/kanto-bill-cerulean.test.cjs",
       "v5-preview/tests/kanto-route5-approach.test.cjs",
       "v5-preview/tests/kanto-route6-departure.test.cjs",
+      "v5-preview/tests/kanto-vermilion-ticket.test.cjs",
       "v5-preview/tests/native-map-landmark-data.test.cjs",
       "v5-preview/tests/map-story-reference-data.test.cjs",
       "v5-preview/tests/map-crossing-reference-data.test.cjs",
