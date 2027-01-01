@@ -200,6 +200,25 @@ function reviewedNacreneRoad(catalog,from,to){
  });if(rows.some(x=>!x))return null;
  const i=names.indexOf(from);return {first:rows[i][1],destination:rows[1-i][1]};
 }
+// Complete, explicitly source-proved Driftveil apertures. Never infer
+// a wider crossing, a different seasonal view, or a Route 6 cave seam.
+const driftveilRoadSpecs=[
+ [['Cold Storage',191,'verified:cold-storage-north',17.5,.5,[15,0,20,1]],['Driftveil City',96,'verified:driftveil-south',17.5,63.5,[15,63,20,64]]],
+ [['Driftveil City',96,'verified:driftveil-west',.5,20.5,[0,20,1,22]],['Route 6',331,'verified:route6-east',63.5,52.5,[63,52,64,54]]]
+];
+function reviewedDriftveilRoad(catalog,from,to){
+ if(catalog?.version!=='v122'||from===to)return null;
+ const pair=driftveilRoadSpecs.flatMap(p=>[p,[p[1],p[0]]]).find(([a,b])=>a[0]===from&&b[0]===to);if(!pair)return null;
+ const find=(s,t)=>{
+  const [name,zone,key,x,y,box]=s,[other,target,back,bx,by]=t,areas=(catalog.areas||[]).filter(a=>a.name===name),area=areas[0];if(areas.length!==1)return null;
+  const views=area.views.filter(v=>v.kind==='native'&&v.zone===zone&&v.matrix==='0'),v=views[0];if(views.length!==1)return null;
+  const matches=area.views.filter(w=>w.kind==='native'&&w.matrix==='0').flatMap(w=>w.markers.filter(m=>m.destination?.name===other&&(m.type==='warp'||m.type==='adjacent'&&m.walkable===true)).map(m=>({v:w,m}))),m=matches[0]?.m;
+  if(matches.length!==1||matches[0].v!==v||v.markers.filter(n=>n.key===key).length!==1||m.key!==key||m.type!=='adjacent'||m.nativeSeam!==true||m.sourceReference!==true||m.driftveilRoad!==true||m.walkable!==true||m.conditional!==false||m.referenceMapOnly||m.oneWay||m.requires?.length||m.x!==x/32||m.y!==y/32||JSON.stringify(m.hitbox)!==JSON.stringify(box.map(n=>n/32))||m.arrivalKey!==back||m.destination.zone!==target||m.destination.matrix!=='0'||JSON.stringify(m.destination.arrival)!==JSON.stringify([bx/32,by/32]))return null;
+  for(let px=box[0]+.5;px<box[2];px++)for(let py=box[1]+.5;py<box[3];py++){const x=px/32,y=py/32;if(v.cells.filter(c=>c.size===1&&x>=c.x&&x<c.x+1&&y>=c.y&&y<c.y+1).length!==1||v.markers.some(n=>n!==m&&['actor','interactable','warp'].includes(n.type)&&x>=n.x-.5/32&&x<n.x+((n.footprint?.[0]||1)-.5)/32&&y>=n.y-.5/32&&y<n.y+((n.footprint?.[1]||1)-.5)/32))return null;}
+  return {area,v,m,i:area.views.indexOf(v)};
+ };
+ const a=find(pair[0],pair[1]),b=find(pair[1],pair[0]);return a&&b?{first:a,destination:b}:null;
+}
 function reviewedGuideDirect(catalog,from,to){
  const warp=reviewedGuideUnitWarp(catalog,from,to);
  if(warp&&(warp.first.v.guideBoundary||warp.destination.v.guideBoundary))return null;
@@ -281,7 +300,9 @@ const wideGateSpecs=[
  [['Driftveil Drawbridge',253,null,'253:0',11.5,12.5,1,7],['Driftveil City',96,'0','96:0',86.5,47.5,1,3]],
  [['Cold Storage',191,'0','191:0',4.5,24.5,1,1],['Cold Storage',192,null,'192:0',7.5,31.5,3,1]],
  [['Cold Storage',192,null,'192:1',5.5,7.5,1,1],['Cold Storage',193,null,'193:0',3.5,17.5,3,1]],
- [['Driftveil City',96,'0','96:9',52.5,16.5,1,1],['Driftveil City',98,null,'98:0',6.5,15.5,3,1]]
+ [['Driftveil City',96,'0','96:9',52.5,16.5,1,1],['Driftveil City',98,null,'98:0',6.5,15.5,3,1]],
+ [['Route 7',337,'0','337:0',11.5,8.5,1,1],['Celestial Tower',338,null,'338:0',15.5,28.5,3,1]],
+ [['Mistralton City',107,'0','107:2',14.5,12.5,1,1],['Mistralton City',108,null,'108:0',14.5,40.5,3,1]]
 ];
 function unovaWideGatePair(catalog,source,sourceZone,destination,destinationZone){
  if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
@@ -299,5 +320,39 @@ function unovaWideGatePair(catalog,source,sourceZone,destination,destinationZone
  };
  const [s,t]=rows[0],a=find(s,t),b=find(t,s);return a&&b?{first:a,destination:b}:null;
 }
-return Object.freeze({unovaWideGatePair,uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
+// Exact original Chargestone Cave unit doors, including the two distinct
+// B1F staircases. A same-room pair is not a verified continuous walk.
+const chargestoneDoors=[
+ [['Chargestone Cave',194,'0','194:0',11.5,19.5],['Chargestone Cave',195,null,'195:0',7.5,60.5]],
+ [['Chargestone Cave',195,null,'195:3',22.5,42.5],['Chargestone Cave',196,null,'196:0',23.5,10.5]],
+ [['Chargestone Cave',196,null,'196:1',61.5,18.5],['Chargestone Cave',195,null,'195:2',66.5,50.5]],
+ [['Chargestone Cave',195,null,'195:1',75.5,5.5],['Mistralton City',107,'0','107:5',39.5,55.5]]
+];
+function reviewedChargestoneDoor(catalog,key){
+ if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
+ const pairs=chargestoneDoors.flatMap(p=>[p,[p[1],p[0]]]).filter(p=>p[0][3]===key);if(pairs.length!==1)return null;
+ const find=(s,t)=>{const [name,zone,matrix,id,x,y]=s,[other,to,tm,back,bx,by]=t;
+  const aa=catalog.areas.filter(a=>a.name===name),area=aa[0];if(aa.length!==1||!Array.isArray(area.views))return null;
+  const vv=area.views.filter(v=>v.zone===zone&&(v.matrix??null)===matrix&&v.kind==='native'),v=vv[0];if(vv.length!==1||!Array.isArray(v.markers)||!Array.isArray(v.cells))return null;
+  const hits=v.markers.filter(m=>m.key===id),m=hits[0];
+  if(hits.length!==1||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.reciprocal===false||m.requires!==undefined&&(!Array.isArray(m.requires)||m.requires.length)||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint??[1,1])!=='[1,1]'||m.arrivalKey!==back||m.destination?.name!==other||m.destination.zone!==to||(m.destination.matrix??null)!==tm||JSON.stringify(m.destination.arrival)!==JSON.stringify([bx/32,by/32]))return null;
+  if(v.cells.filter(c=>c.size===1&&m.x>=c.x&&m.x<c.x+1&&m.y>=c.y&&m.y<c.y+1).length!==1||v.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length!==1)return null;
+  return {area,v,m,i:area.views.indexOf(v)};
+ };
+ const [a,b]=pairs[0],first=find(a,b),destination=find(b,a);return first&&destination?{first,destination}:null;
+}
+// Four known descending stair landmarks. The paired upstairs
+// coordinates are missing from the available original source; preserve
+// the destination floor reference without inventing a landing or path.
+function celestialStairReference(catalog,zone){
+ if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
+ const specs=[[339,17.5,22.5],[340,15.5,8.5],[341,16.5,20.5],[342,21.5,14.5]],s=specs.find(x=>x[0]===zone);if(!s)return null;
+ const aa=catalog.areas.filter(a=>a.name==='Celestial Tower'),area=aa[0];if(aa.length!==1||!Array.isArray(area.views))return null;
+ const vv=area.views.filter(v=>v.zone===zone&&v.matrix==null&&v.kind==='native'),v=vv[0],below=area.views.filter(v=>v.zone===zone-1&&v.matrix==null&&v.kind==='native');
+ if(vv.length!==1||below.length!==1||v.w!==1||v.h!==1||v.cells?.length!==1||v.cells[0].x!==0||v.cells[0].y!==0||v.cells[0].size!==1)return null;
+ const hits=v.markers?.filter(m=>m.key===zone+':0'),m=hits?.[0];
+ if(hits?.length!==1||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.requires?.length||m.x!==s[1]/32||m.y!==s[2]/32||JSON.stringify(m.footprint)!=='[1,3]'||m.destination?.name!==area.name||m.destination.zone!==zone-1||m.destination.matrix!=null||m.destination.arrival!=null||m.arrivalKey!=null||v.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length!==1)return null;
+ return {area,v,m,i:area.views.indexOf(v),below:below[0]};
+}
+return Object.freeze({celestialStairReference,reviewedChargestoneDoor,reviewedDriftveilRoad,unovaWideGatePair,uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
 });

@@ -492,6 +492,38 @@ function route4NimbasaStoryWalks(d,areas){
  }
  return rows;
 }
+// Two complete original Driftveil road apertures. The ordinary candidate
+// seam table intentionally excludes inter-zone roads: use the explicit
+// nativeZoneNavigation directed, reciprocal boundary records instead.
+function driftveilRoadBoundaries(d,areas,regionalViews){
+ const specs=[
+  {names:['Cold Storage','Driftveil City'],zones:[191,96],cells:['0_5_14','0_5_13'],origins:[[5,14],[5,12]],lanes:[15,16,17,18,19],axis:'vertical',keys:['verified:cold-storage-north','verified:driftveil-south'],points:[[17.5/32,.5/32],[17.5/32,63.5/32]],boxes:[[15/32,0,20/32,1/32],[15/32,63/32,20/32,2]]},
+  {names:['Driftveil City','Route 6'],zones:[96,331],cells:['0_5_12','0_4_12'],origins:[[5,12],[3,11]],lanes:[20,21],axis:'horizontal',keys:['verified:driftveil-west','verified:route6-east'],points:[[.5/32,20.5/32],[63.5/32,52.5/32]],boxes:[[0,20/32,1/32,22/32],[63/32,52/32,2,54/32]]}
+ ],out=[];
+ for(const o of specs){
+  const {names,zones,cells,origins,lanes,axis,keys,points,boxes}=o,views=reviewedRoadAperture(d,areas,regionalViews,names,zones,cells,origins,lanes,axis);if(!views)continue;
+  if(views.some((v,i)=>roadEndpointConflicts(v,names[1-i],[keys[i]])||lanes.some(l=>axis==='vertical'?roadEndpointOccupied(v,(l+.5)/32,points[i][1]):roadEndpointOccupied(v,points[i][0],(i?1:0)+(l+.5)/32))))continue;
+  for(const [i,v] of views.entries()){const [x,y]=points[i],m={key:keys[i],type:'adjacent',nativeSeam:true,sourceReference:true,driftveilRoad:true,conditional:false,walkable:true,x,y,label:'Original path to '+names[1-i],arrivalKey:keys[1-i],destination:{name:names[1-i],zone:zones[1-i],matrix:'0',arrival:points[1-i]},hitbox:boxes[i]};installRoadMarkers(v,names[1-i],zones[1-i],[m]);out.push({v,m});}
+ }
+ return out;
+}
+function driftveilRoadWalks(d,roads,areas){
+ const map=new Map(roads.map(r=>[r.m.key,r])),result=[];
+ const add=(ref,key,g)=>{if(!ref||!g)return;const {v,m}=ref,keys=[m.key,key],shadow={...v,markers:v.markers.map(n=>n===g?{...n,referenceMapOnly:false}:n)},walks=referenceWalks(d,shadow,new Set(keys),[keys],new Set(keys)).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}));if(walks.length)result.push({v,walks});};
+ const cold=map.get('verified:cold-storage-north');if(cold){const gate=reviewedGates.unovaWideGatePair({version:'v122',areas:[...areas.values()]},'Cold Storage',191,'Cold Storage',192);if(gate?.first.v===cold.v)add(cold,'191:0',gate.first.m);}
+ const city=map.get('verified:driftveil-south');if(city){const gate=reviewedGates.unovaWideGatePair({version:'v122',areas:[...areas.values()]},'Driftveil City',96,'Driftveil City',98);if(gate?.first.v===city.v)add(city,'96:9',gate.first.m);}
+ return result;
+}
+// The two mapped B1F stair endpoints share an original candidate
+// corridor. No entrance-to-exit walk on 1F or B2F is assumed.
+function chargestoneStoryWalks(d,areas){
+ const catalog={version:'v122',areas:[...areas.values()]},pair=key=>reviewedGates.reviewedChargestoneDoor(catalog,key);
+ const a=pair('195:3'),b=pair('196:1');if(!a||!b||a.destination.v!==b.first.v)return [];
+ const raw=r=>{const m=r.m,v=r.v,n=d.nativeWarps?.records?.[m.key],t=m.arrivalKey?.split(':').map(Number);return n?.zone===v.zone&&t?.length===2&&n.target_zone===t[0]&&n.target_warp===t[1]&&n.reciprocal===true&&!n.conditional&&n.width===1&&n.height===1&&JSON.stringify(n.anchor)===JSON.stringify([Math.floor(m.x)+v.origin[0],Math.floor(m.y)+v.origin[1],Math.floor(m.x%1*32),Math.floor(m.y%1*32)]);};
+ if(![a.first,a.destination,b.first,b.destination].every(raw))return [];
+ const v=a.destination.v,keys=[a.destination.m.key,b.first.m.key],walks=referenceWalks(d,v,new Set(keys),[keys],new Set(keys)).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}));
+ return walks.length===1?[{v,walks}]:[];
+}
 async function readViewer(index){
  const raw=await inflate(index.viewer.data,{maxOutputLength:index.viewer.plainBytes});
  if(raw.length!==index.viewer.plainBytes)throw Error('Viewer length mismatch');
@@ -789,8 +821,9 @@ async function buildCatalog(index){
  for(const row of nacreneWestReference(d,nacreneRoad)){const earlier=storyWalks.find(x=>x.v===row.v);if(earlier)earlier.walks.push(...row.walks);else storyWalks.push(row);}
  storyWalks.push(...pinwheelStoryReference(d,areas,nacreneRoad));pinwheelBridgeReference(d,areas);skyarrowCityGateReference(d,areas);casteliaStoryDoors(d,areas);casteliaNorthReference(d,areas);storyWalks.push(...route4NimbasaStoryWalks(d,areas));
  const route3Boundary=striatonRoute3Boundary(d,areas,regionalViews);storyWalks.push(...striatonRoute3Reference(d,route3Boundary),...route3TwinsReference(d,route3Boundary));
+ const driftveilRoads=driftveilRoadBoundaries(d,areas,regionalViews);storyWalks.push(...driftveilRoadWalks(d,driftveilRoads,areas),...chargestoneStoryWalks(d,areas));
  const ordinary=ordinaryPortalReferences([...areas.values()],d.nativeWarps?.records||{}),extraWalks=[];
- for(const {v,m} of [...(nuvemaNorthArrival(d,areas)||[]),...(route2StriatonBoundary(d,areas,regionalViews)||[]),...(route3Boundary||[]),...(nacreneRoad||[])]){
+ for(const {v,m} of [...(nuvemaNorthArrival(d,areas)||[]),...(route2StriatonBoundary(d,areas,regionalViews)||[]),...(route3Boundary||[]),...(nacreneRoad||[]),...driftveilRoads]){
   const row=ordinary.get(v)||{keys:new Set(),pairs:[]};row.keys.add(m.key);ordinary.set(v,row);
  }
  for(const a of areas.values()){
@@ -836,4 +869,4 @@ async function buildCatalog(index){
  return appendBoundedPortalWalks(catalog,extraWalks);
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={route4NimbasaStoryWalks,buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonRoute3Boundary,striatonRoute3Reference,route3TwinsReference,wellspringStoryDoor,nacreneMuseumReference,nacreneGymReference,nacrenePinwheelBoundary,nacreneWestReference,pinwheelStoryReference,pinwheelBridgeReference,skyarrowCityGateReference,casteliaStoryDoors,casteliaNorthReference,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
+module.exports={driftveilRoadBoundaries,driftveilRoadWalks,route4NimbasaStoryWalks,buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonRoute3Boundary,striatonRoute3Reference,route3TwinsReference,wellspringStoryDoor,nacreneMuseumReference,nacreneGymReference,nacrenePinwheelBoundary,nacreneWestReference,pinwheelStoryReference,pinwheelBridgeReference,skyarrowCityGateReference,casteliaStoryDoors,casteliaNorthReference,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
