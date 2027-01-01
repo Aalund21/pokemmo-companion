@@ -8,7 +8,7 @@ const {markerAnnotation}=require('./beta-map-content-links.cjs');
 // Original mesh-supported *reference* approaches using only existing approved
 // catalog metadata. No live collision, story flags, player position or asset
 // processing. Never infer an edge from geometrically close points.
-function referenceWalks(d,v,portalKeys=new Set(),gatePairs=[]){
+function referenceWalks(d,v,portalKeys=new Set(),gatePairs=[],candidateEndpoints=new Set()){
  if(v?.kind!=='native'||!Array.isArray(v.cells)||!Array.isArray(v.markers)||!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32)return [];
  const markers=[...v.markers,...(v.guideBoundary?[v.guideBoundary]:[])].filter(m=>m.referenceMapOnly!==true&&(m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)||(['warp','boundary'].includes(m.type)||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true)&&portalKeys.has(m.key))&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
  if(markers.length<2||markers.filter(m=>m.type!=='boundary').length>40)return [];
@@ -51,9 +51,13 @@ function referenceWalks(d,v,portalKeys=new Set(),gatePairs=[]){
   const [x,y]=index(m);
   if(!inside(x,y)||[...v.markers,...(v.guideBoundary?[v.guideBoundary]:[])].filter(o=>o.key===m.key).length!==1||markers.filter(o=>o.x===m.x&&o.y===m.y).length!==1)return [];
   if(m.type==='boundary'||m.type==='adjacent'&&m.nativeSeam===true)return graph.has(coord(x,y))?[coord(x,y)]:[];
-  const candidates=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>inside(a,b)&&graph.has(coord(a,b))).map(([a,b])=>coord(a,b));
+  // Only explicitly scoped original story/door pairs may consider several
+  // adjacent clear tiles; this is a reference approach, not a measured spawn.
+  const footprint=candidateEndpoints.has(m.key)&&m.type==='warp'&&Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint[0]===3&&m.footprint[1]===1;
+  const near=footprint?[[x-1,y],[x+3,y],...[0,1,2].flatMap(dx=>[[x+dx,y-1],[x+dx,y+1]])]:[[x-1,y],[x+1,y],[x,y-1],[x,y+1]];
+  const candidates=near.filter(([a,b])=>inside(a,b)&&graph.has(coord(a,b))).map(([a,b])=>coord(a,b));
   const pickup=typeof m.itemRefId==='string'&&typeof m.nativeItemName==='string'&&((m.referenceKind==='item'&&m.type==='actor')||(m.referenceKind==='hidden'&&m.type==='interactable'));
-  return pickup||candidates.length===1?candidates:[];
+  return pickup||candidateEndpoints.has(m.key)||candidates.length===1?candidates:[];
  }
  const endpoints=markers.map(m=>({m,starts:approaches(m)})),walks=[];
  for(let i=0;i<endpoints.length;i++){
@@ -158,6 +162,62 @@ function nuvemaNorthArrival(d,areas){
  const back={key:'verified:route1-south',type:'adjacent',walkable:true,nativeSeam:true,conditional:false,x,y,label:'Path to Nuvema Town',arrivalKey:m.key,destination:{name:a.name,zone:v.zone,matrix:v.matrix,arrival:[m.x,m.y]}};
  m.nativeSeam=true;m.arrivalKey=back.key;m.destination.arrival=[x,y];q.markers.push(back);
  return [{v,m},{v:q,m:back}];
+}
+// Approved v122 nativeZoneNavigation explicitly contains the five
+// reciprocal same-level edges of this one north/south road aperture. The
+// ordinary candidateNavigation seams intentionally omit inter-zone edges.
+// Require the complete aperture, its exact reciprocal boundary records,
+// original model elevations, unambiguous rendered cell ownership and clear
+// endpoint tiles before exposing a candidate map connection.
+function route1AccumulaBoundary(d,areas,regionalViews){
+ const names=['Route 1','Accumula Town'],zones=[317,397],cells=['0_24_21','0_24_20'],origins=[[23,21],[24,20]],columns=[21,22,23,24,25],nav=d.candidateNavigation,native=d.nativeZoneNavigation;
+ const views=names.map((name,i)=>areas.get(name)?.views.filter(v=>v.kind==='native'&&v.zone===zones[i]&&v.label==='Outdoor map'&&v.matrix==='0'&&Array.isArray(v.origin)&&v.origin.join()===origins[i].join())||[]);
+ if(views.some(v=>v.length!==1)||!Array.isArray(native?.seams)||!Array.isArray(native?.edges)||!nav?.cells||!nav.models)return null;
+ const [r,t]=views.map(v=>v[0]);const allZones=names.map(n=>new Set((d.zoneDirectory||[]).filter(z=>z.name===n).map(z=>z.zone)));
+ if(Object.values(d.nativeWarps?.records||{}).some(w=>allZones[0].has(w.zone)&&allZones[1].has(w.target_zone)||allZones[1].has(w.zone)&&allZones[0].has(w.target_zone)))return null;
+ for(const [i,v] of [r,t].entries()){const [m,x,y]=cells[i].split('_'),hits=regionalViews.get([m,x,y].join(','));if(hits?.length!==1||hits[0].v!==v||v.cells.filter(c=>c.size===1&&c.x+v.origin[0]===Number(x)&&c.y+v.origin[1]===Number(y)).length!==1)return null;}
+ const matches=native.seams.filter(s=>Array.isArray(s)&&((s[0]===cells[0]&&s[2]===cells[1])||(s[0]===cells[1]&&s[2]===cells[0])));
+ if(matches.length!==columns.length)return null;
+ const pt=(i,tile)=>{const c=nav.cells[cells[i]],m=nav.models[c?.model],level=m?.points?.[tile];return c?.zone===zones[i]&&c.status==='mesh-supported candidate'&&Number.isFinite(level)?level:null;};
+ const edges=native.edges.filter(e=>e.kind==='boundary'&&((e.source===zones[0]&&e.target===zones[1])||(e.source===zones[1]&&e.target===zones[0])));
+ if(edges.length!==columns.length*2)return null;
+ for(const x of columns){const s=matches.filter(a=>a.length===4&&(a[0]===cells[0]&&a[1]===x&&a[2]===cells[1]&&a[3]===992+x||a[0]===cells[1]&&a[1]===992+x&&a[2]===cells[0]&&a[3]===x));if(s.length!==1||pt(0,x)===null||pt(0,x)!==pt(1,992+x))return null;
+  for(const i of [0,1]){const tile=i?992+x:x,targetTile=i?x:992+x;if(edges.filter(e=>e.source===zones[i]&&e.target===zones[1-i]&&e.cell===cells[i]&&e.tile===tile&&e.dest_cell===cells[1-i]&&e.dest_tile===targetTile&&e.reciprocal===true).length!==1)return null;}
+ }
+ // The middle lane is a deterministic candidate within the verified five
+ // tile aperture, never the player's measured walking or arrival location.
+ const coordinates=[[1+23.5/32,.5/32],[23.5/32,31.5/32]],keys=['verified:route1-north','verified:accumula-south'];
+ const occupied=(v,x,y)=>v.markers.some(m=>{if(!['actor','interactable','warp'].includes(m.type))return false;const [w,h]=m.type==='warp'&&Array.isArray(m.footprint)?m.footprint:[1,1];return x>=m.x-.5/32&&x<m.x+(w-.5)/32&&y>=m.y-.5/32&&y<m.y+(h-.5)/32;});
+ for(const [i,v] of [r,t].entries())if(occupied(v,...coordinates[i])||v.markers.some(m=>m.key===keys[i]||m.destination?.name===names[1-i]&&(m.type==='warp'||m.walkable===true)))return null;
+ const markers=coordinates.map(([x,y],i)=>({key:keys[i],type:'adjacent',nativeSeam:true,sourceReference:true,conditional:false,walkable:true,x,y,label:'Original path to '+names[1-i],arrivalKey:keys[1-i],destination:{name:names[1-i],zone:zones[1-i],matrix:'0',arrival:coordinates[1-i]},hitbox:i?[21/32,31/32,26/32,1]:[1+21/32,0,1+26/32,1/32]}));
+ for(const [i,v] of [r,t].entries()){v.markers=v.markers.filter(m=>!(m.type==='adjacent'&&m.walkable===false&&m.destination?.name===names[1-i]&&m.destination.zone===zones[1-i]));v.markers.push(markers[i]);}
+ return [{v:r,m:markers[0]},{v:t,m:markers[1]}];
+}
+// The only additional approach options are for the exact original Route 1
+// Bianca/Center scene, not a general relaxation of actor or door proof.
+function accumulaStoryReferences(d,areas,boundary){
+ if(!boundary)return [];
+ const [{v:r,m:north},{v:t,m:south}]=boundary,center=areas.get('Accumula Town')?.views.filter(v=>v.kind==='native'&&v.zone===398&&v.matrix==null)||[];
+ if(center.length!==1)return [];
+ const c=center[0],raw=d.nativeWarps?.records||{},a=raw['397:0'],b=raw['398:0'];
+ const nativeDoor=(w,zone,target,targetWarp,anchor,width)=>w?.zone===zone&&w.id===0&&w.target_zone===target&&w.target_warp===targetWarp&&w.reciprocal===true&&!w.conditional&&w.width===width&&w.height===1&&JSON.stringify(w.anchor)===JSON.stringify(anchor);
+ if(!nativeDoor(a,397,398,0,[24,20,28,17],1)||!nativeDoor(b,398,397,0,[0,0,6,19],3))return [];
+ const exact=(v,key,x,y,target,arrival,back,width)=>{const hits=v.markers.filter(m=>m.key===key),m=hits[0];return hits.length===1&&m.type==='warp'&&!m.conditional&&!m.oneWay&&!m.referenceMapOnly&&m.x===x/32&&m.y===y/32&&m.destination?.zone===target&&m.destination.name==='Accumula Town'&&JSON.stringify(m.destination.arrival)===JSON.stringify(arrival.map(n=>n/32))&&m.arrivalKey===back&&(width===1?!m.footprint:JSON.stringify(m.footprint)==='[3,1]')?m:null;};
+ const door=exact(t,'397:0',28.5,17.5,398,[6.5,19.5],'398:0',1),entry=exact(c,'398:0',6.5,19.5,397,[28.5,17.5],'397:0',3);
+ if(!door||!entry||t.markers.filter(m=>m.type==='warp'&&m.destination?.zone===398).length!==1||c.markers.filter(m=>m.type==='warp'&&m.destination?.zone===397).length!==1)return [];
+ const actor=(v,key,script,anchor)=>{const raw=d.nativeEntities?.records?.[key],hits=v.markers.filter(m=>m.key===key),m=hits[0];return raw?.script===script&&raw.kind==='actor'&&JSON.stringify(raw.anchor)===JSON.stringify(anchor)&&hits.length===1&&m.type==='actor'&&m.script===script&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&m.x===anchor[0]-v.origin[0]+(anchor[2]+.5)/32&&m.y===anchor[1]-v.origin[1]+(anchor[3]+.5)/32?m:null;};
+ const bianca=actor(r,'317:actor:4',6,[24,21,22,4]),juniper=actor(c,'398:actor:2',9,[0,0,7,18]),n=actor(t,'397:actor:11',2000,[24,20,17,14]);
+ const outsideRaw=d.nativeEntities?.records?.['397:actor:6'],insideRaw=d.nativeEntities?.records?.['398:actor:2'],outsideHits=t.markers.filter(m=>m.key==='397:actor:6'),outside=outsideHits[0];
+ // In the approved original record the conditional professor-like actor is
+ // immediately in front of the Center. Do not draw through that occupied
+ // tile or infer that she has moved indoors. Keep the exact exterior
+ // landmark distinct from the source-listed indoor introduction.
+ if(outsideHits.length!==1||outside?.type!=='actor'||outside.script!==8||outside.conditional!==true||outside.x!==28.5/32||outside.y!==18.5/32||outsideRaw?.kind!=='actor'||outsideRaw.script!==8||outsideRaw.spawn_flag!==520||outsideRaw.conditional!==true||outsideRaw.frame!=='105:1'||JSON.stringify(outsideRaw.anchor)!=='[24,20,28,18]'||insideRaw?.frame!==outsideRaw.frame||!juniper)return [];
+ door.accumulaStoryDoor=true;entry.accumulaStoryDoor=true;
+ Object.assign(outside,{accumulaDoorLandmark:true,referenceCandidate:true,referenceKind:'interaction',label:'Original professor appearance by Center entrance',referenceEvidence:'Conditional original actor at the Center entrance; current PokeMMO position and scene unverified.'});
+ // Only exact path pairs. Other actor/door approaches remain unchanged.
+ const plans=[{v:r,keys:[north.key],candidate:bianca?[bianca.key]:[],pairs:bianca?[[bianca.key,north.key]]:[]},{v:t,keys:[south.key,door.key],candidate:[door.key,outside.key,...(n?[n.key]:[])],pairs:[[south.key,door.key],[south.key,outside.key],...(n?[[door.key,n.key],[outside.key,n.key]]:[])]},{v:c,keys:[entry.key],candidate:[entry.key,...(juniper?[juniper.key]:[])],pairs:juniper?[[entry.key,juniper.key]]:[]}];
+ return plans.map(o=>({v:o.v,walks:referenceWalks(d,o.v,new Set(o.keys),[],new Set(o.candidate)).filter(w=>o.pairs.some(([a,b])=>w.from===a&&w.to===b||w.from===b&&w.to===a)).map(w=>({...w,candidateApproach:true}))}));
 }
 async function readViewer(index){
  const raw=await inflate(index.viewer.data,{maxOutputLength:index.viewer.plainBytes});
@@ -450,6 +510,7 @@ async function buildCatalog(index){
    gatePortals.get(r.v).add(r.m.key);
   }
  }
+ const route1Boundary=route1AccumulaBoundary(d,areas,regionalViews),storyWalks=accumulaStoryReferences(d,areas,route1Boundary);
  const ordinary=ordinaryPortalReferences([...areas.values()],d.nativeWarps?.records||{}),extraWalks=[];
  for(const {v,m} of nuvemaNorthArrival(d,areas)||[]){
   const row=ordinary.get(v)||{keys:new Set(),pairs:[]};row.keys.add(m.key);ordinary.set(v,row);
@@ -475,6 +536,7 @@ async function buildCatalog(index){
     const supplemental=all.filter(w=>!existing.has(JSON.stringify([w.from,w.to])));
     if(supplemental.length)extraWalks.push({v,walks:supplemental});
    }
+   const story=storyWalks.find(x=>x.v===v);if(story?.walks.length){const existing=new Set((v.referenceWalks||[]).flatMap(w=>[JSON.stringify([w.from,w.to]),JSON.stringify([w.to,w.from])]));const row=extraWalks.find(x=>x.v===v);const newWalks=story.walks.filter(w=>!existing.has(JSON.stringify([w.from,w.to]))&&!row?.walks.some(o=>o.from===w.from&&o.to===w.to||o.from===w.to&&o.to===w.from));if(newWalks.length){if(row)row.walks.unshift(...newWalks);else extraWalks.push({v,walks:newWalks});}}
    delete v.origin;
   }
  }
@@ -496,4 +558,4 @@ async function buildCatalog(index){
  return appendBoundedPortalWalks(catalog,extraWalks);
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,areaFeatureReferences,hiddenHeightAlias};
+module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};

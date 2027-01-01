@@ -2078,6 +2078,22 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   }))return null;
   return ref;
  }
+ function accumulaDoorCandidateWalk(v,from,to,goal,prior){
+  if(catalog.version!=='v122'||v?.zone!==397||v.matrix!=='0'||guideFrom!=='Accumula Town'||guideTargets?.lookupOnly||guideApproach||guideTo||!from||!to)return null;
+  const landmarks=v.markers.filter(m=>m.key==='397:actor:6'&&m.accumulaDoorLandmark===true&&m.type==='actor'&&m.conditional===true&&m.script===8&&m.x===28.5/32&&m.y===18.5/32);if(landmarks.length!==1)return null;
+  const landmark=landmarks[0],door=v.markers.filter(m=>m.key==='397:0'&&m.accumulaStoryDoor===true&&m.type==='warp'&&m.x===28.5/32&&m.y===17.5/32&&m.arrivalKey==='398:0'&&m.destination?.zone===398);
+  if(door.length!==1)return null;
+  const intro=goal?.kind==='npcs'&&goal.id==='interaction:unova:accumula-town:juniper-center-intro'&&goal.section==='398'&&goal.key==='398:actor:2'&&goal.script===9;
+  const fight=(goal?.kind==='trainers'&&goal.id==='npc:unova:accumula-n'||goal?.kind==='npcs'&&goal.id==='interaction:unova:accumula-town:n-first-battle')&&goal.section==='397'&&goal.key==='397:actor:11'&&goal.script===2000;
+  let a,b,label;
+  if(intro&&guideTargets.navigationArrival==='Route 1'&&from.key==='verified:accumula-south'&&from.sourceReference===true&&to===door[0]){
+   a=from;b=landmark;label='Original candidate approach to the professor-like appearance outside the Pokémon Center; actual scene and doorway clearance unverified';
+  }else if(fight&&prior?.kind==='npcs'&&prior.id==='interaction:unova:accumula-town:juniper-center-intro'&&prior.section==='398'&&prior.key==='398:actor:2'&&prior.script===9&&from===door[0]&&to.key==='397:actor:11'&&to.script===2000){
+   a=landmark;b=to;label='Original candidate route from the outside door-side landmark toward N; actual departure tile and current actor position unverified';
+  }else return null;
+  const rows=(v.referenceWalks||[]).filter(w=>w.from===a.key&&w.to===b.key||w.from===b.key&&w.to===a.key);if(rows.length!==1||rows[0].candidateApproach!==true)return null;
+  const ref=gateMeshSegment(v,a,b);return ref?{...ref,label,landmark}:null;
+ }
  function meshGateDeparture(gate,a,v,goal){
   // Do not reuse the source pickup after entering the gate, on another
   // floor, or when the source's original marker is ambiguous.
@@ -2109,7 +2125,8 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    if(m.footprint[0]===1&&m.footprint[1]===1)return true;
    const theater=(source.name==='Musical Theater'&&v.zone===77&&m.key==='77:0'&&destination.name==='Nimbasa City'&&target.zone===62&&m.arrivalKey==='62:6')||
     (source.name==='Nimbasa City'&&v.zone===62&&m.key==='62:6'&&destination.name==='Musical Theater'&&target.zone===77&&m.arrivalKey==='77:0');
-   if(!theater||m.footprint[0]!==3||m.footprint[1]!==1||![m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5))return false;
+   const accumula=source.name==='Accumula Town'&&destination.name==='Accumula Town'&&v.zone===398&&target.zone===397&&m.key==='398:0'&&m.arrivalKey==='397:0'&&m.accumulaStoryDoor===true&&m.x===6.5/32&&m.y===19.5/32&&Array.isArray(m.destination?.arrival)&&m.destination.arrival[0]===28.5/32&&m.destination.arrival[1]===17.5/32;
+   if(!(theater||accumula)||m.footprint[0]!==3||m.footprint[1]!==1||![m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5))return false;
    const covered=i=>v.cells?.some(c=>m.x+i/32>=c.x&&m.x+i/32<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size);
    const overlaps=n=>{
     if(n===m||n.type!=='warp'||![n.x,n.y].every(Number.isFinite))return false;
@@ -2254,12 +2271,14 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(approachRoom?.exit){
    const m=approachRoom.exit,knownStart=approachRoom.entry||approach.from.marker;
    const road=guideApproach&&approachReference(catalog.version,guideFrom,guideApproach,v,m);
-   const walk=road||meshSegment(v,knownStart,m);
+   const candidate=!road&&accumulaDoorCandidateWalk(v,knownStart,m,guideTargets?.goal,guideTargets?.prior);
+   const walk=road||meshSegment(v,knownStart,m)||candidate;
    if(walk)drawReferenceCorridor(walk,road?null:v);
+   if(candidate){const p=el('div','',guideLayer);p.dataset.guideAccumulaDoorLandmark='';p.setAttribute('role','img');p.setAttribute('aria-label','Original conditional professor appearance near the Center entrance');p.style.background='transparent';p.style.border='1.5px solid #8cf5df';p.style.width='10px';p.style.height='10px';p.style.left=candidate.landmark.x/v.w*100+'%';p.style.top=candidate.landmark.y/v.h*100+'%';}
    const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';pin.dataset.guideDoorwayApproach='';
    pin.setAttribute('role','img');pin.setAttribute('aria-label','Next doorway: '+(guideRoom(approachRoom.nextArea,approachRoom.next)||approachRoom.nextArea.name+' · '+approachRoom.next.label)+' · original map reference; current access unverified');
    pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
-   return 'Next doorway: '+(guideRoom(approachRoom.nextArea,approachRoom.next)||approachRoom.nextArea.name+' · '+approachRoom.next.label)+'. Tap the doorway when reached. '+(walk?'Reference walking segment; actual traversal unverified.':'Exact walking segment unavailable.');
+   return 'Next doorway: '+(guideRoom(approachRoom.nextArea,approachRoom.next)||approachRoom.nextArea.name+' · '+approachRoom.next.label)+'. Tap the doorway when reached. '+(candidate?'Original candidate approach to the door-side landmark; actual NPC position and doorway access unverified.':walk?'Reference walking segment; actual traversal unverified.':'Exact walking segment unavailable.');
   }
   const navArrival=navigationArrival(area);
   const arrivalGoal=navArrival?.v===v?guideGoalMarker(area,v):null;
@@ -2317,7 +2336,8 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     else if(!guideTargets.lookupOnly){
      const entry=approachRoom?.entry||(navArrival?.v===v?navArrival.marker:null),fromEntry=meshSegment(v,entry,m);
      if(fromEntry)fromEntry.label='Original-map mesh reference walk from the documented room entrance; exact PokeMMO walking tiles and current position not verified';
-     drawReferenceCorridor(fromEntry||meshReference(area,v,m)||meshGateArrival(area,v,m)||(gym?.basement.view===v&&gym.basement.back&&gym.basement.marker===m?gateMeshSegment(v,gym.basement.back,m):null)||meshEntrance(area,v,m),v);
+     const candidate=!fromEntry&&accumulaDoorCandidateWalk(v,entry,m,guideTargets.goal,guideTargets.prior);
+     drawReferenceCorridor(fromEntry||candidate||meshReference(area,v,m)||meshGateArrival(area,v,m)||(gym?.basement.view===v&&gym.basement.back&&gym.basement.marker===m?gateMeshSegment(v,gym.basement.back,m):null)||meshEntrance(area,v,m),v);
     }
     const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';if(guideTargets.lookupOnly)pin.dataset.wikiLocationPin='';
     pin.setAttribute('role','img');pin.setAttribute('aria-label',guideTargets.lookupOnly?'Selected original-map reference location, current placement unverified':departing?'Next room · original-map doorway, current access unverified':'Next objective · original-map reference location, current placement unverified');
