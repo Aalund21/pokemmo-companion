@@ -1023,6 +1023,19 @@ async function openSelectiveRegion(name,target=null){
   const resolvedGuideTargets=loadedGuideTargets?.goal?.directionalExit?await viewer.resolveGuideDirectionalExit({client,region:viewer.codes[name],release,directory,targets:loadedGuideTargets,signal}):loadedGuideTargets;
   const variantSections=viewer.guideVariantSections(directory,resolvedGuideTargets?.goal);
   let guideTargets=variantSections?{...resolvedGuideTargets,variantSections}:resolvedGuideTargets?.goal?.section&&Object.hasOwn(directory.names,resolvedGuideTargets.goal.section)?resolvedGuideTargets:null;
+  if(guideTargets?.goal?.hoennOpeningBoundary===true&&!guideTargets.lookupOnly){
+   const plan=await viewer.planHoennOpeningBoundary({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});if(plan)guideTargets={...guideTargets,hoennBoundaryPlan:plan};
+  }
+  if(name==='Hoenn'&&guideTargets&&!guideTargets.lookupOnly){
+   const alternatives=await viewer.planHoennHouseVariants({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(alternatives)guideTargets={...guideTargets,hoennVariantJourneys:alternatives,variantSections:Object.keys(alternatives)};
+   const journey=await viewer.planHoennFirstGymDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(journey)guideTargets={...guideTargets,portalJourney:journey};
+   else{
+    const approach=await viewer.planHoennOpeningStoryArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+    if(approach)guideTargets={...guideTargets,...(approach.storyArrival?{hoennStoryArrival:approach}:{portalJourney:approach})};
+   }
+  }
   if(guideTargets?.goal?.kind==='rooms'){
    const room=viewer.guideRoomSection(directory,guideTargets.goal);
    // For a shared scripted battle, a second recorded opponent belongs to
@@ -1033,6 +1046,10 @@ async function openSelectiveRegion(name,target=null){
    if(guideTargets?.goal?.id==='mansion-west-drop'&&!sceneContinued){const approach=await viewer.verifyMansionDropApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});if(approach)guideTargets={...guideTargets,mansionDropApproach:approach};}
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release&&!guideTargets.kantoSilphLobbyLift&&!guideTargets.kantoSilphReturnLift&&!guideTargets.kantoSilphRivalApproach&&!guideTargets.kantoSilphBoardroomDeparture&&!guideTargets.kantoVictoryEntrance&&!guideTargets.kantoVictorySecondApproach&&!guideTargets.kantoVictoryReturnApproach&&!guideTargets.kantoVictoryFinalApproach)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+  if(name==='Hoenn'&&guideTargets&&!guideTargets.lookupOnly){
+   const woods=await viewer.planHoennWoodsStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(woods)guideTargets={...guideTargets,...(woods.storyArrival?{hoennStoryArrival:woods}:{portalJourney:woods})};
+  }
   if(guideTargets?.goal?.id==='secret-key-14'&&guideTargets?.prior?.id==='mansion-basement-stairs'){
    const arrival=await viewer.verifyMansionSecretKeyArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});if(arrival)guideTargets={...guideTargets,mansionSecretKeyArrival:arrival};
   }
@@ -1297,10 +1314,10 @@ async function openSelectiveRegion(name,target=null){
   }else if(guideTargets?.kantoLabDeparture){
    const portalJourney=await viewer.planKantoLabDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
-  }else if(!guideTargets?.lookupOnly&&!guideTargets?.kantoLabRival&&guideTargets?.prior&&!guideTargets.priorDropArrival&&guideTargets.goal.kind!=='rooms'&&!variantSections){
+  }else if(!guideTargets?.lookupOnly&&!guideTargets?.kantoLabRival&&guideTargets?.prior&&!guideTargets.priorDropArrival&&guideTargets.goal.kind!=='rooms'&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.hoennVariantJourneys){
    const portalJourney=await viewer.planGuidePortalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
-  }else if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&guideTargets.goal.kind!=='exits'&&guideTargets.goal.kind!=='rooms'&&!variantSections){
+  }else if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&guideTargets.goal.kind!=='exits'&&guideTargets.goal.kind!=='rooms'&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.hoennStoryArrival&&!guideTargets.hoennVariantJourneys){
    const arrivalJourney=guideTargets.arrival?await viewer.planGuideArrivalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal}):null;
    if(arrivalJourney)guideTargets={...guideTargets,...((arrivalJourney.johtoFalknerApproach||arrivalJourney.johtoBugsyApproach||arrivalJourney.johtoIlexPuzzle||arrivalJourney.johtoMortyApproach)?{portalJourney:arrivalJourney}:{arrivalJourney})};
    else if(!guideTargets.navigationArrival&&(!guideTargets.hasPrior||guideTargets.leagueEntry)){
@@ -1312,7 +1329,7 @@ async function openSelectiveRegion(name,target=null){
    const portalJourney=await viewer.planRegionalNavigationArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
-  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!guideTargets.kantoBillDeparture&&!guideTargets.kantoBillReturn&&!guideTargets.kantoBillCerulean&&!guideTargets.kantoCeruleanSouth&&!guideTargets.kantoRoute5Approach&&!guideTargets.kantoRoute6Departure&&!guideTargets.kantoVermilionTicket&&!guideTargets.kantoShipGym&&!guideTargets.kantoSurgeDeparture&&!guideTargets.kantoRoute6North&&!guideTargets.kantoRoute5North&&!guideTargets.kantoCeruleanEast&&!guideTargets.kantoRoute9Cut&&!guideTargets.kantoRoute10North&&!guideTargets.kantoRoute10South&&!guideTargets.kantoLavenderWest&&!guideTargets.kantoRoute8West&&!guideTargets.kantoRoute7Departure&&!guideTargets.kantoCeladonCorner&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
+  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!guideTargets.kantoBillDeparture&&!guideTargets.kantoBillReturn&&!guideTargets.kantoBillCerulean&&!guideTargets.kantoCeruleanSouth&&!guideTargets.kantoRoute5Approach&&!guideTargets.kantoRoute6Departure&&!guideTargets.kantoVermilionTicket&&!guideTargets.kantoShipGym&&!guideTargets.kantoSurgeDeparture&&!guideTargets.kantoRoute6North&&!guideTargets.kantoRoute5North&&!guideTargets.kantoCeruleanEast&&!guideTargets.kantoRoute9Cut&&!guideTargets.kantoRoute10North&&!guideTargets.kantoRoute10South&&!guideTargets.kantoLavenderWest&&!guideTargets.kantoRoute8West&&!guideTargets.kantoRoute7Departure&&!guideTargets.kantoCeladonCorner&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.hoennVariantJourneys&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
    const portalJourney=await viewer.planGuideDoorwayApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
@@ -1322,6 +1339,7 @@ async function openSelectiveRegion(name,target=null){
   }
   if(!live()||signal.aborted)return;
   if(guideTargets?.lookupOnly&&variantSections){target={name:target?.name||guideTargets.goal.area,chooseSection:true};}
+  else if(guideTargets?.hoennVariantJourneys){const ids=Object.keys(guideTargets.hoennVariantJourneys),id=ids.includes(target?.id)&&target.release===release?target.id:ids[0];target={name:directory.names[id],id,release};}
   else if(guideTargets){const id=variantSections?(variantSections.includes(target?.id)&&target.release===release?target.id:variantSections[0]):guideTargets.kantoBillCerulean&&directory.names['3_3']==='Cerulean City'?'3_3':guideTargets.portalJourney?.from||guideTargets.priorDepartureOrigin?.section||guideTargets.goal.section;target={name:directory.names[id],id,release};}
   selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
   selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,guideTargets,onBack:openHosted,onLegacy:()=>showPrivateRegion(name,originalLookupTarget||target),onStatus:message=>{if(sequence===next)status.textContent=message}});

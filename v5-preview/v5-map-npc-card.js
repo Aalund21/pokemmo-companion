@@ -1469,7 +1469,9 @@ function guideObjectiveDescriptor(ref,raw){
   return gifts.length===1&&gifts[0].name===r.appearanceGiftName&&gifts[0].kind==='gift'&&!gifts[0].identityUnknown&&!gifts[0].stageUnresolved&&npcs.length===1&&role.name===r.appearanceName&&role.kind==='Gift / reward reference'&&role.itemIds?.length===1&&role.itemIds[0]===r.appearanceGiftId&&link?.kind==='interaction'&&link.script===r.appearanceScript&&link.name===r.appearanceName&&link.giftNpcAliasId===r.appearanceNpcId&&link.giftNpcAliasSource===role.source&&link.giftIds?.length===1&&link.giftIds[0]===r.appearanceGiftId?r:null;
  }
  if(kind==='exits'){
-  const exit=guideCrossingRefs[ref.routeId+'|'+id];
+  const boundary=crossingReferenceData.hoennOpeningBoundaryRefs?.[ref.routeId+'|'+id];
+  if(boundary)return ref.region==='Hoenn'&&ref.area===boundary.area&&ref.requestedArea===ref.area?{kind:'boundary-reference',id,region:ref.region,area:ref.area,routeId:ref.routeId,section:boundary.section,target:boundary.target,exitName:boundary.exitName,referenceMapOnly:true,hoennOpeningBoundary:true}:null;
+ const exit=guideCrossingRefs[ref.routeId+'|'+id];
   return exit&&exit.area===ref.area&&exit.region===ref.region?{...exit,kind,id,key:exit.goal.key,expected:'warp'}:null;
  }
  if(kind==='items'&&(!Array.isArray(ref.collectibles)||!Array.isArray(ref.gifts))||ref.mapObjectiveItemLinks!==undefined&&!Array.isArray(ref.mapObjectiveItemLinks))return null;
@@ -1549,7 +1551,7 @@ function chargestoneBattleReference(d){
 }
 function guideObjectiveMarker(descriptor,section,markers){
  if(chargestoneBattleReference(descriptor))return null;
- if(!descriptor||descriptor.kind==='rooms'||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
+ if(!descriptor||descriptor.kind==='rooms'||descriptor.kind==='boundary-reference'||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
  if(descriptor.expected==='unova-story-landmark')return unovaStoryLandmark(descriptor,section,markers);
  if(descriptor.kind==='exits'){const m=guideWarpMarker(descriptor.goal,markers);return m&&descriptor.referenceMapOnly===true?{...m,referenceMapOnly:true}:m;}
  if(descriptor.variantMembers){

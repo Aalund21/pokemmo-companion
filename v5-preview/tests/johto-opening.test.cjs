@@ -276,3 +276,33 @@ test('Rocket disguise uses exact northern underground door; Petrel’s basement 
  const finale=await go(out,wing);assert.deepEqual(finale.rooms.map(r=>r.section),['190']);assert.equal(finale.rooms[0].exit,null);assert.match(finale.rooms[0].storyMessage,/elevator.*dynamic/);
  f.sections['118'].markers.find(m=>m.key==='w6').target_warp=6;const stale=await door(disguise,'Goldenrod City');assert.deepEqual(stale.rooms.map(r=>r.section),['76','118']);assert.equal(stale.rooms[1].exit,null);
 });
+
+test('Dragon’s Den return and Kimono-to-Bellchime route preserve exact original portals and stop at unverified reverse tower puzzle',{skip:!process.env.JOHTO_OPENING_METADATA},async()=>{
+ const f=sourceFixture(process.env.JOHTO_OPENING_METADATA),R=require('./regional-room-appearance-fixtures.cjs'),q=(area,kind,id)=>{const r=R.read(area,'Johto');return Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,kind,id]))};
+ const opts={...f,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,roomMatcher:Q.guideRoomMatch},door=(goal,nav=null)=>V.planGuideDoorwayApproach({...opts,targets:{goal,prior:null,hasPrior:false,exitRelease:f.release,navigationArrival:nav}}),go=(goal,prior)=>V.planGuidePortalConnection({...opts,targets:{goal,prior,hasPrior:true,exitRelease:f.release}});
+ const rising=q("Dragon's Den",'rooms','johto-rising-badge'),den=q("Dragon's Den",'exits','handoff:johto:blackthorn-city'),kimono=q('Ecruteak City','trainers','npc:johto:ecruteak-city:kimono-girl-zuki'),bell=q('Ecruteak City','items','bell'),trail=q('Ecruteak City','exits','handoff:johto:bellchime-trail'),tower=q('Bellchime Trail','exits','handoff:johto:bell-tower'),back=q('Bellchime Trail','exits','handoff:johto:ecruteak-city'),roof=q('Bell Tower','rooms','ho-oh-roof-scene'),out=q('Bell Tower','exits','handoff:johto:bellchime-trail');
+ const a=await go(den,rising);assert.deepEqual(a.rooms.map(r=>r.section),['288','253','125','89']);assert.deepEqual(a.rooms.map(r=>r.walkSupported),[false,false,true,false]);
+ const b=await V.planGuideEntranceConnection({...opts,targets:{goal:kimono,hasPrior:false}});assert.deepEqual(b.rooms.map(r=>r.section),['78','86']);assert.equal(b.rooms[1].storyDestinationMarker.key,'o10');assert.equal(b.rooms[1].walkSupported,false);
+ assert.equal(await door(trail),null);const c=await go(trail,bell);assert.deepEqual(c.rooms.map(r=>r.section),['86','78','83','216','6']);assert.equal(c.rooms.some(r=>r.walkSupported),false);
+ const d=await door(tower,'Ecruteak City');assert.deepEqual(d.rooms.map(r=>r.section),['6','111']);assert.equal(d.rooms[0].entry.key,'w0');
+ const e=await go(out,roof);assert.deepEqual(e.rooms.map(r=>r.section),['340','341']);assert.equal(e.rooms[0].exit.key,'w0');assert.equal(e.rooms[1].exit,null);assert.equal(e.rooms.some(r=>r.walkSupported),false);
+ const g=await door(back,'Bell Tower');assert.deepEqual(g.rooms.map(r=>r.section),['6','216','83','78']);assert.equal(g.rooms[0].entry.key,'w2');
+ f.sections['83'].markers.find(m=>m.key==='w1').target_warp=9;const stale=await go(trail,bell);assert.deepEqual(stale.rooms.map(r=>r.section),['86','78','83']);assert.equal(stale.rooms[2].exit,null);
+});
+
+test('Rocket password-to-Petrel route stops at ambiguous NW stairs, while post-Petrel uses three indexed repeat-floor stairs to Ariana',{skip:!process.env.JOHTO_OPENING_METADATA},async()=>{
+ const f=sourceFixture(process.env.JOHTO_OPENING_METADATA),R=require('./regional-room-appearance-fixtures.cjs'),ref=R.read('Team Rocket HQ','Johto'),q=(kind,id)=>Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,kind,id]));
+ const password=q('npcs','interaction:johto:team-rocket-hq:password-grunts'),petrel=q('trainers','npc:johto:team-rocket-hq:b3f-executive-petrel'),ariana=q('rooms','hq-ariana-scene');
+ const opts={...f,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,roomMatcher:Q.guideRoomMatch,groupMatcher:Q.guideRegionalSceneGroupMarkers},go=(goal,prior)=>V.planGuidePortalConnection({...opts,targets:{goal,prior,hasPrior:true}});
+ const a=await go(petrel,password);assert.deepEqual(a.rooms.map(r=>r.section),['249','248']);assert.equal(a.rooms[0].exit.key,'w0');assert.equal(a.rooms[1].exit,null);
+ const b=await go(ariana,petrel);assert.deepEqual(b.rooms.map(r=>r.section),['249','248','249','248']);assert.deepEqual(b.rooms.slice(0,-1).map(r=>r.exit.key),['w2','w4','w0']);assert.equal(b.rooms.some(r=>r.walkSupported),false);
+ for(let i=1;i<b.rooms.length;i++){const r=b.rooms[i],prev=b.rooms[i-1],source=f.sections[prev.section].markers.find(m=>m.key===prev.exit.key);assert.equal(V.guideJourneyRoom(b,r.section,{from:prev.section,marker:source},false,Q.guideWarpMarker),r)}
+ f.sections['248'].markers.find(m=>m.key==='w4').target_warp=0;const stale=await go(ariana,petrel);assert.deepEqual(stale.rooms.map(r=>r.section),['249','248']);assert.equal(stale.rooms[1].exit,null);
+});
+
+test('southbound Route 46 to Route 29 gatehouse preserves original reciprocal doors without inventing ledge movement',{skip:!process.env.JOHTO_OPENING_METADATA},async()=>{
+ const f=sourceFixture(process.env.JOHTO_OPENING_METADATA),R=require('./regional-room-appearance-fixtures.cjs'),ref=R.read('Route 46','Johto'),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'exits','handoff:johto:route-29']));
+ const opts={...f,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,targets:{goal,hasPrior:false,exitRelease:f.release}};
+ const plan=await V.planGuideDoorwayApproach(opts);assert.deepEqual(plan.rooms.map(r=>r.section),['48','134','33']);assert.equal(plan.rooms[0].walkSupported,false);assert.equal(plan.rooms[1].walkSupported,true);assert.equal(plan.rooms[2].entry.key,'w0');
+ f.sections['134'].markers.find(m=>m.key==='w1').target_warp=3;const stale=await V.planGuideDoorwayApproach(opts);assert.deepEqual(stale.rooms.map(r=>r.section),['48']);assert.equal(stale.rooms[0].exit,null);
+});
