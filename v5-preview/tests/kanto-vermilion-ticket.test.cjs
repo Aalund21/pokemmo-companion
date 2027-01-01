@@ -194,3 +194,54 @@ test('completed poster retains Game Corner and exact four original Hideout stair
  const plan=await V.planKantoHideoutPoster(f);a.ok(plan?.initialWalk);a.deepEqual(plan.rooms.map(x=>[x.section,x.walkSupported]),[['10_14',false],['1_42',true],['1_43',true],['1_44',false],['1_45',false]]);
  f.sections['1_44'].markers[1].arrival[0]=10;const prefix=await V.planKantoHideoutPoster(f);a.ok(prefix.blockedNext);a.deepEqual(prefix.rooms.map(x=>x.section),['10_14','1_42','1_43','1_44']);a.equal(prefix.rooms.at(-1).exit,undefined);f.sections['1_44'].markers[1].arrival[0]=11;f.sections['1_42'].markers[0].arrival[0]=14;const first=await V.planKantoHideoutPoster(f);a.ok(first.blockedNext);a.equal(first.to,'10_14');a.equal(first.initialWalk,false);f.targets.hasPrior=false;a.equal(await V.planKantoHideoutPoster(f),null);
 });
+
+test('Lift Key return keeps original B4F northwest stair and reverse prefix separate from dynamic elevator',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ const boss=L.regionalMarkerAnnotation('BPRE','1_45',L.regionalActorRecords.find(r=>r.section==='1_45'&&r.trainerId==='npc:kanto:rocket-game-corner:boss-giovanni-14')),ball={type:'object',key:'object3',x:3,z:2,script:'unresolved',graphics:92};
+ for(const [id,w,h,n] of [['1_43',32,22,2],['1_44',22,27,3],['1_45',24,26,4]]){f.directory.names[id]='Rocket Hideout · B'+n+'F';f.sections[id]=room(w,h)}
+ f.directory.names['1_46']='Rocket Hideout · Elevator';f.directory.groups['Rocket Hideout']=['1_43','1_44','1_45','1_46'];f.sections['1_45'].markers.push(ball,boss);
+ for(const [from,k,x,z,to,b,u,v] of [['1_43','w0',21,2,'1_44','w0',18,2],['1_44','w1',15,18,'1_45','w0',11,15]]){f.sections[from].markers.push(portal(k,x,z,to,[u,v]));f.sections[to].markers.push(portal(b,u,v,from,[x,z]))}
+ f.sections['1_43'].markers.push(portal('w3',28,16,'1_46',[2,5]),portal('w4',29,16,'1_46',[2,5]));
+ const r=R.read('Rocket Game Corner','Kanto'),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'trainers','npc:kanto:rocket-game-corner:boss-giovanni-14'])),prior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'rooms','hideout-lift-key-scene']));
+ f.targets={goal,prior,hasPrior:true,kantoHideoutLiftReturn:true};f.matcher=Q.guideObjectiveMarker;f.roomMatcher=Q.guideRoomMatch;f.appearanceMatcher=Q.guideRoomAppearance;
+ const plan=await V.planKantoHideoutLiftReturn(f);a.ok(plan?.initialWalk);a.deepEqual(plan.rooms.map(x=>[x.section,x.walkSupported]),[['1_45',false],['1_44',false],['1_43',false]]);a.deepEqual(plan.liftDoorKeys,['w3','w4']);a.equal(plan.rooms.at(-1).exit,undefined);
+ const proof=V.kantoHideoutLiftReturnProof('BPRE',f.release,f.directory,f.targets,f.sections['1_45'],Q.guideObjectiveMarker,Q.guideRoomMatch,Q.guideRoomAppearance);a.deepEqual(V.kantoHideoutKeyReturnWalk(f.sections['1_45'],proof,f.sections['1_45'].markers[2])[0],[3.5,3.5]);
+ f.sections['1_43'].markers[2].arrival[0]=1;a.deepEqual((await V.planKantoHideoutLiftReturn(f)).liftDoorKeys,[]);
+ f.sections['1_43'].markers[0].arrival[0]=17;const prefix=await V.planKantoHideoutLiftReturn(f);a.ok(prefix.blockedNext);a.equal(prefix.to,'1_44');a.deepEqual(prefix.liftDoorKeys,[]);
+ f.targets.hasPrior=false;a.equal(await V.planKantoHideoutLiftReturn(f),null);
+});
+
+test('Hideout elevator floor preview requires exact selected entry, controls and manual B4F choice',()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,cells:[{x:0,z:0,w,h}],markers});
+ f.directory.names['1_45']='Rocket Hideout · B4F';f.directory.names['1_46']='Rocket Hideout · Elevator';f.directory.groups['Rocket Hideout']=['1_45','1_46'];
+ const control={type:'background',key:'background0',x:0,z:2,kind:0,script:'unresolved',role:'Background interaction — role unverified'};
+ const car=room(5,7,[control,{type:'warp',key:'w0',x:1,z:5,status:'unresolved'},{type:'warp',key:'w1',x:2,z:5,status:'unresolved'}]),landing=room(24,26,[portal('w1',20,23,'1_46',[2,5]),portal('w2',21,23,'1_46',[2,5])]);
+ const journey={kantoHideoutLiftReturn:true,liftDoorKeys:['w3','w4']},entry={from:'1_43',marker:portal('w3',28,16,'1_46',[2,5])};
+ a.equal(V.kantoHideoutLiftControl(car,f.directory,journey,entry,Q.nativeServiceReference),control);
+ a.equal(V.kantoHideoutLiftControl(car,f.directory,journey,null,Q.nativeServiceReference),null);entry.marker.x=29;a.equal(V.kantoHideoutLiftControl(car,f.directory,journey,entry,Q.nativeServiceReference),null);
+ car.markers[1].status='linked';entry.marker.x=28;a.equal(V.kantoHideoutLiftControl(car,f.directory,journey,entry,Q.nativeServiceReference),null);
+ a.equal(V.kantoHideoutLiftLanding(landing,f.directory,journey,null),null);a.equal(V.kantoHideoutLiftLanding(landing,f.directory,journey,{from:'1_46',hideoutFloorSelection:'B2F'}),null);a.equal(V.kantoHideoutLiftLanding(landing,f.directory,journey,{from:'1_46',hideoutFloorSelection:'B4F'}),landing.markers[0]);
+ landing.markers[1].arrival[0]=1;a.equal(V.kantoHideoutLiftLanding(landing,f.directory,journey,{from:'1_46',hideoutFloorSelection:'B4F'}),null);
+});
+
+test('Hideout door guard route stays south until explicit review; never modifies original barrier',()=>{
+ const f=fixture(),r=R.read('Rocket Game Corner','Kanto'),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'trainers','npc:kanto:rocket-game-corner:boss-giovanni-14'])),targets={goal,kantoHideoutLiftReturn:true,hasPrior:true};
+ const records=L.regionalActorRecords.filter(r=>r.section==='1_45'&&['object0','object4','object5'].includes(r.key)),markers=records.map(r=>L.regionalMarkerAnnotation('BPRE','1_45',r)),landing=portal('w1',20,23,'1_46',[2,5]);
+ const section={bounds:[0,0,24,26],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(24*26,3).toString('base64'),cells:[{x:0,z:0,w:24,h:26}],markers:[...markers,landing,portal('w2',21,23,'1_46',[2,5])]};
+ const proof=V.kantoHideoutGuardProof(section,targets,Q.guideObjectiveMarker);a.ok(proof);const approach=V.kantoHideoutGuardApproach(section,proof,landing);a.ok(approach);a.deepEqual(approach.walk[0],[20.5,22.5]);a.ok(approach.walk.every(p=>p[1]>=15.5));
+ const before=section.walkGrid,after=V.kantoHideoutAfterGuardsWalk(section,proof);a.ok(after);a.deepEqual(after.walk.at(-1),[19.5,5.5]);a.ok(after.walk.some(p=>(p[0]===17.5||p[0]===18.5)&&p[1]===12.5));a.equal(section.walkGrid,before);
+ const grid=Buffer.from(before,'base64');for(const x of [17,18])for(const z of [12,13])grid[z*24+x]=0;section.walkGrid=grid.toString('base64');a.equal(V.kantoHideoutAfterGuardsWalk(section,proof),null);a.ok(V.kantoHideoutGuardApproach(section,proof,landing));
+ section.markers.push({...proof.guards[0]});a.equal(V.kantoHideoutGuardProof(section,targets,Q.guideObjectiveMarker),null);
+});
+
+test('Silph Scope distinct post-Giovanni mark retains original same adjacent turn only with clear tile',()=>{
+ const f=fixture(),r=R.read('Rocket Game Corner','Kanto'),goal=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'rooms','hideout-scope'])),prior=Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'trainers','npc:kanto:rocket-game-corner:boss-giovanni-14']));
+ f.directory.names['1_45']='Rocket Hideout · B4F';f.directory.groups['Rocket Hideout']=['1_45'];
+ const boss=L.regionalMarkerAnnotation('BPRE','1_45',L.regionalActorRecords.find(r=>r.section==='1_45'&&r.trainerId==='npc:kanto:rocket-game-corner:boss-giovanni-14')),scope={type:'object',key:'object1',x:20,z:5,graphics:92,script:'unresolved'};
+ const section={bounds:[0,0,24,26],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(24*26,3).toString('base64'),cells:[{x:0,z:0,w:24,h:26}],markers:[boss,scope]};
+ const targets={goal,prior,kantoHideoutScope:true,hasPrior:true},proof=()=>V.kantoHideoutScopeProof('BPRE',f.release,f.directory,targets,section,Q.guideObjectiveMarker,Q.guideRoomMatch,Q.guideRoomAppearance);
+ a.equal(proof()?.scope,scope);a.equal(proof()?.turn,true);
+ section.markers.push({type:'object',key:'other',x:19,z:5});a.equal(proof()?.turn,false);section.markers.pop();
+ const grid=Buffer.from(section.walkGrid,'base64');grid[5*24+19]=0;section.walkGrid=grid.toString('base64');a.equal(proof()?.turn,false);
+ targets.hasPrior=false;a.equal(proof(),null);targets.hasPrior=true;section.markers.push({...scope});a.equal(proof(),null);
+});

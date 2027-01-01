@@ -20,7 +20,15 @@ function fixture(blocked=false){
  f.sections['10_14'].markers.push(L.regionalMarkerAnnotation('BPRE','10_14',L.regionalActorRecords.find(r=>r.section==='10_14'&&r.npcId==='interaction:kanto:celadon-city:game-corner-poster')));
  for(const [id,w,h,n] of [['1_42',28,34,1],['1_43',32,22,2],['1_44',22,27,3],['1_45',24,26,4]]){f.directory.names[id]='Rocket Hideout · B'+n+'F';f.sections[id]=room(w,h)}
  f.directory.groups['Rocket Hideout']=['1_42','1_43','1_44','1_45'];
+ f.directory.names['1_46']='Rocket Hideout · Elevator';f.directory.groups['Rocket Hideout'].push('1_46');f.sections['1_46']=room(5,7);
+ f.sections['1_46'].markers.push({type:'background',key:'background0',x:0,z:2,kind:0,script:'unresolved',role:'Background interaction — role unverified'},{type:'warp',key:'w0',x:1,z:5,status:'unresolved'},{type:'warp',key:'w1',x:2,z:5,status:'unresolved'});
+ f.sections['1_45'].markers.push(portal('w1',20,23,'1_46',[2,5]),portal('w2',21,23,'1_46',[2,5]));
+
+ f.sections['1_45'].markers.push(L.regionalMarkerAnnotation('BPRE','1_45',L.regionalActorRecords.find(r=>r.section==='1_45'&&r.trainerId==='npc:kanto:rocket-game-corner:boss-giovanni-14')),{type:'object',key:'object3',x:3,z:2,script:'unresolved',graphics:92},{type:'object',key:'object1',x:20,z:5,script:'unresolved',graphics:92});
+ for(const key of ['object4','object5'])f.sections['1_45'].markers.push(L.regionalMarkerAnnotation('BPRE','1_45',L.regionalActorRecords.find(r=>r.section==='1_45'&&r.key===key)));
+
  for(const [from,k,x,z,to,b,u,v] of [['10_14','w3',15,2,'1_42','w0',12,2],['1_42','w1',17,2,'1_43','w1',28,2],['1_43','w0',21,2,'1_44','w0',18,2],['1_44','w1',15,18,'1_45','w0',11,15]]){f.sections[from].markers.push(portal(k,x,z,to,[u,v]));f.sections[to].markers.push(portal(b,u,v,from,[x,z]))}
+ f.sections['1_43'].markers.push(portal('w3',28,16,'1_46',[2,5]),portal('w4',29,16,'1_46',[2,5]));
 
  f.sections['3_26'].markers.push(portal('w0',13,4,'1_35',[6,8]));f.sections['1_35'].markers.push(portal('w1',6,8,'3_26',[13,4]));
  for(const [from,to,l,r] of [['1_35','1_34',['w3',7,4],['w0',76,3]],['1_34','1_33',['w1',3,4],['w3',7,4]],['1_33','3_25',['w1',6,8],['w0',7,14]]]){f.sections[from].markers.push(portal(...l,to,r.slice(1)));f.sections[to].markers.push(portal(...r,from,l.slice(1)));}
@@ -180,6 +188,15 @@ try{for(const width of [390,1280]){
   await m.getByRole('button',{name:'Open Rocket Hideout · B2F',exact:true}).click();await m.getByText(/Take the marked stairs down to Rocket Hideout · B3F. Original staircase approach shown/).waitFor();a.equal(await path(m).count(),1);
   await m.getByRole('button',{name:'Open Rocket Hideout · B3F',exact:true}).click();await m.getByText(/Follow the documented spinner puzzle to the marked B4F staircase/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
   await m.getByRole('button',{name:'Open Rocket Hideout · B4F',exact:true}).click();await m.getByText(/The original key ball appears on B4F after the battle; published PokeMMO floor references differ/).waitFor();a.equal(await m.locator('select:has(option[value="1_45"]):visible').inputValue(),'1_45');a.equal(await path(m).count(),0);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Boss Giovanni/).waitFor();
+  await m.getByText(/Return via the marked stairs to B3F. Original B4F approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await pin(m).count(),1);
+  await m.getByRole('button',{name:'Open Rocket Hideout · B3F',exact:true}).click();await m.getByText(/Retrace the spinner puzzle to the marked B2F staircase/).waitFor();a.equal(await path(m).count(),0);
+  await m.getByRole('button',{name:'Open Rocket Hideout · B2F',exact:true}).click();await m.getByText(/Follow the written spinner instructions to the marked lift doors/).waitFor();a.equal(await path(m).count(),0);a.equal(await m.locator('[data-guide-hideout-lift-door]').count(),2);
+  await m.getByRole('button',{name:'Open Rocket Hideout · Elevator',exact:true}).first().click();await m.getByText(/Use the marked floor selector in-game, choose B4F/).waitFor();a.equal(await m.locator('[data-guide-hideout-lift-control]').count(),1);a.equal(await path(m).count(),0);
+  await m.getByRole('button',{name:'Preview B4F landing',exact:true}).click();await m.getByText(/B4F elevator landing preview. Defeat both marked original door guards/).waitFor();a.equal(await m.locator('[data-guide-hideout-lift-landing]').count(),1);a.equal(await m.locator('[data-guide-hideout-guard]').count(),2);a.equal(await m.locator('[data-guide-hideout-boss]').count(),0);a.equal(await pin(m).count(),0);a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Both guards defeated · preview Giovanni',exact:true}).click();await m.getByText(/After both guards are defeated and the barrier is open, approach Giovanni/).waitFor();a.equal(await m.locator('[data-guide-hideout-boss]').count(),1);a.equal(await path(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Silph Scope/).waitFor();
+  await m.getByText(/Collect the Silph Scope. If you fought Giovanni from the original square directly south of him, turn east/).waitFor();a.equal(await m.locator('[data-guide-hideout-scope][data-guide-same-interaction]').count(),1);a.equal(await path(m).count(),0);
   f=fixture(false);f.sections['1_44'].markers.find(m=>m.key==='w1').arrival[0]=10;
   const partialHideoutURL=new URL('/unova-local-review.html',origin);partialHideoutURL.search=hideoutQuery;
   await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,partialHideoutURL.href);const partialHideout=page.frameLocator('iframe');
