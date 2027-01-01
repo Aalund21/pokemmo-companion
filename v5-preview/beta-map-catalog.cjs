@@ -201,6 +201,36 @@ function route1AccumulaBoundary(d,areas,regionalViews){
  for(const [i,v] of views.entries())installRoadMarkers(v,names[1-i],zones[1-i],[markers[i]]);
  return [{v:r,m:markers[0]},{v:t,m:markers[1]}];
 }
+// Striaton's northwest road is four contiguous original seam tiles. The
+// middle-left lane is only a deterministic map reference, not a player tile.
+function striatonRoute3Boundary(d,areas,regionalViews){
+ const names=['Striaton City','Route 3'],zones=[6,321],cells=['0_23_18','0_23_17'],origins=[[23,18],[21,17]],columns=[13,14,15,16];
+ const views=reviewedNorthSouthAperture(d,areas,regionalViews,names,zones,cells,origins,columns);if(!views)return null;
+ const coordinates=[[14.5/32,.5/32],[2+14.5/32,31.5/32]],keys=['verified:striaton-north','verified:route3-south'];
+ for(const [i,v] of views.entries())if(roadEndpointConflicts(v,names[1-i],[keys[i]])||columns.some(x=>roadEndpointOccupied(v,(i?2:0)+(x+.5)/32,coordinates[i][1])))return null;
+ const markers=coordinates.map(([x,y],i)=>({key:keys[i],type:'adjacent',nativeSeam:true,sourceReference:true,conditional:false,walkable:true,x,y,label:'Original path to '+names[1-i],arrivalKey:keys[1-i],destination:{name:names[1-i],zone:zones[1-i],matrix:'0',arrival:coordinates[1-i]},hitbox:i?[2+13/32,31/32,2+17/32,1]:[13/32,0,17/32,1/32]}));
+ for(const [i,v] of views.entries())installRoadMarkers(v,names[1-i],zones[1-i],[markers[i]]);
+ return views.map((v,i)=>({v,m:markers[i]}));
+}
+function striatonRoute3Reference(d,road){
+ if(!road)return [];
+ const {v,m}=road[0],hits=v.markers.filter(x=>x.key==='6:1'&&x.type==='warp'&&x.striatonFennelDoor===true&&x.x===53.5/32&&x.y===18.5/32&&x.arrivalKey==='9:0');if(hits.length!==1)return [];
+ const key=hits[0].key,walks=referenceWalks(d,v,new Set([m.key,key]),[],new Set([key])).filter(w=>[m.key,key].includes(w.from)&&[m.key,key].includes(w.to)).map(w=>({...w,candidateApproach:true}));
+ return [{v,walks}];
+}
+// Both original preschool twins are documented landmarks. Keep their
+// group-only trainer markers unmodified; a candidate footpath to the west
+// side is useful for locating the earlier Cheren scene, not its exact tile.
+function route3TwinsReference(d,road){
+ if(!road)return [];
+ const {v,m}=road[1],entities=d.nativeEntities?.records||{},rows=[['321:actor:1',19,4,68.5],['321:actor:2',18,5,69.5]];
+ const hits=rows.map(([key,script,x,px])=>{const r=entities[key],ms=v.markers.filter(m=>m.key===key),a=ms[0];return r?.kind==='actor'&&r.sprite===9&&r.script===script&&r.conditional===false&&JSON.stringify(r.anchor)===JSON.stringify([23,17,x,18])&&ms.length===1&&a.type==='actor'&&a.script===script&&a.conditional===false&&a.referenceCandidate===true&&a.referenceMapOnly===true&&a.referenceTrainer===true&&a.x===px/32&&a.y===18.5/32?a:null;});
+ if(hits.some(x=>!x))return [];
+ const west=hits[0];west.route3TwinsLandmark=true;
+ const shadow={...v,markers:v.markers.map(a=>a===west?{...a,referenceMapOnly:false}:a)},keys=[m.key,west.key];
+ const paths=referenceWalks(d,shadow,new Set([m.key]),[],new Set([west.key])).filter(w=>keys.includes(w.from)&&keys.includes(w.to)&&JSON.stringify(w.from===west.key?w.points[0]:w.points.at(-1))==='[67.5,18.5]').map(w=>({...w,candidateApproach:true}));
+ return [{v,walks:paths}];
+}
 // Route 2's source has two isolated same-level boundary lanes, not an
 // open five-tile road. Keep separate one-tile hitboxes; never join the gap.
 function route2StriatonBoundary(d,areas,regionalViews){
@@ -266,6 +296,28 @@ function dreamyardStoryReferences(d,areas){
  a.dreamyardStoryDoor=true;b.dreamyardStoryDoor=true;Object.assign(g,{dreamyardBiancaLandmark:true,referenceCandidate:true,referenceKind:'interaction',label:'Original conditional Bianca appearance near entrance',referenceEvidence:'Original scene appearance; actual location and Cut barrier unverified.'});
  const oneCell={interiorNavigation:{zones:{152:{cells:{'0_0':279},seams:[]}},models:{279:model}}},keys=[b.key,g.key];
  return [{v:y,walks:referenceWalks(oneCell,y,new Set([b.key]),[],new Set([g.key])).filter(w=>keys.includes(w.from)&&keys.includes(w.to)&&w.points.every(p=>p[0]<32&&p[1]<32)).map(w=>({...w,candidateApproach:true}))}];
+}
+// The approved original cave mouth is two vertical tiles on Route 3,
+// one tile inside Wellspring. Do not widen the generic unit-portal proof.
+function wellspringStoryDoor(d,areas){
+ const specs=[['Route 3',321,'0','321:3',[21,17,7,10],[7.5,10.5],1,2,3,0],['Wellspring Cave',324,null,'324:0',[0,0,30,5],[30.5,5.5],1,1,0,3]],raw=d.nativeWarps?.records||{};
+ const rows=specs.map(([name,zone,matrix,key,anchor,point,width,height,id,back],i)=>{const other=specs[1-i],area=areas.get(name),views=area?.views.filter(v=>v.kind==='native'&&v.zone===zone&&(v.matrix??null)===matrix)||[];if(views.length!==1)return null;const v=views[0],r=raw[key],hits=v.markers.filter(m=>m.key===key),m=hits[0];
+  if(r?.zone!==zone||r.id!==id||r.target_zone!==other[1]||r.target_warp!==back||r.reciprocal!==true||r.conditional||r.width!==width||r.height!==height||JSON.stringify(r.anchor)!==JSON.stringify(anchor)||hits.length!==1||m.type!=='warp'||m.conditional||m.oneWay||m.referenceMapOnly||m.x!==point[0]/32||m.y!==point[1]/32||m.arrivalKey!==other[3]||m.destination?.name!==other[0]||m.destination.zone!==other[1]||(m.destination.matrix??null)!==other[2]||JSON.stringify(m.destination.arrival)!==JSON.stringify(other[5].map(n=>n/32))||JSON.stringify(m.footprint??[1,1])!==JSON.stringify([width,height])||area.views.flatMap(w=>w.markers.filter(n=>n.type==='warp'&&n.destination?.name===other[0])).length!==1)return null;
+  if(!Array.from({length:height},(_,j)=>j).every(j=>v.cells.some(c=>c.size===1&&m.x>=c.x&&m.x<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1))||v.markers.some(n=>n!==m&&(n.type==='warp'||n.type==='adjacent'&&n.walkable===true)&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&n.x<m.x+1/32&&n.x+(n.footprint?.[0]||1)/32>m.x&&n.y<m.y+height/32&&n.y+(n.footprint?.[1]||1)/32>m.y))return null;return m;
+ });if(rows.some(m=>!m))return;for(const m of rows)m.wellspringStoryDoor=true;
+}
+// The original N encounter is a museum exterior landmark, not a fixed
+// actor. Link the existing reciprocal Nacrene gate to that exact door-side
+// approach, without claiming the player has entered the museum or won N.
+function nacreneMuseumReference(d,areas){
+ const gate=reviewedGates.reviewedGuideGate({version:'v122',areas:[...areas.values()]},'Route 3','Nacrene City');if(!gate)return [];
+ const {v,m}=gate.destination,raw=d.nativeWarps?.records||{},outside=raw['16:11'],inside=raw['17:0'],museum=areas.get('Nacrene City')?.views.filter(v=>v.kind==='native'&&v.zone===17&&v.matrix==null)||[];
+ const check=(r,zone,id,target,back,anchor,width,height)=>r?.zone===zone&&r.id===id&&r.target_zone===target&&r.target_warp===back&&r.reciprocal===true&&!r.conditional&&r.width===width&&r.height===height&&JSON.stringify(r.anchor)===JSON.stringify(anchor);
+ if(museum.length!==1||!check(outside,16,11,17,0,[20,18,4,5],1,1)||!check(inside,17,0,16,11,[0,0,11,28],3,1)||!check(raw['16:10'],16,10,27,1,[20,18,31,22],1,3)||!check(raw['27:1'],27,1,16,10,[0,0,1,4],1,3))return [];
+ const a=v.markers.filter(x=>x.key==='16:11'&&x.type==='warp'&&!x.conditional&&!x.oneWay&&x.x===36.5/32&&x.y===5.5/32&&x.arrivalKey==='17:0'&&x.destination?.zone===17&&x.destination.name==='Nacrene City'&&JSON.stringify(x.destination.arrival)==='[0.359375,0.890625]'),b=museum[0].markers.filter(x=>x.key==='17:0'&&x.type==='warp'&&!x.conditional&&!x.oneWay&&x.x===11.5/32&&x.y===28.5/32&&x.arrivalKey==='16:11'&&x.destination?.zone===16&&x.destination.name==='Nacrene City'&&JSON.stringify(x.destination.arrival)===JSON.stringify([36.5/32,5.5/32])&&JSON.stringify(x.footprint)==='[3,1]');
+ if(a.length!==1||b.length!==1||v.markers.filter(x=>x.type==='warp'&&x.destination?.zone===17).length!==1||museum[0].markers.filter(x=>x.type==='warp'&&x.destination?.zone===16).length!==1)return [];
+ a[0].nacreneMuseumLandmark=true;const keys=[m.key,a[0].key],walks=referenceWalks(d,v,new Set(keys),[keys],new Set(keys)).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}));
+ return [{v,walks}];
 }
 // The only additional approach options are for the exact original Route 1
 // Bianca/Center scene, not a general relaxation of actor or door proof.
@@ -523,6 +575,7 @@ async function buildCatalog(index){
  }
  // Resolve candidate portal approaches only after both exact view destinations
  // are known. The client still requires a unique canonical prior and goal.
+ wellspringStoryDoor(d,areas);
  const gateCatalog={version:'v122',areas:[...areas.values()]},gatePortals=new Map(),gatePairs=new Map();
  for(const spec of reviewedGates.unovaGates){
   const g=reviewedGates.reviewedGuideGate(gateCatalog,spec[0][0],spec[3][0]);if(!g)continue;
@@ -584,9 +637,10 @@ async function buildCatalog(index){
    gatePortals.get(r.v).add(r.m.key);
   }
  }
- const route1Boundary=route1AccumulaBoundary(d,areas,regionalViews),storyWalks=[...accumulaStoryReferences(d,areas,route1Boundary),...striatonStoryReferences(d,areas),...dreamyardStoryReferences(d,areas)];
+ const route1Boundary=route1AccumulaBoundary(d,areas,regionalViews),storyWalks=[...accumulaStoryReferences(d,areas,route1Boundary),...striatonStoryReferences(d,areas),...dreamyardStoryReferences(d,areas),...nacreneMuseumReference(d,areas)];
+ const route3Boundary=striatonRoute3Boundary(d,areas,regionalViews);storyWalks.push(...striatonRoute3Reference(d,route3Boundary),...route3TwinsReference(d,route3Boundary));
  const ordinary=ordinaryPortalReferences([...areas.values()],d.nativeWarps?.records||{}),extraWalks=[];
- for(const {v,m} of [...(nuvemaNorthArrival(d,areas)||[]),...(route2StriatonBoundary(d,areas,regionalViews)||[])]){
+ for(const {v,m} of [...(nuvemaNorthArrival(d,areas)||[]),...(route2StriatonBoundary(d,areas,regionalViews)||[]),...(route3Boundary||[])]){
   const row=ordinary.get(v)||{keys:new Set(),pairs:[]};row.keys.add(m.key);ordinary.set(v,row);
  }
  for(const a of areas.values()){
@@ -632,4 +686,4 @@ async function buildCatalog(index){
  return appendBoundedPortalWalks(catalog,extraWalks);
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
+module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonRoute3Boundary,striatonRoute3Reference,route3TwinsReference,wellspringStoryDoor,nacreneMuseumReference,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
