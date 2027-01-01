@@ -41,6 +41,22 @@ function verify({routes,G,R,F,A,uiSource,indexSource}){
   assert(f.to===key('Johto','Ilex Forest'),'invalid report did not alter target');
   assert(globalThis.V5FlyNavigation.openTarget('Johto','Goldenrod City')&&!f.sighting,'ordinary target clears sighting');
  });
+ check('Fly landing map requires confirmed regional access, departure and exact landing',()=>{
+  const f=V().drafts.flyApproachV5;
+  globalThis.V5FlyNavigation.openTarget('Johto','Ilex Forest');
+  V().drafts.atlasRegionalAccessV5={records:[{region:'Johto',ability:'Fly',available:true}]};
+  const from=key('Johto','Goldenrod City'),to=key('Johto','Ilex Forest'),landing=key('Johto','Azalea Town');
+  submit('plan',{from,to,departure:'yes'});submit('landing',{area:landing,state:'yes'});
+  assert(panel().includes('Fly landing map · Azalea Town')&&panel().includes('data-fly-landing-map'),'confirmed landing');
+  submit('landing',{area:landing,state:'no'});assert(!panel().includes('data-fly-landing-map'),'locked landing');
+  submit('landing',{area:landing,state:'yes'});submit('plan',{from,to,departure:'unknown'});
+  assert(!panel().includes('data-fly-landing-map'),'unconfirmed departure');
+  submit('plan',{from,to,departure:'yes'});delete V().drafts.atlasRegionalAccessV5;
+  assert(!panel().includes('data-fly-landing-map'),'unconfirmed regional access');
+  V().drafts.atlasRegionalAccessV5={records:[{region:'Kanto',ability:'Fly',available:true}]};
+  assert(!panel().includes('data-fly-landing-map'),'wrong regional access');
+  delete V().drafts.atlasRegionalAccessV5;f.landings=[];
+ });
  check('named chamber keeps route parent and exact independent native map',()=>{
   const report={kind:'alpha',species:'Axew',region:'Unova',area:'Guidance Chamber',observedAt:10,expiresAt:20};
   assert(globalThis.V5FlyNavigation.openSighting(report),'source-backed chamber handoff');

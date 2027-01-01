@@ -25,8 +25,8 @@ function savedLandings(f,nodes){
 function approachMap(region,area,kind){
  const api=globalThis.V5LatestWorldReports,href=api?.areaMapUrl({region,name:area}),url=api?.sightingMapUrl({region,name:area});
  if(!href||!url)return '';
- const attribute=kind==='destination'?'data-sighting-destination-map':kind==='sighting-route'?'data-sighting-route-map':'data-fly-route-map';
- return '<details class="fly-map-preview" data-fly-map-preview data-region="'+esc(region)+'" data-area="'+esc(area)+'"><summary>'+esc(kind==='destination'?'Open encounter area map':'Area map · '+area)+'</summary><div data-fly-map-view></div><small>Original area reference · exact walking and encounter locations unverified</small> <a '+attribute+' href="'+esc(href)+'">Full area map</a></details>';
+ const attribute=kind==='destination'?'data-sighting-destination-map':kind==='landing'?'data-fly-landing-map':kind==='sighting-route'?'data-sighting-route-map':'data-fly-route-map';
+ return '<details class="fly-map-preview" data-fly-map-preview data-region="'+esc(region)+'" data-area="'+esc(area)+'"><summary>'+esc(kind==='destination'?'Open encounter area map':kind==='landing'?'Fly landing map · '+area:'Area map · '+area)+'</summary><div data-fly-map-view></div><small>Original area reference · exact walking and encounter locations unverified</small> <a '+attribute+' href="'+esc(href)+'">Full area map</a></details>';
 }
 document.addEventListener('toggle',e=>{
  const d=e.target;if(!d?.matches?.('details[data-fly-map-preview]'))return;
@@ -71,7 +71,7 @@ function panel(){
     rows.forEach((x,i)=>{
      const headline=(x.method==='fly'?'Fly to '+x.start.area:'Walk from '+x.start.area)+(x.walkingTransitions===null?'':' · '+x.walkingTransitions+' remaining area transitions');
      body+='<details '+(i===0&&(status==='available'||isSighting&&status==='locked'&&!q.options.some(y=>y.status==='available'))?'open':'')+'><summary>'+esc(headline)+'</summary>'+
-     (x.method==='fly'&&status==='available'?'<p>Fly to '+esc(x.start.area)+', then follow the reviewed area chain below.</p>':'')+
+     (x.method==='fly'&&status==='available'&&by.has(x.start.id)?'<p>Fly to '+esc(x.start.area)+(x.steps.length?', then follow the reviewed area chain below.':'. No further area travel is needed.')+'</p>'+approachMap(f.region,name(x.start.id),'landing'):'')+
      x.reasons.map(z=>'<p>'+esc(z.reason)+'</p>').join('')+
      (x.steps.length?x.steps.map(e=>'<div class="vrow fly-route-row"><div><b>'+esc(name(e.from)+' → '+name(e.to))+'</b><small>'+esc(e.direction+(e.requires.length?' · '+e.requires.join(', '):''))+'</small>'+e.throughNotes.map(t=>'<small>'+esc(t)+'</small>').join('')+'<small>'+esc(e.source)+'</small>'+'</div>'+mapLink(e.to)+'</div>').join(''):status==='available'?'<p>No additional area transitions; check the exact in-area destination separately.</p>':'<p>No actionable area chain shown.</p>')+
      '</details>';
