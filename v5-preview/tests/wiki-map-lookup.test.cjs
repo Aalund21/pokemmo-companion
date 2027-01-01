@@ -38,7 +38,7 @@ test('all five regions expose only unique source-listed NPC cards; derived clues
   const d=Q.wikiMapDescriptor(ref,key,r.region,r.name);
   const c=counts[r.region]??={cards:0,targets:0};c.cards++;if(d){c.targets++;assert.equal(d.area,r.name);assert.equal(d.region,r.region);assert.ok(!d.sharedMembers&&!d.sharedGuideTarget);}
  }
- assert.deepEqual(counts,{Unova:{cards:43,targets:41},Kanto:{cards:21,targets:13},Johto:{cards:30,targets:21},Hoenn:{cards:48,targets:39},Sinnoh:{cards:49,targets:39}});assert.equal(derived,317);
+ assert.deepEqual(counts,{Unova:{cards:43,targets:41},Kanto:{cards:21,targets:17},Johto:{cards:30,targets:25},Hoenn:{cards:48,targets:40},Sinnoh:{cards:49,targets:40}});assert.equal(derived,317);
 });
 test('NPC links and map records reject duplicates, collisions, invalid provenance and wrong area',()=>{
  const r=routes.find(r=>r.id==='sinnoh:oreburgh-gate'),n=r.npcs[0],ref=index(r.name,r.region),key=JSON.stringify([r.id,'npcs',n.id]);
@@ -95,7 +95,7 @@ test('unlinked story and battle rewards retain their canonical source details wi
   assert.ok(expected,key);assert.deepEqual(Q.wikiMapRecord(ref,key,r.region,r.name),expected,key);
   if(ref.rewards.some(x=>x.id===i.id)){
    sourceOnly++;assert.equal(ref.gifts.some(x=>x.id===i.id),false);assert.equal(ref.collectibles.some(x=>x.id===i.id),false);
-   if(ref.battleRewardLinks.some(x=>x.id===i.id)&&Q.wikiMapDescriptor(ref,key,r.region,r.name)){const d=Q.wikiMapDescriptor(ref,key,r.region,r.name);assert.equal(d.kind,'rooms');assert.equal(Q.guideObjectiveMarker(d,d.section,[]),null);}else assert.equal(Q.wikiMapDescriptor(ref,key,r.region,r.name),null,key);
+   if((ref.battleRewardLinks.some(x=>x.id===i.id)||require('../v5-map-story-reference-data.js').wikiRewardRooms.some(s=>s.routeId===r.id&&s.item.id===i.id))&&Q.wikiMapDescriptor(ref,key,r.region,r.name)){const d=Q.wikiMapDescriptor(ref,key,r.region,r.name);assert.equal(d.kind,'rooms');assert.equal(Q.guideObjectiveMarker(d,d.section,[]),null);}else assert.equal(Q.wikiMapDescriptor(ref,key,r.region,r.name),null,key);
    assert.equal(Q.wikiMapRecord({...ref,rewards:[...ref.rewards,i]},key,r.region,r.name),null,key);
    assert.equal(Q.wikiMapRecord({...ref,rewards:ref.rewards.map(x=>x.id===i.id?{...x,identityUnknown:true}:x)},key,r.region,r.name),null,key);
   }
@@ -308,4 +308,124 @@ test('six Unova source gift roles bind the existing exact actor record without a
   assert.equal(Q.wikiMapDescriptor(stale,key,r.region,r.name),null);
   const g=Q.guideObjectiveDescriptor(ref,JSON.stringify([area,'items',item]));assert.equal(g.key,d.key);assert.equal(g.giftNpcAlias,undefined);
  }
+});
+
+test('three reviewed regional gift aliases retain distinct original actor labels and canonical NPC names',()=>{
+ const L=require('../beta-map-content-links.cjs'),cases=[
+  ['johto:new-bark-town','elm-assistant','61','o2','IPKE'],
+  ['kanto:pewter-city','museum-scientist','6_0','object2','BPRE'],
+  ['kanto:pewter-city','east-exit-npc','3_2','object6','BPRE']
+ ];
+ for(const [area,suffix,section,markerKey,code] of cases){
+  const r=routes.find(x=>x.id===area),id='interaction:'+area+':'+suffix,n=r.npcs.find(x=>x.id===id),ref=index(r.name,r.region),key=JSON.stringify([area,'npcs',id]),d=Q.wikiMapDescriptor(ref,key,r.region,r.name),record=L.regionalActorRecords.find(x=>x.code===code&&x.section===section&&x.key===markerKey),link=ref.mapInteractionLinks[section+':'+markerKey];
+  assert.equal(link.giftNpcAliasName,n.name);assert.notEqual(link.name,n.name);assert.equal(link.name,record.name);assert.equal(d.giftNpcAlias,true);assert.equal(d.section,section);assert.equal(d.key,markerKey);
+  let m=L.regionalMarkerAnnotation(code,section,record);assert.equal(Q.guideObjectiveMarker(d,section,[m])?.referenceMapOnly,true);
+  const stale={...r,npcs:r.npcs.map(x=>x.id===id?{...x,name:record.name}:x)};assert.equal(L.regionalInteractionLinks(stale)[section+':'+markerKey]?.giftNpcAliasId,undefined);
+  const badLink={...ref,mapInteractionLinks:{...ref.mapInteractionLinks,[section+':'+markerKey]:{...link,giftNpcAliasName:'Not this NPC'}}};assert.equal(Q.wikiMapDescriptor(badLink,key,r.region,r.name),null);
+  assert.deepEqual(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},badLink).gifts.map(g=>g.id),n.itemIds);
+ }
+});
+test('three regional NPC alias markers match approved original source facts',{skip:!process.env.KANTO_SOURCE_METADATA||!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const L=require('../beta-map-content-links.cjs'),data={BPRE:JSON.parse(fs.readFileSync(process.env.KANTO_SOURCE_METADATA,'utf8')).regions.BPRE,IPKE:JSON.parse(fs.readFileSync(process.env.JOHTO_SOURCE_METADATA,'utf8')).regions.IPKE};
+ for(const r of L.regionalActorRecords.filter(x=>['interaction:johto:new-bark-town:elm-assistant','interaction:kanto:pewter-city:museum-scientist','interaction:kanto:pewter-city:east-exit-npc'].includes(x.giftNpcAliasId))){
+  const ref=index(r.area,r.code==='IPKE'?'Johto':'Kanto'),key=JSON.stringify([ref.routeId,'npcs',r.giftNpcAliasId]),d=Q.wikiMapDescriptor(ref,key,ref.region,ref.area),actual=data[r.code].sections[r.section].markers.filter(x=>x.key===r.key);
+  assert.equal(actual.length,1);assert.equal(Q.guideObjectiveMarker(d,r.section,[L.regionalMarkerAnnotation(r.code,r.section,actual[0])])?.referenceMapOnly,true);
+ }
+});
+
+test('seven source-listed gym TM rewards open original gym rooms, never new battles or pickup destinations',()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js');
+ assert.equal(D.wikiRewardRooms.filter(s=>s.trainer).length,7);
+ for(const s of D.wikiRewardRooms.filter(s=>s.trainer)){
+  const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);
+  assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(d.kind,'rooms');assert.equal(d.section,s.section);assert.equal(d.roomOnly,true);assert.equal(d.wikiRewardRoomOnly,true);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);assert.equal(Q.guideRoomMatch({...d,section:'1'}),null);
+  assert.equal(V.guideRoomSection({names:{[s.section]:s.label},groups:{[s.group]:[s.section]}},d,Q.guideRoomMatch),s.section);
+  assert.equal(V.guideRoomSection({names:{[s.section]:s.label,'999':s.label},groups:{[s.group]:[s.section,'999']}},d,Q.guideRoomMatch),null);
+  const stale={...ref,rewards:ref.rewards.map(x=>x.id===s.item.id?{...x,location:'Different location'}:x)};assert.equal(Q.wikiMapDescriptor(stale,key,s.region,s.area),null);
+  const moved={...ref,trainers:ref.trainers.map(t=>t.id===s.trainer.id?{...t,source:'https://example.invalid/stale'}:t)};assert.equal(Q.wikiMapDescriptor(moved,key,s.region,s.area),null);
+  const links={...ref.mapInteractionLinks};delete links[s.section+':'+s.trainer.key];assert.equal(Q.wikiMapDescriptor({...ref,mapInteractionLinks:links},key,s.region,s.area),null);
+ }
+ const soot=index('Sootopolis City','Hoenn'),key=JSON.stringify([soot.routeId,'items','water-pulse']);assert.equal(Q.wikiMapDescriptor(soot,key,'Hoenn','Sootopolis City'),null);
+});
+test('seven gym reward room directories and original leader anchors are source-matched',{skip:!process.env.KANTO_SOURCE_METADATA||!process.env.HOENN_OPENING_METADATA||!process.env.SINNOH_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),L=require('../beta-map-content-links.cjs'),files={BPRE:process.env.KANTO_SOURCE_METADATA,BPEE:process.env.HOENN_OPENING_METADATA,CPUE:process.env.SINNOH_SOURCE_METADATA},data=Object.fromEntries(Object.entries(files).map(([code,f])=>[code,JSON.parse(fs.readFileSync(f,'utf8')).regions[code]]));
+ for(const s of D.wikiRewardRooms.filter(s=>s.trainer)){
+  const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'items',s.item.id]),s.region,s.area),dir=data[s.code],room=dir.sections[s.section];
+  assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(room.complete_terrain,true);
+  const t=Q.guideObjectiveDescriptor(ref,JSON.stringify([s.routeId,'trainers',s.trainer.id])),m=room.markers.filter(x=>x.key===s.trainer.key);assert.equal(m.length,1);assert.ok(Q.guideObjectiveMarker(t,t.section,[L.regionalMarkerAnnotation(s.code,t.section,m[0])]));
+ }
+});
+
+test('Bill, Mt. Pyre elder and red Gyarados story rewards open original rooms without automatic event progress',()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),specs=D.wikiRewardRooms.filter(s=>s.storyRoles);
+ assert.equal(specs.length,3);assert.deepEqual(specs.map(s=>s.storyRoles.length),[3,1,1]);
+ for(const s of specs){
+  const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);
+  assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(d.section,s.section);assert.equal(d.wikiRewardRoomOnly,true);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  assert.equal(V.guideRoomSection({names:{[s.section]:s.label},groups:{[s.group]:[s.section]}},d,Q.guideRoomMatch),s.section);
+  for(const t of s.storyRoles){assert.equal(Q.wikiMapDescriptor({...ref,npcs:ref.npcs.filter(n=>n.id!==t.id)},key,s.region,s.area),null);assert.equal(Q.wikiMapDescriptor({...ref,npcs:ref.npcs.map(n=>n.id===t.id?{...n,role:'Other dialogue'}:n)},key,s.region,s.area),null);}
+ }
+});
+test('three story reward contexts match original room directories and all five original roles',{skip:!process.env.KANTO_SOURCE_METADATA||!process.env.HOENN_OPENING_METADATA||!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),L=require('../beta-map-content-links.cjs'),files={BPRE:process.env.KANTO_SOURCE_METADATA,BPEE:process.env.HOENN_OPENING_METADATA,IPKE:process.env.JOHTO_SOURCE_METADATA},data=Object.fromEntries(Object.entries(files).map(([code,f])=>[code,JSON.parse(fs.readFileSync(f,'utf8')).regions[code]]));
+ for(const s of D.wikiRewardRooms.filter(s=>s.storyRoles)){
+  const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'items',s.item.id]),s.region,s.area),dir=data[s.code],room=dir.sections[s.section];assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(room.complete_terrain,true);
+  for(const t of s.storyRoles){const n=Q.guideObjectiveDescriptor(ref,JSON.stringify([s.routeId,'npcs',t.id])),m=room.markers.filter(x=>x.key===t.key);assert.equal(m.length,1);assert.ok(Q.guideObjectiveMarker(n,n.section,[L.regionalMarkerAnnotation(s.code,t.section??s.section,m[0])]))}
+ }
+});
+
+test('Apricorn Box and exterior Strength gift NPCs link distinct reviewed original actors',()=>{
+ const L=require('../beta-map-content-links.cjs');
+ for(const [area,region,id,section,key,code,gift] of [['Route 30','Johto','interaction:johto:route-30:apricorn-man','127','o0','IPKE','apricorn-box'],['Iron Island','Sinnoh','interaction:sinnoh:iron-island:riley-strength','288','o1','CPUE','riley-hm-strength']]){
+  const ref=index(area,region),goal=JSON.stringify([ref.routeId,'npcs',id]),d=Q.wikiMapDescriptor(ref,goal,region,area),record=L.regionalActorRecords.find(r=>r.code===code&&r.section===section&&r.key===key),marker=L.regionalMarkerAnnotation(code,section,record);
+  assert.equal(d.section,section);assert.equal(d.key,key);assert.equal(d.giftNpcAlias,true);assert.equal(Q.guideObjectiveMarker(d,section,[marker])?.referenceMapOnly,true);assert.deepEqual(ref.mapInteractionLinks[section+':'+key].giftIds,[gift]);
+  const stale={...ref,npcs:ref.npcs.map(n=>n.id===id?{...n,source:'https://example.invalid/stale'}:n)};assert.equal(Q.wikiMapDescriptor(stale,goal,region,area),null);
+ }
+ const iron=index('Iron Island','Sinnoh');assert.equal(Q.wikiMapDescriptor(iron,JSON.stringify([iron.routeId,'npcs','interaction:sinnoh:iron-island:riley']),'Sinnoh','Iron Island'),null);
+});
+test('Apricorn house and exterior Riley marker match approved complete original map facts',{skip:!process.env.SINNOH_SOURCE_METADATA||!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const L=require('../beta-map-content-links.cjs'),files={CPUE:process.env.SINNOH_SOURCE_METADATA,IPKE:process.env.JOHTO_SOURCE_METADATA};
+ for(const [code,area,region,id,section,key] of [['IPKE','Route 30','Johto','interaction:johto:route-30:apricorn-man','127','o0'],['CPUE','Iron Island','Sinnoh','interaction:sinnoh:iron-island:riley-strength','288','o1']]){
+  const dir=JSON.parse(fs.readFileSync(files[code],'utf8')).regions[code],room=dir.sections[section],ref=index(area,region),d=Q.wikiMapDescriptor(ref,JSON.stringify([ref.routeId,'npcs',id]),region,area),m=room.markers.filter(x=>x.key===key);assert.equal(room.complete_terrain,true);assert.equal(m.length,1);assert.equal(Q.guideObjectiveMarker(d,section,[L.regionalMarkerAnnotation(code,section,m[0])])?.referenceMapOnly,true);
+ }
+});
+
+test('five NPC dialogue and reward references open the shared original trainer room, without a second battle or choice completion',()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js');
+ assert.equal(D.wikiNpcSceneRooms.length,5);
+ for(const s of D.wikiNpcSceneRooms){
+  const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'npcs',s.npc.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);
+  assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(d.section,s.section);assert.equal(d.wikiNpcSceneOnly,true);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  assert.equal(V.guideRoomSection({names:{[s.section]:s.label},groups:{[s.group]:[s.section]}},d,Q.guideRoomMatch),s.section);
+  assert.equal(Q.guideRoomMatch({...d,section:'1'}),null);
+  const stale={...ref,npcs:ref.npcs.map(n=>n.id===s.npc.id?{...n,role:'Wrong dialogue'}:n)};assert.equal(Q.wikiMapDescriptor(stale,key,s.region,s.area),null);
+  const links={...ref.mapInteractionLinks};delete links[s.section+':'+s.trainer.key];assert.equal(Q.wikiMapDescriptor({...ref,mapInteractionLinks:links},key,s.region,s.area),null);
+  for(const id of s.npc.itemIds){assert.ok(Q.guideObjectiveDescriptor(ref,JSON.stringify([s.routeId,'items',id])));assert.equal(Q.wikiMapDescriptor({...ref,gifts:ref.gifts.filter(g=>g.id!==id)},key,s.region,s.area),null)}
+ }
+});
+test('five shared NPC scenes match complete original gym, tower and dojo room directories',{skip:!process.env.KANTO_SOURCE_METADATA||!process.env.HOENN_OPENING_METADATA||!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),L=require('../beta-map-content-links.cjs'),files={BPRE:process.env.KANTO_SOURCE_METADATA,BPEE:process.env.HOENN_OPENING_METADATA,IPKE:process.env.JOHTO_SOURCE_METADATA},data=Object.fromEntries(Object.entries(files).map(([code,f])=>[code,JSON.parse(fs.readFileSync(f,'utf8')).regions[code]]));
+ for(const s of D.wikiNpcSceneRooms){
+  const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'npcs',s.npc.id]),s.region,s.area),dir=data[s.code],room=dir.sections[s.section];
+  assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(room.complete_terrain,true);
+  const t=Q.guideObjectiveDescriptor(ref,JSON.stringify([s.routeId,'trainers',s.trainer.id])),m=room.markers.filter(x=>x.key===s.trainer.key);assert.equal(m.length,1);assert.ok(Q.guideObjectiveMarker(t,t.section,[L.regionalMarkerAnnotation(s.code,t.section,m[0])]));
+ }
+});
+
+test('five Victory Road exterior pickups show the complete original exterior without selecting a ledge, item tile or disputed TM',()=>{
+ const D=require('../v5-map-story-reference-data.js'),ref=index('Victory Road','Unova'),specs=D.additionalUnovaCollectibleAreas;assert.equal(specs.length,5);
+ for(const s of specs){
+  const key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),v={...s.view,kind:'native',label:s.label,markers:[]};
+  assert.equal(d.kind,'rooms');assert.equal(d.section,'214');assert.equal(d.roomOnly,true);assert.equal(Q.guideObjectiveMarker(d,d.section,[]),null);
+  assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,{...v}],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,cells:v.cells.slice(1)}],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,matrix:'0'}],'v122'),null);
+  const bad={...ref,collectibles:ref.collectibles.map(i=>i.id===s.item.id?{...i,location:'Wrong location'}:i)};assert.equal(Q.wikiMapDescriptor(bad,key,s.region,s.area),null);
+  const disputed={...ref,collectibles:ref.collectibles.map(i=>i.id===s.item.id?{...i,availabilityDisputed:true}:i)};assert.equal(Q.wikiMapDescriptor(disputed,key,s.region,s.area),null);
+ }
+ assert.equal(Q.wikiMapDescriptor(ref,JSON.stringify([ref.routeId,'items','tm-taunt-2f-6']),'Unova','Victory Road'),null);
+});
+
+test('Unova exterior cell shape matches approved original factual map metadata',{skip:!process.env.UNOVA_VICTORY_EXTERIOR_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),original=JSON.parse(fs.readFileSync(process.env.UNOVA_VICTORY_EXTERIOR_METADATA,'utf8'));
+ assert.equal(original.section,214);assert.equal(original.name,'Victory Road · 214');assert.equal(original.partial,false);assert.deepEqual(original.bounds,[0,0,64,64]);
+ for(const s of D.additionalUnovaCollectibleAreas){assert.deepEqual(s.view.cells,original.cells);assert.equal(s.view.zone,original.section);}
 });

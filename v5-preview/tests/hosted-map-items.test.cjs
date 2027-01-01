@@ -552,8 +552,8 @@ test('area-indexed actor links are identical to exact full-registry filtering, i
    if(!r.trainerId&&!r.giftIds.length&&!r.npcId&&!trade&&!shop)continue;
    const directStock=r.directMartStock===true?sourceListedMartStock(route.region,route.name,'mart'):null;
    const sameId=areaNpcs.filter(n=>r.giftNpcAliasId&&n.id===r.giftNpcAliasId),n=sameId[0];
-   const alias=sameId.length===1&&!r.npcId&&!r.trainerId&&!r.shopName&&!r.tradeId&&r.giftIds.length&&n.name===r.name&&n.source===r.giftNpcAliasSource&&Array.isArray(n.itemIds)&&JSON.stringify([...n.itemIds].sort())===JSON.stringify([...r.giftIds].sort())?n:null;
-   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId,...(r.trainerSignature?{trainerSignature:r.trainerSignature}:{}),...(r.reviewedTrainerIdentity?{reviewedTrainerIdentity:r.reviewedTrainerIdentity}:{})}:{}),...(r.trainerSequenceId?{trainerSequenceId:r.trainerSequenceId}:{}),...(r.trainerPhaseId?{trainerPhaseId:r.trainerPhaseId}:{}),...(r.johtoFinaleReference?{johtoFinaleReference:true}:{}),...(r.npcId?{npcId:r.npcId}:{}),...(alias?{giftNpcAliasId:alias.id,giftNpcAliasSource:alias.source}:{}),...(trade?{tradeId:trade.id,tradeSource:trade.source,tradeInput:trade.input,tradeName:trade.name}:{}),...(shop?{shopName:r.shopName,shopFloor:r.shopFloor||null}:{}),...(directStock?{sourceListedStock:directStock}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
+   const alias=sameId.length===1&&!r.npcId&&!r.trainerId&&!r.shopName&&!r.tradeId&&r.giftIds.length&&n.name===(r.giftNpcAliasName??r.name)&&n.source===r.giftNpcAliasSource&&Array.isArray(n.itemIds)&&JSON.stringify([...n.itemIds].sort())===JSON.stringify([...r.giftIds].sort())?n:null;
+   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId,...(r.trainerSignature?{trainerSignature:r.trainerSignature}:{}),...(r.reviewedTrainerIdentity?{reviewedTrainerIdentity:r.reviewedTrainerIdentity}:{})}:{}),...(r.trainerSequenceId?{trainerSequenceId:r.trainerSequenceId}:{}),...(r.trainerPhaseId?{trainerPhaseId:r.trainerPhaseId}:{}),...(r.johtoFinaleReference?{johtoFinaleReference:true}:{}),...(r.npcId?{npcId:r.npcId}:{}),...(alias?{giftNpcAliasId:alias.id,giftNpcAliasSource:alias.source,...(r.giftNpcAliasName?{giftNpcAliasName:r.giftNpcAliasName}:{})}:{}),...(trade?{tradeId:trade.id,tradeSource:trade.source,tradeInput:trade.input,tradeName:trade.name}:{}),...(shop?{shopName:r.shopName,shopFloor:r.shopFloor||null}:{}),...(directStock?{sourceListedStock:directStock}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
   }
   return result;
  };
@@ -2030,10 +2030,10 @@ test('Unova gift and Plasma scene references retain their exact actors and no ex
  }
 });
 
-test('44 reviewed gift NPC aliases resolve existing markers without duplicate gifts or false walking evidence',()=>{
+test('49 reviewed gift NPC aliases resolve existing markers without duplicate gifts or false walking evidence',()=>{
  const fs=require('node:fs'),R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),bundle=fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const records=R.regionalActorRecords.filter(r=>r.giftNpcAliasId);
- assert.equal(records.length,44);assert.equal(new Set(records.map(r=>r.giftNpcAliasId)).size,44);
+ assert.equal(records.length,49);assert.equal(new Set(records.map(r=>r.giftNpcAliasId)).size,49);
  for(const r of records){
   const ref=lookup(r.area,regions[r.code]),key=r.section+':'+r.key,link=ref.mapInteractionLinks[key],goal=JSON.stringify([ref.routeId,'npcs',r.giftNpcAliasId]),m=R.regionalMarkerAnnotation(r.code,r.section,r);
   assert.equal(link.giftNpcAliasId,r.giftNpcAliasId);assert.equal(m.referenceGift,true);assert.equal(m.referenceNpc,undefined);
