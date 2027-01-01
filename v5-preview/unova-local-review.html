@@ -422,6 +422,37 @@ async function loadGuideTargets(region,area,signal){
     const rockPrior=card.guideObjectiveDescriptor(rock,JSON.stringify([rock.routeId,'exits','kanto-rock-tunnel-cross'])),tunnelExit=card.guideObjectiveDescriptor(tunnel,JSON.stringify([tunnel.routeId,'exits','handoff:kanto:route-8']));if(rockPrior&&tunnelExit)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:underground-route-7-8',section:'3_26'},prior:null,hasPrior:false,rockPrior,tunnelExit,kantoRoute8West:true};
    }}catch{/* Exact original chained references unavailable. */}
   }
+  // After a selected northbound coastal return, retain the exact
+  // original Lavender south entry rather than a guessed north arrival.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Lavender Town'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:lavender-town'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-8'])&&q.get('arrivalFrom')==='Route 12'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-12','exits','handoff:kanto:lavender-town'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='warden-lavender-west'&&q.get('hasPrior')==='1'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','hasPrior'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{
+    const [one,two]=await Promise.all(['Fuchsia City','Route 12'].map(area=>fetch('/api/map-npc-references?'+new URLSearchParams({region,area}),{credentials:'same-origin',redirect:'error',signal})));
+    if(one.ok&&two.ok){const [warden,road]=await Promise.all([readHostedCatalog(one),readHostedCatalog(two)]);if(warden.region===region&&warden.area==='Fuchsia City'&&warden.requestedArea===warden.area&&warden.routeId==='kanto:fuchsia-city'&&road.region===region&&road.area==='Route 12'&&road.requestedArea===road.area&&road.routeId==='kanto:route-12'){const wardenPrior=card.guideObjectiveDescriptor(warden,JSON.stringify([warden.routeId,'items','strength'])),snorlaxPrior=card.guideObjectiveDescriptor(road,JSON.stringify([road.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock']));if(wardenPrior?.section==='11_7'&&snorlaxPrior?.section==='3_30')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-8',section:'3_4'},prior:null,hasPrior:true,wardenPrior,snorlaxPrior,kantoLavenderCoastReturn:true};}}
+   }catch{/* No inferred original arrival. */}
+   return null;
+  }
+  // The selected northward coastal return retains both the earlier
+  // explicit Route12 obstruction clearance and the latest Strength mark.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 12'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-12'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:lavender-town'])&&q.get('arrivalFrom')==='Route 13'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-13','exits','handoff:kanto:route-12'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='warden-route12-north'&&q.get('hasPrior')==='1'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','hasPrior'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Fuchsia City'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const prev=await readHostedCatalog(response);if(prev.region===region&&prev.area==='Fuchsia City'&&prev.requestedArea===prev.area&&prev.routeId==='kanto:fuchsia-city'){const wardenPrior=card.guideObjectiveDescriptor(prev,JSON.stringify([prev.routeId,'items','strength'])),snorlaxPrior=card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs','interaction:kanto:route-12:snorlax-roadblock']));if(wardenPrior?.section==='11_7'&&snorlaxPrior?.section==='3_30')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:lavender-town',section:'3_30'},prior:null,hasPrior:true,wardenPrior,snorlaxPrior,kantoRoute12NorthReturn:true};}}}catch{/* No inferred original arrival. */}
+   return null;
+  }
+  // Continue from the selected Route14 boundary to Route12.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 13'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-13'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-12'])&&q.get('arrivalFrom')==='Route 14'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-14','exits','handoff:kanto:route-13'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='warden-route13-north'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Fuchsia City'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const prev=await readHostedCatalog(response);if(prev.region===region&&prev.area==='Fuchsia City'&&prev.requestedArea===prev.area&&prev.routeId==='kanto:fuchsia-city'){const wardenPrior=card.guideObjectiveDescriptor(prev,JSON.stringify([prev.routeId,'items','strength']));if(wardenPrior?.section==='11_7')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-12',section:'3_31'},prior:null,hasPrior:false,wardenPrior,kantoRoute13NorthReturn:true};}}}catch{/* No inferred original arrival. */}
+   return null;
+  }
+  // Continue the selected reverse coastal handoff with compatible original boundaries.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 14'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-14'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-13'])&&q.get('arrivalFrom')==='Route 15'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-15','exits','handoff:kanto:route-14'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='warden-route14-east'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Fuchsia City'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const prev=await readHostedCatalog(response);if(prev.region===region&&prev.area==='Fuchsia City'&&prev.requestedArea===prev.area&&prev.routeId==='kanto:fuchsia-city'){const wardenPrior=card.guideObjectiveDescriptor(prev,JSON.stringify([prev.routeId,'items','strength']));if(wardenPrior?.section==='11_7')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-13',section:'3_32'},prior:null,hasPrior:false,wardenPrior,kantoRoute14EastReturn:true};}}}catch{/* No inferred original arrival. */}
+   return null;
+  }
+  // Carry the selected original Fuchsia east boundary through the west
+  // Route15 gate, without assuming the player has actually crossed.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 15'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-15'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-14'])&&q.get('arrivalFrom')==='Fuchsia City'&&q.get('arrivalGoal')===JSON.stringify(['kanto:fuchsia-city','exits','handoff:kanto:route-15'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='warden-route15-east'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Fuchsia City'}),{credentials:'same-origin',redirect:'error',signal});if(response.ok){const prev=await readHostedCatalog(response);if(prev.region===region&&prev.area==='Fuchsia City'&&prev.requestedArea===prev.area&&prev.routeId==='kanto:fuchsia-city'){const wardenPrior=card.guideObjectiveDescriptor(prev,JSON.stringify([prev.routeId,'items','strength']));if(wardenPrior?.section==='11_7')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-14',section:'3_33'},prior:null,hasPrior:false,wardenPrior,kantoRoute15EastReturn:true};}}}catch{/* No inferred original arrival. */}
+   return null;
+  }
   // After the manual Strength receipt, start at the original Warden
   // house, then the verified city boundary toward Route 15.
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Fuchsia City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:fuchsia-city'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-15'])&&priorKey===JSON.stringify([ref.routeId,'items','strength'])&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','arrivalChain','navigationArrival','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
@@ -720,7 +751,22 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoWardenEastDeparture){
+  if(guideTargets?.kantoLavenderCoastReturn){
+   const route=await viewer.planKantoLavenderCoastReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoRoute12NorthReturn){
+   const route=await viewer.planKantoRoute12NorthReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoRoute13NorthReturn){
+   const route=await viewer.planKantoRoute13NorthReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoRoute14EastReturn){
+   const route=await viewer.planKantoRoute14EastReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoRoute15EastReturn){
+   const route=await viewer.planKantoRoute15EastReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoWardenEastDeparture){
    const warden=await viewer.planKantoWardenEastDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    guideTargets=warden?{...guideTargets,portalJourney:warden}:null;
   }else if(guideTargets?.kantoSafariWarden){

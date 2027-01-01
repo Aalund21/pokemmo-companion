@@ -343,6 +343,30 @@ try{for(const width of [390,1280]){
   const departureQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(departureQuery.get('fromGoal'),JSON.stringify(['kanto:fuchsia-city','items','strength']));a.equal(departureQuery.get('goal'),JSON.stringify(['kanto:fuchsia-city','exits','handoff:kanto:route-15']));
   await m.getByText(/Leave the Warden’s house through the marked doorway. Exact original indoor walk unavailable/).waitFor();a.equal(await path(m).count(),0);
   await m.getByRole('button',{name:'Next guide stair: Fuchsia City',exact:true}).click();await m.getByText(/Leave Fuchsia City east toward Route 15. Original road approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-warden-east]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-15"]').click();await page.getByText(/Next: Go to Route 14/).waitFor();
+  const eastReturn=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(eastReturn.get('arrivalChain'),'warden-route15-east');a.equal(eastReturn.get('goal'),JSON.stringify(['kanto:route-15','exits','handoff:kanto:route-14']));
+  await m.getByText(/Enter the marked Route 15 gate from the west. Original gate approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Route 15 · West entrance 1F',exact:true}).click();await m.getByText(/Cross the original gate to its eastern doorway. Original gate passage shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Route 15',exact:true}).click();await m.getByText(/Continue east toward Route 14 from the original gate exit. Original road approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route15-return-east]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-14"]').click();await page.getByText(/Next: Go to Route 13/).waitFor();
+  const return14=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(return14.get('arrivalChain'),'warden-route14-east');a.equal(return14.get('goal'),JSON.stringify(['kanto:route-14','exits','handoff:kanto:route-13']));
+  await m.getByText(/Continue from the original Route 15 connection toward Route 13. Original lower road return shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route14-return-east]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-13"]').click();await page.getByText(/Next: Go to Route 12/).waitFor();
+  const return13=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(return13.get('arrivalChain'),'warden-route13-north');a.equal(return13.get('goal'),JSON.stringify(['kanto:route-13','exits','handoff:kanto:route-12']));
+  await m.getByText(/Continue from the original Route 14 connection toward Route 12. Original coastal return shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route13-return-north]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:route-12"]').click();await page.getByText(/Next: Go to Lavender Town/).waitFor();
+  const return12=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(return12.get('arrivalChain'),'warden-route12-north');a.equal(return12.get('goal'),JSON.stringify(['kanto:route-12','exits','handoff:kanto:lavender-town']));a.equal(return12.get('hasPrior'),'1');
+  await m.getByText(/Return north toward the marked Route 12 gate after resolving Snorlax. Original conditional approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Route 12 · North entrance 1F',exact:true}).click();await m.getByText(/Cross the original gate to its northern doorway. Original gate passage shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Next guide stair: Route 12',exact:true}).click();await m.getByText(/Continue north toward Lavender Town from the original gate exit. Original road approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-route12-return-north]').count(),1);
+  await page.locator('[data-playthrough-open-area="kanto:lavender-town"]').click();await page.getByText(/Next: Go to Route 8/).waitFor();
+  const returnTown=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(returnTown.get('arrivalChain'),'warden-lavender-west');a.equal(returnTown.get('goal'),JSON.stringify(['kanto:lavender-town','exits','handoff:kanto:route-8']));
+  await m.getByText(/Continue from the original Route 12 connection toward Route 8. Original town return shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-lavender-return-west]').count(),1);
+
+
+
+
+
 
 
 
