@@ -741,6 +741,11 @@ function activeGuide(r,run,o,ctx,q,g){
   if(r.id==='kanto:pallet-town'&&mapGoal===JSON.stringify([r.id,'npcs','interaction:kanto:pallet-town:oak-starter-approach'])&&!hasPrior&&!mapPrior&&!mapLocation.crossArea&&!mapQuery.has('arrivalFrom'))mapQuery.set('storyScene','kanto-opening');
  }
 
+ if(C.guideKantoSilphReturnTransfer(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys))mapQuery.set('storyScene','silph-return-lift');
+ if(C.guideKantoSilphRivalApproach(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys))mapQuery.set('storyScene','silph-rival-approach');
+ if(C.guideKantoSilphGaryApproach(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys))mapQuery.set('storyScene','silph-gary-approach');
+ if(C.guideKantoSilphBoardroomDeparture(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys))mapQuery.set('storyScene','silph-boardroom-departure');
+ if(C.guideKantoSilphGiovanniApproach(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys))mapQuery.set('storyScene','silph-giovanni-approach');
  const teaDeparture=C.guideKantoTeaDeparture(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys);
  if(teaDeparture&&!mapGoal){mapQuery.set('goal',teaDeparture.goal);mapQuery.set('fromGoal',teaDeparture.prior);mapQuery.set('hasPrior','1');}
  const safariDeparture=C.guideKantoSafariDeparture(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys);
