@@ -949,3 +949,62 @@ test('Skyla departure retains Gym exit only after actual scoped Jet Badge mark',
  for(const h of [[],[{...mark,scope:'wrong'}],[{...mark,kind:'trainer-victory'}],[{...mark,source:'imported'}],[mark,{...mark,objective:'other',at:21}],[mark,{...mark,at:20}]])assert.equal(C.guideSkylaDepartureCue(run,route,target,h,30),false);
  assert.equal(C.guideSkylaDepartureCue(run,route,{...target,travelHandoff:true},[mark],30),false);
 });
+
+test('Twist Mountain departure needs actual Cheren victory then latest Surf gift',()=>{
+ const run=C.newRun({id:'twist-departure',name:'Twist',mode:'story',at:10},100),route={id:'unova:twist-mountain',name:'Twist Mountain',region:'Unova'},target={handoff:{id:'unova:icirrus-city',name:'Icirrus City',region:'Unova'},advisoryHandoff:true},mark=(kind,id,action,at)=>({runId:run.id,areaId:route.id,objective:JSON.stringify([route.id,kind,id]),kind:action,source:'manual-reviewed-observation',evidence:'Actual completion',at}),cheren=mark('trainers','npc:unova:twist-mountain:rival-cheren','trainer-victory',20),surf=mark('items','surf','item-collected',25);
+ assert.equal(C.guideTwistDepartureCue(run,route,target,[cheren,surf],30),true);
+ for(const h of [[],[surf],[cheren],[cheren,{...surf,at:19}],[cheren,{...surf,source:'imported'}],[cheren,surf,{...surf,objective:'other',at:26}],[cheren,surf,surf]])assert.equal(C.guideTwistDepartureCue(run,route,target,h,30),false);
+});
+
+test('Brycen return requires exact latest manual Freeze Badge',()=>{
+ const run=C.newRun({id:'brycen-exit',name:'Brycen',mode:'story',at:10},100),route={id:'unova:icirrus-city',name:'Icirrus City',region:'Unova'},target={handoff:{id:'unova:dragonspiral-tower',name:'Dragonspiral Tower',region:'Unova'},advisoryHandoff:true},goal=JSON.stringify([route.id,'guide-action','icirrus-freeze-badge']),action=C.guideActionTarget(route,goal),mark={runId:run.id,areaId:route.id,objective:goal,kind:'story-action',source:'manual-reviewed-observation',scope:action.scope,evidence:'Player received Freeze Badge',at:20};assert.equal(C.guideBrycenDepartureCue(run,route,target,[mark],30),true);assert.equal(C.guideBrycenDepartureCue(run,route,target,[{...mark,scope:'wrong'}],30),false);assert.equal(C.guideBrycenDepartureCue(run,route,target,[mark,{...mark,objective:'other',at:21}],30),false);
+});
+
+test('Dragonspiral selected arrival requires exact latest Freeze Badge and reciprocal handoff, not a location assertion',()=>{
+ const run=C.newRun({id:'tower-arrival',name:'Tower',mode:'story',at:10},100),a={id:'unova:icirrus-city',name:'Icirrus City',region:'Unova',connections:[{name:'Dragonspiral Tower',direction:'north',requires:null}]},b={id:'unova:dragonspiral-tower',name:'Dragonspiral Tower',region:'Unova',connections:[{name:'Icirrus City',direction:'south entrance',requires:null}]},goal=JSON.stringify([a.id,'guide-action','icirrus-freeze-badge']),action=C.guideActionTarget(a,goal),key=JSON.stringify([a.id,'exits','handoff:'+b.id]),mark={runId:run.id,areaId:a.id,objective:goal,kind:'story-action',source:'manual-reviewed-observation',scope:action.scope,evidence:'Player received Freeze Badge',at:20};
+ const hint=C.guideDragonspiralArrivalHint(run,a,b,[mark],key,30);assert.equal(hint?.dragonspiralArrival,true);assert.deepEqual(C.guideMapArrivalReference(run,b,[a,b],[mark],hint,40),{fromArea:a.name,key,navigationOnly:true,dragonspiralArrival:true});
+ assert.equal(C.guideDragonspiralArrivalHint(run,a,b,[],key,30),null);assert.equal(C.guideDragonspiralArrivalHint(run,a,{...b,connections:[]},[mark],key,30),null);assert.equal(C.guideDragonspiralArrivalHint(run,a,b,[mark,{...mark,objective:'new',at:21}],key,30),null);
+});
+
+test('Dragonspiral descent cue follows actual scoped summit dialogue, not a trainer victory',()=>{
+ const run=C.newRun({id:'tower-return',name:'Tower',mode:'story',at:10},100),route={id:'unova:dragonspiral-tower',name:'Dragonspiral Tower',region:'Unova'},target={handoff:{id:'unova:icirrus-city',name:'Icirrus City',region:'Unova'},advisoryHandoff:true},goal=JSON.stringify([route.id,'guide-action','dragonspiral-n']),action=C.guideActionTarget(route,goal),mark={runId:run.id,areaId:route.id,objective:goal,kind:'story-action',source:'manual-reviewed-observation',scope:action.scope,evidence:'Actual summit dialogue',at:20};assert.equal(C.guideDragonspiralReturnCue(run,route,target,[mark],30),true);assert.equal(C.guideDragonspiralReturnCue(run,route,target,[{...mark,kind:'trainer-victory'}],30),false);assert.equal(C.guideDragonspiralReturnCue(run,route,target,[{...mark,scope:'wrong'}],30),false);assert.equal(C.guideDragonspiralReturnCue(run,route,target,[mark,{...mark,objective:'other',at:21}],30),false);
+});
+
+test('late Relic approach uses only the exact latest N summit story observation and selected reciprocal edge',()=>{
+ const run=C.newRun({id:'relic-approach',name:'Relic',mode:'story',at:10},100),tower={id:'unova:dragonspiral-tower',name:'Dragonspiral Tower',region:'Unova'},source={id:'unova:route-4',name:'Route 4',region:'Unova',connections:[{name:'Desert Resort',direction:'west',requires:null}]},dest={id:'unova:desert-resort',name:'Desert Resort',region:'Unova',connections:[{name:'Route 4',direction:'SE entrance',requires:[]}]},target={handoff:dest,advisoryHandoff:true},goal=JSON.stringify([tower.id,'guide-action','dragonspiral-n']),action=C.guideActionTarget(tower,goal),mark={runId:run.id,areaId:tower.id,objective:goal,kind:'story-action',source:'manual-reviewed-observation',scope:action.scope,evidence:'Actual summit dialogue',at:20};
+ assert.equal(C.guideRelicApproachCue(run,source,target,[tower,source,dest],[mark],30),'route4');
+ for(const h of [[],[mark,mark],[{...mark,scope:'wrong'}],[{...mark,kind:'trainer-victory'}],[mark,{...mark,objective:'later',at:21}]])assert.equal(C.guideRelicApproachCue(run,source,target,[tower,source,dest],h,30),null);
+ assert.equal(C.guideRelicApproachCue(run,source,{...target,travelHandoff:true},[tower,source,dest],[mark],30),null);assert.equal(C.guideRelicApproachCue(run,source,{...target,handoff:{...dest,connections:[]}},[tower,source,dest],[mark],30),null);
+});
+
+test('Relic Castle return requires the exact latest scoped confrontation rather than assumed battle',()=>{
+ const run=C.newRun({id:'relic-return',name:'Relic',mode:'story',at:10},100),route={id:'unova:relic-castle',name:'Relic Castle',region:'Unova'},target={handoff:{id:'unova:desert-resort',name:'Desert Resort',region:'Unova'},advisoryHandoff:true},goal=JSON.stringify([route.id,'guide-action','relic-castle-confrontation']),action=C.guideActionTarget(route,goal),mark={runId:run.id,areaId:route.id,objective:goal,kind:'story-action',source:'manual-reviewed-observation',scope:action.scope,evidence:'Actual confrontation',at:20};
+ assert.equal(C.guideRelicReturnCue(run,route,target,[mark],30),true);assert.equal(C.guideRelicReturnCue(run,route,target,[{...mark,kind:'trainer-victory'}],30),false);assert.equal(C.guideRelicReturnCue(run,route,target,[mark,{...mark,objective:'later',at:21}],30),false);
+});
+
+test('post-confrontation Desert Resort return selects its reverse road only after a scoped mark',()=>{
+ const run=C.newRun({id:'desert-return',name:'Desert',mode:'story',at:10},100),castle={id:'unova:relic-castle',name:'Relic Castle',region:'Unova'},source={id:'unova:desert-resort',name:'Desert Resort',region:'Unova',connections:[{name:'Route 4',direction:'SE entrance',requires:[]}]},dest={id:'unova:route-4',name:'Route 4',region:'Unova',connections:[{name:'Desert Resort',direction:'west',requires:null}]},target={handoff:dest,advisoryHandoff:false},goal=JSON.stringify([castle.id,'guide-action','relic-castle-confrontation']),action=C.guideActionTarget(castle,goal),mark={runId:run.id,areaId:castle.id,objective:goal,kind:'story-action',source:'manual-reviewed-observation',scope:action.scope,evidence:'Actual confrontation',at:20};
+ assert.equal(C.guideRelicApproachCue(run,source,target,[castle,source,dest],[mark],30),'desert-return');assert.equal(C.guideRelicApproachCue(run,source,{...target,advisoryHandoff:true},[castle,source,dest],[mark],30),null);assert.equal(C.guideRelicApproachCue(run,source,target,[castle,source,dest],[{...mark,source:'imported'}],30),null);
+});
+
+test('Tubeline and Route 9 selected road references require the latest Bianca victory',()=>{
+ const run=C.newRun({id:'late-road',name:'Bridge',mode:'story',at:10},100),origin={id:'unova:route-8',name:'Route 8',region:'Unova',trainers:[{id:'npc:unova:route-8:rival-bianca'}]},source={id:'unova:tubeline-bridge',name:'Tubeline Bridge',region:'Unova',connections:[{name:'Route 9',direction:'east',requires:null}]},dest={id:'unova:route-9',name:'Route 9',region:'Unova',connections:[{name:'Tubeline Bridge',direction:'west',requires:null}]},target={handoff:dest,advisoryHandoff:true},goal=JSON.stringify([origin.id,'trainers','npc:unova:route-8:rival-bianca']),mark={runId:run.id,areaId:origin.id,objective:goal,kind:'trainer-victory',source:'manual-reviewed-observation',evidence:'Actual victory',at:20};
+ assert.equal(C.guideLateUnovaRoadCue(run,source,target,[origin,source,dest],[mark],30),'bridge');assert.equal(C.guideLateUnovaRoadCue(run,source,target,[origin,source,dest],[{...mark,kind:'story-action'}],30),null);assert.equal(C.guideLateUnovaRoadCue(run,source,target,[origin,source,dest],[mark,{...mark,objective:'other',at:21}],30),null);
+});
+
+test('Opelucid arrival reference comes only from selected Route 9 handoff after actual Bianca victory',()=>{
+ const run=C.newRun({id:'opelucid-arrival',name:'Opelucid',mode:'story',at:10},100),origin={id:'unova:route-8',name:'Route 8',region:'Unova',trainers:[{id:'npc:unova:route-8:rival-bianca'}]},source={id:'unova:route-9',name:'Route 9',region:'Unova',connections:[{name:'Opelucid City',direction:'east',requires:null}]},dest={id:'unova:opelucid-city',name:'Opelucid City',region:'Unova',connections:[{name:'Route 9',direction:'west',requires:null}]},routes=[origin,source,dest],goal=JSON.stringify([origin.id,'trainers','npc:unova:route-8:rival-bianca']),mark={runId:run.id,areaId:origin.id,objective:goal,kind:'trainer-victory',source:'manual-reviewed-observation',evidence:'Actual victory',at:20},key=JSON.stringify([source.id,'exits','handoff:'+dest.id]);
+ const hint=C.guideLateUnovaArrivalHint(run,source,dest,routes,[mark],key,30);assert.equal(hint?.lateUnovaArrival,'route9');assert.deepEqual(C.guideMapArrivalReference(run,dest,routes,[mark],hint,40),{fromArea:'Route 9',key,navigationOnly:true,lateUnovaArrival:'route9'});assert.equal(C.guideLateUnovaArrivalHint(run,source,dest,routes,[mark],'wrong',30),null);
+});
+
+test('Route 10 badge-room guide uses only the selected Victory Road handoff after the latest Cheren battle',()=>{
+ const run=C.newRun({id:'unova-badge-rooms',name:'Badge gates',mode:'story',at:10},100),source={id:'unova:route-10',name:'Route 10',region:'Unova',trainers:[{id:'npc:unova:route-10:rival-cheren'}],connections:[{name:'Victory Road',direction:'north; Badge Check Gates',requires:null}]},dest={id:'unova:victory-road',name:'Victory Road',region:'Unova',connections:[{name:'Route 10',direction:'south entrance',requires:null}]},target={handoff:dest,advisoryHandoff:true},goal=JSON.stringify([source.id,'trainers','npc:unova:route-10:rival-cheren']),mark={runId:run.id,areaId:source.id,objective:goal,kind:'trainer-victory',source:'manual-reviewed-observation',evidence:'Actual victory',at:20};
+ assert.equal(C.guideLateUnovaRoadCue(run,source,target,[source,dest],[mark],30),'route10');
+ assert.equal(C.guideLateUnovaRoadCue(run,source,target,[source,dest],[{...mark,kind:'story-action'}],30),null);
+ assert.equal(C.guideLateUnovaRoadCue(run,source,target,[source,dest],[mark,{...mark,objective:'other',at:21}],30),null);
+});
+
+test('temporary castle Zekrom capture maps N’s original scene without inventing a trainer victory',()=>{
+ const r={id:'unova:n-s-castle',region:'Unova',name:"N's Castle",trainers:[{id:'npc:unova:n-s-castle:n',name:'N'}]},k=JSON.stringify([r.id,'story','n-castle-story-zekrom']),m=JSON.stringify([r.id,'npcs','interaction:unova:n-s-castle:n-zekrom-story']);
+ assert.equal(C.guideMapObjectiveKey(r,k),m);assert.equal(C.guideMapObjectiveKey({...r,trainers:[]},k),null);assert.equal(C.guideMapObjectiveKey(r,JSON.stringify([r.id,'story','unrelated'])),null);assert.equal(C.guideMapStepKey(r,{done:false,keys:[k],action:{kind:'story-capture',key:k}}),m);
+});

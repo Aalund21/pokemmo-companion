@@ -169,11 +169,11 @@ function nuvemaNorthArrival(d,areas){
 // Require the complete aperture, its exact reciprocal boundary records,
 // original model elevations, unambiguous rendered cell ownership and clear
 // endpoint tiles before exposing a candidate map connection.
-function reviewedRoadAperture(d,areas,regionalViews,names,zones,cells,origins,columns,axis="vertical"){
+function reviewedRoadAperture(d,areas,regionalViews,names,zones,cells,origins,columns,axis="vertical",matrix="0"){
  if(axis!=='vertical'&&axis!=='horizontal')return null;
  const tileAt=(i,n)=>axis==='vertical'?(i?992+n:n):n*32+(i?31:0);
  const nav=d.candidateNavigation,native=d.nativeZoneNavigation;
- const views=names.map((name,i)=>areas.get(name)?.views.filter(v=>v.kind==='native'&&v.zone===zones[i]&&v.label==='Outdoor map'&&v.matrix==='0'&&Array.isArray(v.origin)&&v.origin.join()===origins[i].join())||[]);
+ const views=names.map((name,i)=>areas.get(name)?.views.filter(v=>v.kind==='native'&&v.zone===zones[i]&&v.label==='Outdoor map'&&v.matrix===matrix&&Array.isArray(v.origin)&&v.origin.join()===origins[i].join())||[]);
  if(views.some(v=>v.length!==1)||!Array.isArray(native?.seams)||!Array.isArray(native?.edges)||!nav?.cells||!nav.models)return null;
  const [r,t]=views.map(v=>v[0]);const allZones=names.map(n=>new Set((d.zoneDirectory||[]).filter(z=>z.name===n).map(z=>z.zone)));
  if(Object.values(d.nativeWarps?.records||{}).some(w=>allZones[0].has(w.zone)&&allZones[1].has(w.target_zone)||allZones[1].has(w.zone)&&allZones[0].has(w.target_zone)))return null;
@@ -524,6 +524,36 @@ function chargestoneStoryWalks(d,areas){
  const v=a.destination.v,keys=[a.destination.m.key,b.first.m.key],walks=referenceWalks(d,v,new Set(keys),[keys],new Set(keys)).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}));
  return walks.length===1?[{v,walks}]:[];
 }
+function twistStoryWalks(d,areas){
+ const catalog={version:'v122',areas:[...areas.values()]},pair=key=>reviewedGates.reviewedTwistDoor(catalog,key),entry=pair('198:0'),end=pair('202:3'),last=pair('201:7'),out=[];
+ const raw=r=>{const m=r.m,v=r.v,n=d.nativeWarps?.records?.[m.key],t=m.arrivalKey?.split(':').map(Number);return n?.zone===v.zone&&t?.length===2&&n.target_zone===t[0]&&n.target_warp===t[1]&&n.reciprocal===true&&!n.conditional&&n.width===1&&n.height===1&&JSON.stringify(n.anchor)===JSON.stringify([Math.floor(m.x)+v.origin[0],Math.floor(m.y)+v.origin[1],Math.floor(m.x%1*32),Math.floor(m.y%1*32)]);};
+ const add=(v,a,b)=>{const keys=[a.key,b.key],walks=referenceWalks(d,v,new Set(keys),[keys],new Set(keys)).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}));if(walks.length===1)out.push({v,walks});};
+ if(entry&&raw(entry.first)&&raw(entry.destination)){
+  const v=entry.destination.v,hits=v.markers.filter(m=>m.key==='200:1'),m=hits[0],record=d.nativeWarps?.records?.['200:1'],back=d.nativeWarps?.records?.['199:0'];
+  if(hits.length===1&&record?.zone===200&&record.target_zone===199&&record.target_warp===0&&record.reciprocal===true&&!record.conditional&&record.width===1&&record.height===1&&JSON.stringify(record.anchor)===JSON.stringify([0,1,17,16])&&back?.zone===199&&back.target_zone===200&&back.target_warp===1&&back.reciprocal===true&&!back.conditional&&JSON.stringify(back.anchor)===JSON.stringify([0,1,13,15])&&m.x===17.5/32&&m.y===48.5/32){m.twistFirstTunnel=true;const r=reviewedGates.reviewedTwistFirstTunnel(catalog);if(r?.v===v)add(v,entry.destination.m,m);else delete m.twistFirstTunnel;}
+ }
+ if(end&&last&&end.first.v===last.destination.v&&[end.first,end.destination,last.first,last.destination].every(raw))add(end.first.v,last.destination.m,end.first.m);
+ return out;
+}
+// The north Icirrus road has six original reciprocal boundary tiles
+// in each seasonal source. Validate each seasonal pair independently.
+function icirrusDragonspiralRoads(d,areas,regionalViews){
+ const names=['Icirrus City','Dragonspiral Tower'],origins=[[5,5],[5,4]],lanes=[17,18,19,20,21,22],points=[[19.5/32,.5/32],[19.5/32,31.5/32]],boxes=[[17/32,0,23/32,1/32],[17/32,31/32,23/32,1]],out=[];
+ for(const [matrix,zones,suffix] of [['0',[113,205],''],['175',[292,299],'-winter']]){
+  const keys=['verified:icirrus-north'+suffix,'verified:dragonspiral-south'+suffix],cells=[matrix+'_5_5',matrix+'_5_4'],views=reviewedRoadAperture(d,areas,regionalViews,names,zones,cells,origins,lanes,'vertical',matrix);if(!views)continue;
+  if(views.some((v,i)=>roadEndpointConflicts(v,names[1-i],[keys[i]])||lanes.some(x=>roadEndpointOccupied(v,(x+.5)/32,points[i][1]))))continue;
+  for(const [i,v] of views.entries()){const [x,y]=points[i],m={key:keys[i],type:'adjacent',nativeSeam:true,sourceReference:true,icirrusRoad:true,conditional:false,walkable:true,x,y,label:'Original path to '+names[1-i],arrivalKey:keys[1-i],destination:{name:names[1-i],zone:zones[1-i],matrix,arrival:points[1-i]},hitbox:boxes[i]};installRoadMarkers(v,names[1-i],zones[1-i],[m]);out.push({v,m});}
+ }
+ return out;
+}
+// Original Route 4 western branch enters the Desert Resort approach by
+// five contiguous same-level source lanes. Do not substitute the unrelated
+// visually adjacent north or west map edges.
+function route4DesertRoad(d,areas,regionalViews){
+ const names=['Route 4','Desert Resort'],zones=[326,157],cells=['0_12_16','0_12_15'],origins=[[12,15],[11,15]],lanes=[15,16,17,18,19],points=[[17.5/32,1+.5/32],[1+17.5/32,31.5/32]],boxes=[[15/32,1,20/32,1+1/32],[1+15/32,31/32,1+20/32,1]],keys=['verified:route4-desert-north','verified:desert-route4-south'];
+ const views=reviewedRoadAperture(d,areas,regionalViews,names,zones,cells,origins,lanes);if(!views||views.some((v,i)=>roadEndpointConflicts(v,names[1-i],[keys[i]])||lanes.some(x=>roadEndpointOccupied(v,(i?1:0)+(x+.5)/32,points[i][1]))))return null;
+ return views.map((v,i)=>{const [x,y]=points[i],m={key:keys[i],type:'adjacent',nativeSeam:true,sourceReference:true,conditional:false,walkable:true,x,y,label:'Original path to '+names[1-i],arrivalKey:keys[1-i],destination:{name:names[1-i],zone:zones[1-i],matrix:'0',arrival:points[1-i]},hitbox:boxes[i]};installRoadMarkers(v,names[1-i],zones[1-i],[m]);return {v,m};});
+}
 async function readViewer(index){
  const raw=await inflate(index.viewer.data,{maxOutputLength:index.viewer.plainBytes});
  if(raw.length!==index.viewer.plainBytes)throw Error('Viewer length mismatch');
@@ -821,9 +851,9 @@ async function buildCatalog(index){
  for(const row of nacreneWestReference(d,nacreneRoad)){const earlier=storyWalks.find(x=>x.v===row.v);if(earlier)earlier.walks.push(...row.walks);else storyWalks.push(row);}
  storyWalks.push(...pinwheelStoryReference(d,areas,nacreneRoad));pinwheelBridgeReference(d,areas);skyarrowCityGateReference(d,areas);casteliaStoryDoors(d,areas);casteliaNorthReference(d,areas);storyWalks.push(...route4NimbasaStoryWalks(d,areas));
  const route3Boundary=striatonRoute3Boundary(d,areas,regionalViews);storyWalks.push(...striatonRoute3Reference(d,route3Boundary),...route3TwinsReference(d,route3Boundary));
- const driftveilRoads=driftveilRoadBoundaries(d,areas,regionalViews);storyWalks.push(...driftveilRoadWalks(d,driftveilRoads,areas),...chargestoneStoryWalks(d,areas));
+ const icirrusRoads=icirrusDragonspiralRoads(d,areas,regionalViews),driftveilRoads=driftveilRoadBoundaries(d,areas,regionalViews);route4DesertRoad(d,areas,regionalViews);storyWalks.push(...driftveilRoadWalks(d,driftveilRoads,areas),...chargestoneStoryWalks(d,areas),...twistStoryWalks(d,areas));
  const ordinary=ordinaryPortalReferences([...areas.values()],d.nativeWarps?.records||{}),extraWalks=[];
- for(const {v,m} of [...(nuvemaNorthArrival(d,areas)||[]),...(route2StriatonBoundary(d,areas,regionalViews)||[]),...(route3Boundary||[]),...(nacreneRoad||[]),...driftveilRoads]){
+ for(const {v,m} of [...(nuvemaNorthArrival(d,areas)||[]),...(route2StriatonBoundary(d,areas,regionalViews)||[]),...(route3Boundary||[]),...(nacreneRoad||[]),...driftveilRoads,...icirrusRoads]){
   const row=ordinary.get(v)||{keys:new Set(),pairs:[]};row.keys.add(m.key);ordinary.set(v,row);
  }
  for(const a of areas.values()){
@@ -869,4 +899,4 @@ async function buildCatalog(index){
  return appendBoundedPortalWalks(catalog,extraWalks);
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={driftveilRoadBoundaries,driftveilRoadWalks,route4NimbasaStoryWalks,buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonRoute3Boundary,striatonRoute3Reference,route3TwinsReference,wellspringStoryDoor,nacreneMuseumReference,nacreneGymReference,nacrenePinwheelBoundary,nacreneWestReference,pinwheelStoryReference,pinwheelBridgeReference,skyarrowCityGateReference,casteliaStoryDoors,casteliaNorthReference,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
+module.exports={route4DesertRoad,icirrusDragonspiralRoads,driftveilRoadBoundaries,driftveilRoadWalks,route4NimbasaStoryWalks,buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonRoute3Boundary,striatonRoute3Reference,route3TwinsReference,wellspringStoryDoor,nacreneMuseumReference,nacreneGymReference,nacrenePinwheelBoundary,nacreneWestReference,pinwheelStoryReference,pinwheelBridgeReference,skyarrowCityGateReference,casteliaStoryDoors,casteliaNorthReference,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};

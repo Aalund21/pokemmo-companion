@@ -898,9 +898,14 @@ async function simpleGameWorkflow(page,origin){
  await findPage(()=>leagueStart.isVisible());
  assert.equal(new URL(await leagueMap.getAttribute('src'),origin).searchParams.has('goal'),false);
  page.once('dialog',d=>d.accept());await leagueStart.click();
- for(const name of [/Caitlin/i,/Shauntal/i,/Grimsley/i,/Marshal/i]){
+ let previousUnovaOpponent=null;
+ for(const [name,id] of [[/Caitlin/i,'caitlin'],[/Shauntal/i,'shauntal-1'],[/Grimsley/i,'grimsley-3'],[/Marshal/i,'marshal-2']]){
   assert.equal(await nextArea("N's Castle").count(),0);
-  await markStep(name);
+  await findPage(async()=>name.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Record loss',exact:true}).isVisible());
+  const query=new URL(await leagueMap.getAttribute('src'),origin).searchParams;
+  assert.deepEqual(JSON.parse(query.get('goal')),['unova:pokemon-league','trainers','npc:unova:pokemon-league:elite-four-'+id]);
+  if(previousUnovaOpponent)assert.deepEqual(JSON.parse(query.get('fromGoal')),['unova:pokemon-league','trainers','npc:unova:pokemon-league:elite-four-'+previousUnovaOpponent]);else assert.equal(query.get('leagueEntry'),'1');
+  await markStep(name);previousUnovaOpponent=id;
  }
  await openNext("N's Castle");
  // The story-only capture must not create a permanent Pokédex catch.

@@ -302,7 +302,43 @@ const wideGateSpecs=[
  [['Cold Storage',192,null,'192:1',5.5,7.5,1,1],['Cold Storage',193,null,'193:0',3.5,17.5,3,1]],
  [['Driftveil City',96,'0','96:9',52.5,16.5,1,1],['Driftveil City',98,null,'98:0',6.5,15.5,3,1]],
  [['Route 7',337,'0','337:0',11.5,8.5,1,1],['Celestial Tower',338,null,'338:0',15.5,28.5,3,1]],
- [['Mistralton City',107,'0','107:2',14.5,12.5,1,1],['Mistralton City',108,null,'108:0',14.5,40.5,3,1]]
+ [['Mistralton City',107,'0','107:2',14.5,12.5,1,1],['Mistralton City',108,null,'108:0',14.5,40.5,3,1]],
+ [['Icirrus City',113,'0','113:3',11.5,7.5,3,1],['Icirrus City',114,null,'114:0',16.5,63.5,3,1]],
+ [['Dragonspiral Tower',205,'0','205:0',19.5,13.5,2,1],['Dragonspiral Tower',206,null,'206:0',21.5,19.5,2,1]],
+ [['Dragonspiral Tower',206,null,'206:1',21.5,2.5,2,1],['Dragonspiral Tower',207,null,'207:0',14.5,30.5,1,1]],
+ [['Dragonspiral Tower',207,null,'207:1',25.5,.5,1,1],['Dragonspiral Tower',208,null,'208:0',15.5,26.5,1,1]],
+ [['Dragonspiral Tower',212,null,'212:1',9.5,24.5,1,1],['Dragonspiral Tower',213,null,'213:0',11.5,24.5,1,1]],
+ [['Desert Resort',157,'0','157:0',18.5,8.5,3,1],['Route Gate',159,null,'159:0',4.5,14.5,3,1]],
+ [['Route Gate',159,null,'159:1',4.5,1.5,3,1],['Desert Resort',158,null,'158:0',82.5,83.5,3,1]],
+ [['Desert Resort',158,null,'158:1',61.5,29.5,1,1],['Relic Castle',160,null,'160:2',24.5,24.5,1,1]],
+ [['Route 8',345,'0','345:0',52.5,20.5,1,1],['Bridge Gate',347,null,'347:0',1.5,7.5,1,3]],
+ [['Bridge Gate',347,null,'347:1',15.5,8.5,1,1],['Tubeline Bridge',254,null,'254:0',7.5,159.5,18,1]],
+ [['Tubeline Bridge',254,null,'254:1',7.5,32.5,18,1],['Bridge Gate',349,null,'349:0',.5,8.5,1,1]],
+ [['Bridge Gate',349,null,'349:1',14.5,7.5,1,3],['Route 9',348,'0','348:0',15.5,15.5,1,1]],
+ [['Route 8',307,'175','307:0',50.5,20.5,1,1],['Tubeline Bridge',302,null,'302:0',15.5,158.5,1,1]],
+ [['Tubeline Bridge',302,null,'302:1',15.5,33.5,1,1],['Route 9',308,'175','308:0',16.5,15.5,1,1]],
+ [['Route 9',348,'0','348:1',57.5,14.5,1,3],['Opelucid Gate',131,null,'131:0',1.5,4.5,1,3]],
+ [['Opelucid Gate',131,null,'131:1',15.5,4.5,1,3],['Opelucid City',120,'0','120:0',.5,46.5,1,3]],
+ [['Route 9',308,'175','308:1',54.5,15.5,1,1],['Opelucid City',293,'175','293:0',3.5,47.5,1,1]],
+ [['Opelucid City',120,'0','120:3',34.5,31.5,1,1],['Opelucid City',123,null,'123:0',8.5,14.5,3,1]],
+ [['Opelucid City',120,'0','120:2',21.5,16.5,1,1],['Opelucid City',121,null,'121:0',26.5,50.5,3,1]],
+ [['Opelucid City',120,'0','120:8',46.5,6.5,3,1],['Opelucid Gate',132,null,'132:0',4.5,14.5,3,1]],
+ [['Opelucid Gate',132,null,'132:1',4.5,1.5,3,1],['Route 10',355,'0','355:0',14.5,31.5,3,1]],
+ [['Route 10',355,'0','355:1',82.5,11.5,1,1],['Route 10',356,null,'356:0',14.5,25.5,3,1]],
+ [['Route 10',356,null,'356:1',13.5,7.5,5,1],['Route 10',357,null,'357:0',13.5,21.5,5,1]],
+ [['Route 10',357,null,'357:1',13.5,7.5,5,1],['Route 10',358,null,'358:0',13.5,21.5,5,1]],
+ [['Route 10',358,null,'358:1',13.5,7.5,5,1],['Route 10',359,null,'359:0',15.5,21.5,1,1]],
+ [['Route 10',359,null,'359:1',13.5,7.5,5,1],['Route 10',360,null,'360:0',13.5,21.5,5,1]],
+ [['Route 10',360,null,'360:1',13.5,7.5,3,1],['Route 10',361,null,'361:0',13.5,21.5,3,1]],
+ [['Route 10',361,null,'361:1',13.5,7.5,5,1],['Route 10',362,null,'362:0',14.5,21.5,3,1]],
+ [['Route 10',362,null,'362:1',13.5,7.5,5,1],['Route 10',363,null,'363:0',13.5,21.5,5,1]],
+ [['Route 10',363,null,'363:1',13.5,7.5,5,1],['Route 10',364,null,'364:0',13.5,21.5,5,1]],
+ [['Pokémon League',139,null,'139:0',30.5,11.5,1,1],["N's Castle",264,null,'264:1',25.5,20.5,1,1]],
+ [["N's Castle",264,null,'264:0',43.5,4.5,1,4],["N's Castle",265,null,'265:0',6.5,14.5,1,4]],
+ [["N's Castle",265,null,'265:1',42.5,8.5,1,4],["N's Castle",269,null,'269:0',42.5,14.5,1,4]],
+ [["N's Castle",269,null,'269:4',6.5,8.5,1,4],["N's Castle",273,null,'273:0',6.5,14.5,1,4]],
+ [["N's Castle",273,null,'273:4',42.5,8.5,1,4],["N's Castle",277,null,'277:0',42.5,14.5,1,3]],
+ [["N's Castle",277,null,'277:1',23.5,8.5,3,1],["N's Castle",278,null,'278:0',15.5,60.5,3,1]]
 ];
 function unovaWideGatePair(catalog,source,sourceZone,destination,destinationZone){
  if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
@@ -313,7 +349,16 @@ function unovaWideGatePair(catalog,source,sourceZone,destination,destinationZone
   if(areas.length!==1||!Array.isArray(area.views))return null;
   const views=area.views.filter(v=>v.kind==='native'&&v.zone===zone&&(v.matrix??null)===matrix),v=views[0];if(views.length!==1||!Array.isArray(v.markers)||!Array.isArray(v.cells))return null;
   const out=v.markers.filter(m=>m.type==='warp'&&m.destination?.name===other&&m.destination.zone===target),hits=v.markers.filter(m=>m.key===key),m=hits[0];
-  if(hits.length!==1||out.length!==1||out[0]!==m||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.reciprocal===false||m.requires!==undefined&&(!Array.isArray(m.requires)||m.requires.length)||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint??[1,1])!==JSON.stringify([w,h])||m.arrivalKey!==back||(m.destination.matrix??null)!==tm||JSON.stringify(m.destination.arrival)!==JSON.stringify([bx/32,by/32]))return null;
+  // Tubeline's two standard gate groups have a reciprocal central tile and
+  // two explicitly one-way flanking tiles with the same bridge destination.
+  // Only these exact groups may have more than one outgoing native record.
+  const bridgeFlanks=key==='347:1'&&back==='254:0'?['347:2','347:3']:key==='349:0'&&back==='254:1'?['349:2','349:3']:null;
+  // Exact original split at the fifth badge room: a wide central
+  // reciprocal portal and a different reciprocal side lane plus one
+  // one-way tile. Validate all identities but use only the central anchor.
+  const badgeSplit=key==='360:1'&&back==='361:0'?[['360:2',16.5,7.5,'361:2',16.5,21.5,false],['360:3',17.5,7.5,'361:2',16.5,21.5,true]]:key==='361:0'&&back==='360:1'?[['361:2',16.5,21.5,'360:2',16.5,7.5,false]]:null;
+  const exactGroup=badgeSplit?out.length===badgeSplit.length+1&&out.includes(m)&&badgeSplit.every(([id,x,y,k,bx,by,oneWay])=>{const found=out.filter(n=>n.key===id),n=found[0];return found.length===1&&v.markers.filter(p=>p.key===id).length===1&&!!n.oneWay===oneWay&&n.conditional===false&&!n.referenceMapOnly&&!n.requires?.length&&n.x===x/32&&n.y===y/32&&JSON.stringify(n.footprint??[1,1])==='[1,1]'&&n.arrivalKey===k&&(n.destination.matrix??null)===tm&&JSON.stringify(n.destination.arrival)===JSON.stringify([bx/32,by/32]);}):bridgeFlanks?out.length===3&&out.includes(m)&&bridgeFlanks.every((id,i)=>{const found=out.filter(n=>n.key===id),n=found[0];return found.length===1&&v.markers.filter(p=>p.key===id).length===1&&n.oneWay===true&&n.conditional===false&&!n.referenceMapOnly&&!n.requires?.length&&n.x===x/32&&n.y===(y+(i?1:-1))/32&&JSON.stringify(n.footprint??[1,1])==='[1,1]'&&n.arrivalKey===back&&(n.destination.matrix??null)===tm&&JSON.stringify(n.destination.arrival)===JSON.stringify([bx/32,by/32]);}):out.length===1&&out[0]===m;
+  if(hits.length!==1||!exactGroup||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.reciprocal===false||m.requires!==undefined&&(!Array.isArray(m.requires)||m.requires.length)||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint??[1,1])!==JSON.stringify([w,h])||m.arrivalKey!==back||(m.destination.matrix??null)!==tm||JSON.stringify(m.destination.arrival)!==JSON.stringify([bx/32,by/32]))return null;
   for(let dx=0;dx<w;dx++)for(let dy=0;dy<h;dy++)if(v.cells.filter(c=>c.size===1&&m.x+dx/32>=c.x&&m.x+dx/32<c.x+1&&m.y+dy/32>=c.y&&m.y+dy/32<c.y+1).length!==1)return null;
   if(v.markers.some(n=>{if(n===m||n.type!=='warp'||![n.x,n.y].every(Number.isFinite))return false;const f=Array.isArray(n.footprint)&&n.footprint.length===2&&n.footprint.every(k=>Number.isSafeInteger(k)&&k>0&&k<=32)?n.footprint:[1,1];return n.x<m.x+w/32&&n.x+f[0]/32>m.x&&n.y<m.y+h/32&&n.y+f[1]/32>m.y;}))return null;
   return {area,v,m,i:area.views.indexOf(v)};
@@ -328,9 +373,64 @@ const chargestoneDoors=[
  [['Chargestone Cave',196,null,'196:1',61.5,18.5],['Chargestone Cave',195,null,'195:2',66.5,50.5]],
  [['Chargestone Cave',195,null,'195:1',75.5,5.5],['Mistralton City',107,'0','107:5',39.5,55.5]]
 ];
-function reviewedChargestoneDoor(catalog,key){
+const twistDoors=[
+ [['Twist Mountain',198,'0','198:0',12.5,10.5],['Twist Mountain',200,null,'200:0',4.5,61.5]],
+ [['Twist Mountain',201,null,'201:7',56.5,9.5],['Twist Mountain',202,null,'202:6',42.5,6.5]],
+ [['Twist Mountain',202,null,'202:3',61.5,14.5],['Icirrus City',113,'0','113:4',10.5,48.5]],
+ [['Twist Mountain',298,'175','298:0',12.5,11.5],['Icirrus City',292,'175','292:0',11.5,48.5]]
+];
+const unovaVictoryDoors=[
+ [['Victory Road',215,null,'215:1',16.5,24.5],['Victory Road',216,null,'216:0',12.5,10.5]],
+ [['Victory Road',220,null,'220:1',3.5,16.5],['Victory Road',219,null,'219:0',11.5,14.5]],
+ [['Victory Road',219,null,'219:2',7.5,4.5],['Victory Road',221,null,'221:1',7.5,4.5]],
+ [['Victory Road',222,null,'222:1',11.5,3.5],['Victory Road',223,null,'223:2',5.5,4.5]],
+ [['Victory Road',223,null,'223:1',11.5,13.5],['Victory Road',224,null,'224:2',8.5,18.5]],
+ [['Victory Road',224,null,'224:1',13.5,6.5],['Victory Road',225,null,'225:1',5.5,12.5]],
+ [['Victory Road',225,null,'225:2',7.5,4.5],['Victory Road',226,null,'226:2',18.5,16.5]],
+ [['Victory Road',227,null,'227:1',12.5,12.5],['Victory Road',228,null,'228:2',13.5,4.5]]
+];
+function reviewedUnovaVictoryDoor(catalog,key){return reviewedStoryUnitDoor(catalog,key,unovaVictoryDoors);}
+// Source partial exits identify the original cliff exterior but not an
+// arrival tile. The two southern 6F doors remain distinct; the eastern
+// one matches the walkthrough direction, not a measured access state.
+function reviewedUnovaVictoryPartialExit(catalog,key){
  if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
- const pairs=chargestoneDoors.flatMap(p=>[p,[p[1],p[0]]]).filter(p=>p[0][3]===key);if(pairs.length!==1)return null;
+ const specs=[['216:1',216,5.5,18.5],['221:0',221,8.5,10.5],['226:1',226,23.5,22.5],['228:0',228,9.5,10.5]],spec=specs.find(r=>r[0]===key);if(!spec)return null;
+ const aa=catalog.areas.filter(a=>a.name==='Victory Road'),area=aa[0];if(aa.length!==1)return null;
+ const vv=area.views.filter(v=>v.zone===spec[1]&&v.matrix==null&&v.kind==='native'),dest=area.views.filter(v=>v.zone===214&&v.matrix==null&&v.kind==='native');if(vv.length!==1||dest.length!==1)return null;
+ const v=vv[0],hits=v.markers.filter(m=>m.key===key),m=hits[0];if(hits.length!==1||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.requires?.length||m.x!==spec[2]/32||m.y!==spec[3]/32||JSON.stringify(m.footprint??[1,1])!=='[1,1]'||m.destination?.name!==area.name||m.destination.zone!==214||m.destination.matrix!=null||m.destination.arrival!=null||m.arrivalKey!=null||v.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length!==1||v.cells.filter(c=>c.size===1&&m.x>=c.x&&m.x<c.x+1&&m.y>=c.y&&m.y<c.y+1).length!==1)return null;
+ return {area,v,m,i:area.views.indexOf(v),destination:dest[0]};
+}
+const relicDoors=[
+ [['Relic Castle',160,null,'160:0',7.5,20.5],['Relic Castle',161,null,'161:2',18.5,19.5]],
+ [['Relic Castle',161,null,'161:1',19.5,4.5],['Relic Castle',162,null,'162:0',13.5,7.5]],
+ [['Relic Castle',162,null,'162:1',8.5,7.5],['Relic Castle',163,null,'163:0',15.5,5.5]],
+ [['Relic Castle',163,null,'163:1',10.5,5.5],['Relic Castle',164,null,'164:0',12.5,6.5]],
+ [['Relic Castle',164,null,'164:1',6.5,6.5],['Relic Castle',165,null,'165:0',7.5,7.5]]
+];
+// The final badge-room exit names Victory Road section 214, but the
+// original rendered reciprocal anchor is missing. Do not invent a landing.
+function reviewedUnovaLeagueReturn(catalog,zone){
+ if(catalog?.version!=='v122'||!Array.isArray(catalog.areas)||![140,141,142,143].includes(zone))return null;
+ const aa=catalog.areas.filter(a=>a.name==='Pokémon League'),area=aa[0];if(aa.length!==1)return null;
+ const vv=area.views.filter(v=>v.zone===zone&&v.matrix==null&&v.kind==='native'),dest=area.views.filter(v=>v.zone===137&&v.matrix==null&&v.kind==='native');if(vv.length!==1||dest.length!==1)return null;
+ const v=vv[0],hits=v.markers.filter(m=>m.key===zone+':0'),m=hits[0];if(hits.length!==1||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.requires?.length||m.x!==14.5/32||m.y!==30.5/32||JSON.stringify(m.footprint)!=='[3,1]'||m.destination?.name!==area.name||m.destination.zone!==137||m.destination.matrix!=null||m.destination.arrival!=null||m.arrivalKey!=null||v.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length!==1)return null;
+ for(let i=0;i<3;i++)if(v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y>=c.y&&m.y<c.y+1).length!==1)return null;
+ return {area,v,m,i:area.views.indexOf(v),destination:{area,v:dest[0],i:area.views.indexOf(dest[0])}};
+}
+function reviewedUnovaVictoryEntrance(catalog){
+ if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
+ const a=catalog.areas.filter(x=>x.name==='Route 10'),b=catalog.areas.filter(x=>x.name==='Victory Road');if(a.length!==1||b.length!==1)return null;
+ const vv=a[0].views.filter(v=>v.zone===364&&v.matrix==null&&v.kind==='native'),dest=b[0].views.filter(v=>v.zone===214&&v.matrix==null&&v.kind==='native');if(vv.length!==1||dest.length!==1)return null;
+ const v=vv[0],hits=v.markers.filter(m=>m.key==='364:1'),m=hits[0];if(hits.length!==1||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.requires?.length||m.x!==15.5/32||m.y!==3.5/32||JSON.stringify(m.footprint??[1,1])!=='[1,1]'||m.destination?.name!=='Victory Road'||m.destination.zone!==214||m.destination.matrix!=null||m.destination.arrival!=null||m.arrivalKey!=null||v.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length!==1||v.cells.filter(c=>c.size===1&&m.x>=c.x&&m.x<c.x+1&&m.y>=c.y&&m.y<c.y+1).length!==1)return null;
+ return {area:a[0],v,m,i:a[0].views.indexOf(v),destination:{area:b[0],v:dest[0],i:b[0].views.indexOf(dest[0])}};
+}
+function reviewedRelicDoor(catalog,key){return reviewedStoryUnitDoor(catalog,key,relicDoors);}
+function reviewedChargestoneDoor(catalog,key){return reviewedStoryUnitDoor(catalog,key,chargestoneDoors);}
+function reviewedTwistDoor(catalog,key){return reviewedStoryUnitDoor(catalog,key,twistDoors);}
+function reviewedStoryUnitDoor(catalog,key,specs){
+ if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
+ const pairs=specs.flatMap(p=>[p,[p[1],p[0]]]).filter(p=>p[0][3]===key);if(pairs.length!==1)return null;
  const find=(s,t)=>{const [name,zone,matrix,id,x,y]=s,[other,to,tm,back,bx,by]=t;
   const aa=catalog.areas.filter(a=>a.name===name),area=aa[0];if(aa.length!==1||!Array.isArray(area.views))return null;
   const vv=area.views.filter(v=>v.zone===zone&&(v.matrix??null)===matrix&&v.kind==='native'),v=vv[0];if(vv.length!==1||!Array.isArray(v.markers)||!Array.isArray(v.cells))return null;
@@ -354,5 +454,46 @@ function celestialStairReference(catalog,zone){
  if(hits?.length!==1||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.requires?.length||m.x!==s[1]/32||m.y!==s[2]/32||JSON.stringify(m.footprint)!=='[1,3]'||m.destination?.name!==area.name||m.destination.zone!==zone-1||m.destination.matrix!=null||m.destination.arrival!=null||m.arrivalKey!=null||v.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length!==1)return null;
  return {area,v,m,i:area.views.indexOf(v),below:below[0]};
 }
-return Object.freeze({celestialStairReference,reviewedChargestoneDoor,reviewedDriftveilRoad,unovaWideGatePair,uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
+// First tunnel door has a source-linked destination map but its
+// courtyard arrival anchor is outside the available native coverage.
+function reviewedTwistFirstTunnel(catalog){
+ if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
+ const aa=catalog.areas.filter(a=>a.name==='Twist Mountain'),area=aa[0];if(aa.length!==1||!Array.isArray(area.views))return null;
+ const vv=area.views.filter(v=>v.zone===200&&v.matrix==null&&v.kind==='native'),v=vv[0],to=area.views.filter(v=>v.zone===199&&v.matrix==null&&v.kind==='native');
+ if(vv.length!==1||to.length!==1||!Array.isArray(v.markers)||!Array.isArray(v.cells))return null;
+ const hits=v.markers.filter(m=>m.key==='200:1'),m=hits[0];if(hits.length!==1||m.twistFirstTunnel!==true||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.requires?.length||m.x!==17.5/32||m.y!==48.5/32||JSON.stringify(m.footprint??[1,1])!=='[1,1]'||m.destination?.name!==area.name||m.destination.zone!==199||m.destination.arrival!=null||m.arrivalKey!=null||v.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length!==1||v.cells.filter(c=>c.size===1&&m.x>=c.x&&m.x<c.x+1&&m.y>=c.y&&m.y<c.y+1).length!==1)return null;
+ return {area,v,m,i:area.views.indexOf(v),destination:to[0]};
+}
+function reviewedRoute4DesertRoad(catalog,from){
+ if(catalog?.version!=='v122'||!['Route 4','Desert Resort'].includes(from))return null;
+ const names=['Route 4','Desert Resort'],zones=[326,157],keys=['verified:route4-desert-north','verified:desert-route4-south'],points=[[17.5/32,1+.5/32],[1+17.5/32,31.5/32]],boxes=[[15/32,1,20/32,1+1/32],[1+15/32,31/32,1+20/32,1]];
+ const find=i=>{const aa=(catalog.areas||[]).filter(a=>a.name===names[i]),area=aa[0];if(aa.length!==1)return null;const vv=area.views.filter(v=>v.zone===zones[i]&&v.matrix==='0'&&v.kind==='native'),v=vv[0];if(vv.length!==1)return null;
+ const rows=v.markers.filter(m=>m.destination?.name===names[1-i]&&(m.type==='warp'||m.type==='adjacent'&&m.walkable===true)),m=rows[0];if(rows.length!==1||v.markers.filter(n=>n.key===keys[i]).length!==1||m.key!==keys[i]||m.type!=='adjacent'||m.nativeSeam!==true||m.sourceReference!==true||m.walkable!==true||m.conditional!==false||m.referenceMapOnly||m.oneWay||m.requires?.length||m.x!==points[i][0]||m.y!==points[i][1]||JSON.stringify(m.hitbox)!==JSON.stringify(boxes[i])||m.arrivalKey!==keys[1-i]||m.destination.zone!==zones[1-i]||m.destination.matrix!=='0'||JSON.stringify(m.destination.arrival)!==JSON.stringify(points[1-i]))return null;
+ for(let x=15.5;x<20;x++){const px=(i?1:0)+x/32,py=points[i][1];if(v.cells.filter(c=>c.size===1&&px>=c.x&&px<c.x+1&&py>=c.y&&py<c.y+1).length!==1||v.markers.some(n=>n!==m&&['actor','interactable','warp'].includes(n.type)&&px>=n.x-.5/32&&px<n.x+((n.footprint?.[0]||1)-.5)/32&&py>=n.y-.5/32&&py<n.y+((n.footprint?.[1]||1)-.5)/32))return null;}return {area,v,m,i:area.views.indexOf(v)};};
+ const i=names.indexOf(from),a=find(i),b=find(1-i);return a&&b?{first:a,destination:b}:null;
+}
+function reviewedIcirrusRoad(catalog,matrix,from){
+ if(catalog?.version!=='v122'||!['0','175'].includes(matrix)||!['Icirrus City','Dragonspiral Tower'].includes(from))return null;
+ const names=['Icirrus City','Dragonspiral Tower'],zones=matrix==='0'?[113,205]:[292,299],suffix=matrix==='0'?'':'-winter',keys=['verified:icirrus-north'+suffix,'verified:dragonspiral-south'+suffix],points=[[19.5/32,.5/32],[19.5/32,31.5/32]],boxes=[[17/32,0,23/32,1/32],[17/32,31/32,23/32,1]];
+ const find=i=>{const aa=(catalog.areas||[]).filter(a=>a.name===names[i]),area=aa[0];if(aa.length!==1)return null;const vv=area.views.filter(v=>v.zone===zones[i]&&v.matrix===matrix&&v.kind==='native'),v=vv[0];if(vv.length!==1)return null;
+  const rows=v.markers.filter(m=>m.destination?.name===names[1-i]&&(m.type==='warp'||m.type==='adjacent'&&m.walkable===true)),m=rows[0];if(rows.length!==1||v.markers.filter(n=>n.key===keys[i]).length!==1||m.key!==keys[i]||m.type!=='adjacent'||m.icirrusRoad!==true||m.nativeSeam!==true||m.sourceReference!==true||m.walkable!==true||m.conditional!==false||m.referenceMapOnly||m.oneWay||m.requires?.length||m.x!==points[i][0]||m.y!==points[i][1]||JSON.stringify(m.hitbox)!==JSON.stringify(boxes[i])||m.arrivalKey!==keys[1-i]||m.destination.zone!==zones[1-i]||m.destination.matrix!==matrix||JSON.stringify(m.destination.arrival)!==JSON.stringify(points[1-i]))return null;
+  for(let x=17.5;x<23;x++){const px=x/32,py=points[i][1];if(v.cells.filter(c=>c.size===1&&px>=c.x&&px<c.x+1&&py>=c.y&&py<c.y+1).length!==1||v.markers.some(n=>n!==m&&['actor','interactable','warp'].includes(n.type)&&px>=n.x-.5/32&&px<n.x+((n.footprint?.[0]||1)-.5)/32&&py>=n.y-.5/32&&py<n.y+((n.footprint?.[1]||1)-.5)/32))return null;}
+  return {area,v,m,i:area.views.indexOf(v)};
+ };
+ const a=find(names.indexOf(from)),b=find(1-names.indexOf(from));return a&&b?{first:a,destination:b}:null;
+}
+// Only four original partial Dragonspiral floor links survive in the
+// rendered source. They identify a destination room, never its arrival
+// tile; the two missing jump/ring-room exits require manual selection.
+function reviewedDragonspiralPartialDoor(catalog,key){
+ if(catalog?.version!=='v122'||!Array.isArray(catalog.areas))return null;
+ const specs=[['208:1',208,209,.5,13.5,1,3],['210:0',210,209,31.5,15.5,1,1],['210:1',210,211,15.5,1.5,1,1],['212:0',212,211,17.5,28.5,1,1]],s=specs.find(x=>x[0]===key);if(!s)return null;
+ const name='Dragonspiral Tower',aa=catalog.areas.filter(a=>a.name===name),area=aa[0];if(aa.length!==1||!Array.isArray(area.views))return null;
+ const [,zone,to,x,y,w,h]=s,vv=area.views.filter(v=>v.zone===zone&&v.matrix==null&&v.kind==='native'),v=vv[0],dest=area.views.filter(v=>v.zone===to&&v.matrix==null&&v.kind==='native');
+ if(vv.length!==1||dest.length!==1||!Array.isArray(v.markers)||!Array.isArray(v.cells))return null;
+ const hits=v.markers.filter(m=>m.key===key),m=hits[0];if(hits.length!==1||m.type!=='warp'||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.requires?.length||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint??[1,1])!==JSON.stringify([w,h])||m.destination?.name!==name||m.destination.zone!==to||m.destination.matrix!=null||m.destination.arrival!=null||m.arrivalKey!=null||v.markers.filter(n=>n.type==='warp'&&n.x===m.x&&n.y===m.y).length!==1)return null;
+ for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length!==1)return null;
+ return {area,v,m,i:area.views.indexOf(v),destination:dest[0]};
+}
+return Object.freeze({reviewedUnovaLeagueReturn,reviewedUnovaVictoryDoor,reviewedUnovaVictoryPartialExit,reviewedUnovaVictoryEntrance,reviewedRelicDoor,reviewedRoute4DesertRoad,reviewedDragonspiralPartialDoor,reviewedIcirrusRoad,reviewedTwistDoor,reviewedTwistFirstTunnel,celestialStairReference,reviewedChargestoneDoor,reviewedDriftveilRoad,unovaWideGatePair,uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
 });

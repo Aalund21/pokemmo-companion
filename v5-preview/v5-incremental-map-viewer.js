@@ -438,9 +438,9 @@
    match={name,ids:[...new Set(ids.map(String).filter(k=>validId(k)&&own(directory.names,k)))]};
   }
   const label=directory.names[id];
-  // Two original Johto first-floor labels omit the directory separator.
+  // A few exact original Johto labels omit the directory separator.
   // Accept only the exact known label and group, never arbitrary prefixes.
-  const unseparated=match&&((id==='207'&&label==='Global Terminal 1F'&&match.name==='Global Terminal')||(id==='118'&&label==='Goldenrod Tunnel 1F'&&match.name==='Goldenrod Tunnel'));
+  const unseparated=match&&((id==='207'&&label==='Global Terminal 1F'&&match.name==='Global Terminal')||(id==='118'&&label==='Goldenrod Tunnel 1F'&&match.name==='Goldenrod Tunnel')||(id==='184'&&label==='Flower Shop'&&match.name==='Goldenrod City')||(id==='101'&&label==='Route 35 gatehouse'&&match.name==='Route 35'));
   return match&&(label===match.name||label.startsWith(match.name+' · ')||unseparated)?match:null;
  }
  // Some physical rooms are grouped under a neighboring city/route in the
@@ -1433,8 +1433,18 @@
    return {release,from:ids[0],to:ids[3],sourceLeg:false,destinationLeg:rooms[3].walkSupported,partial:rooms.some(r=>!r.walkSupported),ordered:true,rooms,shipReturnJourney:true};
   }catch{return null}
  }
- async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
+ async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,groupMatcher=root.V5MapNpcCard?.guideRegionalSceneGroupMarkers,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,prior=targets?.prior;
+  if(region==='IPKE'&&johtoBurnedSilverGoal(prior)&&johtoBeastsGoal(goal))return planJohtoBurnedBeasts({client,region,release,directory,targets,signal,matcher,groupMatcher});
+  if(region==='IPKE'&&johtoBeastsGoal(prior)&&johtoBurnedTownExit(goal))return planJohtoBurnedReturn({client,region,release,directory,targets,signal,matcher,warpMatcher,groupMatcher});
+  if(region==='IPKE'&&johtoStoryGateCorridorGoal(goal)&&prior)return planJohtoStoryGateCorridor({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoIlexCutGoal(prior)&&johtoIlexNorthExit(goal))return planJohtoIlexNorthReturn({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoBugsyGoal(prior)&&johtoSilverGoal(goal))return planJohtoBugsyToSilver({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoSilverGoal(prior)&&johtoIlexExit(goal))return planJohtoSilverToIlex({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoWellReturnGoal(goal,prior))return planJohtoWellReturn({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoKurtGoal(prior)&&johtoSlowpokeExit(goal))return planJohtoKurtToWell({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoSproutReturnGoal(goal,prior))return planJohtoSproutReturn({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoOpeningGoal(prior)&&johtoMotherGoal(goal))return planJohtoMotherReturn({client,region,release,directory,targets,signal,matcher});
   if(region==='BPRE'&&goal?.kind==='exits'&&goal.area==='S.S. Anne'&&goal.id==='handoff:kanto:vermilion-city'&&prior?.id==='hm-cut-12')return planKantoShipReturn({client,region,release,directory,targets,signal,matcher,warpMatcher});
   // 5F Card Key: the documented return through the southern 9F panel
   // establishes an original-map approach, never a measured player position.
@@ -1670,7 +1680,15 @@
  // not an inferred story gate, live player position or a verified walk.
  async function planGuideDoorwayApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
   const goal=targets?.goal,prior=targets?.prior,to=goal?.section,unit=directory.unit===1?1:32;
+  if(region==='IPKE'&&johtoMortyGoal(goal)&&!prior)return planJohtoMortyApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoBugsyGoal(goal)&&!prior)return planJohtoBugsyApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoStoryGateCorridorGoal(goal))return planJohtoStoryGateCorridor({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoWellGruntRoom(goal))return planJohtoWellGruntsEntry({client,region,release,directory,targets,signal,warpMatcher,roomMatcher});
+  if(region==='IPKE'&&johtoUnionEntry(targets?.arrival)&&johtoUnionExit(goal))return planJohtoUnionCrossing({client,region,release,directory,targets,signal,warpMatcher});
+  if(region==='IPKE'&&johtoVioletGateGoal(targets?.arrival)&&goal?.id==='handoff:johto:sprout-tower')return planJohtoVioletTowerArrival({client,region,release,directory,targets,signal,warpMatcher});
   if(!validRelease(release)||!matcher||!to||targets.lookupOnly||targets.leagueEntry||prior?.kind==='exits'||targets.arrival||codes[goal.region]!==region||signal?.aborted)return null;
+  if(region==='IPKE'&&johtoElmDeliveryGoal(goal)&&!prior)return planJohtoElmDeliveryApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoVioletGateGoal(goal))return planJohtoVioletGate({client,region,release,directory,targets,signal,warpMatcher});
   if(goal.kind==='exits'&&(!prior||targets.exitRelease!==release||!goal.directHandoff||goal.referenceMapOnly))return null;
   if(region==='IPKE'&&!prior&&goal.id==='radio'&&goldenrodGuideStop(goal))return planGoldenrodFirstRadio({client,region,release,directory,targets,signal,matcher,areaResolver});
   if(region==='IPKE'&&goldenrodGuideStop(prior)&&goldenrodGuideStop(goal)&&prior.section!==to)
@@ -1752,10 +1770,25 @@
  // Unlike a portal chain to a building, begin on the destination side;
  // the player has already chosen to open the next area. No arrival is
  // inferred if multiple doors, unknown sections or story gates compete.
- async function planRegionalNavigationArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
+ async function planRegionalNavigationArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name),roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
   const goal=targets?.goal,to=goal?.section,source=targets?.navigationArrival,unit=directory.unit===1?1:32;
   if(!validRelease(release)||!matcher||!to||!source||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.leagueEntry||codes[goal.region]!==region||signal?.aborted)return null;
   if(region==='BPRE'&&source==='Celadon City'&&goal.id==='npc:kanto:rocket-game-corner:team-rocket-grunt-1')return planKantoCornerGrunt({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&source==='Route 29'&&johtoElmDeliveryGoal(goal))return planJohtoElmDeliveryApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&source==='Route 37'&&johtoTheaterRocketGoal(goal))return planJohtoTheaterApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&source==='Burned Tower'&&johtoMortyGoal(goal))return planJohtoMortyApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&source==='Olivine City'&&johtoLighthouseGoal(goal))return planJohtoLighthouseAscent({client,region,release,directory,targets,signal});
+  if(region==='IPKE'&&source==='Ecruteak City'&&johtoBurnedSilverGoal(goal))return planJohtoBurnedRivalArrival({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoStoryGateCorridorGoal(goal))return planJohtoStoryGateCorridor({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&source==='National Park'&&johtoSudowoodoGoal(goal))return planJohtoSudowoodoArrival({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&source==='Azalea Town'&&johtoIlexCutGoal(goal))return planJohtoIlexPuzzleArrival({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&source==='Azalea Town'&&johtoWellGruntRoom(goal))return planJohtoWellGruntsEntry({client,region,release,directory,targets,signal,warpMatcher,roomMatcher});
+  if(region==='IPKE'&&source==='Route 32'&&johtoUnionExit(goal))return planJohtoUnionCrossing({client,region,release,directory,targets,signal,warpMatcher});
+  if(region==='IPKE'&&source==='Route 33'&&johtoKurtGoal(goal))return planJohtoKurtApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&source==='Route 30'&&johtoVioletGateGoal(goal))return planJohtoVioletGate({client,region,release,directory,targets,signal,warpMatcher});
+  if(region==='IPKE'&&source==='Sprout Tower'&&johtoFalknerGoal(goal))return planJohtoFalknerApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&source==='Route 31'&&goal.id==='handoff:johto:sprout-tower')return planJohtoVioletTowerArrival({client,region,release,directory,targets,signal,warpMatcher});
+  if(region==='IPKE'&&source==='Cherrygrove City'&&johtoEggGoal(goal))return planJohtoEggApproach({client,region,release,directory,targets,signal,matcher});
   if(region==='IPKE'&&goal.id==='radio'&&goldenrodGuideStop(goal))return planGoldenrodFirstRadio({client,region,release,directory,targets,signal,matcher,areaResolver});
   if(goal.kind==='exits'&&(targets.exitRelease!==release||!goal.directHandoff||goal.referenceMapOnly))return null;
   if(goal.kind==='rooms'&&guideRoomSection(directory,goal,roomMatcher)!==to)return null;
@@ -1803,6 +1836,10 @@
  }
  async function planGuideArrivalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,arrival=targets?.arrival,unit=directory.unit===1?1:32;
+  if(region==='IPKE'&&johtoMortyGoal(goal)&&johtoBurnedTownExit(arrival))return planJohtoMortyApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoIlexCutGoal(goal)&&johtoIlexExit(arrival))return planJohtoIlexPuzzleArrival({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoBugsyGoal(goal)&&johtoWellTownExit(arrival))return planJohtoBugsyApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
+  if(region==='IPKE'&&johtoFalknerGoal(goal)&&arrival?.id==='handoff:johto:violet-city')return planJohtoFalknerApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
   if(!matcher||!warpMatcher||!goal?.section||!arrival||arrival.kind!=='exits'||arrival.referenceMapOnly||targets.prior||['exits','rooms'].includes(goal.kind)||goal.region!==arrival.region||codes[goal.region]!==region||String(arrival.target)!==goal.section||goal.area===arrival.area)return null;
   const candidate=guideArrivalCandidate(goal.region,arrival.area,arrival.id,goal),spec=candidate?.from===arrival.section?candidate:null;
   const from=arrival.section,to=goal.section,a=referenceGroup(directory,from),b=referenceGroup(directory,to);
@@ -1977,10 +2014,10 @@
    return m.key===key&&m.x===x&&m.z===z&&(m.target_warp===undefined||String(m.target_warp)===String(targetWarp))&&room.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length===1;
   })?pair:null;
  }
- function coveredOriginalTile(section,x,z){
-  if(section?.complete_terrain!==true||!Array.isArray(section.bounds)||section.bounds.length!==4||section.bounds.some(n=>!Number.isSafeInteger(n))||!Array.isArray(section.cells))return false;
+ function coveredOriginalTile(section,x,z,unit=1){
+  if(![1,32].includes(unit)||section?.complete_terrain!==true||!Array.isArray(section.bounds)||section.bounds.length!==4||section.bounds.some(n=>!Number.isSafeInteger(n))||!Array.isArray(section.cells))return false;
   const [left,top,right,bottom]=section.bounds;
-  return x>=left&&z>=top&&x<right&&z<bottom&&section.cells.some(c=>x>=c.x&&z>=c.z&&x<c.x+(c.w||1)&&z<c.z+(c.h||1));
+  return x>=left*unit&&z>=top*unit&&x<right*unit&&z<bottom*unit&&section.cells.some(c=>x>=c.x*unit&&z>=c.z*unit&&x<(c.x+(c.w||1))*unit&&z<(c.z+(c.h||1))*unit);
  }
  function coveredOriginalTriggerTiles(section,tiles){
   return Array.isArray(section?.markers)&&tiles.every(([x,z])=>coveredOriginalTile(section,x,z)&&!section.markers.some(m=>['object','actor','warp','background','interactable'].includes(m.type)&&Number.isInteger(m.x)&&Number.isInteger(m.z)&&x>=m.x&&z>=m.z&&x<m.x+(m.footprint?.[0]||1)&&z<m.z+(m.footprint?.[1]||1)));
@@ -2069,6 +2106,686 @@
   }
   const lab=rooms.at(-1)?.openingOutdoor?kantoLabPortalPair(sections[2],sections[3],directory):null;
   return {release,from:up,to:outside,sourceLeg:false,destinationLeg:false,partial:true,ordered:true,entranceCorridor:true,rooms,...(lab?{scriptedLab:{from:outside,to:kantoLabId,door:openingPortalIdentity(lab[0]),back:openingPortalIdentity(lab[1])}}:{})};
+ }
+ // The Johto starter is selected in Elm's lab, not in the bedroom.
+ // Three reciprocal original doors are independently checked. A missing
+ // downstairs grid must not erase the staircase/doorway references or
+ // create a straight-line walk. No player spawn or live access is inferred.
+ const johtoOpeningIds=Object.freeze(['64','63','60','61']);
+ const johtoOpeningLabels=Object.freeze(['New Bark Town · Player’s house 2F','New Bark Town · Player’s house 1F','New Bark Town','New Bark Town · Professor Elm’s lab 1F']);
+ const johtoOpeningDoors=Object.freeze([
+  [['w0',3,4,1],['w1',3,3,0]],
+  [['w0',3,10,1],['w1',695,396,0]],
+  [['w0',684,393,0],['w0',4,14,0]]
+ ]);
+ const johtoStarterMarker=Object.freeze({type:'background',key:'b9',x:8,z:4,script:13,label:'Elm’s starter selection machine',role:'referenceNpc',mapOnly:true});
+ function johtoOpeningGoal(g){
+  return g?.region==='Johto'&&g.area==='New Bark Town'&&g.kind==='npcs'&&g.id==='interaction:johto:new-bark-town:elm-starter-machine'&&g.section==='61'&&g.key==='b9'&&g.script===13&&g.expected==='interaction';
+ }
+ function johtoOpeningDirectory(directory){
+  const members=directory?.groups?.['New Bark Town'];
+  return directory?.unit===32&&Array.isArray(members)&&johtoOpeningIds.every((id,i)=>directory.names?.[id]===johtoOpeningLabels[i]&&members.filter(x=>String(x)===id).length===1&&referenceGroup(directory,id)?.name==='New Bark Town');
+ }
+ function johtoNamedPair(a,b,from,to,spec,directory){
+  if(a?.complete_terrain!==true||b?.complete_terrain!==true||!Array.isArray(a.markers)||!Array.isArray(b.markers)||!spec)return null;
+  const pair=reciprocalGuideDoors(a,b,from,to,directory,32);
+  return pair&&pair.every((m,i)=>{
+   const [key,x,z,targetWarp]=spec[i],s=i?b:a;
+   return m.key===key&&m.x===x&&m.z===z&&m.reciprocal===true&&m.target_warp===targetWarp&&s.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length===1;
+  })?pair:null;
+ }
+ function johtoOpeningPair(a,b,index,directory){
+  return johtoOpeningDirectory(directory)?johtoNamedPair(a,b,johtoOpeningIds[index],johtoOpeningIds[index+1],johtoOpeningDoors[index],directory):null;
+ }
+ function johtoStarterMachine(section,g,matcher){
+  if(!johtoOpeningGoal(g)||section?.complete_terrain!==true||!Array.isArray(section.markers)||!coveredOriginalTile(section,8,4,32))return null;
+  const m=matcher?.(g,'61',section.markers);
+  return storyEntryMarker(m,johtoStarterMarker)&&m.referenceArea==='New Bark Town'?m:null;
+ }
+ async function planJohtoStarterOpening({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  if(region!=='IPKE'||!validRelease(release)||targets?.johtoOpening!==true||targets.hasPrior!==false||targets.prior||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||!johtoOpeningGoal(targets.goal)||!johtoOpeningDirectory(directory)||!matcher||signal?.aborted)return null;
+  const sections=await Promise.all(johtoOpeningIds.map(async id=>{try{return (await client.section(region,id,release,signal)).section}catch{return null}}));
+  if(signal?.aborted||!sections[0]||!Array.isArray(sections[0].bounds)||!Array.isArray(sections[0].cells))return null;
+  const rooms=[{section:'64',exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Start upstairs in your home. The original staircase reference is unavailable; no route is inferred.'}];
+  for(let i=0;i<johtoOpeningDoors.length;i++){
+   const pair=johtoOpeningPair(sections[i],sections[i+1],i,directory);
+   if(!pair)break;
+   const current=rooms.at(-1),next=johtoOpeningIds[i+1],entry=i?sections[i].markers.find(m=>m.key===current.entry?.key):null;
+   const walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+   Object.assign(current,{exit:openingPortalIdentity(pair[0]),next,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(i===0?{openingStartCue:true,storyMessage:'Go downstairs using the marked staircase. Your exact starting tile is not measured.'}:{openingDoorwayCue:true,storyPortalCue:!(walk?.length>1),storyMessage:i===1?'Leave your house through the marked doorway; exact downstairs walking tiles are unavailable.':'Enter Elm’s laboratory through the marked original doorway; exact walking approach unavailable.'})});
+   rooms.push({section:next,incomingSection:current.section,incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The next original connection is unavailable. No jump to the destination or walking line is shown.'});
+  }
+  const last=rooms.at(-1);
+  if(last.section==='61'&&johtoStarterMachine(sections[3],targets.goal,matcher))Object.assign(last,{openingUnavailable:false,destinationUnverified:true,storyDestinationMarker:johtoStarterMarker,storyMessage:'Speak to Professor Elm, then use the marked starter selection machine. Original interaction reference only; exact current walking approach and event state are unverified.'});
+  return {release,from:'64',to:'61',sourceLeg:false,destinationLeg:false,partial:true,ordered:true,entranceCorridor:true,johtoOpening:true,rooms};
+ }
+ const johtoMotherMarker=Object.freeze({key:'o0',x:6,z:7,script:2,graphics:365,label:'Mother',role:'referenceGift'});
+ function johtoMotherGoal(g){
+  return g?.region==='Johto'&&g.area==='New Bark Town'&&g.kind==='items'&&g.id==='mom-pokegear'&&g.section==='63'&&g.key==='o0'&&g.script===2&&g.expected==='interaction';
+ }
+ function johtoMotherProof(section,g,matcher){
+  if(!johtoMotherGoal(g)||section?.complete_terrain!==true||!Array.isArray(section.markers)||!coveredOriginalTile(section,6,7,32))return null;
+  const m=matcher?.(g,'63',section.markers);
+  return storyEntryMarker(m,johtoMotherMarker)&&m.referenceArea==='New Bark Town'?m:null;
+ }
+ async function planJohtoMotherReturn({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  if(region!=='IPKE'||!validRelease(release)||targets?.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||!johtoOpeningGoal(targets.prior)||!johtoMotherGoal(targets.goal)||!johtoOpeningDirectory(directory)||!matcher||signal?.aborted)return null;
+  const ids=['61','60','63'],sections=await Promise.all(ids.map(async id=>{try{return (await client.section(region,id,release,signal)).section}catch{return null}}));
+  if(signal?.aborted||!sections[0]||!Array.isArray(sections[0].bounds)||!Array.isArray(sections[0].cells))return null;
+  const rooms=[{section:'61',sourceObjective:true,exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Leave Elm’s laboratory to return to your mother. The original exit reference is unavailable; no route is inferred.'}];
+  if(johtoStarterMachine(sections[0],targets.prior,matcher)){
+   for(let i=0;i<2;i++){
+    const checked=johtoOpeningPair(sections[i+1],sections[i],2-i,directory);
+    if(!checked)break;
+    const pair=[checked[1],checked[0]],current=rooms.at(-1),next=ids[i+1],entry=i?sections[i].markers.find(m=>m.key===current.entry?.key):null;
+    const walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+    Object.assign(current,{exit:openingPortalIdentity(pair[0]),next,openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(i===0?{storySourceCue:true,storySourceMarker:johtoStarterMarker,storyMessage:'Leave Elm’s marked laboratory doorway after choosing your starter. Exact indoor walking approach is unverified.'}:{storyPortalCue:!(walk?.length>1),storyMessage:'Return to your house through the marked original doorway; exact walking approach unavailable.'})});
+    rooms.push({section:next,incomingSection:current.section,incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The next original connection is unavailable. No jump to the destination or walking line is shown.'});
+   }
+  }
+  const last=rooms.at(-1);
+  if(last.section==='63'&&johtoMotherProof(sections[2],targets.goal,matcher))Object.assign(last,{openingUnavailable:false,destinationUnverified:true,storyDestinationMarker:johtoMotherMarker,storyMessage:'Talk to Mother for the Pokégear. Original gift-giver reference only; exact current walking approach is unverified.'});
+  return {release,from:'61',to:'63',sourceLeg:false,destinationLeg:false,partial:true,ordered:true,johtoMotherReturn:true,rooms};
+ }
+ const johtoEggMarker=Object.freeze({key:'o0',x:9,z:7,script:1,graphics:341,label:'Mr. Pokémon',role:'referenceGift'});
+ const johtoElmMarker=Object.freeze({key:'o0',x:6,z:5,script:1,graphics:99,label:'Professor Elm',role:'referenceGift',mapOnly:true});
+ const johtoMartEggMarker=Object.freeze({key:'o4',x:6,z:8,script:3,graphics:29,label:'Professor Elm’s assistant',role:'referenceGift'});
+ function johtoMartEggGoal(g){
+  return g?.region==='Johto'&&g.area==='Violet City'&&g.kind==='items'&&g.id==='mart-egg'&&g.section==='157'&&g.key==='o4'&&g.script===3&&g.expected==='interaction';
+ }
+ function johtoMartDirectory(d){
+  return d?.unit===32&&d.names?.['73']==='Violet City'&&d.names?.['157']==='Violet City · Poké Mart'&&['73','157'].every(id=>referenceGroup(d,id)?.name==='Violet City');
+ }
+ function johtoMartPair(city,mart,d){
+  return johtoMartDirectory(d)?johtoNamedPair(city,mart,'73','157',[['w10',469,257,0],['w0',4,11,10]],d):null;
+ }
+
+ function johtoEggGoal(g){
+  return g?.region==='Johto'&&g.area==='Route 30'&&g.kind==='items'&&g.id==='mystery-egg'&&g.section==='143'&&g.key==='o0'&&g.script===1&&g.expected==='interaction';
+ }
+ function johtoElmDeliveryGoal(g){
+  return g?.region==='Johto'&&g.area==='New Bark Town'&&g.kind==='npcs'&&g.id==='interaction:johto:new-bark-town:elm'&&g.section==='61'&&g.key==='o0'&&g.script===1&&g.expected==='interaction'&&g.giftNpcAlias===true;
+ }
+ function johtoEggDirectory(d){
+  const members=d?.groups?.['Route 30'];
+  return d?.unit===32&&Array.isArray(members)&&['34','143'].every((id,i)=>d.names?.[id]===['Route 30','Route 30 · Mr. Pokémon’s house'][i]&&members.filter(x=>String(x)===id).length===1&&referenceGroup(d,id)?.name==='Route 30');
+ }
+ function johtoEggPair(a,b,d){
+  return johtoEggDirectory(d)?johtoNamedPair(a,b,'34','143',[['w0',568,294,0],['w0',4,9,0]],d):null;
+ }
+ function johtoGiftSceneProof(section,g,marker,matcher){
+  if(section?.complete_terrain!==true||!Array.isArray(section.markers)||!coveredOriginalTile(section,marker.x,marker.z,32))return null;
+  const m=matcher?.(g,g.section,section.markers);
+  return storyEntryMarker(m,marker)&&m.referenceArea===g.area?m:null;
+ }
+ async function planJohtoEggApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const g=targets?.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoEggGoal(g)||!johtoEggDirectory(directory)||!matcher||targets.lookupOnly||targets.prior||targets.hasPrior||targets.arrival||targets.originArea||targets.leagueEntry||targets.navigationArrival&&targets.navigationArrival!=='Cherrygrove City'||signal?.aborted)return null;
+  try{
+   const [road,house]=await Promise.all(['34','143'].map(id=>client.section(region,id,release,signal))).then(r=>r.map(x=>x.section));
+   if(signal?.aborted||!road?.complete_terrain)return null;
+   const rooms=[{section:'34',exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Follow Route 30 to Mr. Pokémon’s house. Its exact original doorway reference is unavailable; no walking route is inferred.'}];
+   const pair=johtoEggPair(road,house,directory);
+   if(pair){
+    Object.assign(rooms[0],{exit:openingPortalIdentity(pair[0]),next:'143',openingStartCue:true,openingDoorwayCue:true,openingUnavailable:false,storyMessage:'Continue north along Route 30 to the marked Mr. Pokémon’s house entrance. The Cherrygrove crossing and exact walking approach are unverified.'});
+    const last=johtoGiftSceneProof(house,g,johtoEggMarker,matcher);
+    rooms.push({section:'143',incomingSection:'34',incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(last?{destinationUnverified:true,storyDestinationMarker:johtoEggMarker,storyMessage:'Speak to Mr. Pokémon to receive the Mystery Egg. Original gift-giver reference only; exact current walking approach is unverified.'}:{openingUnavailable:true,storyMessage:'The exact original gift-giver reference is unavailable. No interaction tile or walking path is inferred.'})});
+   }
+   return {release,from:'34',to:'143',rooms,ordered:true,entranceCorridor:true,sourceLeg:false,destinationLeg:false,partial:true,johtoEggApproach:true};
+  }catch{return null}
+ }
+ async function planJohtoHouseDeparture({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const p=targets?.prior,g=targets?.goal,mode=targets?.johtoHouseDeparture;
+  const spec=mode==='egg'&&johtoEggGoal(p)?{from:'143',to:'34',marker:johtoEggMarker,room:'Mr. Pokémon’s house',next:'Cherrygrove City',pair:(a,b)=>johtoEggPair(b,a,directory)}:
+   mode==='mother'&&johtoMotherGoal(p)?{from:'63',to:'60',marker:johtoMotherMarker,room:'your house',next:'Route 29',pair:(a,b)=>johtoOpeningPair(a,b,1,directory)}:
+   mode==='elm'&&johtoElmDeliveryGoal(p)?{from:'61',to:'60',marker:johtoElmMarker,room:'Elm’s laboratory',next:'Route 29',pair:(a,b)=>johtoOpeningPair(b,a,2,directory)}:
+   mode==='mart'&&johtoMartEggGoal(p)?{from:'157',to:'73',marker:johtoMartEggMarker,room:'the Violet City Poké Mart',next:'Route 32',pair:(a,b)=>johtoMartPair(b,a,directory)}:null;
+  if(region!=='IPKE'||!validRelease(release)||!spec||!matcher||targets.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||!g||['region','area','section','key','script','expected','id','kind'].some(k=>g[k]!==p[k])||(mode==='egg'?!johtoEggDirectory(directory):mode==='mart'?!johtoMartDirectory(directory):!johtoOpeningDirectory(directory))||signal?.aborted)return null;
+  try{
+   const [inside,road]=await Promise.all([spec.from,spec.to].map(id=>client.section(region,id,release,signal))).then(r=>r.map(x=>x.section));
+   if(signal?.aborted||!inside?.complete_terrain)return null;
+   const room={section:spec.from,sourceObjective:true,exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Leave '+spec.room+'. The exact original departure reference is unavailable; no route is inferred.'},rooms=[room];
+   const checked=spec.pair(inside,road),first=johtoGiftSceneProof(inside,p,spec.marker,matcher);
+   if(checked&&first){
+    const pair=mode==='mother'?checked:[checked[1],checked[0]];
+    const walk=mode==='mart'?guideReferenceWalk(inside,32,first,pair[0],{portalEndpoints:true}):null;
+    Object.assign(room,{exit:openingPortalIdentity(pair[0]),next:spec.to,openingDoorwayCue:true,openingUnavailable:false,storySourceCue:true,storySourceMarker:spec.marker,sourceWalkMarker:!!(walk?.length>1),walkSupported:!!(walk?.length>1),storyMessage:'Leave '+spec.room+' via the marked original doorway. '+(walk?.length>1?'Original-map reference walk shown; current position and traversal unverified.':'Exact indoor walking approach is unverified.')});
+    rooms.push({section:spec.to,incomingSection:spec.from,incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Continue '+(mode==='egg'||mode==='mart'?'south':'west')+' toward '+spec.next+'. The original house doorway is marked; exact road crossing and current walking route are unverified.'});
+   }
+   return {release,from:spec.from,to:spec.to,rooms,ordered:true,sourceLeg:false,destinationLeg:false,partial:true,navigationArrival:true,arrivalFrom:spec.room,johtoHouseDeparture:true};
+  }catch{return null;}
+ }
+ // Route 31's gatehouse has two separate reciprocal exits. The second
+ // adjacent nonreciprocal lane is never substituted for the reviewed tile.
+ function johtoVioletGateDirectory(d){
+  const names={'35':'Route 31','97':'Route 31 · Violet gatehouse','73':'Violet City'};
+  return d?.unit===32&&Object.entries(names).every(([id,n])=>d.names?.[id]===n&&referenceGroup(d,id)?.name===(id==='73'?'Violet City':'Route 31'));
+ }
+ function johtoVioletGatePair(a,b,index,d){
+  const ids=['35','97','73'],doors=[[['w0',518,269,1],['w1',10,7,0]],[['w0',1,7,0],['w0',511,269,0]]];
+  return johtoVioletGateDirectory(d)?johtoNamedPair(a,b,ids[index],ids[index+1],doors[index],d):null;
+ }
+ function johtoVioletGateGoal(g){
+  return g?.region==='Johto'&&g.area==='Route 31'&&g.kind==='exits'&&g.id==='handoff:johto:violet-city'&&g.section==='97'&&g.target==='73'&&g.directHandoff===true&&!g.referenceMapOnly;
+ }
+ async function planJohtoVioletGate({client,region,release,directory,targets,signal,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoVioletGateGoal(g)||targets.exitRelease!==release||!johtoVioletGateDirectory(directory)||!warpMatcher||targets.lookupOnly||targets.prior||targets.hasPrior||targets.arrival||targets.originArea||targets.leagueEntry||targets.navigationArrival&&targets.navigationArrival!=='Route 30'||signal?.aborted)return null;
+  const ids=['35','97','73'],sections=await Promise.all(ids.map(async id=>{try{return (await client.section(region,id,release,signal)).section}catch{return null}}));
+  if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+  const rooms=[{section:'35',exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Follow Route 31 to the Violet City gatehouse. Its exact original doorway reference is unavailable; no route is inferred.'}];
+  for(let i=0;i<2;i++){
+   const pair=johtoVioletGatePair(sections[i],sections[i+1],i,directory);
+   if(!pair||i===1&&(warpMatcher(g.goal,sections[i].markers)!==pair[0]||warpMatcher(g.reciprocal,sections[i+1].markers)!==pair[1]))break;
+   const current=rooms.at(-1),next=ids[i+1],entry=i?sections[i].markers.find(m=>m.key===current.entry?.key):null;
+   const walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+   Object.assign(current,{exit:openingPortalIdentity(pair[0]),next,openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(i===0?{openingStartCue:true,storyMessage:'Follow Route 31 to the marked Violet gatehouse entrance. The Route 30 border and exact approach are unverified.'}:{storyPortalCue:!(walk?.length>1),storyMessage:'Use the marked west doorway to reach Violet City. The original walking segment inside the gatehouse is unavailable.'})});
+   rooms.push({section:next,incomingSection:current.section,incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:i===0?'The next original gatehouse doorway is unavailable. No jump to Violet City is shown.':'Original Violet City gate landing. Continue to the next Guide step when ready; current arrival is not measured.'});
+  }
+  return {release,from:'35',to:'73',rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,navigationArrival:true,arrivalFrom:'Route 31',johtoVioletGate:true};
+ }
+ async function planJohtoVioletTowerArrival({client,region,release,directory,targets,signal,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal;
+  const arrival=targets?.arrival,navigation=targets?.navigationArrival==='Route 31';
+  if(region!=='IPKE'||!validRelease(release)||(!navigation&&!johtoVioletGateGoal(arrival)||navigation&&arrival)||targets.exitRelease!==release||!johtoVioletGateDirectory(directory)||!warpMatcher||targets.lookupOnly||targets.prior||targets.hasPrior||targets.originArea||targets.leagueEntry||g?.region!=='Johto'||g.area!=='Violet City'||g.kind!=='exits'||g.id!=='handoff:johto:sprout-tower'||g.section!=='73'||g.target!=='110'||!g.directHandoff||!g.advisoryStoryDoor||g.referenceMapOnly!==true||directory.names['110']!=='Sprout Tower · 1F'||referenceGroup(directory,'110')?.name!=='Sprout Tower'||signal?.aborted)return null;
+  try{
+   const [gate,city,tower]=await Promise.all(['97','73','110'].map(id=>client.section(region,id,release,signal))).then(r=>r.map(x=>x.section));
+   if(signal?.aborted)return null;
+   const arrived=johtoVioletGatePair(gate,city,1,directory),door=johtoNamedPair(city,tower,'73','110',[['w5',487,228,0],['w0',15,28,5]],directory);
+   if(!arrived||!door||arrival&&(warpMatcher(arrival.goal,gate.markers)!==arrived[0]||warpMatcher(arrival.reciprocal,city.markers)!==arrived[1])||warpMatcher(g.goal,city.markers)!==door[0]||warpMatcher(g.reciprocal,tower.markers)!==door[1])return null;
+   const walk=guideReferenceWalk(city,32,arrived[1],door[0],{portalEndpoints:true});
+   return {release,from:'73',to:'73',back:openingPortalIdentity(arrived[1]),navigationArrival:true,arrivalFrom:'Route 31',sourceLeg:false,destinationLeg:!!(walk?.length>1),partial:!(walk?.length>1),johtoVioletTowerArrival:true};
+  }catch{return null}
+ }
+ // A revisited hometown may contain old completed objectives. The egg
+ // delivery's exact actor is still reached from the original town/lab door,
+ // never from assumed old player coordinates or an unrelated later gift.
+ async function planJohtoElmDeliveryApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const g=targets?.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoElmDeliveryGoal(g)||!johtoOpeningDirectory(directory)||!matcher||targets.lookupOnly||targets.prior||targets.arrival||targets.originArea||targets.leagueEntry||targets.navigationArrival&&targets.navigationArrival!=='Route 29'||signal?.aborted)return null;
+  try{
+   const [town,lab]=await Promise.all(['60','61'].map(id=>client.section(region,id,release,signal))).then(r=>r.map(x=>x.section));
+   if(signal?.aborted||!town?.complete_terrain)return null;
+   const rooms=[{section:'60',exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Return to Elm’s laboratory with the Mystery Egg. The original doorway reference is unavailable; no walk is inferred.'}];
+   const pair=johtoOpeningPair(town,lab,2,directory);
+   if(pair){
+    Object.assign(rooms[0],{exit:openingPortalIdentity(pair[0]),next:'61',openingStartCue:true,openingDoorwayCue:true,openingUnavailable:false,storyMessage:'Return to Elm’s marked laboratory entrance. The Route 29 boundary and exact walking approach are unverified.'});
+    const last=johtoGiftSceneProof(lab,g,johtoElmMarker,matcher);
+    rooms.push({section:'61',incomingSection:'60',incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(last?{destinationUnverified:true,storyDestinationMarker:johtoElmMarker,storyMessage:'Deliver the Mystery Egg to Professor Elm. This is the original NPC reference, not the later Everstone reward. Exact current approach and event state are unverified.'}:{openingUnavailable:true,storyMessage:'Elm’s exact original interaction reference is unavailable. No walking route is inferred.'})});
+   }
+   return {release,from:'60',to:'61',rooms,ordered:true,sourceLeg:false,destinationLeg:false,partial:true,johtoElmDeliveryApproach:true};
+  }catch{return null}
+ }
+ // Reverse the already reviewed Sprout Tower ascent rather than infer a
+ // shorter staircase sequence. Repeated floors are disambiguated by the
+ // exact incoming portal, including the return through 2F and 1F.
+ function johtoSproutReturnGoal(g,p){
+  return g?.region==='Johto'&&g.area==='Sprout Tower'&&g.kind==='exits'&&g.id==='handoff:johto:violet-city'&&g.section==='110'&&g.target==='73'&&g.directHandoff===true&&!g.referenceMapOnly&&p?.region==='Johto'&&p.area===g.area&&p.kind==='items'&&p.id==='flash'&&p.section==='156'&&p.key==='o3'&&p.script===3&&p.expected==='interaction';
+ }
+ async function planJohtoSproutReturn({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,p=targets?.prior,spec=storyEntrySpecs.find(s=>s.region==='IPKE'&&s.area==='Sprout Tower');
+  if(region!=='IPKE'||!validRelease(release)||!johtoSproutReturnGoal(g,p)||targets.exitRelease!==release||targets.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||directory.unit!==32||!matcher||!warpMatcher||!spec||signal?.aborted||!spec.ids.every(id=>directory.names[id]===spec.labels[id]&&referenceGroup(directory,id)?.name===(id==='73'?'Violet City':'Sprout Tower')))return null;
+  const ids=[...spec.ids].reverse(),expectedDoors=[...spec.doors].reverse().map(([a,b])=>[b,a]);
+  try{
+   const result=await loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher,ids,expectedDoors,unit:32});
+   if(!result)return null;
+   const {sections,doors}=result,first=matcher(p,'156',sections.get('156').markers),last=doors.at(-1);
+   if(!storyEntryMarker(first,spec.end)||first.referenceArea!=='Sprout Tower'||warpMatcher(g.goal,sections.get('110').markers)!==last[0]||warpMatcher(g.reciprocal,sections.get('73').markers)!==last[1])return null;
+   const rooms=ids.map((id,i)=>{
+    const entry=i?doors[i-1][1]:null,exit=i<doors.length?doors[i][0]:null,walk=entry&&exit?guideReferenceWalk(sections.get(id),32,entry,exit,{portalEndpoints:true}):null;
+    return {section:id,...(i?{incomingSection:ids[i-1],incomingPortal:openingPortalIdentity(doors[i-1][0]),entry:openingPortalIdentity(entry)}:{sourceObjective:true,storySourceCue:true,storySourceMarker:spec.end,storyMessage:'After receiving Flash from Elder Li, return down the marked staircase. Exact original approach from the elder is unverified.'}),exit:exit?openingPortalIdentity(exit):null,next:exit?ids[i+1]:null,walkSupported:!!(walk?.length>1),...(i===ids.length-2?{openingDoorwayCue:true}:{}),...(i&&exit&&!walk?.length?{storyPortalCue:true,storyMessage:'Use the marked original staircase/door when you reach it; exact walking segment unavailable.'}:{}),...(!exit?{openingUnavailable:true,storyMessage:'Original Sprout Tower doorway in Violet City. Continue with the next Guide step; current arrival is not measured.'}:{})};
+   });
+   return {release,from:ids[0],to:ids.at(-1),rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,navigationArrival:true,arrivalFrom:'Sprout Tower',johtoSproutReturn:true};
+  }catch{return null}
+ }
+ const johtoFalknerMarker=Object.freeze({key:'o0',x:15,z:4,script:2,graphics:352,label:'Gym Leader Falkner',role:'referenceTrainer'});
+ function johtoFalknerGoal(g){
+  return g?.region==='Johto'&&g.area==='Violet City'&&g.kind==='trainers'&&g.id==='npc:johto:violet-city:gym-leader-falkner'&&g.section==='135'&&g.key==='o0'&&g.script===2&&g.expected==='interaction';
+ }
+ async function planJohtoFalknerApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,arrival=targets?.arrival,navigation=targets?.navigationArrival==='Sprout Tower',verifiedArrival=arrival?.region==='Johto'&&arrival.area==='Sprout Tower'&&arrival.kind==='exits'&&arrival.id==='handoff:johto:violet-city'&&arrival.section==='110'&&arrival.target==='73'&&arrival.directHandoff===true&&!arrival.referenceMapOnly,fromTower=navigation||verifiedArrival;
+  if(region!=='IPKE'||!validRelease(release)||!johtoFalknerGoal(g)||targets.lookupOnly||targets.prior||targets.hasPrior||arrival&&(!verifiedArrival||navigation)||targets.originArea||targets.leagueEntry||targets.navigationArrival&&!navigation||directory.unit!==32||directory.names['73']!=='Violet City'||directory.names['135']!=='Violet City · Gym'||referenceGroup(directory,'73')?.name!=='Violet City'||referenceGroup(directory,'135')?.name!=='Violet City'||!matcher||signal?.aborted)return null;
+  try{
+   const [city,gym,tower]=await Promise.all(['73','135',...(fromTower?['110']:[])].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted||!city?.complete_terrain)return null;
+   const rooms=[{section:'73',exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Go to Violet Gym. Its exact original doorway reference is unavailable; no walking approach is inferred.'}];
+   const pair=johtoNamedPair(city,gym,'73','135',[['w2',479,257,0],['w0',15,28,2]],directory);
+   const arrived=fromTower&&directory.names['110']==='Sprout Tower · 1F'&&referenceGroup(directory,'110')?.name==='Sprout Tower'?johtoNamedPair(city,tower,'73','110',[['w5',487,228,0],['w0',15,28,5]],directory):null;
+   if(arrival&&(!arrived||!warpMatcher||warpMatcher(arrival.goal,tower.markers)!==arrived[1]||warpMatcher(arrival.reciprocal,city.markers)!==arrived[0]))return null;
+   if(pair){
+    const walk=arrived?guideReferenceWalk(city,32,arrived[0],pair[0],{portalEndpoints:true}):null;
+    Object.assign(rooms[0],{exit:openingPortalIdentity(pair[0]),next:'135',openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(arrived?{entry:openingPortalIdentity(arrived[0]),storyPortalCue:!(walk?.length>1)}:{openingStartCue:true}),storyMessage:'Go to the marked Violet Gym entrance. Exact current walking approach from '+(arrived?'the Sprout Tower doorway':'your location')+' is unverified.'});
+    const last=johtoGiftSceneProof(gym,g,johtoFalknerMarker,matcher);
+    rooms.push({section:'135',incomingSection:'73',incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(last?{destinationUnverified:true,storyDestinationMarker:johtoFalknerMarker,storyMessage:'Challenge Falkner after Sprout Tower. Original leader reference only; current gym access and exact puzzle walking tiles are unverified.'}:{openingUnavailable:true,storyMessage:'The exact original leader reference is unavailable; no route is inferred.'})});
+   }
+   return {release,from:'73',to:'135',rooms,ordered:true,entranceCorridor:true,partial:true,sourceLeg:false,destinationLeg:false,johtoFalknerApproach:true};
+  }catch{return null}
+ }
+ // Route 32's southern cave entrance and Route 33's exit are distinct
+ // original Union Cave doors. Preserve both after selected handoff even
+ // when the original collision mesh cannot connect their approaches.
+ function johtoUnionEntry(g){
+  return g?.region==='Johto'&&g.area==='Route 32'&&g.kind==='exits'&&g.id==='handoff:johto:union-cave'&&g.section==='36'&&g.target==='99'&&g.directHandoff===true&&!g.referenceMapOnly;
+ }
+ function johtoUnionExit(g){
+  return g?.region==='Johto'&&g.area==='Union Cave'&&g.kind==='exits'&&g.id==='handoff:johto:route-33'&&g.section==='99'&&g.target==='37'&&g.directHandoff===true&&!g.referenceMapOnly;
+ }
+ async function planJohtoUnionCrossing({client,region,release,directory,targets,signal,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,a=targets?.arrival,navigation=targets?.navigationArrival==='Route 32';
+  if(region!=='IPKE'||!validRelease(release)||!johtoUnionExit(g)||targets.exitRelease!==release||(!navigation&&!johtoUnionEntry(a)||navigation&&a)||targets.lookupOnly||targets.prior||targets.hasPrior||targets.originArea||targets.leagueEntry||!warpMatcher||directory.unit!==32||signal?.aborted)return null;
+  const names={'36':'Route 32','99':'Union Cave · 1F','37':'Route 33'};
+  if(!Object.entries(names).every(([id,n])=>directory.names[id]===n&&referenceGroup(directory,id)?.name===(id==='99'?'Union Cave':n)))return null;
+  try{
+   const [road,cave,south]=await Promise.all(['36','99','37'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted)return null;
+   const entry=johtoNamedPair(road,cave,'36','99',[['w2',462,430,0],['w0',27,43,2]],directory),exit=johtoNamedPair(cave,south,'99','37',[['w2',27,93,0],['w0',467,461,2]],directory);
+   if(!entry||!exit||a&&(warpMatcher(a.goal,road.markers)!==entry[0]||warpMatcher(a.reciprocal,cave.markers)!==entry[1])||warpMatcher(g.goal,cave.markers)!==exit[0]||warpMatcher(g.reciprocal,south.markers)!==exit[1])return null;
+   const walk=guideReferenceWalk(cave,32,entry[1],exit[0],{portalEndpoints:true});
+   return {release,from:'99',to:'99',back:openingPortalIdentity(entry[1]),navigationArrival:true,arrivalFrom:'Route 32',destinationLeg:!!(walk?.length>1),sourceLeg:false,partial:!(walk?.length>1),johtoUnionCrossing:true};
+  }catch{return null}
+ }
+ const johtoKurtMarker=Object.freeze({key:'o0',x:4,z:4,script:2,graphics:233,label:'Kurt',role:'referenceGift',mapOnly:true});
+ function johtoKurtGoal(g){
+  return g?.region==='Johto'&&g.area==='Azalea Town'&&g.kind==='npcs'&&g.id==='interaction:johto:azalea-town:kurt'&&g.section==='164'&&g.key==='o0'&&g.script===2&&g.expected==='interaction'&&g.giftNpcAlias===true;
+ }
+ function johtoKurtDirectory(d){
+  return d?.unit===32&&d.names?.['74']==='Azalea Town'&&d.names?.['164']==='Azalea Town · Kurt’s house'&&['74','164'].every(id=>referenceGroup(d,id)?.name==='Azalea Town');
+ }
+ function johtoKurtPair(town,house,d){
+  return johtoKurtDirectory(d)?johtoNamedPair(town,house,'74','164',[['w6',399,454,0],['w0',4,9,6]],d):null;
+ }
+ async function planJohtoKurtApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const g=targets?.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoKurtGoal(g)||targets.lookupOnly||targets.prior||targets.hasPrior||targets.arrival||targets.originArea||targets.leagueEntry||targets.navigationArrival&&targets.navigationArrival!=='Route 33'||!johtoKurtDirectory(directory)||!matcher||signal?.aborted)return null;
+  try{
+   const [town,house]=await Promise.all(['74','164'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted||!town?.complete_terrain)return null;
+   const rooms=[{section:'74',exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Go to Kurt’s house in Azalea Town. Its original doorway reference is unavailable; no walking approach is inferred.'}];
+   const pair=johtoKurtPair(town,house,directory);
+   if(pair){
+    Object.assign(rooms[0],{exit:openingPortalIdentity(pair[0]),next:'164',openingStartCue:true,openingDoorwayCue:true,openingUnavailable:false,storyMessage:'Go northwest to the marked Kurt’s house entrance. The exact route from Route 33 is unverified.'});
+    const last=johtoGiftSceneProof(house,g,johtoKurtMarker,matcher);
+    rooms.push({section:'164',incomingSection:'74',incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(last?{destinationUnverified:true,storyDestinationMarker:johtoKurtMarker,storyMessage:'Speak to Kurt about the Slowpoke Well. This is the original story NPC, not the Fast Ball reward after the rescue; current dialogue and approach are unverified.'}:{openingUnavailable:true,storyMessage:'Kurt’s exact original actor reference is unavailable. No walking approach is inferred.'})});
+   }
+   return {release,from:'74',to:'164',rooms,ordered:true,entranceCorridor:true,partial:true,sourceLeg:false,destinationLeg:false,johtoKurtApproach:true};
+  }catch{return null}
+ }
+ function johtoSlowpokeExit(g){
+  return g?.region==='Johto'&&g.area==='Azalea Town'&&g.kind==='exits'&&g.id==='handoff:johto:slowpoke-well'&&g.section==='74'&&g.target==='114'&&g.directHandoff===true&&!g.referenceMapOnly;
+ }
+ async function planJohtoKurtToWell({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,p=targets?.prior;
+  if(region!=='IPKE'||!validRelease(release)||!johtoKurtGoal(p)||!johtoSlowpokeExit(g)||targets.hasPrior!==true||targets.exitRelease!==release||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||!johtoKurtDirectory(directory)||directory.names['114']!=='Slowpoke Well · Entrance'||referenceGroup(directory,'114')?.name!=='Slowpoke Well'||!matcher||!warpMatcher||signal?.aborted)return null;
+  try{
+   const [house,town,well]=await Promise.all(['164','74','114'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted||!house?.complete_terrain)return null;
+   const room={section:'164',sourceObjective:true,exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Leave Kurt’s house for Slowpoke Well. The original doorway reference is unavailable; no route is inferred.'},rooms=[room],back=johtoKurtPair(town,house,directory),first=johtoGiftSceneProof(house,p,johtoKurtMarker,matcher);
+   if(back&&first){
+    Object.assign(room,{exit:openingPortalIdentity(back[1]),next:'74',openingDoorwayCue:true,openingUnavailable:false,storySourceCue:true,storySourceMarker:johtoKurtMarker,storyMessage:'Leave Kurt’s house using the marked original doorway. His scripted departure and exact walking approach are unverified.'});
+    const outside={section:'74',incomingSection:'164',incomingPortal:openingPortalIdentity(back[1]),entry:openingPortalIdentity(back[0]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The original Slowpoke Well doorway reference is unavailable. No route into the well is inferred.'};rooms.push(outside);
+    const door=johtoNamedPair(town,well,'74','114',[['w7',433,454,0],['w0',17,5,7]],directory);
+    if(door&&warpMatcher(g.goal,town.markers)===door[0]&&warpMatcher(g.reciprocal,well.markers)===door[1]){
+     const walk=guideReferenceWalk(town,32,back[0],door[0],{portalEndpoints:true});
+     Object.assign(outside,{exit:openingPortalIdentity(door[0]),next:'114',openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),storyPortalCue:!(walk?.length>1),storyMessage:'Go east toward the marked Slowpoke Well entrance. Exact current walking approach and Rocket gate access are unverified.'});
+     rooms.push({section:'114',incomingSection:'74',incomingPortal:openingPortalIdentity(door[0]),entry:openingPortalIdentity(door[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Original entrance to Slowpoke Well. Continue with the next Guide step; current arrival and access are not measured.'});
+    }
+   }
+   return {release,from:'164',to:'114',rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,navigationArrival:true,arrivalFrom:'Kurt’s house',johtoKurtToWell:true};
+  }catch{return null}
+ }
+ function johtoWellGruntRoom(g){
+  return g?.region==='Johto'&&g.area==='Slowpoke Well'&&g.kind==='rooms'&&g.id==='rocket-well-b1f-room'&&g.routeId==='johto:slowpoke-well'&&g.section==='177'&&g.group==='Slowpoke Well'&&g.label==='Slowpoke Well · B1F'&&g.roomOnly===true;
+ }
+ function johtoWellReturnGoal(g,p){
+  return g?.region==='Johto'&&g.area==='Slowpoke Well'&&g.kind==='exits'&&g.id==='handoff:johto:azalea-town'&&g.section==='114'&&g.target==='74'&&g.directHandoff===true&&!g.referenceMapOnly&&p?.region==='Johto'&&p.area===g.area&&p.kind==='trainers'&&p.id==='npc:johto:slowpoke-well:proton'&&p.section==='177'&&p.key==='o4'&&p.script===3&&p.expected==='interaction';
+ }
+ const wellStorySpec=()=>storyEntrySpecs.find(s=>s.region==='IPKE'&&s.area==='Slowpoke Well');
+ function johtoWellDirectory(d,spec=wellStorySpec()){
+  return d?.unit===32&&!!spec&&spec.ids.every(id=>d.names[id]===spec.labels[id]&&referenceGroup(d,id)?.name===(id==='74'?'Azalea Town':'Slowpoke Well'));
+ }
+ async function planJohtoWellGruntsEntry({client,region,release,directory,targets,signal,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,roomMatcher=root.V5MapNpcCard?.guideRoomMatch}){
+  const g=targets?.goal,spec=wellStorySpec();
+  if(region!=='IPKE'||!validRelease(release)||!johtoWellGruntRoom(g)||targets.roomRelease!==release||targets.sceneContinued||targets.lookupOnly||targets.prior||targets.hasPrior||targets.originArea||targets.leagueEntry||targets.navigationArrival&&targets.navigationArrival!=='Azalea Town'||targets.arrival&&!johtoSlowpokeExit(targets.arrival)||!johtoWellDirectory(directory,spec)||!warpMatcher||!roomMatcher||guideRoomSection(directory,g,roomMatcher)!=='177'||signal?.aborted)return null;
+  try{
+   const result=await loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher,ids:spec.ids,expectedDoors:spec.doors,unit:32});
+   if(!result)return null;
+   const {sections,doors}=result,incoming=doors[0][1],exit=doors[1][0],walk=guideReferenceWalk(sections.get('114'),32,incoming,exit,{portalEndpoints:true});
+   if(targets.arrival&&(warpMatcher(targets.arrival.goal,sections.get('74').markers)!==doors[0][0]||warpMatcher(targets.arrival.reciprocal,sections.get('114').markers)!==incoming))return null;
+   const rooms=[{section:'114',entry:openingPortalIdentity(incoming),exit:openingPortalIdentity(exit),next:'177',walkSupported:!!(walk?.length>1),storyPortalCue:!(walk?.length>1),storyMessage:'Enter the original Slowpoke Well stairs toward the Rocket group. Exact current walking approach is unverified.'},{section:'177',incomingSection:'114',incomingPortal:openingPortalIdentity(exit),entry:openingPortalIdentity(doors[1][1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:g.message}];
+   return {release,from:'114',to:'177',rooms,ordered:true,partial:true,sourceLeg:rooms[0].walkSupported,destinationLeg:false,johtoWellGruntsEntry:true};
+  }catch{return null}
+ }
+ async function planJohtoWellReturn({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,p=targets?.prior,spec=wellStorySpec();
+  if(region!=='IPKE'||!validRelease(release)||!johtoWellReturnGoal(g,p)||targets.exitRelease!==release||targets.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||!johtoWellDirectory(directory,spec)||!matcher||!warpMatcher||signal?.aborted)return null;
+  const ids=[...spec.ids].reverse(),expectedDoors=[...spec.doors].reverse().map(([a,b])=>[b,a]);
+  try{
+   const result=await loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher,ids,expectedDoors,unit:32});
+   if(!result)return null;
+   const {sections,doors}=result,first=matcher(p,'177',sections.get('177').markers);
+   if(!storyEntryMarker(first,spec.end)||first.referenceArea!=='Slowpoke Well'||warpMatcher(g.goal,sections.get('114').markers)!==doors[1][0]||warpMatcher(g.reciprocal,sections.get('74').markers)!==doors[1][1])return null;
+   const walk=guideReferenceWalk(sections.get('114'),32,doors[0][1],doors[1][0],{portalEndpoints:true});
+   const rooms=[{section:'177',sourceObjective:true,storySourceCue:true,storySourceMarker:spec.end,exit:openingPortalIdentity(doors[0][0]),next:'114',walkSupported:false,storyMessage:'After defeating Proton, return up the marked original staircase. Exact approach from the moving story encounter is unverified.'},{section:'114',incomingSection:'177',incomingPortal:openingPortalIdentity(doors[0][0]),entry:openingPortalIdentity(doors[0][1]),exit:openingPortalIdentity(doors[1][0]),next:'74',openingDoorwayCue:true,walkSupported:!!(walk?.length>1),storyPortalCue:!(walk?.length>1),storyMessage:'Leave the well through the marked original doorway. Exact current walking approach is unverified.'},{section:'74',incomingSection:'114',incomingPortal:openingPortalIdentity(doors[1][0]),entry:openingPortalIdentity(doors[1][1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Original Slowpoke Well doorway in Azalea Town. Continue toward the Gym; current arrival is not measured.'}];
+   return {release,from:'177',to:'74',rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,navigationArrival:true,arrivalFrom:'Slowpoke Well',johtoWellReturn:true};
+  }catch{return null}
+ }
+ const johtoBugsyMarker=Object.freeze({key:'o5',x:9,z:5,script:2,graphics:353,label:'Gym Leader Bugsy',role:'referenceTrainer'});
+ function johtoBugsyGoal(g){
+  return g?.region==='Johto'&&g.area==='Azalea Town'&&g.kind==='trainers'&&g.id==='npc:johto:azalea-town:gym-leader-bugsy'&&g.section==='180'&&g.key==='o5'&&g.script===2&&g.expected==='interaction';
+ }
+ function johtoWellTownExit(g){
+  return g?.region==='Johto'&&g.area==='Slowpoke Well'&&g.kind==='exits'&&g.id==='handoff:johto:azalea-town'&&g.section==='114'&&g.target==='74'&&g.directHandoff===true&&!g.referenceMapOnly;
+ }
+ async function planJohtoBugsyApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,a=targets?.arrival,navigation=targets?.navigationArrival==='Slowpoke Well',fromWell=navigation||johtoWellTownExit(a);
+  const ids=['74','136','180'],labels=['Azalea Town','Azalea Town · Gym entrance','Azalea Town · Gym'];
+  if(region!=='IPKE'||!validRelease(release)||!johtoBugsyGoal(g)||targets.lookupOnly||targets.prior||a&&(!johtoWellTownExit(a)||navigation)||targets.navigationArrival&&!navigation||targets.originArea||targets.leagueEntry||directory.unit!==32||!ids.every((id,i)=>directory.names[id]===labels[i]&&referenceGroup(directory,id)?.name==='Azalea Town')||!matcher||!warpMatcher||signal?.aborted)return null;
+  const sections=await Promise.all([...ids,...(fromWell?['114']:[])].map(async id=>{try{return (await client.section(region,id,release,signal)).section}catch{return null}}));
+  if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+  const arrived=fromWell&&directory.names['114']==='Slowpoke Well · Entrance'&&referenceGroup(directory,'114')?.name==='Slowpoke Well'?johtoNamedPair(sections[0],sections[3],'74','114',[['w7',433,454,0],['w0',17,5,7]],directory):null;
+  if(a&&(!arrived||warpMatcher(a.goal,sections[3].markers)!==arrived[1]||warpMatcher(a.reciprocal,sections[0].markers)!==arrived[0]))return null;
+  const rooms=[{section:'74',...(arrived?{entry:openingPortalIdentity(arrived[0])}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Go to Bugsy’s Gym. The exact original entrance is unavailable; no route is inferred.'}];
+  const pairs=[[['w2',405,471,0],['w0',7,11,2]],[['w1',7,3,0],['w0',9,37,1]]];
+  for(let i=0;i<2;i++){
+   const pair=johtoNamedPair(sections[i],sections[i+1],ids[i],ids[i+1],pairs[i],directory);
+   if(!pair)break;
+   const current=rooms.at(-1),entry=current.entry?sections[i].markers.find(m=>m.key===current.entry.key):null,walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+   Object.assign(current,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(i===0&&!entry?{openingStartCue:true}:{storyPortalCue:!(walk?.length>1)}),storyMessage:i===0?'Go to the marked Azalea Gym entrance. Exact current walking approach is unverified.':'Use the marked original Gym room doorway. The current puzzle and exact walking route are unverified.'});
+   rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The next original Gym interaction reference is unavailable; no route is inferred.'});
+  }
+  const last=rooms.at(-1);
+  if(last.section==='180'&&johtoGiftSceneProof(sections[2],g,johtoBugsyMarker,matcher))Object.assign(last,{openingUnavailable:false,destinationUnverified:true,storyDestinationMarker:johtoBugsyMarker,storyMessage:'Challenge Bugsy after navigating the Gym puzzle. Original leader reference only; actual puzzle state and exact walking tiles are unverified.'});
+  return {release,from:'74',to:'180',rooms,ordered:true,partial:true,entranceCorridor:true,sourceLeg:false,destinationLeg:false,johtoBugsyApproach:true};
+ }
+ const johtoSilverMarker=Object.freeze({key:'o9',x:384,z:448,script:0,graphics:148,label:'Rival Silver',role:'referenceTrainer'});
+ function johtoSilverGoal(g){
+  return g?.region==='Johto'&&g.area==='Azalea Town'&&g.kind==='trainers'&&g.id==='npc:johto:azalea-town:silver'&&g.section==='74'&&g.key==='o9'&&g.script===0&&g.expected==='interaction';
+ }
+ async function planJohtoBugsyToSilver({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const p=targets?.prior,g=targets?.goal,ids=['180','136','74'],labels=['Azalea Town · Gym','Azalea Town · Gym entrance','Azalea Town'];
+  if(region!=='IPKE'||!validRelease(release)||!johtoBugsyGoal(p)||!johtoSilverGoal(g)||targets.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||directory.unit!==32||!ids.every((id,i)=>directory.names[id]===labels[i]&&referenceGroup(directory,id)?.name==='Azalea Town')||!matcher||signal?.aborted)return null;
+  const sections=await Promise.all(ids.map(async id=>{try{return (await client.section(region,id,release,signal)).section}catch{return null}}));
+  if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+  const rooms=[{section:'180',sourceObjective:true,exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Leave Bugsy’s Gym after the battle. Exact original exit reference unavailable; no route is inferred.'}];
+  if(johtoGiftSceneProof(sections[0],p,johtoBugsyMarker,matcher)){
+   const specs=[[['w0',9,37,1],['w1',7,3,0]],[['w0',7,11,2],['w2',405,471,0]]];
+   for(let i=0;i<2;i++){
+    const pair=johtoNamedPair(sections[i],sections[i+1],ids[i],ids[i+1],specs[i],directory);
+    if(!pair)break;
+    const current=rooms.at(-1),entry=i?sections[i].markers.find(m=>m.key===current.entry?.key):null,walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+    Object.assign(current,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(i===0?{storySourceCue:true,storySourceMarker:johtoBugsyMarker,storyMessage:'Leave the Gym leader room through the marked original doorway. Exact current puzzle route is unverified.'}:{storyPortalCue:!(walk?.length>1),storyMessage:'Leave the Gym entrance through the marked outdoor doorway. Exact walking approach is unverified.'})});
+    rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The next original scene reference is unavailable. No route is inferred.'});
+   }
+  }
+  const last=rooms.at(-1);
+  if(last.section==='74'&&johtoGiftSceneProof(sections[2],g,johtoSilverMarker,matcher))Object.assign(last,{openingUnavailable:false,destinationUnverified:true,storyDestinationMarker:johtoSilverMarker,storyMessage:'Look for the red-haired Rival Silver on the way toward Ilex Forest. The original moving story actor is a visual reference, not a verified live position or walking destination.'});
+  return {release,from:'180',to:'74',rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,johtoBugsyToSilver:true};
+ }
+ function johtoIlexExit(g){
+  return g?.region==='Johto'&&g.area==='Azalea Town'&&g.kind==='exits'&&g.id==='handoff:johto:ilex-forest'&&g.section==='100'&&g.target==='117'&&g.directHandoff===true&&!g.referenceMapOnly;
+ }
+ async function planJohtoSilverToIlex({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,p=targets?.prior,ids=['74','100','117'],labels=['Azalea Town','Azalea Town · Ilex Forest gatehouse','Ilex Forest · section 117'];
+  if(region!=='IPKE'||!validRelease(release)||!johtoSilverGoal(p)||!johtoIlexExit(g)||targets.hasPrior!==true||targets.exitRelease!==release||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||directory.unit!==32||!ids.every((id,i)=>directory.names[id]===labels[i]&&referenceGroup(directory,id)?.name===(i===2?'Ilex Forest':'Azalea Town'))||!matcher||!warpMatcher||signal?.aborted)return null;
+  const sections=await Promise.all(ids.map(async id=>{try{return (await client.section(region,id,release,signal)).section}catch{return null}}));
+  if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+  const rooms=[{section:'74',sourceObjective:true,exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'After the rival battle, leave west toward Ilex Forest. Exact original gate reference unavailable.'}];
+  if(johtoGiftSceneProof(sections[0],p,johtoSilverMarker,matcher)){
+   const specs=[[['w0',392,462,0],['w0',10,7,0]],[['w1',1,7,0],['w0',15,80,1]]];
+   for(let i=0;i<2;i++){
+    const pair=johtoNamedPair(sections[i],sections[i+1],ids[i],ids[i+1],specs[i],directory);
+    if(!pair||i===1&&(warpMatcher(g.goal,sections[i].markers)!==pair[0]||warpMatcher(g.reciprocal,sections[i+1].markers)!==pair[1]))break;
+    const current=rooms.at(-1),entry=i?sections[i].markers.find(m=>m.key===current.entry?.key):null,walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+    Object.assign(current,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(i===0?{storySourceCue:true,storySourceMarker:johtoSilverMarker,storyMessage:'Go to the marked Ilex Forest gatehouse after defeating Silver. His moving story position is not used as a walking start.'}:{storyPortalCue:!(walk?.length>1),storyMessage:'Use the marked original west gatehouse doorway. Exact current crossing is unverified.'})});
+    rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:i===0?'The next original gatehouse doorway is unavailable; no route is inferred.':'Original Ilex Forest entrance. Continue to the Farfetch’d story puzzle when ready; current arrival is not measured.'});
+   }
+  }
+  return {release,from:'74',to:'117',rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,navigationArrival:true,arrivalFrom:'Azalea Town',johtoSilverToIlex:true};
+ }
+ const johtoIlexCutMarker=Object.freeze({key:'o4',x:11,z:75,script:12,graphics:344,label:'Charcoal maker',role:'referenceGift'});
+ function johtoIlexCutGoal(g){
+  return g?.region==='Johto'&&g.area==='Ilex Forest'&&g.kind==='items'&&g.id==='cut'&&g.section==='117'&&g.key==='o4'&&g.script===12&&g.expected==='interaction';
+ }
+ function johtoIlexNorthExit(g){
+  return g?.region==='Johto'&&g.area==='Ilex Forest'&&g.kind==='exits'&&g.id==='handoff:johto:route-34'&&g.section==='117'&&g.target==='171'&&g.directHandoff===true&&!g.referenceMapOnly;
+ }
+ // The Cut gift marks the end of the Farfetch’d puzzle, not its first
+ // movement target. Show the exact original entrance and the giver, but
+ // do not draw a misleading walk straight to the reward before recovery.
+ async function planJohtoIlexPuzzleArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,a=targets?.arrival,nav=targets?.navigationArrival==='Azalea Town';
+  if(region!=='IPKE'||!validRelease(release)||!johtoIlexCutGoal(g)||(!nav&&!johtoIlexExit(a)||nav&&a)||targets.lookupOnly||targets.prior||targets.hasPrior||targets.originArea||targets.leagueEntry||!matcher||!warpMatcher||directory.unit!==32||directory.names['100']!=='Azalea Town · Ilex Forest gatehouse'||directory.names['117']!=='Ilex Forest · section 117'||referenceGroup(directory,'100')?.name!=='Azalea Town'||referenceGroup(directory,'117')?.name!=='Ilex Forest'||signal?.aborted)return null;
+  try{
+   const [gate,forest]=await Promise.all(['100','117'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted)return null;
+   const pair=johtoNamedPair(gate,forest,'100','117',[['w1',1,7,0],['w0',15,80,1]],directory),giver=johtoGiftSceneProof(forest,g,johtoIlexCutMarker,matcher);
+   if(!pair||!giver||giver.movement!==14||giver.nativeRecordedFacing!=='north'||giver.nativeInitialFacing!=='north'||giver.nativeFacingMode!=='fixed movement type'||a&&(warpMatcher(a.goal,gate.markers)!==pair[0]||warpMatcher(a.reciprocal,forest.markers)!==pair[1]))return null;
+   return {release,from:'117',to:'117',back:openingPortalIdentity(pair[1]),navigationArrival:true,arrivalFrom:'Azalea Town',sourceLeg:false,destinationLeg:false,partial:true,johtoIlexPuzzle:true};
+  }catch{return null}
+ }
+ // A recorded Cut receipt is not proof that the tree is gone or that the
+ // field action is available. Preserve the original north doorway and
+ // the independent local gatehouse reference only, not a forest shortcut.
+ async function planJohtoIlexNorthReturn({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const p=targets?.prior,g=targets?.goal,ids=['117','171','38'],labels=['Ilex Forest · section 117','Route 34 · section 171','Route 34'];
+  if(region!=='IPKE'||!validRelease(release)||!johtoIlexCutGoal(p)||!johtoIlexNorthExit(g)||targets.hasPrior!==true||targets.exitRelease!==release||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||directory.unit!==32||!ids.every((id,i)=>directory.names[id]===labels[i]&&referenceGroup(directory,id)?.name===(i?'Route 34':'Ilex Forest'))||!matcher||!warpMatcher||signal?.aborted)return null;
+  const sections=await Promise.all(ids.map(async id=>{try{return (await client.section(region,id,release,signal)).section}catch{return null}}));
+  if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+  const rooms=[{section:'117',sourceObjective:true,exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'After receiving Cut, use a permitted field action to continue north. The original exit reference is unavailable; no route is inferred.'}];
+  if(johtoGiftSceneProof(sections[0],p,johtoIlexCutMarker,matcher)){
+   const specs=[[['w2',12,18,1],['w1',5,12,2]],[['w0',5,2,0],['w0',372,449,0]]];
+   for(let i=0;i<2;i++){
+    const pair=johtoNamedPair(sections[i],sections[i+1],ids[i],ids[i+1],specs[i],directory);
+    if(!pair||i===0&&(warpMatcher(g.goal,sections[i].markers)!==pair[0]||warpMatcher(g.reciprocal,sections[i+1].markers)!==pair[1]))break;
+    const current=rooms.at(-1),entry=i?sections[i].markers.find(m=>m.key===current.entry?.key):null,walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+    Object.assign(current,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(i===0?{storySourceCue:true,storySourceMarker:johtoIlexCutMarker,storyMessage:'After both birds and Cut, use a permitted field Cut action. The north forest doorway is marked, but no verified forest walking route or cleared-tree state is inferred.'}:{storyPortalCue:!(walk?.length>1),storyMessage:'Use the original north gatehouse doorway when you reach it. Exact current walking approach is unverified.'})});
+    rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:i===0?'The next original gatehouse doorway is unavailable; no route is inferred.':'Original Route 34 gatehouse landing. Continue north toward Goldenrod City; exact current road crossing is unverified.'});
+   }
+  }
+  return {release,from:'117',to:'38',rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,navigationArrival:true,arrivalFrom:'Ilex Forest',johtoIlexNorthReturn:true};
+ }
+ // Three source-reviewed gate corridors on the story-selected National
+ // Park route. No inferred field permission, open gate or current position.
+ // The first corridor retains the actual SquirtBottle gift room; the other
+ // two begin on the original outdoor map, not an assumed entrance tile.
+ const johtoStoryGateCorridors=Object.freeze([
+  {id:'handoff:johto:glitter-lighthouse',area:'Olivine City',ids:['77','115'],cross:0,labels:['Olivine City','Lighthouse · 1F'],groups:['Olivine City','Lighthouse'],doors:[[['w3',301,263,0],['w0',8,17,3]]],message:'Enter the marked lighthouse doorway. Exact current walking approach and elevator access are unverified.',arrival:'Olivine lighthouse entrance'},
+  {id:'handoff:johto:route-38',area:'Ecruteak City',ids:['80','78','172','42'],cross:1,labels:['Ecruteak City · Gym','Ecruteak City','Route 38 · section 172','Route 38'],groups:['Ecruteak City','Ecruteak City','Route 38','Route 38'],doors:[[['w0',16,53,7],['w7',376,183,0]],[['w8',358,166,0],['w0',10,7,8]],[['w1',1,7,0],['w0',351,166,1]]],source:{kind:'trainers',id:'npc:johto:ecruteak-city:gym-leader-morty',section:'80',key:'o1',script:2,expected:'interaction',marker:{key:'o1',x:10,z:8,script:2,graphics:355,label:'Gym Leader Morty',role:'referenceTrainer'}},message:'After defeating Morty, leave the Gym at the marked doorway. The current puzzle and exact walking approach are unverified.',arrival:'Route 38 east gate'},
+  {id:'handoff:johto:route-35',area:'Goldenrod City',ids:['184','76','101','39'],cross:1,labels:['Flower Shop','Goldenrod City','Route 35 gatehouse','Route 35'],groups:['Goldenrod City','Goldenrod City','Route 35','Route 35'],doors:[[['w0',5,9,4],['w4',371,332,0]],[['w0',358,325,0],['w0',5,12,0]],[['w1',5,2,0],['w0',358,316,1]]],source:{kind:'items',id:'squirt',section:'184',key:'o0',script:1,expected:'interaction',marker:{key:'o0',x:3,z:5,script:1,graphics:325,label:'Flower shop woman',role:'referenceGift'}},message:'Leave the Flower Shop after receiving the SquirtBottle. Exact current walking approach is unverified.',arrival:'Goldenrod City north gate'},
+  {id:'handoff:johto:national-park',area:'Route 35',ids:['39','102','96'],cross:1,labels:['Route 35','Route 35 · National Park / Pokéathlon gatehouse','National Park · section 96'],groups:['Route 35','Route 35','National Park'],doors:[[['w2',362,266,0],['w0',25,11,2]],[['w1',25,2,0],['w0',40,86,1]]],message:'Take the marked National Park gatehouse, not the Cut-gated shortcut. Exact current walking approach is unverified.',arrival:'National Park southern gate'},
+  {id:'handoff:johto:route-36',area:'National Park',ids:['96','104','40'],cross:0,labels:['National Park · section 96','Route 36 · National Park gatehouse','Route 36'],groups:['National Park','Route 36','Route 36'],doors:[[['w2',75,39,0],['w0',1,7,2]],[['w1',10,7,1],['w1',374,237,1]]],message:'Cross the park to the marked east gate toward Route 36. Exact current walking approach is unverified.',arrival:'Route 36 west gate'},
+  {id:'handoff:johto:burned-tower',area:'Ecruteak City',ids:['86','78','7'],cross:1,labels:['Ecruteak City · section 86','Ecruteak City','Burned Tower · 1F'],groups:['Ecruteak City','Ecruteak City','Burned Tower'],doors:[[['w0',7,17,4],['w4',397,173,0]],[['w0',376,149,0],['w0',15,26,0]]],source:{kind:'items',id:'surf',section:'86',key:'o2',script:1,expected:'interaction',marker:{key:'o2',x:8,z:12,script:1,graphics:341,label:'Dance Theater gentleman',role:'referenceGift'}},message:'Leave the Dance Theater after receiving Surf. The gentleman’s moving scene position is not used as a walking start.',arrival:'Burned Tower entrance'}
+ ]);
+ function johtoStoryGateCorridorGoal(g){
+  return g?.region==='Johto'&&g.kind==='exits'&&g.directHandoff===true&&g.referenceMapOnly===true&&g.advisoryStoryDoor===true?johtoStoryGateCorridors.find(s=>s.area===g.area&&s.id===g.id&&s.ids[s.cross]===g.section&&s.ids[s.cross+1]===g.target):null;
+ }
+ async function planJohtoStoryGateCorridor({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,p=targets?.prior,spec=johtoStoryGateCorridorGoal(g),nav=targets?.navigationArrival;
+  const incoming=nav==='Goldenrod City'&&spec?.area==='Route 35'?{id:'101',label:'Route 35 gatehouse',group:'Route 35',pair:[['w1',5,2,0],['w0',358,316,1]]}:nav==='Route 35'&&spec?.area==='National Park'?{id:'102',label:'Route 35 · National Park / Pokéathlon gatehouse',group:'Route 35',pair:[['w1',25,2,0],['w0',40,86,1]]}:null;
+  if(region!=='IPKE'||!validRelease(release)||!spec||targets.exitRelease!==release||targets.lookupOnly||targets.arrival||nav&&!incoming||targets.originArea||targets.leagueEntry||directory.unit!==32||!matcher||!warpMatcher||!spec.ids.every((id,i)=>directory.names[id]===spec.labels[i]&&referenceGroup(directory,id)?.name===spec.groups[i])||signal?.aborted)return null;
+  if(spec.source?(targets.hasPrior!==true||p?.region!=='Johto'||p.area!==spec.area||['kind','id','section','key','script','expected'].some(k=>p[k]!==spec.source[k])):p||targets.hasPrior)return null;
+  const sections=await Promise.all(spec.ids.map(async id=>{try{return (await client.section(region,id,release,signal)).section}catch{return null}}));
+  if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+  let arrived=null;
+  if(incoming&&directory.names[incoming.id]===incoming.label&&referenceGroup(directory,incoming.id)?.name===incoming.group){
+   try{const old=(await client.section(region,incoming.id,release,signal)).section;const pair=johtoNamedPair(old,sections[0],incoming.id,spec.ids[0],incoming.pair,directory);if(pair)arrived=pair[1];}catch{/* Keep only the known next doorway. */}
+  }
+  if(signal?.aborted)return null;
+  const rooms=[{section:spec.ids[0],...(arrived?{entry:openingPortalIdentity(arrived)}:{}),...(spec.source?{sourceObjective:true}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The next original gate reference is unavailable. No route is inferred.'}];
+  if(!spec.source||johtoGiftSceneProof(sections[0],p,spec.source.marker,matcher)){
+   for(let i=0;i<spec.doors.length;i++){
+    const pair=johtoNamedPair(sections[i],sections[i+1],spec.ids[i],spec.ids[i+1],spec.doors[i],directory);
+    if(!pair||i===spec.cross&&(warpMatcher(g.goal,sections[i].markers)!==pair[0]||warpMatcher(g.reciprocal,sections[i+1].markers)!==pair[1]))break;
+    const current=rooms.at(-1),entry=current.entry?sections[i].markers.find(m=>m.key===current.entry.key):null,walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+    Object.assign(current,{exit:openingPortalIdentity(pair[0]),next:spec.ids[i+1],openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(i===0?(spec.source?{storySourceCue:true,storySourceMarker:spec.source.marker}:arrived?{storyPortalCue:!(walk?.length>1)}:{openingStartCue:true}):{storyPortalCue:!(walk?.length>1)}),storyMessage:i===0?spec.message:'Use the marked original gatehouse doorway when you reach it. Exact current route and access are unverified.'});
+    rooms.push({section:spec.ids[i+1],incomingSection:spec.ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:i===spec.doors.length-1?'Original '+spec.arrival+' landing. Continue with the next Guide step; current arrival is not measured.':'The next original gate reference is unavailable. No route is inferred.'});
+   }
+  }
+  return {release,from:spec.ids[0],to:spec.ids.at(-1),rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,navigationArrival:true,arrivalFrom:nav||spec.area,johtoStoryGateCorridor:true};
+ }
+ function johtoLighthouseGoal(g){
+  return g?.region==='Johto'&&g.area==='Glitter Lighthouse'&&g.kind==='npcs'&&g.id==='interaction:johto:glitter-lighthouse:jasmine-amphy'&&g.section==='225'&&g.key==='o1'&&g.script===1&&g.expected==='interaction';
+ }
+ // First visit: use only reciprocal ordinary stairs; no elevator shortcut
+ // or puzzle/drop tile is inferred. Stop at the first unresolved passage.
+ async function planJohtoLighthouseAscent({client,region,release,directory,targets,signal}){
+  const g=targets?.goal,ids=['115','220','222','223'],labels=['Lighthouse · 1F','Lighthouse · 2F','Lighthouse · 3F','Lighthouse · 4F'],nav=targets?.navigationArrival;
+  if(region!=='IPKE'||!validRelease(release)||!johtoLighthouseGoal(g)||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.originArea||targets.leagueEntry||nav&&nav!=='Olivine City'||directory.unit!==32||ids.some((id,i)=>directory.names[id]!==labels[i]||referenceGroup(directory,id)?.name!=='Lighthouse')||signal?.aborted)return null;
+  try{
+   const sections=await Promise.all(ids.map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted||!sections[0]?.complete_terrain)return null;
+   let entered=null;
+   if(nav&&directory.names['77']==='Olivine City'&&referenceGroup(directory,'77')?.name==='Olivine City'){
+    const city=(await client.section(region,'77',release,signal)).section,door=johtoNamedPair(city,sections[0],'77','115',[['w3',301,263,0],['w0',8,17,3]],directory);if(door)entered=door[1];
+   }
+   const rooms=[{section:'115',...(entered?{entry:openingPortalIdentity(entered)}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Take the stairs, not an assumed elevator. The next original passage is unavailable.'}];
+   const specs=[[['w2',2,3,0],['w0',5,3,2]],[['w1',13,6,0],['w0',13,7,1]],[['w1',10,7,0],['w0',10,7,1]]];
+   for(let i=0;i<specs.length;i++){
+    // Third floor has two separate connections to 4F. Only the original
+    // east-side stair is reachable from the selected 2F arrival.
+    let pair=i<2?johtoNamedPair(sections[i],sections[i+1],ids[i],ids[i+1],specs[i],directory):null;
+    const cur=rooms.at(-1),entry=cur.entry?sections[i].markers.find(m=>m.key===cur.entry.key):null;
+    if(i===2&&entry){
+     const [a,b]=specs[i],one=(s,key,x,z,t,tw,rx,rz)=>s.markers.filter(m=>m.key===key&&m.type==='warp'&&m.status==='linked'&&m.reciprocal===true&&m.x===x&&m.z===z&&String(m.target)===t&&m.target_warp===tw&&JSON.stringify(m.arrival)===JSON.stringify([rx,rz])&&unconditionalGuideDoor(m)&&guideDoorCovered(m,s,directory.names,32)&&s.markers.filter(n=>n.type==='warp'&&n.x===x&&n.z===z).length===1);
+     const aa=one(sections[i],...a.slice(0,3),ids[i+1],a[3],b[1],b[2]),bb=one(sections[i+1],...b.slice(0,3),ids[i],b[3],a[1],a[2]),other=sections[i].markers.find(m=>m.key==='w3');
+     if(aa.length===1&&bb.length===1&&guideReferenceWalk(sections[i],32,entry,aa[0],{portalEndpoints:true})?.length>1&&other&&!(guideReferenceWalk(sections[i],32,entry,other,{portalEndpoints:true})?.length>1))pair=[aa[0],bb[0]];
+    }
+    if(!pair)break;
+    const walk=entry?guideReferenceWalk(sections[i],32,entry,pair[0],{portalEndpoints:true}):null;
+    Object.assign(cur,{exit:openingPortalIdentity(pair[0]),next:ids[i+1],openingUnavailable:false,walkSupported:!!(walk?.length>1),...(entry?{storyPortalCue:!(walk?.length>1)}:{openingStartCue:true}),storyMessage:'Take the marked original staircase. Exact current walking path and puzzle state are unverified.'});
+    rooms.push({section:ids[i+1],incomingSection:ids[i],incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:i===2?'Continue the lighthouse puzzle from this floor. The next exact exterior/drop passage to Jasmine is unverified; no guessed path is shown.':'The next original staircase reference is unavailable; no route is inferred.'});
+   }
+   return {release,from:'115',to:'223',rooms,ordered:true,entranceCorridor:true,partial:true,sourceLeg:false,destinationLeg:false,johtoLighthouseAscent:true};
+  }catch{return null}
+ }
+ function johtoSudowoodoGoal(g){
+  return g?.region==='Johto'&&g.area==='Route 36'&&g.kind==='npcs'&&g.id==='interaction:johto:route-36:sudowoodo-roadblock'&&g.section==='40'&&g.key==='o4'&&g.script===1&&g.expected==='interaction';
+ }
+ async function planJohtoSudowoodoArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const g=targets?.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoSudowoodoGoal(g)||targets.navigationArrival!=='National Park'||targets.prior||targets.hasPrior||targets.lookupOnly||targets.arrival||targets.originArea||targets.leagueEntry||directory.unit!==32||directory.names['104']!=='Route 36 · National Park gatehouse'||directory.names['40']!=='Route 36'||['104','40'].some(id=>referenceGroup(directory,id)?.name!=='Route 36')||!matcher||signal?.aborted)return null;
+  try{
+   const [gate,road]=await Promise.all(['104','40'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted)return null;
+   const pair=johtoNamedPair(gate,road,'104','40',[['w1',10,7,1],['w1',374,237,1]],directory),actor=matcher(g,'40',road.markers);
+   if(!pair||!actor||actor.type!=='object'||actor.key!=='o4'||actor.x!==415||actor.z!==246||actor.script!==1||actor.referenceArea!=='Route 36'||actor.referenceCandidate!==true)return null;
+   // The roadblock is a story-gated interaction, not a measured live
+   // position or a verified walk from the selected gatehouse.
+   return {release,from:'40',to:'40',back:openingPortalIdentity(pair[1]),navigationArrival:true,arrivalFrom:'National Park',destinationLeg:false,sourceLeg:false,partial:true,johtoSudowoodoArrival:true};
+  }catch{return null}
+ }
+ const johtoTheaterRocketMarker=Object.freeze({key:'o9',x:7,z:6,script:4,graphics:222,label:'Rocket Grunt',role:'referenceTrainer',mapOnly:true});
+ function johtoTheaterRocketGoal(g){
+  return g?.region==='Johto'&&g.area==='Ecruteak City'&&g.kind==='trainers'&&g.id==='npc:johto:ecruteak-city:rocket-grunt'&&g.section==='86'&&g.key==='o9'&&g.script===4&&g.expected==='interaction';
+ }
+ async function planJohtoTheaterApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const g=targets?.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoTheaterRocketGoal(g)||targets.lookupOnly||targets.prior||targets.hasPrior||targets.arrival||targets.originArea||targets.leagueEntry||targets.navigationArrival&&targets.navigationArrival!=='Route 37'||directory.unit!==32||directory.names['78']!=='Ecruteak City'||directory.names['86']!=='Ecruteak City · section 86'||['78','86'].some(id=>referenceGroup(directory,id)?.name!=='Ecruteak City')||!matcher||signal?.aborted)return null;
+  try{
+   const [city,theater]=await Promise.all(['78','86'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted||!city?.complete_terrain)return null;
+   const rooms=[{section:'78',exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Go to Ecruteak Dance Theater. Its original doorway reference is unavailable; no route is inferred.'}];
+   const pair=johtoNamedPair(city,theater,'78','86',[['w4',397,173,0],['w0',7,17,4]],directory);
+   if(pair){
+    Object.assign(rooms[0],{exit:openingPortalIdentity(pair[0]),next:'86',openingStartCue:true,openingDoorwayCue:true,openingUnavailable:false,storyMessage:'Enter the marked Dance Theater doorway. The Route 37 crossing and exact street walking approach are unverified.'});
+    const actor=johtoGiftSceneProof(theater,g,johtoTheaterRocketMarker,matcher);
+    rooms.push({section:'86',incomingSection:'78',incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(actor?{destinationUnverified:true,storyDestinationMarker:johtoTheaterRocketMarker,storyMessage:'Defeat the Rocket Grunt in the Dance Theater. Original moving story actor reference only; exact current position and walking approach are unverified.'}:{openingUnavailable:true,storyMessage:'The exact original Rocket actor reference is unavailable; no route is inferred.'})});
+   }
+   return {release,from:'78',to:'86',rooms,ordered:true,entranceCorridor:true,sourceLeg:false,destinationLeg:false,partial:true,johtoTheaterApproach:true};
+  }catch{return null}
+ }
+ const johtoBurnedSilverMarker=Object.freeze({key:'o0',x:23,z:14,script:0,graphics:148,label:'Rival Silver',role:'referenceTrainer',mapOnly:true});
+ function johtoBurnedSilverGoal(g){
+  return g?.region==='Johto'&&g.area==='Burned Tower'&&g.kind==='trainers'&&g.id==='npc:johto:burned-tower:rival-silver'&&g.section==='7'&&g.key==='o0'&&g.script===0&&g.expected==='interaction';
+ }
+ async function planJohtoBurnedRivalArrival({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  const g=targets?.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoBurnedSilverGoal(g)||targets.navigationArrival!=='Ecruteak City'||targets.lookupOnly||targets.prior||targets.hasPrior||targets.arrival||targets.originArea||targets.leagueEntry||directory.unit!==32||directory.names['78']!=='Ecruteak City'||directory.names['7']!=='Burned Tower · 1F'||referenceGroup(directory,'78')?.name!=='Ecruteak City'||referenceGroup(directory,'7')?.name!=='Burned Tower'||!matcher||signal?.aborted)return null;
+  try{
+   const [city,tower]=await Promise.all(['78','7'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted)return null;
+   const pair=johtoNamedPair(city,tower,'78','7',[['w0',376,149,0],['w0',15,26,0]],directory),actor=johtoGiftSceneProof(tower,g,johtoBurnedSilverMarker,matcher);
+   if(!pair||!actor)return null;
+   return {release,from:'7',to:'7',back:openingPortalIdentity(pair[1]),navigationArrival:true,arrivalFrom:'Ecruteak City',destinationLeg:false,sourceLeg:false,partial:true,johtoBurnedRivalArrival:true};
+  }catch{return null}
+ }
+ const johtoBeastsMarker=Object.freeze({key:'o0',x:15,z:16,script:0,graphics:1039,label:'Legendary beasts (basement scene)',role:'referenceNpc',mapOnly:true});
+ function johtoBeastsGoal(g){
+  return g?.region==='Johto'&&g.area==='Burned Tower'&&g.kind==='npcs'&&g.id==='interaction:johto:burned-tower:beasts-scene'&&g.section==='217'&&g.regionalScene==='johto:burned-tower|interaction:johto:burned-tower:beasts-scene'&&g.expected==='interaction'&&Array.isArray(g.sharedMembers)&&g.sharedMembers.length===3;
+ }
+ function johtoBurnedTownExit(g){
+  return g?.region==='Johto'&&g.area==='Burned Tower'&&g.kind==='exits'&&g.id==='handoff:johto:ecruteak-city'&&g.section==='7'&&g.target==='78'&&g.directHandoff===true&&!g.referenceMapOnly;
+ }
+ function johtoBurnedDirectory(d){
+  return d?.unit===32&&d.names?.['7']==='Burned Tower · 1F'&&d.names?.['217']==='Burned Tower · B1F'&&['7','217'].every(id=>referenceGroup(d,id)?.name==='Burned Tower');
+ }
+ function johtoBurnedStair(a,b,d){
+  return johtoBurnedDirectory(d)?johtoNamedPair(a,b,'7','217',[['w1',22,16,0],['w0',23,16,1]],d):null;
+ }
+ async function planJohtoBurnedBeasts({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,groupMatcher=root.V5MapNpcCard?.guideRegionalSceneGroupMarkers}){
+  const p=targets?.prior,g=targets?.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoBurnedSilverGoal(p)||!johtoBeastsGoal(g)||targets.hasPrior!==true||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||!johtoBurnedDirectory(directory)||!matcher||!groupMatcher||signal?.aborted)return null;
+  try{
+   const [tower,basement]=await Promise.all(['7','217'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted||!tower?.complete_terrain)return null;
+   const room={section:'7',sourceObjective:true,exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'After the rival battle, descend into Burned Tower. The exact original staircase reference is unavailable; no route is inferred.'},rooms=[room];
+   const pair=johtoBurnedStair(tower,basement,directory),first=johtoGiftSceneProof(tower,p,johtoBurnedSilverMarker,matcher);
+   if(pair&&first){
+    Object.assign(room,{exit:openingPortalIdentity(pair[0]),next:'217',openingUnavailable:false,storySourceCue:true,storySourceMarker:johtoBurnedSilverMarker,storyMessage:'After Silver, descend the marked original staircase. His moving story position is not used as a walking start.'});
+    const actors=groupMatcher(g,'217',basement.markers),last=matcher(g,'217',basement.markers);
+    rooms.push({section:'217',incomingSection:'7',incomingPortal:openingPortalIdentity(pair[0]),entry:openingPortalIdentity(pair[1]),exit:null,next:null,walkSupported:false,...(actors.length===3&&actors.includes(last)&&storyEntryMarker(last,johtoBeastsMarker)?{destinationUnverified:true,storyDestinationMarker:johtoBeastsMarker,storyMessage:'Approach the three legendary beasts to trigger their story scene. Original group appearance only; exact current positions, activation and walking route are unverified.'}:{openingUnavailable:true,storyMessage:'The complete original beast group is unavailable; no scene positions or path are inferred.'})});
+   }
+   return {release,from:'7',to:'217',rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,johtoBurnedBeasts:true};
+  }catch{return null}
+ }
+ async function planJohtoBurnedReturn({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,groupMatcher=root.V5MapNpcCard?.guideRegionalSceneGroupMarkers}){
+  const p=targets?.prior,g=targets?.goal;
+  if(region!=='IPKE'||!validRelease(release)||!johtoBeastsGoal(p)||!johtoBurnedTownExit(g)||targets.hasPrior!==true||targets.exitRelease!==release||targets.lookupOnly||targets.arrival||targets.navigationArrival||targets.originArea||targets.leagueEntry||!johtoBurnedDirectory(directory)||directory.names['78']!=='Ecruteak City'||referenceGroup(directory,'78')?.name!=='Ecruteak City'||!matcher||!warpMatcher||!groupMatcher||signal?.aborted)return null;
+  try{
+   const [basement,tower,city]=await Promise.all(['217','7','78'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted||!basement?.complete_terrain)return null;
+   const rooms=[{section:'217',sourceObjective:true,exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'After the legendary beasts scene, return upstairs. Exact original stair reference unavailable.'}];
+   const actors=groupMatcher(p,'217',basement.markers),first=matcher(p,'217',basement.markers),stair=johtoBurnedStair(tower,basement,directory);
+   if(stair&&actors.length===3&&actors.includes(first)&&storyEntryMarker(first,johtoBeastsMarker)){
+    Object.assign(rooms[0],{exit:openingPortalIdentity(stair[1]),next:'7',openingUnavailable:false,storySourceCue:true,storySourceMarker:johtoBeastsMarker,storyMessage:'Return up the marked staircase after the beast scene. Their scripted positions are not a measured walking start.'});
+    const upper={section:'7',incomingSection:'217',incomingPortal:openingPortalIdentity(stair[1]),entry:openingPortalIdentity(stair[0]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'The original tower doorway is unavailable; no route out is inferred.'};rooms.push(upper);
+    const out=johtoNamedPair(tower,city,'7','78',[['w0',15,26,0],['w0',376,149,0]],directory);
+    if(out&&warpMatcher(g.goal,tower.markers)===out[0]&&warpMatcher(g.reciprocal,city.markers)===out[1]){
+     const walk=guideReferenceWalk(tower,32,stair[0],out[0],{portalEndpoints:true});
+     Object.assign(upper,{exit:openingPortalIdentity(out[0]),next:'78',openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),storyPortalCue:!(walk?.length>1),storyMessage:'Leave the tower via the marked original doorway. Exact current walking approach is unverified.'});
+     rooms.push({section:'78',incomingSection:'7',incomingPortal:openingPortalIdentity(out[0]),entry:openingPortalIdentity(out[1]),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Original Burned Tower doorway in Ecruteak. Continue toward Morty when ready; current arrival is not measured.'});
+    }
+   }
+   return {release,from:'217',to:'78',rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false,navigationArrival:true,arrivalFrom:'Burned Tower',johtoBurnedReturn:true};
+  }catch{return null}
+ }
+ const johtoMortyMarker=Object.freeze({key:'o1',x:10,z:8,script:2,graphics:355,label:'Gym Leader Morty',role:'referenceTrainer'});
+ function johtoMortyGoal(g){
+  return g?.region==='Johto'&&g.area==='Ecruteak City'&&g.kind==='trainers'&&g.id==='npc:johto:ecruteak-city:gym-leader-morty'&&g.section==='80'&&g.key==='o1'&&g.script===2&&g.expected==='interaction';
+ }
+ async function planJohtoMortyApproach({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  const g=targets?.goal,a=targets?.arrival,nav=targets?.navigationArrival==='Burned Tower',fromTower=nav||johtoBurnedTownExit(a);
+  if(region!=='IPKE'||!validRelease(release)||!johtoMortyGoal(g)||targets.lookupOnly||targets.prior||a&&(!johtoBurnedTownExit(a)||nav)||targets.navigationArrival&&!nav||targets.originArea||targets.leagueEntry||directory.unit!==32||directory.names['78']!=='Ecruteak City'||directory.names['80']!=='Ecruteak City · Gym'||['78','80'].some(id=>referenceGroup(directory,id)?.name!=='Ecruteak City')||!matcher||!warpMatcher||signal?.aborted)return null;
+  try{
+   const [city,gym]=await Promise.all(['78','80'].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(signal?.aborted||!city?.complete_terrain)return null;
+   let arrived=null;
+   if(fromTower&&directory.names['7']==='Burned Tower · 1F'&&referenceGroup(directory,'7')?.name==='Burned Tower'){
+    const tower=(await client.section(region,'7',release,signal)).section,pair=johtoNamedPair(tower,city,'7','78',[['w0',15,26,0],['w0',376,149,0]],directory);
+    if(a&&(!pair||warpMatcher(a.goal,tower.markers)!==pair[0]||warpMatcher(a.reciprocal,city.markers)!==pair[1]))return null;
+    if(pair)arrived=pair[1];
+   }
+   if(a&&!arrived||signal?.aborted)return null;
+   const rooms=[{section:'78',...(arrived?{entry:openingPortalIdentity(arrived)}:{}),exit:null,next:null,walkSupported:false,openingUnavailable:true,storyMessage:'Go to Morty’s Gym. Its exact original entrance reference is unavailable; no route is inferred.'}];
+   const door=johtoNamedPair(city,gym,'78','80',[['w7',376,183,0],['w0',16,53,7]],directory);
+   if(door){
+    const walk=arrived?guideReferenceWalk(city,32,arrived,door[0],{portalEndpoints:true}):null;
+    Object.assign(rooms[0],{exit:openingPortalIdentity(door[0]),next:'80',openingDoorwayCue:true,openingUnavailable:false,walkSupported:!!(walk?.length>1),...(arrived?{storyPortalCue:!(walk?.length>1)}:{openingStartCue:true}),storyMessage:'Go to the marked Ecruteak Gym entrance. Exact current street walking approach is unverified.'});
+    const last=johtoGiftSceneProof(gym,g,johtoMortyMarker,matcher);
+    rooms.push({section:'80',incomingSection:'78',incomingPortal:openingPortalIdentity(door[0]),entry:openingPortalIdentity(door[1]),exit:null,next:null,walkSupported:false,...(last?{destinationUnverified:true,storyDestinationMarker:johtoMortyMarker,storyMessage:'Challenge Morty after following the Gym puzzle instructions. Original leader reference only; current puzzle state and exact walking tiles are unverified.'}:{openingUnavailable:true,storyMessage:'The original leader reference is unavailable; no walking approach is inferred.'})});
+   }
+   return {release,from:'78',to:'80',rooms,ordered:true,entranceCorridor:true,partial:true,sourceLeg:false,destinationLeg:false,johtoMortyApproach:true};
+  }catch{return null}
  }
  // Pallet lab departure after the actual first rival or Pokédex action.
  // The canonical next area is Route 1, but the original lab doorway leads
@@ -4580,6 +5297,13 @@
   if(targets.leagueEntry===true)return planAaronEntry({client,region,release,directory,targets,signal,matcher});
   if(targets.hasPrior)return null;
   if(targets.kantoOpening)return planKantoStarterOpening({client,region,release,directory,targets,signal});
+  if(targets.johtoOpening)return planJohtoStarterOpening({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoEggGoal(goal))return planJohtoEggApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoFalknerGoal(goal))return planJohtoFalknerApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoKurtGoal(goal))return planJohtoKurtApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoLighthouseGoal(goal))return planJohtoLighthouseAscent({client,region,release,directory,targets,signal});
+  if(region==='IPKE'&&johtoTheaterRocketGoal(goal))return planJohtoTheaterApproach({client,region,release,directory,targets,signal,matcher});
+  if(region==='IPKE'&&johtoBugsyGoal(goal))return planJohtoBugsyApproach({client,region,release,directory,targets,signal,matcher,warpMatcher});
   if(region==='CPUE'&&solaceonSpec(goal)&&goal.id!=='green-shard')return planSolaceonJourney({client,region,release,directory,targets,signal,matcher});
   if(region==='BPEE'&&goal.id==='steel-wing'&&goal.area==='Granite Cave')return planGraniteLetter({client,region,release,directory,targets,signal,matcher,warpMatcher});
   if(storyEntrySpec(region,goal))return planStoryEntry({client,region,release,directory,targets,signal,matcher,warpMatcher});
@@ -5096,7 +5820,7 @@
    const orderedExpected=journey?.ordered&&chainRoom?(chainRoom.exit||guideTargets.goal?.goal):null;
    const orderedPortal=desc=>desc?root.V5MapNpcCard?.guideWarpMarker?.({...desc,strictReciprocal:true},nativeMarkers):null;
    const orderedFrom=journey?.ordered&&chainRoom?(chainRoom.sourceObjective?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.prior,id,nativeMarkers):orderedPortal(chainRoom.entry)):null,orderedTo=orderedPortal(orderedExpected);
-   const orderedSourceValid=orderedFrom&&(chainRoom?.sourceObjective?pickupApproachMarker(orderedFrom)&&!orderedFrom.referenceMapOnly&&(!chainRoom.sourceMarker||graniteObjectiveMarker(orderedFrom,chainRoom.sourceMarker))&&(!chainRoom.storySourceMarker||storyEntryMarker(orderedFrom,chainRoom.storySourceMarker,true)):warpHitBox(orderedFrom,s,directory.names,unit));
+   const orderedSourceValid=orderedFrom&&(chainRoom?.sourceObjective?!orderedFrom.referenceMapOnly&&(chainRoom.sourceWalkMarker===true?storyEntryMarker(orderedFrom,chainRoom.storySourceMarker):pickupApproachMarker(orderedFrom)&&(!chainRoom.sourceMarker||graniteObjectiveMarker(orderedFrom,chainRoom.sourceMarker))&&(!chainRoom.storySourceMarker||storyEntryMarker(orderedFrom,chainRoom.storySourceMarker,true))):warpHitBox(orderedFrom,s,directory.names,unit));
    const orderedPoints=chainRoom?.walkSupported!==false&&orderedSourceValid&&orderedTo&&warpHitBox(orderedTo,s,directory.names,unit)?guideReferenceWalk(s,unit,orderedFrom,orderedTo,{portalEndpoints:true}):null;
    const orderedReady=orderedPoints?.length>1;
    const orderedFinal=chainRoom?.destinationUnverified?root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.goal,id,nativeMarkers):null;
@@ -5289,7 +6013,7 @@
    const labDepartureSourceValid=labDepartureActor&&root.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.prior,id,nativeMarkers)===labDepartureActor;
    const labDepartureOutdoor=leavingLab&&journey?.kantoLabDeparture===true&&id==='3_0'&&portalValid&&arrivalPortal&&entry?.from===kantoLabId&&root.V5MapNpcCard?.guideWarpMarker?.(journey.door,[entry.marker]);
    const billDepartureOutdoor=leavingBill&&journey?.kantoBillDeparture===true&&id===billRoute25&&portalValid&&arrivalPortal&&kantoBillArrivalEntry(journey,entry);
-   if(journey?.navigationArrival&&arriving&&!departing&&portalValid){
+   if(journey?.navigationArrival&&arriving&&(!departing||journey.johtoStoryGateCorridor&&id===journey.from)&&portalValid){
     guidePresentation(true);
     draw('circle',{cx:arrivalPortal.x-x*unit+.5,cy:arrivalPortal.z-z*unit+.5,r:'.35',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original entrance reference from '+journey.arrivalFrom+'; current player position unverified','data-guide-navigation-arrival':''});
    }
@@ -5331,6 +6055,7 @@
      const sameInteraction=!journey&&!exit&&!entrance&&s.complete_terrain===true&&root.V5MapNpcCard?.guideSameInteraction?.(guideTargets?.prior,guideTargets?.goal,id,nativeMarkers);
      draw('circle',{cx:px,cy:py,r:'.42',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':guideTargets?.lookupOnly?'Selected original-map reference location, current placement unverified':departing?'Next room · '+label(nextRoom)+' · original-map portal, current access unverified':exit?'Next exit · '+guideTargets.goal.exitName+' · original-map reference, current access unverified':'Next objective · original-map reference location, current placement unverified','data-guide-objective-pin':'',...(departing&&journey?.doorwayApproach?{'data-guide-doorway-approach':''}:{}),...(guideTargets?.lookupOnly?{'data-wiki-location-pin':''}:{}),...(sameInteraction?{'data-guide-same-interaction':''}: {})});
      info.textContent=guideTargets?.lookupOnly?'Selected original-map reference location; exact current placement and walking route unverified.':departing?'Next room: '+label(nextRoom)+'. Tap its doorway. Original map only; actual access unverified.':points?'Original-map reference walk; current position, facing, access and traversal unverified.':sameInteraction?'Same original interaction reference as the preceding objective; no separate walking segment is mapped. Current position unverified.':goal.guideVariantReference?'Objective marker on an alternate original reference view; active map state, access and exact path unverified.':'Next objective marker · original-map position; exact walking path unverified.';
+     if(journey?.johtoIlexPuzzle)info.textContent='Recover both Farfetch’d using the guide’s puzzle instructions, then return to the marked charcoal maker for Cut. The entrance and reward giver are original references; current bird positions, twig triggers and walking route are unverified.';
      if(chainRoom?.adjacentStairs)info.textContent='These two stairs share an adjacent original approach. Tap the marked next staircase; no separate walking segment is needed.';
      if(chainRoom?.adjacentInteraction)info.textContent=departing?'The hidden stone and staircase share the same adjacent original approach. Tap the staircase; no separate walking segment is needed.':'The hidden stone is beside the staircase on the original map; no separate walking segment is needed.';
      if(journey?.ordered&&chainRoom)info.textContent='Passage '+(journey.rooms.indexOf(chainRoom)+1)+' of '+journey.rooms.length+'. '+info.textContent;
@@ -6544,6 +7269,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={planKantoIndigoArrival,kantoIndigoExteriorProof,planKantoRoute23North,kantoRoute23NorthProof,planKantoVictoryFinalApproach,kantoVictoryFinalLadderProof,planKantoVictoryReturnApproach,kantoVictoryLowerDropProof,planKantoVictoryDropApproach,kantoVictoryDropBoulderProof,planKantoVictorySecondApproach,kantoVictorySecondBoulderProof,planKantoVictoryEntrance,kantoVictoryEntranceDoor,kantoVictoryFirstBoulderProof,planKantoRoute23Checks,kantoRoute23CheckProof,planKantoReceptionDeparture,kantoReceptionDoors,kantoReceptionProof,planKantoRoute22LateRival,route22LateRivalProof,planKantoGiovanniDeparture,viridianWestDepartureProof,planKantoViridianGymApproach,kantoViridianGymDoor,viridianGymCityProof,planKantoRoute1NorthReturn,route1NorthReturnProof,planKantoPalletNorthReturn,palletNorthShoreProof,planKantoRoute21Return,route21NorthReturnProof,planKantoBlaineDeparture,blaineReturnLegs,cinnabarNorthShoreProof,planKantoBlaineApproach,kantoBlaineGymDoor,blaineQuizPair,blaineQuizLeg,planKantoMansionReturn,mansionSoutheastExit,mansionReturnPuzzleLeg,mansionBasementStatues,mansionKeyPuzzleLeg,verifyMansionSecretKeyArrival,mansionSecretKeyWalk,mansionBasementLandingWalk,verifyMansionDropApproach,mansionDropApproach,planKantoCinnabarMansionApproach,kantoCinnabarMansionDoor,kantoCinnabarShoreProof,planKantoSeafoamWest,kantoSeafoamWestScope,kantoSeafoamWestDoor,kantoSeafoamWestSurfProof,kantoSeafoamDropReference,planKantoSeafoamEast,kantoSeafoamEastScope,kantoSeafoamBoulderApproach,planKantoSabrinaRoute20Seafoam,kantoSabrinaRoute20Scope,kantoRoute20SeafoamDoor,kantoRoute20SeafoamProof,planKantoSabrinaRoute19Surf,kantoSabrinaRoute19Scope,kantoRoute19SurfProof,planKantoSabrinaFuchsiaSouth,kantoSabrinaFuchsiaScope,kantoFuchsiaSouthCandidates,kantoFuchsiaSouthWalk,planKantoSabrinaCoastForward,kantoSabrinaCoastForwardScope,planKantoSabrinaRoute12South,kantoSabrinaRoute12Scope,kantoSabrinaRoute12SouthWalk,planKantoSabrinaLavenderSouth,kantoSabrinaLavenderScope,kantoSabrinaLavenderSouthWalk,planKantoSabrinaRoute8Return,kantoSabrinaRoute8Scope,kantoRoute8FromTeaGateWalk,planKantoSabrinaDeparture,kantoSabrinaDepartureScope,kantoSaffronReversePuzzle,kantoSaffronGymPuzzle,planKantoSaffronGymArrival,kantoSaffronGymScope,kantoSaffronGymDoor,kantoSaffronGymFirstPad,planKantoSilphExit,kantoSilphExitScope,kantoSilphExitWalk,planKantoSilphPresidentApproach,kantoSilphPresidentScope,kantoSilphPresidentWalk,planKantoSilphGiovanniApproach,kantoSilphGiovanniScope,kantoSilph11FGuardApproach,kantoSilph11FDoorApproach,planKantoSilphBoardroomDeparture,kantoSilphBoardroomDepartureScope,kantoSilphBoardroomWalk,planKantoSilphGaryApproach,kantoSilphGaryApproachScope,kantoSilphGaryEncounter,planKantoSilphRivalApproach,kantoSilphRivalApproachScope,kantoSilph3FGuardApproach,kantoSilph3FDoorApproach,kantoSilph3FPanelApproach,planKantoSilphReturnLift,kantoSilphReturnLiftScope,kantoSilphReturnLiftWalk,planKantoSilphLobbyLift,kantoSilphLobbyLiftScope,kantoSilphLiftDoor,kantoSilphLiftControl,kantoSilphLobbyWalk,kantoSilph5FPanelWalk,planKantoSaffronSilphArrival,kantoSaffronSilphArrivalScope,kantoSaffronSilphStreetWalk,planKantoRoute8TeaDeparture,kantoRoute8TeaDepartureScope,kantoTeaGateWestWalk,planKantoRoute8TeaArrival,kantoRoute8TeaArrivalScope,kantoRoute8TeaRoadWalk,kantoRoute8TeaGuardWalk,planKantoLavenderCoastReturn,kantoLavenderCoastReturnScope,kantoLavenderCoastReturnWalk,planKantoRoute12NorthReturn,kantoRoute12NorthReturnScope,kantoRoute12SouthReturnWalk,kantoRoute12NorthBoundaryWalk,planKantoRoute13NorthReturn,kantoRoute13NorthReturnScope,kantoRoute13NorthReturnWalk,planKantoRoute14EastReturn,kantoRoute14EastReturnScope,kantoRoute14EastReturnWalk,planKantoRoute15EastReturn,kantoRoute15EastReturnScope,kantoRoute15WestEntryWalk,kantoRoute15EastBoundaryWalk,planKantoWardenEastDeparture,kantoWardenEastScope,kantoWardenEastWalk,planKantoSafariWarden,kantoSafariWardenScope,kantoSafariWardenDoor,kantoSafariWardenMarker,planKantoSafariReturn,kantoSafariReturnScope,kantoSafariSurfMarker,kantoSafariHouseDoor,planKantoSafariGoldTeeth,kantoSafariGoldScope,kantoSafariCenterEntry,kantoSafariGoldMarker,planKantoSafariDeparture,kantoSafariDepartureScope,kantoSafariEntranceDoor,kantoSafariFeeProof,kantoSafariFeeWalk,planKantoCoastFuchsiaGym,kantoCoastFuchsiaScope,kantoCoastFuchsiaGymDoor,kantoCoastFuchsiaWalk,planKantoRoute15Approach,kantoRoute15ApproachScope,coastalGatePair,kantoRoute15EastWalk,kantoRoute15WestCandidates,kantoRoute15WestWalk,planKantoRoute14West,kantoRoute14WestScope,kantoRoute14WestCandidates,kantoRoute14WestWalk,planKantoRoute13West,kantoRoute13WestScope,kantoRoute13WestCandidates,kantoRoute13WestWalk,planKantoRoute12SouthDeparture,kantoRoute12SouthScope,kantoRoute12ClearedProof,kantoRoute12SouthCandidates,kantoRoute12SouthWalk,planKantoRoute12Approach,kantoRoute12ApproachScope,route12GatePair,kantoRoute12NorthWalk,kantoRoute12SnorlaxWalk,planKantoFujiSouthDeparture,kantoFujiSouthScope,kantoFujiHouseDepartureWalk,kantoFujiSouthCandidates,kantoFujiSouthWalk,planKantoTowerFujiDeparture,kantoTowerFujiDepartureProof,kantoTowerFujiActor,planKantoTowerFujiHouse,kantoTowerFujiHouseScope,kantoTowerFujiHouseEntry,kantoTowerFujiHouseWalk,planKantoTowerGuardContinuation,kantoTowerGuardContinuationScope,kantoTowerGuardSightProof,kantoTowerGuardContinuationProof,planKantoTowerGuardArrival,kantoTowerGuardScope,kantoTowerFirstGuardProof,kantoTowerFirstGuardWalk,planKantoTowerGhostAscent,kantoTowerGhostAscentScope,kantoTowerGaryDepartureWalk,kantoTowerGhostProof,kantoTowerGhostWalk,planKantoTowerGaryArrival,kantoTowerGaryArrivalScope,kantoTowerGaryTriggerProof,kantoTowerGaryTriggerWalk,planKantoLavenderTowerArrival,kantoLavenderTowerScope,kantoLavenderTowerDoor,kantoLavenderTowerWalk,planKantoRoute8EastReturn,kantoRoute8EastReturnScope,kantoRoute8EastCandidates,kantoRoute8EastReturnWalk,planKantoRoute7EastArrival,kantoRoute7EastArrivalScope,kantoRoute7EastArrivalWalk,planKantoCeladonEastReturn,kantoCeladonEastReturnScope,kantoCeladonEastCandidates,kantoCeladonEastReturnWalk,kantoHideoutB1Landing,kantoHideoutB1ExitPair,kantoHideoutB1ExitWalk,planKantoHideoutScopeDeparture,kantoHideoutScopeDepartureProof,kantoHideoutB4LiftDoors,kantoHideoutScopeReturnWalk,kantoHideoutScopeProof,kantoHideoutGuardProof,kantoHideoutGuardApproach,kantoHideoutAfterGuardsWalk,kantoHideoutLiftControl,kantoHideoutLiftLanding,planKantoHideoutLiftReturn,kantoHideoutLiftReturnProof,kantoHideoutKeyReturnWalk,kantoHideoutLiftDoors,planKantoHideoutPoster,kantoHideoutPosterProof,kantoHideoutPosterWalk,kantoCornerPosterProof,kantoCornerPosterWalk,planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planJohtoBurnedBeasts,planJohtoBurnedReturn,planJohtoMortyApproach,planJohtoTheaterApproach,planJohtoBurnedRivalArrival,planJohtoSudowoodoArrival,planJohtoStoryGateCorridor,planJohtoIlexPuzzleArrival,planJohtoIlexNorthReturn,planJohtoBugsyToSilver,planJohtoSilverToIlex,planJohtoBugsyApproach,planJohtoWellGruntsEntry,planJohtoWellReturn,planJohtoUnionCrossing,planJohtoKurtApproach,planJohtoKurtToWell,planJohtoSproutReturn,planJohtoFalknerApproach,planJohtoElmDeliveryApproach,planJohtoVioletGate,planJohtoVioletTowerArrival,planJohtoEggApproach,planJohtoHouseDeparture,planJohtoMotherReturn,planJohtoStarterOpening,johtoOpeningPair,johtoStarterMachine,planKantoIndigoArrival,kantoIndigoExteriorProof,planKantoRoute23North,kantoRoute23NorthProof,planKantoVictoryFinalApproach,kantoVictoryFinalLadderProof,planKantoVictoryReturnApproach,kantoVictoryLowerDropProof,planKantoVictoryDropApproach,kantoVictoryDropBoulderProof,planKantoVictorySecondApproach,kantoVictorySecondBoulderProof,planKantoVictoryEntrance,kantoVictoryEntranceDoor,kantoVictoryFirstBoulderProof,planKantoRoute23Checks,kantoRoute23CheckProof,planKantoReceptionDeparture,kantoReceptionDoors,kantoReceptionProof,planKantoRoute22LateRival,route22LateRivalProof,planKantoGiovanniDeparture,viridianWestDepartureProof,planKantoViridianGymApproach,kantoViridianGymDoor,viridianGymCityProof,planKantoRoute1NorthReturn,route1NorthReturnProof,planKantoPalletNorthReturn,palletNorthShoreProof,planKantoRoute21Return,route21NorthReturnProof,planKantoBlaineDeparture,blaineReturnLegs,cinnabarNorthShoreProof,planKantoBlaineApproach,kantoBlaineGymDoor,blaineQuizPair,blaineQuizLeg,planKantoMansionReturn,mansionSoutheastExit,mansionReturnPuzzleLeg,mansionBasementStatues,mansionKeyPuzzleLeg,verifyMansionSecretKeyArrival,mansionSecretKeyWalk,mansionBasementLandingWalk,verifyMansionDropApproach,mansionDropApproach,planKantoCinnabarMansionApproach,kantoCinnabarMansionDoor,kantoCinnabarShoreProof,planKantoSeafoamWest,kantoSeafoamWestScope,kantoSeafoamWestDoor,kantoSeafoamWestSurfProof,kantoSeafoamDropReference,planKantoSeafoamEast,kantoSeafoamEastScope,kantoSeafoamBoulderApproach,planKantoSabrinaRoute20Seafoam,kantoSabrinaRoute20Scope,kantoRoute20SeafoamDoor,kantoRoute20SeafoamProof,planKantoSabrinaRoute19Surf,kantoSabrinaRoute19Scope,kantoRoute19SurfProof,planKantoSabrinaFuchsiaSouth,kantoSabrinaFuchsiaScope,kantoFuchsiaSouthCandidates,kantoFuchsiaSouthWalk,planKantoSabrinaCoastForward,kantoSabrinaCoastForwardScope,planKantoSabrinaRoute12South,kantoSabrinaRoute12Scope,kantoSabrinaRoute12SouthWalk,planKantoSabrinaLavenderSouth,kantoSabrinaLavenderScope,kantoSabrinaLavenderSouthWalk,planKantoSabrinaRoute8Return,kantoSabrinaRoute8Scope,kantoRoute8FromTeaGateWalk,planKantoSabrinaDeparture,kantoSabrinaDepartureScope,kantoSaffronReversePuzzle,kantoSaffronGymPuzzle,planKantoSaffronGymArrival,kantoSaffronGymScope,kantoSaffronGymDoor,kantoSaffronGymFirstPad,planKantoSilphExit,kantoSilphExitScope,kantoSilphExitWalk,planKantoSilphPresidentApproach,kantoSilphPresidentScope,kantoSilphPresidentWalk,planKantoSilphGiovanniApproach,kantoSilphGiovanniScope,kantoSilph11FGuardApproach,kantoSilph11FDoorApproach,planKantoSilphBoardroomDeparture,kantoSilphBoardroomDepartureScope,kantoSilphBoardroomWalk,planKantoSilphGaryApproach,kantoSilphGaryApproachScope,kantoSilphGaryEncounter,planKantoSilphRivalApproach,kantoSilphRivalApproachScope,kantoSilph3FGuardApproach,kantoSilph3FDoorApproach,kantoSilph3FPanelApproach,planKantoSilphReturnLift,kantoSilphReturnLiftScope,kantoSilphReturnLiftWalk,planKantoSilphLobbyLift,kantoSilphLobbyLiftScope,kantoSilphLiftDoor,kantoSilphLiftControl,kantoSilphLobbyWalk,kantoSilph5FPanelWalk,planKantoSaffronSilphArrival,kantoSaffronSilphArrivalScope,kantoSaffronSilphStreetWalk,planKantoRoute8TeaDeparture,kantoRoute8TeaDepartureScope,kantoTeaGateWestWalk,planKantoRoute8TeaArrival,kantoRoute8TeaArrivalScope,kantoRoute8TeaRoadWalk,kantoRoute8TeaGuardWalk,planKantoLavenderCoastReturn,kantoLavenderCoastReturnScope,kantoLavenderCoastReturnWalk,planKantoRoute12NorthReturn,kantoRoute12NorthReturnScope,kantoRoute12SouthReturnWalk,kantoRoute12NorthBoundaryWalk,planKantoRoute13NorthReturn,kantoRoute13NorthReturnScope,kantoRoute13NorthReturnWalk,planKantoRoute14EastReturn,kantoRoute14EastReturnScope,kantoRoute14EastReturnWalk,planKantoRoute15EastReturn,kantoRoute15EastReturnScope,kantoRoute15WestEntryWalk,kantoRoute15EastBoundaryWalk,planKantoWardenEastDeparture,kantoWardenEastScope,kantoWardenEastWalk,planKantoSafariWarden,kantoSafariWardenScope,kantoSafariWardenDoor,kantoSafariWardenMarker,planKantoSafariReturn,kantoSafariReturnScope,kantoSafariSurfMarker,kantoSafariHouseDoor,planKantoSafariGoldTeeth,kantoSafariGoldScope,kantoSafariCenterEntry,kantoSafariGoldMarker,planKantoSafariDeparture,kantoSafariDepartureScope,kantoSafariEntranceDoor,kantoSafariFeeProof,kantoSafariFeeWalk,planKantoCoastFuchsiaGym,kantoCoastFuchsiaScope,kantoCoastFuchsiaGymDoor,kantoCoastFuchsiaWalk,planKantoRoute15Approach,kantoRoute15ApproachScope,coastalGatePair,kantoRoute15EastWalk,kantoRoute15WestCandidates,kantoRoute15WestWalk,planKantoRoute14West,kantoRoute14WestScope,kantoRoute14WestCandidates,kantoRoute14WestWalk,planKantoRoute13West,kantoRoute13WestScope,kantoRoute13WestCandidates,kantoRoute13WestWalk,planKantoRoute12SouthDeparture,kantoRoute12SouthScope,kantoRoute12ClearedProof,kantoRoute12SouthCandidates,kantoRoute12SouthWalk,planKantoRoute12Approach,kantoRoute12ApproachScope,route12GatePair,kantoRoute12NorthWalk,kantoRoute12SnorlaxWalk,planKantoFujiSouthDeparture,kantoFujiSouthScope,kantoFujiHouseDepartureWalk,kantoFujiSouthCandidates,kantoFujiSouthWalk,planKantoTowerFujiDeparture,kantoTowerFujiDepartureProof,kantoTowerFujiActor,planKantoTowerFujiHouse,kantoTowerFujiHouseScope,kantoTowerFujiHouseEntry,kantoTowerFujiHouseWalk,planKantoTowerGuardContinuation,kantoTowerGuardContinuationScope,kantoTowerGuardSightProof,kantoTowerGuardContinuationProof,planKantoTowerGuardArrival,kantoTowerGuardScope,kantoTowerFirstGuardProof,kantoTowerFirstGuardWalk,planKantoTowerGhostAscent,kantoTowerGhostAscentScope,kantoTowerGaryDepartureWalk,kantoTowerGhostProof,kantoTowerGhostWalk,planKantoTowerGaryArrival,kantoTowerGaryArrivalScope,kantoTowerGaryTriggerProof,kantoTowerGaryTriggerWalk,planKantoLavenderTowerArrival,kantoLavenderTowerScope,kantoLavenderTowerDoor,kantoLavenderTowerWalk,planKantoRoute8EastReturn,kantoRoute8EastReturnScope,kantoRoute8EastCandidates,kantoRoute8EastReturnWalk,planKantoRoute7EastArrival,kantoRoute7EastArrivalScope,kantoRoute7EastArrivalWalk,planKantoCeladonEastReturn,kantoCeladonEastReturnScope,kantoCeladonEastCandidates,kantoCeladonEastReturnWalk,kantoHideoutB1Landing,kantoHideoutB1ExitPair,kantoHideoutB1ExitWalk,planKantoHideoutScopeDeparture,kantoHideoutScopeDepartureProof,kantoHideoutB4LiftDoors,kantoHideoutScopeReturnWalk,kantoHideoutScopeProof,kantoHideoutGuardProof,kantoHideoutGuardApproach,kantoHideoutAfterGuardsWalk,kantoHideoutLiftControl,kantoHideoutLiftLanding,planKantoHideoutLiftReturn,kantoHideoutLiftReturnProof,kantoHideoutKeyReturnWalk,kantoHideoutLiftDoors,planKantoHideoutPoster,kantoHideoutPosterProof,kantoHideoutPosterWalk,kantoCornerPosterProof,kantoCornerPosterWalk,planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

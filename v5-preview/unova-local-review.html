@@ -101,7 +101,7 @@ if(guideEmbed){
    const road6=[...host.querySelectorAll('[data-guide-route6-road-arrival]')].find(visible);
    const shown=selector=>[...host.querySelectorAll(selector)].find(visible);
    const towerSkyla=shown('[data-guide-celestial-skyla]'),towerStair=shown('[data-guide-celestial-stair]'),towerLanding=shown('[data-guide-celestial-landing]'),towerEntry=shown('[data-guide-celestial-entrance]'),towerExit=shown('[data-guide-celestial-exit]'),towerReturn=shown('[data-guide-celestial-return]'),mistralton=shown('[data-guide-mistralton-cave-arrival]'),caveDoor=shown('[data-guide-chargestone-door]'),caveStair=shown('[data-guide-chargestone-stair]'),caveExit=shown('[data-guide-chargestone-exit]');
-   const state=shown('[data-guide-skyla-gym-door]')?'skyla-gym-door':shown('[data-guide-skyla-gym-leader]')?'skyla-gym-leader':shown('[data-guide-skyla-gym-exit]')?'skyla-gym-exit':shown('[data-guide-skyla-town-return]')?'skyla-town-return':towerSkyla?(line?'celestial-roof-walk':'celestial-roof'):towerStair?'celestial-descent':towerLanding?'celestial-ascent':towerEntry?'celestial-entry':towerExit?'celestial-exit':towerReturn?'celestial-return':mistralton?'mistralton-cave-arrival':caveDoor?'chargestone-door':caveExit?'chargestone-exit':caveStair?(line?'chargestone-floor-walk':'chargestone-stair'):road6?'route6-road-arrival':lift?'driftveil-gym-lift':clayArrival?'drawbridge-city':coldLanding?'cold-storage-landing':casteliaPreview?'castelia-preview':pin?.hasAttribute('data-guide-castelia-north')?'castelia-north':pin?.hasAttribute('data-guide-castelia-scene')?('castelia-'+pin.dataset.guideCasteliaScene):pin?.hasAttribute('data-guide-city-gate-exit')?'city-gate':bridgePreview?'bridge-preview':pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-finale-stair')?'finale-stair':pin.hasAttribute('data-guide-finale-landing')?'finale-landing':pin.hasAttribute('data-guide-departure-origin')?'departure-origin':pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-navigation-arrival')?'navigation-arrival':arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):previousRoom?'departure-origin':room?'room':'unavailable';
+   const state=shown('[data-guide-castle-approach]')?'castle-approach':shown('[data-guide-castle-hall]')?'castle-hall':shown('[data-guide-unova-league-lobby]')?'unova-league-lobby':shown('[data-guide-unova-league-return]')?'unova-league-return':shown('[data-guide-unova-victory-exterior]')?'unova-victory-exterior':shown('[data-guide-unova-victory-door]')?(line?'unova-victory-walk':'unova-victory-door'):(shown('[data-guide-opelucid-arrival]')||shown('[data-guide-opelucid-house]'))?'opelucid-arrival':(shown('[data-guide-late-road]')||shown('[data-guide-late-road-arrival]')||shown('[data-guide-late-road-winter]')||shown('[data-guide-late-road-preview]'))?'late-unova-road':shown('[data-guide-relic-entry]')?'relic-entry':shown('[data-guide-relic-return]')?'relic-return':shown('[data-guide-relic-arrival="b1f"]')?'relic-b1f':(shown('[data-guide-relic-approach]')||shown('[data-guide-relic-approach-arrival]'))?'relic-approach':shown('[data-guide-dragonspiral-descent]')?(shown('[data-guide-dragonspiral-descent]').dataset.guideDragonspiralDescent==='road'?'dragonspiral-return-road':'dragonspiral-descent'):shown('[data-guide-dragonspiral-descent-select]')?'dragonspiral-descent-'+shown('[data-guide-dragonspiral-descent-select]').dataset.guideDragonspiralDescentSelect:shown('[data-guide-dragonspiral-phase-door]')?'dragonspiral-phase-'+shown('[data-guide-dragonspiral-phase-door]').dataset.guideDragonspiralPhaseDoor:shown('[data-guide-dragonspiral-room-select]')?'dragonspiral-'+shown('[data-guide-dragonspiral-room-select]').dataset.guideDragonspiralRoomSelect:shown('[data-guide-dragonspiral-winter-arrival]')?'dragonspiral-winter-arrival':shown('[data-guide-dragonspiral-entrance]')?'dragonspiral-entrance':shown('[data-guide-dragonspiral-stair]')?'dragonspiral-stair':shown('[data-guide-icirrus-winter-reference]')?'icirrus-winter-gym':shown('[data-guide-brycen-gym-door]')?'brycen-gym-door':shown('[data-guide-brycen-gym-leader]')?'brycen-gym-leader':shown('[data-guide-brycen-gym-exit]')?'brycen-gym-exit':shown('[data-guide-icirrus-tower-road]')?'icirrus-tower-road':shown('[data-guide-twist-entrance]')?'twist-entrance':shown('[data-guide-twist-tunnel]')?(line?'twist-tunnel-walk':'twist-tunnel'):shown('[data-guide-twist-exit]')?(line?'twist-exit-walk':'twist-exit'):shown('[data-guide-twist-winter]')?'twist-winter':shown('[data-guide-twist-seasonal]')?'twist-seasonal':shown('[data-guide-skyla-gym-door]')?'skyla-gym-door':shown('[data-guide-skyla-gym-leader]')?'skyla-gym-leader':shown('[data-guide-skyla-gym-exit]')?'skyla-gym-exit':shown('[data-guide-skyla-town-return]')?'skyla-town-return':towerSkyla?(line?'celestial-roof-walk':'celestial-roof'):towerStair?'celestial-descent':towerLanding?'celestial-ascent':towerEntry?'celestial-entry':towerExit?'celestial-exit':towerReturn?'celestial-return':mistralton?'mistralton-cave-arrival':caveDoor?'chargestone-door':caveExit?'chargestone-exit':caveStair?(line?'chargestone-floor-walk':'chargestone-stair'):road6?'route6-road-arrival':lift?'driftveil-gym-lift':clayArrival?'drawbridge-city':coldLanding?'cold-storage-landing':casteliaPreview?'castelia-preview':pin?.hasAttribute('data-guide-castelia-north')?'castelia-north':pin?.hasAttribute('data-guide-castelia-scene')?('castelia-'+pin.dataset.guideCasteliaScene):pin?.hasAttribute('data-guide-city-gate-exit')?'city-gate':bridgePreview?'bridge-preview':pin?.hasAttribute('data-guide-doorway-approach')?(line?'doorway-walk':'doorway-pin'):line?(/partial journey/i.test(line.getAttribute('aria-label')||'')?'partial':'walk'):pin?(pin.hasAttribute('data-guide-finale-stair')?'finale-stair':pin.hasAttribute('data-guide-finale-landing')?'finale-landing':pin.hasAttribute('data-guide-departure-origin')?'departure-origin':pin.hasAttribute('data-guide-gym-door')?'gym-door':pin.hasAttribute('data-guide-boundary')?'boundary':pin.hasAttribute('data-guide-story-landmark')?'landmark':pin.hasAttribute('data-guide-same-interaction')?'same-interaction':'pin'):trigger?'trigger':scene?'scene':arrival?(arrival.hasAttribute('data-guide-navigation-arrival')?'navigation-arrival':arrival.hasAttribute('data-guide-cave-arrival')?'cave-arrival':'gate-arrival'):previousRoom?'departure-origin':room?'room':'unavailable';
    if(state===prior)return;prior=state;
    window.parent.postMessage({type:'pokemmo:guide-map-presentation-v1',query:location.search,state},location.origin);
   };
@@ -280,6 +280,8 @@ async function loadGuideTargets(region,area,signal){
  const mistraltonCaveArrival=guideEmbed&&!locationLookup&&region==='Unova'&&area==='Mistralton City'&&exit==='Route 7'&&q.get('mistraltonCaveArrival')==='1'&&q.get('arrivalFrom')==='Chargestone Cave'&&q.get('arrivalGoal')===JSON.stringify(['unova:chargestone-cave','exits','handoff:unova:mistralton-city'])&&['region','area','guide','nextExit','mistraltonCaveArrival','arrivalFrom','arrivalGoal'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','approach','departureGoal','departureArea','hasPrior','navigationArrival'].some(k=>q.has(k));
  const drawbridgeCityArrival=guideEmbed&&!locationLookup&&region==='Unova'&&area==='Driftveil City'&&q.get('drawbridgeCityArrival')==='1'&&q.get('arrivalFrom')==='Driftveil Drawbridge'&&q.get('arrivalGoal')===JSON.stringify(['unova:driftveil-drawbridge','exits','handoff:unova:driftveil-city'])&&['region','area','arrivalFrom','arrivalGoal','drawbridgeCityArrival','guide'].every(k=>q.getAll(k).length===1)&&!['goal','nextExit','fromGoal','departureGoal','departureArea','hasPrior','originArea','approach','room','navigationArrival'].some(k=>q.has(k));
  const drawbridgeJourney=guideEmbed&&!locationLookup&&region==='Unova'&&area==='Driftveil Drawbridge'&&exit==='Driftveil City'&&q.get('drawbridgeJourney')==='1'&&q.get('arrivalFrom')==='Route 5'&&q.get('arrivalGoal')===JSON.stringify(['unova:route-5','exits','handoff:unova:driftveil-drawbridge'])&&['region','area','nextExit','arrivalFrom','arrivalGoal','drawbridgeJourney','guide'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','departureGoal','departureArea','hasPrior','originArea','approach','room','navigationArrival'].some(k=>q.has(k));
+ const lateSpec={route8:['Route 8','Tubeline Bridge','unova:route-8'],bridge:['Tubeline Bridge','Route 9','unova:tubeline-bridge'],route9:['Route 9','Opelucid City','unova:route-9'],opelucid:['Opelucid City','Route 10','unova:opelucid-city'],route10:['Route 10','Victory Road','unova:route-10']}[q.get('lateUnovaRoad')],lateRoad=guideEmbed&&!locationLookup&&region==='Unova'&&lateSpec?.[0]===area&&lateSpec[1]===exit&&['region','area','guide','nextExit','lateUnovaRoad'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','approach','departureGoal','departureArea','hasPrior','navigationArrival','arrivalFrom','arrivalGoal','originArea','room'].some(k=>q.has(k));
+ const relicSpec={nimbasa:['Nimbasa City','Route 4','unova:nimbasa-city'],route4:['Route 4','Desert Resort','unova:route-4'],desert:['Desert Resort','Relic Castle','unova:desert-resort'],'desert-return':['Desert Resort','Route 4','unova:desert-resort'],'route4-return':['Route 4','Nimbasa City','unova:route-4']}[q.get('relicApproach')],relicApproach=guideEmbed&&!locationLookup&&region==='Unova'&&relicSpec?.[0]===area&&relicSpec[1]===exit&&['region','area','guide','nextExit','relicApproach'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','approach','departureGoal','departureArea','hasPrior','navigationArrival','arrivalFrom','arrivalGoal','originArea','room'].some(k=>q.has(k));
  const directExit=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&['nextExit','region','area'].every(k=>q.getAll(k).length===1)&&gate?.unovaDirectHandoff(area,exit);
  const departure=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&q.get('hasPrior')==='1'&&
   ['fromGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&gate?.unovaHandoff(area,exit)&&card?.parseGuideObjective?.(priorKey);
@@ -287,12 +289,25 @@ async function loadGuideTargets(region,area,signal){
   ['region','area','storyScene','room'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','nextExit','approach','arrivalFrom','arrivalGoal','departureGoal','departureArea','originArea'].some(k=>q.has(k));
  const exitPriorKey=q.get('departureGoal'),departureArea=q.get('departureArea'),ordinaryDeparture=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('fromGoal')&&q.get('hasPrior')==='1'&&
   ['departureGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','approach','room','originArea'].some(k=>q.has(k))&&(!q.has('departureArea')||q.getAll('departureArea').length===1&&departureArea?.length>0&&departureArea.length<=160&&departureArea!==area)&&exit?.length>0&&exit.length<=100&&card?.parseGuideObjective?.(exitPriorKey);
- if(!(guideEmbed||locationLookup)||q.get('region')!==region||q.get('area')!==area||(!openingScene&&!caveReturn&&!route6RoadReference&&!mistraltonCaveArrival&&!towerRoadEntry&&!towerRoadReturn&&!drawbridgeCityArrival&&!drawbridgeJourney&&!directExit&&!departure&&!ordinaryDeparture&&!card?.parseGuideObjective?.(goal)))return null;
+ if(!(guideEmbed||locationLookup)||q.get('region')!==region||q.get('area')!==area||(!openingScene&&!caveReturn&&!route6RoadReference&&!mistraltonCaveArrival&&!towerRoadEntry&&!towerRoadReturn&&!drawbridgeCityArrival&&!drawbridgeJourney&&!relicApproach&&!lateRoad&&!directExit&&!departure&&!ordinaryDeparture&&!card?.parseGuideObjective?.(goal)))return null;
  try{
   const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area}):'/api/map-npc-references?'+new URLSearchParams({region,area});
   const res=await fetch(endpoint,{credentials:'same-origin',redirect:'error',signal});
   if(!res.ok){if(locationLookup&&![401,403,429].includes(res.status))await bundledLookupRecord(region,area,signal);return null;}
   const ref=await readHostedCatalog(res);if(ref.region!==region||ref.area!==area&&ref.requestedArea!==area)return null;
+  if(guideEmbed&&!locationLookup&&region==='Unova'&&area==='Dragonspiral Tower'&&ref.routeId==='unova:dragonspiral-tower'&&ref.area===area&&ref.requestedArea===area&&goal===JSON.stringify([ref.routeId,'exits','dragonspiral-entry-stair'])&&q.get('arrivalFrom')==='Icirrus City'&&q.get('arrivalGoal')===JSON.stringify(['unova:icirrus-city','exits','handoff:unova:dragonspiral-tower'])&&q.get('arrivalChain')==='icirrus-dragonspiral'&&q.get('navigationArrival')==='1'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','arrivalChain','navigationArrival'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','departureGoal','departureArea'].some(k=>q.has(k))){
+   const d=card.guideObjectiveDescriptor(ref,goal);if(d?.section==='206'&&d.key==='206:1'&&d.expected==='unova-story-landmark')return {goal:d,prior:null,hasPrior:false,dragonspiralArrival:true};
+  }
+  if(guideEmbed&&!locationLookup&&region==='Unova'&&['Opelucid City','Route 10'].includes(area)&&ref.requestedArea===area&&ref.area===area&&q.get('navigationArrival')==='1'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','arrivalChain','navigationArrival'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','departureGoal','departureArea'].some(k=>q.has(k))){
+   const d=card.guideObjectiveDescriptor(ref,goal);
+   if(area==='Opelucid City'&&ref.routeId==='unova:opelucid-city'&&q.get('arrivalFrom')==='Route 9'&&q.get('arrivalGoal')===JSON.stringify(['unova:route-9','exits','handoff:unova:opelucid-city'])&&q.get('arrivalChain')==='late-route9'&&goal===JSON.stringify([ref.routeId,'npcs','interaction:unova:opelucid-city:drayden-before-gym'])&&d?.section==='123'&&d.key==='123:actor:0'&&d.script===2)return {goal:d,prior:null,hasPrior:false,lateUnovaArrival:'route9'};
+   if(area==='Route 10'&&ref.routeId==='unova:route-10'&&q.get('arrivalFrom')==='Opelucid City'&&q.get('arrivalGoal')===JSON.stringify(['unova:opelucid-city','exits','handoff:unova:route-10'])&&q.get('arrivalChain')==='late-opelucid'&&goal===JSON.stringify([ref.routeId,'trainers','npc:unova:route-10:rival-cheren'])&&d?.section==='355'&&d.key==='355:actor:0'&&d.script===2000)return {goal:d,prior:null,hasPrior:false,lateUnovaArrival:'opelucid'};
+  }
+  if(guideEmbed&&!locationLookup&&region==='Unova'&&area==='Victory Road'&&ref.routeId==='unova:victory-road'&&ref.area===area&&ref.requestedArea===area&&goal===JSON.stringify([ref.routeId,'exits','unova-vr-first-stair'])&&q.get('arrivalFrom')==='Route 10'&&q.get('arrivalGoal')===JSON.stringify(['unova:route-10','exits','handoff:unova:victory-road'])&&q.get('arrivalChain')==='late-route10'&&q.get('navigationArrival')==='1'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','arrivalChain','navigationArrival'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','departureGoal','departureArea'].some(k=>q.has(k))){const d=card.guideObjectiveDescriptor(ref,goal);if(d?.section==='215'&&d.key==='215:1'&&d.expected==='unova-story-landmark')return {goal:d,prior:null,hasPrior:false,lateUnovaArrival:'route10'};}
+  if(guideEmbed&&!locationLookup&&region==='Unova'&&area==="N's Castle"&&ref.routeId==='unova:n-s-castle'&&ref.area===area&&ref.requestedArea===area&&goal===JSON.stringify([ref.routeId,'exits','castle-main-entrance'])&&q.get('arrivalFrom')==='Pokémon League'&&q.get('arrivalGoal')===JSON.stringify(['unova:pokemon-league','exits','handoff:unova:n-s-castle'])&&q.get('arrivalChain')==='league-castle'&&q.get('navigationArrival')==='1'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','arrivalChain','navigationArrival'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','departureGoal','departureArea'].some(k=>q.has(k))){const d=card.guideObjectiveDescriptor(ref,goal);if(d?.section==='264'&&d.key==='264:0'&&d.expected==='unova-story-landmark')return {goal:d,prior:null,hasPrior:false,unovaCastleArrival:true};}
+  if(lateRoad)return ref.region==='Unova'&&ref.routeId===lateSpec[2]&&ref.area===area&&ref.requestedArea===area?{lateUnovaRoad:q.get('lateUnovaRoad')}:null;
+  if(relicApproach)return ref.region==='Unova'&&ref.routeId===relicSpec[2]&&ref.area===area&&ref.requestedArea===area?{relicApproach:q.get('relicApproach')}:null;
+  if(guideEmbed&&!locationLookup&&region==='Unova'&&area==='Relic Castle'&&ref.routeId==='unova:relic-castle'&&ref.area===area&&ref.requestedArea===area&&goal===JSON.stringify([ref.routeId,'exits','relic-story-west-stair'])&&q.get('arrivalFrom')==='Desert Resort'&&q.get('arrivalGoal')===JSON.stringify(['unova:desert-resort','exits','handoff:unova:relic-castle'])&&q.get('arrivalChain')==='desert-relic-castle'&&q.get('navigationArrival')==='1'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','arrivalChain','navigationArrival'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','departureGoal','departureArea'].some(k=>q.has(k))){const d=card.guideObjectiveDescriptor(ref,goal);if(d?.section==='160'&&d.key==='160:0'&&d.expected==='unova-story-landmark')return {goal:d,prior:null,hasPrior:false,relicCastleArrival:true};}
   if(towerRoadEntry||towerRoadReturn)return ref.region==='Unova'&&ref.routeId==='unova:route-7'&&ref.area===area&&ref.requestedArea===area?{towerRoadEntry,towerRoadReturn}:null;
   if(mistraltonCaveArrival)return ref.region==='Unova'&&ref.routeId==='unova:mistralton-city'&&ref.area===area&&ref.requestedArea===area?{mistraltonCaveArrival:true}:null;
   if(route6RoadReference)return ref.region==='Unova'&&ref.routeId==='unova:route-6'&&ref.area===area&&ref.requestedArea===area?{route6RoadReference:true,navigationArrival:'Driftveil City'}:null;
@@ -367,6 +382,12 @@ async function loadGuideTargets(region,area,signal){
    showLookupRecord(record);
    const destination=card.wikiMapDescriptor(ref,goal,region,area);
    return destination&&['items','trainers','rooms','npcs'].includes(destination.kind)?{goal:destination,prior:null,hasPrior:true,lookupOnly:true,roomAppearances:card.roomAppearanceRefs?.(ref,destination)||null}:null;
+  }
+  // Johto's road boundaries are not native building warps. Keep the
+  // actual last completed room visible and mark only its reciprocal door.
+  if(guideEmbed&&region==='Johto'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const mode=area==='New Bark Town'&&ref.routeId==='johto:new-bark-town'&&goal===JSON.stringify([ref.routeId,'exits','handoff:johto:route-29'])?(priorKey===JSON.stringify([ref.routeId,'items','mom-pokegear'])?'mother':priorKey===JSON.stringify([ref.routeId,'npcs','interaction:johto:new-bark-town:elm'])?'elm':null):area==='Route 30'&&ref.routeId==='johto:route-30'&&goal===JSON.stringify([ref.routeId,'exits','handoff:johto:cherrygrove-city'])&&priorKey===JSON.stringify([ref.routeId,'items','mystery-egg'])?'egg':area==='Violet City'&&ref.routeId==='johto:violet-city'&&goal===JSON.stringify([ref.routeId,'exits','handoff:johto:route-32'])&&priorKey===JSON.stringify([ref.routeId,'items','mart-egg'])?'mart':null;
+   if(mode){const prior=card.guideObjectiveDescriptor(ref,priorKey);if(prior?.section===(mode==='egg'?'143':mode==='mother'?'63':mode==='mart'?'157':'61'))return {goal:prior,prior,hasPrior:true,johtoHouseDeparture:mode};}
   }
   // Pallet's north boundary is a separate outdoor reference, not a warp in the lab.
   if(guideEmbed&&region==='Kanto'&&area==='Pallet Town'&&ref.region===region&&ref.area===area&&ref.routeId==='kanto:pallet-town'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-1'])&&[JSON.stringify([ref.routeId,'trainers','npc:kanto:pallet-gary-first']),JSON.stringify([ref.routeId,'items','oak-dex'])].includes(priorKey)&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
@@ -874,6 +895,7 @@ async function loadGuideTargets(region,area,signal){
    if(shipReturn)return {...targets,shipReturn,kantoShipArrival:true};
   }
   if(guideEmbed&&region==='Kanto'&&area==='Pallet Town'&&ref.region===region&&ref.area===area&&ref.routeId==='kanto:pallet-town'&&q.get('storyScene')==='kanto-opening'&&goal===JSON.stringify([ref.routeId,'npcs','interaction:kanto:pallet-town:oak-starter-approach'])&&['region','area','guide','goal','storyScene'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k)))targets.kantoOpening=true;
+  if(guideEmbed&&region==='Johto'&&area==='New Bark Town'&&ref.region===region&&ref.area===area&&ref.routeId==='johto:new-bark-town'&&q.get('storyScene')==='johto-opening'&&goal===JSON.stringify([ref.routeId,'npcs','interaction:johto:new-bark-town:elm-starter-machine'])&&['region','area','guide','goal','storyScene'].every(k=>q.getAll(k).length===1)&&!['fromGoal','hasPrior','originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k)))targets.johtoOpening=true;
   // A separately named building/scene may still belong to the current
   // Guide step. Resolve the previous area's exact objective independently.
   // An unrecognised origin cannot grant a path or a player position.
@@ -942,6 +964,7 @@ async function loadGuideTargets(region,area,signal){
   if(destination.pairTrainerId)targets.pairedTrainerRef=ref;
   if(card.reviewedRoomBattleContext?.(destination,goal,ref)){targets.roomBattleRef=ref;targets.roomBattleObjective=goal;}
   if(destination.kind==='rooms'&&['late-rival-scene','winstrate-family-scene'].includes(destination.id))targets.trainerVisitRef=ref;
+  if(guideEmbed&&!locationLookup&&region==='Unova'&&area==='Pokémon League'&&ref.routeId==='unova:pokemon-league'&&ref.area===area&&ref.requestedArea===area&&q.get('leagueEntry')==='1'&&q.getAll('leagueEntry').length===1&&!['fromGoal','originArea','arrivalFrom','arrivalGoal','nextExit','departureGoal','approach','room'].some(k=>q.has(k)))targets.unovaLeagueEntry=true;
   if(region==='Sinnoh'&&q.get('leagueEntry')==='1'&&!q.has('fromGoal')&&destination.kind==='trainers'&&destination.id==='npc:sinnoh:pokemon-league:elite-four-aaron')targets.leagueEntry=true;
   const source=q.get('arrivalFrom'),arrivalKey=q.get('arrivalGoal'),parsed=card.parseGuideObjective(arrivalKey);
   if(!targets.hasPrior&&!targets.prior&&q.get('navigationArrival')==='1'&&q.getAll('navigationArrival').length===1&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&parsed[2]==='handoff:'+ref.routeId&&['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)){
@@ -968,7 +991,15 @@ async function loadGuideTargets(region,area,signal){
     }
    }
   }
-  if(region!=='Unova'&&!targets.prior&&!q.has('fromGoal')&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&window.V5IncrementalMapViewer?.guideArrivalCandidate(region,source,parsed[2],destination)){
+  // A reviewed direct Johto handoff may reach another original doorway,
+  // not a fixed NPC. The exact descriptor still needs source validation.
+  const johtoNativeArrival=guideEmbed&&!locationLookup&&region==='Johto'&&area==='Violet City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='johto:violet-city'&&!targets.hasPrior&&!targets.prior&&!q.has('navigationArrival')&&['region','area','guide','goal','arrivalFrom','arrivalGoal'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))&&(
+   source==='Route 31'&&arrivalKey===JSON.stringify(['johto:route-31','exits','handoff:johto:violet-city'])&&goal===JSON.stringify([ref.routeId,'exits','handoff:johto:sprout-tower'])||
+   source==='Sprout Tower'&&arrivalKey===JSON.stringify(['johto:sprout-tower','exits','handoff:johto:violet-city'])&&goal===JSON.stringify([ref.routeId,'trainers','npc:johto:violet-city:gym-leader-falkner']));
+  const johtoUnionArrival=guideEmbed&&!locationLookup&&region==='Johto'&&area==='Union Cave'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='johto:union-cave'&&!targets.hasPrior&&!targets.prior&&!q.has('navigationArrival')&&['region','area','guide','goal','arrivalFrom','arrivalGoal'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))&&source==='Route 32'&&arrivalKey===JSON.stringify(['johto:route-32','exits','handoff:johto:union-cave'])&&goal===JSON.stringify([ref.routeId,'exits','handoff:johto:route-33']);
+  const johtoWellArrival=guideEmbed&&!locationLookup&&region==='Johto'&&area==='Azalea Town'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='johto:azalea-town'&&!targets.prior&&!q.has('navigationArrival')&&['region','area','guide','goal','arrivalFrom','arrivalGoal'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))&&source==='Slowpoke Well'&&arrivalKey===JSON.stringify(['johto:slowpoke-well','exits','handoff:johto:azalea-town'])&&goal===JSON.stringify([ref.routeId,'trainers','npc:johto:azalea-town:gym-leader-bugsy']);
+  const johtoBurnedArrival=guideEmbed&&!locationLookup&&region==='Johto'&&area==='Ecruteak City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='johto:ecruteak-city'&&!targets.prior&&!q.has('navigationArrival')&&['region','area','guide','goal','arrivalFrom','arrivalGoal'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))&&source==='Burned Tower'&&arrivalKey===JSON.stringify(['johto:burned-tower','exits','handoff:johto:ecruteak-city'])&&goal===JSON.stringify([ref.routeId,'trainers','npc:johto:ecruteak-city:gym-leader-morty']);
+  if(region!=='Unova'&&!targets.prior&&!q.has('fromGoal')&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&(johtoNativeArrival||johtoUnionArrival||johtoWellArrival||johtoBurnedArrival||window.V5IncrementalMapViewer?.guideArrivalCandidate(region,source,parsed[2],destination))){
    try{
     const r=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:source}),{credentials:'same-origin',redirect:'error',signal});
     if(r.ok){const previous=await readHostedCatalog(r);if(previous.region===region&&(previous.area===source||previous.requestedArea===source))targets.arrival=card.guideObjectiveDescriptor(previous,arrivalKey);}
@@ -1260,6 +1291,9 @@ async function openSelectiveRegion(name,target=null){
   }else if(guideTargets?.kantoBillDeparture){
    const portalJourney=await viewer.planKantoBillDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
+  }else if(guideTargets?.johtoHouseDeparture){
+   const portalJourney=await viewer.planJohtoHouseDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }else if(guideTargets?.kantoLabDeparture){
    const portalJourney=await viewer.planKantoLabDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
@@ -1268,7 +1302,7 @@ async function openSelectiveRegion(name,target=null){
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }else if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&guideTargets.goal.kind!=='exits'&&guideTargets.goal.kind!=='rooms'&&!variantSections){
    const arrivalJourney=guideTargets.arrival?await viewer.planGuideArrivalConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal}):null;
-   if(arrivalJourney)guideTargets={...guideTargets,arrivalJourney};
+   if(arrivalJourney)guideTargets={...guideTargets,...((arrivalJourney.johtoFalknerApproach||arrivalJourney.johtoBugsyApproach||arrivalJourney.johtoIlexPuzzle||arrivalJourney.johtoMortyApproach)?{portalJourney:arrivalJourney}:{arrivalJourney})};
    else if(!guideTargets.navigationArrival&&(!guideTargets.hasPrior||guideTargets.leagueEntry)){
     const entranceJourney=await viewer.planGuideEntranceConnection({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
     if(entranceJourney)guideTargets={...guideTargets,entranceJourney};
@@ -1969,7 +2003,12 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  }
  // v122 has the outside door on 390. The bedroom is the other end of its stairs.
  function guideRoom(a,v){
+  if(guideEmbed&&catalog.version==='v122'&&a?.name==="N's Castle"&&v.kind==='native'&&v.matrix==null)return ({264:'Castle entrance',265:'2F main hall',269:'3F main hall',273:'4F main hall',277:'Upper hall',278:'Throne room'})[v.zone]||null;
+  if(guideEmbed&&catalog.version==='v122'&&a?.name==='Pokémon League'&&v.kind==='native'&&v.matrix==null)return ({137:'Central Elite Four hall',139:'Upper castle approach',140:'Shauntal',141:'Grimsley',142:'Marshal',143:'Caitlin'})[v.zone]||null;
+  if(guideEmbed&&catalog.version==='v122'&&a?.name==='Route 10'&&v.kind==='native'&&v.matrix==null&&v.zone>=356&&v.zone<=364)return v.zone===364?'Victory Road approach':'Badge Check '+(v.zone-355);
+  if(guideEmbed&&catalog.version==='v122'&&a?.name==='Relic Castle'&&v.kind==='native'&&v.matrix==null&&v.zone>=160&&v.zone<=165)return v.zone===160?'1F':'B'+(v.zone-160)+'F';
   if(!guideEmbed||catalog.version!=='v122'||v.kind!=='native'||v.matrix!=null)return null;
+  if(a.name==='Dragonspiral Tower'&&v.label==='Section '+v.zone&&a.views.filter(x=>x.zone===v.zone).length===1)return ({206:'Entrance hall',207:'1F',208:'2F',209:'3F',210:'4F',211:'5F',212:'6F',213:'Rooftop'})[v.zone]||null;
   if(a.name==='Celestial Tower'&&v.label==='Section '+v.zone&&a.views.filter(x=>x.zone===v.zone).length===1){
    return ({338:'1F',339:'2F',340:'3F',341:'4F',342:'Rooftop'})[v.zone]||null;
   }
@@ -2206,7 +2245,156 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const door=window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,a.name,107,a.name,108);if(door?.destination.area!==a||door.first.area!==a)return null;
   return {door,leaving:!!leaving};
  }
+ function twistJourney(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122'||a?.name!=='Twist Mountain'||guideFrom!==a.name||guideTo!=='Icirrus City')return null;
+  const d=guideTargets?.exitPrior||guideTargets?.gateDeparture;if(d?.region!=='Unova'||d.area!==a.name||d.kind!=='items'||d.id!=='surf'||d.section!=='198'||d.key!=='198:actor:1'||d.script!==2000||d.expected!=='interaction')return null;
+  const Q=window.V5GuideArrivalReferences,door=Q?.reviewedTwistDoor(catalog,'198:0'),tunnel=Q?.reviewedTwistFirstTunnel(catalog),exit=Q?.reviewedTwistDoor(catalog,'202:3'),winter=Q?.reviewedTwistDoor(catalog,'298:0'),last=Q?.reviewedTwistDoor(catalog,'201:7');if(door?.first.area!==a||tunnel?.area!==a||door.destination.v!==tunnel.v||exit?.first.area!==a||winter?.first.area!==a||last?.destination.v!==exit.first.v)return null;
+  return {door,tunnel,exit,winter,last};
+ }
+ function brycenGymJourney(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122'||a?.name!=='Icirrus City'||guideFrom!==a.name)return null;
+  const brycen=d=>d?.region==='Unova'&&d.area===a.name&&d.kind==='trainers'&&d.id==='npc:unova:icirrus-city:leader-brycen'&&d.section==='114'&&d.key==='114:actor:11'&&d.script===1&&d.expected==='interaction';
+  const active=!guideTo&&!guideApproach&&!guideTargets?.hasPrior&&brycen(guideTargets?.goal),leaving=guideTo==='Dragonspiral Tower'&&brycen(guideTargets?.exitPrior||guideTargets?.gateDeparture);if(!active&&!leaving)return null;
+  const door=window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,a.name,113,a.name,114);if(door?.destination.area!==a||door.first.area!==a)return null;
+  return {door,leaving:!!leaving};
+ }
+ function dragonspiralEntrance(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122'||a?.name!=='Dragonspiral Tower'||guideFrom!==a.name||guideTo||!guideTargets?.dragonspiralArrival)return null;
+  const Q=window.V5GuideArrivalReferences,door=Q?.unovaWideGatePair(catalog,a.name,205,a.name,206),next=Q?.unovaWideGatePair(catalog,a.name,206,a.name,207),standard=Q?.reviewedIcirrusRoad(catalog,'0',a.name),winter=Q?.reviewedIcirrusRoad(catalog,'175',a.name);
+  return door?.first.area===a&&next?.first.v===door.destination.v&&standard?.first.v===door.first.v?{door,next,standard,winter}:null;
+ }
+ function dragonspiralPhase(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122'||a?.name!=='Dragonspiral Tower'||guideFrom!==a.name||guideTo||guideApproach||guideTargets?.hasPrior!==true)return null;
+  const p=guideTargets.prior,g=guideTargets.goal,Q=window.V5GuideArrivalReferences,door=(d,id,section,key)=>d?.area===a.name&&d.region==='Unova'&&d.routeId==='unova:dragonspiral-tower'&&d.kind==='exits'&&d.id===id&&d.section===section&&d.key===key&&d.expected==='unova-story-landmark',room=(d,id,section)=>d?.area===a.name&&d.region==='Unova'&&d.routeId==='unova:dragonspiral-tower'&&d.kind==='rooms'&&d.id===id&&d.section===section&&d.roomOnly===true,find=zone=>{const vv=a.views.filter(v=>v.zone===zone&&v.kind==='native'&&v.matrix==null);return vv.length===1?vv[0]:null;};
+  if(door(p,'dragonspiral-entry-stair','206','206:1')&&door(g,'dragonspiral-pillar-stair','207','207:1')){
+   const arrived=Q?.unovaWideGatePair(catalog,a.name,206,a.name,207),next=Q?.unovaWideGatePair(catalog,a.name,207,a.name,208);if(arrived?.destination.v===next?.first.v&&next?.first.area===a)return {phase:'pillars',v:arrived.destination.v,arrival:arrived.destination.m,door:next.first.m};
+  }
+  if(door(p,'dragonspiral-pillar-stair','207','207:1')&&room(g,'dragonspiral-jump-room','209')){
+   const arrived=Q?.unovaWideGatePair(catalog,a.name,207,a.name,208),next=Q?.reviewedDragonspiralPartialDoor(catalog,'208:1');if(arrived?.destination.v===next?.v&&next?.area===a)return {phase:'jump-door',v:arrived.destination.v,arrival:arrived.destination.m,door:next.m};
+  }
+  if(room(p,'dragonspiral-jump-room','209')&&room(g,'plasma-4f-room','210')){
+   const v=find(209);if(v&&!v.markers.some(m=>m.type==='warp'&&m.destination?.zone===210)&&find(210))return {phase:'select-four',v};
+  }
+  if(room(p,'plasma-4f-room','210')&&room(g,'dragonspiral-ring-room','211')){
+   const next=Q?.reviewedDragonspiralPartialDoor(catalog,'210:1');if(next?.area===a)return {phase:'ring-door',v:next.v,door:next.m};
+  }
+  if(room(p,'dragonspiral-ring-room','211')&&room(g,'plasma-6f-room','212')){
+   const v=find(211);if(v&&!v.markers.some(m=>m.type==='warp'&&m.destination?.zone===212)&&find(212))return {phase:'select-six',v};
+  }
+  if(room(p,'plasma-6f-room','212')&&door(g,'dragonspiral-summit-stair','212','212:1')){
+   const next=Q?.unovaWideGatePair(catalog,a.name,212,a.name,213);if(next?.first.area===a)return {phase:'summit',v:next.first.v,door:next.first.m};
+  }
+  if(door(p,'dragonspiral-summit-stair','212','212:1')&&g?.area===a.name&&g.region==='Unova'&&g.kind==='npcs'&&g.id==='interaction:unova:dragonspiral-tower:n-roof-dialogue'&&g.section==='213'&&g.key==='213:actor:2'&&g.script===2000&&g.expected==='interaction'){
+   const arrived=Q?.unovaWideGatePair(catalog,a.name,212,a.name,213);if(arrived?.destination.area===a)return {phase:'roof',v:arrived.destination.v,arrival:arrived.destination.m};
+  }
+  return null;
+ }
+ function dragonspiralReturn(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122'||a?.name!=='Dragonspiral Tower'||guideFrom!==a.name||guideTo!=='Icirrus City')return null;
+  const d=guideTargets?.exitPrior||guideTargets?.gateDeparture;if(d?.region!=='Unova'||d.area!==a.name||d.kind!=='npcs'||d.id!=='interaction:unova:dragonspiral-tower:n-roof-dialogue'||d.section!=='213'||d.key!=='213:actor:2'||d.script!==2000||d.expected!=='interaction')return null;
+  const Q=window.V5GuideArrivalReferences,name=a.name,pair=(x,y)=>Q?.unovaWideGatePair(catalog,name,x,name,y),roof=pair(213,212),pillar=pair(208,207),hall=pair(207,206),mouth=pair(206,205),upper=Q?.reviewedDragonspiralPartialDoor(catalog,'212:0'),lower=Q?.reviewedDragonspiralPartialDoor(catalog,'210:0'),standard=Q?.reviewedIcirrusRoad(catalog,'0',name),winter=Q?.reviewedIcirrusRoad(catalog,'175',name);
+  if(roof?.first.area!==a)return null;
+  return {roof,pillar,hall,mouth,upper,lower,standard,winter};
+ }
+ function unovaLeagueJourney(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122'||a?.name!=='Pokémon League'||guideFrom!==a.name||guideTo&&guideTo!=="N's Castle")return null;
+  const ids={'npc:unova:pokemon-league:elite-four-shauntal-1':140,'npc:unova:pokemon-league:elite-four-grimsley-3':141,'npc:unova:pokemon-league:elite-four-marshal-2':142,'npc:unova:pokemon-league:elite-four-caitlin':143};
+  const exact=d=>{const zone=ids[d?.id];return zone&&d.region==='Unova'&&d.area===a.name&&d.kind==='trainers'&&d.section===String(zone)&&d.key===zone+':actor:0'&&d.script===1&&d.expected==='interaction'?zone:null;};
+  const goal=exact(guideTargets?.goal),prior=exact(guideTargets?.prior),Q=window.V5GuideArrivalReferences;
+  if(guideTo==="N's Castle"){const last=exact(guideTargets?.exitPrior||guideTargets?.gateDeparture),past=last&&Q?.reviewedUnovaLeagueReturn(catalog,last),castle=Q?.unovaWideGatePair(catalog,a.name,139,"N's Castle",264);if(past?.area===a&&castle?.first.area===a)return {start:past,lobby:past.destination.v,prior:past,castle};return null;}
+  if(!goal)return null;
+  const target=Q?.reviewedUnovaLeagueReturn(catalog,goal);if(target?.area!==a)return null;
+  if(guideTargets?.unovaLeagueEntry&&!guideTargets.prior)return {start:target.destination,lobby:target.destination.v,goal:target.v};
+  if(guideTargets?.hasPrior&&prior&&prior!==goal){const past=Q?.reviewedUnovaLeagueReturn(catalog,prior);if(past?.destination.v===target.destination.v)return {start:past,lobby:target.destination.v,prior:past,goal:target.v};}
+  return null;
+ }
+ function unovaCastleJourney(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122'||a?.name!=="N's Castle"||guideFrom!==a.name||guideTo)return null;
+  const Q=window.V5GuideArrivalReferences,g=guideTargets?.goal,p=guideTargets?.prior,steps=[['castle-main-entrance','264:0'],['castle-main-stair-1','265:1'],['castle-main-stair-2','269:4'],['castle-main-stair-3','273:4'],['castle-throne-door','277:1']],zones=[264,265,269,273,277,278];
+  const exact=(d,i)=>{const [id,key]=steps[i]||[];return d?.region==='Unova'&&d.area===a.name&&d.routeId==='unova:n-s-castle'&&d.kind==='exits'&&d.id===id&&d.key===key&&d.section===key?.split(':')[0]&&d.expected==='unova-story-landmark';};
+  const doors=steps.map((_,i)=>Q?.unovaWideGatePair(catalog,a.name,zones[i],a.name,zones[i+1])),source=Q?.unovaWideGatePair(catalog,'Pokémon League',139,a.name,264);
+  if(!doors.every((r,i)=>r?.first.area===a&&(i===0||r.first.v===doors[i-1].destination.v))||source?.destination.v!==doors[0].first.v)return null;
+  if(guideTargets?.unovaCastleArrival&&exact(g,0))return {start:source.destination,arrival:source.destination,goal:doors[0].first};
+  if(!guideTargets?.hasPrior)return null;
+  for(let i=0;i<4;i++)if(exact(p,i)&&exact(g,i+1))return {start:doors[i].destination,arrival:doors[i].destination,goal:doors[i+1].first};
+  if(exact(p,4)&&g?.region==='Unova'&&g.area===a.name&&g.kind==='npcs'&&g.id==='interaction:unova:n-s-castle:n-zekrom-story'&&g.section==='278'&&g.key==='278:actor:0'&&g.script===6&&g.expected==='interaction')return {start:doors[4].destination,arrival:doors[4].destination,throne:true};
+
+  return null;
+ }
+ function unovaVictoryJourney(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122'||a?.name!=='Victory Road'||guideFrom!==a.name||guideTo)return null;
+  const Q=window.V5GuideArrivalReferences,g=guideTargets?.goal,p=guideTargets?.prior,exits=[['unova-vr-first-stair','215:1'],['unova-vr-east-cave-stair','220:1'],['unova-vr-dwayne-stair','219:2'],['unova-vr-west-cave-stair','222:1'],['unova-vr-doctor-stair','223:1'],['unova-vr-fifth-floor','224:1'],['unova-vr-sixth-floor','225:2'],['unova-vr-final-stair','227:1']];
+  const exact=(d,i)=>{const [id,key]=exits[i]||[];return d?.region==='Unova'&&d.area===a.name&&d.routeId==='unova:victory-road'&&d.kind==='exits'&&d.id===id&&d.key===key&&d.section===key?.split(':')[0]&&d.expected==='unova-story-landmark';};
+  const doors=exits.map(row=>Q?.reviewedUnovaVictoryDoor(catalog,row[1])),ext=Q?.reviewedUnovaVictoryEntrance(catalog);
+  if(!doors.every(r=>r?.first.area===a)||ext?.destination.area!==a)return null;
+  if(guideTargets?.lateUnovaArrival==='route10'&&exact(g,0))return {start:ext.destination,goal:doors[0].first,exterior:ext.destination.v,note:'Enter the first cave in game. Its original exterior doorway anchor is unavailable; select the first cave section for the staircase reference.'};
+  if(!guideTargets?.hasPrior)return null;
+  for(let i=0;i<7;i++){if(!exact(p,i)||!exact(g,i+1))continue;const arrived=doors[i].destination,goal=doors[i+1].first;if(arrived.v===goal.v)return {start:arrived,arrival:arrived,goal};
+   const step={0:['216:1','Slide through the first fence gap, enter the eastern cave, then select that cave section in the map. The exterior slide and entry tile are unverified.'],2:['221:0','Leave south from Dwayne’s room, use the far-left cave at the higher ledge, then select that cave section. The exterior transition tiles are unverified.'],6:['226:1','Take the eastern of the two southern exits, slide through the right-hand fence gap, enter the cave, then select the final cave section. The outdoor path is unverified.']}[i],partial=step&&Q?.reviewedUnovaVictoryPartialExit(catalog,step[0]);if(partial?.v===arrived.v)return {start:arrived,arrival:arrived,goal,partial,exterior:partial.destination,note:step[1]};
+  }
+  if(exact(p,7)&&g?.region==='Unova'&&g.area===a.name&&g.routeId==='unova:victory-road'&&g.kind==='rooms'&&g.id==='unova-vr-ascent-reference'&&g.section==='228'&&g.roomOnly===true){const arrived=doors[7].destination,partial=Q?.reviewedUnovaVictoryPartialExit(catalog,'228:0');if(partial?.v===arrived.v)return {start:arrived,arrival:arrived,partial,exterior:partial.destination,note:'Continue north to the League’s upper exterior exit in game. The original outdoor connection anchor is unavailable; do not confirm until you reach the upper exit.'};}
+  return null;
+ }
+ function lateUnovaArrivalJourney(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122'||guideTo||guideFrom!==a?.name)return null;
+  const Q=window.V5GuideArrivalReferences,phase=guideTargets?.lateUnovaArrival,pair=(x,z,y,w)=>Q?.unovaWideGatePair(catalog,x,z,y,w);
+  if(phase==='route9'&&a.name==='Opelucid City'){const standard=pair('Opelucid Gate',131,a.name,120),winter=pair('Route 9',308,a.name,293),house=pair(a.name,120,a.name,123);if(standard?.destination.v===house?.first.v&&house)return {phase,standard,winter,house};}
+  if(phase==='opelucid'&&a.name==='Route 10'){const standard=pair('Opelucid Gate',132,a.name,355);if(standard?.destination.area===a)return {phase,standard};}
+  return null;
+ }
+ function lateUnovaRoadJourney(){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122')return null;
+  const Q=window.V5GuideArrivalReferences,phase=guideTargets?.lateUnovaRoad,pair=(a,z,b,y)=>Q?.unovaWideGatePair(catalog,a,z,b,y),chain=(...rows)=>{if(!rows.every((p,i)=>p&&(i===0||p.first.v===rows[i-1].destination.v)))return null;return {start:rows[0].first,rows:rows.map(p=>p.first),arrival:rows.at(-1).destination};};
+  if(phase==='route8'&&guideFrom==='Route 8'&&guideTo==='Tubeline Bridge')return {standard:chain(pair('Route 8',345,'Bridge Gate',347),pair('Bridge Gate',347,'Tubeline Bridge',254)),winter:chain(pair('Route 8',307,'Tubeline Bridge',302))};
+  if(phase==='bridge'&&guideFrom==='Tubeline Bridge'&&guideTo==='Route 9')return {standard:chain(pair('Tubeline Bridge',254,'Bridge Gate',349),pair('Bridge Gate',349,'Route 9',348)),winter:chain(pair('Tubeline Bridge',302,'Route 9',308))};
+  if(phase==='route9'&&guideFrom==='Route 9'&&guideTo==='Opelucid City')return {standard:chain(pair('Route 9',348,'Opelucid Gate',131),pair('Opelucid Gate',131,'Opelucid City',120)),winter:chain(pair('Route 9',308,'Opelucid City',293))};
+  if(phase==='route10'&&guideFrom==='Route 10'&&guideTo==='Victory Road'){const doors=Array.from({length:9},(_,i)=>pair('Route 10',355+i,'Route 10',356+i)),partial=Q?.reviewedUnovaVictoryEntrance(catalog);return {standard:partial?chain(...doors,{first:partial,destination:partial.destination}):null,winter:null};}
+  if(phase==='opelucid'&&guideFrom==='Opelucid City'&&guideTo==='Route 10')return {standard:chain(pair('Opelucid City',120,'Opelucid Gate',132),pair('Opelucid Gate',132,'Route 10',355)),winter:null,missingWinter:true};
+  return null;
+ }
+ function relicCastleJourney(a){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122'||a?.name!=='Relic Castle'||guideFrom!==a.name)return null;
+  const Q=window.V5GuideArrivalReferences,entry=Q?.unovaWideGatePair(catalog,'Relic Castle',160,'Desert Resort',158),west=Q?.reviewedRelicDoor(catalog,'160:0'),p=guideTargets?.prior,g=guideTargets?.goal,d=guideTargets?.exitPrior||guideTargets?.gateDeparture;
+  if(!entry||!west||entry.first.area!==a||west.first.v!==entry.first.v)return null;
+  const exactWest=x=>x?.region==='Unova'&&x.area===a.name&&x.routeId==='unova:relic-castle'&&x.kind==='exits'&&x.id==='relic-story-west-stair'&&x.section==='160'&&x.key==='160:0'&&x.expected==='unova-story-landmark';
+  if(!guideTo&&guideTargets?.relicCastleArrival&&exactWest(g))return {phase:'entry',start:entry.first,entry,west};
+  if(!guideTo&&guideTargets?.hasPrior&&exactWest(p)&&g?.region==='Unova'&&g.area===a.name&&g.routeId==='unova:relic-castle'&&g.kind==='rooms'&&g.id==='plasma-b1f-room'&&g.section==='161'&&g.roomOnly===true)return {phase:'b1f',start:west.destination,west};
+  if(guideTo==='Desert Resort'&&d?.region==='Unova'&&d.area===a.name&&d.kind==='npcs'&&d.id==='interaction:unova:relic-castle:ghetsis-story-clue'&&d.section==='165'&&d.key==='165:actor:0'&&d.script===2000&&d.expected==='interaction'){
+   const stairs=['165:0','164:0','163:0','162:0','161:2'].map(k=>Q?.reviewedRelicDoor(catalog,k));if(stairs.length===5&&stairs.every((r,i)=>r&&r.first.area===a&&(i===4?r.destination.v===entry.first.v:r.destination.v===stairs[i+1]?.first.v)))return {phase:'return',start:stairs[0].first,stairs,entry};
+  }
+  return null;
+ }
+ function relicApproachJourney(){
+  if(!guideEmbed||guideTargets?.lookupOnly||catalog.version!=='v122')return null;
+  const Q=window.V5GuideArrivalReferences,phase=guideTargets?.relicApproach,pair=(a,z,b,y)=>Q?.unovaWideGatePair(catalog,a,z,b,y),road=Q?.reviewedRoute4DesertRoad(catalog,'Route 4');
+  if(phase==='nimbasa'&&guideFrom==='Nimbasa City'&&guideTo==='Route 4'){
+   const a=pair('Nimbasa City',62,'Nimbasa Gate',90),b=pair('Nimbasa Gate',90,'Route 4',326);return a?.destination.v===b?.first.v&&b?{start:a.first,rows:[a.first,b.first],arrival:b.destination}:null;
+  }
+  if(phase==='route4'&&guideFrom==='Route 4'&&guideTo==='Desert Resort'&&road)return {start:road.first,rows:[road.first],arrival:road.destination};
+  if(phase==='desert-return'&&guideFrom==='Desert Resort'&&guideTo==='Route 4'&&road){
+   const a=pair('Desert Resort',158,'Route Gate',159),b=pair('Route Gate',159,'Desert Resort',157);return a?.destination.v===b?.first.v&&b?.destination.v===road.destination.v?{start:a.first,rows:[a.first,b.first,road.destination],arrival:road.first}:null;
+  }
+  if(phase==='route4-return'&&guideFrom==='Route 4'&&guideTo==='Nimbasa City'){
+   const a=pair('Route 4',326,'Nimbasa Gate',90),b=pair('Nimbasa Gate',90,'Nimbasa City',62);return a?.destination.v===b?.first.v&&b?{start:a.first,rows:[a.first,b.first],arrival:b.destination}:null;
+  }
+  if(phase==='desert'&&guideFrom==='Desert Resort'&&guideTo==='Relic Castle'){
+   const a=pair('Desert Resort',157,'Route Gate',159),b=pair('Route Gate',159,'Desert Resort',158),c=pair('Desert Resort',158,'Relic Castle',160);return a?.destination.v===b?.first.v&&b?.destination.v===c?.first.v&&c?{start:a.first,rows:[a.first,b.first,c.first],arrival:c.destination}:null;
+  }
+  return null;
+ }
  function guideEntryIndex(a){
+  const nCastle=unovaCastleJourney(a);if(nCastle)return nCastle.start.i;
+  const league=unovaLeagueJourney(a);if(league)return league.start.i;
+  const victory=unovaVictoryJourney(a);if(victory)return victory.start.i;
+  const lateArrival=lateUnovaArrivalJourney(a);if(lateArrival)return ((stage.season()==='Winter'?lateArrival.winter:lateArrival.standard)||lateArrival.standard).destination.i;
+  const late=lateUnovaRoadJourney();if(late){const winter=stage.season()==='Winter';if(winter&&late.missingWinter&&a.name===guideFrom){const candidates=a.views.flatMap((v,i)=>v.zone===293&&v.matrix==='175'?[i]:[]);if(candidates.length===1)return candidates[0];}const selected=(winter?late.winter:late.standard)||late.standard||late.winter;if(selected?.start.area===a)return selected.start.i;}
+  const castle=relicCastleJourney(a);if(castle)return castle.start.i;
+  const relicApproach=relicApproachJourney();if(relicApproach?.start.area===a)return relicApproach.start.i;
+  const dragonReturn=dragonspiralReturn(a);if(dragonReturn)return dragonReturn.roof.first.i;
+  const dragonPhase=dragonspiralPhase(a);if(dragonPhase)return a.views.indexOf(dragonPhase.v);
+  const dragon=dragonspiralEntrance(a);if(dragon)return dragon.door.first.i;
+  const brycen=brycenGymJourney(a);if(brycen)return brycen.leaving?brycen.door.destination.i:brycen.door.first.i;
+  const twist=twistJourney(a);if(twist)return twist.door.first.i;
   const skyla=skylaGymJourney(a);if(skyla)return skyla.leaving?skyla.door.destination.i:skyla.door.first.i;
   const tower=celestialJourney(a);if(tower)return tower.leaving?tower.stairs[3].i:tower.door.destination.i;
   if((guideTargets?.towerRoadEntry||guideTargets?.towerRoadReturn)&&a.name==='Route 7'){const p=window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,'Route 7',337,'Celestial Tower',338);if(p?.first.area===a)return p.first.i;}
@@ -2472,7 +2660,9 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const areas=name=>catalog.areas.filter(x=>x.name===name),sources=areas(origin),destinations=areas(guideFrom);
    if(sources.length!==1||destinations.length!==1)return null;
    const source=sources[0],destination=destinations[0];
-   if(nacreneGym(destination)||coldStorageStoryDoors(destination)||driftveilGymJourney(destination))return null;
+   // Exact completed Dragonspiral stair observations are already the next
+   // floor’s departure context, not a reason to repeat the previous stair.
+   if(nacreneGym(destination)||coldStorageStoryDoors(destination)||driftveilGymJourney(destination)||dragonspiralPhase(destination)||dragonspiralReturn(destination)||dragonspiralEntrance(destination)||relicCastleJourney(destination)||lateUnovaArrivalJourney(destination)||unovaVictoryJourney(destination)||unovaLeagueJourney(destination)||unovaCastleJourney(destination))return null;
    const resolved=(where,d)=>{
     if(!d)return null;
     const room=Q?.unovaGuideRoomIndex?.(d,where.views,catalog.version);
@@ -2532,7 +2722,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  }
  function drawGuideExit(v,failures){
   if(!guideLayer)return;
-  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-bridge-preview');guideLayer.removeAttribute('data-guide-castelia-preview');guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');guideLayer.removeAttribute('data-guide-previous-room');guideLayer.removeAttribute('data-guide-driftveil-gym-lift');guideLayer.removeAttribute('data-guide-skyla-town-return');
+  guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-bridge-preview');guideLayer.removeAttribute('data-guide-castelia-preview');guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');guideLayer.removeAttribute('data-guide-previous-room');guideLayer.removeAttribute('data-guide-driftveil-gym-lift');guideLayer.removeAttribute('data-guide-skyla-town-return');guideLayer.removeAttribute('data-guide-twist-seasonal');guideLayer.removeAttribute('data-guide-icirrus-winter-reference');guideLayer.removeAttribute('data-guide-dragonspiral-room-select');guideLayer.removeAttribute('data-guide-dragonspiral-descent-select');guideLayer.removeAttribute('data-guide-late-road-winter');guideLayer.removeAttribute('data-guide-late-road-preview');guideLayer.removeAttribute('data-guide-unova-victory-exterior');guideLayer.removeAttribute('data-guide-unova-league-lobby');
   if(failures)return;
   if(guideTargets?.pinwheelBridgeDeparture){
    const chain=pinwheelBridgeChain();if(!chain)return 'Original bridge gate itinerary unavailable; follow the written directions without a guessed route.';
@@ -2580,6 +2770,56 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    }
    if(v===cityGate.city.v&&area===cityGate.city.area){guideLayer.dataset.guideCasteliaPreview='';return 'Castelia city overview is diagnostic. Follow the written directions in game and choose Gym street · Hideout to view the next original street reference.';}
   }
+  const nCastle=unovaCastleJourney(area);
+  if(nCastle){
+   if(nCastle.throne&&nCastle.start.v===v){const a=nCastle.arrival.m,arrival=el('div','',guideLayer);arrival.dataset.guideCastleArrival=a.key;arrival.setAttribute('role','img');arrival.setAttribute('aria-label','Original throne room entrance, not actual player position');arrival.style.background='transparent';arrival.style.border='2px solid #ffdc75';arrival.style.left=a.x/v.w*100+'%';arrival.style.top=a.y/v.h*100+'%';/* The ordinary exact N scene marker remains below. */}
+   else if(nCastle.start.v===v){const a=nCastle.arrival.m,m=nCastle.goal.m,arrival=el('div','',guideLayer);arrival.dataset.guideCastleArrival=a.key;arrival.setAttribute('role','img');arrival.setAttribute('aria-label','Original reciprocal arrival reference, not player position');arrival.style.background='transparent';arrival.style.border='2px solid #ffdc75';arrival.style.left=a.x/v.w*100+'%';arrival.style.top=a.y/v.h*100+'%';const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideCastleHall=m.key;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original next main hall door; current access and exact walking tiles unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+    const walk=gateMeshSegment(v,a,m);if(walk)drawReferenceCorridor(walk,v);return walk?'Original source candidate hall segment. Actual traversal unverified.':'Original next main-hall doorway; exact walking tiles unverified.';}
+  }
+  const league=unovaLeagueJourney(area);
+  if(league){
+   if(league.lobby===v){guideLayer.dataset.guideUnovaLeagueLobby='';return league.castle?'After all four actual wins, follow the story scene in game, then select the upper castle approach section. Its exact central-hall transition is unavailable.':'Original central hall reference. Select the intended opponent’s room in the map once reached in game; the original hall doorway anchors are unavailable.';}
+   if(league.castle?.first.v===v){const m=league.castle.first.m,pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideCastleApproach=m.key;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original upper approach to N’s Castle; actual story access unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return 'Use the original upper doorway once the story opens the castle. Exact walking and access unverified.';}
+   if(league.prior?.v===v){const m=league.prior.m,pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideUnovaLeagueReturn=m.key;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original return doorway toward the central hall; actual landing unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return 'After the actual victory, use the original return doorway to the central hall. If already returned, select the hall directly. Exact landing and walking tiles unavailable.';}
+  }
+  const victory=unovaVictoryJourney(area);
+  if(victory){
+   if(victory.exterior===v){guideLayer.dataset.guideUnovaVictoryExterior='';return victory.note;}
+   const arrival=victory.arrival?.v===v?victory.arrival.m:null,m=victory.partial?.v===v?victory.partial.m:victory.goal?.v===v?victory.goal.m:null;
+   if(arrival){const pin=el('div','',guideLayer);pin.dataset.guideUnovaVictoryArrival=arrival.key;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original reciprocal stair landing; actual position unverified');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=arrival.x/v.w*100+'%';pin.style.top=arrival.y/v.h*100+'%';}
+   if(m){const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideUnovaVictoryDoor=m.key;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original next transition; exact walking tiles and current access unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+    // Only use an existing original source candidate walk. Never reconstruct
+    // the cliff slide or assign a missing exterior landing coordinate.
+    const walk=arrival&&!victory.partial?meshSegment(v,arrival,m):null;if(walk)drawReferenceCorridor(walk,v);
+    return victory.partial?.m===m?victory.note:walk?'Original candidate walking segment between these stairs; actual traversal unverified.':'Original next staircase marked; exact walking tiles unverified.';}
+  }
+  const lateArrival=lateUnovaArrivalJourney(area);
+  if(lateArrival){
+   const pair=[lateArrival.standard,lateArrival.winter].find(p=>p?.destination.v===v);
+   if(pair){const m=pair.destination.m,pin=el('div','',guideLayer);pin.dataset.guideOpelucidArrival=m.key;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original gate arrival reference; actual location unverified');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+    if(lateArrival.phase==='route9'){if(lateArrival.house.first.v===v){const h=lateArrival.house.first.m,p=el('div','',guideLayer);p.id='guideNextMapPin';p.dataset.guideOpelucidHouse='';p.setAttribute('role','img');p.setAttribute('aria-label','Original Drayden house doorway; exact walking path unverified');p.style.left=h.x/v.w*100+'%';p.style.top=h.y/v.h*100+'%';return 'Original west gate and Drayden house entrance. Follow the map landmark to the house; exact walking tiles unverified.';}return 'Original winter gate arrival shown. The house doorway is missing in this winter source; select standard exterior for the original house reference.';}
+    // Route 10's ordinary exact Cheren reference remains available below.
+   }
+  }
+  const late=lateUnovaRoadJourney();
+  if(late){
+   for(const chain of [late.standard,late.winter].filter(Boolean)){const row=chain.rows.find(r=>r.area===area&&r.v===v);if(row){const m=row.m,pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideLateRoad=m.key;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original seasonal doorway toward next area; exact walking tiles and current access unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return 'Use the original gate or bridge exit when reached in game. Exact walking tiles and access unverified.';}
+    if(chain.arrival?.area===area&&chain.arrival.v===v){const m=chain.arrival.m;if(!m){guideLayer.dataset.guideLateRoadPreview='';return 'Original destination map preview only; the exact entrance anchor is unavailable. Select the next Guide area after reaching it in game.';}const pin=el('div','',guideLayer);pin.dataset.guideLateRoadArrival=m.key;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original seasonal reciprocal arrival reference, not actual player position');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return 'Original seasonal arrival reference; select the next Guide area after reaching it.';}}
+   if(late.missingWinter&&v.zone===293){guideLayer.dataset.guideLateRoadWinter='';return 'Original winter map has no linked northern gate. Select the standard exterior to view the original Route 10 entrance reference; actual winter access unverified.';}
+  }
+  const castle=relicCastleJourney(area);
+  if(castle){
+   const mark=(m,attribute,kind,note)=>{const pin=el('div','',guideLayer);pin.dataset[attribute]=kind;pin.setAttribute('role','img');pin.setAttribute('aria-label',note);if(attribute==='guideRelicArrival'){pin.style.background='transparent';pin.style.border='2px solid #ffdc75';}else pin.id='guideNextMapPin';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';};
+   if(castle.phase==='entry'&&v===castle.start.v){mark(castle.entry.first.m,'guideRelicArrival','entrance','Original entry landing, not player position');mark(castle.west.first.m,'guideRelicEntry','west-stair','Original western stair near the fossil backpacker; exact sand-safe route unverified');return 'Walk along the quicksand rims to the western staircase. Original entrance and staircase are marked; no sand-pit walking route is inferred.';}
+   if((castle.phase==='entry'||castle.phase==='b1f')&&v===castle.west.destination.v){mark(castle.west.destination.m,'guideRelicArrival','b1f','Original B1F western stair landing, not player position');if(castle.phase==='entry')return 'Original landing from the western stair. Confirm the step after arrival in game.';/* Continue to the ordinary room appearance and battle note below. */}
+   if(castle.phase==='return'){const row=castle.stairs.map(r=>r.first).concat(castle.entry.first).find(r=>r.v===v);if(row){mark(row.m,'guideRelicReturn','stairs','Original ascending doorway; actual walking tiles and current access unverified');return v.zone===160?'Leave the castle through the original main entrance.':'Use the original ascending stair; do not reverse a quicksand drop. Current access and exact walking tiles unverified.';}}
+  }
+  const relicApproach=relicApproachJourney();
+  if(relicApproach){
+   const row=relicApproach.rows.find(r=>r.area===area&&r.v===v);
+   if(row){const m=row.m,pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideRelicApproach=m.key;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original next doorway or road handoff; exact walking tiles and access unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return 'Follow the original next doorway or road crossing once reached in game. Exact walking tiles, current access and player position unverified.';}
+   if(relicApproach.arrival?.area===area&&relicApproach.arrival.v===v){const m=relicApproach.arrival.m,pin=el('div','',guideLayer);pin.dataset.guideRelicApproachArrival=m.key;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original reciprocal arrival reference, not actual player position');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return 'Original arrival reference. Continue to the selected next area in the Guide once reached.';}
+  }
   const approach=doorwayApproach(area),approachRoom=approach?.rooms.find(r=>r.v===v);
   if(approachRoom?.exit){
    const m=approachRoom.exit,knownStart=approachRoom.entry||approach.from.marker;
@@ -2595,6 +2835,48 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   }
   if(guideTargets?.route6RoadReference&&area?.name==='Route 6'){
    const g=navigationArrival(area);if(g?.v===v){const pin=el('div','',guideLayer);pin.dataset.guideRoute6RoadArrival='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original Route 6 eastern road entrance; player position unverified');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=g.marker.x/v.w*100+'%';pin.style.top=g.marker.y/v.h*100+'%';return 'Follow Route 6 northwest toward Chargestone Cave. Original eastern entrance shown. Exact continuous path and the cave boundary are unverified.';}
+  }
+  const dragonReturn=dragonspiralReturn(area);
+  if(dragonReturn){
+   const row=[dragonReturn.roof?.first,dragonReturn.upper,dragonReturn.lower,dragonReturn.pillar?.first,dragonReturn.hall?.first,dragonReturn.mouth?.first,dragonReturn.standard?.first,dragonReturn.winter?.first].find(r=>r?.v===v);
+   if(row){const m=row.m,pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideDragonspiralDescent=m.type==='adjacent'?'road':'door';pin.setAttribute('role','img');pin.setAttribute('aria-label',m.type==='adjacent'?'Original seasonal south road toward Icirrus; exact access unverified':'Original descending door reference; exact walking and landing unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return m.type==='adjacent'?'Return south to Icirrus once outside. Original seasonal road crossing shown; exact access unverified.':v.zone===213?'If still on the rooftop after N’s scene, descend by the original door. If the scene has returned you outside, select the exterior instead. No player location is inferred.':'Use the original descending doorway. Exact walking tiles and some destination landings unavailable.';}
+   if(v.zone===211||v.zone===209){const next=v.zone===211?210:208;if(!v.markers.some(m=>m.type==='warp'&&m.destination?.zone===next)){guideLayer.dataset.guideDragonspiralDescentSelect=v.zone===211?'four':'two';return 'Original downward doorway anchor unavailable. Select '+(v.zone===211?'4F':'2F')+' after reaching it in game.';}}
+   return 'Follow the in-game downward route or select your actual floor. No unsupported walking trace is drawn.';
+  }
+  const dragonPhase=dragonspiralPhase(area);
+  if(dragonPhase?.v===v){
+   if(dragonPhase.arrival){const a=dragonPhase.arrival,pin=el('div','',guideLayer);pin.dataset.guideDragonspiralPhaseArrival='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original stair landing after the completed step, not player position');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=a.x/v.w*100+'%';pin.style.top=a.y/v.h*100+'%';}
+   if(dragonPhase.door){const m=dragonPhase.door,pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideDragonspiralPhaseDoor=dragonPhase.phase;pin.setAttribute('role','img');pin.setAttribute('aria-label','Original next doorway; exact walking tiles and current access unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return {pillars:'Use the original next stair to reach the pillar chamber. Exact walk unverified.','jump-door':'Climb the fallen pillars or use Strength, then follow the original west passage. Destination landing unverified.','ring-door':'After the first Plasma battles, use the original north passage toward the ring chamber. Destination landing unverified.',summit:'After clearing the upper Plasma group, use the original summit staircase. Exact walk unverified.'}[dragonPhase.phase];}
+   if(dragonPhase.phase==='select-four'||dragonPhase.phase==='select-six'){guideLayer.dataset.guideDragonspiralRoomSelect=dragonPhase.phase;return dragonPhase.phase==='select-four'?'The jumping chamber exit has no original anchor. Select 4F after reaching 4F in game.':'The ring chamber upward exit has no original anchor. Select 6F after reaching 6F in game.';}
+   // The rooftop still uses the ordinary exact N scene marker.
+  }
+  const dragon=dragonspiralEntrance(area);
+  if(dragon){
+   if(v.matrix==='175'&&dragon.winter?.first.v===v){const m=dragon.winter.first.m,pin=el('div','',guideLayer);pin.dataset.guideDragonspiralWinterArrival='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original winter road crossing; no native winter tower door available');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return 'Winter tower exterior has a source road crossing but no door anchor. Select the standard exterior for the original entrance reference.';}
+   if(v===dragon.door.first.v){const a=dragon.standard.first.m,m=dragon.door.first.m,arrival=el('div','',guideLayer);arrival.dataset.guideDragonspiralArrival='';arrival.setAttribute('role','img');arrival.setAttribute('aria-label','Original Icirrus road arrival, not player position');arrival.style.background='transparent';arrival.style.border='2px solid #ffdc75';arrival.style.left=a.x/v.w*100+'%';arrival.style.top=a.y/v.h*100+'%';const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideDragonspiralEntrance='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original Dragonspiral Tower entrance; exact walking and access unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return 'From the original road reference enter Dragonspiral Tower. Exact outdoor walking tiles and winter entrance unverified.';}
+   if(v===dragon.next.first.v){const m=dragon.next.first.m,pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideDragonspiralStair='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original first inner staircase; exact walking tiles unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return 'Climb the original first inner staircase. Exact walking tiles unverified.';}
+  }
+  const brycen=brycenGymJourney(area);
+  if(brycen){
+   const {door,leaving}=brycen;
+   if(!leaving&&v.matrix!=null){const p=window.V5GuideArrivalReferences?.reviewedTwistDoor(catalog,v.matrix==='175'?'292:0':'113:4');if(p?.first.v===v){const m=p.first.m,pin=el('div','',guideLayer);pin.dataset.guideIcirrusCaveArrival='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original seasonal Twist Mountain exit, not actual player location');pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';}
+    if(v.matrix==='175'){guideLayer.dataset.guideIcirrusWinterReference='';return 'Winter city source lacks the Gym doorway. Select the original standard-season city map to view the Gym entrance reference; exact current access unverified.';}}
+   const m=leaving?v===door.destination.v?door.destination.m:null:v===door.first.v?door.first.m:guideGoalMarker(area,v);
+   if(m){const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset[leaving?'guideBrycenGymExit':v===door.first.v?'guideBrycenGymDoor':'guideBrycenGymLeader']='';if(!leaving&&v===door.destination.v)pin.dataset.guideObjectivePin='';pin.setAttribute('role','img');pin.setAttribute('aria-label',leaving?'Original Gym exit after the Freeze Badge; exact ice movement unverified':v===door.first.v?'Original standard-season Icirrus Gym entrance; exact walking route and winter entrance unverified':'Original Brycen appearance; ice puzzle movement and actual battle position unverified');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';return leaving?'Return through the original Gym exit after the Freeze Badge. Exact ice movement unverified.':v===door.first.v?'Enter Icirrus Gym. Original standard-season entrance shown; exact walking and winter entrance unverified.':'Use the Gym ice-puzzle instructions, then battle Brycen. Original appearance shown; exact walking tiles unverified.';}
+   if(leaving){const road=window.V5GuideArrivalReferences?.reviewedIcirrusRoad(catalog,v.matrix,'Icirrus City');if(road?.first.v===v){const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideIcirrusTowerRoad='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original north road toward Dragonspiral Tower; actual access unverified');pin.style.left=road.first.m.x/v.w*100+'%';pin.style.top=road.first.m.y/v.h*100+'%';return 'Head north toward Dragonspiral Tower. Original seasonal road crossing shown; exact walk and access unverified.';}return 'Head north toward Dragonspiral Tower; exact walking route unavailable.';}
+  }
+  const twist=twistJourney(area);
+  if(twist){
+   const {door,tunnel,exit,winter,last}=twist;
+   const pin=(m,key,note,outline=false)=>{const p=el('div','',guideLayer);p.dataset[key]='';p.setAttribute('role','img');p.setAttribute('aria-label',note);if(outline){p.style.background='transparent';p.style.border='2px solid #ffdc75';}else p.id='guideNextMapPin';p.style.left=m.x/v.w*100+'%';p.style.top=m.y/v.h*100+'%';};
+   const landed=m=>Array.isArray(arrival)&&arrival[0]===m.x&&arrival[1]===m.y;
+   if(v===door.first.v){pin(door.first.m,'guideTwistEntrance','Original first tunnel door after Surf; actual walking tiles unverified');return 'Enter Twist Mountain after receiving Surf. Original first tunnel doorway shown; the outdoor path is unverified.';}
+   if(v===tunnel.v){if(landed(door.destination.m)){pin(door.destination.m,'guideTwistArrival','Original selected tunnel entrance, not actual player position',true);const walk=gateMeshSegment(v,door.destination.m,tunnel.m);if(walk)drawReferenceCorridor({...walk,label:'Original candidate first tunnel corridor to the courtyard doorway; exact PokeMMO movement unverified'},v);}
+    pin(tunnel.m,'guideTwistTunnel','Original first tunnel exit to the quarry; courtyard arrival tile unverified');return 'Meet Clay just inside, then follow the first tunnel outside. Original doorway and candidate corridor shown where available; exact courtyard landing unverified.';}
+   if(v===exit.first.v){if(landed(last.destination.m)){pin(last.destination.m,'guideTwistArrival','Original selected final tunnel doorway, actual player tile unverified',true);const walk=gateMeshSegment(v,last.destination.m,exit.first.m);if(walk)drawReferenceCorridor({...walk,label:'Original candidate corridor to the Icirrus doorway; exact PokeMMO movement unverified'},v);}
+    pin(exit.first.m,'guideTwistExit','Original standard-season exit to Icirrus; current access unverified');return 'Continue east past Cheren’s dialogue to the original Icirrus doorway. Exact route and current access unverified.';}
+   if(v===winter.first.v){pin(winter.first.m,'guideTwistWinter','Original winter variant doorway to Icirrus; actual season and access unverified');return 'Winter variant reference only. Use the in-game winter directions if that season is active; exact access is unverified.';}
+   guideLayer.dataset.guideTwistSeasonal='';return 'Follow the written directions for the current in-game season. This quarry map has incomplete walking evidence; no unsupported route is drawn.';
   }
   const skyla=skylaGymJourney(area);
   if(skyla){
@@ -2851,11 +3133,16 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(!warps.checked)return;
   const v=area?.views[Number(select.value)];if(!v)return;
   const labels=[];
+  // Exact standard Tubeline gate grouping keeps adjacent buttons from
+  // covering the reciprocal central door on narrow phone displays.
+  const bridgeGate=v.zone===347?window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,'Bridge Gate',347,'Tubeline Bridge',254):v.zone===349?window.V5GuideArrivalReferences?.unovaWideGatePair(catalog,'Bridge Gate',349,'Tubeline Bridge',254):null;
+  const grouped=bridgeGate?.first.v===v?{center:bridgeGate.first.m,flanks:v.zone===347?['347:2','347:3']:['349:2','349:3']}:null;
   for(const m of exitMarkers){
+   if(grouped?.flanks.includes(m.key))continue;
    const target=resolveConnection(m);if(!target)continue;
    const x=m.cx/canvas.width*w,y=m.cy/canvas.height*h,tile=w/v.w/32;
    const footprint=Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint.every(n=>Number.isInteger(n)&&n>0&&n<=32)?m.footprint:[1,1];
-   const hit=Array.isArray(m.hitbox)&&m.hitbox.length===4&&m.hitbox.every(Number.isFinite)?m.hitbox:null;
+   const hit=grouped?.center.key===m.key?[m.x-.5/32,m.y-1.5/32,m.x+.5/32,m.y+1.5/32]:Array.isArray(m.hitbox)&&m.hitbox.length===4&&m.hitbox.every(Number.isFinite)?m.hitbox:null;
    const valid=hit&&hit[0]>=0&&hit[1]>=0&&hit[2]<=v.w&&hit[3]<=v.h&&hit[2]>hit[0]&&hit[3]>hit[1]&&m.x>=hit[0]&&m.x<=hit[2]&&m.y>=hit[1]&&m.y<=hit[3];
    // Multi-tile warp records start at their first tile, not their center.
    // A single-tile target retains a small touch allowance; explicit door
@@ -3006,6 +3293,9 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const driftveil=driftveilClayScene(area,v);if(driftveil?.clay&&Number.isSafeInteger(driftveil.clay.sprite)&&driftveil.clay.sw>0&&driftveil.clay.sh>0)scopedTemporary.push(driftveil.clay);
    if(castelia?.hideout===v){const m=window.V5MapNpcCard?.guideObjectiveMarker(guideTargets.casteliaStoryRooms.iris,v.zone,v.markers||[]);if(m?.key==='56:actor:7'&&m.type==='actor'&&m.conditional===true&&m.referenceMapOnly===true&&m.x===8.5/32&&m.y===9.5/32)scopedTemporary.push(m);}
    sceneActors.push(...scopedTemporary.filter(m=>!sceneActors.includes(m)));
+  }
+  if(!failures&&guideEmbed&&area?.name===guideFrom&&guideTargets&&!guideTargets.lookupOnly){
+   const twist=twistJourney(area);if(twist?.tunnel.v===v){const hits=v.markers.filter(m=>m.key==='200:actor:4'&&m.type==='actor'&&m.script===2000&&m.nativeSprite===89&&m.conditional===true&&m.referenceMapOnly===true&&m.referenceCandidate===true&&m.x===4.5/32&&m.y===47.5/32);if(hits.length===1){scopedTemporary.push(hits[0]);if(!sceneActors.includes(hits[0]))sceneActors.push(hits[0]);}}
   }
   const rescueScene=!failures&&guideEmbed&&!guideTargets?.lookupOnly&&area?.name===guideFrom?(window.V5MapNpcCard?.nimbasaRescueSceneActors?.(guideTargets?.goal,area,v,catalog.version)||window.V5MapNpcCard?.coldStorageSceneActors?.(guideTargets?.goal,area,v,catalog.version)||window.V5MapNpcCard?.relicCastleSceneActors?.(guideTargets?.goal,area,v,catalog.version)):null;
   if(rescueScene?.active.length)sceneActors.push(...rescueScene.active.filter(m=>!sceneActors.includes(m)));

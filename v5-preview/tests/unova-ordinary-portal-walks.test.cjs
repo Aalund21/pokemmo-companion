@@ -352,3 +352,60 @@ test('Mistralton City to Gym native door does not model the cannon puzzle',()=>{
  const Q=require('../v5-guide-arrival-references.js'),name='Mistralton City',out={zone:107,matrix:'0',kind:'native',cells:[{x:0,y:0,size:1}],markers:[{key:'107:2',type:'warp',conditional:false,x:14.5/32,y:12.5/32,arrivalKey:'108:0',destination:{name,zone:108,arrival:[14.5/32,40.5/32]}}]},inside={zone:108,kind:'native',cells:[{x:0,y:1,size:1}],markers:[{key:'108:0',type:'warp',conditional:false,x:14.5/32,y:40.5/32,footprint:[3,1],arrivalKey:'107:2',destination:{name,zone:107,matrix:'0',arrival:[14.5/32,12.5/32]}}]},catalog={version:'v122',areas:[{name,views:[out,inside]}]};
  assert.equal(Q.unovaWideGatePair(catalog,name,107,name,108)?.destination.m.key,'108:0');inside.markers[0].footprint=[2,1];assert.equal(Q.unovaWideGatePair(catalog,name,107,name,108),null);
 });
+
+test('Twist Mountain exact original standard and winter exits are separate; first tunnel has no invented landing',()=>{
+ const Q=require('../v5-guide-arrival-references.js'),g=(key,x,y,name,zone,matrix,back,bx,by)=>({key,type:'warp',conditional:false,x:x/32,y:y/32,arrivalKey:back,destination:{name,zone,matrix,arrival:[bx/32,by/32]}}),v=(zone,matrix,x,y,markers)=>({kind:'native',zone,matrix,cells:[{x,y,size:1}],markers}),a='Twist Mountain',b='Icirrus City',
+ courtyard=v(199,null,0,0,[]),tunnel=v(200,null,0,1,[{key:'200:1',type:'warp',twistFirstTunnel:true,conditional:false,x:17.5/32,y:48.5/32,destination:{name:a,zone:199}}]),standard=v(202,null,1,0,[g('202:3',61.5,14.5,b,113,'0','113:4',10.5,48.5)]),winter=v(298,'175',0,0,[g('298:0',12.5,11.5,b,292,'175','292:0',11.5,48.5)]),city=v(113,'0',0,1,[g('113:4',10.5,48.5,a,202,null,'202:3',61.5,14.5)]),cityWinter=v(292,'175',0,1,[g('292:0',11.5,48.5,a,298,'175','298:0',12.5,11.5)]),catalog={version:'v122',areas:[{name:a,views:[courtyard,tunnel,standard,winter]},{name:b,views:[city,cityWinter]}]};
+ assert.equal(Q.reviewedTwistFirstTunnel(catalog)?.destination,courtyard);assert.equal(Q.reviewedTwistDoor(catalog,'202:3')?.destination.m.key,'113:4');assert.equal(Q.reviewedTwistDoor(catalog,'298:0')?.destination.m.key,'292:0');assert.equal(Q.reviewedTwistDoor(catalog,'200:1'),null);
+ tunnel.markers[0].destination.arrival=[.5,.5];assert.equal(Q.reviewedTwistFirstTunnel(catalog),null);winter.markers[0].destination.matrix='0';assert.equal(Q.reviewedTwistDoor(catalog,'298:0'),null);assert.equal(Q.reviewedTwistDoor(catalog,'202:3')?.destination.m.key,'113:4');
+});
+
+test('Icirrus and Dragonspiral six-tile roads validate each season independently',()=>{
+ const {icirrusDragonspiralRoads}=require('../beta-map-catalog.cjs'),Q=require('../v5-guide-arrival-references.js'),names=['Icirrus City','Dragonspiral Tower'],areas=new Map(names.map(name=>[name,{name,views:[]}])) ,regional=new Map(),nav={cells:{},models:{}},native={seams:[],edges:[]},directory=[];
+ for(const [matrix,zones] of [['0',[113,205]],['175',[292,299]]]){
+  const keys=[matrix+'_5_5',matrix+'_5_4'];
+  for(const [i,zone] of zones.entries()){const v={kind:'native',label:'Outdoor map',zone,matrix,origin:[[5,5],[5,4]][i],w:1,h:1,cells:[{x:0,y:0,size:1}],markers:[]};areas.get(names[i]).views.push(v);regional.set(keys[i].replaceAll('_',','),[{v}]);nav.cells[keys[i]]={zone,model:zone,status:'mesh-supported candidate'};nav.models[zone]={points:{}};directory.push({zone,name:names[i]});}
+  for(let x=17;x<=22;x++){native.seams.push([keys[0],x,keys[1],992+x]);native.edges.push({kind:'boundary',source:zones[0],target:zones[1],cell:keys[0],tile:x,dest_cell:keys[1],dest_tile:992+x,reciprocal:true},{kind:'boundary',source:zones[1],target:zones[0],cell:keys[1],tile:992+x,dest_cell:keys[0],dest_tile:x,reciprocal:true});nav.models[zones[0]].points[x]=0;nav.models[zones[1]].points[992+x]=0;}
+ }
+ native.edges.find(e=>e.source===292&&e.tile===17).reciprocal=false;
+ const rows=icirrusDragonspiralRoads({candidateNavigation:nav,nativeZoneNavigation:native,nativeWarps:{records:{}},zoneDirectory:directory},areas,regional),catalog={version:'v122',areas:[...areas.values()]};assert.equal(rows.length,2);assert.equal(Q.reviewedIcirrusRoad(catalog,'0','Icirrus City')?.destination.m.key,'verified:dragonspiral-south');assert.equal(Q.reviewedIcirrusRoad(catalog,'175','Icirrus City'),null);
+ rows[0].m.hitbox=[0,0,1,1];assert.equal(Q.reviewedIcirrusRoad(catalog,'0','Icirrus City'),null);
+});
+
+test('Dragonspiral source partial doors never invent a jump or ring room arrival',()=>{
+ const Q=require('../v5-guide-arrival-references.js'),a=require('node:assert/strict'),name='Dragonspiral Tower',mk=(zone,markers=[])=>({zone,matrix:null,kind:'native',cells:[{x:0,y:0,size:1}],markers}),m=(key,x,y,zone,footprint)=>({key,type:'warp',conditional:false,x:x/32,y:y/32,footprint,destination:{name,zone}}),d=m('208:1',.5,13.5,209,[1,3]),r=m('210:1',15.5,1.5,211,[1,1]),views=[mk(208,[d]),mk(209),mk(210,[r]),mk(211),mk(212)],catalog={version:'v122',areas:[{name,views}]};
+ a.equal(Q.reviewedDragonspiralPartialDoor(catalog,'208:1')?.destination.zone,209);a.equal(Q.reviewedDragonspiralPartialDoor(catalog,'210:1')?.destination.zone,211);a.equal(Q.reviewedDragonspiralPartialDoor(catalog,'209:1'),null);d.destination.arrival=[.2,.3];a.equal(Q.reviewedDragonspiralPartialDoor(catalog,'208:1'),null);a.equal(Q.reviewedDragonspiralPartialDoor(catalog,'210:1')?.destination.zone,211);
+});
+
+test('Route 4 to Desert Resort only exposes the exact five reciprocal western-road lanes',()=>{
+ const {route4DesertRoad}=require('../beta-map-catalog.cjs'),names=['Route 4','Desert Resort'],zones=[326,157],origins=[[12,15],[11,15]],keys=['0_12_16','0_12_15'],views=origins.map((origin,i)=>({kind:'native',label:'Outdoor map',zone:zones[i],matrix:'0',origin,w:2,h:i?1:4,cells:[{x:i?1:0,y:i?0:1,size:1}],markers:[]}));
+ const areas=new Map(names.map((name,i)=>[name,{name,views:[views[i]]}])),regional=new Map(keys.map((key,i)=>[key.replaceAll('_',','),[{v:views[i]}]])),nav={cells:Object.fromEntries(keys.map((key,i)=>[key,{zone:zones[i],model:zones[i],status:'mesh-supported candidate'}])),models:Object.fromEntries(zones.map(zone=>[zone,{points:{}}]))},native={seams:[],edges:[]};
+ for(let x=15;x<=19;x++){const tiles=[x,992+x];native.seams.push([keys[0],tiles[0],keys[1],tiles[1]]);for(let i=0;i<2;i++){nav.models[zones[i]].points[tiles[i]]=0;native.edges.push({kind:'boundary',source:zones[i],target:zones[1-i],cell:keys[i],tile:tiles[i],dest_cell:keys[1-i],dest_tile:tiles[1-i],reciprocal:true});}}
+ const d={candidateNavigation:nav,nativeZoneNavigation:native,zoneDirectory:names.map((name,i)=>({name,zone:zones[i]})),nativeWarps:{records:{}}};
+ native.edges[0].reciprocal=false;assert.equal(route4DesertRoad(d,areas,regional),null);native.edges[0].reciprocal=true;views[0].markers.push({type:'actor',x:15.5/32,y:1+.5/32});assert.equal(route4DesertRoad(d,areas,regional),null);views[0].markers=[];
+ const pair=route4DesertRoad(d,areas,regional);assert.equal(pair.length,2);assert.deepEqual(pair[0].m.hitbox,[15/32,1,20/32,1+1/32]);assert.deepEqual(pair[1].m.hitbox,[1+15/32,31/32,1+20/32,1]);assert.equal(pair[0].m.destination.zone,157);assert.deepEqual(pair[0].m.destination.arrival,[1+17.5/32,31.5/32]);assert.equal(pair[1].m.arrivalKey,pair[0].m.key);
+});
+
+test('Tubeline standard bridge gate validates central reciprocal and exactly two one-way flanks',()=>{
+ const Q=require('../v5-guide-arrival-references.js'),gateName='Bridge Gate',bridgeName='Tubeline Bridge',gate={zone:347,kind:'native',matrix:null,cells:[{x:0,y:0,size:1}],markers:[]},bridge={zone:254,kind:'native',matrix:null,cells:[{x:0,y:4,size:1}],markers:[]};
+ const door=(key,x,y,name,zone,back,ax,ay,extra={})=>({key,type:'warp',conditional:false,x:x/32,y:y/32,destination:{name,zone,arrival:[ax/32,ay/32]},arrivalKey:back,...extra});
+ gate.markers=[door('347:1',15.5,8.5,bridgeName,254,'254:0',7.5,159.5),door('347:2',15.5,7.5,bridgeName,254,'254:0',7.5,159.5,{oneWay:true}),door('347:3',15.5,9.5,bridgeName,254,'254:0',7.5,159.5,{oneWay:true})];
+ bridge.markers=[door('254:0',7.5,159.5,gateName,347,'347:1',15.5,8.5,{footprint:[18,1]})];const catalog={version:'v122',areas:[{name:gateName,views:[gate]},{name:bridgeName,views:[bridge]}]};
+ assert.equal(Q.unovaWideGatePair(catalog,gateName,347,bridgeName,254)?.destination.m.key,'254:0');assert.equal(Q.unovaWideGatePair(catalog,bridgeName,254,gateName,347)?.destination.m.key,'347:1');
+ gate.markers[1].oneWay=false;assert.equal(Q.unovaWideGatePair(catalog,gateName,347,bridgeName,254),null);gate.markers[1].oneWay=true;gate.markers.push({...gate.markers[1],key:'wrong'});assert.equal(Q.unovaWideGatePair(catalog,gateName,347,bridgeName,254),null);
+});
+
+test('Route 10 split keeps exact original central and side lanes separate',()=>{
+ const Q=require('../v5-guide-arrival-references.js'),name='Route 10',view=z=>({zone:z,matrix:null,kind:'native',w:1,h:1,cells:[{x:0,y:0,size:1}],markers:[]}),a=view(360),b=view(361);
+ const door=(key,x,y,zone,back,ax,ay,extra={})=>({key,type:'warp',conditional:false,x:x/32,y:y/32,destination:{name,zone,arrival:[ax/32,ay/32]},arrivalKey:back,...extra});
+ a.markers=[door('360:1',13.5,7.5,361,'361:0',13.5,21.5,{footprint:[3,1]}),door('360:2',16.5,7.5,361,'361:2',16.5,21.5),door('360:3',17.5,7.5,361,'361:2',16.5,21.5,{oneWay:true})];
+ b.markers=[door('361:0',13.5,21.5,360,'360:1',13.5,7.5,{footprint:[3,1]}),door('361:2',16.5,21.5,360,'360:2',16.5,7.5)];
+ const c={version:'v122',areas:[{name,views:[a,b]}]};assert.equal(Q.unovaWideGatePair(c,name,360,name,361)?.first.m.key,'360:1');assert.equal(Q.unovaWideGatePair(c,name,361,name,360)?.first.m.key,'361:0');a.markers[1].destination.arrival=[0,0];assert.equal(Q.unovaWideGatePair(c,name,360,name,361),null);
+});
+
+test('Unova Victory Road exterior exits keep source doors but never infer missing cliff arrival tiles',()=>{
+ const Q=require('../v5-guide-arrival-references.js'),name='Victory Road',view=z=>({zone:z,kind:'native',matrix:null,cells:[{x:0,y:0,size:1}],markers:[]}),a=view(216),b=view(214);
+ const m={key:'216:1',type:'warp',conditional:false,x:5.5/32,y:18.5/32,destination:{name,zone:214}};
+ a.markers.push(m);const c={version:'v122',areas:[{name,views:[a,b]}]};
+ assert.equal(Q.reviewedUnovaVictoryPartialExit(c,'216:1')?.destination,b);m.destination.arrival=[.1,.2];assert.equal(Q.reviewedUnovaVictoryPartialExit(c,'216:1'),null);delete m.destination.arrival;a.markers.push({...m,key:'duplicate'});assert.equal(Q.reviewedUnovaVictoryPartialExit(c,'216:1'),null);
+});
