@@ -11,12 +11,13 @@ test('map coverage distinguishes original target references, room/group context,
   assert.equal(counts.referenceUnavailable,0,category);
   for(const field of Object.keys(counts))assert.equal(counts[field],Object.values(r.regions).reduce((sum,c)=>sum+c[category][field],0),category+' '+field);
  }
- assert.deepEqual(r.totals.item,{listed:1085,excluded:9,sourceOnly:27,roomOrGroup:40,nativeReference:1009,wikiMapTarget:1049,wikiOnly:0,referenceUnavailable:0});
- assert.deepEqual(r.totals.hidden,{listed:750,excluded:9,sourceOnly:13,roomOrGroup:13,nativeReference:715,wikiMapTarget:728,wikiOnly:0,referenceUnavailable:0});
+ assert.deepEqual(r.totals.item,{listed:1085,excluded:9,sourceOnly:24,roomOrGroup:43,nativeReference:1009,wikiMapTarget:1052,wikiOnly:0,referenceUnavailable:0});
+ assert.deepEqual(r.totals.hidden,{listed:750,excluded:9,sourceOnly:11,roomOrGroup:15,nativeReference:715,wikiMapTarget:730,wikiOnly:0,referenceUnavailable:0});
  assert.deepEqual(r.totals.reward,{listed:28,excluded:0,sourceOnly:12,roomOrGroup:15,nativeReference:1,wikiMapTarget:16,wikiOnly:10,referenceUnavailable:0});
- assert.deepEqual(r.totals.trainer,{listed:1969,excluded:0,sourceOnly:98,roomOrGroup:232,nativeReference:1639,wikiMapTarget:1871,wikiOnly:169,referenceUnavailable:0});
- assert.deepEqual(r.totals.npc,{listed:191,excluded:0,sourceOnly:23,roomOrGroup:14,nativeReference:154,wikiMapTarget:163,wikiOnly:5,referenceUnavailable:0});
+ assert.deepEqual(r.totals.trainer,{listed:1969,excluded:0,sourceOnly:86,roomOrGroup:234,nativeReference:1649,wikiMapTarget:1883,wikiOnly:180,referenceUnavailable:0});
+ assert.deepEqual(r.totals.npc,{listed:191,excluded:0,sourceOnly:18,roomOrGroup:19,nativeReference:154,wikiMapTarget:168,wikiOnly:10,referenceUnavailable:0});
  assert.equal(r.totals['derived-npc'].nativeReference,3);assert.equal(r.totals['derived-npc'].wikiMapTarget,0);
+ assert.deepEqual(r.derivedRewardMapAccess,{rolesWithLink:309,rolesWithMapTarget:291,rewardLinks:351,rewardMapTargets:331});
  for(const id of ['revive','great-guidance','dusk','rare','carbos'])assert.ok(!r.pending.some(x=>x.areaId==='unova:mistralton-cave'&&x.id===id),'reviewed Guidance Chamber alias '+id);
  assert.ok(!r.pending.some(x=>x.areaId==='kanto:route-25'&&x.id==='ss-ticket'));
  assert.equal(r.pending.length,Object.values(r.totals).reduce((sum,x)=>sum+x.excluded+x.sourceOnly,0));

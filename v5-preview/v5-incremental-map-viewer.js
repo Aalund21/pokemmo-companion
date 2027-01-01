@@ -7809,8 +7809,12 @@
   function dispose(){closed=true;generation++;controller?.abort();cancelOverview();npc?.close();closeFeatures();resizeObserver?.disconnect();if(frame)cancelAnimationFrame(frame)}
   function filter(){
    const previous=picker.value,q=search.value.trim();
-   const subset=q?searchPlaces(rows,q,rows.length):rows;
-   if(q&&own(directory.names,q)&&!subset.some(row=>row.id===q)){
+   // A Wiki lookup with alternate original views must offer only the
+   // reviewed choices for that exact area. Typing a new area still searches
+   // the whole map; do not guess which player home or state is active.
+   const variantChoices=guideTargets?.lookupOnly&&Array.isArray(guideTargets.variantSections)&&normalize(q)===normalize(guideTargets.goal?.area||'')?new Set(guideTargets.variantSections):null;
+   const subset=variantChoices?rows.filter(r=>variantChoices.has(r.id)):q?searchPlaces(rows,q,rows.length):rows;
+   if(!variantChoices&&q&&own(directory.names,q)&&!subset.some(row=>row.id===q)){
     const byId=rows.find(row=>row.id===q);if(byId)subset.push(byId);
    }
    const fragment=doc.createDocumentFragment();
