@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 const A=require('../v5-route-tools.js'),{chamberItemTarget}=require('../v5-area-browser.js'),Q=require('../v5-map-npc-card.js'),{createReferenceIndex}=require('../beta-npc-references.cjs');
 const readRoutes=source=>JSON.parse(source.trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,''));
 const categories=['item','hidden','gift','reward','trainer','npc','derived-npc'];
-const fields=['listed','excluded','sourceOnly','roomOrGroup','nativeReference','wikiMapTarget','referenceUnavailable'];
+const fields=['listed','excluded','sourceOnly','roomOrGroup','nativeReference','wikiMapTarget','wikiOnly','referenceUnavailable'];
 const init=()=>Object.fromEntries(categories.map(c=>[c,Object.fromEntries(fields.map(f=>[f,0]))]));
 function descriptorKind(d){
  if(!d)return 'sourceOnly';
@@ -26,13 +26,13 @@ function audit(source){
    const canonical=Q.wikiMapRecord(r,key,r.region,r.name),record=ref&&Q.wikiMapRecord(ref,key,r.region,mapArea),eligible=derived?typeof x.source==='string'&&x.source.startsWith('https:'):!!canonical;
    const context=derived?!!ref&&ref.routeId===r.id&&ref.region===r.region&&ref.area===r.name:!!record;
    const guide=eligible&&context?Q.guideObjectiveDescriptor(ref,key):null,wiki=eligible&&record?Q.wikiMapDescriptor(ref,key,r.region,mapArea):null;
-   const status=eligible?descriptorKind(guide):'excluded';
-   for(const c of [counts,group,totals]){c[category][status]++;if(wiki)c[category].wikiMapTarget++;if(eligible&&!context)c[category].referenceUnavailable++}
+   const status=eligible?descriptorKind(guide||wiki):'excluded';
+   for(const c of [counts,group,totals]){c[category][status]++;if(wiki)c[category].wikiMapTarget++;if(wiki&&!guide)c[category].wikiOnly++;if(eligible&&!context)c[category].referenceUnavailable++}
    if(status==='sourceOnly'||status==='excluded')pending.push({areaId:r.id,region:r.region,area:r.name,category,id:x.id,name:x.name,status,referenceUnavailable:eligible&&!context,source:x.source||r.source?.revision||r.source?.url||null});
   }
   areas.push({areaId:r.id,region:r.region,area:r.name,counts});
  }
- return {scope:'Committed source-listed records and current map resolver only; not a census of game content or verified player position/path.',areas:areas.length,totals,regions,areaCoverage:areas,pending};
+ return {scope:'Committed source-listed records and current map resolver only; not a census of game content or verified player position/path. Wiki-only references do not establish Guide destinations or current battle stages.',areas:areas.length,totals,regions,areaCoverage:areas,pending};
 }
 if(require.main===module){
  const args=process.argv.slice(2);if(args.length>1||args.some(x=>x!=='--pending'&&x!=='--areas'))throw Error('Usage: node v5-preview/tools/map-objective-coverage.cjs [--areas | --pending]');

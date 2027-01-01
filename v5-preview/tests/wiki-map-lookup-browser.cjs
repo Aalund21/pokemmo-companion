@@ -9,11 +9,29 @@ function marker(code,section,key){
 }
 function room(bounds,markers){const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h,image:'terrain'}],markers}}
 const hiker=marker('CPUE','258','o10'),curtis=marker('CPUE','258','o1');
-const pc={unit:32,names:{258:'Oreburgh Gate · 1F',259:'Oreburgh Gate · B1F',350:'Route 206',209:'Mt. Coronet · 3F',293:'Iron Island · B2F left room'},groups:{'Oreburgh Gate':['258','259'],'Route 206':['350'],'Mt. Coronet':['209'],'Iron Island':['293']}};
+const pc={unit:32,names:{258:'Oreburgh Gate · 1F',259:'Oreburgh Gate · B1F',350:'Route 206',347:'Route 205',348:'Route 205 · section 348',349:'Route 205',209:'Mt. Coronet · 3F',293:'Iron Island · B2F left room'},groups:{'Oreburgh Gate':['258','259'],'Route 206':['350'],'Route 205':['347','348','349'],'Mt. Coronet':['209'],'Iron Island':['293']}};
 const pg={unit:32,names:{95:'Route 41',96:'National Park',487:'National Park · section 487',124:'Victory Road · 1F',178:'Victory Road · 2F',179:'Victory Road · 3F'},groups:{'Route 41':['95'],'National Park':['96','487'],'Victory Road':['124','178','179']}};
-const pk={unit:32,names:{'3_44':'Route 25'},groups:{'Route 25':['3_44']}};
+const pk={unit:32,names:{'3_44':'Route 25','1_48':'Silph Co. · 2F'},groups:{'Route 25':['3_44'],'Silph Co.':['1_48']}};
 const ph={unit:1,names:{'26_13':'Safari Zone · Southeast'},groups:{'Safari Zone':['26_13']}};
-const sections={BPEE:{'26_13':room([0,0,1,1],[])},BPRE:{'3_44':room([0,0,1,1],[])},CPUE:{258:room([0,0,1,1],[hiker,curtis]),259:room([0,0,1,1],[]),350:room([0,0,1,1],[]),209:room([0,0,1,1],[]),293:{...room([0,0,1,1],[]),complete_terrain:false}},IPKE:{95:room([0,0,1,1],[marker('IPKE','95','b3'),marker('IPKE','95','b4')]),96:room([2,1,3,2],[marker('IPKE','96','o1')]),487:room([2,1,3,2],[marker('IPKE','487','o1')]),179:room([0,0,1,1],[])}};
+const sections={BPEE:{'26_13':room([0,0,1,1],[])},BPRE:{'3_44':room([0,0,1,1],[]),'1_48':room([0,0,1,1],[])},CPUE:{258:room([0,0,1,1],[hiker,curtis]),259:room([0,0,1,1],[]),350:room([0,0,1,1],[]),347:room([0,0,1,1],[]),348:room([0,0,1,1],[]),349:room([0,0,1,1],[]),209:room([0,0,1,1],[]),293:{...room([0,0,1,1],[]),complete_terrain:false}},IPKE:{95:room([0,0,1,1],[marker('IPKE','95','b3'),marker('IPKE','95','b4')]),96:room([2,1,3,2],[marker('IPKE','96','o1')]),487:room([2,1,3,2],[marker('IPKE','487','o1')]),179:room([0,0,1,1],[])}};
+const rewardRooms=require('../v5-map-story-reference-data.js').additionalRegionalCollectionRooms.filter(x=>x.battleReward);
+for(const s of rewardRooms){const dir={CPUE:pc,BPEE:ph,BPRE:pk}[s.code];dir.names[s.section]=s.label;dir.groups[s.group]=[s.section];sections[s.code][s.section]=room([0,0,1,1],[]);}
+const unresolvedTrainerRooms=[
+ {route:'sinnoh:oreburgh-city',region:'Sinnoh',area:'Oreburgh City',name:'Youngster Darius',id:'npc:sinnoh:oreburgh-city:youngster-darius',code:'CPUE',section:'47',label:'Oreburgh City · Gym',key:'o3',bounds:[0,0,1,1]},
+ {route:'johto:violet-city',region:'Johto',area:'Violet City',name:'Bird Keeper Abe',id:'npc:johto:violet-city:bird-keeper-abe',code:'IPKE',section:'135',label:'Violet City · Gym',key:'o1',bounds:[0,0,1,1]},
+ {route:'hoenn:route-118',region:'Hoenn',area:'Route 118',name:'Aroma Lady Rose',id:'npc:hoenn:route-118:aroma-lady-rose',code:'BPEE',section:'0_33',label:'Route 118',key:'object13',bounds:[0,0,80,20]},
+ {route:'kanto:route-9',region:'Kanto',area:'Route 9',name:'Picnicker Alicia',id:'npc:kanto:route-9:picnicker-alicia',code:'BPRE',section:'3_27',label:'Route 9',key:'object0',bounds:[0,0,72,20]}
+];
+pk.unit=1;
+for(const s of unresolvedTrainerRooms){
+ const dir={CPUE:pc,IPKE:pg,BPEE:ph,BPRE:pk}[s.code],m=marker(s.code,s.section,s.key),[x,z,x1,z1]=s.bounds;
+ dir.names[s.section]=s.label;dir.groups[s.area]=[s.section];
+ sections[s.code][s.section]={bounds:s.bounds,complete_terrain:true,cells:[{x,z,w:x1-x,h:z1-z,image:'terrain'}],markers:[m]};
+}
+const wikiPairRooms=require('../v5-map-story-reference-data.js').wikiTrainerGroupRooms.filter(s=>['johto:azalea-town','sinnoh:lost-tower','kanto:kindle-road'].includes(s.routeId)&&!s.name.includes('Beth'));
+for(const s of wikiPairRooms){
+ const code={Johto:'IPKE',Sinnoh:'CPUE',Kanto:'BPRE'}[s.region],dir={IPKE:pg,CPUE:pc,BPRE:pk}[code];dir.names[s.section]=s.label;dir.groups[s.group]=[s.section];sections[code][s.section]=room([0,0,1,1],s.markers.map(m=>marker(code,s.section,m.key)));
+}
 const mom=L.records.find(r=>r.area==='Nuvema Town'&&r.id==='xtransceiver'),actor={key:mom.key,type:mom.type,script:mom.script,x:6.5/32,y:5.5/32,sprite:147,sw:16,sh:16,...L.markerAnnotation(mom.area,mom.key,mom.type,{kind:mom.type,script:mom.script,sprite:mom.sprite,anchor:mom.anchor})};
 assert(Q.guideObjectiveMarker(Q.guideObjectiveDescriptor(refs('Nuvema Town','Unova'),JSON.stringify(['unova:nuvema-town','items','xtransceiver'])),'390',[actor]));
 const unova={version:'v122',release,areas:[{name:'Nuvema Town',views:[{label:'Outdoor',kind:'native',zone:389,matrix:'0',w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]},{label:'Section 390',kind:'native',zone:390,w:1,h:1,cells:[{x:0,y:0,id:1,size:1}],markers:[actor]},{label:'Player’s room · 2F',kind:'native',zone:391,w:1,h:1,cells:[{x:0,y:0,id:2,size:1}],markers:[]}]}],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:'Nuvema Town'}],labels:[{name:'Nuvema Town',x:5.5,y:5.5}],access:[]}]};
@@ -75,6 +93,32 @@ async function check(browser,origin,password,width){
   }
 
 
+  for(const [area,search,item,id] of [['sinnoh:route-205','Sinnoh Route 205','Repel','repel-n'],['kanto:silph-co','Kanto Silph Co.','Thunder Wave','2f-tm-thunder-wave']]){
+   await wiki(area,search,'items',item,id);
+   await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+   console.log(width,item,'exact original floor only');
+  }
+  for(const s of rewardRooms){
+   await wiki(s.routeId,s.region+' '+s.area,'items',s.name,s.id);
+   await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+   assert.ok((await lookup.innerText()).includes(s.name));
+   console.log(width,s.name,'source battle prerequisite room only, no pickup pin');
+  }
+  for(const s of unresolvedTrainerRooms){
+   await wiki(s.route,s.region+' '+s.area,'trainers',s.name);
+   await pin.waitFor();assert.match(await lookup.innerText(),/Battle stage, roster and current placement are unverified/);
+   assert.match(await lookup.innerText(),/Marked original-map reference/);assert.ok((await lookup.innerText()).includes(s.name));
+   await fit();console.log(width,s.name,'Wiki-only source marker; no battle stage or walking route inferred');
+  }
+  for(const s of wikiPairRooms){
+   await wiki(s.routeId,s.region+' '+s.area,'trainers',s.name);
+   await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Battle stage, roster and current placement are unverified/);
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+   console.log(width,s.name,'paired trainer room only; no arbitrary primary pin');
+  }
   if(width===390){
    referenceUnavailable=true;await page.goto(npc);await page.getByRole('heading',{name:/Oreburgh Gate · 1F/}).waitFor();assert.match(await lookup.innerText(),/Hiker.*west entrance.*No individual marker shown/s);assert.equal(await pin.count(),0);await fit();referenceUnavailable=false;
    duplicate=true;await page.goto(npc);await page.getByRole('heading',{name:/Oreburgh Gate · 1F/}).waitFor();assert.equal(await pin.count(),0);await fit();duplicate=false;
