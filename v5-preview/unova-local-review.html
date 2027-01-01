@@ -422,6 +422,41 @@ async function loadGuideTargets(region,area,signal){
     const rockPrior=card.guideObjectiveDescriptor(rock,JSON.stringify([rock.routeId,'exits','kanto-rock-tunnel-cross'])),tunnelExit=card.guideObjectiveDescriptor(tunnel,JSON.stringify([tunnel.routeId,'exits','handoff:kanto:route-8']));if(rockPrior&&tunnelExit)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:underground-route-7-8',section:'3_26'},prior:null,hasPrior:false,rockPrior,tunnelExit,kantoRoute8West:true};
    }}catch{/* Exact original chained references unavailable. */}
   }
+  // The marked 7F panel gives an original 11F landing reference. Separate
+  // the guarding trainer, Card Key lock and moving Giovanni event.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Silph Co.'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:silph-co'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:silph-co:11f-boss-giovanni'])&&q.get('fromGoal')===JSON.stringify([ref.routeId,'exits','silph-boardroom-panel'])&&q.get('hasPrior')==='1'&&q.get('storyScene')==='silph-giovanni-approach'&&['region','area','guide','goal','fromGoal','hasPrior','storyScene'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))){
+   const target=card.guideObjectiveDescriptor(ref,goal),prior=card.guideObjectiveDescriptor(ref,q.get('fromGoal')),guard=card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers','npc:kanto:silph-co:11f-team-rocket-grunt-b']));
+   if(target?.section==='1_57'&&target.key==='object2'&&target.expected==='interaction'&&prior?.section==='1_53'&&prior.target==='1_57'&&prior.silphPassage===true&&guard?.section==='1_57'&&guard.key==='object5')return {goal:target,prior,guard,hasPrior:true,kantoSilphGiovanniApproach:true};
+   return null;
+  }
+  // A manually marked Gary victory permits a conditional reference from
+  // the original encounter triggers to the separate 11F panel.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Silph Co.'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:silph-co'&&goal===JSON.stringify([ref.routeId,'exits','silph-boardroom-panel'])&&q.get('fromGoal')===JSON.stringify([ref.routeId,'trainers','npc:kanto:silph-co:7f-rival-gary'])&&q.get('hasPrior')==='1'&&q.get('storyScene')==='silph-boardroom-departure'&&['region','area','guide','goal','fromGoal','hasPrior','storyScene'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))){
+   const target=card.guideObjectiveDescriptor(ref,goal),prior=card.guideObjectiveDescriptor(ref,q.get('fromGoal'));
+   if(target?.section==='1_53'&&target.target==='1_57'&&target.silphPassage===true&&prior?.section==='1_53'&&prior.key==='object0'&&prior.expected==='interaction')return {goal:target,prior,hasPrior:true,kantoSilphBoardroomDeparture:true};
+   return null;
+  }
+  // The marked 3F panel action provides a conditional 7F entry reference.
+  // The rival is a moving story scene: approach its original trigger tiles.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Silph Co.'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:silph-co'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:silph-co:7f-rival-gary'])&&q.get('fromGoal')===JSON.stringify([ref.routeId,'exits','silph-rival-panel'])&&q.get('hasPrior')==='1'&&q.get('storyScene')==='silph-gary-approach'&&['region','area','guide','goal','fromGoal','hasPrior','storyScene'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))){
+   const target=card.guideObjectiveDescriptor(ref,goal),prior=card.guideObjectiveDescriptor(ref,q.get('fromGoal'));
+   if(target?.section==='1_53'&&target.key==='object0'&&target.expected==='interaction'&&prior?.section==='1_49'&&prior.target==='1_53'&&prior.silphPassage===true)return {goal:target,prior,hasPrior:true,kantoSilphGaryApproach:true};
+   return null;
+  }
+  // The previous action explicitly includes returning to 5F and using the
+  // elevator to 3F. Keep the original 3F landing, not the prior 9F panel.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Silph Co.'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:silph-co'&&goal===JSON.stringify([ref.routeId,'exits','silph-rival-panel'])&&q.get('fromGoal')===JSON.stringify([ref.routeId,'exits','silph-card-return-panel'])&&q.get('hasPrior')==='1'&&q.get('storyScene')==='silph-rival-approach'&&['region','area','guide','goal','fromGoal','hasPrior','storyScene'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))){
+   const target=card.guideObjectiveDescriptor(ref,goal),prior=card.guideObjectiveDescriptor(ref,q.get('fromGoal')),guard=card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers','npc:kanto:silph-co:3f-team-rocket-grunt-a']));
+   if(target?.section==='1_49'&&target.target==='1_53'&&target.silphPassage===true&&prior?.section==='1_55'&&prior.target==='1_51'&&prior.silphPassage===true&&guard?.section==='1_49'&&guard.key==='object0')return {goal:target,prior,hasPrior:true,guard,kantoSilphRivalApproach:true};
+   return null;
+  }
+  // The Card Key and outbound panel were explicitly marked. Start at
+  // the original 9F panel; preview the return and elevator separately.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Silph Co.'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:silph-co'&&goal===JSON.stringify([ref.routeId,'exits','silph-card-return-panel'])&&q.get('fromGoal')===JSON.stringify([ref.routeId,'exits','silph-card-exit-panel'])&&q.get('hasPrior')==='1'&&q.get('storyScene')==='silph-return-lift'&&['region','area','guide','goal','fromGoal','hasPrior','storyScene'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))){
+   const target=card.guideObjectiveDescriptor(ref,goal),prior=card.guideObjectiveDescriptor(ref,q.get('fromGoal'));
+   if(target?.section==='1_55'&&target.target==='1_51'&&target.silphPassage===true&&prior?.section==='1_51'&&prior.target==='1_55'&&prior.silphPassage===true)return {goal:target,prior,hasPrior:true,kantoSilphReturnLift:true};
+   return null;
+  }
   // Keep the player's selected Silph entrance; do not jump directly
   // to 5F or treat the scripted elevator selection as a walking edge.
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Silph Co.'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:silph-co'&&goal===JSON.stringify([ref.routeId,'exits','silph-card-panel-out'])&&q.get('arrivalFrom')==='Saffron City'&&q.get('arrivalGoal')===JSON.stringify(['kanto:saffron-city','exits','handoff:kanto:silph-co'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='saffron-silph'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['hasPrior','fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
@@ -777,8 +812,23 @@ async function openSelectiveRegion(name,target=null){
    const sceneContinued=goal.sharedTrigger===true&&previous?.kind==='rooms'&&previous.id===goal.id&&previous.routeId===goal.routeId&&previous.section===goal.section;
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
-  else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release&&!guideTargets.kantoSilphLobbyLift)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoSilphLobbyLift){
+  else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release&&!guideTargets.kantoSilphLobbyLift&&!guideTargets.kantoSilphReturnLift&&!guideTargets.kantoSilphRivalApproach&&!guideTargets.kantoSilphBoardroomDeparture)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+  if(guideTargets?.kantoSilphGiovanniApproach){
+   const route=await viewer.planKantoSilphGiovanniApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoSilphBoardroomDeparture){
+   const route=await viewer.planKantoSilphBoardroomDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoSilphGaryApproach){
+   const route=await viewer.planKantoSilphGaryApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoSilphRivalApproach){
+   const route=await viewer.planKantoSilphRivalApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoSilphReturnLift){
+   const route=await viewer.planKantoSilphReturnLift({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoSilphLobbyLift){
    const route=await viewer.planKantoSilphLobbyLift({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    guideTargets=route?{...guideTargets,portalJourney:route}:null;
   }else if(guideTargets?.kantoSaffronSilphArrival){
