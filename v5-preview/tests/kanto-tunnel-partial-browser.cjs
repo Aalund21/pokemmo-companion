@@ -17,6 +17,11 @@ function fixture(blocked=false){
  for(let i=0;i<3;i++)f.sections['10_7'].markers.push(portal('w'+i,11+i,i===1?18:19,'3_6',[30,11]));
  f.sections['10_7'].markers.push(L.regionalMarkerAnnotation('BPRE','10_7',L.regionalActorRecords.find(r=>r.section==='10_7'&&r.giftIds?.includes('tea'))));
  f.sections['10_14'].markers.push(L.regionalMarkerAnnotation('BPRE','10_14',{...L.regionalActorRecords.find(r=>r.section==='10_14'&&r.trainerId==='npc:kanto:rocket-game-corner:team-rocket-grunt-1'),trainerId:357}));
+ f.sections['10_14'].markers.push(L.regionalMarkerAnnotation('BPRE','10_14',L.regionalActorRecords.find(r=>r.section==='10_14'&&r.npcId==='interaction:kanto:celadon-city:game-corner-poster')));
+ for(const [id,w,h,n] of [['1_42',28,34,1],['1_43',32,22,2],['1_44',22,27,3],['1_45',24,26,4]]){f.directory.names[id]='Rocket Hideout · B'+n+'F';f.sections[id]=room(w,h)}
+ f.directory.groups['Rocket Hideout']=['1_42','1_43','1_44','1_45'];
+ for(const [from,k,x,z,to,b,u,v] of [['10_14','w3',15,2,'1_42','w0',12,2],['1_42','w1',17,2,'1_43','w1',28,2],['1_43','w0',21,2,'1_44','w0',18,2],['1_44','w1',15,18,'1_45','w0',11,15]]){f.sections[from].markers.push(portal(k,x,z,to,[u,v]));f.sections[to].markers.push(portal(b,u,v,from,[x,z]))}
+
  f.sections['3_26'].markers.push(portal('w0',13,4,'1_35',[6,8]));f.sections['1_35'].markers.push(portal('w1',6,8,'3_26',[13,4]));
  for(const [from,to,l,r] of [['1_35','1_34',['w3',7,4],['w0',76,3]],['1_34','1_33',['w1',3,4],['w3',7,4]],['1_33','3_25',['w1',6,8],['w0',7,14]]]){f.sections[from].markers.push(portal(...l,to,r.slice(1)));f.sections[to].markers.push(portal(...r,from,l.slice(1)));}
  if(blocked)delete f.sections['1_34'].walkGrid;
@@ -164,6 +169,24 @@ try{for(const width of [390,1280]){
   await page.locator('[data-playthrough-open-area="kanto:rocket-game-corner"]').click();
   console.log('Game Corner checkpoint',await frame.getAttribute('src'));
   await m.getByText(/Original approach shown; face north/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-navigation-arrival]').count(),1);a.equal(await pin(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();
+  await page.getByText(/Next: Reveal Rocket Hideout stairs/).waitFor();
+  const posterQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(posterQuery.get('originArea'),'Rocket Game Corner');a.equal(posterQuery.get('hasPrior'),'1');
+  await m.getByText(/After the guard leaves, interact with the poster. Original one-tile approach shown/).waitFor();
+  a.equal(await path(m).count(),1);a.equal(await pin(m).count(),1);
+  await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Lift Key/).waitFor();const hideoutQuery=new URL(await frame.getAttribute('src'),origin).searchParams;
+  await m.getByText(/After revealing the stairs, go down to Rocket Hideout B1F. Original staircase approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Rocket Hideout · B1F',exact:true}).click();await m.getByText(/Take the marked stairs down to Rocket Hideout · B2F. Original staircase approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Rocket Hideout · B2F',exact:true}).click();await m.getByText(/Take the marked stairs down to Rocket Hideout · B3F. Original staircase approach shown/).waitFor();a.equal(await path(m).count(),1);
+  await m.getByRole('button',{name:'Open Rocket Hideout · B3F',exact:true}).click();await m.getByText(/Follow the documented spinner puzzle to the marked B4F staircase/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);
+  await m.getByRole('button',{name:'Open Rocket Hideout · B4F',exact:true}).click();await m.getByText(/The original key ball appears on B4F after the battle; published PokeMMO floor references differ/).waitFor();a.equal(await m.locator('select:has(option[value="1_45"]):visible').inputValue(),'1_45');a.equal(await path(m).count(),0);
+  f=fixture(false);f.sections['1_44'].markers.find(m=>m.key==='w1').arrival[0]=10;
+  const partialHideoutURL=new URL('/unova-local-review.html',origin);partialHideoutURL.search=hideoutQuery;
+  await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,partialHideoutURL.href);const partialHideout=page.frameLocator('iframe');
+  await partialHideout.getByText(/After revealing the stairs, go down to Rocket Hideout B1F. Original staircase approach shown/).waitFor();a.equal(await path(partialHideout).count(),1);
+  await partialHideout.getByRole('button',{name:'Open Rocket Hideout · B1F',exact:true}).click();await partialHideout.getByText(/Take the marked stairs down to Rocket Hideout · B2F. Original staircase approach shown/).waitFor();
+  await partialHideout.getByRole('button',{name:'Open Rocket Hideout · B2F',exact:true}).click();await partialHideout.getByText(/Take the marked stairs down to Rocket Hideout · B3F. Original staircase approach shown/).waitFor();
+  await partialHideout.getByRole('button',{name:'Open Rocket Hideout · B3F',exact:true}).click();await partialHideout.getByText(/The next exact original staircase is unavailable/).waitFor();a.equal(await path(partialHideout).count(),0);a.equal(await pin(partialHideout).count(),0);a.equal(await partialHideout.locator('[data-guide-hideout-prefix-end]').count(),1);
   // Checkpoint is not a certified route through the gate. Missing exterior
   // terrain preserves the next reviewed door, not a false walking line.
   f=fixture(false);delete f.sections['1_4'].walkGrid;const shipURL=new URL('/unova-local-review.html',origin);shipURL.search=shipQuery;
