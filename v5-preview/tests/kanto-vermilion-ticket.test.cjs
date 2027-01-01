@@ -514,3 +514,107 @@ test('Fuchsia arrival hint maintains all selected coastal handoffs and exact lat
  const via14=C.guideMapRoute14WestArrivalHint(run,r13,r14,routes,[mark],first,k(r13,r14),450),via15=C.guideMapRoute15WestArrivalHint(run,r14,r15,routes,[mark],via14,k(r14,r15),500),hint=C.guideMapFuchsiaArrivalHint(run,r15,city,routes,[mark],via15,k(r15,city),550);a.ok(hint?.fuchsiaArrival);a.deepEqual(C.guideMapArrivalReference(run,city,routes,[mark],hint,570),{fromArea:'Route 15',key:k(r15,city),navigationOnly:true,fuchsiaArrival:true});
  a.equal(C.guideMapFuchsiaArrivalHint(run,r15,city,routes,[mark],null,k(r15,city),550),null);a.equal(C.guideMapFuchsiaArrivalHint(run,r15,city,routes,[],via15,k(r15,city),550),null);a.equal(C.guideMapArrivalReference(run,city,routes,[mark,{...mark,objective:'other',at:560}],hint,570),null);
 });
+
+test('Safari departure query requires a latest exact manual Koga victory and unchanged fee-gated handoff',()=>{
+ const city=R.routes.get('kanto:fuchsia-city'),dest=R.routes.get('kanto:safari-zone'),run=C.newRun({name:'Synthetic',id:'fee',mode:'story',at:100}),key=JSON.stringify([city.id,'trainers','npc:kanto:fuchsia-city:gym-leader-koga']),target={handoff:dest,advisoryHandoff:true},mark={runId:run.id,areaId:city.id,objective:key,kind:'trainer-victory',source:'manual-reviewed-observation',evidence:'Synthetic victory',at:200},done=new Set([key]);
+ const query=C.guideKantoSafariDeparture(run,city,target,[mark],done,300);
+ a.deepEqual(query,{goal:JSON.stringify([city.id,'exits','handoff:'+dest.id]),prior:key});
+ a.equal(C.guideKantoSafariDeparture(run,city,target,[],done,300),null);
+ a.equal(C.guideKantoSafariDeparture(run,city,target,[mark,{...mark,at:250,objective:'other'}],done,300),null);
+ a.equal(C.guideKantoSafariDeparture(run,city,target,[mark,{...mark,at:250}],done,300),null);
+ a.equal(C.guideKantoSafariDeparture(run,city,target,[{...mark,source:'imported'}],done,300),null);
+ a.equal(C.guideKantoSafariDeparture(run,city,{...target,advisoryHandoff:false},[mark],done,300),null);
+ a.equal(C.guideKantoSafariDeparture(run,city,target,[mark],new Set(),300),null);
+});
+test('Safari approach starts at the original gym exit, crosses street and stops before fee trigger',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_7':'Fuchsia City','11_3':'Fuchsia City · Gym','11_0':'Fuchsia City · Safari Zone entrance','1_63':'Safari Zone · Center'});f.directory.groups['Fuchsia City']=['3_7','11_3','11_0'];f.directory.groups['Safari Zone']=['1_63'];
+ const gym=f.sections['11_3']=room(15,23,[0,1,2].map(i=>portal('w'+i,6+i,21,'3_7',[9,32])));gym.markers.push(L.regionalMarkerAnnotation('BPRE','11_3',L.regionalActorRecords.find(r=>r.section==='11_3'&&r.trainerId==='npc:kanto:fuchsia-city:gym-leader-koga')));
+ f.sections['3_7']=room(48,40,[portal('w4',9,32,'11_3',[7,21]),portal('w0',24,5,'11_0',[4,7])]);
+ const gate=f.sections['11_0']=room(9,9,[portal('w0',4,1,'1_63',[26,30]),portal('w1',5,7,'3_7',[24,5]),portal('w2',4,7,'3_7',[24,5]),portal('w3',3,7,'3_7',[24,5])]);
+ const ref=R.read('Fuchsia City','Kanto'),prior=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers','npc:kanto:fuchsia-city:gym-leader-koga']));
+ f.targets={prior,hasPrior:true,kantoSafariDeparture:true,goal:{region:'Kanto',area:'Fuchsia City',routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:safari-zone',section:'3_7'}};
+ const plan=await V.planKantoSafariDeparture({...f,matcher:Q.guideObjectiveMarker});
+ a.deepEqual(plan.rooms.map(x=>[x.section,x.walkSupported]),[['11_3',false],['3_7',true],['11_0',false]]);
+ a.equal(plan.to,'11_0');a.equal(plan.rooms.at(-1).exit,undefined);
+ a.deepEqual(V.kantoSafariFeeProof(gate,f.directory),{x:4,z:3});const walk=V.kantoSafariFeeWalk(gate,gate.markers[2],f.directory);a.ok(walk?.length>1);a.deepEqual(walk.at(-1),[4.5,4.5]);a.ok(walk.every(p=>p[1]>=4.5));
+ const grid=Buffer.from(gate.walkGrid,'base64');grid[4*9+4]=0;gate.walkGrid=grid.toString('base64');a.equal(V.kantoSafariFeeWalk(gate,gate.markers[2],f.directory),null);
+ gate.markers[2].arrival[0]=1;const partial=await V.planKantoSafariDeparture({...f,matcher:Q.guideObjectiveMarker});a.equal(partial.to,'3_7');a.equal(partial.rooms[1].exit,undefined);
+ a.equal(await V.planKantoSafariDeparture({...f,targets:{...f.targets,prior:null},matcher:Q.guideObjectiveMarker}),null);
+});
+
+test('selected Safari map reference is scoped to a recent Koga victory and not an admission record',()=>{
+ const city=R.routes.get('kanto:fuchsia-city'),dest=R.routes.get('kanto:safari-zone'),run=C.newRun({name:'Synthetic',id:'safari',mode:'story',at:100}),key=JSON.stringify([city.id,'exits','handoff:'+dest.id]),mark={runId:run.id,areaId:city.id,objective:JSON.stringify([city.id,'trainers','npc:kanto:fuchsia-city:gym-leader-koga']),kind:'trainer-victory',source:'manual-reviewed-observation',evidence:'Synthetic victory',at:200};
+ const hint=C.guideMapSafariArrivalHint(run,city,dest,[mark],key,300);a.ok(hint?.safariArrival);a.equal(hint.navigationOnly,true);
+ a.deepEqual(C.guideMapArrivalReference(run,dest,[city,dest],[mark],hint,350),{fromArea:'Fuchsia City',key,navigationOnly:true,safariArrival:true});
+ a.equal(C.guideMapSafariArrivalHint(run,city,dest,[mark],null,300),null);
+ a.equal(C.guideMapSafariArrivalHint(run,city,dest,[],key,300),null);
+ a.equal(C.guideMapArrivalReference(run,dest,[city,dest],[mark,{...mark,areaId:dest.id,at:325}],hint,350),null);
+});
+test('Safari Gold Teeth approach follows original Center East North West doors without admission or Surf shortcut',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'11_0':'Fuchsia City · Safari Zone entrance','1_63':'Safari Zone · Center','1_64':'Safari Zone · East','1_65':'Safari Zone · North','1_66':'Safari Zone · West'});f.directory.groups['Fuchsia City']=['11_0'];f.directory.groups['Safari Zone']=['1_63','1_64','1_65','1_66'];
+ f.sections['11_0']=room(9,9,[portal('w0',4,1,'1_63',[26,30])]);const center=f.sections['1_63']=room(52,36,[portal('w1',26,30,'11_0',[4,1])]),east=f.sections['1_64']=room(48,36),north=f.sections['1_65']=room(56,40),west=f.sections['1_66']=room(48,36);
+ for(let i=0;i<3;i++){
+  center.markers.push(portal('w'+(9+i),43,15+i,'1_64',[8,26+i]));east.markers.push(portal('w'+(3+i),8,26+i,'1_63',[43,15+i]));
+  east.markers.push(portal('w'+i,8,9+i,'1_65',[48,31+i]));north.markers.push(portal('w'+(6+i),48,31+i,'1_64',[8,9+i]));
+  north.markers.push(portal('w'+i,10+i,34,'1_66',[30+i,5]));west.markers.push(portal('w'+i,30+i,5,'1_65',[10+i,34]));
+ }
+ west.markers.push(L.regionalMarkerAnnotation('BPRE','1_66',{...L.regionalRecords.find(r=>r.section==='1_66'&&r.key==='object0'),nativeItemName:'Gold Teeth'}));
+ const ref=R.read('Safari Zone','Kanto'),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','gold-teeth-10']));f.targets={goal,prior:null,hasPrior:false,kantoSafariGoldTeeth:true};
+ const plan=await V.planKantoSafariGoldTeeth({...f,itemMatcher:Q.guideObjectiveMarker});a.deepEqual(plan.rooms.map(x=>x.section),['1_63','1_64','1_65','1_66']);a.ok(plan.rooms.slice(0,3).every(x=>x.walkSupported));a.ok(V.kantoSafariGoldMarker(west,goal,Q.guideObjectiveMarker));
+ east.markers.filter(m=>m.target==='1_65').forEach(m=>m.arrival[0]=47);
+ const partial=await V.planKantoSafariGoldTeeth({...f,itemMatcher:Q.guideObjectiveMarker});a.equal(partial.to,'1_64');a.equal(partial.rooms.at(-1).exit,undefined);
+ a.equal(await V.planKantoSafariGoldTeeth({...f,targets:{...f.targets,hasPrior:true},itemMatcher:Q.guideObjectiveMarker}),null);
+});
+
+test('manual Gold Teeth to Surf, then Safari walking return retains exact original house and reversed sector sequence',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_7':'Fuchsia City','11_0':'Fuchsia City · Safari Zone entrance','1_63':'Safari Zone · Center','1_64':'Safari Zone · East','1_65':'Safari Zone · North','1_66':'Safari Zone · West','1_71':'Safari Zone · Secret House'});f.directory.groups['Fuchsia City']=['3_7','11_0'];f.directory.groups['Safari Zone']=['1_63','1_64','1_65','1_66','1_71'];
+ f.sections['3_7']=room(48,40,[portal('w0',24,5,'11_0',[4,7])]);const gate=f.sections['11_0']=room(9,9,[portal('w0',4,1,'1_63',[26,30]),portal('w1',5,7,'3_7',[24,5]),portal('w2',4,7,'3_7',[24,5]),portal('w3',3,7,'3_7',[24,5])]);
+ const center=f.sections['1_63']=room(52,36,[portal('w1',26,30,'11_0',[4,1])]),east=f.sections['1_64']=room(48,36),north=f.sections['1_65']=room(56,40),west=f.sections['1_66']=room(48,36,[portal('w9',12,7,'1_71',[4,9])]),house=f.sections['1_71']=room(12,11,[0,1,2].map(i=>portal('w'+i,3+i,9,'1_66',[12,7])));
+ west.markers.push(L.regionalMarkerAnnotation('BPRE','1_66',{...L.regionalRecords.find(r=>r.section==='1_66'&&r.key==='object0'),nativeItemName:'Gold Teeth'}));
+ house.markers.push(L.regionalMarkerAnnotation('BPRE','1_71',{...L.regionalActorRecords.find(r=>r.section==='1_71'&&r.key==='object0'),movement:8}));
+ for(let i=0;i<3;i++){
+  center.markers.push(portal('w'+(9+i),43,15+i,'1_64',[8,26+i]));east.markers.push(portal('w'+(3+i),8,26+i,'1_63',[43,15+i]));
+  east.markers.push(portal('w'+i,8,9+i,'1_65',[48,31+i]));north.markers.push(portal('w'+(6+i),48,31+i,'1_64',[8,9+i]));
+  north.markers.push(portal('w'+i,10+i,34,'1_66',[30+i,5]));west.markers.push(portal('w'+i,30+i,5,'1_65',[10+i,34]));
+ }
+ const ref=R.read('Safari Zone','Kanto'),key=id=>JSON.stringify([ref.routeId,'items',id]),gold=Q.guideObjectiveDescriptor(ref,key('gold-teeth-10')),surf=Q.guideObjectiveDescriptor(ref,key('hm-surf-12'));
+ const journey=await V.planGuidePortalConnection({...f,targets:{goal:surf,prior:gold,hasPrior:true},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,areaResolver:Q.regionalAreaName});a.ok(journey.sourceLeg&&journey.destinationLeg);a.equal(journey.door.key,'w9');
+ f.targets={prior:surf,hasPrior:true,kantoSafariReturn:true,goal:{region:'Kanto',area:'Safari Zone',routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:fuchsia-city',section:'1_63'}};
+ const plan=await V.planKantoSafariReturn({...f,itemMatcher:Q.guideObjectiveMarker});a.deepEqual(plan.rooms.map(x=>x.section),['1_71','1_66','1_65','1_64','1_63','11_0','3_7']);a.ok(plan.rooms.slice(1,5).every(x=>x.walkSupported));a.equal(plan.rooms[5].walkSupported,false);
+ gate.markers[0].conditional=true;const partial=await V.planKantoSafariReturn({...f,itemMatcher:Q.guideObjectiveMarker});a.equal(partial.to,'1_63');a.equal(partial.rooms.at(-1).exit,undefined);
+ a.equal(await V.planKantoSafariReturn({...f,targets:{...f.targets,prior:gold},itemMatcher:Q.guideObjectiveMarker}),null);
+});
+
+test('selected Safari return needs separate exact Gold Teeth and Surf receipts in the same run',()=>{
+ const city=R.routes.get('kanto:fuchsia-city'),source=R.routes.get('kanto:safari-zone'),run=C.newRun({name:'Synthetic',id:'warden',mode:'story',at:100}),key=JSON.stringify([source.id,'exits','handoff:'+city.id]),mark=id=>({runId:run.id,areaId:source.id,objective:JSON.stringify([source.id,'items',id]),kind:'item-collected',source:'manual-reviewed-observation',evidence:'Synthetic pickup',at:id==='gold-teeth-10'?200:250}),gold=mark('gold-teeth-10'),surf=mark('hm-surf-12');
+ const hint=C.guideMapSafariReturnHint(run,source,city,[gold,surf],key,300);a.ok(hint?.safariReturn);a.equal(hint.navigationOnly,true);
+ a.deepEqual(C.guideMapArrivalReference(run,city,[source,city],[gold,surf],hint,350),{fromArea:'Safari Zone',key,navigationOnly:true,safariReturn:true});
+ a.equal(C.guideMapSafariReturnHint(run,source,city,[surf],key,300),null);a.equal(C.guideMapSafariReturnHint(run,source,city,[gold,{...surf,at:200}],key,300),null);
+ a.equal(C.guideMapSafariReturnHint(run,source,city,[gold,surf],null,300),null);
+ a.equal(C.guideMapSafariReturnHint(run,source,city,[gold,{...surf,source:'imported'}],key,300),null);
+});
+test('Warden approach uses original Safari gate and verified house door, without claiming fixed facing or Strength receipt',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_7':'Fuchsia City','11_0':'Fuchsia City · Safari Zone entrance','11_7':'Fuchsia City · Warden’s house'});f.directory.groups['Fuchsia City']=['3_7','11_0','11_7'];
+ f.sections['3_7']=room(48,40,[portal('w0',24,5,'11_0',[4,7]),portal('w1',33,31,'11_7',[6,9])]);
+ f.sections['11_0']=room(9,9,[portal('w1',5,7,'3_7',[24,5]),portal('w2',4,7,'3_7',[24,5]),portal('w3',3,7,'3_7',[24,5])]);
+ const house=f.sections['11_7']=room(14,12,[portal('w0',5,10,'3_7',[33,31]),portal('w1',6,9,'3_7',[33,31]),portal('w2',7,10,'3_7',[33,31]),L.regionalMarkerAnnotation('BPRE','11_7',L.regionalActorRecords.find(r=>r.section==='11_7'&&r.key==='object0'))]);
+ const ref=R.read('Fuchsia City','Kanto'),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','strength']));f.targets={goal,prior:null,hasPrior:true,kantoSafariWarden:true};
+ const plan=await V.planKantoSafariWarden({...f,matcher:Q.guideObjectiveMarker});a.deepEqual(plan.rooms.map(x=>[x.section,x.walkSupported]),[['3_7',true],['11_7',false]]);a.ok(V.kantoSafariWardenMarker(house,goal,Q.guideObjectiveMarker));a.equal(plan.rooms[0].entry.key,'w0');a.equal(plan.rooms[0].exit.key,'w1');
+ house.markers[1].arrival[0]=32;a.equal(await V.planKantoSafariWarden({...f,matcher:Q.guideObjectiveMarker}),null);
+});
+
+test('Warden receipt departure uses exact house exit and compatible original east boundary',async()=>{
+ const f=fixture(),room=(w,h,markers=[])=>({bounds:[0,0,w,h],complete_terrain:true,walkGridUnit:1,walkGrid:Buffer.alloc(w*h,3).toString('base64'),cells:[{x:0,z:0,w,h}],markers});
+ Object.assign(f.directory.names,{'3_7':'Fuchsia City','11_7':'Fuchsia City · Warden’s house','3_33':'Route 15'});f.directory.groups['Fuchsia City']=['3_7','11_7'];f.directory.groups['Route 15']=['3_33'];
+ const town=f.sections['3_7']=room(48,40,[portal('w1',33,31,'11_7',[6,9])]),road=f.sections['3_33']=room(72,20);
+ const house=f.sections['11_7']=room(14,12,[portal('w0',5,10,'3_7',[33,31]),portal('w1',6,9,'3_7',[33,31]),portal('w2',7,10,'3_7',[33,31]),L.regionalMarkerAnnotation('BPRE','11_7',L.regionalActorRecords.find(r=>r.section==='11_7'&&r.key==='object0'))]);
+ const ref=R.read('Fuchsia City','Kanto'),prior=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'items','strength']));f.targets={prior,hasPrior:true,kantoWardenEastDeparture:true,goal:{region:'Kanto',area:'Fuchsia City',routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-15',section:'3_7'}};
+ const plan=await V.planKantoWardenEastDeparture({...f,matcher:Q.guideObjectiveMarker});a.deepEqual(plan.rooms.map(x=>[x.section,x.walkSupported]),[['11_7',false],['3_7',false]]);
+ const walk=V.kantoWardenEastWalk(town,town.markers[0],plan.candidates);a.ok(walk?.points.length>1);a.deepEqual(walk.points.at(-1),[47.5,walk.z+.5]);
+ const grid=Buffer.from(road.walkGrid,'base64');for(let z=0;z<20;z++)grid[z*72]=0;road.walkGrid=grid.toString('base64');const missing=await V.planKantoWardenEastDeparture({...f,matcher:Q.guideObjectiveMarker});a.deepEqual(missing.candidates,[]);a.equal(V.kantoWardenEastWalk(town,town.markers[0],missing.candidates),null);
+ house.markers[1].arrival[0]=32;a.equal(await V.planKantoWardenEastDeparture({...f,matcher:Q.guideObjectiveMarker}),null);
+});
