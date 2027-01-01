@@ -38,7 +38,7 @@ test('named NPC panel renders gift buttons and validates current-area identity b
 
 test('Kanto item-derived interaction leads are scoped to exact current source and item records',()=>{
  const before=JSON.stringify(routes),cards=routes.filter(r=>r.region==='Kanto').flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
- a.equal(cards.length,43);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),46);a.equal(cards.filter(n=>n.id==='interaction-derived:kanto:cerulean-city:water-side-gift').length,0);a.equal(cards.filter(n=>n.id==='interaction-derived:kanto:celadon-city:water-side-gift').length,1);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
+ a.equal(cards.length,52);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),55);a.equal(cards.filter(n=>n.id==='interaction-derived:kanto:cerulean-city:water-side-gift').length,0);a.equal(cards.filter(n=>n.id==='interaction-derived:kanto:celadon-city:water-side-gift').length,1);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
  const restored=routes.find(r=>r.id==='kanto:pallet-town'),oak=R.npcInteractionCards(restored).find(n=>n.name==='Professor Oak');a.equal(oak.linked.length,2);a.equal(oak.derived,false);a.ok(!R.npcInteractionCards(restored).some(n=>n.derived&&n.name==='Professor Oak'));
  const r={...restored,npcs:[]};a.equal(R.npcInteractionCards(r).find(n=>n.name==='Professor Oak').derived,true);
  a.equal(R.npcInteractionCards({...r,source:{...r.source,revision:'changed'}}).length,0);
@@ -52,7 +52,7 @@ test('alternative field paths remain alternatives rather than no field move list
 });
 
 test('four additional regional lead inventories resolve exact source-linked rewards without duplicate objectives',()=>{
- const before=JSON.stringify(routes),expected={"johto":[58,61,30],"hoenn":[71,91,27],"sinnoh":[56,65,31],"unova":[71,78,31]};
+ const before=JSON.stringify(routes),expected={"johto":[59,62,31],"hoenn":[76,96,28],"sinnoh":[59,68,33],"unova":[71,78,31]};
  for(const [region,counts] of Object.entries(expected)){
   const rr=routes.filter(r=>r.id.startsWith(region+':')),cards=rr.flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
   a.equal(cards.length,counts[0]);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),counts[1]);a.equal(rr.filter(r=>R.npcInteractionCards(r).some(n=>n.derived)).length,counts[2]);

@@ -1,6 +1,7 @@
 /* Route data validation and exact-name item acquisition index. */
 const V5RouteTools=(function routeTools(){
-const {regionalNpcItemLeads,historicalNpcLeadContext}=(typeof module!=='undefined'&&module.exports?require('./v5-route-npc-leads.js'):V5RouteNpcLeads)();
+const npcLeadFactory=typeof module!=='undefined'&&module.exports?require('./v5-route-npc-leads.js'):V5RouteNpcLeads;
+const {regionalNpcItemLeads,historicalNpcLeadContext}=npcLeadFactory(),sourceListedGiftNpcReferences=npcLeadFactory.sourceListedGiftNpcReferences;
 const {npcTradeIndex,npcServiceNoteIndex}=(typeof module!=='undefined'&&module.exports?require('./v5-route-npc-services.js'):V5RouteNpcServices)();
 const {npcRewardPrerequisiteIndex,pokemonRequestIndex,gymRewardIndex,dexRewardIndex,battleRewardIndex,gymRewardEvidence,conditionalRewardEvidence,rematchRewardEvidence,giftReviewEvidence}=(typeof module!=='undefined'&&module.exports?require('./v5-route-reward-evidence.js'):V5RouteRewardEvidence)();
 const norm=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -1253,7 +1254,7 @@ function npcServiceNotes(r){
 }
 function npcInteractionCards(route,checks={}){
  if(!route||typeof route.id!=='string')return [];
- const npcs=[...(Array.isArray(route.npcs)?route.npcs:[]),...derivedNpcInteractions(route)],items=Array.isArray(route.items)?route.items:[],trainers=Array.isArray(route.trainers)?route.trainers:[];
+ const npcs=[...(Array.isArray(route.npcs)?route.npcs:[]),...derivedNpcInteractions(route),...sourceListedGiftNpcReferences(route)],items=Array.isArray(route.items)?route.items:[],trainers=Array.isArray(route.trainers)?route.trainers:[];
  return npcs.filter(n=>n&&typeof n.id==='string'&&n.id&&typeof n.name==='string'&&n.name&&npcs.filter(x=>x?.id===n.id).length===1&&!items.some(x=>x?.id===n.id)&&!trainers.some(x=>x?.id===n.id)).map(n=>{
   const linked=[],unresolved=[];
   for(const id of new Set(Array.isArray(n.itemIds)?n.itemIds:[])){

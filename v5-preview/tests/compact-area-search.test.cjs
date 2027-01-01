@@ -278,7 +278,7 @@ test('all source-listed NPC reward and prerequisite links resolve only exact cur
    }
   }
  }
- a.deepEqual(totals,{npcLinks:456,exactNpcLinks:452,prerequisites:19,exactPrerequisites:19,rewardUses:19,exactRewardUses:19});
+ a.deepEqual(totals,{npcLinks:474,exactNpcLinks:470,prerequisites:19,exactPrerequisites:19,rewardUses:19,exactRewardUses:19});
  a.deepEqual(unresolved.sort(),[['hoenn:mauville-city','doll'],['kanto:pewter-city','museum-seismic'],['unova:route-15','max-elixir'],['unova:route-6','leaf-reward']].sort());
  const r=routes.find(r=>r.id==='sinnoh:oreburgh-gate'),i=r.items.find(i=>i.id==='rock-smash'),key=JSON.stringify([r.id,'items',i.id]);
  a.equal(resolveCompactCollectible(routes,key).record,i);
