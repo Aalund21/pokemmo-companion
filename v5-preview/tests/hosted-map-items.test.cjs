@@ -535,7 +535,7 @@ test('area-indexed actor links are identical to exact full-registry filtering, i
  const {regionalTradeReferences}=require('../beta-npc-references.cjs');
  const reference=(route,trades=[])=>{
   const result=Object.create(null),code=codes[route?.region];
-  const services=regionalServiceReferences(route),areaNpcs=[...(route?.npcs||[]),...services];
+  const services=regionalServiceReferences(route),areaNpcs=[...(route?.npcs||[]),...require('../v5-route-npc-leads.js').sourceListedGiftNpcReferences(route),...services];
   for(const r of regionalActorRecords){
    if(r.serviceKind&&!services.some(n=>n.id===r.npcId))continue;
    if(r.code!==code||r.area!==route.name||(r.trainerId&&(route.trainers||[]).filter(t=>t.id===r.trainerId).length!==1)||!r.giftIds.every(id=>{const rows=(route.items||[]).filter(i=>i.id===id);if(rows.length!==1||rows[0].identityUnknown||rows[0].stageUnresolved||rows[0].reportedUnavailable===true)return false;const item=rows[0];return item.kind==='gift'||r.storyReward===true&&route.id==='kanto:lavender-town'&&id==='poke-flute'&&item.kind==='reward'&&item.name==='Poké Flute'&&item.location==='Mr. Fuji after completing Pokémon Tower';}))continue;
@@ -1652,7 +1652,9 @@ test('reviewed alternate original pickup views retain one canonical objective wi
  assert.equal(count,23);
  // Two distinct same-section hidden pickups are not a scene variant.
  const route41=lookup('Route 41','Johto');
- assert.equal(M.guideObjectiveDescriptor(route41,JSON.stringify([route41.routeId,'items','dust-ne'])),null);
+ const dustKey=JSON.stringify([route41.routeId,'items','dust-ne']),dust=M.guideObjectiveDescriptor(route41,dustKey);
+ assert.equal(dust.kind,'rooms');assert.equal(dust.section,'95');assert.equal(dust.roomOnly,true);assert.equal(M.guideObjectiveMarker(dust,'95',[]),null);assert.equal(dust.variantRef,undefined);
+ assert.equal(M.guideObjectiveDescriptor({...route41,mapObjectiveItemLinks:route41.mapObjectiveItemLinks.filter(x=>x.key!=='b4')},dustKey),null);
 });
 
 test('four source-reviewed Unova NPC roles use exact native actors and no unrelated room inventory',()=>{
@@ -2028,10 +2030,10 @@ test('Unova gift and Plasma scene references retain their exact actors and no ex
  }
 });
 
-test('33 reviewed gift NPC aliases resolve existing markers without duplicate gifts or false walking evidence',()=>{
+test('36 reviewed gift NPC aliases resolve existing markers without duplicate gifts or false walking evidence',()=>{
  const fs=require('node:fs'),R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),bundle=fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const records=R.regionalActorRecords.filter(r=>r.giftNpcAliasId);
- assert.equal(records.length,33);assert.equal(new Set(records.map(r=>r.giftNpcAliasId)).size,33);
+ assert.equal(records.length,36);assert.equal(new Set(records.map(r=>r.giftNpcAliasId)).size,36);
  for(const r of records){
   const ref=lookup(r.area,regions[r.code]),key=r.section+':'+r.key,link=ref.mapInteractionLinks[key],goal=JSON.stringify([ref.routeId,'npcs',r.giftNpcAliasId]),m=R.regionalMarkerAnnotation(r.code,r.section,r);
   assert.equal(link.giftNpcAliasId,r.giftNpcAliasId);assert.equal(m.referenceGift,true);assert.equal(m.referenceNpc,undefined);

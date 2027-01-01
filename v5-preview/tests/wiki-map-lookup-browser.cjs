@@ -9,9 +9,11 @@ function marker(code,section,key){
 }
 function room(bounds,markers){const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h,image:'terrain'}],markers}}
 const hiker=marker('CPUE','258','o10'),curtis=marker('CPUE','258','o1');
-const pc={unit:32,names:{258:'Oreburgh Gate · 1F',259:'Oreburgh Gate · B1F'},groups:{'Oreburgh Gate':['258','259']}};
-const pg={unit:32,names:{96:'National Park',487:'National Park · section 487',124:'Victory Road · 1F',178:'Victory Road · 2F',179:'Victory Road · 3F'},groups:{'National Park':['96','487'],'Victory Road':['124','178','179']}};
-const sections={CPUE:{258:room([0,0,1,1],[hiker,curtis]),259:room([0,0,1,1],[])},IPKE:{96:room([2,1,3,2],[marker('IPKE','96','o1')]),487:room([2,1,3,2],[marker('IPKE','487','o1')]),179:room([0,0,1,1],[])}};
+const pc={unit:32,names:{258:'Oreburgh Gate · 1F',259:'Oreburgh Gate · B1F',350:'Route 206',209:'Mt. Coronet · 3F',293:'Iron Island · B2F left room'},groups:{'Oreburgh Gate':['258','259'],'Route 206':['350'],'Mt. Coronet':['209'],'Iron Island':['293']}};
+const pg={unit:32,names:{95:'Route 41',96:'National Park',487:'National Park · section 487',124:'Victory Road · 1F',178:'Victory Road · 2F',179:'Victory Road · 3F'},groups:{'Route 41':['95'],'National Park':['96','487'],'Victory Road':['124','178','179']}};
+const pk={unit:32,names:{'3_44':'Route 25'},groups:{'Route 25':['3_44']}};
+const ph={unit:1,names:{'26_13':'Safari Zone · Southeast'},groups:{'Safari Zone':['26_13']}};
+const sections={BPEE:{'26_13':room([0,0,1,1],[])},BPRE:{'3_44':room([0,0,1,1],[])},CPUE:{258:room([0,0,1,1],[hiker,curtis]),259:room([0,0,1,1],[]),350:room([0,0,1,1],[]),209:room([0,0,1,1],[]),293:{...room([0,0,1,1],[]),complete_terrain:false}},IPKE:{95:room([0,0,1,1],[marker('IPKE','95','b3'),marker('IPKE','95','b4')]),96:room([2,1,3,2],[marker('IPKE','96','o1')]),487:room([2,1,3,2],[marker('IPKE','487','o1')]),179:room([0,0,1,1],[])}};
 const mom=L.records.find(r=>r.area==='Nuvema Town'&&r.id==='xtransceiver'),actor={key:mom.key,type:mom.type,script:mom.script,x:6.5/32,y:5.5/32,sprite:147,sw:16,sh:16,...L.markerAnnotation(mom.area,mom.key,mom.type,{kind:mom.type,script:mom.script,sprite:mom.sprite,anchor:mom.anchor})};
 assert(Q.guideObjectiveMarker(Q.guideObjectiveDescriptor(refs('Nuvema Town','Unova'),JSON.stringify(['unova:nuvema-town','items','xtransceiver'])),'390',[actor]));
 const unova={version:'v122',release,areas:[{name:'Nuvema Town',views:[{label:'Outdoor',kind:'native',zone:389,matrix:'0',w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]},{label:'Section 390',kind:'native',zone:390,w:1,h:1,cells:[{x:0,y:0,id:1,size:1}],markers:[actor]},{label:'Player’s room · 2F',kind:'native',zone:391,w:1,h:1,cells:[{x:0,y:0,id:2,size:1}],markers:[]}]}],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:'Nuvema Town'}],labels:[{name:'Nuvema Town',x:5.5,y:5.5}],access:[]}]};
@@ -23,8 +25,8 @@ async function check(browser,origin,password,width){
   if(u.pathname==='/api/unova-map/v122/npc-references')return r.fulfill({json:refs(u.searchParams.get('area'),'Unova')});
   if(u.pathname==='/api/incremental-map/v1/release')return r.fulfill({json:{schema:1,release,regions:['CPUE','IPKE','BPRE','BPEE']}});
   const code=u.pathname.match(/^\/api\/incremental-map\/v1\/current\/([A-Z]+)$/)?.[1];
-  if(code&&['CPUE','IPKE'].includes(code))return unavailable?r.fulfill({status:503,body:'fixture unavailable'}):r.fulfill({json:{schema:1,release,region:code,payload:code==='CPUE'?(wrong?{...pc,names:{258:'Other Area · 1F',259:'Oreburgh Gate · B1F'},groups:{'Other Area':['258'],'Oreburgh Gate':['259']}}:pc):pg}});
-  const m=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/([A-Z]+)\/sections\/([0-9]+)$/);
+  if(code&&['CPUE','IPKE','BPRE','BPEE'].includes(code))return unavailable?r.fulfill({status:503,body:'fixture unavailable'}):r.fulfill({json:{schema:1,release,region:code,payload:code==='CPUE'?(wrong?{...pc,names:{258:'Other Area · 1F',259:'Oreburgh Gate · B1F'},groups:{'Other Area':['258'],'Oreburgh Gate':['259']}}:pc):code==='IPKE'?pg:code==='BPEE'?ph:pk}});
+  const m=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/([A-Z]+)\/sections\/([0-9_]+)$/);
   if(m&&sections[m[1]]?.[m[2]]){
    let s=sections[m[1]][m[2]];if(duplicate&&m[1]==='CPUE'&&m[2]==='258')s={...s,markers:[...s.markers,hiker]};
    return r.fulfill({json:{schema:1,region:m[1],release,sectionId:m[2],payload:{region:m[1],sectionId:m[2],section:s,images:{terrain:image},sprites:{}}}});
@@ -37,14 +39,14 @@ async function check(browser,origin,password,width){
  });
  const lookup=page.locator('[data-wiki-map-lookup]'),pin=page.locator('[data-wiki-location-pin]'),line=page.locator('[data-guide-reference-path],#guideReferenceCorridor');
  async function fit(){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');assert.equal(await line.count(),0,'lookup must never present a walking route');}
- async function wiki(areaId,searchText,kind,query){
+ async function wiki(areaId,searchText,kind,query,exactId){
   await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>v5ReadState.status==='ready');await page.evaluate(()=>go('Adventure','Companion wiki'));
   await page.getByRole('button',{name:'Find an area',exact:true}).click();const root=page.locator('[data-area-browser]');
   await root.locator('#ab-search').fill(searchText);await root.locator('[data-ab-action=open][data-ab-value="'+areaId+'"]').click();
   if(kind==='items'){await root.getByRole('button',{name:'Items & gifts',exact:true}).click();await root.getByRole('searchbox',{name:'Find item or gift'}).fill(query);}
   else if(kind==='npcs'){await root.getByRole('button',{name:'NPCs',exact:true}).click();await root.getByRole('searchbox',{name:'Find NPC or service'}).fill(query);await root.locator('[data-ab-npc] summary').click();}
   else{await root.getByRole('button',{name:'Trainers',exact:true}).click();await root.getByRole('searchbox',{name:'Find trainer'}).fill(query);await root.locator('[data-ab-trainer-results] [data-ab-action=trainer]').click();}
-  const a=root.getByRole('link',{name:'Find on map',exact:true});assert.equal(await a.count(),1);
+  const a=(exactId?root.locator('[data-ab-item-row="'+exactId+'"]'):root).getByRole('link',{name:'Find on map',exact:true});assert.equal(await a.count(),1);
   assert.ok(await a.evaluate(el=>{el.scrollIntoView({block:'center'});const b=el.getBoundingClientRect();const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return (hit===el||el.contains(hit))&&b.height>=44;}),'tappable map lookup');
   const href=new URL(await a.getAttribute('href'),origin);assert.equal(href.searchParams.get('locate'),'1');
   await a.click();await page.waitForURL(/locate=1/);return href.href;
@@ -58,6 +60,21 @@ async function check(browser,origin,password,width){
   const npc=await wiki('sinnoh:oreburgh-gate','Sinnoh Oreburgh Gate','npcs','Hiker');await pin.waitFor();assert.equal(await pin.getAttribute('cx'),'7.5');assert.match(await lookup.innerText(),/Hiker.*Marked original-map reference/s);await fit();
   await wiki('unova:nuvema-town','Unova Nuvema Town','npcs','Looker');await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});await page.waitForFunction(()=>document.querySelector('[data-wiki-map-lookup]')?.textContent.includes('Original reference room only'));assert.match(await lookup.innerText(),/Looker.*Original reference room only/s);assert.equal(await pin.count(),0);await fit();
   console.log(width,'NPC card opens exact gift giver and automatic dialogue room');
+  await wiki('kanto:route-25','Kanto Route 25','items','S.S. Ticket');
+  assert.equal(new URL(page.url()).searchParams.get('area'),'Route 25');
+  await page.waitForFunction(()=>document.querySelector('[data-wiki-map-lookup]')?.textContent.includes('Help Bill restore his normal form in Sea Cottage'));
+  assert.match(await lookup.innerText(),/S\.S\. Ticket.*Help Bill restore his normal form in Sea Cottage.*No individual marker shown/s);
+  assert.equal(await pin.count(),0);await fit();console.log(width,'Story reward retains exact source location without a fake pickup pin');
+  for(const [area,search,item,id] of [['sinnoh:route-206','Sinnoh Route 206','PP Up','pp'],['sinnoh:mt-coronet','Sinnoh Mt. Coronet','Super Repel','3f-super-repel-1'],['hoenn:safari-zone','Hoenn Safari Zone','Nugget','nugget-hidden'],['johto:route-41','Johto Route 41','Stardust','dust-ne']]){
+   // Filter by canonical full item name or unique source location to avoid same-name pickups.
+   const query=area==='sinnoh:mt-coronet'?'NW rock':area==='hoenn:safari-zone'?'Near hidden PP Up':item;
+   await wiki(area,search,'items',query,id);
+   await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+   console.log(width,item,'reviewed room only, no false pickup pin');
+  }
+
+
   if(width===390){
    referenceUnavailable=true;await page.goto(npc);await page.getByRole('heading',{name:/Oreburgh Gate · 1F/}).waitFor();assert.match(await lookup.innerText(),/Hiker.*west entrance.*No individual marker shown/s);assert.equal(await pin.count(),0);await fit();referenceUnavailable=false;
    duplicate=true;await page.goto(npc);await page.getByRole('heading',{name:/Oreburgh Gate · 1F/}).waitFor();assert.equal(await pin.count(),0);await fit();duplicate=false;

@@ -315,13 +315,13 @@ function wikiMapRecord(ref,raw,region,area){
  const chamber=region==='Unova'&&area==='Guidance Chamber'&&ref.requestedArea===area&&(ref.area||ref.name)==='Mistralton Cave'&&goal[0]==='unova:mistralton-cave'&&goal[1]==='items';
  if(!chamber&&(ref.area||ref.name)!==area)return null;
  if(ref.requestedArea&&ref.requestedArea!==area)return null;
- const rows=goal[1]==='trainers'?ref.trainers:goal[1]==='npcs'?ref.npcs:(Array.isArray(ref.items)?ref.items:[...(ref.collectibles||[]),...(ref.gifts||[])]);
+ const rows=goal[1]==='trainers'?ref.trainers:goal[1]==='npcs'?ref.npcs:(Array.isArray(ref.items)?ref.items:[...(ref.collectibles||[]),...(ref.gifts||[]),...(ref.rewards||[])]);
  const hits=Array.isArray(rows)?rows.filter(x=>x?.id===goal[2]):[];
  if(hits.length!==1||typeof hits[0].name!=='string')return null;
  const r=hits[0];
  if(chamber&&!guidanceChamberRow(r,goal[2]))return null;
  if(goal[1]==='items'&&(r.identityUnknown||r.reportedUnavailable===true||r.stageUnresolved||r.derived===true||!r.name.trim()||[...(ref.trainers||[]),...(ref.npcs||[])].some(x=>x?.id===goal[2])))return null;
- if(goal[1]==='npcs'&&(r.derived===true||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable===true||!r.name.trim()||typeof r.source!=='string'||!r.source.startsWith('https://')||[...(ref.items||[]),...(ref.collectibles||[]),...(ref.gifts||[]),...(ref.trainers||[])].some(x=>x?.id===goal[2])))return null;
+ if(goal[1]==='npcs'&&(r.derived===true||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable===true||!r.name.trim()||typeof r.source!=='string'||!r.source.startsWith('https://')||[...(ref.items||[]),...(ref.collectibles||[]),...(ref.gifts||[]),...(ref.rewards||[]),...(ref.trainers||[])].some(x=>x?.id===goal[2])))return null;
  return {name:r.name,floor:typeof r.floor==='string'?r.floor:'',location:typeof r.location==='string'?r.location:''};
 }
 function wikiMapDescriptor(ref,raw,region,area){
@@ -337,7 +337,7 @@ function wikiMapDescriptor(ref,raw,region,area){
 const regionalGroupedTrainerRooms=Object.freeze({"kanto:mt-moon":{"region":"Kanto","area":"Mt. Moon","room":"rocket-moon-b2f-room","floor":"B2F","trainerIds":["npc:kanto:mt-moon:grunt-3","npc:kanto:mt-moon:grunt-4"],"roleKeys":["1_3:object3","1_3:object4"],"roleIds":["map-battle-role:bpre:1_3:object3","map-battle-role:bpre:1_3:object4"],"roleSource":"https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"},"johto:slowpoke-well":{"region":"Johto","area":"Slowpoke Well","room":"rocket-well-b1f-room","trainerSource":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945","trainerIds":["npc:johto:slowpoke-well:grunt-1","npc:johto:slowpoke-well:grunt-2","npc:johto:slowpoke-well:grunt-3"],"roleKeys":["177:o1","177:o2","177:o3"],"roleIds":["map-battle-role:ipke:177:o1","map-battle-role:ipke:177:o2","map-battle-role:ipke:177:o3"],"roleSource":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/"}});
 const emptyStoryRooms=Object.freeze([]),emptyStoryIndex=Object.freeze({});
 const storyReferenceData=typeof module==='object'&&module.exports?require('./v5-map-story-reference-data.js'):(root.V5MapStoryReferenceData||emptyStoryIndex);
-const {plasmaTrainerRooms=emptyStoryIndex,reviewedTrainerGroupScenes=emptyStoryRooms,reviewedRegionalCollectionRooms=emptyStoryRooms,reviewedMmoTrainerAreas=emptyStoryRooms,reviewedUnovaCollectibleAreas=emptyStoryRooms,pairedTrainerRooms=emptyStoryIndex,unovaCollectionRooms=emptyStoryRooms,unovaStoryLandmarks=emptyStoryIndex,reviewedFloorGroups=emptyStoryRooms}=storyReferenceData;
+const {plasmaTrainerRooms=emptyStoryIndex,reviewedTrainerGroupScenes=emptyStoryRooms,reviewedRegionalCollectionRooms=emptyStoryRooms,additionalRegionalCollectionRooms=emptyStoryRooms,reviewedMmoTrainerAreas=emptyStoryRooms,reviewedUnovaCollectibleAreas=emptyStoryRooms,pairedTrainerRooms=emptyStoryIndex,unovaCollectionRooms=emptyStoryRooms,unovaStoryLandmarks=emptyStoryIndex,reviewedFloorGroups=emptyStoryRooms}=storyReferenceData;
 // Held rewards are obtained with the traded/loaned Pokémon, not from
 // a separate pickup. Keep the exact recorded item and trade identities.
 const heldRewardRooms=Object.freeze({
@@ -354,6 +354,9 @@ const orbScene=Object.freeze({id:'interaction:unova:marvelous-bridge:shadow-tria
 const sharedStoryTrainerScenes=Object.freeze([{"routeId":"sinnoh:jubilife-city","region":"Sinnoh","area":"Jubilife City","source":"https://pokemmo.shoutwiki.com/wiki/Jubilife_City","room":"jubilife-galactic-scene","section":"3","trainers":[{"id":"npc:sinnoh:jubilife:grunt-1","name":"Galactic Grunt","location":"North city","notes":"Coal Badge story event"},{"id":"npc:sinnoh:jubilife:grunt-2","name":"Galactic Grunt","location":"North city","notes":"Coal Badge story event"}]},{"routeId":"sinnoh:veilstone-city","region":"Sinnoh","area":"Veilstone City","source":"https://pokemmo.shoutwiki.com/wiki/Veilstone_City","room":"veilstone-dex-grunts-scene","section":"132","trainers":[{"id":"npc:sinnoh:veilstone-city:galactic-grunt-1","name":"Team Galactic Grunt"},{"id":"npc:sinnoh:veilstone-city:galactic-grunt-2","name":"Team Galactic Grunt"}]},{"routeId":"hoenn:mt-chimney","region":"Hoenn","area":"Mt. Chimney","source":"https://pokemmo.shoutwiki.com/wiki/Mt._Chimney","room":"chimney-grunts-scene","section":"24_12","trainers":[{"id":"npc:hoenn:mt-chimney:team-magma-grunt-a","name":"Team Magma Grunt A","floor":"First visit"},{"id":"npc:hoenn:mt-chimney:team-magma-grunt-b","name":"Team Magma Grunt B","floor":"First visit"}]},{"routeId":"sinnoh:spear-pillar","region":"Sinnoh","area":"Spear Pillar","source":"https://pokemmo.shoutwiki.com/wiki/Spear_Pillar","room":"spear-grunts-scene","section":"220","trainers":[{"id":"npc:sinnoh:spear-pillar:galactic-grunt-1","name":"Galactic Grunt 1"},{"id":"npc:sinnoh:spear-pillar:galactic-grunt-2","name":"Galactic Grunt 2"}]}]);
 const sharedStoryTrainerIndex=new Map(sharedStoryTrainerScenes.filter(s=>s.routeId!=="sinnoh:jubilife-city").flatMap(s=>s.trainers.map(t=>[s.routeId+"|"+t.id,s])));
 const reviewedFloorRoomIndex=new Map(),reviewedFloorTrainerIndex=new Map();
+const allRegionalCollectionRooms=[...reviewedRegionalCollectionRooms,...additionalRegionalCollectionRooms];
+const regionalCollectionRoomIndex=new Map(allRegionalCollectionRooms.map(s=>[s.routeId+'|'+s.room,s]));
+function collectionRoomSpec(s){return {region:s.region,area:s.area,section:s.section,group:s.group,label:s.label,message:s.message,roomOnly:true};}
 for(const s of reviewedFloorGroups){
  const key=s.routeId+'|'+s.room;
  reviewedFloorRoomIndex.set(key,s);
@@ -610,7 +613,7 @@ function guideRoomReference(ref,goal){
  if(!ref||!goal||goal[1]!=='rooms'||goal[0]!==ref.routeId)return null;
  const finale=johtoFinaleRooms.find(r=>r.routeId===goal[0]&&r.roomId===goal[2]);
  if(finale)return ref.region===finale.region&&ref.area===finale.area?johtoFinaleRoomSpec(finale):null;
- const key=goal[0]+'|'+goal[2],floor=reviewedFloorRoomIndex.get(key),spec=Object.hasOwn(guideRoomReferences,key)?guideRoomReferences[key]:Object.hasOwn(pairedTrainerRooms,key)?pairedTrainerRooms[key]:floor?reviewedFloorRoom(floor):null;
+ const key=goal[0]+'|'+goal[2],floor=reviewedFloorRoomIndex.get(key),spec=Object.hasOwn(guideRoomReferences,key)?guideRoomReferences[key]:Object.hasOwn(pairedTrainerRooms,key)?pairedTrainerRooms[key]:floor?reviewedFloorRoom(floor):regionalCollectionRoomIndex.has(key)?collectionRoomSpec(regionalCollectionRoomIndex.get(key)):null;
  return spec&&ref.region===spec.region&&ref.area===spec.area&&(!['unova:dragonspiral-tower|dragonspiral-jump-room','unova:dragonspiral-tower|dragonspiral-ring-room'].includes(key)||ref.source?.url===spec.source||(ref.kind==='rooms'&&ref.source===spec.source))?{...spec,kind:'rooms',id:goal[2],routeId:goal[0]}:null;
 }
 function guideRoomMatch(d){
@@ -1325,12 +1328,14 @@ function guideObjectiveDescriptor(ref,raw){
 
  // Source-reviewed regional collection room references. A current map item link takes
  // precedence; selecting the reference never implies the current tide.
- const roomItems=reviewedRegionalCollectionRooms.filter(s=>s.routeId===ref.routeId&&(kind==='items'&&s.id===id||kind==='rooms'&&s.room===id));
+ const roomItems=allRegionalCollectionRooms.filter(s=>s.routeId===ref.routeId&&(kind==='items'&&s.id===id||kind==='rooms'&&s.room===id));
  if(roomItems.length===1){
   const s=roomItems[0],rows=(ref.collectibles||[]).filter(i=>i.id===s.id),a=rows[0];
-  const mapped=(ref.mapObjectiveItemLinks||[]).some(i=>i.id===s.id);
-  if(!mapped){
-   if(ref.region!==s.region||ref.area!==s.area||ref.source?.url!==s.source||rows.length!==1||a.kind!==s.kind||a.name!==s.name||a.location!==s.location||a.quantity!==s.quantity||(a.note??null)!==(s.note??null)||(a.floor??null)!==(s.floor??null)||(s.requires&&JSON.stringify(a.requires)!==JSON.stringify(s.requires))||s.exactRecord&&(JSON.stringify(a.requires??null)!==JSON.stringify(s.requires??null)||(a.source??null)!==(s.itemSource??null)||(a.requirementsUnknown??null)!==(s.requirementsUnknown??null))||a.identityUnknown||a.stageUnresolved||a.reportedUnavailable||a.availabilityDisputed||a.choiceGroup||a.repeat)return null;
+  const links=(ref.mapObjectiveItemLinks||[]).filter(i=>i.id===s.id),mapped=links.length>0;
+  const group=s.markerGroup,groupMatch=Array.isArray(group)&&links.length===group.length&&group.every(g=>links.filter(l=>l.section===g.section&&l.key===g.key&&l.script===g.script&&l.kind===g.kind).length===1);
+  if(group&&!groupMatch)return null;
+  if(!mapped||groupMatch){
+   if(ref.region!==s.region||ref.area!==s.area||ref.source?.url!==s.source||s.revision&&ref.source?.revision!==s.revision||rows.length!==1||a.kind!==s.kind||a.name!==s.name||a.location!==s.location||a.quantity!==s.quantity||(a.note??null)!==(s.note??null)||(a.floor??null)!==(s.floor??null)||(s.requires&&JSON.stringify(a.requires)!==JSON.stringify(s.requires))||s.exactRecord&&(JSON.stringify(a.requires??null)!==JSON.stringify(s.requires??null)||(a.source??null)!==(s.itemSource??null)||(a.requirementsUnknown??null)!==(s.requirementsUnknown??null))||a.identityUnknown||a.stageUnresolved||a.reportedUnavailable||a.availabilityDisputed||a.choiceGroup||a.repeat)return null;
    return guideRoomReference(ref,[s.routeId,'rooms',s.room]);
   }
  }

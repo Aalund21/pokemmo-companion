@@ -83,6 +83,21 @@ const {chromium}=require('playwright');
      const box=await card.boundingBox();assert(box.x>=0&&box.x+box.width<=width);await card.getByRole('button',{name:'Close NPC card'}).click();
     }
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json())});
+    // Newly linked source roles reuse existing original gift markers, not invented coordinates.
+    for(const [id,region,item] of [['interaction:kanto:viridian-city:viridian-mart-clerk','Kanto',"Oak's Parcel"],['interaction:sinnoh:route-209:good-rod-fisherman','Sinnoh','Good Rod'],['interaction:kanto:water-labyrinth:togepi-egg-giver','Kanto','Togepi Egg']]){
+     const r=pickupRegistry.regionalActorRecords.find(x=>x.giftNpcAliasId===id);assert.ok(r);
+     const marker={...pickupRegistry.regionalMarkerAnnotation(r.code,r.section,r),type:'regional',sectionId:r.section};
+     await page.evaluate(region=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,region)},region);
+     await page.evaluate(({area,marker})=>testCard.open(area,marker),{area:r.area,marker});
+     await card.getByText('Interaction reference matched to this native marker. Current placement and behavior are unverified.',{exact:true}).waitFor();
+     assert.equal(await card.getByRole('heading',{name:r.name,exact:true}).count(),1);
+     const ref=readFirst(r.area,region),g=ref.gifts.find(x=>x.name===item&&r.giftIds.includes(x.id));assert.ok(g);
+     assert.equal(await card.getByRole('heading',{name:item+(g.quantity!=null?' × '+g.quantity:''),exact:true}).count(),1);
+     assert.doesNotMatch(await card.innerText(),/Other area references|Town-wide stock/);
+     const box=await card.boundingBox();assert(box.x>=0&&box.x+box.width<=width);
+     await card.getByRole('button',{name:'Close NPC card'}).click();
+    }
+    await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json())});
     // Actual source-linked Unova desk markers use their exact native metadata.
     const {records:unovaDeskRecords,markerAnnotation:unovaDeskAnnotation}=require('../beta-map-content-links.cjs');
     for(const [key,pattern] of [

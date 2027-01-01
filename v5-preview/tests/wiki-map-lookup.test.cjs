@@ -38,7 +38,7 @@ test('all five regions expose only unique source-listed NPC cards; derived clues
   const d=Q.wikiMapDescriptor(ref,key,r.region,r.name);
   const c=counts[r.region]??={cards:0,targets:0};c.cards++;if(d){c.targets++;assert.equal(d.area,r.name);assert.equal(d.region,r.region);assert.ok(!d.sharedMembers&&!d.sharedGuideTarget);}
  }
- assert.deepEqual(counts,{Unova:{cards:43,targets:35},Kanto:{cards:21,targets:13},Johto:{cards:30,targets:19},Hoenn:{cards:48,targets:37},Sinnoh:{cards:49,targets:35}});assert.equal(derived,299);
+ assert.deepEqual(counts,{Unova:{cards:43,targets:35},Kanto:{cards:21,targets:13},Johto:{cards:30,targets:19},Hoenn:{cards:48,targets:37},Sinnoh:{cards:49,targets:35}});assert.equal(derived,317);
 });
 test('NPC links and map records reject duplicates, collisions, invalid provenance and wrong area',()=>{
  const r=routes.find(r=>r.id==='sinnoh:oreburgh-gate'),n=r.npcs[0],ref=index(r.name,r.region),key=JSON.stringify([r.id,'npcs',n.id]);
@@ -85,4 +85,58 @@ test('all five regions reject historical and unresolved item identities in both 
  }
  const collision={...r,trainers:[{id:i.id,name:'Different actor'}]};
  assert.equal(objectiveMapHref(collision,'items',i.id,'https:'),null);assert.equal(Q.wikiMapRecord(collision,key,r.region,r.name),null);
+});
+
+test('unlinked story and battle rewards retain their canonical source details without becoming pickup or gift markers',()=>{
+ let total=0,sourceOnly=0;
+ for(const r of routes)for(const i of r.items.filter(i=>i.kind==='reward'&&!i.reportedUnavailable)){
+  total++;
+  const ref=index(r.name,r.region),key=JSON.stringify([r.id,'items',i.id]),expected=Q.wikiMapRecord(r,key,r.region,r.name);
+  assert.ok(expected,key);assert.deepEqual(Q.wikiMapRecord(ref,key,r.region,r.name),expected,key);
+  if(ref.rewards.some(x=>x.id===i.id)){
+   sourceOnly++;assert.equal(ref.gifts.some(x=>x.id===i.id),false);assert.equal(ref.collectibles.some(x=>x.id===i.id),false);
+   assert.equal(Q.wikiMapDescriptor(ref,key,r.region,r.name),null,key);
+   assert.equal(Q.wikiMapRecord({...ref,rewards:[...ref.rewards,i]},key,r.region,r.name),null,key);
+   assert.equal(Q.wikiMapRecord({...ref,rewards:ref.rewards.map(x=>x.id===i.id?{...x,identityUnknown:true}:x)},key,r.region,r.name),null,key);
+  }
+ }
+ assert.equal(total,28);assert.equal(sourceOnly,27);
+});
+
+test('four hidden pickups with no exact marker open reviewed original area or floor only',()=>{
+ const V=require('../v5-incremental-map-viewer.js'),D=require('../v5-map-story-reference-data.js');
+ const cases=[['sinnoh:route-206','pp','350'],['sinnoh:mt-coronet','3f-super-repel-1','209'],['hoenn:safari-zone','nugget-hidden','26_13'],['johto:route-41','dust-ne','95']];
+ for(const [area,id,section] of cases){
+  const r=routes.find(x=>x.id===area),ref=index(r.name,r.region),key=JSON.stringify([area,'items',id]),d=Q.wikiMapDescriptor(ref,key,r.region,r.name);
+  assert.equal(d.section,section);assert.equal(d.kind,'rooms');assert.equal(d.roomOnly,true);assert.ok(d.message);
+  assert.equal(Q.guideObjectiveMarker(d,section,[]),null);
+  const spec=D.additionalRegionalCollectionRooms.find(x=>x.routeId===area&&x.id===id);
+  const directory={names:{[section]:spec.label},groups:{[spec.group]:[section]}};
+  assert.equal(V.guideRoomSection(directory,d,Q.guideRoomMatch),section);
+  assert.equal(V.guideRoomSection({...directory,names:{...directory.names,wrong:spec.label}},d,Q.guideRoomMatch),null);
+  assert.equal(Q.wikiMapDescriptor({...ref,collectibles:ref.collectibles.map(x=>x.id===id?{...x,location:'changed'}:x)},key,r.region,r.name),null);
+  assert.equal(Q.wikiMapDescriptor({...ref,source:{...ref.source,url:'https://example.invalid/changed'}},key,r.region,r.name),null);
+  if(id==='dust-ne'){assert.equal(Q.wikiMapDescriptor({...ref,mapObjectiveItemLinks:ref.mapObjectiveItemLinks.filter(l=>l.key!=='b3')},key,r.region,r.name),null);assert.equal(Q.wikiMapDescriptor({...ref,source:{...ref.source,revision:'changed'}},key,r.region,r.name),null);}
+ }
+});
+
+test('approved original directories match hidden-item room references without claiming current coordinates',{skip:!process.env.HOENN_OPENING_METADATA||!process.env.SINNOH_SOURCE_METADATA},()=>{
+ const V=require('../v5-incremental-map-viewer.js'),files={Sinnoh:process.env.SINNOH_SOURCE_METADATA,Hoenn:process.env.HOENN_OPENING_METADATA};
+ const cases=[['sinnoh:route-206','pp','350'],['sinnoh:mt-coronet','3f-super-repel-1','209'],['hoenn:safari-zone','nugget-hidden','26_13'],['johto:route-41','dust-ne','95']];
+ for(const [area,id,section] of cases.filter(x=>!x[0].startsWith('johto:'))){
+  const r=routes.find(x=>x.id===area),ref=index(r.name,r.region),key=JSON.stringify([area,'items',id]),d=Q.wikiMapDescriptor(ref,key,r.region,r.name);
+  const data=JSON.parse(fs.readFileSync(files[r.region],'utf8')).regions[r.region==='Sinnoh'?'CPUE':'BPEE'],s=data.sections[section];
+  assert.ok(s);assert.equal(V.guideRoomSection(data,d,Q.guideRoomMatch),section);
+  assert.equal(s.complete_terrain,true);assert.equal(Q.guideObjectiveMarker(d,section,s.markers),null);
+ }
+});
+
+test('Iron Plate retains source directions but no map descriptor until the missing southeast chunk is restored',()=>{const ref=index('Iron Island','Sinnoh'),key=JSON.stringify([ref.routeId,'items','hidden-iron-plate']);assert.match(Q.wikiMapRecord(ref,key,'Sinnoh','Iron Island').location,/southeast map chunk is missing/);assert.equal(Q.wikiMapDescriptor(ref,key,'Sinnoh','Iron Island'),null);});
+
+test('approved original Route 41 directory retains both hidden item references',{skip:!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const V=require('../v5-incremental-map-viewer.js'),ref=index('Route 41','Johto'),key=JSON.stringify([ref.routeId,'items','dust-ne']),d=Q.wikiMapDescriptor(ref,key,'Johto','Route 41'),data=JSON.parse(fs.readFileSync(process.env.JOHTO_SOURCE_METADATA,'utf8')).regions.IPKE;
+ assert.equal(V.guideRoomSection(data,d,Q.guideRoomMatch),'95');
+ const markers=data.sections['95'].markers;
+ for(const [key,script] of [['b3',8173],['b4',8172]])assert.equal(markers.filter(m=>m.key===key&&m.script===script&&m.type==='background'&&m.native_type===2).length,1);
+ assert.equal(Q.guideObjectiveMarker(d,'95',markers),null);
 });

@@ -77,6 +77,20 @@ async function flow(page,origin){
  card=await openItem('hoenn:rustboro-city','devon-ball','Great Ball');
  await (await prerequisite(card,'Devon Goods')).click();card=await exact('hoenn:rusturf-tunnel','goods','Devon Goods');
  const repeat=await rewardUse(card,'Repeat Ball');await repeat.click();await exact('hoenn:route-116','repeat-ball','Repeat Ball');
+ // All newly reviewed source-listed gift roles remain exact navigation-only links.
+ const fs=require('node:fs'),A=require('../v5-route-npc-leads.js');
+ const rows=JSON.parse(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,''));
+ const reviewed=rows.flatMap(r=>A.sourceListedGiftNpcReferences(r).map(n=>[r,n]));
+ a.equal(reviewed.length,18);
+ for(const [r,n] of reviewed){
+  const item=r.items.find(i=>i.id===n.itemIds[0]);a.ok(item);
+  const npc=await openNpc(r.id,r.name,n.id,n.name);
+  a.match(await npc.innerText(),/current gameplay, access and exact tile unverified/i);
+  const link=reward(npc,item.name).getByRole('button',{name:'Open collectible',exact:true});
+  a.deepEqual(JSON.parse(await link.getAttribute('data-ab-value')),[n.id,item.id]);
+  await link.click();const gift=await exact(r.id,item.id,item.name);
+  a.ok((await gift.innerText()).includes(item.location),'exact source-listed acquisition location');
+ }
  // Disputed identity stays a source clue, never an exact collectible action.
  const scientistId='interaction-derived:unova:route-6:scientist';
  const scientist=await openNpc('unova:route-6','Route 6',scientistId,'Scientist');
