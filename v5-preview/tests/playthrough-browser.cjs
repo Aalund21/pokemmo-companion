@@ -1149,7 +1149,7 @@ async function hoennOpeningWorkflow(page,origin){
  await open('Route 112');await open('Route 111');await open('Mauville City');await open('Route 117');await open('Verdanturf Town');await open('Rusturf Tunnel');await open('Route 116');await open('Rustboro City');await open('Route 104');await open('Petalburg City');
  await mark(/Norman/);await mark(/Facade/);assert.match(await status.innerText(),/Balance Badge/);await steps.getByRole('button',{name:'Confirm badge',exact:true}).click();
  const surfMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
- assert.equal(surfMap.get('fromGoal'),null);assert.equal(surfMap.get('hasPrior'),'1');
+ assert.equal(surfMap.get('fromGoal'),JSON.stringify(['hoenn:petalburg-city','items','norman-facade']));assert.equal(surfMap.get('hasPrior'),'1');
  await mark(/Surf/);await open('Route 102');await open('Oldale Town');await open('Route 103');await open('Route 110');await open('Mauville City');await open('Route 118');await open('Route 119');await open('Weather Institute');
  await mark(/Shelly/);await open('Route 119');await mark(/Rival Brendan/);await mark(/Fly/);await open('Fortree City');await open('Route 120');await mark(/Devon Scope/);await open('Fortree City');await mark(/Fortree Gym approach obstruction/);await mark(/Winona/);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),50);
