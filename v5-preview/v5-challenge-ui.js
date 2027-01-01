@@ -706,9 +706,13 @@ function activeGuide(r,run,o,ctx,q,g){
  const mapQuery=new URLSearchParams({region:r.region,area:r.id==='unova:shopping-mall-nine'?'Shopping Mall':r.name,guide:'1'});
  // Only an actionable, single canonical objective may request a map marker.
  // Prior is the actual last recorded objective, not the previous display row.
- const arrivalHint=r.id==='kanto:vermilion-city'?C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r)):null;
+ const arrivalHint=['kanto:vermilion-city','kanto:cerulean-city','kanto:route-9','kanto:route-10'].includes(r.id)?C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r)):null;
  const ticketKey=!hasPrior&&!prior.length?C.guideVermilionTicketKey(r,target,arrivalHint):null;
- const mapLocation=ticketKey?{area:r.name,goal:ticketKey,crossArea:false}:C.guideMapStepLocation(r,target),mapGoal=mapLocation?.goal;
+ const eastKey=!prior.length?C.guideCeruleanEastKey(r,target,arrivalHint):null;
+ const route9Key=!hasPrior&&!prior.length?C.guideRoute9EastKey(r,target,arrivalHint):null;
+ const rockKey=!hasPrior&&!prior.length?C.guideRoute10RockKey(r,target,arrivalHint):null;
+ const rockSouthKey=!prior.length?C.guideRoute10SouthKey(run,r,target,arrivalHint,V().drafts.storyEvidenceV5||[]):null;
+ const mapLocation=ticketKey||eastKey||route9Key||rockKey||rockSouthKey?{area:r.name,goal:ticketKey||eastKey||route9Key||rockKey||rockSouthKey,crossArea:false}:C.guideMapStepLocation(r,target),mapGoal=mapLocation?.goal;
  if(mapGoal){
   mapQuery.set('goal',mapGoal);
   if(mapLocation.crossArea){mapQuery.set('area',mapLocation.area);mapQuery.set('originArea',r.name);mapQuery.set('hasPrior','1');}
@@ -729,7 +733,7 @@ function activeGuide(r,run,o,ctx,q,g){
   if(!mapPrior&&!mapLocation.crossArea&&target?.leagueEvent?.kind==='victory'&&V5LeagueAttempts.guideReferenceEntry(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent))mapQuery.set('leagueEntry','1');
   if(!mapPrior&&!mapLocation.crossArea){
    const arrival=arrivalHint||C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r));
-   if(arrival){mapQuery.set('arrivalFrom',arrival.fromArea);mapQuery.set('arrivalGoal',arrival.key);if(arrival.navigationOnly)mapQuery.set('navigationArrival','1');if(ticketKey&&arrival.vermilionArrival)mapQuery.set('arrivalChain','route6-tunnel');if(arrival.shipBoarding)mapQuery.set('arrivalChain','vermilion-dock');if(arrival.shipGymArrival)mapQuery.set('arrivalChain','ship-return');}
+   if(arrival){mapQuery.set('arrivalFrom',arrival.fromArea);mapQuery.set('arrivalGoal',arrival.key);if(arrival.navigationOnly)mapQuery.set('navigationArrival','1');if(ticketKey&&arrival.vermilionArrival)mapQuery.set('arrivalChain','route6-tunnel');if(arrival.shipBoarding)mapQuery.set('arrivalChain','vermilion-dock');if(arrival.shipGymArrival)mapQuery.set('arrivalChain','ship-return');if(arrival.vermilionNorth)mapQuery.set('arrivalChain','surge-north');if(eastKey&&arrival.ceruleanEastReturn)mapQuery.set('arrivalChain','route5-return');if(route9Key&&arrival.route9Arrival)mapQuery.set('arrivalChain','cerulean-east');if(rockKey&&arrival.route10Arrival)mapQuery.set('arrivalChain','route9-east');if(rockSouthKey)mapQuery.set('arrivalChain','rock-south');if(arrival.lavenderArrival)mapQuery.set('arrivalChain','rock-lavender');}
   }
   if(r.id==='kanto:pallet-town'&&mapGoal===JSON.stringify([r.id,'npcs','interaction:kanto:pallet-town:oak-starter-approach'])&&!hasPrior&&!mapPrior&&!mapLocation.crossArea&&!mapQuery.has('arrivalFrom'))mapQuery.set('storyScene','kanto-opening');
  }
@@ -774,7 +778,10 @@ function activeGuide(r,run,o,ctx,q,g){
  const billHandoff=r.id==='kanto:route-25'&&step?.handoff?.id==='kanto:route-24'&&prior.length===1&&prior[0]===JSON.stringify([r.id,'items','ss-ticket'])&&C.guideMapStepKey(r,step)===JSON.stringify([r.id,'exits','handoff:kanto:route-24']);
  const ceruleanHandoff=step===target&&step?.handoff?.id==='kanto:cerulean-city'&&r.id==='kanto:route-24'&&!step.travelHandoff?C.guideMapCeruleanReturnHint(run,r,step.handoff,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r),C.guideMapStepKey(r,step)):null;
  const shipHandoff=step===target&&ticketKey?C.guideMapShipBoardingHint(run,r,step.handoff,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r),ticketKey):null;
- const handoffEntry=shipHandoff||ceruleanHandoff||(step===target&&step?.handoff&&(!step.advisoryHandoff||advisoryDeparture||billHandoff)&&!step.travelHandoff?
+ const route9Handoff=step===target&&eastKey?C.guideMapRoute9ArrivalHint(run,r,step.handoff,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r),eastKey):null;
+ const route10Handoff=step===target&&route9Key?C.guideMapRoute10ArrivalHint(run,r,step.handoff,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r),route9Key):null;
+ const lavenderHandoff=step===target&&rockSouthKey?C.guideMapLavenderArrivalHint(run,r,step.handoff,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r),rockSouthKey):null;
+ const handoffEntry=lavenderHandoff||route10Handoff||route9Handoff||shipHandoff||ceruleanHandoff||(step===target&&step?.handoff&&(!step.advisoryHandoff||advisoryDeparture||billHandoff)&&!step.travelHandoff?
   C.guideMapArrivalHint(run,r,step.handoff,exitPrior)||C.guideMapArrivalHint(run,r,step.handoff,C.guideMapStepKey(r,step))||
   C.guideMapNavigationHint(run,r,step.handoff,JSON.stringify([r.id,'exits','handoff:'+step.handoff.id])):null);
  const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion'||optionalKantoOrder)?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'"'+(handoffEntry?' data-guide-arrival="'+esc(handoffEntry.key)+'"':'')+'>Open '+esc(step.handoff.name)+'</button>':'';
@@ -941,7 +948,7 @@ function openRunArea(id,{objectives=false,arrival=null}={}){
  const d=store();
  if(!d.run||!V5Routes.some(r=>r.id===id))return false;
  view();runView='active';objectiveContext=objectives?{run:d.run.id,area:id}:null;
- if(d.area!==id){const source=route(),dest=V5Routes.find(r=>r.id===id);setGuideArrivalHint(C.guideMapShipBoardingHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapVermilionArrivalHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapCeruleanReturnHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapArrivalHint(d.run,source,dest,arrival)||C.guideMapNavigationHint(d.run,source,dest,arrival),d.run);d.area=id;save()}
+ if(d.area!==id){const source=route(),dest=V5Routes.find(r=>r.id===id);setGuideArrivalHint(C.guideMapLavenderArrivalHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapRoute10ArrivalHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapRoute9ArrivalHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapCeruleanEastHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapShipBoardingHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapVermilionArrivalHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapCeruleanReturnHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapArrivalHint(d.run,source,dest,arrival)||C.guideMapNavigationHint(d.run,source,dest,arrival),d.run);d.area=id;save()}
  go('Adventure','Playthrough');
  if(objectives)document.querySelector('[data-guide-context-tools] [data-guide-objectives]')?.focus();
  return true;

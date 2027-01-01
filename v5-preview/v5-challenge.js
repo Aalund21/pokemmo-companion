@@ -718,6 +718,7 @@ function guideMapNavigationHint(run,source,dest,key,now=Date.now()){
  // A first-story ship return is an explicit reference only; the reverse
  // boarding gate is deliberately not relaxed into an unconditional edge.
  if(source.id==='kanto:s-s-anne'&&source.name==='S.S. Anne'&&source.region==='Kanto'&&dest.id==='kanto:vermilion-city'&&dest.name==='Vermilion City'&&forward[0].direction==='harbor'&&reverse[0].direction==='harbor'&&Array.isArray(forward[0].requires)&&!forward[0].requires.length&&JSON.stringify(reverse[0].requires)===JSON.stringify(['S.S. Ticket acquired','S.S. Anne boarding available']))return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,shipGymArrival:true};
+ if(source.id==='kanto:vermilion-city'&&source.name==='Vermilion City'&&source.region==='Kanto'&&dest.id==='kanto:route-6'&&dest.name==='Route 6'&&forward[0].direction==='north'&&reverse[0].direction==='south'&&Array.isArray(forward[0].requires)&&!forward[0].requires.length&&Array.isArray(reverse[0].requires)&&!reverse[0].requires.length)return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,vermilionNorth:true};
  if(!Array.isArray(reverse[0].requires)||reverse[0].requires.length)return null;
  const nuvema=source.id==='unova:nuvema-town'&&dest.id==='unova:route-1'&&forward[0].direction==='north'&&forward[0].requires===null;
  if(!nuvema&&(!Array.isArray(forward[0].requires)||forward[0].requires.length))return null;
@@ -752,6 +753,62 @@ function guideMapShipBoardingHint(run,source,dest,routes,history,via,key,now=Dat
  if(rows.length!==1||key!==guideVermilionTicketKey(source,{advisoryHandoff:true,handoff:dest},checked))return null;
  return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,shipBoarding:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true,vermilionArrival:true,via:via.via}};
 }
+// Carry the explicitly selected north tunnel return into Cerulean after
+// Surge and Cut. Older Cerulean marks do not identify the current arrival.
+function guideMapCeruleanEastHint(run,source,dest,routes,history,via,key,now=Date.now()){
+ if(!run?.id||source?.id!=='kanto:route-5'||source.name!=='Route 5'||dest?.id!=='kanto:cerulean-city'||dest.name!=='Cerulean City'||via?.source!=='kanto:underground-route-5-6'||via.area!==source.id||via.ceruleanEastReturn||via.navigationOnly!==true||!Number.isSafeInteger(via.at)||via.at>now)return null;
+ const next=guideMapNavigationHint(run,source,dest,key,now),prior=guideMapArrivalReference(run,source,routes,history,via,now);
+ if(!next||prior?.fromArea!=='Underground Route 5-6'||prior.key!==JSON.stringify([via.source,'exits','handoff:'+source.id]))return null;
+ const events=(Array.isArray(history)?history:[]).filter(x=>x?.runId===run.id&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now),latest=events.reduce((m,x)=>Math.max(m,x.at),-1),last=events.filter(x=>x.at===latest);
+ const exact=(area,kind,id,event)=>events.filter(x=>x.areaId===area&&x.objective===JSON.stringify([area,kind,id])&&x.kind===event&&x.source==='manual-reviewed-observation'&&label(x.evidence));
+ const cut=exact('kanto:s-s-anne','items','hm-cut-12','item-collected'),surge=exact('kanto:vermilion-city','trainers','npc:kanto:vermilion-city:gym-leader-lt-surge','trainer-victory');
+ if(cut.length!==1||surge.length!==1||last.length!==1||last[0]!==surge[0]||cut[0].at>=surge[0].at||surge[0].at>via.at)return null;
+ return {...next,ceruleanEastReturn:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true}};
+}
+function guideCeruleanEastKey(route,target,arrival){
+ const dest=target?.handoff,edges=(route?.connections||[]).filter(e=>e.name==='Route 9'&&(e.region||route.region)==='Kanto'),e=edges[0];
+ return route?.id==='kanto:cerulean-city'&&route.region==='Kanto'&&route.name==='Cerulean City'&&target?.advisoryHandoff===true&&!target.done&&!target.action&&!target.travelHandoff&&dest?.id==='kanto:route-9'&&dest.name==='Route 9'&&dest.region==='Kanto'&&edges.length===1&&e.direction==='east'&&!e.referenceOnly&&!e.conditional&&!e.oneWay&&JSON.stringify(e.requires)===JSON.stringify(['Cut'])&&arrival?.ceruleanEastReturn===true&&arrival.fromArea==='Route 5'&&arrival.key===JSON.stringify(['kanto:route-5','exits','handoff:kanto:cerulean-city'])?JSON.stringify([route.id,'exits','handoff:kanto:route-9']):null;
+}
+// Explicitly selecting the Cut-gated Route 9 reference does not certify
+// tree removal or the city border crossing. Keep the selected approach.
+function guideMapRoute9ArrivalHint(run,source,dest,routes,history,via,key,now=Date.now()){
+ if(!run?.id||via?.ceruleanEastReturn!==true||source?.id!=='kanto:cerulean-city'||dest?.id!=='kanto:route-9'||!Number.isSafeInteger(now)||!Number.isSafeInteger(via.at)||via.at>now)return null;
+ const checked=guideMapArrivalReference(run,source,routes,history,via,now);
+ if(key!==guideCeruleanEastKey(source,{advisoryHandoff:true,handoff:dest},checked))return null;
+ return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,route9Arrival:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true,ceruleanEastReturn:true,via:via.via}};
+}
+function guideRoute9EastKey(route,target,arrival){
+ const dest=target?.handoff,edges=(route?.connections||[]).filter(e=>e.name==='Route 10'&&(e.region||route.region)==='Kanto'),e=edges[0];
+ return route?.id==='kanto:route-9'&&route.region==='Kanto'&&route.name==='Route 9'&&target?.advisoryHandoff===true&&!target.done&&!target.action&&!target.travelHandoff&&dest?.id==='kanto:route-10'&&dest.name==='Route 10'&&dest.region==='Kanto'&&edges.length===1&&e.direction==='connection reported by Route 10 source'&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay&&arrival?.route9Arrival===true&&arrival.fromArea==='Cerulean City'&&arrival.key===JSON.stringify(['kanto:cerulean-city','exits','handoff:kanto:route-9'])?JSON.stringify([route.id,'exits','handoff:kanto:route-10']):null;
+}
+// The Route 9 advisory continuation carries a map reference, never a
+// completed Cut action, observation of travel, or unlocked cave route.
+function guideMapRoute10ArrivalHint(run,source,dest,routes,history,via,key,now=Date.now()){
+ if(!run?.id||via?.route9Arrival!==true||source?.id!=='kanto:route-9'||dest?.id!=='kanto:route-10'||!Number.isSafeInteger(now)||!Number.isSafeInteger(via.at)||via.at>now)return null;
+ const checked=guideMapArrivalReference(run,source,routes,history,via,now);
+ if(key!==guideRoute9EastKey(source,{advisoryHandoff:true,handoff:dest},checked))return null;
+ return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,route10Arrival:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true,route9Arrival:true,via:via.via}};
+}
+function guideRoute10RockKey(route,target,arrival){
+ const dest=target?.handoff,edges=(route?.connections||[]).filter(e=>e.name==='Rock Tunnel'&&(e.region||route.region)==='Kanto'),e=edges[0];
+ return route?.id==='kanto:route-10'&&route.region==='Kanto'&&route.name==='Route 10'&&target?.advisoryHandoff===true&&!target.done&&!target.action&&!target.travelHandoff&&dest?.id==='kanto:rock-tunnel'&&dest.name==='Rock Tunnel'&&dest.region==='Kanto'&&edges.length===1&&e.direction==='two mouths'&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay&&arrival?.route10Arrival===true&&arrival.fromArea==='Route 9'&&arrival.key===JSON.stringify(['kanto:route-9','exits','handoff:kanto:route-10'])?JSON.stringify([route.id,'exits','handoff:kanto:rock-tunnel']):null;
+}
+// A completed Rock Tunnel crossing identifies the original southern mouth
+// reference, not the player's observed tile. Require the exact latest manual
+// story action before offering the advisory Route 10 departure to Lavender.
+function guideRoute10SouthKey(run,route,target,arrival,history,now=Date.now()){
+ if(!run?.id||!Number.isSafeInteger(now))return null;
+ const dest=target?.handoff,edges=(route?.connections||[]).filter(e=>e.name==='Lavender Town'&&(e.region||route.region)==='Kanto'),e=edges[0],events=(Array.isArray(history)?history:[]).filter(x=>x?.runId===run?.id&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now),latest=events.reduce((m,x)=>Math.max(m,x.at),-1),last=events.filter(x=>x.at===latest),mark=last[0];
+ return route?.id==='kanto:route-10'&&route.region==='Kanto'&&route.name==='Route 10'&&target?.advisoryHandoff===true&&!target.done&&!target.action&&!target.travelHandoff&&dest?.id==='kanto:lavender-town'&&dest.name==='Lavender Town'&&dest.region==='Kanto'&&edges.length===1&&e.direction==='south approach'&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay&&arrival?.fromArea==='Rock Tunnel'&&arrival.key===JSON.stringify(['kanto:rock-tunnel','exits','kanto-rock-tunnel-cross'])&&last.length===1&&mark.areaId==='kanto:rock-tunnel'&&mark.objective===JSON.stringify(['kanto:rock-tunnel','guide-action','kanto-rock-tunnel-cross'])&&mark.kind==='story-action'&&mark.source==='manual-reviewed-observation'&&label(mark.evidence)?JSON.stringify([route.id,'exits','handoff:'+dest.id]):null;
+}
+// Continue the selected advisory south Route 10 departure to Lavender.
+// The latest marked Rock Tunnel crossing is required, not arbitrary travel.
+function guideMapLavenderArrivalHint(run,source,dest,routes,history,via,key,now=Date.now()){
+ if(!run?.id||source?.id!=='kanto:route-10'||dest?.id!=='kanto:lavender-town'||!Number.isSafeInteger(now))return null;
+ const checked=guideMapArrivalReference(run,source,routes,history,via,now);
+ if(key!==guideRoute10SouthKey(run,source,{advisoryHandoff:true,handoff:dest},checked,history,now))return null;
+ return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,lavenderArrival:true};
+}
 function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const validTime=x=>Number.isSafeInteger(x?.at)&&x.at>=run.startedAt&&x.at<=now;
  const events=Array.isArray(history)?history.filter(x=>x?.runId===run.id&&validTime(x)):[];
@@ -761,6 +818,22 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const lookup=id=>{const a=routes.filter(r=>r.id===id);return a.length===1?a[0]:null};
  if(hint?.runId===run.id&&hint.area===route.id&&validTime(hint)&&hint.at>=latest&&hint.at>boundary&&!events.some(x=>x.areaId===route.id&&x.at>=hint.at)){
   const source=lookup(hint.source);
+  if(hint.lavenderArrival===true){
+   const checked=hint.navigationOnly===true&&guideMapLavenderArrivalHint(run,source,route,routes,history,null,hint.key,hint.at);
+   return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,lavenderArrival:true}:null;
+  }
+  if(hint.route10Arrival===true){
+   const checked=hint.navigationOnly===true&&guideMapRoute10ArrivalHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
+   return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,route10Arrival:true}:null;
+  }
+  if(hint.route9Arrival===true){
+   const checked=hint.navigationOnly===true&&guideMapRoute9ArrivalHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
+   return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,route9Arrival:true}:null;
+  }
+  if(hint.ceruleanEastReturn===true){
+   const checked=hint.navigationOnly===true&&guideMapCeruleanEastHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
+   return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,ceruleanEastReturn:true}:null;
+  }
   if(hint.shipBoarding===true){
    const checked=hint.navigationOnly===true&&guideMapShipBoardingHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
    return checked?{fromArea:source.name,key:checked.key,navigationOnly:true,shipBoarding:true}:null;
@@ -774,6 +847,10 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
    return checked?{fromArea:source.name,key:checked.key,navigationOnly:true}:null;
   }
   const valid=guideMapArrivalHint(run,source,route,hint.key,hint.at)||(hint.navigationOnly===true?guideMapNavigationHint(run,source,route,hint.key,hint.at):null);
+  if(valid?.vermilionNorth===true){
+   const marks=events.filter(x=>x.at===latest),mark=marks[0];
+   return hint.vermilionNorth===true&&hint.navigationOnly===true&&latest>boundary&&marks.length===1&&mark.areaId===source.id&&mark.objective===JSON.stringify([source.id,'trainers','npc:kanto:vermilion-city:gym-leader-lt-surge'])&&mark.kind==='trainer-victory'&&mark.source==='manual-reviewed-observation'&&label(mark.evidence)?{fromArea:source.name,key:valid.key,navigationOnly:true,vermilionNorth:true}:null;
+  }
   if(valid?.shipGymArrival===true){
    const marks=events.filter(x=>x.at===latest),mark=marks[0];
    return hint.shipGymArrival===true&&hint.navigationOnly===true&&latest>boundary&&marks.length===1&&mark.areaId===source.id&&mark.objective===JSON.stringify([source.id,'items','hm-cut-12'])&&mark.kind==='item-collected'&&mark.source==='manual-reviewed-observation'&&label(mark.evidence)?{fromArea:source.name,key:valid.key,navigationOnly:true,shipGymArrival:true}:null;
@@ -2121,5 +2198,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapCeruleanReturnHint,guideMapVermilionArrivalHint,guideMapShipBoardingHint,guideVermilionTicketKey,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideNimbasaGateDeparture,guideNimbasaWestDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapCeruleanReturnHint,guideMapVermilionArrivalHint,guideMapShipBoardingHint,guideMapCeruleanEastHint,guideCeruleanEastKey,guideMapRoute9ArrivalHint,guideRoute9EastKey,guideMapRoute10ArrivalHint,guideRoute10RockKey,guideRoute10SouthKey,guideMapLavenderArrivalHint,guideVermilionTicketKey,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideNimbasaGateDeparture,guideNimbasaWestDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

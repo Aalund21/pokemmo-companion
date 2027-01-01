@@ -1063,7 +1063,7 @@
   return {...t,region:'BPRE',unit:1,group:'Underground Path',outside,entryOutside,goal:'handoff:kanto:'+outside.toLowerCase().replace(' ','-'),sections:reverse?[...t.sections].reverse():t.sections,doors:reverse?[...t.doors].reverse().map(d=>[d[1],d[0]]):t.doors};
  }));
  const reviewedExitCorridors=Object.freeze([{
-  region:'BPRE',unit:1,area:'Rock Tunnel',goal:'kanto-rock-tunnel-cross',outside:'Route 10',
+  region:'BPRE',unit:1,area:'Rock Tunnel',goal:'kanto-rock-tunnel-cross',outside:'Route 10',partialPortalOnly:true,
   sections:['3_28','1_81','1_82','1_81','1_82','1_81','3_28'],
   labels:{'3_28':'Route 10','1_81':'Rock Tunnel · 1F','1_82':'Rock Tunnel · B1F'},
   doors:[[['w0',8,19],['w0',17,2]],[['w1',45,2],['w0',38,28]],[['w1',33,3],['w2',4,2]],[['w3',20,13],['w2',27,12]],[['w3',2,3],['w4',45,21]],[['w5',18,37],['w1',8,57]]]
@@ -1084,11 +1084,10 @@
     const sourceObjective=prior&&i===start,s=sections.get(ids[i]),entry=sourceObjective?objectiveMatcher(prior,ids[i],s.markers):doors[i-1][1],exit=doors[i][0];
     if(sourceObjective&&(!entry||entry.key!==item[0]||entry.x!==item[1]||entry.z!==item[2]||entry.type!=='background'||!pickupApproachMarker(entry)||entry.referenceMapOnly))return null;
     const walk=guideReferenceWalk(s,spec.unit,entry,exit,{portalEndpoints:true}),walkSupported=!!(walk?.length>1);
-    // Only the two exact underground corridors can retain other proven
-    // segments when one floor has missing/blocked walking evidence. The
-    // full reciprocal portal chain has already been independently checked.
-    // A pickup without a path is not a portal-arrival cue; fail closed.
-    if(!walkSupported&&(!spec.items||sourceObjective))return null;
+    // Only the explicitly reviewed tunnel corridors retain independent
+    // local legs when a floor mesh is missing. The entire reciprocal door
+    // sequence must still match; an unverified pickup approach fails closed.
+    if(!walkSupported&&(!spec.items&&!spec.partialPortalOnly||sourceObjective))return null;
     rooms.push({section:ids[i],...(sourceObjective?{sourceObjective:true}:{incomingSection:ids[i-1],incomingPortal:portalIdentity(doors[i-1][0]),entry:portalIdentity(entry)}),exit:i===ids.length-2?null:portalIdentity(exit),next:i===ids.length-2?null:ids[i+1],walkSupported,...(!walkSupported?{storyPortalCue:true,storyMessage:'The next original doorway is marked. Exact walking path on this floor is unavailable; other independently supported floors retain their lines.'}:{})});
    }
    return {release,from:ids[start],to:last,sourceLeg:rooms[0].walkSupported,destinationLeg:rooms.at(-1).walkSupported,partial:rooms.some(r=>!r.walkSupported),ordered:true,rooms};
@@ -2327,17 +2326,227 @@
   if(!billBorderGrid(city,48,40)||dock?.key!=='w1'||dock.x!==23||dock.z!==34||String(dock.target)!==shipExterior||dock.arrival?.[0]!==32||dock.arrival?.[1]!==5||!unconditionalGuideDoor(dock)||tree?.key!=='object6'||tree.x!==19||tree.z!==24)return null;
   return [[18,24],[20,24],[19,23],[19,25]].filter(([x,z])=>billBorderClear(city,x,z)).map(([x,z],i)=>referenceWalkBetween(city,1,dock,{key:'gym-cut-tree-approach-'+i,x,z},true,false,true)).filter(p=>p?.length>1).sort((a,b)=>a.length-b.length)[0]||null;
  }
+ function vermilionGymDoorPair(city,gym,directory){
+  if(city?.complete_terrain!==true||gym?.complete_terrain!==true||!Array.isArray(city.markers)||!Array.isArray(gym.markers))return null;
+  const door=reciprocalGuideDoors(city,gym,vermilionId,vermilionGymId,directory,1);
+  if(!door||door[0].key!=='w9'||door[0].x!==14||door[0].z!==25||door[1].key!=='w1'||door[1].x!==5||door[1].z!==19)return null;
+  const aperture=gym.markers.filter(m=>m.type==='warp'&&String(m.target)===vermilionId);
+  return aperture.length===3&&aperture.every(m=>/^w[0-2]$/.test(m.key)&&m.x===4+Number(m.key[1])&&m.z===19&&m.status==='linked'&&oneTileDoor(m)&&m.arrival?.[0]===14&&m.arrival?.[1]===25&&warpHitBox(m,gym,directory.names,1))&&new Set(aperture.map(m=>m.key)).size===3?door:null;
+ }
  async function planKantoShipGym({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
   const g=targets?.goal,p=targets?.shipReturn;
   if(region!=='BPRE'||!validRelease(release)||directory?.unit!==1||targets?.kantoShipGym!==true||targets.lookupOnly||targets.hasPrior||targets.prior||g?.region!=='Kanto'||g.area!=='Vermilion City'||g.kind!=='trainers'||g.id!==surgeId||g.section!==vermilionGymId||g.key!=='object0'||g.expected!=='interaction'||g.script!=='unresolved'||p?.region!=='Kanto'||p.area!=='S.S. Anne'||p.kind!=='exits'||p.id!=='handoff:kanto:vermilion-city'||p.section!==shipExterior||p.target!==vermilionId||!matcher||!warpMatcher||directory.names?.[vermilionId]!=='Vermilion City'||directory.names[vermilionGymId]!=='Vermilion City · Gym'||directory.names[shipExterior]!=='S.S. Anne · Exterior'||referenceGroup(directory,vermilionId)?.name!=='Vermilion City'||referenceGroup(directory,vermilionGymId)?.name!=='Vermilion City'||referenceGroup(directory,shipExterior)?.name!=='S.S. Anne'||signal?.aborted)return null;
   try{
    const [ship,city,gym]=await Promise.all([shipExterior,vermilionId,vermilionGymId].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
    if([ship,city,gym].some(s=>s.complete_terrain!==true||!Array.isArray(s.markers))||signal?.aborted)return null;
-   const docks=reciprocalGuideDoors(ship,city,shipExterior,vermilionId,directory,1),door=reciprocalGuideDoors(city,gym,vermilionId,vermilionGymId,directory,1),surge=matcher(g,vermilionGymId,gym.markers);
-   if(!docks||!door||warpMatcher(p.goal,ship.markers)!==docks[0]||warpMatcher(p.reciprocal,city.markers)!==docks[1]||docks[1].key!=='w1'||docks[1].x!==23||docks[1].z!==34||docks[0].key!=='w1'||docks[0].x!==32||docks[0].z!==5||door[0].key!=='w9'||door[0].x!==14||door[0].z!==25||door[1].key!=='w1'||door[1].x!==5||door[1].z!==19||!surge||surge.type!=='object'||surge.x!==5||surge.z!==2||!coveredOriginalTile(gym,5,2))return null;
-   const aperture=gym.markers.filter(m=>m.type==='warp'&&String(m.target)===vermilionId);
-   if(aperture.length!==3||!aperture.every(m=>/^w[0-2]$/.test(m.key)&&m.x===4+Number(m.key[1])&&m.z===19&&m.status==='linked'&&oneTileDoor(m)&&m.arrival?.[0]===14&&m.arrival?.[1]===25&&warpHitBox(m,gym,directory.names,1))||new Set(aperture.map(m=>m.key)).size!==3)return null;
+   const docks=reciprocalGuideDoors(ship,city,shipExterior,vermilionId,directory,1),door=vermilionGymDoorPair(city,gym,directory),surge=matcher(g,vermilionGymId,gym.markers);
+   if(!docks||!door||warpMatcher(p.goal,ship.markers)!==docks[0]||warpMatcher(p.reciprocal,city.markers)!==docks[1]||docks[1].key!=='w1'||docks[1].x!==23||docks[1].z!==34||docks[0].key!=='w1'||docks[0].x!==32||docks[0].z!==5||!surge||surge.type!=='object'||surge.x!==5||surge.z!==2||!coveredOriginalTile(gym,5,2))return null;
    return {release,from:vermilionId,to:vermilionGymId,door:portalIdentity(door[0]),back:portalIdentity(door[1]),dock:portalIdentity(docks[1]),sourceLeg:false,destinationLeg:false,partial:true,doorwayApproach:true,shipGymApproach:true};
+  }catch{return null}
+ }
+ // Returning north after Surge retains the last confirmed Gym room.
+ // The original Cut tree can be approached, never assumed cleared. Route 6
+ // northbound travel is suggested using the same compatible border proof.
+ function kantoSurgeDepartureScope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.prior;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoSurgeDeparture===true&&!targets.lookupOnly&&!targets.arrival&&targets.hasPrior===true&&g?.region==='Kanto'&&g.area==='Vermilion City'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:route-6'&&g.section===vermilionId&&p?.region==='Kanto'&&p.area===g.area&&p.kind==='trainers'&&p.id===surgeId&&p.section===vermilionGymId&&p.key==='object0'&&p.script==='unresolved'&&p.expected==='interaction'&&directory.names?.[vermilionId]==='Vermilion City'&&directory.names[vermilionGymId]==='Vermilion City · Gym'&&referenceGroup(directory,vermilionId)?.name==='Vermilion City'&&referenceGroup(directory,vermilionGymId)?.name==='Vermilion City';
+ }
+ function kantoSurgeNorthCandidates(city,route){
+  const a=billBorderGrid(city,48,40),b=billBorderGrid(route,24,40);
+  return a&&b?Array.from({length:24},(_,x)=>x).filter(x=>a[x+12]>0&&a[x+12]===b[39*24+x]&&billBorderClear(city,x+12,0)&&billBorderClear(route,x,39)).map(x=>x+12):[];
+ }
+ function kantoSurgeTreeWalk(city,door,tree){
+  if(!billBorderGrid(city,48,40)||door?.key!=='w9'||door.x!==14||door.z!==25||String(door.target)!==vermilionGymId||door.arrival?.[0]!==5||door.arrival?.[1]!==19||!unconditionalGuideDoor(door)||tree?.key!=='object6'||tree.x!==19||tree.z!==24)return null;
+  return [[18,24],[20,24],[19,23],[19,25]].filter(([x,z])=>billBorderClear(city,x,z)).map(([x,z],i)=>referenceWalkBetween(city,1,door,{key:'gym-exit-tree-'+i,x,z},true,false,true)).filter(p=>p?.length>1).sort((a,b)=>a.length-b.length)[0]||null;
+ }
+ async function planKantoSurgeDeparture({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  if(!kantoSurgeDepartureScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  try{
+   const [gym,city]=await Promise.all([vermilionGymId,vermilionId].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   const pair=vermilionGymDoorPair(city,gym,directory),surge=matcher(targets.prior,vermilionGymId,gym.markers);
+   if(!pair||!surge||surge.type!=='object'||surge.x!==5||surge.z!==2||!coveredOriginalTile(gym,5,2)||signal?.aborted)return null;
+   const aperture=gym.markers.filter(m=>m.type==='warp'&&String(m.target)===vermilionId).map(m=>({...portalIdentity(m),strictReciprocal:false,...(m.target_warp===undefined?{}:{target_warp:m.target_warp})}));
+   const plan={release,from:vermilionGymId,to:vermilionId,door:portalIdentity(pair[1]),back:portalIdentity(pair[0]),sourceLeg:false,destinationLeg:false,partial:true,doorwayApproach:true,kantoSurgeDeparture:true,aperture,north:[]};
+   if(directory.names[route6Id]==='Route 6'&&referenceGroup(directory,route6Id)?.name==='Route 6'){
+    try{const route=(await client.section(region,route6Id,release,signal)).section;plan.north=kantoSurgeNorthCandidates(city,route)}catch{/* Keep exact Gym doorway without inferring north border. */}
+   }
+   return signal?.aborted?null:plan;
+  }catch{return null}
+ }
+ function kantoRoute6NorthScope(region,release,directory,targets){
+  const g=targets?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoRoute6North===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.region==='Kanto'&&g.area==='Route 6'&&g.routeId==='kanto:route-6'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:underground-route-5-6'&&g.section===route6Id&&directory.names?.[route6Id]==='Route 6'&&referenceGroup(directory,route6Id)?.name==='Route 6';
+ }
+ function kantoRoute6NorthWalk(route,x,door){
+  if(!billBorderGrid(route,24,40)||!Number.isInteger(x)||x<0||x>=24||!billBorderClear(route,x,39)||door?.key!=='w0'||door.x!==19||door.z!==13||String(door.target)!==route6SouthRoom||door.arrival?.[0]!==6||door.arrival?.[1]!==8||!unconditionalGuideDoor(door))return null;
+  return referenceWalkBetween(route,1,{key:'route6-south-reference-'+x,x,z:39},door,true,false,false,true);
+ }
+ async function planKantoRoute6North({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoRoute6NorthScope(region,release,directory,targets)||!matcher||!warpMatcher||signal?.aborted)return null;
+  const previous=await planKantoSurgeDeparture({client,region,release,directory,targets:{goal:{region:'Kanto',area:'Vermilion City',kind:'boundary-reference',id:'handoff:kanto:route-6',section:vermilionId},prior:targets.surgePrior,hasPrior:true,kantoSurgeDeparture:true},signal,matcher});
+  if(!previous?.north.length||signal?.aborted)return null;
+  const routePlan=await planKantoRoute6Departure({client,region,release,directory,targets:{goal:{region:'Kanto',area:'Route 6',routeId:'kanto:route-6',kind:'boundary-reference',id:'handoff:kanto:vermilion-city',section:route6Id},route6Prior:targets.route6Prior,prior:null,hasPrior:false,kantoRoute6Departure:true},signal,matcher:warpMatcher});
+  const x=previous.north[Math.floor(previous.north.length/2)]-12;
+  return routePlan?.south.includes(x)&&!signal?.aborted?{release,x,door:routePlan.entry}:null;
+ }
+ // Reverse Underground Path north exit → Route 5 → Cerulean.
+ // Original north entrance pair w1(6,8) ↔ w0(31,31), compatible 48×40
+ // Route 5 north/Cerulean south boundary with zero reciprocal offset.
+ function kantoRoute5NorthScope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.route5Prior,a=p?.goal,b=p?.reciprocal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoRoute5North===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.region==='Kanto'&&g.area==='Route 5'&&g.routeId==='kanto:route-5'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:cerulean-city'&&g.section===route5Id&&p?.region==='Kanto'&&p.area==='Underground Route 5-6'&&p.kind==='exits'&&p.id==='handoff:kanto:route-5'&&p.section===route5NorthRoom&&p.target===route5Id&&a?.key==='w1'&&a.x===6&&a.z===8&&String(a.target)===route5Id&&a.arrival?.[0]===31&&a.arrival?.[1]===31&&a.strictReciprocal===true&&b?.key==='w0'&&b.x===31&&b.z===31&&String(b.target)===route5NorthRoom&&b.arrival?.[0]===6&&b.arrival?.[1]===8&&b.strictReciprocal===true&&directory.names?.[route5Id]==='Route 5'&&directory.names[route5NorthRoom]==='Underground Path · North entrance'&&referenceGroup(directory,route5Id)?.name==='Route 5'&&referenceGroup(directory,route5NorthRoom)?.name==='Underground Path';
+ }
+ function kantoRoute5NorthWalk(route,entry,candidates){
+  if(!billBorderGrid(route,48,40)||entry?.key!=='w0'||entry.x!==31||entry.z!==31||String(entry.target)!==route5NorthRoom||entry.arrival?.[0]!==6||entry.arrival?.[1]!==8||!unconditionalGuideDoor(entry)||!Array.isArray(candidates))return null;
+  return candidates.filter(x=>Number.isInteger(x)&&x>=0&&x<48&&billBorderClear(route,x,0)).map(x=>({x,walk:referenceWalkBetween(route,1,entry,{key:'route5-north-boundary-'+x,x,z:0},true,false,true)})).filter(r=>r.walk?.length>1).sort((a,b)=>a.walk.length-b.walk.length||a.x-b.x)[0]||null;
+ }
+ async function planKantoRoute5North({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoRoute5NorthScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  try{
+   const [room,route]=await Promise.all([route5NorthRoom,route5Id].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(room.complete_terrain!==true||route.complete_terrain!==true)return null;
+   const pair=reciprocalGuideDoors(room,route,route5NorthRoom,route5Id,directory,1),p=targets.route5Prior;
+   if(!pair||matcher(p.goal,room.markers)!==pair[0]||matcher(p.reciprocal,route.markers)!==pair[1]||signal?.aborted)return null;
+   let north=[];
+   if(directory.names[billCerulean]==='Cerulean City'&&referenceGroup(directory,billCerulean)?.name==='Cerulean City'){
+    try{const city=(await client.section(region,billCerulean,release,signal)).section,a=billBorderGrid(city,48,40),b=billBorderGrid(route,48,40);if(a&&b)north=Array.from({length:48},(_,x)=>x).filter(x=>b[x]>0&&b[x]===a[39*48+x]&&billBorderClear(route,x,0)&&billBorderClear(city,x,39));}catch{/* Keep original doorway only without original boundary evidence. */}
+   }
+   return signal?.aborted?null:{release,entry:portalIdentity(pair[1]),north};
+  }catch{return null}
+ }
+ // Original Cerulean 48×40 east edge ↔ Route 9 72×20 west edge,
+ // reciprocal vertical offsets +10/-10. Stop at the compatible road edge;
+ // the real Cut obstacle is on Route 9, not the other tree in Cerulean.
+ const route9Id='3_27';
+ function kantoCeruleanEastScope(region,release,directory,targets){
+  const g=targets?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoCeruleanEast===true&&!targets.lookupOnly&&!targets.prior&&g?.region==='Kanto'&&g.area==='Cerulean City'&&g.routeId==='kanto:cerulean-city'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:route-9'&&g.section===billCerulean&&directory.names?.[billCerulean]==='Cerulean City'&&referenceGroup(directory,billCerulean)?.name==='Cerulean City';
+ }
+ function kantoCeruleanEastCandidates(city,route){
+  const a=billBorderGrid(city,48,40),b=billBorderGrid(route,72,20);
+  return a&&b?Array.from({length:20},(_,z)=>z+10).filter(z=>a[z*48+47]>0&&a[z*48+47]===b[(z-10)*72]&&billBorderClear(city,47,z)&&billBorderClear(route,0,z-10)):[];
+ }
+ function kantoCeruleanEastWalk(city,x,candidates){
+  if(!billBorderGrid(city,48,40)||!Number.isInteger(x)||x<0||x>=48||!billBorderClear(city,x,39)||!Array.isArray(candidates))return null;
+  return candidates.filter(z=>Number.isInteger(z)&&z>=10&&z<30&&billBorderClear(city,47,z)).map(z=>({z,walk:referenceWalkBetween(city,1,{key:'cerulean-south-'+x,x,z:39},{key:'cerulean-east-'+z,x:47,z},true,false,true,true)})).filter(r=>r.walk?.length>1).sort((a,b)=>a.walk.length-b.walk.length||a.z-b.z)[0]||null;
+ }
+ async function planKantoCeruleanEast({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoCeruleanEastScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  const prior=await planKantoRoute5North({client,region,release,directory,targets:{goal:{region:'Kanto',area:'Route 5',routeId:'kanto:route-5',kind:'boundary-reference',id:'handoff:kanto:cerulean-city',section:route5Id},route5Prior:targets.route5Prior,prior:null,hasPrior:false,kantoRoute5North:true},signal,matcher});
+  if(!prior?.north.length||signal?.aborted)return null;
+  try{
+   const [route,city]=await Promise.all([route5Id,billCerulean].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   const entry=matcher(prior.entry,route.markers),next=entry&&kantoRoute5NorthWalk(route,entry,prior.north);
+   if(!next||!billBorderGrid(city,48,40)||!billBorderClear(city,next.x,39)||signal?.aborted)return null;
+   let east=[];
+   if(directory.names[route9Id]==='Route 9'&&referenceGroup(directory,route9Id)?.name==='Route 9')try{const r=(await client.section(region,route9Id,release,signal)).section;east=kantoCeruleanEastCandidates(city,r)}catch{/* Keep south reference without fabricating the east approach. */}
+   return signal?.aborted?null:{release,x:next.x,east};
+  }catch{return null}
+ }
+ // The actual Route 9 tree is original object9(2,8), not the city clone.
+ // Approach from the verified west border only. The separate east boundary
+ // is a reference landmark, never an inferred path through the Cut gate.
+ const route10Id='3_28';
+ function kantoRoute9CutScope(region,release,directory,targets){
+  const g=targets?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoRoute9Cut===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.region==='Kanto'&&g.area==='Route 9'&&g.routeId==='kanto:route-9'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:route-10'&&g.section===route9Id&&directory.names?.[route9Id]==='Route 9'&&referenceGroup(directory,route9Id)?.name==='Route 9';
+ }
+ function kantoRoute9Tree(route,obstacle=root.V5MapNpcCard?.fieldObstacleReference){
+  if(route?.complete_terrain!==true||!Array.isArray(route.markers)||!obstacle)return null;
+  const hits=route.markers.filter(m=>m.key==='object9'||m.type==='object'&&m.x===2&&m.z===8),m=hits[0];
+  return hits.length===1&&m.key==='object9'&&m.x===2&&m.z===8&&m.type==='object'&&m.script==='unresolved'&&m.graphics===95&&obstacle('Kanto',m)?.move==='Cut'&&coveredOriginalTile(route,2,8)?m:null;
+ }
+ function kantoRoute9TreeWalk(route,z,tree){
+  if(!billBorderGrid(route,72,20)||!Number.isInteger(z)||z<0||z>=20||!billBorderClear(route,0,z)||!billBorderClear(route,1,8)||tree?.key!=='object9'||tree.x!==2||tree.z!==8)return null;
+  return referenceWalkBetween(route,1,{key:'route9-west-'+z,x:0,z},{key:'route9-cut-west',x:1,z:8},true,false,true,true);
+ }
+ function kantoRoute9EastCandidates(route,next){
+  const a=billBorderGrid(route,72,20),b=billBorderGrid(next,24,80);
+  return a&&b?Array.from({length:20},(_,z)=>z).filter(z=>a[z*72+71]>0&&a[z*72+71]===b[z*24]&&billBorderClear(route,71,z)&&billBorderClear(next,0,z)):[];
+ }
+ async function planKantoRoute9Cut({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoRoute9CutScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  const prior=await planKantoCeruleanEast({client,region,release,directory,targets:{goal:{region:'Kanto',area:'Cerulean City',routeId:'kanto:cerulean-city',kind:'boundary-reference',id:'handoff:kanto:route-9',section:billCerulean},route5Prior:targets.route5Prior,prior:null,hasPrior:true,kantoCeruleanEast:true},signal,matcher});
+  if(!prior?.east.length||signal?.aborted)return null;
+  try{
+   const [city,route]=await Promise.all([billCerulean,route9Id].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   const next=kantoCeruleanEastWalk(city,prior.x,prior.east);if(!next||!billBorderGrid(route,72,20)||!billBorderClear(route,0,next.z-10)||signal?.aborted)return null;
+   let east=[];
+   if(directory.names[route10Id]==='Route 10'&&referenceGroup(directory,route10Id)?.name==='Route 10')try{const r=(await client.section(region,route10Id,release,signal)).section;east=kantoRoute9EastCandidates(route,r)}catch{/* Original west approach is retained without an inferred east edge. */}
+   return signal?.aborted?null:{release,z:next.z-10,east};
+  }catch{return null}
+ }
+ // Original Route 10 west edge uses offset 0 from Route 9. Retain the
+ // selected reference at the NORTH mouth only; both original cave mouths
+ // must resolve independently, so the southern exit cannot be substituted.
+ const rockTunnel1F='1_81';
+ function kantoRoute10NorthScope(region,release,directory,targets){
+  const g=targets?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoRoute10North===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.region==='Kanto'&&g.area==='Route 10'&&g.routeId==='kanto:route-10'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:rock-tunnel'&&g.section===route10Id&&directory.names?.[route10Id]==='Route 10'&&referenceGroup(directory,route10Id)?.name==='Route 10'&&directory.names[rockTunnel1F]==='Rock Tunnel · 1F'&&referenceGroup(directory,rockTunnel1F)?.name==='Rock Tunnel';
+ }
+ function kantoRoute10NorthWalk(route,z,door){
+  if(!billBorderGrid(route,24,80)||!Number.isInteger(z)||z<0||z>=20||!billBorderClear(route,0,z)||door?.key!=='w0'||door.x!==8||door.z!==19||String(door.target)!==rockTunnel1F||door.arrival?.[0]!==17||door.arrival?.[1]!==2||!unconditionalGuideDoor(door))return null;
+  return referenceWalkBetween(route,1,{key:'route10-west-'+z,x:0,z},door,true,false,false,true);
+ }
+ async function planKantoRoute10North({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoRoute10NorthScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  const prior=await planKantoRoute9Cut({client,region,release,directory,targets:{goal:{region:'Kanto',area:'Route 9',routeId:'kanto:route-9',kind:'boundary-reference',id:'handoff:kanto:route-10',section:route9Id},route5Prior:targets.route5Prior,prior:null,hasPrior:false,kantoRoute9Cut:true},signal,matcher});
+  if(!prior?.east.length||signal?.aborted)return null;
+  try{
+   const sequence=await loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher:matcher,ids:[route10Id,rockTunnel1F,route10Id],expectedDoors:[[['w0',8,19],['w0',17,2]],[['w5',18,37],['w1',8,57]]],unit:1});
+   if(!sequence)return null;const {sections,doors}=sequence,route=sections.get(route10Id),cave=sections.get(rockTunnel1F),z=prior.east[Math.floor(prior.east.length/2)];
+   if(route.markers.filter(m=>m.type==='warp'&&String(m.target)===rockTunnel1F).length!==2||cave.markers.filter(m=>m.type==='warp'&&String(m.target)===route10Id).length!==2||!billBorderGrid(route,24,80)||!billBorderClear(route,0,z)||signal?.aborted)return null;
+   return {release,z,door:portalIdentity(doors[0][0])};
+  }catch{return null}
+ }
+ // Original south Rock Tunnel mouth and 24×80 Route 10 south edge
+ // meet Lavender Town's 24×20 north edge, reciprocal offset zero.
+ const lavenderId='3_4';
+ function kantoRoute10SouthScope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.rockPrior,a=p?.goal,b=p?.reciprocal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoRoute10South===true&&!targets.lookupOnly&&!targets.prior&&g?.region==='Kanto'&&g.area==='Route 10'&&g.routeId==='kanto:route-10'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:lavender-town'&&g.section===route10Id&&p?.region==='Kanto'&&p.area==='Rock Tunnel'&&p.kind==='exits'&&p.id==='kanto-rock-tunnel-cross'&&p.section===rockTunnel1F&&p.target===route10Id&&a?.key==='w5'&&a.x===18&&a.z===37&&String(a.target)===route10Id&&a.arrival?.[0]===8&&a.arrival?.[1]===57&&b?.key==='w1'&&b.x===8&&b.z===57&&String(b.target)===rockTunnel1F&&b.arrival?.[0]===18&&b.arrival?.[1]===37&&directory.names?.[route10Id]==='Route 10'&&referenceGroup(directory,route10Id)?.name==='Route 10'&&directory.names[rockTunnel1F]==='Rock Tunnel · 1F'&&referenceGroup(directory,rockTunnel1F)?.name==='Rock Tunnel';
+ }
+ function kantoRoute10SouthWalk(route,entry,candidates){
+  if(!billBorderGrid(route,24,80)||entry?.key!=='w1'||entry.x!==8||entry.z!==57||String(entry.target)!==rockTunnel1F||entry.arrival?.[0]!==18||entry.arrival?.[1]!==37||!unconditionalGuideDoor(entry)||!Array.isArray(candidates))return null;
+  return candidates.filter(x=>Number.isInteger(x)&&x>=0&&x<24&&billBorderClear(route,x,79)).map(x=>({x,walk:referenceWalkBetween(route,1,entry,{key:'route10-south-boundary-'+x,x,z:79},true,false,true)})).filter(r=>r.walk?.length>1).sort((a,b)=>a.walk.length-b.walk.length||a.x-b.x)[0]||null;
+ }
+ async function planKantoRoute10South({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoRoute10SouthScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  try{
+   const sequence=await loadReviewedPortalSequence({client,region,release,directory,signal,warpMatcher:matcher,ids:[route10Id,rockTunnel1F,route10Id],expectedDoors:[[['w0',8,19],['w0',17,2]],[['w5',18,37],['w1',8,57]]],unit:1});
+   if(!sequence)return null;const {sections,doors}=sequence,route=sections.get(route10Id),cave=sections.get(rockTunnel1F),p=targets.rockPrior;
+   if(route.markers.filter(m=>m.type==='warp'&&String(m.target)===rockTunnel1F).length!==2||cave.markers.filter(m=>m.type==='warp'&&String(m.target)===route10Id).length!==2||matcher({...p.goal,strictReciprocal:true},cave.markers)!==doors[1][0]||matcher({...p.reciprocal,strictReciprocal:true},route.markers)!==doors[1][1]||signal?.aborted)return null;
+   let south=[];
+   if(directory.names[lavenderId]==='Lavender Town'&&referenceGroup(directory,lavenderId)?.name==='Lavender Town')try{const town=(await client.section(region,lavenderId,release,signal)).section,a=billBorderGrid(route,24,80),b=billBorderGrid(town,24,20);if(a&&b)south=Array.from({length:24},(_,x)=>x).filter(x=>a[79*24+x]>0&&a[79*24+x]===b[x]&&billBorderClear(route,x,79)&&billBorderClear(town,x,0));}catch{/* Keep original southern mouth without a guessed road crossing. */}
+   return signal?.aborted?null:{release,entry:portalIdentity(doors[1][1]),south};
+  }catch{return null}
+ }
+ // Original Lavender Town 24×20 west edge ↔ Route 8 72×20 east edge,
+ // offset zero. The selected post-tunnel north border is carried forward.
+ const route8Id='3_26';
+ function kantoLavenderWestScope(region,release,directory,targets){
+  const g=targets?.goal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoLavenderWest===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.region==='Kanto'&&g.area==='Lavender Town'&&g.routeId==='kanto:lavender-town'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:route-8'&&g.section===lavenderId&&directory.names?.[lavenderId]==='Lavender Town'&&referenceGroup(directory,lavenderId)?.name==='Lavender Town';
+ }
+ function kantoLavenderWestCandidates(town,route){
+  const a=billBorderGrid(town,24,20),b=billBorderGrid(route,72,20);
+  return a&&b?Array.from({length:20},(_,z)=>z).filter(z=>a[z*24]>0&&a[z*24]===b[z*72+71]&&billBorderClear(town,0,z)&&billBorderClear(route,71,z)):[];
+ }
+ function kantoLavenderWestWalk(town,x,candidates){
+  if(!billBorderGrid(town,24,20)||!Number.isInteger(x)||x<0||x>=24||!billBorderClear(town,x,0)||!Array.isArray(candidates))return null;
+  return candidates.filter(z=>Number.isInteger(z)&&z>=0&&z<20&&billBorderClear(town,0,z)).map(z=>({z,walk:referenceWalkBetween(town,1,{key:'lavender-north-'+x,x,z:0},{key:'lavender-west-'+z,x:0,z},true,false,true,true)})).filter(r=>r.walk?.length>1).sort((a,b)=>a.walk.length-b.walk.length||a.z-b.z)[0]||null;
+ }
+ async function planKantoLavenderWest({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoLavenderWestScope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  const previous=await planKantoRoute10South({client,region,release,directory,targets:{goal:{region:'Kanto',area:'Route 10',routeId:'kanto:route-10',kind:'boundary-reference',id:'handoff:kanto:lavender-town',section:route10Id},rockPrior:targets.rockPrior,prior:null,hasPrior:false,kantoRoute10South:true},signal,matcher});
+  if(!previous?.south.length||signal?.aborted)return null;
+  try{
+   const [route,town]=await Promise.all([route10Id,lavenderId].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   const entry=matcher(previous.entry,route.markers),next=entry&&kantoRoute10SouthWalk(route,entry,previous.south);
+   if(!next||!billBorderGrid(town,24,20)||!billBorderClear(town,next.x,0)||signal?.aborted)return null;
+   let west=[];
+   if(directory.names[route8Id]==='Route 8'&&referenceGroup(directory,route8Id)?.name==='Route 8')try{const r=(await client.section(region,route8Id,release,signal)).section;west=kantoLavenderWestCandidates(town,r)}catch{/* Retain the known northern reference only. */}
+   return signal?.aborted?null:{release,x:next.x,west};
   }catch{return null}
  }
  async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
@@ -2657,6 +2866,16 @@
   const gymReferenceButton=button('Gym reference',()=>{if(!gymReferenceButton.hidden&&guideTargets?.portalJourney?.cityGymApproach===true)void open(guideTargets.goal.section)},controls);gymReferenceButton.hidden=true;gymReferenceButton.dataset.guideGymReference='';gymReferenceButton.style.minHeight='42px';
   const previousExitMap=button('Exit map',()=>{if(guideTargets?.goal?.kind==='exits')void open(guideTargets.goal.section)},controls);previousExitMap.hidden=true;previousExitMap.dataset.guidePreviousExitMap='';previousExitMap.style.minHeight='42px';
   for(const [b,name] of [[minus,'Zoom out'],[fit,'Fit map'],[plus,'Zoom in']]){b.setAttribute('aria-label',name);b.style.cssText='min-width:42px;min-height:42px;background:#142a38ef;box-shadow:0 1px 5px #08141e66'}
+  // Guide controls belong beside the floor picker, not over the map.
+  // A ladder at the upper edge must always remain directly tappable.
+  const dockedGuide=doc.body?.classList.contains('guide-embed')&&guideTargets?.goal&&!guideTargets.lookupOnly;
+  const guideControlRow=dockedGuide?doc.createElement('div'):null;
+  if(guideControlRow){
+   guideControlRow.dataset.guideMapControls='';guideControlRow.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%;margin:0 0 4px';
+   panel.insertBefore(guideControlRow,floors);guideControlRow.append(floors,controls);
+   floors.style.minWidth='0';floors.style.flex='1 1 100px';floors.style.margin='0';
+   controls.style.cssText='display:flex;gap:5px;align-items:center;flex:0 1 auto;max-width:100%;flex-wrap:wrap';
+  }
   const info=el('div','');info.style.cssText='margin:5px 0;font-size:14px';info.setAttribute('role','status');
   const links=el('div','');links.style.cssText='display:flex;gap:5px;flex-wrap:wrap';
   const retry=button('Retry visible terrain',()=>{retry.hidden=true;redraw(true)});retry.hidden=true;
@@ -2667,7 +2886,7 @@
    for(const node of [toolbar,searchPanel,title,componentPicker,explore,links]){
     if(found)node.dataset.guideHide='';else delete node.dataset.guideHide;
    }
-   view.style.height=found?'max(240px,calc(100dvh - 76px))':'clamp(260px,calc(100dvh - 255px),800px)';
+   view.style.height=found?'max(240px,calc(100dvh - '+Math.max(76,guideControlRow?Math.ceil(guideControlRow.getBoundingClientRect().height)+34:76)+'px))':'clamp(260px,calc(100dvh - 255px),800px)';
   }
 
   const npc=globalThis.V5MapNpcCard?.mount(panel,response=>readJson(response,1048576),undefined,undefined,regionName);
@@ -3088,6 +3307,17 @@
      info.textContent='Face Gary before obtaining Cut. '+(walk?.length>1?'Original rival-event approach shown; actual traversal and event activation unverified.':'Original rival-event area shown; exact approach unavailable.')+' His current position is not inferred.';
     }
    }
+   if(activeGuide&&journey?.kantoSurgeDeparture===true&&kantoSurgeDepartureScope(region,release,directory,guideTargets)){
+    if(id===vermilionGymId&&departing&&portalValid)info.textContent='After defeating Lt. Surge, leave by the marked Gym doorway. No path through the puzzle is inferred.';
+    else if(id===vermilionId&&arriving&&portalValid&&threeTileArrivalEntry(journey,entry,vermilionGymId)){
+     guidePresentation(true);const tree=kantoShipGymTree(s),walk=tree?kantoSurgeTreeWalk(s,arrivalPortal,tree):null;
+     if(tree)draw('circle',{cx:tree.x-x+.5,cy:tree.z-z+.5,r:'.36',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Cut-tree obstacle; current state unverified','data-guide-surge-return-tree':''});
+     if(walk?.length>1)drawReferencePath(walk,'Original-map reference from the Gym doorway to the Cut-tree approach; current traversal and gate state unverified');
+     const north=journey.north?.filter(tx=>Number.isInteger(tx)&&tx>=12&&tx<36&&billBorderGrid(s,48,40)&&billBorderClear(s,tx,0));
+     if(north?.length){const tx=north[Math.floor(north.length/2)];draw('circle',{cx:tx-x+.5,cy:.5-z,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 6 north boundary reference; exact crossing unverified','data-guide-surge-return-north':''});}
+     info.textContent='Use Cut again if the tree is present, then head north toward Route 6 and the Underground Path. '+(walk?.length>1?'Original tree approach shown. ':'')+(north?.length?'Compatible original north boundary marked. ':'')+'No path through the field gate or actual crossing is inferred.';
+    }
+   }
    if(activeGuide&&journey?.shipGymApproach===true){
     if(id===vermilionId&&portalValid&&departurePortal){
      const dock=root.V5MapNpcCard?.guideWarpMarker?.(journey.dock,nativeMarkers),tree=kantoShipGymTree(s),walk=dock&&warpHitBox(dock,s,directory.names,1)&&tree?kantoShipGymTreeWalk(s,dock,tree):null;
@@ -3158,6 +3388,65 @@
     const approach=arrival&&journey?.kantoBillCerulean===true&&departing&&portalValid?kantoBillCeruleanGymApproach(s,arrival.x,departurePortal):null;
     if(approach?.length>1)drawReferencePath(approach,'Original-map reference walk from the north boundary toward Cerulean Gym; actual arrival, traversal and access unverified');
     info.textContent='Return into Cerulean City.'+(arrival?' Original north-boundary reference shown; actual arrival unverified.':' Exact original return-side reference unavailable.')+(guideTargets.goal.id===billRocket?' Look for the Rocket encounter; its exact current position and access are not inferred.':approach?.length>1?' Follow the reference toward the original Gym doorway.': ' Exact Gym approach unavailable; use the interactive map.');
+   }
+   const lavenderWestCue=activeGuide&&id===lavenderId&&kantoLavenderWestScope(region,release,directory,guideTargets);
+   if(lavenderWestCue){
+    guidePresentation(true);const p=guideTargets.lavenderWestPlan,arrival=p?.release===release&&Number.isInteger(p.x)&&p.x>=0&&p.x<24&&billBorderGrid(s,24,20)&&billBorderClear(s,p.x,0)?p:null;
+    if(arrival)draw('circle',{cx:arrival.x-x+.5,cy:.5-z,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 10 north arrival reference; actual crossing unverified','data-guide-lavender-north-arrival':''});
+    const next=arrival?kantoLavenderWestWalk(s,arrival.x,arrival.west):null;
+    if(next){drawReferencePath(next.walk,'Original-map reference walk from Route 10 north boundary toward Route 8; actual arrival, traversal and crossing unverified');draw('circle',{cx:.5-x,cy:next.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 8 west boundary approach; actual crossing unverified','data-guide-lavender-west-departure':''});}
+    info.textContent='Head west through Lavender Town toward Route 8 and the Underground Path to Celadon.'+(next?' Original north-to-west approach shown; actual arrival and crossing unverified.':arrival?' Original northern arrival marked; exact west walk unavailable.':' Exact original arrival and west approach unavailable.');
+   }
+   const route10SouthCue=activeGuide&&id===route10Id&&kantoRoute10SouthScope(region,release,directory,guideTargets);
+   if(route10SouthCue){
+    guidePresentation(true);const p=guideTargets.route10SouthPlan,entry=p?.release===release?root.V5MapNpcCard?.guideWarpMarker?.(p.entry,nativeMarkers):null,valid=entry&&warpHitBox(entry,s,directory.names,1)&&unconditionalGuideDoor(entry);
+    if(valid)draw('circle',{cx:entry.x-x+.5,cy:entry.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original southern Rock Tunnel mouth; current arrival unverified','data-guide-route10-south-arrival':''});
+    const next=valid?kantoRoute10SouthWalk(s,entry,p.south):null;
+    if(next){drawReferencePath(next.walk,'Original-map reference walk from southern cave mouth to Lavender Town; actual arrival, traversal and crossing unverified');draw('circle',{cx:next.x-x+.5,cy:79.5-z,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Lavender south-boundary approach; actual crossing unverified','data-guide-route10-south-departure':''});}
+    info.textContent='Leave the southern Rock Tunnel mouth and head south toward Lavender Town.'+(next?' Original southern exit and compatible south-boundary approach shown; actual crossing unverified.':valid?' Original southern exit marked; exact road approach unavailable.':' Exact original cave exit reference unavailable.');
+   }
+   const route10NorthCue=activeGuide&&id===route10Id&&kantoRoute10NorthScope(region,release,directory,guideTargets);
+   if(route10NorthCue){
+    guidePresentation(true);const p=guideTargets.route10NorthPlan,door=p?.release===release?root.V5MapNpcCard?.guideWarpMarker?.(p.door,nativeMarkers):null,valid=door&&warpHitBox(door,s,directory.names,1)&&unconditionalGuideDoor(door)&&Number.isInteger(p.z)&&p.z>=0&&p.z<20&&billBorderGrid(s,24,80)&&billBorderClear(s,0,p.z);
+    const walk=valid?kantoRoute10NorthWalk(s,p.z,door):null;
+    if(valid){draw('circle',{cx:.5-x,cy:p.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 9 west arrival; actual crossing unverified','data-guide-route10-west-arrival':''});draw('circle',{cx:door.x-x+.5,cy:door.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original NORTH Rock Tunnel mouth; exact current access unverified','data-guide-route10-north-mouth':''});}
+    if(walk?.length>1)drawReferencePath(walk,'Original-map reference walk from west Route 10 to the northern Rock Tunnel mouth; actual arrival and traversal unverified');
+    info.textContent='Enter the northern Rock Tunnel mouth near the Pokémon Center, not the southern exit.'+(walk?.length>1?' Original north-mouth approach shown; actual arrival and traversal unverified.':valid?' Original north mouth marked; exact path unavailable.':' Exact original entrance and arrival reference unavailable.');
+   }
+   const route9CutCue=activeGuide&&id===route9Id&&kantoRoute9CutScope(region,release,directory,guideTargets);
+   if(route9CutCue){
+    guidePresentation(true);const p=guideTargets.route9CutPlan,arrival=p?.release===release&&Number.isInteger(p.z)&&p.z>=0&&p.z<20&&billBorderGrid(s,72,20)&&billBorderClear(s,0,p.z)?p:null,tree=arrival?kantoRoute9Tree(s):null,walk=tree?kantoRoute9TreeWalk(s,arrival.z,tree):null;
+    if(arrival)draw('circle',{cx:.5-x,cy:arrival.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Cerulean west arrival reference; actual crossing unverified','data-guide-route9-cut-arrival':''});
+    if(tree)draw('circle',{cx:tree.x-x+.5,cy:tree.z-z+.5,r:'.36',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 9 Cut tree; current state unverified','data-guide-route9-cut-tree':''});
+    if(walk?.length>1)drawReferencePath(walk,'Original-map reference walk from the west border to the Cut tree; actual arrival and clearance unverified');
+    const east=arrival?.east?.filter(t=>Number.isInteger(t)&&t>=0&&t<20&&billBorderClear(s,71,t));
+    if(east?.length){const tz=east[Math.floor(east.length/2)];draw('circle',{cx:71.5-x,cy:tz-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 10 east boundary reference; exact crossing unverified','data-guide-route9-east-boundary':''});}
+    info.textContent='Use Cut on the small tree along the west approach if it is present, then head east to Route 10. '+(walk?.length>1?'Original tree approach shown. ':tree?'Original tree marked; exact approach unavailable. ':'Exact tree approach unavailable. ')+(east?.length?'Compatible original east boundary marked separately. ':'')+'No walk past the field gate or crossing is inferred.';
+   }
+   const ceruleanEastCue=activeGuide&&id===billCerulean&&kantoCeruleanEastScope(region,release,directory,guideTargets);
+   if(ceruleanEastCue){
+    guidePresentation(true);const p=guideTargets.ceruleanEastPlan,arrival=p?.release===release&&Number.isInteger(p.x)&&p.x>=0&&p.x<48&&billBorderGrid(s,48,40)&&billBorderClear(s,p.x,39)?p:null;
+    if(arrival)draw('circle',{cx:arrival.x-x+.5,cy:39.5-z,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 5 south arrival reference; actual crossing unverified','data-guide-cerulean-east-arrival':''});
+    const next=arrival?kantoCeruleanEastWalk(s,arrival.x,arrival.east):null;
+    if(next){drawReferencePath(next.walk,'Original-map reference walk from Route 5 south boundary toward Route 9; current arrival, traversal and border crossing unverified');draw('circle',{cx:47.5-x,cy:next.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 9 east-boundary approach; actual gate access unverified','data-guide-cerulean-east-departure':''});}
+    info.textContent='Head east toward Route 9 and use Cut on the tree along its western approach.'+(next?' Original south-to-east approach shown; actual arrival and crossing unverified.':arrival?' Original south arrival marked; exact eastern walk unavailable.':' Exact original arrival and east approach unavailable.')+' No path through the field gate is inferred.';
+   }
+   const route5NorthCue=activeGuide&&id===route5Id&&kantoRoute5NorthScope(region,release,directory,guideTargets);
+   if(route5NorthCue){
+    guidePresentation(true);const p=guideTargets.route5NorthPlan,entry=p?.release===release?root.V5MapNpcCard?.guideWarpMarker?.(p.entry,nativeMarkers):null,valid=entry&&warpHitBox(entry,s,directory.names,1)&&unconditionalGuideDoor(entry);
+    if(valid)draw('circle',{cx:entry.x-x+.5,cy:entry.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original north underground exit; actual arrival unverified','data-guide-route5-north-arrival':''});
+    const next=valid?kantoRoute5NorthWalk(s,entry,p.north):null;
+    if(next){drawReferencePath(next.walk,'Original-map reference walk from the north tunnel exit to Cerulean City; actual traversal and border crossing unverified');draw('circle',{cx:next.x-x+.5,cy:.5-z,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Cerulean northward boundary approach; actual crossing unverified','data-guide-route5-north-departure':''});}
+    info.textContent='Head north through Route 5 to Cerulean City.'+(next?' Original tunnel exit and compatible north boundary approach shown; actual arrival and crossing unverified.':valid?' Original tunnel exit marked; exact north walking path unavailable.':' Exact original exit reference unavailable.');
+   }
+   const route6NorthCue=activeGuide&&id===route6Id&&kantoRoute6NorthScope(region,release,directory,guideTargets);
+   if(route6NorthCue){
+    guidePresentation(true);const p=guideTargets.route6NorthPlan,door=p?.release===release?root.V5MapNpcCard?.guideWarpMarker?.(p.door,nativeMarkers):null;
+    const valid=door&&warpHitBox(door,s,directory.names,1)&&unconditionalGuideDoor(door)&&Number.isInteger(p.x)&&p.x>=0&&p.x<24&&billBorderGrid(s,24,40)&&billBorderClear(s,p.x,39);
+    const walk=valid?kantoRoute6NorthWalk(s,p.x,door):null;
+    if(valid){draw('circle',{cx:p.x-x+.5,cy:39.5-z,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Vermilion south boundary reference; actual arrival unverified','data-guide-route6-north-arrival':''});draw('circle',{cx:door.x-x+.5,cy:door.z-z+.5,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original south tunnel entrance; actual access unverified','data-guide-route6-north-door':''});}
+    if(walk?.length>1)drawReferencePath(walk,'Original-map reference walk from the south Route 6 boundary to the underground entrance; actual arrival and traversal unverified');
+    info.textContent='Head north toward the Route 6 underground entrance.'+(walk?.length>1?' Original approach shown; actual arrival and traversal unverified.':valid?' Original entrance and south boundary marked; exact walk unavailable.':' Exact original arrival and approach unavailable.');
    }
    const route6Cue=activeGuide&&id===route6Id&&kantoRoute6Scope(region,release,directory,guideTargets);
    if(route6Cue){
@@ -3380,7 +3669,7 @@
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(orderedSkip){if(chainRoom?.openingUnavailable){guidePresentation(true);info.textContent=chainRoom.storyMessage;}else info.textContent=chainRoom?'The original reference walk is unavailable on this passage.':'Several passages share this floor. Start at the Guide entrance or use a reviewed staircase.';}
-   else if(arrival&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
+   else if(arrival&&!lavenderWestCue&&!route10SouthCue&&!route10NorthCue&&!route9CutCue&&!ceruleanEastCue&&!route5NorthCue&&!route6NorthCue&&!journey?.kantoSurgeDeparture&&!vermilionCue&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -3433,6 +3722,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
