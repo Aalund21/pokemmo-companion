@@ -270,7 +270,7 @@ function importedLearnset(p,x){
  const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
  const start='<details data-dex-learnset data-vdetails="'+key+'" '+open+'><summary>Learnable moves';
  if(typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
- const catalog=learnsetCatalog(v5Data('moves')||empty),selected=V5DexDetail.selectLearnset(id,p?.moves,catalog,{includeSelectedMethods:true,includeReviewedAdditions:true});
+ const catalog=learnsetCatalog(v5Data('moves')||empty),selected=V5DexDetail.currentLearnset(V5DexDetail.selectLearnset(id,p?.moves,catalog,{includeSelectedMethods:true,includeReviewedAdditions:true}));
  const publicRef=selected.kind==='public'?selected:null,entries=selected.rows;
  if(selected.kind==='unavailable')return start+'</summary><p>No learnset loaded for this Pokémon. '+L(dexPublicEntry(x),'Check the species reference')+'</p></details>';
  const labels={level:'Level-up',MACHINE:'TM / HM',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
@@ -283,12 +283,12 @@ function importedLearnset(p,x){
   return '<details data-dex-move-group="'+esc(k)+'"'+(methods.length>1&&i!==0?' hidden':'')+'><summary>'+esc(labels[k]||'Other')+' ('+list.length+')</summary><div class="dex-move-grid">'+list.map(m=>{
    const type=String(m.type??'').trim().toLowerCase(),color=Object.hasOwn(speciesTypeColors,type)?speciesTypeColors[type]:null;
    const stat=(label,value)=>'<span><small>'+label+'</small><b>'+esc(value??'—')+'</b></span>';
-   return '<article class="dex-move-card" data-dex-move-card'+(color?' style="--dex-move-color:'+color+'"':'')+'><div class="dex-move-heading"><b>'+esc(m.name)+'</b>'+(m.level===null?'':'<span data-dex-move-level>Lv '+esc(m.level)+'</span>')+'</div><div class="dex-move-type">'+(type?speciesTypeChips([type]):'<small>Type unknown</small>')+'<small class="dex-move-category">'+esc(m.category||'Category unknown')+'</small></div><div class="dex-move-stats">'+stat('Power',m.power)+stat('Accuracy',m.accuracy)+stat('PP',m.pp)+'</div>'+(!m.known?'<small class="dex-move-missing">Move metadata not imported</small>':'')+'</article>';
+   return '<article class="dex-move-card" data-dex-move-card'+(color?' style="--dex-move-color:'+color+'"':'')+'><div class="dex-move-heading"><b>'+esc(m.name)+'</b>'+(m.level===null?'':'<span data-dex-move-level>Lv '+esc(m.level)+'</span>')+'</div><div class="dex-move-type">'+(type?speciesTypeChips([type]):'<small>Type unknown</small>')+'<small class="dex-move-category">'+esc(m.category||'Category unknown')+'</small></div><div class="dex-move-stats">'+stat('Power',m.power)+stat('Accuracy',m.accuracy)+stat('PP',m.pp)+'</div>'+(m.balancePatch?'<small data-dex-balance-patch>'+esc((publicRef?'Dec 31: ':'Current Dec 31 patch: ')+m.balancePatch)+'</small>':'')+(!m.known?'<small class="dex-move-missing">Move metadata not imported</small>':'')+'</article>';
   }).join('')+'</div></details>';
  }).join('');
  const documented=publicRef?.nonLevelReview?.documentedTMs;
  const patchNote=documented?.length?'<p><small><b>Documented TM changes:</b> '+esc(documented.join(', '))+'</small></p>':'';
- return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>'+(publicRef.selectedMethods?'Public PokeMMO reference. Additional methods shown are selected, not a complete compatibility list. ':publicRef.nonLevelReview?esc(publicRef.nonLevelReview.note)+' ':'Public level-up reference only; other methods not loaded. ')+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+patchNote+controls+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
+ return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>'+(publicRef.selectedMethods?'Public PokeMMO reference. Additional methods shown are selected, not a complete compatibility list. ':publicRef.nonLevelReview?esc(publicRef.nonLevelReview.note)+' ':'Public level-up reference only; other methods not loaded. ')+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+(selected.balanceSource?'<p><small>'+L(selected.balanceSource,'Dec 31 balance update')+(publicRef?' · Current values shown for changed moves.':' · Imported stats retained; current changed values shown alongside.')+'</small></p>':'')+patchNote+controls+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
 }
 function encounterRequirements(l,record,setup,safari){
  const value=v=>Array.isArray(v)?v.join(', '):typeof v==='object'?JSON.stringify(v):String(v);
@@ -719,10 +719,10 @@ document.addEventListener('click',e=>{
  const d=document.createElement('dialog');
  d.className='dex-compact-ability-dialog';
  d.setAttribute('aria-labelledby','dex-compact-ability-title');
- const effect=V5DexPublicAbilities.effect(a.name);
+ const effect=V5DexPublicAbilities.effect(a.name),effectSource=V5DexPublicAbilities.effectSource(a.name);
  const evidence=Array.isArray(x.imported?.abilities)?'Slot from imported Pokédex.':a.slotSource==='national'?'Hidden slot from National reference.':'Hidden slot from community reference.';
  d.innerHTML='<header><h3 id="dex-compact-ability-title">'+esc(a.name)+'</h3><form method="dialog"><button aria-label="Close hidden ability" autofocus>Close</button></form></header>'+
-  '<p><strong>'+esc(x.name)+' · Hidden ability</strong></p><p>'+esc(effect||'No effect description is available in the reference.')+'</p>'+
+  '<p><strong>'+esc(x.name)+' · Hidden ability</strong></p><p>'+esc(effect||'No effect description is available in the reference.')+'</p>'+(effectSource?'<p><small>'+L(effectSource,'Dec 31 balance update')+'</small></p>':'')+
   '<small>'+esc(evidence)+' A listed ability does not confirm it can be unlocked in PokeMMO. The effect summary does not cover every game-specific rule.</small>';
  document.body.append(d);
  d.addEventListener('close',()=>{d.remove();if(button.isConnected)button.focus({preventScroll:true});},{once:true});

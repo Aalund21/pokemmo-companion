@@ -341,6 +341,39 @@ async function loadGuideTargets(region,area,signal){
    const prior=card.guideObjectiveDescriptor(ref,priorKey);
    if(prior?.section==='30_0')return {goal:prior,prior,hasPrior:true,kantoBillDeparture:true};
   }
+  // Route 24 return can retain the original paired boundary reference
+  // only after the explicit Guide navigation hint from the ticket scene.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 24'&&ref.routeId==='kanto:route-24'&&ref.area===area&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:cerulean-city'])&&q.get('arrivalFrom')==='Route 25'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-25','exits','handoff:kanto:route-24'])&&q.get('navigationArrival')==='1'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival'].every(k=>q.getAll(k).length===1)&&q.getAll('hasPrior').length<=1&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{
+    const r=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Route 25'}),{credentials:'same-origin',redirect:'error',signal});
+    if(r.ok){const previous=await readHostedCatalog(r);if(previous.region===region&&previous.area==='Route 25'&&previous.routeId==='kanto:route-25'){const billPrior=card.guideObjectiveDescriptor(previous,JSON.stringify([previous.routeId,'rooms','bill-ticket']));if(billPrior?.section==='30_0')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:cerulean-city',section:'3_43'},prior:null,billPrior,kantoBillReturn:true,hasPrior:q.get('hasPrior')==='1'};}}
+   }catch{/* No inferred arrival when the prior original room is unavailable. */}
+  }
+  // Cerulean is a second selected Guide area, not observed player travel.
+  // Only the Misty or Rocket story objective can carry the chained Ticket
+  // boundary reference, with the original cottage proof loaded independently.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Cerulean City'&&ref.routeId==='kanto:cerulean-city'&&ref.area===area&&[JSON.stringify([ref.routeId,'trainers','npc:kanto:cerulean-city:gym-leader-misty']),JSON.stringify([ref.routeId,'trainers','npc:kanto:cerulean-city:team-rocket-grunt'])].includes(goal)&&q.get('arrivalFrom')==='Route 24'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-24','exits','handoff:kanto:cerulean-city'])&&q.get('navigationArrival')==='1'&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival'].every(k=>q.getAll(k).length===1)&&q.getAll('hasPrior').length<=1&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{
+    const destination=card.guideObjectiveDescriptor(ref,goal),r=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Route 25'}),{credentials:'same-origin',redirect:'error',signal});
+    if(r.ok&&destination){const previous=await readHostedCatalog(r);if(previous.region===region&&previous.area==='Route 25'&&previous.routeId==='kanto:route-25'){const billPrior=card.guideObjectiveDescriptor(previous,JSON.stringify([previous.routeId,'rooms','bill-ticket']));if(billPrior?.section==='30_0')return {goal:destination,prior:null,billPrior,kantoBillCerulean:true,hasPrior:q.get('hasPrior')==='1'};}}
+   }catch{/* No inferred arrival if the prior original cottage is unavailable. */}
+  }
+  // The south road is a native map boundary, not an indoor warp.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Cerulean City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:cerulean-city'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-5'])&&[JSON.stringify([ref.routeId,'trainers','npc:kanto:cerulean-city:gym-leader-misty']),JSON.stringify([ref.routeId,'trainers','npc:kanto:cerulean-city:team-rocket-grunt'])].includes(priorKey)&&q.get('hasPrior')==='1'&&['region','area','guide','goal','fromGoal','hasPrior'].every(k=>q.getAll(k).length===1)&&!['originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const prior=card.guideObjectiveDescriptor(ref,priorKey);
+   if(prior)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-5',section:'3_3'},prior,hasPrior:true,kantoCeruleanSouth:true};
+  }
+  // Retain the exact south tunnel doorway when the player selects Route 6.
+  // The road to Vermilion is a native boundary, not a warp.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 6'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-6'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:vermilion-city'])&&q.get('arrivalFrom')==='Underground Route 5-6'&&q.get('arrivalGoal')===JSON.stringify(['kanto:underground-route-5-6','exits','handoff:kanto:route-6'])&&['region','area','guide','goal','arrivalFrom','arrivalGoal'].every(k=>q.getAll(k).length===1)&&q.getAll('navigationArrival').length<=1&&(!q.has('navigationArrival')||q.get('navigationArrival')==='1')&&!['fromGoal','hasPrior','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   try{
+    const response=await fetch('/api/map-npc-references?'+new URLSearchParams({region,area:'Underground Route 5-6'}),{credentials:'same-origin',redirect:'error',signal});
+    if(response.ok){const source=await readHostedCatalog(response);if(source.region===region&&source.area==='Underground Route 5-6'&&source.routeId==='kanto:underground-route-5-6'){
+     const route6Prior=card.guideObjectiveDescriptor(source,q.get('arrivalGoal'));
+     if(route6Prior)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:vermilion-city',section:'3_24'},prior:null,hasPrior:false,route6Prior,kantoRoute6Departure:true};
+    }}
+   }catch{/* Exact entrance reference unavailable; no inferred border path. */}
+  }
   const destination=card.guideObjectiveDescriptor(ref,goal);
   if(!destination)return null;
   const targets={goal:destination,prior:card.guideObjectiveDescriptor(ref,q.get('fromGoal')),hasPrior:q.get('hasPrior')==='1'||q.has('fromGoal'),roomAppearances:card.roomAppearanceRefs?.(ref,destination)||null};
@@ -405,6 +438,7 @@ async function loadGuideTargets(region,area,signal){
     if(r.ok){const previous=await readHostedCatalog(r);if(previous.region===region&&previous.routeId===parsed[0]&&(previous.area===referenceSource||previous.requestedArea===referenceSource)&&(!(nimbasaAlias||westAlias)||previous.area===referenceSource&&previous.requestedArea===referenceSource))targets.navigationArrival=source;}
    }catch{/* No unverified arrival origin. */}
   }
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Route 5'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:route-5'&&destination.kantoRoute5Entrance===true&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:underground-route-5-6'])&&targets.navigationArrival==='Cerulean City'&&arrivalKey===JSON.stringify(['kanto:cerulean-city','exits','handoff:kanto:route-5'])&&!targets.hasPrior&&!targets.prior&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k)))targets.kantoRoute5Approach=true;
   if(region==='Unova'&&!targets.hasPrior&&!targets.prior){
    if(gate?.unovaGateGoal(source,arrivalKey,destination))targets.gateArrival=source;
    else if(['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)&&!q.has('nextExit')&&!q.has('approach')&&!q.has('room')){
@@ -450,7 +484,19 @@ async function openSelectiveRegion(name,target=null){
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoBillDeparture){
+  if(guideTargets?.kantoRoute6Departure){
+   const route6Plan=await viewer.planKantoRoute6Departure({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(route6Plan)guideTargets={...guideTargets,route6Plan};
+  }else if(guideTargets?.kantoCeruleanSouth||guideTargets?.kantoRoute5Approach){
+   const route5Plan=await viewer.planKantoRoute5Entrance({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(route5Plan)guideTargets={...guideTargets,route5Plan,...(route5Plan.journey?{portalJourney:route5Plan.journey}:{})};
+  }else if(guideTargets?.kantoBillCerulean){
+   const ceruleanPlan=await viewer.planKantoBillCerulean({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(ceruleanPlan)guideTargets={...guideTargets,ceruleanPlan,...(ceruleanPlan.journey?{portalJourney:ceruleanPlan.journey}:{})};
+  }else if(guideTargets?.kantoBillReturn){
+   const billReturnPlan=await viewer.planKantoBillReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(billReturnPlan)guideTargets={...guideTargets,billReturnPlan};
+  }else if(guideTargets?.kantoBillDeparture){
    const portalJourney=await viewer.planKantoBillDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }else if(guideTargets?.kantoLabDeparture){
@@ -471,7 +517,7 @@ async function openSelectiveRegion(name,target=null){
    const portalJourney=await viewer.planRegionalNavigationArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
-  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!guideTargets.kantoBillDeparture&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
+  if(guideTargets&&!guideTargets.lookupOnly&&!guideTargets.kantoLabRival&&!guideTargets.kantoLabDeparture&&!guideTargets.kantoBillDeparture&&!guideTargets.kantoBillReturn&&!guideTargets.kantoBillCerulean&&!guideTargets.kantoCeruleanSouth&&!guideTargets.kantoRoute5Approach&&!guideTargets.kantoRoute6Departure&&!variantSections&&!guideTargets.portalJourney&&!guideTargets.arrivalJourney&&!guideTargets.entranceJourney&&!guideTargets.sceneContinued&&!guideTargets.navigationArrival&&!guideTargets.priorDropArrival){
    const portalJourney=await viewer.planGuideDoorwayApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(portalJourney)guideTargets={...guideTargets,portalJourney};
   }
@@ -481,7 +527,7 @@ async function openSelectiveRegion(name,target=null){
   }
   if(!live()||signal.aborted)return;
   if(guideTargets?.lookupOnly&&variantSections){target={name:target?.name||guideTargets.goal.area,chooseSection:true};}
-  else if(guideTargets){const id=variantSections?(variantSections.includes(target?.id)&&target.release===release?target.id:variantSections[0]):guideTargets.portalJourney?.from||guideTargets.priorDepartureOrigin?.section||guideTargets.goal.section;target={name:directory.names[id],id,release};}
+  else if(guideTargets){const id=variantSections?(variantSections.includes(target?.id)&&target.release===release?target.id:variantSections[0]):guideTargets.kantoBillCerulean&&directory.names['3_3']==='Cerulean City'?'3_3':guideTargets.portalJourney?.from||guideTargets.priorDepartureOrigin?.section||guideTargets.goal.section;target={name:directory.names[id],id,release};}
   selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
   selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,guideTargets,onBack:openHosted,onLegacy:()=>showPrivateRegion(name,originalLookupTarget||target),onStatus:message=>{if(sequence===next)status.textContent=message}});
   input.disabled=false;hosted.disabled=false;

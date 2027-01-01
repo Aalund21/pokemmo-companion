@@ -287,6 +287,34 @@ const initialChanges=[
   "source": "https://forums.pokemmo.com/index.php?/topic/194932-changelog-xmas-2025/",
   "category": "economy",
   "summary": "Review PC trade workflow and revised eligible stackable-item listing cap. Keep player-to-player trades, sellers' pending listings and actual completed GTL transactions distinct."
+},
+{
+  "version": "source review 2026-12-31",
+  "date": "2026-12-31",
+  "source": "https://forums.pokemmo.com/index.php?/topic/202544-changelog-december-31st-2026/",
+  "category": "combat",
+  "summary": "Status changes: 12.5% full paralysis; freeze thaws on 25% of attempts and necessarily by the third; sleep duration probabilities are 1/3 for one turn and 2/3 for two turns. Current offensive move and ability display metadata is separate from prior recorded observations; review any calculator assumptions before using these probabilities."
+},
+{
+  "version": "source review 2026-12-31",
+  "date": "2026-12-31",
+  "source": "https://forums.pokemmo.com/index.php?/topic/202544-changelog-december-31st-2026/",
+  "category": "combat",
+  "summary": "Review switching sequence with Eject Button, Eject Pack and Red Card before the U-turn/Volt Switch attacker switch. Red Card switches the attacker only once. Fake Out only selectable on the first turn in play except contests. Do not infer item activation, switch order or a turn from missing battle text."
+},
+{
+  "version": "source review 2026-12-31",
+  "date": "2026-12-31",
+  "source": "https://forums.pokemmo.com/index.php?/topic/202544-changelog-december-31st-2026/",
+  "category": "story",
+  "summary": "Unova Flash and Rock Smash HM acquisition recovery and Iron Island trainers after Mine Badge were fixed. Recheck Lass Crissy first battle on Route 4 and bank landing after Surf; no new tile routes or badge eligibility inferred without evidence."
+},
+{
+  "version": "source review 2026-12-31",
+  "date": "2026-12-31",
+  "source": "https://forums.pokemmo.com/index.php?/topic/202544-changelog-december-31st-2026/",
+  "category": "economy",
+  "summary": "The Temporary Egg Incubator is now untradable. The new swarm turn-in picker supports party and PC; keep eligible event catches and costumed catches distinct, and do not infer quantity, ownership or completed reward."
 }
 ];
 function seed(state){let d=state||{currentVersion:null,patches:[]};for(const row of initialChanges){if(!d.patches.some(x=>x.version===row.version&&x.source===row.source&&x.category===row.category&&x.summary===row.summary))d=addPatch(d,row)}return d}

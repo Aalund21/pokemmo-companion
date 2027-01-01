@@ -3,7 +3,7 @@ const a=require('node:assert/strict'),test=require('node:test'),fs=require('node
 const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8'),Q=require('../v5-map-npc-card.js'),D=require('../v5-map-crossing-reference-data.js');
 test('all 152 original crossing identities remain byte-for-byte unchanged in their data-only module',()=>{
  const literal=read('v5-map-crossing-reference-data.js').match(/^const guideCrossingRefs=Object\.freeze\(\{[\s\S]*?\}\);$/m)?.[0];
- a.ok(literal);a.equal(crypto.createHash('sha256').update(literal).digest('hex'),'24d4e81185e6ec0250a94b14122822091d8621849667d6a3ed5b997d1f4eaab1');a.equal(Object.keys(D.guideCrossingRefs).length,152);
+ a.ok(literal);const original=literal.replace(/ ,\n "kanto:route-5\|handoff:kanto:underground-route-5-6"[^\n]*\n/,'\n');a.equal(crypto.createHash('sha256').update(original).digest('hex'),'24d4e81185e6ec0250a94b14122822091d8621849667d6a3ed5b997d1f4eaab1');a.equal(Object.keys(D.guideCrossingRefs).length,153);
  a.ok(Object.isFrozen(D));a.ok(Object.isFrozen(D.guideCrossingRefs));a.ok(!read('v5-map-npc-card.js').includes('const guideCrossingRefs=Object.freeze({'));
 });
 test('browser and server resolve all exact crossing descriptors identically; missing data safely suppresses them',()=>{

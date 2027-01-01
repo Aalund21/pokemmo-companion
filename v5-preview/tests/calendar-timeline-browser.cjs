@@ -291,6 +291,8 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await xmas.click();
   a.match(await dialog.innerText(),/15% higher/);
   a.match(await dialog.innerText(),/Holiday Charm timer/);
+  a.match(await dialog.innerText(),/Elfbot Dungeon returned on Elfbot Mountain.*Rudolph Stantler.*top-50.*party or PC/s);
+  a.match(await dialog.getByRole('link',{name:/December 31 update/}).getAttribute('href'),/202544/);
   a.match(await dialog.innerText(),/Three additional days/);
   a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/202376/);
   await dialog.getByRole('button',{name:'Full event guide in Wiki',exact:true}).click();
@@ -299,6 +301,8 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await earningWiki.locator('p').first().waitFor();
   a.match(await earningWiki.getByRole('link',{name:/^Community Christmas guide \(work in progress\) ↗$/}).getAttribute('href'),/202257-xmas-2026/);
   a.match(await earningWiki.getByRole('link',{name:/^Official patch notes ↗$/}).getAttribute('href'),/202376/);
+  a.match(await earningWiki.innerText(),/Elfbot Dungeon returned on Elfbot Mountain/);
+  a.match(await earningWiki.getByRole('link',{name:/^December 31 update ↗$/}).getAttribute('href'),/202544/);
   await page.clock.setFixedTime(new Date('2027-01-02T18:00:00Z'));
   await page.evaluate(()=>go('Dashboard','Calendar'));
   await xmas.waitFor();
@@ -320,7 +324,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
    a.match(await dialog.innerText(),/Event gameplay has ended/);
    a.match(await dialog.innerText(),/remaining Lost Presents and eligible Holiday Swarm catches/);
    a.match(await dialog.innerText(),/Costumed swarm catches are not eligible/);
-   a.doesNotMatch(await dialog.innerText(),/15% higher|finish all 12|Hydro Pump|23:59 UTC/);
+   a.doesNotMatch(await dialog.innerText(),/15% higher|finish all 12|Hydro Pump|23:59 UTC|Elfbot Dungeon|top-50/);
    a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/202376/);
    await fitsForm(dialog);
    await dialog.getByRole('button',{name:'Close',exact:true}).click();

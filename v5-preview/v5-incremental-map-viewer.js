@@ -949,7 +949,7 @@
   if(strict||!(pickupApproachMarker(first)||pickupApproachMarker(last)))return strict;
   return referenceWalkBetween(section,unit,first,last,portalEndpoints,true);
  }
- function referenceWalkBetween(section,unit,first,last,portalEndpoints,pickupEndpoints,terminalTile=false){
+ function referenceWalkBetween(section,unit,first,last,portalEndpoints,pickupEndpoints,terminalTile=false,initialTile=false){
   if(!section?.complete_terrain||![1,32].includes(unit)||!first||!last||first.key===last.key||!Array.isArray(section.bounds)||section.bounds.length!==4||section.bounds.some(n=>!Number.isSafeInteger(n))||typeof section.walkGrid!=='string'||section.walkGrid.length>350000||(section.walkGridUnit||1)!==unit)return null;
   const [x,z,x1,z1]=section.bounds,w=(x1-x)*unit,h=(z1-z)*unit;
   if(w<=0||h<=0||w*h>262144)return null;
@@ -966,7 +966,7 @@
    const f=m.type==='warp'&&Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint.every(n=>Number.isSafeInteger(n)&&n>0&&n<=32)?m.footprint:[1,1];
    for(let dz=0;dz<f[1];dz++)for(let dx=0;dx<f[0];dx++){const q=[p[0]+dx,p[1]+dz];if(inside(q))grid[idx(q)]=0}
   }
-  grid[idx(a)]=0;if(!terminalTile)grid[idx(b)]=0;
+  if(!initialTile)grid[idx(a)]=0;if(!terminalTile)grid[idx(b)]=0;
   const near=p=>[[p[0]-1,p[1]],[p[0]+1,p[1]],[p[0],p[1]-1],[p[0],p[1]+1]].filter(q=>inside(q)&&grid[idx(q)]);
   function approaches(m,p){
    const candidates=portalEndpoints&&m.type==='warp'&&threeTileDoor(m)?
@@ -986,7 +986,7 @@
    const offset=typeof facing==='string'&&Object.hasOwn(offsets,facing)?offsets[facing]:null;
    return offset?candidates.filter(q=>q[0]===p[0]+offset[0]&&q[1]===p[1]+offset[1]):[];
   }
-  const starts=approaches(first,a),ends=new Set(terminalTile?(grid[idx(b)]?[idx(b)]:[]):approaches(last,b).map(idx));
+  const starts=initialTile?(grid[idx(a)]?[a]:[]):approaches(first,a),ends=new Set(terminalTile?(grid[idx(b)]?[idx(b)]:[]):approaches(last,b).map(idx));
   if(!starts.length||!ends.size)return null;
   const prev=new Int32Array(grid.length).fill(-1),queue=new Int32Array(grid.length);let head=0,tail=0;
   for(const p of starts){const i=idx(p);if(!portalEndpoints&&ends.has(i))return null;prev[i]=i;queue[tail++]=i}
@@ -1083,11 +1083,15 @@
    for(let i=start;i<ids.length-1;i++){
     const sourceObjective=prior&&i===start,s=sections.get(ids[i]),entry=sourceObjective?objectiveMatcher(prior,ids[i],s.markers):doors[i-1][1],exit=doors[i][0];
     if(sourceObjective&&(!entry||entry.key!==item[0]||entry.x!==item[1]||entry.z!==item[2]||entry.type!=='background'||!pickupApproachMarker(entry)||entry.referenceMapOnly))return null;
-    const walk=guideReferenceWalk(s,spec.unit,entry,exit,{portalEndpoints:true});
-    if(!walk||walk.length<2)return null;
-    rooms.push({section:ids[i],...(sourceObjective?{sourceObjective:true}:{incomingSection:ids[i-1],incomingPortal:portalIdentity(doors[i-1][0]),entry:portalIdentity(entry)}),exit:i===ids.length-2?null:portalIdentity(exit),next:i===ids.length-2?null:ids[i+1],walkSupported:true});
+    const walk=guideReferenceWalk(s,spec.unit,entry,exit,{portalEndpoints:true}),walkSupported=!!(walk?.length>1);
+    // Only the two exact underground corridors can retain other proven
+    // segments when one floor has missing/blocked walking evidence. The
+    // full reciprocal portal chain has already been independently checked.
+    // A pickup without a path is not a portal-arrival cue; fail closed.
+    if(!walkSupported&&(!spec.items||sourceObjective))return null;
+    rooms.push({section:ids[i],...(sourceObjective?{sourceObjective:true}:{incomingSection:ids[i-1],incomingPortal:portalIdentity(doors[i-1][0]),entry:portalIdentity(entry)}),exit:i===ids.length-2?null:portalIdentity(exit),next:i===ids.length-2?null:ids[i+1],walkSupported,...(!walkSupported?{storyPortalCue:true,storyMessage:'The next original doorway is marked. Exact walking path on this floor is unavailable; other independently supported floors retain their lines.'}:{})});
    }
-   return {release,from:ids[start],to:last,sourceLeg:true,destinationLeg:true,partial:false,ordered:true,rooms};
+   return {release,from:ids[start],to:last,sourceLeg:rooms[0].walkSupported,destinationLeg:rooms.at(-1).walkSupported,partial:rooms.some(r=>!r.walkSupported),ordered:true,rooms};
   }catch{return null}
  }
  // Granite Cave's story route goes down twice, up twice, then into Steven's
@@ -2075,9 +2079,163 @@
    return signal?.aborted?null:{release,from:billCottage,to:billRoute25,door:portalIdentity(pair[0]),back:portalIdentity(pair[1]),sourceLeg:false,destinationLeg:false,partial:true,kantoBillDeparture:true,west,aperture};
   }catch{return null}
  }
- function kantoBillArrivalEntry(journey,entry,matcher=root.V5MapNpcCard?.guideWarpMarker){
+ function threeTileArrivalEntry(journey,entry,from,matcher=root.V5MapNpcCard?.guideWarpMarker){
   const m=entry?.marker;
-  return entry?.from===billCottage&&journey?.kantoBillDeparture===true&&Array.isArray(journey.aperture)&&journey.aperture.length===3&&oneTileDoor(m)&&!m.conditional&&!m.oneWay&&(m.requires===undefined||Array.isArray(m.requires)&&m.requires.length===0)&&journey.aperture.filter(d=>matcher?.(d,[m])===m).length===1;
+  return entry?.from===from&&Array.isArray(journey?.aperture)&&journey.aperture.length===3&&oneTileDoor(m)&&!m.conditional&&!m.oneWay&&(m.requires===undefined||Array.isArray(m.requires)&&m.requires.length===0)&&journey.aperture.filter(d=>matcher?.(d,[m])===m).length===1;
+ }
+ function kantoBillArrivalEntry(journey,entry,matcher=root.V5MapNpcCard?.guideWarpMarker){
+  return journey?.kantoBillDeparture===true&&threeTileArrivalEntry(journey,entry,billCottage,matcher);
+ }
+ // Reciprocal original Route 24 → Cerulean City south/north offsets
+ // -12/+12 (pret/pokefirered map.json), section 3_3, 48 x 40 original
+ // layout. A user-selected Guide area is not telemetry. Carry only the
+ // same local original reference used by the preceding Ticket departure.
+ const billCerulean='3_3';
+ function kantoBillReturnScope(region,release,directory,targets,roomMatcher=root.V5MapNpcCard?.guideRoomMatch){
+  const g=targets?.goal;
+  if(targets?.kantoBillReturn!==true||targets.lookupOnly||targets.prior||targets.originArea||targets.arrival||targets.leagueEntry||g?.kind!=='boundary-reference'||g.region!=='Kanto'||g.area!=='Route 24'||g.routeId!=='kanto:route-24'||g.id!=='handoff:kanto:cerulean-city'||g.section!==billRoute24||directory.names[billRoute24]!=='Route 24'||referenceGroup(directory,billRoute24)?.name!=='Route 24'||directory.groups['Route 24'].filter(id=>String(id)===billRoute24).length!==1)return false;
+  return kantoBillDepartureScope(region,release,directory,{goal:targets.billPrior,prior:targets.billPrior,hasPrior:true,kantoBillDeparture:true},roomMatcher);
+ }
+ function kantoBillSouthCandidates(route,city){
+  const a=billBorderGrid(route,24,40),b=billBorderGrid(city,48,40);
+  if(!a||!b)return [];
+  return Array.from({length:24},(_,x)=>x).filter(x=>a[39*24+x]>0&&a[39*24+x]===b[x+12]&&billBorderClear(route,x,39)&&billBorderClear(city,x+12,0));
+ }
+ function kantoBillSouthApproach(route,z,candidates){
+  if(!billBorderGrid(route,24,40)||!Number.isInteger(z)||z<0||z>=20||!billBorderClear(route,23,z)||!Array.isArray(candidates))return null;
+  const paths=candidates.filter(x=>Number.isInteger(x)&&x>=0&&x<24&&billBorderClear(route,x,39)).map(x=>({x,walk:referenceWalkBetween(route,1,{key:'route24-east-border',x:23,z},{key:'route24-south-border-'+x,x,z:39},false,false,true,true)})).filter(p=>p.walk?.length>1);
+  return paths.sort((a,b)=>a.walk.length-b.walk.length||a.x-b.x)[0]||null;
+ }
+ async function planKantoBillReturn({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,appearance=root.V5MapNpcCard?.guideRoomAppearance,alternate=root.V5MapNpcCard?.guideRoomAlternateAppearance,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoBillReturnScope(region,release,directory,targets,roomMatcher)||signal?.aborted)return null;
+  const prev=await planKantoBillDeparture({client,region,release,directory,targets:{goal:targets.billPrior,prior:targets.billPrior,hasPrior:true,kantoBillDeparture:true},signal,roomMatcher,appearance,alternate});
+  if(!prev||signal?.aborted)return null;
+  try{
+   const [east,route]=await Promise.all([billRoute25,billRoute24].map(id=>client.section(region,id,release,signal)));
+   const entry=warpMatcher?.(prev.back,east.section.markers);
+   const first=kantoBillWestApproach(east.section,entry,prev.west),a=route.section;
+   if(!first||signal?.aborted||!billBorderGrid(a,24,40)||!billBorderClear(a,23,first.z))return null;
+   let south=[];
+   if(directory.names[billCerulean]==='Cerulean City'&&referenceGroup(directory,billCerulean)?.name==='Cerulean City'&&directory.groups['Cerulean City'].filter(id=>String(id)===billCerulean).length===1){
+    try{south=kantoBillSouthCandidates(a,(await client.section(region,billCerulean,release,signal)).section);}catch{/* Keep verified original arrival reference when exit is unavailable. */}
+   }
+   return signal?.aborted?null:{release,section:billRoute24,z:first.z,south};
+  }catch{return null}
+ }
+ // Original source-reviewed Cerulean gym: city warp 4 at 31,21
+ // returns to the middle of the gym's three-tile exit at 8,18. The
+ // Rocket scene is a moving conditional encounter, not a walk target.
+ const billGym='7_5',billMisty='npc:kanto:cerulean-city:gym-leader-misty',billRocket='npc:kanto:cerulean-city:team-rocket-grunt';
+ function kantoBillCeruleanScope(region,release,directory,targets,roomMatcher=root.V5MapNpcCard?.guideRoomMatch){
+  const g=targets?.goal;
+  if(targets?.kantoBillCerulean!==true||targets.lookupOnly||targets.prior||targets.originArea||targets.arrival||targets.navigationArrival||targets.leagueEntry||g?.region!=='Kanto'||g.area!=='Cerulean City'||g.kind!=='trainers'||g.expected!=='interaction'||g.script!=='unresolved'||!(g.id===billMisty&&g.section===billGym&&g.key==='object2'||g.id===billRocket&&g.section===billCerulean&&g.key==='object1')||directory?.names?.[billCerulean]!=='Cerulean City'||referenceGroup(directory,billCerulean)?.name!=='Cerulean City'||directory.groups['Cerulean City'].filter(id=>String(id)===billCerulean).length!==1)return false;
+  return kantoBillReturnScope(region,release,directory,{goal:{region:'Kanto',area:'Route 24',routeId:'kanto:route-24',kind:'boundary-reference',id:'handoff:kanto:cerulean-city',section:billRoute24},prior:null,billPrior:targets.billPrior,kantoBillReturn:true},roomMatcher);
+ }
+ function kantoBillGymDoorPair(city,gym,directory){
+  if(city?.complete_terrain!==true||gym?.complete_terrain!==true||!Array.isArray(city.markers)||!Array.isArray(gym.markers))return null;
+  const pair=reciprocalGuideDoors(city,gym,billCerulean,billGym,directory,1);
+  if(!pair||pair[0].key!=='w4'||pair[0].x!==31||pair[0].z!==21||pair[1].key!=='w1'||pair[1].x!==8||pair[1].z!==18||(pair[0].target_warp!==undefined&&String(pair[0].target_warp)!=='1')||(pair[1].target_warp!==undefined&&String(pair[1].target_warp)!=='4'))return null;
+  const ins=gym.markers.filter(m=>m.type==='warp'&&String(m.target)===billCerulean),outs=city.markers.filter(m=>m.type==='warp'&&String(m.target)===billGym);
+  if(outs.length!==1||ins.length!==3)return null;
+  for(let i=0;i<3;i++){
+   const hits=ins.filter(m=>m.key==='w'+i),m=hits[0];
+   if(hits.length!==1||m.x!==7+i||m.z!==18||m.status!=='linked'||!oneTileDoor(m)||m.conditional||m.oneWay||m.requires!==undefined&&(!Array.isArray(m.requires)||m.requires.length!==0)||m.arrival?.length!==2||m.arrival[0]!==31||m.arrival[1]!==21||m.target_warp!==undefined&&String(m.target_warp)!=='4'||!warpHitBox(m,gym,directory.names,1))return null;
+  }
+  return pair;
+ }
+ function kantoBillCeruleanGymApproach(city,x,door){
+  if(!billBorderGrid(city,48,40)||!Number.isInteger(x)||x<12||x>=36||!billBorderClear(city,x,0)||door?.key!=='w4'||door.type!=='warp'||door.status!=='linked'||door.x!==31||door.z!==21||String(door.target)!==billGym||door.arrival?.length!==2||door.arrival[0]!==8||door.arrival[1]!==18||!unconditionalGuideDoor(door))return null;
+  return referenceWalkBetween(city,1,{key:'cerulean-north-border-'+x,x,z:0},door,true,false,false,true);
+ }
+ async function planKantoBillCerulean({client,region,release,directory,targets,signal,roomMatcher=root.V5MapNpcCard?.guideRoomMatch,appearance=root.V5MapNpcCard?.guideRoomAppearance,alternate=root.V5MapNpcCard?.guideRoomAlternateAppearance,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoBillCeruleanScope(region,release,directory,targets,roomMatcher)||signal?.aborted)return null;
+  const prior=await planKantoBillReturn({client,region,release,directory,targets:{goal:{region:'Kanto',area:'Route 24',routeId:'kanto:route-24',kind:'boundary-reference',id:'handoff:kanto:cerulean-city',section:billRoute24},prior:null,billPrior:targets.billPrior,kantoBillReturn:true},signal,roomMatcher,appearance,alternate,warpMatcher});
+  if(!prior||signal?.aborted)return null;
+  try{
+   const [route,city]=await Promise.all([billRoute24,billCerulean].map(id=>client.section(region,id,release,signal)));
+   const compatible=kantoBillSouthCandidates(route.section,city.section).filter(x=>prior.south.includes(x));
+   const approach=kantoBillSouthApproach(route.section,prior.z,compatible),a=city.section;
+   if(!approach||signal?.aborted||!billBorderClear(a,approach.x+12,0))return null;
+   const plan={release,section:billCerulean,x:approach.x+12};
+   if(targets.goal.id!==billMisty||!matcher||referenceGroup(directory,billGym)?.name!=='Cerulean City'||directory.groups['Cerulean City'].filter(id=>String(id)===billGym).length!==1)return plan;
+   try{
+    const gym=(await client.section(region,billGym,release,signal)).section,pair=kantoBillGymDoorPair(a,gym,directory),misty=matcher(targets.goal,billGym,gym.markers);
+    if(!pair||!misty||misty.type!=='object'||misty.x!==8||misty.z!==6||!coveredOriginalTile(gym,8,6)||signal?.aborted)return signal?.aborted?null:plan;
+    const destinationLeg=!!guideReferenceWalk(gym,1,pair[1],misty,{portalEndpoints:true})?.length;
+    plan.journey={release,from:billCerulean,to:billGym,door:portalIdentity(pair[0]),back:portalIdentity(pair[1]),sourceLeg:false,destinationLeg,partial:true,doorwayApproach:true,kantoBillCerulean:true};
+   }catch{/* Preserve the north reference if the Gym is unavailable. */}
+   return signal?.aborted?null:plan;
+  }catch{return null}
+ }
+ // Original Cerulean south and Route 5 north connections have offset 0,
+ // both 48 × 40. The north underground entrance is the exact paired w0/w1
+ // at (31,31)/(6,8), not the daycare or Saffron gate. A local line starts
+ // at a compatible reference boundary, never a measured player position.
+ const route5Id='3_23',route5NorthRoom='1_30';
+ function kantoRoute5Scope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.prior;
+  if(region!=='BPRE'||!validRelease(release)||directory?.unit!==1||targets?.lookupOnly||directory.names?.[billCerulean]!=='Cerulean City'||directory.names?.[route5Id]!=='Route 5'||directory.names?.[route5NorthRoom]!=='Underground Path · North entrance'||referenceGroup(directory,billCerulean)?.name!=='Cerulean City'||referenceGroup(directory,route5Id)?.name!=='Route 5'||referenceGroup(directory,route5NorthRoom)?.name!=='Underground Path')return false;
+  if(targets.kantoCeruleanSouth===true)return g?.region==='Kanto'&&g.area==='Cerulean City'&&g.routeId==='kanto:cerulean-city'&&g.kind==='boundary-reference'&&g.id==='handoff:kanto:route-5'&&g.section===billCerulean&&targets.hasPrior===true&&p?.region==='Kanto'&&p.area==='Cerulean City'&&p.kind==='trainers'&&p.expected==='interaction'&&p.script==='unresolved'&&(p.id===billMisty&&p.section===billGym&&p.key==='object2'||p.id===billRocket&&p.section===billCerulean&&p.key==='object1');
+  return targets.kantoRoute5Approach===true&&targets.navigationArrival==='Cerulean City'&&!p&&!targets.hasPrior&&targets.exitRelease===release&&g?.kantoRoute5Entrance===true&&g.region==='Kanto'&&g.area==='Route 5'&&g.kind==='exits'&&g.id==='handoff:kanto:underground-route-5-6'&&g.section===route5Id&&g.target===route5NorthRoom;
+ }
+ function kantoRoute5Walk(route,x,door){
+  if(!billBorderGrid(route,48,40)||!Number.isInteger(x)||x<0||x>=48||!billBorderClear(route,x,0)||door?.key!=='w0'||door.type!=='warp'||door.status!=='linked'||door.x!==31||door.z!==31||String(door.target)!==route5NorthRoom||door.arrival?.length!==2||door.arrival[0]!==6||door.arrival[1]!==8||!unconditionalGuideDoor(door))return null;
+  return referenceWalkBetween(route,1,{key:'route5-north-border-'+x,x,z:0},door,true,false,false,true);
+ }
+ function kantoCeruleanSouthWalk(city,x,door){
+  if(!billBorderGrid(city,48,40)||!Number.isInteger(x)||x<0||x>=48||!billBorderClear(city,x,39)||door?.key!=='w4'||door.type!=='warp'||door.status!=='linked'||door.x!==31||door.z!==21||String(door.target)!==billGym||door.arrival?.length!==2||door.arrival[0]!==8||door.arrival[1]!==18||!unconditionalGuideDoor(door))return null;
+  return referenceWalkBetween(city,1,door,{key:'cerulean-south-border-'+x,x,z:39},true,false,true);
+ }
+ async function planKantoRoute5Entrance({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker}){
+  if(!kantoRoute5Scope(region,release,directory,targets)||signal?.aborted)return null;
+  try{
+   const [city,route,entrance]=await Promise.all([billCerulean,route5Id,route5NorthRoom].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(!Array.isArray(route.markers)||!Array.isArray(entrance.markers)||entrance.complete_terrain!==true)return null;
+   const pair=reciprocalGuideDoors(route,entrance,route5Id,route5NorthRoom,directory,1);
+   if(!pair||pair[0].key!=='w0'||pair[0].x!==31||pair[0].z!==31||pair[1].key!=='w1'||pair[1].x!==6||pair[1].z!==8||(pair[0].target_warp!==undefined&&String(pair[0].target_warp)!=='1')||(pair[1].target_warp!==undefined&&String(pair[1].target_warp)!=='0')||signal?.aborted)return null;
+   const a=billBorderGrid(city,48,40),b=billBorderGrid(route,48,40);
+   if(!a||!b)return null;
+   const paths=Array.from({length:48},(_,x)=>x).filter(x=>a[39*48+x]>0&&a[39*48+x]===b[x]&&billBorderClear(city,x,39)&&billBorderClear(route,x,0)).map(x=>({x,walk:kantoRoute5Walk(route,x,pair[0])})).filter(p=>p.walk?.length>1).sort((a,b)=>a.walk.length-b.walk.length||a.x-b.x);
+   if(!paths.length||signal?.aborted)return null;
+   const plan={release,x:paths[0].x,door:portalIdentity(pair[0])};
+   if(!targets.kantoCeruleanSouth||targets.prior.id!==billMisty||!matcher||referenceGroup(directory,billGym)?.name!=='Cerulean City')return plan;
+   try{
+    const gym=(await client.section(region,billGym,release,signal)).section,doors=kantoBillGymDoorPair(city,gym,directory),misty=matcher(targets.prior,billGym,gym.markers);
+    if(!doors||!misty||misty.type!=='object'||misty.x!==8||misty.z!==6||!coveredOriginalTile(gym,8,6)||signal?.aborted)return signal?.aborted?null:plan;
+    const sourceLeg=!!guideReferenceWalk(gym,1,misty,doors[1],{portalEndpoints:true})?.length;
+    const aperture=gym.markers.filter(m=>m.type==='warp'&&String(m.target)===billCerulean).map(m=>({...portalIdentity(m),strictReciprocal:false,...(m.target_warp===undefined?{}:{target_warp:m.target_warp})}));
+    plan.journey={release,from:billGym,to:billCerulean,door:portalIdentity(doors[1]),back:portalIdentity(doors[0]),sourceLeg,destinationLeg:false,partial:true,kantoCeruleanSouth:true,aperture};
+   }catch{/* Retain only the original south-edge reference. */}
+   return signal?.aborted?null:plan;
+  }catch{return null}
+ }
+ // Original Route 6 south → Vermilion north uses mutually inverse
+ // offsets -12/+12, 24×40 and 48×40. The previous selected tunnel
+ // exit must be the exact south entrance, not a guessed arrival point.
+ const route6Id='3_24',route6SouthRoom='1_32',vermilionId='3_5';
+ function kantoRoute6Scope(region,release,directory,targets){
+  const g=targets?.goal,p=targets?.route6Prior,a=p?.goal,b=p?.reciprocal;
+  return region==='BPRE'&&validRelease(release)&&directory?.unit===1&&targets?.kantoRoute6Departure===true&&!targets.lookupOnly&&!targets.prior&&!targets.hasPrior&&g?.kind==='boundary-reference'&&g.region==='Kanto'&&g.area==='Route 6'&&g.routeId==='kanto:route-6'&&g.id==='handoff:kanto:vermilion-city'&&g.section===route6Id&&p?.region==='Kanto'&&p.area==='Underground Route 5-6'&&p.kind==='exits'&&p.id==='handoff:kanto:route-6'&&p.section===route6SouthRoom&&p.target===route6Id&&a?.key==='w1'&&a.x===6&&a.z===8&&String(a.target)===route6Id&&a.arrival?.[0]===19&&a.arrival?.[1]===13&&a.strictReciprocal===true&&b?.key==='w0'&&b.x===19&&b.z===13&&String(b.target)===route6SouthRoom&&b.arrival?.[0]===6&&b.arrival?.[1]===8&&b.strictReciprocal===true&&directory.names?.[route6Id]==='Route 6'&&directory.names?.[route6SouthRoom]==='Underground Path · South entrance'&&referenceGroup(directory,route6Id)?.name==='Route 6'&&referenceGroup(directory,route6SouthRoom)?.name==='Underground Path';
+ }
+ function kantoRoute6SouthWalk(route,entry,candidates){
+  if(!billBorderGrid(route,24,40)||entry?.key!=='w0'||entry.type!=='warp'||entry.status!=='linked'||entry.x!==19||entry.z!==13||String(entry.target)!==route6SouthRoom||entry.arrival?.length!==2||entry.arrival[0]!==6||entry.arrival[1]!==8||!unconditionalGuideDoor(entry)||!Array.isArray(candidates))return null;
+  return candidates.filter(x=>Number.isInteger(x)&&x>=0&&x<24&&billBorderClear(route,x,39)).map(x=>({x,walk:referenceWalkBetween(route,1,entry,{key:'route6-south-border-'+x,x,z:39},true,false,true)})).filter(p=>p.walk?.length>1).sort((a,b)=>a.walk.length-b.walk.length||a.x-b.x)[0]||null;
+ }
+ async function planKantoRoute6Departure({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideWarpMarker}){
+  if(!kantoRoute6Scope(region,release,directory,targets)||!matcher||signal?.aborted)return null;
+  try{
+   const [room,route]=await Promise.all([route6SouthRoom,route6Id].map(id=>client.section(region,id,release,signal))).then(rows=>rows.map(r=>r.section));
+   if(room.complete_terrain!==true||route.complete_terrain!==true)return null;
+   const pair=reciprocalGuideDoors(room,route,route6SouthRoom,route6Id,directory,1),p=targets.route6Prior;
+   if(!pair||matcher(p.goal,room.markers)!==pair[0]||matcher(p.reciprocal,route.markers)!==pair[1]||signal?.aborted)return null;
+   let south=[];
+   if(directory.names[vermilionId]==='Vermilion City'&&referenceGroup(directory,vermilionId)?.name==='Vermilion City'){
+    try{const city=(await client.section(region,vermilionId,release,signal)).section,a=billBorderGrid(route,24,40),b=billBorderGrid(city,48,40);
+     if(a&&b)south=Array.from({length:24},(_,x)=>x).filter(x=>a[39*24+x]>0&&a[39*24+x]===b[x+12]&&billBorderClear(route,x,39)&&billBorderClear(city,x+12,0));
+    }catch{/* Keep exact original doorway even if the destination grid is missing. */}
+   }
+   return signal?.aborted?null:{release,entry:portalIdentity(pair[1]),south};
+  }catch{return null}
  }
  async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,warpMatcher=root.V5MapNpcCard?.guideWarpMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,to=goal?.section;
@@ -2858,6 +3016,50 @@
     }
     info.textContent='Return west along Route 25 to Route 24.'+(approach?' Original border approach marked; actual crossing and traversal unverified.':' Exact walking path and crossing unavailable.');
    }
+   if(activeGuide&&guideTargets?.kantoBillReturn===true&&id===billRoute24&&kantoBillReturnScope(region,release,directory,guideTargets)){
+    guidePresentation(true);
+    const b=guideTargets.billReturnPlan;
+    const arrival=b?.release===release&&b.section===id&&Number.isInteger(b.z)&&b.z>=0&&b.z<20&&billBorderGrid(s,24,40)&&billBorderClear(s,23,b.z)?b:null;
+    if(arrival)draw('circle',{cx:23.5-x,cy:arrival.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 25 return reference, actual arrival unverified','data-guide-bill-return-arrival':''});
+    const next=arrival?kantoBillSouthApproach(s,arrival.z,arrival.south):null;
+    if(next){
+     drawReferencePath(next.walk,'Original-map reference walk across Route 24 toward Cerulean; actual traversal and boundary crossing unverified');
+     draw('circle',{cx:next.x-x+.5,cy:39.5-z,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Cerulean south boundary approach; actual crossing unverified','data-guide-bill-return-south':''});
+    }
+    info.textContent='Return south from Route 24 into Cerulean City.'+(next?' Original arrival and south boundary approach shown; actual position, traversal and crossing unverified.':arrival?' Original return-side reference shown; exact south walking path unavailable.':' Exact arrival and walking path unavailable.');
+   }
+   if(activeGuide&&guideTargets?.kantoBillCerulean===true&&id===billCerulean&&kantoBillCeruleanScope(region,release,directory,guideTargets)){
+    guidePresentation(true);
+    const c=guideTargets.ceruleanPlan;
+    const arrival=c?.release===release&&c.section===id&&Number.isInteger(c.x)&&c.x>=12&&c.x<36&&billBorderGrid(s,48,40)&&billBorderClear(s,c.x,0)?c:null;
+    if(arrival)draw('circle',{cx:arrival.x-x+.5,cy:.5-z,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Route 24 north entrance reference; actual position unverified','data-guide-bill-cerulean-arrival':''});
+    const approach=arrival&&journey?.kantoBillCerulean===true&&departing&&portalValid?kantoBillCeruleanGymApproach(s,arrival.x,departurePortal):null;
+    if(approach?.length>1)drawReferencePath(approach,'Original-map reference walk from the north boundary toward Cerulean Gym; actual arrival, traversal and access unverified');
+    info.textContent='Return into Cerulean City.'+(arrival?' Original north-boundary reference shown; actual arrival unverified.':' Exact original return-side reference unavailable.')+(guideTargets.goal.id===billRocket?' Look for the Rocket encounter; its exact current position and access are not inferred.':approach?.length>1?' Follow the reference toward the original Gym doorway.': ' Exact Gym approach unavailable; use the interactive map.');
+   }
+   const route6Cue=activeGuide&&id===route6Id&&kantoRoute6Scope(region,release,directory,guideTargets);
+   if(route6Cue){
+    guidePresentation(true);const plan=guideTargets.route6Plan,entry=plan?.release===release?root.V5MapNpcCard?.guideWarpMarker?.(plan.entry,nativeMarkers):null;
+    const arrival=entry&&warpHitBox(entry,s,directory.names,unit)&&unconditionalGuideDoor(entry)?entry:null;
+    if(arrival)draw('circle',{cx:arrival.x-x+.5,cy:arrival.z-z+.5,r:'.34',fill:'none',stroke:'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original south tunnel exit reference; actual arrival unverified','data-guide-route6-arrival':''});
+    const next=arrival?kantoRoute6SouthWalk(s,arrival,plan.south):null;
+    if(next){drawReferencePath(next.walk,'Original-map reference walk toward Vermilion City; actual traversal and border crossing unverified');draw('circle',{cx:next.x-x+.5,cy:39.5-z,r:'.34',fill:'none',stroke:'#ffdc75','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':'Original Vermilion south-edge approach; actual crossing unverified','data-guide-route6-south':''});}
+    info.textContent='Head south through Route 6 to Vermilion City.'+(next?' Original tunnel exit and south boundary approach shown; actual arrival and crossing unverified.':arrival?' Original tunnel exit shown; exact south walking path unavailable.':' Exact original exit reference unavailable.');
+   }
+   let route5Cue=false;
+   if(activeGuide&&(guideTargets?.kantoCeruleanSouth===true||guideTargets?.kantoRoute5Approach===true)&&[billCerulean,route5Id].includes(id)&&kantoRoute5Scope(region,release,directory,guideTargets)){
+    const plan=guideTargets.route5Plan,onCity=id===billCerulean,allowed=onCity?guideTargets.kantoCeruleanSouth===true:guideTargets.kantoRoute5Approach===true;
+    if(allowed){
+     route5Cue=true;guidePresentation(true);
+     const row=onCity?39:0,point=plan?.release===release&&Number.isInteger(plan.x)&&plan.x>=0&&plan.x<48&&billBorderGrid(s,48,40)&&billBorderClear(s,plan.x,row)?plan:null;
+     if(point)draw('circle',{cx:point.x-x+.5,cy:row-z+.5,r:'.34',fill:'none',stroke:onCity?'#ffdc75':'#8cf5df','stroke-width':'2','vector-effect':'non-scaling-stroke','pointer-events':'none',role:'img','aria-label':onCity?'Original Route 5 south-edge approach reference; current crossing unverified':'Original Cerulean north-edge arrival reference; actual position unverified','data-guide-route5-boundary':''});
+     const verifiedEntry=onCity&&journey?.kantoCeruleanSouth===true&&arriving&&portalValid&&threeTileArrivalEntry(journey,entry,billGym);
+     const door=!onCity&&point&&goal&&root.V5MapNpcCard?.guideWarpMarker?.(point.door,[goal])===goal?goal:null;
+     const walk=point?(onCity?verifiedEntry?kantoCeruleanSouthWalk(s,point.x,arrivalPortal):null:door?kantoRoute5Walk(s,point.x,door):null):null;
+     if(walk?.length>1)drawReferencePath(walk,onCity?'Original-map reference walk to the south road; actual travel and crossing unverified':'Original-map reference walk from the north road toward the underground entrance; current arrival, access and traversal unverified');
+     info.textContent=onCity?'Leave Cerulean City south for Route 5.'+(point?' Original compatible border reference shown; actual crossing unverified.':' Exact south-edge reference unavailable.')+(guideTargets.prior?.id===billRocket?' The Rocket encounter can move; its current position is not inferred.':walk?.length>1?' Follow the original approach from the Gym door.':''): 'Enter the Underground Path on Route 5.'+(walk?.length>1?' Original north-edge approach shown; actual position and traversal unverified.':' Exact walking approach unavailable; the original entrance may still be marked.');
+    }
+   }
    if(openingOutdoor&&activeGuide&&portalValid){
     guidePresentation(true);
     const proof=kantoOpeningTriggerProof(s,guideTargets.goal),walk=kantoOpeningTriggerWalk(s,arrivalPortal,proof);
@@ -3045,7 +3247,7 @@
    }
    const arrival=arrivalPoint(entry,id,s,unit);
    if(orderedSkip){if(chainRoom?.openingUnavailable){guidePresentation(true);info.textContent=chainRoom.storyMessage;}else info.textContent=chainRoom?'The original reference walk is unavailable on this passage.':'Several passages share this floor. Start at the Guide entrance or use a reviewed staircase.';}
-   else if(arrival&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
+   else if(arrival&&!route6Cue&&!route5Cue&&!sceneRoom&&!openingOutdoor&&!starterLab&&!rivalLab&&!labDepartureOutdoor&&!billDepartureOutdoor&&!(journey?.cityGymApproach&&view.hasAttribute('data-guide-room-reference'))&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -3098,6 +3300,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
+ const api={planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

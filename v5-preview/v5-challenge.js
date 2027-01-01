@@ -624,15 +624,19 @@ function guideAdvisoryDoorKey(route,target){
  }
  return JSON.stringify([route.id,'exits','handoff:'+dest.id]);
 }
+function billReturnBoundary(source,dest){
+ const same=(r,id,region,name)=>r?.id===id&&r.region===region&&r.name===name;
+ const exact=(rows,name,direction)=>{const a=(rows||[]).filter(x=>x.name===name);return a.length===1&&a[0].direction===direction&&a[0].requires===null&&!a[0].conditional&&!a[0].oneWay&&!a[0].referenceOnly};
+ if(same(source,'kanto:route-25','Kanto','Route 25')&&same(dest,'kanto:route-24','Kanto','Route 24')&&exact(source.connections,'Route 24','west')&&exact(dest.connections,'Route 25','east'))return 'bill-return';
+ if(same(source,'kanto:route-24','Kanto','Route 24')&&same(dest,'kanto:cerulean-city','Kanto','Cerulean City')&&exact(source.connections,'Cerulean City','south')&&exact(dest.connections,'Route 24','north'))return 'cerulean-return';
+ return null;
+}
 function guideMapStepKey(route,target){
  if(!target||target.done)return null;
  // Advisory road boundary after Bill: request the prior cottage map only.
  // The viewer still requires the exact last confirmed ticket objective,
  // reciprocal cottage doorway and compatible original boundary tiles.
- if(route?.id==='kanto:route-25'&&route.region==='Kanto'&&route.name==='Route 25'&&target.advisoryHandoff===true&&!target.travelHandoff&&!target.action&&target.handoff?.id==='kanto:route-24'&&target.handoff.region==='Kanto'&&target.handoff.name==='Route 24'){
-  const exact=(rows,name,direction)=>{const a=(rows||[]).filter(x=>x.name===name);return a.length===1&&a[0].direction===direction&&a[0].requires===null&&!a[0].conditional&&!a[0].oneWay&&!a[0].referenceOnly};
-  if(exact(route.connections,'Route 24','west')&&exact(target.handoff.connections,'Route 25','east'))return JSON.stringify([route.id,'exits','handoff:kanto:route-24']);
- }
+ if(target.advisoryHandoff===true&&!target.travelHandoff&&!target.action&&billReturnBoundary(route,target.handoff))return JSON.stringify([route.id,'exits','handoff:'+target.handoff.id]);
  const advisoryDoor=guideAdvisoryDoorKey(route,target);if(advisoryDoor)return advisoryDoor;
  // Both alternatives are legitimate original reward balls; before the player
  // chooses, open their shared room rather than guessing which one to mark.
@@ -709,10 +713,20 @@ function guideMapNavigationHint(run,source,dest,key,now=Date.now()){
  // An explicit player-selected navigation reference only. History below
  // requires the actual latest corresponding victory.
  if(casteliaGate||nimbasaGate||westGate)return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,...(casteliaGate?{casteliaGate:true}:nimbasaGate?{nimbasaGate:true}:{nimbasaWest:true})};
+ if(billReturnBoundary(source,dest)==='bill-return')return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,billReturn:true};
+ if(source.id==='kanto:cerulean-city'&&source.region==='Kanto'&&source.name==='Cerulean City'&&dest.id==='kanto:route-5'&&dest.name==='Route 5'&&forward[0].direction==='south'&&reverse[0].direction==='north'&&Array.isArray(forward[0].requires)&&!forward[0].requires.length&&Array.isArray(reverse[0].requires)&&!reverse[0].requires.length)return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,ceruleanSouth:true};
  if(!Array.isArray(reverse[0].requires)||reverse[0].requires.length)return null;
  const nuvema=source.id==='unova:nuvema-town'&&dest.id==='unova:route-1'&&forward[0].direction==='north'&&forward[0].requires===null;
  if(!nuvema&&(!Array.isArray(forward[0].requires)||forward[0].requires.length))return null;
  return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true};
+}
+// A second, explicit Guide handoff may retain the validated Ticket return
+// reference. Do not reconstruct it from an arbitrary city selection or mark.
+function guideMapCeruleanReturnHint(run,source,dest,routes,history,via,key,now=Date.now()){
+ if(billReturnBoundary(source,dest)!=='cerulean-return'||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id])||via?.billReturn!==true||via.ceruleanReturn||via.area!==source.id||via.source!=='kanto:route-25'||!Number.isSafeInteger(now)||!Number.isSafeInteger(via.at)||via.at>now)return null;
+ const prior=guideMapArrivalReference(run,source,routes,history,via,now);
+ if(prior?.fromArea!=='Route 25'||prior.navigationOnly!==true||prior.key!==JSON.stringify(['kanto:route-25','exits','handoff:kanto:route-24']))return null;
+ return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,ceruleanReturn:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true,billReturn:true}};
 }
 function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const validTime=x=>Number.isSafeInteger(x?.at)&&x.at>=run.startedAt&&x.at<=now;
@@ -722,7 +736,22 @@ function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const latest=events.reduce((t,x)=>Math.max(t,x.at),-1),boundary=visits.reduce((t,x)=>Math.max(t,x.at),-1);
  const lookup=id=>{const a=routes.filter(r=>r.id===id);return a.length===1?a[0]:null};
  if(hint?.runId===run.id&&hint.area===route.id&&validTime(hint)&&hint.at>=latest&&hint.at>boundary&&!events.some(x=>x.areaId===route.id&&x.at>=hint.at)){
-  const source=lookup(hint.source),valid=guideMapArrivalHint(run,source,route,hint.key,hint.at)||(hint.navigationOnly===true?guideMapNavigationHint(run,source,route,hint.key,hint.at):null);
+  const source=lookup(hint.source);
+  if(hint.ceruleanReturn===true){
+   const checked=hint.navigationOnly===true&&guideMapCeruleanReturnHint(run,source,route,routes,history,hint.via,hint.key,hint.at);
+   return checked?{fromArea:source.name,key:checked.key,navigationOnly:true}:null;
+  }
+  const valid=guideMapArrivalHint(run,source,route,hint.key,hint.at)||(hint.navigationOnly===true?guideMapNavigationHint(run,source,route,hint.key,hint.at):null);
+  if(valid?.ceruleanSouth===true){
+   const latestMarks=events.filter(x=>x.at===latest),last=latestMarks[0],objectives=[['kanto:route-25','items','ss-ticket','item-collected'],['kanto:cerulean-city','trainers','npc:kanto:cerulean-city:gym-leader-misty','trainer-victory'],['kanto:cerulean-city','trainers','npc:kanto:cerulean-city:team-rocket-grunt','trainer-victory']];
+   const records=objectives.map(([area,kind,id,event])=>events.filter(x=>x.areaId===area&&x.objective===JSON.stringify([area,kind,id])&&x.kind===event&&x.source==='manual-reviewed-observation'&&label(x.evidence)));
+   return hint.ceruleanSouth===true&&hint.navigationOnly===true&&latestMarks.length===1&&latest>boundary&&records.every(a=>a.length===1)&&records.slice(1).some(a=>a[0]===last)?{fromArea:source.name,key:valid.key,navigationOnly:true}:null;
+  }
+  if(valid?.billReturn===true){
+   const last=events.filter(x=>x.at===latest),mark=last[0],objective=JSON.stringify(['kanto:route-25','items','ss-ticket']);
+   if(hint.billReturn===true&&last.length===1&&latest>boundary&&mark.areaId===source.id&&mark.objective===objective&&mark.kind==='item-collected'&&mark.source==='manual-reviewed-observation'&&label(mark.evidence))return {fromArea:source.name,key:valid.key,navigationOnly:true};
+   return null;
+  }
   if(valid?.casteliaGate===true||valid?.nimbasaGate===true||valid?.nimbasaWest===true){
    const castelia=valid.casteliaGate===true,west=valid.nimbasaWest===true,objective=JSON.stringify([source.id,west?'guide-action':'trainers',west?'nimbasa-bolt-badge':castelia?'npc:unova:castelia-city:rival-bianca':'npc:unova:route-4:rival-cheren']),last=events.filter(x=>x.at===latest),mark=last[0];
    if(hint[castelia?'casteliaGate':west?'nimbasaWest':'nimbasaGate']===true&&last.length===1&&latest>boundary&&mark.areaId===source.id&&mark.objective===objective&&mark.kind===(west?'story-action':'trainer-victory')&&mark.source==='manual-reviewed-observation'&&label(mark.evidence))return {fromArea:castelia?'Castelia Gate':'Nimbasa Gate',key:valid.key,navigationOnly:true};
@@ -2056,5 +2085,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideNimbasaGateDeparture,guideNimbasaWestDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapDepartureReference,guideMapArrivalHint,guideMapNavigationHint,guideMapCeruleanReturnHint,guideMapArrivalReference,guideMapStepLocation,guideCasteliaGateDeparture,guideNimbasaGateDeparture,guideNimbasaWestDeparture,guideMapPriorLocation,guideMapDeparturePriorLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideObjectiveNote,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

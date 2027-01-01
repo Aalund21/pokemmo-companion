@@ -36,6 +36,7 @@
     "sources": [
       "tools/locate-dex-move.cjs",
       "v5-preview/v5-dex-detail.js",
+      "v5-preview/v5-dex-public-abilities.js",
       "v5-preview/v5-dex-levelup-gen1.js",
       "v5-preview/v5-dex-levelup-gen2.js",
       "v5-preview/v5-dex-levelup-gen3.js",
@@ -53,10 +54,12 @@
       "v5-preview/tests/compact-learnsets.test.cjs",
       "v5-preview/tests/learnset-audit.test.cjs",
       "v5-preview/tests/dex-detail.test.cjs",
+      "v5-preview/tests/dex-dec31-balance.test.cjs",
       "v5-preview/tests/dex-separated-move-data.test.cjs"
     ],
     "browser": [
-      "v5-preview/tests/dex-detail-coverage-browser.cjs"
+      "v5-preview/tests/dex-detail-coverage-browser.cjs",
+      "v5-preview/tests/dex-dec31-balance-browser.cjs"
     ]
   },
   "search-suggestions": {
@@ -159,6 +162,8 @@
     "sources": [
       "v5-preview/tests/kanto-lab-departure-fixtures.cjs",
       "v5-preview/tests/kanto-bill-departure-fixtures.cjs",
+      "v5-preview/tests/kanto-bill-cerulean-fixtures.cjs",
+      "v5-preview/tests/kanto-route5-approach-fixtures.cjs",
       "v5-preview/tests/sinnoh-gym-approach-fixtures.cjs",
       "v5-preview/tests/kanto-lab-scene-fixtures.cjs",
       "v5-preview/tests/kanto-opening-fixtures.cjs",
@@ -200,6 +205,10 @@
     "tests": [
       "v5-preview/tests/kanto-lab-departure.test.cjs",
       "v5-preview/tests/kanto-bill-departure.test.cjs",
+      "v5-preview/tests/kanto-bill-return.test.cjs",
+      "v5-preview/tests/kanto-bill-cerulean.test.cjs",
+      "v5-preview/tests/kanto-route5-approach.test.cjs",
+      "v5-preview/tests/kanto-route6-departure.test.cjs",
       "v5-preview/tests/native-map-landmark-data.test.cjs",
       "v5-preview/tests/map-story-reference-data.test.cjs",
       "v5-preview/tests/map-crossing-reference-data.test.cjs",
@@ -249,6 +258,10 @@
       "v5-preview/tests/guide-one-tap-special-actions-browser.cjs",
       "v5-preview/tests/kanto-lab-departure-browser.cjs",
       "v5-preview/tests/kanto-bill-departure-browser.cjs",
+      "v5-preview/tests/kanto-bill-return-browser.cjs",
+      "v5-preview/tests/kanto-bill-cerulean-browser.cjs",
+      "v5-preview/tests/kanto-route5-approach-browser.cjs",
+      "v5-preview/tests/kanto-tunnel-partial-browser.cjs",
       "v5-preview/tests/sinnoh-gym-approach-browser.cjs",
       "v5-preview/tests/native-map-landmark-browser.cjs",
       "v5-preview/tests/kanto-lab-scene-browser.cjs",

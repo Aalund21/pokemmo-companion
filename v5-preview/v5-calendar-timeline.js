@@ -76,7 +76,7 @@ function seasonal(history){
   if(!start||!end)continue;
   const exact=e.time&&/^\d\d:\d\d$/.test(e.time)?Date.parse(e.end+'T'+e.time+':00Z'):null;
   // The release day is a date-only reference. Known end times use their recorded UTC stamp.
-  const until=Number.isFinite(exact)?exact:+dayFrom(end,1),links=[[forum+e.source,'Official patch notes'],...(e.guide?[[forum+e.guide[0],e.guide[1]]]:[])];
+  const until=Number.isFinite(exact)?exact:+dayFrom(end,1),links=[[forum+e.source,'Official patch notes'],...(e.update?[[forum+e.update.source,'December 31 update']]:[]),...(e.guide?[[forum+e.guide[0],e.guide[1]]]:[])];
   out.push({kind:'seasonal',name:e.name,at:+start,until,dateOnly:true,phase:'Event window',meta:e,links});
   if(claim)out.push({kind:'seasonal',name:e.name+' · claim only',at:until,until:e.claimDateOnly?+dayFrom(claim,1):Date.parse(e.claimEnd+'T23:59:00Z'),dateOnly:e.claimDateOnly===true,phase:'Claim only',meta:e,links});
  }

@@ -769,9 +769,11 @@ function activeGuide(r,run,o,ctx,q,g){
  // Opening a map does not clear any objective or change the highlighted target.
  const optionalKantoOrder=r.id==='kanto:cerulean-city'&&step?.handoff?.id==='kanto:route-24'||r.id==='kanto:pallet-town'&&step?.handoff?.id==='kanto:route-1';
  const exitPrior=prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
- const handoffEntry=step===target&&step?.handoff&&(!step.advisoryHandoff||advisoryDeparture)&&!step.travelHandoff?
+ const billHandoff=r.id==='kanto:route-25'&&step?.handoff?.id==='kanto:route-24'&&prior.length===1&&prior[0]===JSON.stringify([r.id,'items','ss-ticket'])&&C.guideMapStepKey(r,step)===JSON.stringify([r.id,'exits','handoff:kanto:route-24']);
+ const ceruleanHandoff=step===target&&step?.handoff?.id==='kanto:cerulean-city'&&r.id==='kanto:route-24'&&!step.travelHandoff?C.guideMapCeruleanReturnHint(run,r,step.handoff,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r),C.guideMapStepKey(r,step)):null;
+ const handoffEntry=ceruleanHandoff||(step===target&&step?.handoff&&(!step.advisoryHandoff||advisoryDeparture||billHandoff)&&!step.travelHandoff?
   C.guideMapArrivalHint(run,r,step.handoff,exitPrior)||C.guideMapArrivalHint(run,r,step.handoff,C.guideMapStepKey(r,step))||
-  C.guideMapNavigationHint(run,r,step.handoff,JSON.stringify([r.id,'exits','handoff:'+step.handoff.id])):null;
+  C.guideMapNavigationHint(run,r,step.handoff,JSON.stringify([r.id,'exits','handoff:'+step.handoff.id])):null);
  const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion'||optionalKantoOrder)?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'"'+(handoffEntry?' data-guide-arrival="'+esc(handoffEntry.key)+'"':'')+'>Open '+esc(step.handoff.name)+'</button>':'';
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
@@ -936,7 +938,7 @@ function openRunArea(id,{objectives=false,arrival=null}={}){
  const d=store();
  if(!d.run||!V5Routes.some(r=>r.id===id))return false;
  view();runView='active';objectiveContext=objectives?{run:d.run.id,area:id}:null;
- if(d.area!==id){setGuideArrivalHint(C.guideMapArrivalHint(d.run,route(),V5Routes.find(r=>r.id===id),arrival)||C.guideMapNavigationHint(d.run,route(),V5Routes.find(r=>r.id===id),arrival),d.run);d.area=id;save()}
+ if(d.area!==id){const source=route(),dest=V5Routes.find(r=>r.id===id);setGuideArrivalHint(C.guideMapCeruleanReturnHint(d.run,source,dest,V5Routes,V().drafts.storyEvidenceV5||[],source?currentGuideArrivalHint(d.run,source):null,arrival)||C.guideMapArrivalHint(d.run,source,dest,arrival)||C.guideMapNavigationHint(d.run,source,dest,arrival),d.run);d.area=id;save()}
  go('Adventure','Playthrough');
  if(objectives)document.querySelector('[data-guide-context-tools] [data-guide-objectives]')?.focus();
  return true;
