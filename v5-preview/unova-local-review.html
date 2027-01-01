@@ -422,6 +422,18 @@ async function loadGuideTargets(region,area,signal){
     const rockPrior=card.guideObjectiveDescriptor(rock,JSON.stringify([rock.routeId,'exits','kanto-rock-tunnel-cross'])),tunnelExit=card.guideObjectiveDescriptor(tunnel,JSON.stringify([tunnel.routeId,'exits','handoff:kanto:route-8']));if(rockPrior&&tunnelExit)return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:underground-route-7-8',section:'3_26'},prior:null,hasPrior:false,rockPrior,tunnelExit,kantoRoute8West:true};
    }}catch{/* Exact original chained references unavailable. */}
   }
+  // Original departure from an independently marked Blaine victory.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Cinnabar Island'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:cinnabar-island'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:route-21'])&&q.get('fromGoal')===JSON.stringify([ref.routeId,'trainers','npc:kanto:cinnabar-island:gym-leader-blaine'])&&q.get('hasPrior')==='1'&&q.get('storyScene')==='blaine-departure'&&['region','area','guide','goal','hasPrior','fromGoal','storyScene'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k))){
+   const leader=card.guideObjectiveDescriptor(ref,q.get('fromGoal'));if(leader?.section==='12_0'&&leader.key==='object7'&&leader.expected==='interaction')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:route-21',section:'12_0'},prior:leader,hasPrior:true,kantoBlaineDeparture:true};return null;
+  }
+  // Selected Cinnabar return after the independent Secret Key mark.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Cinnabar Island'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:cinnabar-island'&&goal===JSON.stringify([ref.routeId,'trainers','npc:kanto:cinnabar-island:gym-leader-blaine'])&&q.get('arrivalFrom')==='Pokémon Mansion'&&q.get('arrivalGoal')===JSON.stringify(['kanto:pokemon-mansion','exits','handoff:kanto:cinnabar-island'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='mansion-key-exit'&&q.getAll('hasPrior').length<=1&&(!q.has('hasPrior')||q.get('hasPrior')==='1')&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const leader=card.guideObjectiveDescriptor(ref,goal);if(leader?.section==='12_0'&&leader.key==='object7'&&leader.expected==='interaction')return {goal:leader,prior:null,hasPrior:q.has('hasPrior'),kantoBlaineApproach:true};return null;
+  }
+  // The marked Secret Key is in B1F, not at the mansion's front exit.
+  if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Pokémon Mansion'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:pokemon-mansion'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:cinnabar-island'])&&q.get('hasPrior')==='1'&&q.get('fromGoal')===JSON.stringify([ref.routeId,'items','secret-key-14'])&&['region','area','guide','goal','hasPrior','fromGoal'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','navigationArrival','arrivalChain','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
+   const item=card.guideObjectiveDescriptor(ref,q.get('fromGoal'));if(item?.section==='1_62'&&item.key==='object5'&&item.expected==='item')return {goal:{region,area,routeId:ref.routeId,kind:'boundary-reference',id:'handoff:kanto:cinnabar-island',section:'1_62'},prior:item,hasPrior:true,kantoMansionReturn:true};return null;
+  }
   // Original compatible Cinnabar east entry, selected after the west cave exit.
   if(guideEmbed&&!locationLookup&&region==='Kanto'&&area==='Cinnabar Island'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='kanto:cinnabar-island'&&goal===JSON.stringify([ref.routeId,'exits','handoff:kanto:pokemon-mansion'])&&q.get('arrivalFrom')==='Route 20'&&q.get('arrivalGoal')===JSON.stringify(['kanto:route-20','exits','handoff:kanto:cinnabar-island'])&&q.get('navigationArrival')==='1'&&q.get('arrivalChain')==='seafoam-cinnabar'&&q.getAll('hasPrior').length<=1&&(!q.has('hasPrior')||q.get('hasPrior')==='1')&&['region','area','guide','goal','arrivalFrom','arrivalGoal','navigationArrival','arrivalChain'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','nextExit','approach','room','leagueEntry','departureGoal','departureArea','storyScene'].some(k=>q.has(k))){
    const mansion=card.guideObjectiveDescriptor(ref,goal);if(mansion?.section!=='3_8'||mansion.goal?.key!=='w0'||mansion.goal.x!==8||mansion.goal.z!==3||mansion.goal.target!=='1_59')return null;
@@ -884,9 +896,19 @@ async function openSelectiveRegion(name,target=null){
    const previous=guideTargets.prior,goal=guideTargets.goal;
    const sceneContinued=goal.sharedTrigger===true&&previous?.kind==='rooms'&&previous.id===goal.id&&previous.routeId===goal.routeId&&previous.section===goal.section;
    guideTargets=room?{...guideTargets,sceneContinued,roomRelease:release}:null;
+   if(guideTargets?.goal?.id==='mansion-west-drop'&&!sceneContinued){const approach=await viewer.verifyMansionDropApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});if(approach)guideTargets={...guideTargets,mansionDropApproach:approach};}
   }else if(variantSections){ /* reference views only; no current state or walking route inferred */ }
   else if(guideTargets?.goal?.kind==='exits'&&guideTargets.exitRelease!==release&&!guideTargets.kantoSilphLobbyLift&&!guideTargets.kantoSilphReturnLift&&!guideTargets.kantoSilphRivalApproach&&!guideTargets.kantoSilphBoardroomDeparture)guideTargets=await viewer.verifyGuideExitTargets({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
-  if(guideTargets?.kantoCinnabarMansionApproach){
+  if(guideTargets?.goal?.id==='secret-key-14'&&guideTargets?.prior?.id==='mansion-basement-stairs'){
+   const arrival=await viewer.verifyMansionSecretKeyArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});if(arrival)guideTargets={...guideTargets,mansionSecretKeyArrival:arrival};
+  }
+  if(guideTargets?.kantoBlaineDeparture){
+   const route=await viewer.planKantoBlaineDeparture({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoBlaineApproach){
+   const route=await viewer.planKantoBlaineApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoMansionReturn){
+   const route=await viewer.planKantoMansionReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});guideTargets=route?{...guideTargets,portalJourney:route}:null;
+  }else if(guideTargets?.kantoCinnabarMansionApproach){
    const route=await viewer.planKantoCinnabarMansionApproach({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    guideTargets=route?{...guideTargets,portalJourney:route}:null;
   }else if(guideTargets?.kantoSeafoamWest){
