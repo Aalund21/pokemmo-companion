@@ -266,6 +266,7 @@ function clearSelective(){selectiveAttempt?.abort();selectiveAttempt=null;select
 async function loadGuideTargets(region,area,signal){
  const card=window.V5MapNpcCard,q=new URLSearchParams(location.search),goal=q.get('goal');
  const priorKey=q.get('fromGoal'),exit=q.get('nextExit'),gate=window.V5GuideArrivalReferences;
+ const caveReturn=guideEmbed&&!locationLookup&&region==='Unova'&&area==='Route 3'&&exit==='Nacrene City'&&q.get('arrivalFrom')==='Wellspring Cave'&&q.get('arrivalGoal')===JSON.stringify(['unova:wellspring-cave','exits','handoff:unova:route-3'])&&['region','area','nextExit','arrivalFrom','arrivalGoal','guide'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','departureGoal','departureArea','hasPrior','originArea','approach','room','navigationArrival'].some(k=>q.has(k));
  const directExit=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&['nextExit','region','area'].every(k=>q.getAll(k).length===1)&&gate?.unovaDirectHandoff(area,exit);
  const departure=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&q.get('hasPrior')==='1'&&
   ['fromGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!q.has('arrivalFrom')&&!q.has('arrivalGoal')&&!q.has('approach')&&!q.has('room')&&gate?.unovaHandoff(area,exit)&&card?.parseGuideObjective?.(priorKey);
@@ -273,12 +274,16 @@ async function loadGuideTargets(region,area,signal){
   ['region','area','storyScene','room'].every(k=>q.getAll(k).length===1)&&!['goal','fromGoal','nextExit','approach','arrivalFrom','arrivalGoal','departureGoal','departureArea','originArea'].some(k=>q.has(k));
  const exitPriorKey=q.get('departureGoal'),departureArea=q.get('departureArea'),ordinaryDeparture=guideEmbed&&!locationLookup&&region==='Unova'&&!q.has('goal')&&!q.has('fromGoal')&&q.get('hasPrior')==='1'&&
   ['departureGoal','nextExit','region','area','hasPrior'].every(k=>q.getAll(k).length===1)&&!['arrivalFrom','arrivalGoal','approach','room','originArea'].some(k=>q.has(k))&&(!q.has('departureArea')||q.getAll('departureArea').length===1&&departureArea?.length>0&&departureArea.length<=160&&departureArea!==area)&&exit?.length>0&&exit.length<=100&&card?.parseGuideObjective?.(exitPriorKey);
- if(!(guideEmbed||locationLookup)||q.get('region')!==region||q.get('area')!==area||(!openingScene&&!directExit&&!departure&&!ordinaryDeparture&&!card?.parseGuideObjective?.(goal)))return null;
+ if(!(guideEmbed||locationLookup)||q.get('region')!==region||q.get('area')!==area||(!openingScene&&!caveReturn&&!directExit&&!departure&&!ordinaryDeparture&&!card?.parseGuideObjective?.(goal)))return null;
  try{
   const endpoint=region==='Unova'?'/api/unova-map/v122/npc-references?'+new URLSearchParams({area}):'/api/map-npc-references?'+new URLSearchParams({region,area});
   const res=await fetch(endpoint,{credentials:'same-origin',redirect:'error',signal});
   if(!res.ok){if(locationLookup&&![401,403,429].includes(res.status))await bundledLookupRecord(region,area,signal);return null;}
   const ref=await readHostedCatalog(res);if(ref.region!==region||ref.area!==area&&ref.requestedArea!==area)return null;
+  if(caveReturn){
+   if(ref.routeId!=='unova:route-3'||ref.area!=='Route 3'||ref.requestedArea!=='Route 3'||!gate?.unovaDirectHandoff('Wellspring Cave','Route 3')||!gate?.unovaGateHandoff('Route 3','Nacrene City'))return null;
+   return {caveReturn:true};
+  }
   if(openingScene){
    if(ref.routeId!=='unova:nuvema-town')return null;
    const actors=['npc:unova:nuvema-town:bianca-first','npc:unova:nuvema-town:cheren-first'].map(id=>card.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'trainers',id])));
@@ -2133,6 +2138,11 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(!(guideTargets?.gateArrival||guideTargets?.directArrival)||guideTargets.hasPrior||guideTargets.prior||guideTargets.lookupOnly||guideApproach||guideTo||a.name!==guideFrom)return null;
   const gate=guideTargets.directArrival?reviewedGuideDirect(catalog,guideTargets.directArrival,a.name):reviewedGuideGate(catalog,guideTargets.gateArrival,a.name);
   if(!gate||gate.destination.v!==v||guideTargets.directArrival&&goal&&(goal.conditional||goal.oneWay||goal.referenceMapOnly))return null;
+  if(goal&&guideTargets.gateArrival==='Route 3'&&a.name==='Nacrene City'&&guideTargets.goal?.id==='npc:unova:nacrene-city:n'&&guideTargets.goal.expected==='unova-story-landmark'&&goal.guideStoryLandmarkDoor&&goal.key==='16:11'&&goal.nacreneMuseumLandmark===true&&gate.destination.m.key==='16:10'){
+   const paths=(v.referenceWalks||[]).filter(w=>w.from==='16:10'&&w.to==='16:11'||w.from==='16:11'&&w.to==='16:10');
+   if(paths.length!==1||paths[0].candidateApproach!==true)return null;
+   const ref=gateMeshSegment(v,gate.destination.m,{...goal,referenceMapOnly:false});return ref?{...ref,label:'Original candidate approach to the museum exterior; N’s position and actual walking route unverified'}:null;
+  }
   return goal?gateMeshSegment(v,gate.destination.m,goal):gate.destination.m;
  }
  function meshReference(a,v,goal){
@@ -2193,6 +2203,12 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(rows.some(x=>!x))return null;
   for(const [i,r] of rows.entries()){const t=rows[1-i],d=r.m.destination;if(d?.name!==t.area.name||d.zone!==t.v.zone||(d.matrix??null)!==(t.v.matrix??null)||r.m.arrivalKey!==t.m.key||JSON.stringify(d.arrival)!==JSON.stringify([t.m.x,t.m.y])||r.area.views.flatMap(v=>v.markers.filter(m=>m.type==='warp'&&m.destination?.name===t.area.name)).length!==1)return null;}
   const i=from==='Striaton City'?0:1;return {first:rows[i],destination:rows[1-i]};
+ }
+ function route3TwinsApproach(v,arrival,goal){
+  if(catalog.version!=='v122'||guideFrom!=='Route 3'||guideTargets?.navigationArrival!=='Striaton City'||guideTargets.hasPrior||guideTargets.prior||guideTargets.lookupOnly||v?.zone!==321||v.matrix!=='0'||goal?.kind!=='rooms'||goal.id!=='mmo-unova-321'||goal.section!=='321'||!goal.roomOnly||arrival?.key!=='verified:route3-south'||arrival.sourceReference!==true)return null;
+  const exact=(key,script,x)=>v.markers.filter(m=>m.key===key&&m.type==='actor'&&m.script===script&&m.conditional===false&&m.referenceCandidate===true&&m.referenceMapOnly===true&&m.referenceTrainer===true&&m.x===x/32&&m.y===18.5/32),a=exact('321:actor:1',19,68.5),b=exact('321:actor:2',18,69.5);if(a.length!==1||b.length!==1||a[0].route3TwinsLandmark!==true)return null;
+  const g=a[0],paths=(v.referenceWalks||[]).filter(w=>w.from===arrival.key&&w.to===g.key||w.from===g.key&&w.to===arrival.key);if(paths.length!==1||paths[0].candidateApproach!==true||JSON.stringify(paths[0].from===g.key?paths[0].points?.[0]:paths[0].points?.at(-1))!=='[67.5,18.5]')return null;
+  const ref=gateMeshSegment(v,arrival,{...g,referenceMapOnly:false});return ref?{...ref,landmark:{x:67.5/32,y:18.5/32},label:'Original candidate approach west of the preschool twins; exact Cheren position and walking tiles unverified'}:null;
  }
  function dreamyardBiancaApproach(v,entry,goal){
   if(catalog.version!=='v122'||guideFrom!=='Dreamyard'||guideTargets?.navigationArrival!=='Striaton City'||guideTargets.hasPrior||guideTargets.prior||guideTargets.lookupOnly||v.zone!==152||goal?.kind!=='trainers'||goal.id!=='npc:unova:dreamyard:grunt-1'||goal.expected!=='unova-story-landmark'||entry?.key!=='152:2'||entry.dreamyardStoryDoor!==true)return null;
@@ -2345,6 +2361,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     if(entry&&guideTargets.goal.id==='mmo-unova-gift-319-mom-shoes'){
      const pin=el('div','',guideLayer);pin.dataset.guideGateArrival='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original Accumula gate arrival reference, not Mom’s position');pin.style.background='transparent';pin.style.width='10px';pin.style.height='10px';pin.style.left=entry.x/v.w*100+'%';pin.style.top=entry.y/v.h*100+'%';
     }
+    const twins=navArrival?.v===v&&route3TwinsApproach(v,navArrival.marker,guideTargets.goal);if(twins){drawReferenceCorridor(twins,v);const pin=el('div','',guideLayer);pin.dataset.guideRoute3Twins='';pin.setAttribute('role','img');pin.setAttribute('aria-label','Original west side of preschool twins, not Cheren’s position');pin.style.background='transparent';pin.style.border='1.5px solid #8cf5df';pin.style.width='10px';pin.style.height='10px';pin.style.left=twins.landmark.x/v.w*100+'%';pin.style.top=twins.landmark.y/v.h*100+'%';return 'Follow the original candidate route west of the preschool twins. Look for Cheren; exact battle location unverified.';}
     return guideTargets.goal.message;}
   }
   if(guideApproach==='looker'){
@@ -2430,6 +2447,14 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const knownPrior=guideTargets?.exitPrior&&area?.name===guideFrom&&area.views.some(q=>{const p=window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.exitPrior,q.zone,q.markers||[]);return p&&!p.referenceMapOnly;});
   const ref=guideApproach?approachReference(catalog.version,guideFrom,guideApproach,v,m):(!knownPrior||exitApproach?.key==='389:3'?referenceCorridor(catalog.version,guideFrom,guideTo,v,m):null);
   const gate=!guideApproach&&(reviewedGuideGate(catalog,guideFrom,guideTo)||guideTargets?.directExit&&reviewedGuideDirect(catalog,guideFrom,guideTo));
+  if(guideTargets?.caveReturn&&area?.name==='Route 3'){
+   const cave=reviewedGuideDirect(catalog,'Wellspring Cave','Route 3'),entry=cave?.destination;
+   if(entry?.v===v&&entry.m.key==='321:3'&&gate?.first?.v===v&&gate.first.m===m&&m.key==='321:0'){
+    const start=el('div','',guideLayer);start.dataset.guideCaveReturn='';start.setAttribute('role','img');start.setAttribute('aria-label','Original cave mouth return reference; exact walking path unverified');start.style.background='transparent';start.style.border='2px solid #ffdc75';start.style.left=entry.m.x/v.w*100+'%';start.style.top=entry.m.y/v.h*100+'%';
+    const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.setAttribute('role','img');pin.setAttribute('aria-label','Next exit: Nacrene Gate');pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
+    return 'From the cave entrance, follow Route 3 toward the Nacrene Gate. Original entrance and exit marked; exact walking route unverified.';
+   }
+  }
   const gateWalk=gate?.second?.v===v&&gate.second.m===m?gateMeshSegment(v,gate.entry.m,m):meshGateDeparture(gate,area,v,m);
   drawReferenceCorridor(priorWalk||ref||gateWalk,priorWalk||!ref&&gateWalk?v:null);
   const pin=el('div','',guideLayer);pin.id='guideNextMapPin';

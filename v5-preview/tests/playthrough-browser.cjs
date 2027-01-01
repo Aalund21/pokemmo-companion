@@ -733,8 +733,16 @@ async function simpleGameWorkflow(page,origin){
  await markStep(/Grunt 2/);
  await openNext('Striaton City');
  assert.equal(await nextArea('Dreamyard').count(),0);
+ const returnMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ assert.equal(returnMap.get('goal'),JSON.stringify(['unova:striaton-city','items','fennel-cgear']));assert.equal(returnMap.get('arrivalFrom'),'Dreamyard');assert.equal(returnMap.get('hasPrior'),null);
+ await findPage(async()=>/Return upstairs to Fennel/.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Confirm return',exact:true}).isVisible());
+ await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+ assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits.filter(x=>x.stageId==='after-dreamyard').length),1);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.some(x=>x.objective===JSON.stringify(['unova:striaton-city','items','fennel-cgear']))),false);
+ // Optional item pickups remain unmarked; the selected handoff must still map the confirmed visit.
  await findPage(()=>nextArea('Route 3').isVisible());
- assert.match(await currentStep.innerText(),/C-Gear/);
+ const departureMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ assert.equal(departureMap.get('departureGoal'),JSON.stringify(['unova:striaton-city','items','fennel-cgear']));
  await openNext('Route 3');
  await markStep(/Cheren/);
  assert.equal(await nextArea('Nacrene City').count(),0);

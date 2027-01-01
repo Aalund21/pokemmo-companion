@@ -167,17 +167,28 @@ function reviewedGuideBoundary(catalog,from,to){
  const match=(p,q)=>p.m.destination.zone===q.v.zone&&p.m.arrivalKey===q.m.key&&Array.isArray(p.m.destination.arrival)&&p.m.destination.arrival.length===2&&p.m.destination.arrival[0]===q.m.x&&p.m.destination.arrival[1]===q.m.y;
  return match(a,b)&&match(b,a)?{first:a,destination:b,boundary:true}:null;
 }
+// Specifically approved original 2×1-to-unit Wellspring portal. The
+// wider source side is not a general relaxation of unit portal validation.
+function reviewedWellspringDoor(catalog,from,to){
+ if(catalog?.version!=='v122'||!((from==='Route 3'&&to==='Wellspring Cave')||(to==='Route 3'&&from==='Wellspring Cave')))return null;
+ const specs=[['Route 3',321,'0','321:3',7.5,10.5,[1,2]],['Wellspring Cave',324,null,'324:0',30.5,5.5,[1,1]]];
+ const rows=specs.map(([name,zone,matrix,key,x,y,footprint],i)=>{const other=specs[1-i],areas=(catalog.areas||[]).filter(a=>a.name===name);if(areas.length!==1)return null;const area=areas[0],views=area.views.filter(v=>v.kind==='native'&&v.zone===zone&&(v.matrix??null)===matrix);if(views.length!==1)return null;const v=views[0],matches=area.views.flatMap(w=>(w.markers||[]).filter(m=>m.destination?.name===other[0]&&(m.type==='warp'||m.type==='adjacent'&&m.walkable===true)).map(m=>({v:w,m})));if(matches.length!==1||matches[0].v!==v)return null;const m=matches[0].m;
+  if(m.type!=='warp'||m.key!==key||m.wellspringStoryDoor!==true||m.conditional||m.oneWay||m.referenceMapOnly||m.requires?.length||m.x!==x/32||m.y!==y/32||m.arrivalKey!==other[3]||m.destination.zone!==other[1]||(m.destination.matrix??null)!==other[2]||JSON.stringify(m.destination.arrival)!==JSON.stringify([other[4]/32,other[5]/32])||JSON.stringify(m.footprint??[1,1])!==JSON.stringify(footprint)||v.markers.filter(n=>n.key===key).length!==1)return null;
+  if(!Array.from({length:footprint[1]},(_,j)=>j).every(j=>v.cells?.some(c=>c.size===1&&m.x>=c.x&&m.x<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1))||v.markers.some(n=>n!==m&&(n.type==='warp'||n.type==='adjacent'&&n.walkable===true)&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&n.x<m.x+1/32&&n.x+(n.footprint?.[0]||1)/32>m.x&&n.y<m.y+footprint[1]/32&&n.y+(n.footprint?.[1]||1)/32>m.y))return null;
+  return {area,v,m};
+ });if(rows.some(x=>!x)||rows.some(x=>x.v.guideBoundary))return null;const i=from==='Route 3'?0:1;return {first:rows[i],destination:rows[1-i]};
+}
 function reviewedGuideDirect(catalog,from,to){
  const warp=reviewedGuideUnitWarp(catalog,from,to);
  if(warp&&(warp.first.v.guideBoundary||warp.destination.v.guideBoundary))return null;
- return warp||reviewedGuideBoundary(catalog,from,to);
+ return warp||reviewedWellspringDoor(catalog,from,to)||reviewedGuideBoundary(catalog,from,to);
 }
 function unovaGateGoal(source,raw,goal){
  const handoff=unovaGateHandoff(source,goal?.area);
  if(!handoff||goal.region!=='Unova'||raw!==JSON.stringify([handoff.source,'exits','handoff:'+handoff.destination]))return false;
  const end=unovaGates.flatMap(g=>[g[0],g[3]]).find(r=>r[0]===goal.area);
  if(String(end[1])!==goal.section)return false;
- return goal.area==='Route 2'&&goal.kind==='rooms'&&goal.id==='mmo-unova-gift-319-mom-shoes'||gatePickupDescriptor(goal.area,JSON.stringify([handoff.destination,'items',goal.id]),goal);
+ return goal.area==='Route 2'&&goal.kind==='rooms'&&goal.id==='mmo-unova-gift-319-mom-shoes'||goal.area==='Nacrene City'&&goal.kind==='trainers'&&goal.id==='npc:unova:nacrene-city:n'&&goal.expected==='unova-story-landmark'&&goal.key==='16:11'||gatePickupDescriptor(goal.area,JSON.stringify([handoff.destination,'items',goal.id]),goal);
 }
 function unovaGateDeparture(from,to,raw,ref,goal){
  const handoff=unovaGateHandoff(from,to);

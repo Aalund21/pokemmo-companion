@@ -657,6 +657,7 @@ function guideSteps(r,run,o,ctx,q,g){
   const named=item??(keys.length===1?objectives.get(keys[0]):null);
   steps.push({title:row.id==='nuvema-looker-dialogue'?'Looker · Super Rod':named?.name||guide?.name.replace(/ \(walkthrough only\)$/,'')||row.id.replace(/-/g,' '),note:row.note+(row.id==='nuvema-looker-dialogue'&&!done&&row.evidenceState==='observed'?' This gift was recorded before the finale. Undo that mark and confirm it here.':''),done,action,keys});
  }
+ const rescueReturn=C.guideStriatonReturnVisit(run,r,h);if(rescueReturn)steps.push({title:'Return upstairs to Fennel',note:'Return to Fennel after rescuing Munna for the documented C-Gear visit. Confirm your visit here; the gift is not a verified access requirement and is tracked separately.',done:false,keys:[],visit:rescueReturn.id});
  if(run.rules.mode==='completion'){
   const available=access()??[];
   const actionable=C.areaObjectives(ctx.run,r,ctx.checks,R,available);
@@ -694,7 +695,15 @@ function activeGuide(r,run,o,ctx,q,g){
  if(guideScope!==scope){guideScope=scope;guidePage=null}
  const steps=guideSteps(r,run,o,ctx,q,g),first=steps.findIndex(x=>!x.done);
  const page=Math.min(Math.max(0,steps.length-1),guidePage??(first<0?Math.max(0,steps.length-1):first)),step=steps[page];
- const target=first>=0?steps[first]:null;
+ // A completed Fennel visit is the latest actual position even when
+ // optional collection pages remain. On the selected Route 3 handoff,
+ // show that departure without marking or suppressing optional objectives.
+ const firstTarget=first>=0?steps[first]:null;
+ const selectedFennelExit=step?.handoff&&C.guideStriatonReturnMapPrior(run,r,step,V().drafts.storyEvidenceV5||[]);
+ const selectedFennelReturn=r.id==='unova:dreamyard'&&step?.handoff?.id==='unova:striaton-city'&&!step.travelHandoff&&C.guideStriatonReturnVisit(run,step.handoff,V().drafts.storyEvidenceV5||[]);
+ const caveReturn=C.guideWellspringReturn(run,r,step,V().drafts.storyEvidenceV5||[]),caveArrival=caveReturn&&r.id==='unova:route-3'?C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r)):null;
+ const selectedCaveReturn=caveReturn&&(r.id==='unova:wellspring-cave'||caveArrival?.fromArea==='Wellspring Cave'&&caveArrival.key===JSON.stringify(['unova:wellspring-cave','exits','handoff:unova:route-3']));
+ const target=selectedFennelExit||selectedFennelReturn||selectedCaveReturn?step:firstTarget;
  const completedKeys=new Set(steps.filter(x=>x.done).flatMap(x=>x.keys));
  const {prior,hasPrior}=C.guideMapProgressContext(run,r,V().drafts.storyEvidenceV5||[],completedKeys);
  const walkTarget=target?.keys.length===1?target.keys[0]:target?.handoff&&!target.advisoryHandoff&&!target.travelHandoff?{exit:target.handoff.id}:null;
@@ -738,6 +747,9 @@ function activeGuide(r,run,o,ctx,q,g){
   if(!mapPrior&&!mapLocation.crossArea&&target?.leagueEvent?.kind==='victory'&&V5LeagueAttempts.guideReferenceEntry(V().drafts.leagueAttemptsV5||[],run,r,target.leagueEvent.opponent))mapQuery.set('leagueEntry','1');
   if(!mapPrior&&!mapLocation.crossArea){
    const arrival=arrivalHint||C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r));
+   // This is a selected map entrance after the latest rescue, not an
+   // assertion that older Striaton objectives are incomplete.
+   if(target?.visit==='after-dreamyard'&&mapGoal===JSON.stringify([r.id,'items','fennel-cgear'])&&arrival?.fromArea==='Dreamyard'&&arrival.navigationOnly===true&&arrival.key===JSON.stringify(['unova:dreamyard','exits','handoff:'+r.id])&&C.guideStriatonReturnVisit(run,r,V().drafts.storyEvidenceV5||[]))mapQuery.delete('hasPrior');
    if(arrival){mapQuery.set('arrivalFrom',arrival.fromArea);mapQuery.set('arrivalGoal',arrival.key);if(arrival.navigationOnly)mapQuery.set('navigationArrival','1');if(ticketKey&&arrival.vermilionArrival)mapQuery.set('arrivalChain','route6-tunnel');if(arrival.shipBoarding)mapQuery.set('arrivalChain','vermilion-dock');if(arrival.shipGymArrival)mapQuery.set('arrivalChain','ship-return');if(arrival.vermilionNorth)mapQuery.set('arrivalChain','surge-north');if(eastKey&&arrival.ceruleanEastReturn)mapQuery.set('arrivalChain','route5-return');if(route9Key&&arrival.route9Arrival)mapQuery.set('arrivalChain','cerulean-east');if(rockKey&&arrival.route10Arrival)mapQuery.set('arrivalChain','route9-east');if(rockSouthKey)mapQuery.set('arrivalChain','rock-south');if(arrival.lavenderArrival)mapQuery.set('arrivalChain','rock-lavender');if(arrival.route8Arrival)mapQuery.set('arrivalChain','lavender-west');if(arrival.celadonArrival)mapQuery.set('arrivalChain','route7-return');if(arrival.route7EastArrival)mapQuery.set('arrivalChain','hideout-celadon-east');if(arrival.lavenderTowerArrival)mapQuery.set('arrivalChain','hideout-route8-east');if(arrival.towerFujiArrival)mapQuery.set('arrivalChain','tower-fuji-rescue');if(arrival.fujiSouthArrival)mapQuery.set('arrivalChain','fuji-route12-south');if(arrival.route13SouthArrival)mapQuery.set('arrivalChain','snorlax-route13-south');if(arrival.route14WestArrival)mapQuery.set('arrivalChain','snorlax-route14-west');if(arrival.route15WestArrival)mapQuery.set('arrivalChain','snorlax-route15-west');if(arrival.fuchsiaArrival)mapQuery.set('arrivalChain','snorlax-fuchsia-east');if(arrival.safariArrival)mapQuery.set('arrivalChain','koga-safari-admission-reference');if(arrival.safariReturn)mapQuery.set('arrivalChain','safari-warden-return');if(arrival.wardenEastArrival)mapQuery.set('arrivalChain','warden-route15-east');if(arrival.route14EastReturn)mapQuery.set('arrivalChain','warden-route14-east');if(arrival.route13NorthReturn)mapQuery.set('arrivalChain','warden-route13-north');if(arrival.route12NorthReturn)mapQuery.set('arrivalChain','warden-route12-north');if(arrival.lavenderCoastReturn)mapQuery.set('arrivalChain','warden-lavender-west');if(arrival.route8TeaArrival)mapQuery.set('arrivalChain','warden-route8-tea');if(arrival.saffronTeaArrival)mapQuery.set('arrivalChain','tea-saffron');if(arrival.silphSaffronArrival)mapQuery.set('arrivalChain','saffron-silph');if(arrival.silphExitArrival)mapQuery.set('arrivalChain','silph-saffron-exit');if(arrival.sabrinaRoute8Arrival)mapQuery.set('arrivalChain','sabrina-route8-east');if(arrival.sabrinaLavenderArrival)mapQuery.set('arrivalChain','sabrina-lavender-south');if(arrival.sabrinaCoastArrival)mapQuery.set('arrivalChain','sabrina-coast-'+arrival.coastIndex);if(arrival.sabrinaSeaArrival)mapQuery.set('arrivalChain','sabrina-sea-'+arrival.seaIndex);if(arrival.seafoamWestArrival)mapQuery.set('arrivalChain','seafoam-west');if(arrival.seafoamCinnabarArrival)mapQuery.set('arrivalChain','seafoam-cinnabar');if(arrival.mansionKeyExitArrival)mapQuery.set('arrivalChain','mansion-key-exit');if(arrival.blaineRoute21Arrival)mapQuery.set('arrivalChain','blaine-route21');}
   }
   if(r.id==='kanto:pallet-town'&&mapGoal===JSON.stringify([r.id,'npcs','interaction:kanto:pallet-town:oak-starter-approach'])&&!hasPrior&&!mapPrior&&!mapLocation.crossArea&&!mapQuery.has('arrivalFrom'))mapQuery.set('storyScene','kanto-opening');
@@ -799,12 +811,14 @@ function activeGuide(r,run,o,ctx,q,g){
  }
  if(r.region==='Unova'&&target?.handoff&&!target.advisoryHandoff){
   mapQuery.set('nextExit',target.handoff.name);
+  if(selectedCaveReturn&&caveArrival){mapQuery.set('arrivalFrom','Wellspring Cave');mapQuery.set('arrivalGoal',caveArrival.key);}
   const departure=C.guideMapDepartureReference(run,r,target,V().drafts.storyEvidenceV5||[],completedKeys);
   if(departure){mapQuery.set('fromGoal',departure);mapQuery.set('hasPrior','1');}
   else if(!target.travelHandoff&&prior.length===1){
    const scene=C.guideMapDeparturePriorLocation(r,prior[0]),origin=scene?.goal||C.guideMapObjectiveKey(r,prior[0]);
    if(origin){mapQuery.set('departureGoal',origin);mapQuery.set('hasPrior','1');if(scene)mapQuery.set('departureArea',scene.area);}
   }
+  else {const visitOrigin=C.guideStriatonReturnMapPrior(run,r,target,V().drafts.storyEvidenceV5||[]);if(visitOrigin){mapQuery.set('departureGoal',visitOrigin);mapQuery.set('hasPrior','1');}}
  }
  const url='./unova-local-review.html?'+mapQuery;
  const map=(!mapLocation?.crossArea&&leg?.markup)||'<iframe title="'+esc((advisoryDeparture?.area||mapLocation?.area||r.name)+' area map')+'" src="'+esc(url)+'"></iframe>';
@@ -849,7 +863,7 @@ function activeGuide(r,run,o,ctx,q,g){
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
  const choiceButtons=step?.choiceActions?.map(x=>'<button type="button" class="primary" aria-label="'+esc(x.label)+'" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,'items',x.key]))+'">'+esc(x.label.replace(' Fossil',''))+'</button>').join(' ')||'';
- const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.sinnohVisit?'<button type="button" class="primary" data-guide-sinnoh-visit="'+esc(run.id)+'">Confirm return</button>':step?.hoennVisit?'<button type="button" class="primary" data-guide-hoenn-visit="'+esc(run.id)+'">'+(step.hoennVisit==='after-norman'?'Confirm badge':'Confirm return')+'</button>':step?.johtoVisit?'<button type="button" class="primary" data-guide-johto-visit="'+esc(run.id)+'">Confirm return</button>':step?.parcelVisit?'<button type="button" class="primary" data-guide-parcel-visit="'+esc(run.id)+'">Confirm return</button>':choiceButtons?choiceButtons:step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
+ const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.sinnohVisit?'<button type="button" class="primary" data-guide-sinnoh-visit="'+esc(run.id)+'">Confirm return</button>':step?.hoennVisit?'<button type="button" class="primary" data-guide-hoenn-visit="'+esc(run.id)+'">'+(step.hoennVisit==='after-norman'?'Confirm badge':'Confirm return')+'</button>':step?.johtoVisit?'<button type="button" class="primary" data-guide-johto-visit="'+esc(run.id)+'">Confirm return</button>':step?.parcelVisit?'<button type="button" class="primary" data-guide-parcel-visit="'+esc(run.id)+'">Confirm return</button>':choiceButtons?choiceButtons:step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">'+(step.visit==='after-dreamyard'?'Confirm return':'Confirm badge')+'</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
  // Clicking the step card activates its existing, exact completion control.
  // Keep choices, review tools and attempt resets as explicit separate actions.
  const tappable=step&&!step.done&&!step.choiceActions?.length&&!step.review&&!step.handoff&&(step.leagueEvent?.kind==='victory'||!step.leagueEvent&&(step.action||step.visit||step.sinnohVisit||step.hoennVisit||step.johtoVisit||step.parcelVisit));
@@ -937,10 +951,10 @@ document.addEventListener('click',e=>{
   const r=route(),d=store(),run=d.run;
   if(!run||badge.dataset.guideGymVisit!==run.id)return;
   const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null);
-  const stage=C.guideStriatonGymVisit(run,r,plan);
+  const stage=C.guideStriatonGymVisit(run,r,plan)||C.guideStriatonReturnVisit(run,r,V().drafts.storyEvidenceV5||[]);
   if(stage&&store().run===run&&route()?.id===r.id){
    const at=Date.now();
-   d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed the gym badge in the area walkthrough.'},at);
+   d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:stage.id==='after-dreamyard'?'Player confirmed return upstairs to Fennel after the Dreamyard rescue.':'Player confirmed the gym badge in the area walkthrough.'},at);
    setGuideArrivalHint(null);guidePage=null;save();rerender();
   }
   return;
@@ -960,6 +974,13 @@ document.addEventListener('click',e=>{
  const old=document.querySelector('.guide-play'),r=route(),run=store().run,ctx=reviewed(run,r);
  const next=document.createElement('template'),q=collection(r),g=C.areaGate(ctx.run,r,q,p().dex||{});
  next.innerHTML=activeGuide(r,run,C.areaObjectives(ctx.run,r,ctx.checks,R,access()),ctx,q,g);
+ // Map remains mounted while merely paging references. A scoped actionable
+ // return handoff may deliberately select a different route; update only
+ // when the map URL or rendering mode actually changes.
+ const oldMap=old.querySelector('.guide-map-frame'),newMap=next.content.querySelector('.guide-map-frame');
+ const oldFrame=oldMap?.querySelector('iframe'),newFrame=newMap?.querySelector('iframe');
+ const changed=oldFrame&&newFrame?oldFrame.getAttribute('src')!==newFrame.getAttribute('src'):Boolean(oldFrame)!==Boolean(newFrame);
+ if(changed&&oldMap&&newMap){oldMap.replaceWith(newMap);old.querySelector('.guide-next').replaceWith(next.content.querySelector('.guide-next'));old.dataset.guideReportContext=next.content.querySelector('.guide-play').dataset.guideReportContext;}
  for(const selector of ['.guide-step','.guide-pages'])old.querySelector(selector).replaceWith(next.content.querySelector(selector));
  const buttons=old.querySelectorAll('[data-guide-page]');
  (buttons[focus].disabled?buttons[1-focus]:buttons[focus]).focus({preventScroll:true});
