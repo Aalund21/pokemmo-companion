@@ -779,6 +779,21 @@ function activeGuide(r,run,o,ctx,q,g){
     r.id==='sinnoh:route-201'&&['twinleaf-town','verity-lakefront','sandgem-town'].some(n=>mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:'+n]))&&[['Twinleaf Town','twinleaf-town'],['Verity Lakefront','verity-lakefront'],['Sandgem Town','sandgem-town']].some(([name,id])=>arrival?.fromArea===name&&arrival.key===JSON.stringify(['sinnoh:'+id,'exits','handoff:'+r.id]))||
     r.id==='sinnoh:sandgem-town'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:route-202'])&&arrival?.fromArea==='Route 201'&&arrival.key===JSON.stringify(['sinnoh:route-201','exits','handoff:'+r.id]);
    if(arrival?.navigationOnly===true&&sinnohEarlyArrival)mapQuery.delete('hasPrior');
+   const oreburghMineApproach=r.id==='sinnoh:oreburgh-city'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:oreburgh-mine'])&&arrival?.fromArea==='Oreburgh Gate'&&arrival.key===JSON.stringify(['sinnoh:oreburgh-gate','exits','handoff:'+r.id]);
+   if(oreburghMineApproach){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+   const oreburghReturn=r.id==='sinnoh:oreburgh-gate'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:route-203'])&&arrival?.fromArea==='Oreburgh City'&&arrival.key===JSON.stringify(['sinnoh:oreburgh-city','exits','handoff:'+r.id])||
+    r.id==='sinnoh:route-203'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:jubilife-city'])&&arrival?.fromArea==='Oreburgh Gate'&&arrival.key===JSON.stringify(['sinnoh:oreburgh-gate','exits','handoff:'+r.id]);
+   if(oreburghReturn){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+   const ravagedArrival=r.id==='sinnoh:ravaged-path'&&mapGoal===JSON.stringify([r.id,'exits','sinnoh-ravaged-cross'])&&arrival?.fromArea==='Route 204'&&arrival.key===JSON.stringify(['sinnoh:route-204','exits','handoff:'+r.id])||
+    r.id==='sinnoh:route-204'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:floaroma-town'])&&arrival?.fromArea==='Ravaged Path'&&arrival.key===JSON.stringify(['sinnoh:ravaged-path','exits','handoff:'+r.id]);
+   if(ravagedArrival&&arrival?.navigationOnly===true){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+   const forestArrival=r.id==='sinnoh:eterna-forest'&&mapGoal===JSON.stringify([r.id,'exits','sinnoh-forest-cross'])&&arrival?.fromArea==='Route 205'&&arrival.key===JSON.stringify(['sinnoh:route-205','exits','handoff:'+r.id])||
+    r.id==='sinnoh:route-205'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:eterna-city'])&&arrival?.fromArea==='Eterna Forest'&&[JSON.stringify(['sinnoh:eterna-forest','exits','handoff:'+r.id]),JSON.stringify(['sinnoh:eterna-forest','exits','sinnoh-forest-cross'])].includes(arrival.key);
+   if(forestArrival&&(arrival?.navigationOnly===true||arrival?.key===JSON.stringify(['sinnoh:eterna-forest','exits','sinnoh-forest-cross']))){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+
+
+
+
 
    // A later explicit west-gate map selection replaces the older local
    // Morty context for the eastbound reference only; it is not travel evidence.
