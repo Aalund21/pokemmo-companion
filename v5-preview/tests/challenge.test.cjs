@@ -852,3 +852,11 @@ test('Guide arrival hints use only reviewed doorway pairs and never record trave
  const laterVisit={...run,storyGuideVisits:[{runId:run.id,areaId:'kanto:other-area',confirmed:true,at:31}]};
  assert.equal(C.guideMapArrivalReference(laterVisit,route10,routes,[mark],null,100),null);
 });
+
+test('Striaton Cut map prior uses only a latest explicitly observed Gym badge, not a generic visit or inferred victory',()=>{
+ const route={id:'unova:striaton-city',region:'Unova',name:'Striaton City',trainers:[{id:'npc:unova:striaton-city:gym-leader-conditional'}]},run=C.newRun({id:'striaton-badge',name:'Badge origin',mode:'story',at:10},100),goal=JSON.stringify([route.id,'items','fennel-cut']),key=JSON.stringify([route.id,'trainers','npc:unova:striaton-cheren']),gym=JSON.stringify([route.id,'trainers','npc:unova:striaton-city:gym-leader-conditional']),mark={runId:run.id,areaId:route.id,objective:key,kind:'trainer-victory',source:'manual-reviewed-observation',evidence:'Player confirmed Cheren victory',at:19};
+ const origin=(r,h,g=goal)=>C.guideStriatonGymMapPrior(r,route,g,h,100),visited=C.recordStoryGuideVisit(run,route,{stage:'after-gym',at:20,confirmed:true,evidence:'Player confirmed the gym badge in the area walkthrough.'},100),before=JSON.stringify(visited);
+ assert.equal(origin(visited,[mark]),gym);assert.equal(JSON.stringify(visited),before);assert.equal(origin(run,[mark]),null);assert.equal(origin(visited,[]),null);assert.equal(origin(visited,[mark],JSON.stringify([route.id,'items','fennel-cgear'])),null);
+ for(const h of [[{...mark,source:'imported'}],[{...mark,at:20}],[{...mark,kind:'item-collected'}],[mark,{...mark,objective:'other',areaId:'unova:route-2',at:21}],[mark,{...mark,objective:'other'}],[mark,{...mark,at:18}]])assert.equal(origin(visited,h),null);
+ for(const visits of [[{...visited.storyGuideVisits[0],evidence:'Generic return'}],[{...visited.storyGuideVisits[0],confirmed:false}],[...visited.storyGuideVisits,{runId:run.id,areaId:'unova:dreamyard',stageId:'other',at:22,confirmed:true}]])assert.equal(origin({...visited,storyGuideVisits:visits},[mark]),null);
+});

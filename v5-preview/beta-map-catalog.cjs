@@ -169,8 +169,8 @@ function nuvemaNorthArrival(d,areas){
 // Require the complete aperture, its exact reciprocal boundary records,
 // original model elevations, unambiguous rendered cell ownership and clear
 // endpoint tiles before exposing a candidate map connection.
-function route1AccumulaBoundary(d,areas,regionalViews){
- const names=['Route 1','Accumula Town'],zones=[317,397],cells=['0_24_21','0_24_20'],origins=[[23,21],[24,20]],columns=[21,22,23,24,25],nav=d.candidateNavigation,native=d.nativeZoneNavigation;
+function reviewedNorthSouthAperture(d,areas,regionalViews,names,zones,cells,origins,columns){
+ const nav=d.candidateNavigation,native=d.nativeZoneNavigation;
  const views=names.map((name,i)=>areas.get(name)?.views.filter(v=>v.kind==='native'&&v.zone===zones[i]&&v.label==='Outdoor map'&&v.matrix==='0'&&Array.isArray(v.origin)&&v.origin.join()===origins[i].join())||[]);
  if(views.some(v=>v.length!==1)||!Array.isArray(native?.seams)||!Array.isArray(native?.edges)||!nav?.cells||!nav.models)return null;
  const [r,t]=views.map(v=>v[0]);const allZones=names.map(n=>new Set((d.zoneDirectory||[]).filter(z=>z.name===n).map(z=>z.zone)));
@@ -184,14 +184,88 @@ function route1AccumulaBoundary(d,areas,regionalViews){
  for(const x of columns){const s=matches.filter(a=>a.length===4&&(a[0]===cells[0]&&a[1]===x&&a[2]===cells[1]&&a[3]===992+x||a[0]===cells[1]&&a[1]===992+x&&a[2]===cells[0]&&a[3]===x));if(s.length!==1||pt(0,x)===null||pt(0,x)!==pt(1,992+x))return null;
   for(const i of [0,1]){const tile=i?992+x:x,targetTile=i?x:992+x;if(edges.filter(e=>e.source===zones[i]&&e.target===zones[1-i]&&e.cell===cells[i]&&e.tile===tile&&e.dest_cell===cells[1-i]&&e.dest_tile===targetTile&&e.reciprocal===true).length!==1)return null;}
  }
+ return [r,t];
+}
+function roadEndpointOccupied(v,x,y){return v.markers.some(m=>{if(!['actor','interactable','warp'].includes(m.type))return false;const [w,h]=m.type==='warp'&&Array.isArray(m.footprint)?m.footprint:[1,1];return x>=m.x-.5/32&&x<m.x+(w-.5)/32&&y>=m.y-.5/32&&y<m.y+(h-.5)/32;});}
+function roadEndpointConflicts(v,name,keys){return v.markers.some(m=>keys.includes(m.key)||m.destination?.name===name&&(m.type==='warp'||m.walkable===true));}
+function installRoadMarkers(v,name,zone,markers){v.markers=v.markers.filter(m=>!(m.type==='adjacent'&&m.walkable===false&&m.destination?.name===name&&m.destination.zone===zone));v.markers.push(...markers);}
+function route1AccumulaBoundary(d,areas,regionalViews){
+ const names=['Route 1','Accumula Town'],zones=[317,397],cells=['0_24_21','0_24_20'],origins=[[23,21],[24,20]],columns=[21,22,23,24,25];
+ const views=reviewedNorthSouthAperture(d,areas,regionalViews,names,zones,cells,origins,columns);if(!views)return null;
+ const [r,t]=views;
  // The middle lane is a deterministic candidate within the verified five
  // tile aperture, never the player's measured walking or arrival location.
  const coordinates=[[1+23.5/32,.5/32],[23.5/32,31.5/32]],keys=['verified:route1-north','verified:accumula-south'];
- const occupied=(v,x,y)=>v.markers.some(m=>{if(!['actor','interactable','warp'].includes(m.type))return false;const [w,h]=m.type==='warp'&&Array.isArray(m.footprint)?m.footprint:[1,1];return x>=m.x-.5/32&&x<m.x+(w-.5)/32&&y>=m.y-.5/32&&y<m.y+(h-.5)/32;});
- for(const [i,v] of [r,t].entries())if(occupied(v,...coordinates[i])||v.markers.some(m=>m.key===keys[i]||m.destination?.name===names[1-i]&&(m.type==='warp'||m.walkable===true)))return null;
+ for(const [i,v] of views.entries())if(roadEndpointOccupied(v,...coordinates[i])||roadEndpointConflicts(v,names[1-i],[keys[i]]))return null;
  const markers=coordinates.map(([x,y],i)=>({key:keys[i],type:'adjacent',nativeSeam:true,sourceReference:true,conditional:false,walkable:true,x,y,label:'Original path to '+names[1-i],arrivalKey:keys[1-i],destination:{name:names[1-i],zone:zones[1-i],matrix:'0',arrival:coordinates[1-i]},hitbox:i?[21/32,31/32,26/32,1]:[1+21/32,0,1+26/32,1/32]}));
- for(const [i,v] of [r,t].entries()){v.markers=v.markers.filter(m=>!(m.type==='adjacent'&&m.walkable===false&&m.destination?.name===names[1-i]&&m.destination.zone===zones[1-i]));v.markers.push(markers[i]);}
+ for(const [i,v] of views.entries())installRoadMarkers(v,names[1-i],zones[1-i],[markers[i]]);
  return [{v:r,m:markers[0]},{v:t,m:markers[1]}];
+}
+// Route 2's source has two isolated same-level boundary lanes, not an
+// open five-tile road. Keep separate one-tile hitboxes; never join the gap.
+function route2StriatonBoundary(d,areas,regionalViews){
+ const names=['Route 2','Striaton City'],zones=[319,6],cells=['0_24_19','0_24_18'],origins=[[23,19],[23,18]],columns=[16,20];
+ const views=reviewedNorthSouthAperture(d,areas,regionalViews,names,zones,cells,origins,columns);if(!views)return null;
+ const keys=columns.map(x=>['verified:route2-north:'+x,'verified:striaton-south:'+x]);
+ const coordinates=columns.map(x=>[[1+(x+.5)/32,.5/32],[1+(x+.5)/32,31.5/32]]);
+ for(const [i,v] of views.entries())if(roadEndpointConflicts(v,names[1-i],keys.map(k=>k[i]))||coordinates.some(c=>roadEndpointOccupied(v,...c[i])))return null;
+ const result=[];
+ for(const [j,column] of columns.entries())for(const [i,v] of views.entries()){
+  const [x,y]=coordinates[j][i],m={key:keys[j][i],type:'adjacent',nativeSeam:true,sourceReference:true,route2StriatonLane:column,conditional:false,walkable:true,x,y,label:'Original path to '+names[1-i],arrivalKey:keys[j][1-i],destination:{name:names[1-i],zone:zones[1-i],matrix:'0',arrival:coordinates[j][1-i]},hitbox:[1+column/32,i?31/32:0,1+(column+1)/32,i?1:1/32]};
+  result.push({v,m});
+ }
+ for(const [i,v] of views.entries())installRoadMarkers(v,names[1-i],zones[1-i],result.filter(r=>r.v===v).map(r=>r.m));
+ striatonSchoolReference(d,areas);
+ return result;
+}
+// Only these original Striaton story door pairs can widen a three-tile
+// exit. The source record, named actor(s), exact coordinates and reciprocal
+// markers must all agree. No assertion of current puzzle or encounter state.
+function striatonRoomDoor(d,areas,zone,id,outAnchor,inAnchor,outPoint,inPoint,actorRows,flag){
+ const views=areas.get('Striaton City')?.views||[],out=views.filter(v=>v.kind==='native'&&v.zone===6&&v.matrix==='0'),rooms=views.filter(v=>v.kind==='native'&&v.zone===zone&&v.matrix==null);if(out.length!==1||rooms.length!==1)return null;
+ const [outside]=out,[inside]=rooms,raw=d.nativeWarps?.records||{},aKey='6:'+id,bKey=zone+':0';
+ const valid=(r,z,i,target,targetWarp,anchor,width)=>r?.zone===z&&r.id===i&&r.target_zone===target&&r.target_warp===targetWarp&&r.reciprocal===true&&!r.conditional&&r.width===width&&r.height===1&&JSON.stringify(r.anchor)===JSON.stringify(anchor);
+ if(!valid(raw[aKey],6,id,zone,0,outAnchor,1)||!valid(raw[bKey],zone,0,6,id,inAnchor,3))return null;
+ for(const [actorZone,key,script,anchor,point,conditional,spawn,kind] of actorRows){
+  const hitsView=views.filter(x=>x.zone===actorZone&&x.kind==='native');if(hitsView.length!==1)return null;const v=hitsView[0];
+  const src=d.nativeEntities?.records?.[key],hits=v?.markers.filter(m=>m.key===key)||[],m=hits[0];
+  if(!src||src.kind!=='actor'||src.script!==script||src.conditional!==conditional||src.spawn_flag!==spawn||JSON.stringify(src.anchor)!==JSON.stringify(anchor)||hits.length!==1||m.type!=='actor'||m.script!==script||m.referenceCandidate!==true||kind&&m.referenceKind!==kind||m.x!==point[0]/32||m.y!==point[1]/32)return null;
+ }
+ const exact=(v,key,point,back,target,arrival,width)=>{const hits=v.markers.filter(m=>m.key===key),m=hits[0];return hits.length===1&&m.type==='warp'&&!m.conditional&&!m.oneWay&&!m.referenceMapOnly&&m.x===point[0]/32&&m.y===point[1]/32&&m.arrivalKey===back&&m.destination?.name==='Striaton City'&&m.destination.zone===target&&JSON.stringify(m.destination.arrival)===JSON.stringify(arrival.map(x=>x/32))&&(width===1?!m.footprint:JSON.stringify(m.footprint)==='[3,1]')&&v.markers.filter(n=>n.type==='warp'&&n.destination?.zone===target).length===1?m:null;};
+ const a=exact(outside,aKey,outPoint,bKey,zone,inPoint,1),b=exact(inside,bKey,inPoint,aKey,6,outPoint,3);if(!a||!b)return null;
+ a[flag]=true;b[flag]=true;return {outside,inside,door:a,exit:b};
+}
+function striatonSchoolReference(d,areas){
+ return striatonRoomDoor(d,areas,15,4,[24,18,6,10],[0,0,7,15],[38.5,10.5],[7.5,15.5],[[15,'15:actor:5',7,[0,0,9,2],[9.5,2.5],true,542,null]],'striatonSchoolDoor');
+}
+function striatonStoryReferences(d,areas){
+ const gym=striatonRoomDoor(d,areas,7,5,[24,18,20,10],[0,1,11,11],[52.5,10.5],[11.5,43.5],[[7,'7:actor:0',1,[0,1,15,9],[15.5,41.5],false,0,'gift'],...[[1,3,true,530],[2,4,true,530],[3,5,false,0]].map(([i,script,c,flag])=>[7,'7:actor:'+i,script,[0,0,12,3],[12.5,3.5],c,flag,'interaction'])],'striatonGymDoor');
+ striatonRoomDoor(d,areas,9,1,[24,18,21,18],[0,0,6,10],[53.5,18.5],[6.5,10.5],[[10,'10:actor:0',2,[0,0,11,8],[11.5,8.5],false,0,'interaction']],'striatonFennelDoor');
+ if(!gym)return [];
+ // Only the short original approach to the Gym guide survives the source
+ // mesh. Do not draw through quiz doors or claim the leader is reachable.
+ const keys=[gym.exit.key,'7:actor:0'],walks=referenceWalks(d,gym.inside,new Set([gym.exit.key]),[],new Set(keys)).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}));
+ return [{v:gym.inside,walks}];
+}
+// Original Dreamyard entrance has four reciprocal vertical tiles. Only
+// the source-approved single ground-level cell 279 can support the first
+// approach to the conditional Bianca appearance, not the Cut barrier or
+// the actual two Plasma battles. No cross-cell connection is invented.
+function dreamyardStoryReferences(d,areas){
+ const town=areas.get('Striaton City')?.views.filter(v=>v.kind==='native'&&v.zone===6&&v.matrix==='0')||[],yard=areas.get('Dreamyard')?.views.filter(v=>v.kind==='native'&&v.zone===152&&v.matrix==null)||[];if(town.length!==1||yard.length!==1)return [];
+ const [t]=town,[y]=yard,raw=d.nativeWarps?.records||{},entities=d.nativeEntities?.records||{};
+ const valid=(r,zone,id,target,back,anchor)=>r?.zone===zone&&r.id===id&&r.target_zone===target&&r.target_warp===back&&r.reciprocal===true&&!r.conditional&&r.width===1&&r.height===4&&JSON.stringify(r.anchor)===JSON.stringify(anchor);
+ if(!valid(raw['6:6'],6,6,152,2,[25,18,5,4])||!valid(raw['152:2'],152,2,6,6,[0,0,8,26]))return [];
+ const exact=(v,key,point,back,name,zone,matrix,arrival)=>{const hits=v.markers.filter(m=>m.key===key),m=hits[0];return hits.length===1&&m.type==='warp'&&!m.conditional&&!m.oneWay&&!m.referenceMapOnly&&m.x===point[0]/32&&m.y===point[1]/32&&m.arrivalKey===back&&m.destination?.name===name&&m.destination.zone===zone&&(m.destination.matrix??null)===matrix&&JSON.stringify(m.destination.arrival)===JSON.stringify(arrival.map(n=>n/32))&&JSON.stringify(m.footprint)==='[1,4]'&&v.markers.filter(n=>n.type==='warp'&&n.destination?.name===name).length===1?[0,1,2,3].every(i=>v.cells.some(c=>c.size===1&&m.x>=c.x&&m.x<c.x+1&&m.y+i/32>=c.y&&m.y+i/32<c.y+1))?m:null:null;};
+ const a=exact(t,'6:6',[69.5,4.5],'152:2','Dreamyard',152,null,[8.5,26.5]),b=exact(y,'152:2',[8.5,26.5],'6:6','Striaton City',6,'0',[69.5,4.5]);if(!a||!b)return [];
+ const actor=entities['152:actor:1'],bianca=entities['391:actor:1'],hits=y.markers.filter(m=>m.key==='152:actor:1'),g=hits[0];
+ if(actor?.kind!=='actor'||actor.script!==3||actor.conditional!==true||actor.spawn_flag!==532||actor.sprite!==134||actor.frame!=='134:2'||bianca?.frame!==actor.frame||JSON.stringify(actor.anchor)!=='[0,0,15,27]'||hits.length!==1||g.type!=='actor'||g.script!==3||g.conditional!==true||g.x!==15.5/32||g.y!==27.5/32)return [];
+ const grunts=[['152:actor:11',98,[0,0,21,6]],['152:actor:3',99,[0,0,22,6]]];
+ if(!grunts.every(([key,sprite,anchor])=>{const r=entities[key],hits=y.markers.filter(m=>m.key===key);return r?.kind==='actor'&&r.script===2000&&r.sprite===sprite&&r.conditional===true&&r.spawn_flag===533&&JSON.stringify(r.anchor)===JSON.stringify(anchor)&&hits.length===1&&hits[0].referenceCandidate===true&&hits[0].referenceMapOnly===true&&hits[0].referenceKind==='interaction'&&hits[0].script===2000;}))return [];
+ const extra=d.extraNativeMaps?.zones?.[152],model=d.extraNativeNavigation?.models?.[279]?.['0'];if(extra?.matrix!==14||extra.cells?.['0_0']?.model!==279||!model?.points||!Array.isArray(model.edges)||y.origin?.join()!=='0,0'||y.w!==2||y.h!==2||y.cells.length!==4||new Set(y.cells.map(c=>c.x+','+c.y)).size!==4||!y.cells.every(c=>c.size===1&&[0,1].includes(c.x)&&[0,1].includes(c.y)))return [];
+ a.dreamyardStoryDoor=true;b.dreamyardStoryDoor=true;Object.assign(g,{dreamyardBiancaLandmark:true,referenceCandidate:true,referenceKind:'interaction',label:'Original conditional Bianca appearance near entrance',referenceEvidence:'Original scene appearance; actual location and Cut barrier unverified.'});
+ const oneCell={interiorNavigation:{zones:{152:{cells:{'0_0':279},seams:[]}},models:{279:model}}},keys=[b.key,g.key];
+ return [{v:y,walks:referenceWalks(oneCell,y,new Set([b.key]),[],new Set([g.key])).filter(w=>keys.includes(w.from)&&keys.includes(w.to)&&w.points.every(p=>p[0]<32&&p[1]<32)).map(w=>({...w,candidateApproach:true}))}];
 }
 // The only additional approach options are for the exact original Route 1
 // Bianca/Center scene, not a general relaxation of actor or door proof.
@@ -510,9 +584,9 @@ async function buildCatalog(index){
    gatePortals.get(r.v).add(r.m.key);
   }
  }
- const route1Boundary=route1AccumulaBoundary(d,areas,regionalViews),storyWalks=accumulaStoryReferences(d,areas,route1Boundary);
+ const route1Boundary=route1AccumulaBoundary(d,areas,regionalViews),storyWalks=[...accumulaStoryReferences(d,areas,route1Boundary),...striatonStoryReferences(d,areas),...dreamyardStoryReferences(d,areas)];
  const ordinary=ordinaryPortalReferences([...areas.values()],d.nativeWarps?.records||{}),extraWalks=[];
- for(const {v,m} of nuvemaNorthArrival(d,areas)||[]){
+ for(const {v,m} of [...(nuvemaNorthArrival(d,areas)||[]),...(route2StriatonBoundary(d,areas,regionalViews)||[])]){
   const row=ordinary.get(v)||{keys:new Set(),pairs:[]};row.keys.add(m.key);ordinary.set(v,row);
  }
  for(const a of areas.values()){
@@ -558,4 +632,4 @@ async function buildCatalog(index){
  return appendBoundedPortalWalks(catalog,extraWalks);
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
+module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
