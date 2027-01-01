@@ -783,28 +783,36 @@ function guideMapRoute23VictoryHint(run,source,dest,routes,history,via,key,now=D
 }
 function guideMapVictoryRoute23Hint(run,source,dest,history,key,now=Date.now()){
  if(!run?.id||source?.id!=='kanto:victory-road'||dest?.id!=='kanto:route-23'||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id]))return null;const a=(source.connections||[]).filter(e=>e.name===dest.name&&e.direction==='entrance'&&e.requires===null&&!e.referenceOnly&&!e.oneWay&&!e.conditional),b=(dest.connections||[]).filter(e=>e.name===source.name&&e.direction==='cave entrance'&&e.requires===null&&!e.referenceOnly&&!e.oneWay&&!e.conditional);if(a.length!==1||b.length!==1)return null;
- const keys=['victory-road-first-ladder','victory-road-second-ladder','victory-road-boulder-drop','victory-road-return-ladder','victory-road-final-ladder','kanto-victory-road-cross'].map(id=>JSON.stringify([source.id,'guide-action',id])),completed=new Set((history||[]).filter(m=>m?.runId===run.id&&m.areaId===source.id&&m.source==='manual-reviewed-observation').map(m=>m.objective)),{prior}=guideMapProgressContext(run,source,history,completed,now);if(prior.length!==1||prior[0]!==keys[5])return null;let t=run.startedAt-1;for(const k of keys){const hits=(history||[]).filter(m=>m?.runId===run.id&&m.objective===k),m=hits[0];if(hits.length!==1||m.areaId!==source.id||m.kind!=='story-action'||m.source!=='manual-reviewed-observation'||!label(m.evidence)||!Number.isSafeInteger(m.at)||m.at<=t||m.at<run.startedAt||m.at>now||!completed.has(k))return null;t=m.at;}return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,victoryRoute23Arrival:true};
+ const completed=new Set((history||[]).filter(m=>m?.runId===run.id&&m.areaId===source.id&&m.source==='manual-reviewed-observation').map(m=>m.objective));
+ if(!reviewedVictorySteps(run,source,history,completed,victoryGuideActions.length,now))return null;
+ return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,victoryRoute23Arrival:true};
 }
 function guideMapRoute23IndigoHint(run,source,dest,routes,history,via,key,now=Date.now()){
  if(!run?.id||source?.id!=='kanto:route-23'||dest?.id!=='kanto:indigo-plateau'||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id]))return null;const arrival=guideMapArrivalReference(run,source,routes,history,via,now),a=(source.connections||[]).filter(e=>e.name===dest.name&&e.direction==='north; beyond Victory Road'&&e.requires===null&&!e.referenceOnly&&!e.oneWay&&!e.conditional),b=(dest.connections||[]).filter(e=>e.name===source.name&&e.direction==='approach'&&e.requires===null&&!e.referenceOnly&&!e.oneWay&&!e.conditional);if(arrival?.victoryRoute23Arrival!==true||a.length!==1||b.length!==1)return null;return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,route23IndigoArrival:true,via:{runId:via.runId,source:via.source,area:via.area,key:via.key,at:via.at,navigationOnly:true,victoryRoute23Arrival:true}};
 }
-function guideKantoVictoryFinalApproach(run,route,target,history,completedKeys,now=Date.now()){
- if(!run?.id||route?.id!=='kanto:victory-road'||route.region!=='Kanto'||route.name!=='Victory Road'||!target||target.done||target.action?.kind!=='guide'||target.action.key!==JSON.stringify([route.id,'guide-action','victory-road-final-ladder']))return false;
- const keys=['victory-road-first-ladder','victory-road-second-ladder','victory-road-boulder-drop','victory-road-return-ladder'].map(id=>JSON.stringify([route.id,'guide-action',id])),{prior}=guideMapProgressContext(run,route,history,completedKeys,now);if(prior.length!==1||prior[0]!==keys[3])return false;let t=run.startedAt-1;for(const key of keys){const hits=(history||[]).filter(m=>m?.runId===run.id&&m.objective===key),m=hits[0];if(hits.length!==1||m.areaId!==route.id||m.kind!=='story-action'||m.source!=='manual-reviewed-observation'||!label(m.evidence)||!Number.isSafeInteger(m.at)||m.at<=t||m.at<run.startedAt||m.at>now||!completedKeys.has(key))return false;t=m.at;}return true;
+// One exact ordered mark validator for every Victory Road puzzle handoff.
+const victoryGuideActions=Object.freeze(['victory-road-first-ladder','victory-road-second-ladder','victory-road-boulder-drop','victory-road-return-ladder','victory-road-final-ladder','kanto-victory-road-cross']);
+function reviewedVictorySteps(run,route,history,completedKeys,count,now){
+ const keys=victoryGuideActions.slice(0,count).map(id=>JSON.stringify([route.id,'guide-action',id]));
+ if(!run?.id||!completedKeys||!keys.length)return false;
+ const {prior}=guideMapProgressContext(run,route,history,completedKeys,now);
+ if(prior.length!==1||prior[0]!==keys.at(-1))return false;
+ let t=run.startedAt-1;
+ for(const key of keys){
+  const hits=(history||[]).filter(m=>m?.runId===run.id&&m.objective===key),m=hits[0];
+  if(hits.length!==1||m.areaId!==route.id||m.kind!=='story-action'||m.source!=='manual-reviewed-observation'||!label(m.evidence)||!Number.isSafeInteger(m.at)||m.at<=t||m.at<run.startedAt||m.at>now||!completedKeys.has(key))return false;
+  t=m.at;
+ }
+ return true;
 }
-function guideKantoVictoryReturnApproach(run,route,target,history,completedKeys,now=Date.now()){
- if(!run?.id||route?.id!=='kanto:victory-road'||route.region!=='Kanto'||route.name!=='Victory Road'||!target||target.done||target.action?.kind!=='guide'||target.action.key!==JSON.stringify([route.id,'guide-action','victory-road-return-ladder']))return false;
- const keys=['victory-road-first-ladder','victory-road-second-ladder','victory-road-boulder-drop'].map(id=>JSON.stringify([route.id,'guide-action',id])),{prior}=guideMapProgressContext(run,route,history,completedKeys,now);if(prior.length!==1||prior[0]!==keys[2])return false;let t=run.startedAt-1;for(const key of keys){const hits=(history||[]).filter(m=>m?.runId===run.id&&m.objective===key),m=hits[0];if(hits.length!==1||m.areaId!==route.id||m.kind!=='story-action'||m.source!=='manual-reviewed-observation'||!label(m.evidence)||!Number.isSafeInteger(m.at)||m.at<=t||m.at<run.startedAt||m.at>now||!completedKeys.has(key))return false;t=m.at;}return true;
+function guideKantoVictoryApproach(run,route,target,history,completedKeys,now,count){
+ if(!run?.id||route?.id!=='kanto:victory-road'||route.region!=='Kanto'||route.name!=='Victory Road'||!target||target.done||target.action?.kind!=='guide'||target.action.key!==JSON.stringify([route.id,'guide-action',victoryGuideActions[count]]))return false;
+ return reviewedVictorySteps(run,route,history,completedKeys,count,now);
 }
-function guideKantoVictoryDropApproach(run,route,target,history,completedKeys,now=Date.now()){
- if(!run?.id||route?.id!=='kanto:victory-road'||route.region!=='Kanto'||route.name!=='Victory Road'||!target||target.done||target.action?.kind!=='guide'||target.action.key!==JSON.stringify([route.id,'guide-action','victory-road-boulder-drop']))return false;
- const keys=['victory-road-first-ladder','victory-road-second-ladder'].map(id=>JSON.stringify([route.id,'guide-action',id])),{prior}=guideMapProgressContext(run,route,history,completedKeys,now);if(prior.length!==1||prior[0]!==keys[1])return false;let t=run.startedAt-1;for(const key of keys){const hits=(history||[]).filter(m=>m?.runId===run.id&&m.objective===key),m=hits[0];if(hits.length!==1||m.areaId!==route.id||m.kind!=='story-action'||m.source!=='manual-reviewed-observation'||!label(m.evidence)||!Number.isSafeInteger(m.at)||m.at<=t||m.at<run.startedAt||m.at>now||!completedKeys.has(key))return false;t=m.at;}return true;
-}
-function guideKantoVictorySecondApproach(run,route,target,history,completedKeys,now=Date.now()){
- const previous=JSON.stringify(['kanto:victory-road','guide-action','victory-road-first-ladder']),next=JSON.stringify(['kanto:victory-road','guide-action','victory-road-second-ladder']);
- if(!run?.id||route?.id!=='kanto:victory-road'||route.region!=='Kanto'||route.name!=='Victory Road'||!target||target.done||target.action?.kind!=='guide'||target.action.key!==next||!completedKeys?.has(previous))return false;
- const {prior}=guideMapProgressContext(run,route,history,completedKeys,now),hits=(history||[]).filter(m=>m?.runId===run.id&&m.objective===previous),m=hits[0];return prior.length===1&&prior[0]===previous&&hits.length===1&&m.areaId===route.id&&m.kind==='story-action'&&m.source==='manual-reviewed-observation'&&label(m.evidence)&&Number.isSafeInteger(m.at)&&m.at>=run.startedAt&&m.at<=now;
-}
+function guideKantoVictorySecondApproach(run,route,target,history,completedKeys,now=Date.now()){return guideKantoVictoryApproach(run,route,target,history,completedKeys,now,1)}
+function guideKantoVictoryDropApproach(run,route,target,history,completedKeys,now=Date.now()){return guideKantoVictoryApproach(run,route,target,history,completedKeys,now,2)}
+function guideKantoVictoryReturnApproach(run,route,target,history,completedKeys,now=Date.now()){return guideKantoVictoryApproach(run,route,target,history,completedKeys,now,3)}
+function guideKantoVictoryFinalApproach(run,route,target,history,completedKeys,now=Date.now()){return guideKantoVictoryApproach(run,route,target,history,completedKeys,now,4)}
 function guideKantoGiovanniDeparture(run,route,target,history,completedKeys,now=Date.now()){
  const dest=target?.handoff,key=JSON.stringify(['kanto:viridian-city','trainers','npc:kanto:viridian-city:gym-leader-giovanni']);
  if(!run?.id||route?.id!=='kanto:viridian-city'||route.region!=='Kanto'||route.name!=='Viridian City'||!target||target.done||target.action||target.travelHandoff||target.advisoryHandoff===true||dest?.id!=='kanto:route-22'||dest.region!=='Kanto'||dest.name!=='Route 22')return null;
