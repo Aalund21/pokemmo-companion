@@ -1864,6 +1864,21 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   const chain=compute();nimbasaGateMemo.set(west,chain);return chain;
  }
 
+ // Only the two exact reciprocal original road lanes may be grouped as
+ // one Guide departure; the ordinary Map keeps both one-tile hitboxes.
+ function reviewedRoute2Striaton(from,to){
+  if(catalog.version!=='v122'||!(['Route 2','Striaton City'].includes(from)&&['Route 2','Striaton City'].includes(to)&&from!==to))return null;
+  const names=['Route 2','Striaton City'],zones=[319,6],rows=names.map((name,i)=>{
+   const areas=catalog.areas.filter(a=>a.name===name);if(areas.length!==1)return null;const area=areas[0],views=area.views.filter(v=>v.kind==='native'&&v.zone===zones[i]&&v.matrix==='0');if(views.length!==1)return null;
+   const v=views[0],outgoing=m=>m.destination?.name===names[1-i]&&(m.type==='warp'||m.type==='adjacent'&&m.walkable===true),markers=v.markers.filter(outgoing);if(markers.length!==2||area.views.flatMap(q=>q.markers.filter(outgoing)).length!==2)return null;
+   const lanes=[16,20].map(x=>{const key='verified:'+(i?'striaton-south:':'route2-north:')+x,hits=markers.filter(m=>m.key===key),m=hits[0],point=[1+(x+.5)/32,(i?31.5:.5)/32],box=[1+x/32,i?31/32:0,1+(x+1)/32,i?1:1/32];
+    if(hits.length!==1||v.markers.filter(n=>n.key===key).length!==1||m.route2StriatonLane!==x||m.type!=='adjacent'||m.nativeSeam!==true||m.sourceReference!==true||m.conditional!==false||m.oneWay||m.referenceMapOnly||m.requires?.length||m.x!==point[0]||m.y!==point[1]||JSON.stringify(m.hitbox)!==JSON.stringify(box)||m.destination?.zone!==zones[1-i]||m.destination.matrix!=='0'||!v.cells.some(c=>c.size===1&&point[0]>=c.x&&point[0]<c.x+1&&point[1]>=c.y&&point[1]<c.y+1)||v.markers.some(n=>n!==m&&['actor','interactable','warp'].includes(n.type)&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&m.x>=n.x&&m.x<n.x+(n.footprint?.[0]||1)/32&&m.y>=n.y&&m.y<n.y+(n.footprint?.[1]||1)/32))return null;return {area,v,m,i:area.views.indexOf(v)};
+   });return lanes.every(Boolean)?lanes:null;
+  });if(rows.some(x=>!x))return null;
+  for(let j=0;j<2;j++){const a=rows[0][j].m,b=rows[1][j].m;if(a.arrivalKey!==b.key||b.arrivalKey!==a.key||JSON.stringify(a.destination.arrival)!==JSON.stringify([b.x,b.y])||JSON.stringify(b.destination.arrival)!==JSON.stringify([a.x,a.y]))return null;}
+  // Deterministic candidate only, not player telemetry or measured arrival.
+  const i=names.indexOf(from);return {first:rows[i][0],destination:rows[1-i][0]};
+ }
  function guideExitMarks(a,v){
   if(!guideLayer||v?.kind!=='native')return [];
   if(guideQuery?.has('advisoryGateDeparture')){
@@ -1883,6 +1898,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const direct=guideTargets?.directExit&&reviewedGuideDirect(catalog,guideFrom,guideTo);
    return direct&&direct.first.area===a&&direct.first.v===v?[direct.first.m]:[];
   }
+  if(['Route 2','Striaton City'].includes(guideFrom)&&['Route 2','Striaton City'].includes(guideTo)&&guideFrom!==guideTo){const g=reviewedRoute2Striaton(guideFrom,guideTo);return g?.first.area===a&&g.first.v===v?[g.first.m]:[];}
   const direct=a?.name===guideFrom?(v.markers||[]).filter(m=>!m.conditional&&m.destination?.name===guideTo&&
    (m.type==='warp'||(m.type==='adjacent'&&m.walkable===true))&&resolveConnection(m)&&
    Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h):[];
@@ -2053,21 +2069,21 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   // Dec 21 outdoor map screenshot and the community Unova opening directions.
   return {points:'9.5,6.5 20.5,6.5 20.5,0.5',label:'Reference route from outside Juniper’s lab to Route 1; exact walking tiles not verified'};
  }
- function meshSegment(v,prior,goal){
+ function meshSegment(v,prior,goal,wideGymDoor=null){
   if(v?.kind!=='native'||!goal?.key||!prior?.key||goal.referenceMapOnly===true||prior.referenceMapOnly===true||prior.key===goal.key||!Array.isArray(v.referenceWalks))return null;
   const hits=v.referenceWalks.filter(r=>r?.from===prior.key&&r.to===goal.key||r?.from===goal.key&&r.to===prior.key);
   if(hits.length!==1)return null;
   const ref=hits[0];if(!Array.isArray(ref.points)||ref.points.length<2||ref.points.length>512)return null;
   const path=ref.from===prior.key?ref.points:[...ref.points].reverse();
   if(!path.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isFinite(x)&&x%1===.5)&&p[0]>=0&&p[0]<v.w*32&&p[1]>=0&&p[1]<v.h*32))return null;
-  const near=(p,m)=>Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===(m.type==='boundary'||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true?0:1);
+  const near=(p,m)=>m===wideGymDoor&&v.zone===7&&m.key==='7:0'&&m.striatonGymDoor===true&&JSON.stringify(m.footprint)==='[3,1]'?[0,1,2].some(dx=>Math.abs(p[0]-m.x*32-dx)+Math.abs(p[1]-m.y*32)===1):Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===(m.type==='boundary'||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true?0:1);
   if(!near(path[0],prior)||!near(path.at(-1),goal)||!path.slice(1).every((p,i)=>Math.abs(p[0]-path[i][0])+Math.abs(p[1]-path[i][1])===1))return null;
   return {points:path.map(p=>p.join(',')).join(' '),label:'Original-map mesh reference walk; exact PokeMMO walking tiles and current position not verified'};
  }
  // A gate mesh may be cached with a different terrain or marker revision.
  // Reject any tile not covered by this exact native view or now occupied.
- function gateMeshSegment(v,prior,goal){
-  const ref=meshSegment(v,prior,goal);if(!ref)return null;
+ function gateMeshSegment(v,prior,goal,wideGymDoor=null){
+  const ref=meshSegment(v,prior,goal,wideGymDoor);if(!ref)return null;
   if(!ref.points.split(' ').every(pair=>{
    const [x,y]=pair.split(',').map(Number);
    return v.cells?.some(c=>x/32>=c.x&&y/32>=c.y&&x/32<c.x+c.size&&y/32<c.y+c.size)&&!(v.markers||[]).some(m=>{
@@ -2077,6 +2093,14 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    });
   }))return null;
   return ref;
+ }
+ // Partial original entry walk to the guide, never a solution to the
+ // state-dependent Gym quiz or a route all the way to the chosen leader.
+ function striatonGymEntranceWalk(v,entry,goal){
+  if(catalog.version!=='v122'||guideFrom!=='Striaton City'||guideTargets?.lookupOnly||guideApproach||guideTo||v?.zone!==7||v.matrix!=null||entry?.key!=='7:0'||entry.striatonGymDoor!==true||entry.x!==11.5/32||entry.y!==43.5/32||entry.arrivalKey!=='6:5'||JSON.stringify(entry.footprint)!=='[3,1]'||goal?.kind!=='trainers'||goal.id!=='npc:unova:striaton-city:gym-leader-conditional'||goal.section!=='7'||goal.sharedGuideTarget!=='striaton-one-corresponding-leader'||goal.sharedMembers?.length!==3)return null;
+  const guides=v.markers.filter(m=>m.key==='7:actor:0'&&m.type==='actor'&&m.referenceKind==='gift'&&m.referenceCandidate===true&&m.script===1&&m.x===15.5/32&&m.y===41.5/32),g=guides[0];if(guides.length!==1)return null;
+  const walks=(v.referenceWalks||[]).filter(w=>w.from===entry.key&&w.to===g.key||w.from===g.key&&w.to===entry.key);if(walks.length!==1||walks[0].candidateApproach!==true)return null;
+  const ref=gateMeshSegment(v,entry,g,entry);return ref?{...ref,landmark:g,label:'Original candidate approach to the Gym guide; quiz doors and walking route to the leader remain unverified'}:null;
  }
  function accumulaDoorCandidateWalk(v,from,to,goal,prior){
   if(catalog.version!=='v122'||v?.zone!==397||v.matrix!=='0'||guideFrom!=='Accumula Town'||guideTargets?.lookupOnly||guideApproach||guideTo||!from||!to)return null;
@@ -2126,7 +2150,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
    const theater=(source.name==='Musical Theater'&&v.zone===77&&m.key==='77:0'&&destination.name==='Nimbasa City'&&target.zone===62&&m.arrivalKey==='62:6')||
     (source.name==='Nimbasa City'&&v.zone===62&&m.key==='62:6'&&destination.name==='Musical Theater'&&target.zone===77&&m.arrivalKey==='77:0');
    const accumula=source.name==='Accumula Town'&&destination.name==='Accumula Town'&&v.zone===398&&target.zone===397&&m.key==='398:0'&&m.arrivalKey==='397:0'&&m.accumulaStoryDoor===true&&m.x===6.5/32&&m.y===19.5/32&&Array.isArray(m.destination?.arrival)&&m.destination.arrival[0]===28.5/32&&m.destination.arrival[1]===17.5/32;
-   if(!(theater||accumula)||m.footprint[0]!==3||m.footprint[1]!==1||![m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5))return false;
+   const school=source.name==='Striaton City'&&destination.name==='Striaton City'&&v.zone===15&&target.zone===6&&m.key==='15:0'&&m.arrivalKey==='6:4'&&m.striatonSchoolDoor===true&&m.x===7.5/32&&m.y===15.5/32&&Array.isArray(m.destination?.arrival)&&m.destination.arrival[0]===38.5/32&&m.destination.arrival[1]===10.5/32&&target.markers.filter(n=>n.type==='warp'&&n.key==='6:4'&&n.striatonSchoolDoor===true&&n.x===38.5/32&&n.y===10.5/32&&n.arrivalKey==='15:0').length===1;
+   const striatonPairs=[[7,'7:0','6:5',11.5,43.5,52.5,10.5,'striatonGymDoor'],[9,'9:0','6:1',6.5,10.5,53.5,18.5,'striatonFennelDoor']];
+   const storyRoom=source.name==='Striaton City'&&destination.name==='Striaton City'&&target.zone===6&&striatonPairs.some(([zone,key,back,x,y,tx,ty,flag])=>v.zone===zone&&m.key===key&&m.arrivalKey===back&&m[flag]===true&&m.x===x/32&&m.y===y/32&&Array.isArray(m.destination?.arrival)&&m.destination.arrival[0]===tx/32&&m.destination.arrival[1]===ty/32&&target.markers.filter(n=>n.type==='warp'&&n.key===back&&n[flag]===true&&n.x===tx/32&&n.y===ty/32&&n.arrivalKey===key).length===1);
+   if(!(theater||accumula||school||storyRoom)||m.footprint[0]!==3||m.footprint[1]!==1||![m.x,m.y].every(n=>Number.isFinite(n)&&n*32%1===.5))return false;
    const covered=i=>v.cells?.some(c=>m.x+i/32>=c.x&&m.x+i/32<c.x+c.size&&m.y>=c.y&&m.y<c.y+c.size);
    const overlaps=n=>{
     if(n===m||n.type!=='warp'||![n.x,n.y].every(Number.isFinite))return false;
@@ -2160,6 +2187,19 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  // Start on the completed objective's original floor, not the destination
  // floor. Missing collision traces do not erase a reciprocal doorway cue.
  const navigationArrivals=new Map();
+ function reviewedDreamyardDoor(from,to){
+  if(catalog.version!=='v122'||!((from==='Striaton City'&&to==='Dreamyard')||(from==='Dreamyard'&&to==='Striaton City')))return null;
+  const rows=[['Striaton City',6,'0','6:6',69.5,4.5],['Dreamyard',152,null,'152:2',8.5,26.5]].map(([name,zone,matrix,key,x,y])=>{const areas=catalog.areas.filter(a=>a.name===name);if(areas.length!==1)return null;const area=areas[0],views=area.views.filter(v=>v.kind==='native'&&v.zone===zone&&(v.matrix??null)===matrix);if(views.length!==1)return null;const v=views[0],hits=v.markers.filter(m=>m.key===key),m=hits[0];if(hits.length!==1||m.type!=='warp'||m.dreamyardStoryDoor!==true||m.conditional||m.oneWay||m.referenceMapOnly||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint)!=='[1,4]'||!Array.from({length:4},(_,i)=>i).every(i=>v.cells.some(c=>c.size===1&&m.x>=c.x&&m.x<c.x+1&&m.y+i/32>=c.y&&m.y+i/32<c.y+1)))return null;return {area,v,m,i:area.views.indexOf(v)};});
+  if(rows.some(x=>!x))return null;
+  for(const [i,r] of rows.entries()){const t=rows[1-i],d=r.m.destination;if(d?.name!==t.area.name||d.zone!==t.v.zone||(d.matrix??null)!==(t.v.matrix??null)||r.m.arrivalKey!==t.m.key||JSON.stringify(d.arrival)!==JSON.stringify([t.m.x,t.m.y])||r.area.views.flatMap(v=>v.markers.filter(m=>m.type==='warp'&&m.destination?.name===t.area.name)).length!==1)return null;}
+  const i=from==='Striaton City'?0:1;return {first:rows[i],destination:rows[1-i]};
+ }
+ function dreamyardBiancaApproach(v,entry,goal){
+  if(catalog.version!=='v122'||guideFrom!=='Dreamyard'||guideTargets?.navigationArrival!=='Striaton City'||guideTargets.hasPrior||guideTargets.prior||guideTargets.lookupOnly||v.zone!==152||goal?.kind!=='trainers'||goal.id!=='npc:unova:dreamyard:grunt-1'||goal.expected!=='unova-story-landmark'||entry?.key!=='152:2'||entry.dreamyardStoryDoor!==true)return null;
+  const hits=v.markers.filter(m=>m.key==='152:actor:1'&&m.type==='actor'&&m.dreamyardBiancaLandmark===true&&m.referenceCandidate===true&&m.script===3&&m.conditional===true&&m.x===15.5/32&&m.y===27.5/32),g=hits[0];if(hits.length!==1)return null;
+  const paths=(v.referenceWalks||[]).filter(w=>w.from===entry.key&&w.to===g.key||w.from===g.key&&w.to===entry.key);if(paths.length!==1||paths[0].candidateApproach!==true||!paths[0].points?.every(p=>p[0]<32&&p[1]<32))return null;
+  const ref=gateMeshSegment(v,entry,g);return ref?{...ref,landmark:g,label:'Original candidate approach to Bianca near Dreamyard entrance; Cut barrier and actual Grunt positions unverified'}:null;
+ }
  function navigationArrival(a){
   if(navigationArrivals.has(a))return navigationArrivals.get(a);
   const compute=()=>{
@@ -2169,6 +2209,8 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     const g=a.name==='Nimbasa City'?reviewedNimbasaGate():a.name==='Route 5'?reviewedNimbasaGate(true):null;
     return g?.destination.area===a?{area:a,i:a.views.indexOf(g.destination.v),v:g.destination.v,marker:g.destination.m}:null;
    }
+   if(['Route 2','Striaton City'].includes(from)&&['Route 2','Striaton City'].includes(a.name)&&from!==a.name){const g=reviewedRoute2Striaton(from,a.name);return g?.destination.area===a?{area:a,i:g.destination.i,v:g.destination.v,marker:g.destination.m}:null;}
+   if((from==='Striaton City'&&a.name==='Dreamyard')||(from==='Dreamyard'&&a.name==='Striaton City')){const g=reviewedDreamyardDoor(from,a.name);return g?.destination.area===a?{area:a,i:g.destination.i,v:g.destination.v,marker:g.destination.m}:null;}
    const sources=catalog.areas.filter(x=>x.name===from),destinations=catalog.areas.filter(x=>x.name===a.name);
    if(sources.length!==1||destinations.length!==1||destinations[0]!==a)return null;
    const marker=(m,v,target)=>{
@@ -2336,8 +2378,11 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     else if(!guideTargets.lookupOnly){
      const entry=approachRoom?.entry||(navArrival?.v===v?navArrival.marker:null),fromEntry=meshSegment(v,entry,m);
      if(fromEntry)fromEntry.label='Original-map mesh reference walk from the documented room entrance; exact PokeMMO walking tiles and current position not verified';
-     const candidate=!fromEntry&&accumulaDoorCandidateWalk(v,entry,m,guideTargets.goal,guideTargets.prior);
-     drawReferenceCorridor(fromEntry||candidate||meshReference(area,v,m)||meshGateArrival(area,v,m)||(gym?.basement.view===v&&gym.basement.back&&gym.basement.marker===m?gateMeshSegment(v,gym.basement.back,m):null)||meshEntrance(area,v,m),v);
+     const candidate=!fromEntry&&accumulaDoorCandidateWalk(v,entry,m,guideTargets.goal,guideTargets.prior),gymEntry=!fromEntry&&!candidate&&striatonGymEntranceWalk(v,entry,guideTargets.goal);
+     const dreamyardEntry=!fromEntry&&!candidate&&!gymEntry&&dreamyardBiancaApproach(v,entry,guideTargets.goal);
+     if(dreamyardEntry){const p=el('div','',guideLayer);p.dataset.guideDreamyardBianca='';p.setAttribute('role','img');p.setAttribute('aria-label','Original conditional Bianca appearance near entrance; Cut barrier unverified');p.style.background='transparent';p.style.border='1.5px solid #8cf5df';p.style.width='10px';p.style.height='10px';p.style.left=dreamyardEntry.landmark.x/v.w*100+'%';p.style.top=dreamyardEntry.landmark.y/v.h*100+'%';}
+     if(gymEntry){const p=el('div','',guideLayer);p.dataset.guideStriatonGymLandmark='';p.setAttribute('role','img');p.setAttribute('aria-label','Original Gym guide; quiz and route to leader unverified');p.style.background='transparent';p.style.border='1.5px solid #8cf5df';p.style.width='10px';p.style.height='10px';p.style.left=gymEntry.landmark.x/v.w*100+'%';p.style.top=gymEntry.landmark.y/v.h*100+'%';}
+     drawReferenceCorridor(fromEntry||candidate||gymEntry||dreamyardEntry||meshReference(area,v,m)||meshGateArrival(area,v,m)||(gym?.basement.view===v&&gym.basement.back&&gym.basement.marker===m?gateMeshSegment(v,gym.basement.back,m):null)||meshEntrance(area,v,m),v);
     }
     const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';if(guideTargets.lookupOnly)pin.dataset.wikiLocationPin='';
     pin.setAttribute('role','img');pin.setAttribute('aria-label',guideTargets.lookupOnly?'Selected original-map reference location, current placement unverified':departing?'Next room · original-map doorway, current access unverified':'Next objective · original-map reference location, current placement unverified');
