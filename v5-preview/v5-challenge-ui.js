@@ -795,6 +795,8 @@ function activeGuide(r,run,o,ctx,q,g){
    if(coronetArrival){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
    const northCoronetArrival=r.id==='sinnoh:route-216'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:route-217'])&&arrival?.fromArea==='Mt. Coronet'&&[JSON.stringify(['sinnoh:mt-coronet','exits','handoff:'+r.id]),JSON.stringify(['sinnoh:mt-coronet','exits','sinnoh-north-coronet-cross'])].includes(arrival.key);
    if(northCoronetArrival){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+   if(r.id==='sinnoh:mt-coronet'&&mapGoal===JSON.stringify([r.id,'rooms','sinnoh-coronet-summit'])&&arrival?.navigationOnly===true&&arrival.fromArea==='Route 207'&&arrival.key===JSON.stringify(['sinnoh:route-207','exits','handoff:'+r.id])){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+   if(r.id==='sinnoh:veilstone-city'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:team-galactic-hq'])&&arrival?.navigationOnly===true&&arrival.fromArea==='Galactic Warehouse'&&arrival.key===JSON.stringify(['sinnoh:galactic-warehouse','exits','handoff:'+r.id])){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
    if(r.id==='sinnoh:lake-verity'&&mapGoal===JSON.stringify([r.id,'trainers','npc:sinnoh:lake-verity:commander-mars-area'])&&arrival?.navigationOnly===true&&arrival.fromArea==='Verity Lakefront'&&arrival.key===JSON.stringify(['sinnoh:verity-lakefront','exits','handoff:'+r.id])){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
 
 
@@ -918,10 +920,14 @@ function activeGuide(r,run,o,ctx,q,g){
   const hint=currentGuideArrivalHint(run,r),league=V5Routes.find(x=>x.id==='unova:pokemon-league');
   if(hint?.unovaCastleArrival===true&&hint.navigationOnly===true&&hint.source===league?.id&&V5LeagueAttempts.guideUnovaCastleArrivalHint(V().drafts.leagueAttemptsV5||[],run,league,r,hint.key,hint.at)){mapQuery.set('arrivalFrom','Pokémon League');mapQuery.set('arrivalGoal',hint.key);mapQuery.set('navigationArrival','1');mapQuery.set('arrivalChain','league-castle');}
  }
+ const lateVeilstoneReference=!!mapGoal&&C.guideSinnohLateVeilstoneReference(run,r,mapGoal,V().drafts.storyEvidenceV5||[]);
+ if(lateVeilstoneReference){for(const k of ['fromGoal','hasPrior','originArea','arrivalFrom','arrivalGoal','navigationArrival'])mapQuery.delete(k);mapQuery.set('lateVeilstoneReference','1');}
+ const rowanReturnReference=!!mapGoal&&C.guideSinnohRowanReturnReference(run,r,mapGoal,V().drafts.storyEvidenceV5||[]);
+ if(rowanReturnReference){for(const k of ['fromGoal','hasPrior','originArea','arrivalFrom','arrivalGoal','navigationArrival'])mapQuery.delete(k);mapQuery.set('rowanReturnReference','1');}
  const ironReturnReference=!!mapGoal&&C.guideSinnohIronReturnReference(run,r,mapGoal,V().drafts.storyEvidenceV5||[]);
  if(ironReturnReference){for(const k of ['fromGoal','hasPrior','originArea','arrivalFrom','arrivalGoal','navigationArrival'])mapQuery.delete(k);mapQuery.set('ironReturnReference','1');}
  const url='./unova-local-review.html?'+mapQuery;
- const map=(!ironReturnReference&&!mapLocation?.crossArea&&leg?.markup)||'<iframe title="'+esc((caveReference?'Route 6':advisoryDeparture?.area||mapLocation?.area||r.name)+' area map')+'" src="'+esc(url)+'"></iframe>'+(caveReference?'<button type="button" data-guide-cave-reference="'+esc(caveReference)+'" data-guide-road-reference="'+esc(url)+'">View Chargestone entrance</button>':'');
+ const map=(!lateVeilstoneReference&&!rowanReturnReference&&!ironReturnReference&&!mapLocation?.crossArea&&leg?.markup)||'<iframe title="'+esc((caveReference?'Route 6':advisoryDeparture?.area||mapLocation?.area||r.name)+' area map')+'" src="'+esc(url)+'"></iframe>'+(caveReference?'<button type="button" data-guide-cave-reference="'+esc(caveReference)+'" data-guide-road-reference="'+esc(url)+'">View Chargestone entrance</button>':'');
  const label=target?'Next: '+target.title:steps.length?'Listed steps complete':'No reviewed steps listed';
  // A flexible Full Completion run can page past an unfinished optional stop.
  // Opening a map does not clear any objective or change the highlighted target.
