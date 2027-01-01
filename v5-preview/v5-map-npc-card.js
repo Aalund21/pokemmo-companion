@@ -1624,7 +1624,11 @@ function nacreneGymDoors(catalog,goal,prior,roles){
  const areas=(catalog.areas||[]).filter(a=>a.name===name);if(areas.length!==1)return null;
  const area=areas[0],view=(zone,matrix)=>{const hits=area.views.filter(v=>v.zone===zone&&(v.matrix??null)===matrix&&v.kind==='native');return hits.length===1?hits[0]:null;};
  const outside=view(16,'0'),museum=view(17,null),library=view(18,null),basement=view(19,null);
- if(!outside||!museum||!basement||!guideStoryLandmarkView(prior,outside)||!guideStoryLandmarkView(prior,museum,true))return null;
+ if(!outside||!museum||!guideStoryLandmarkView(prior,outside)||!guideStoryLandmarkView(prior,museum,true))return null;
+ // The archive has no basement artwork. Exact raw portal annotations
+ // allow the preceding two rooms only; the missing floor stays missing.
+ const nativeLibrary=museum.markers.filter(m=>m.nacreneLibraryDoor===true&&m.key==='17:1'),nativeBack=library?.markers.filter(m=>m.nacreneLibraryDoor===true&&m.key==='18:0')||[],nativeStairs=library?.markers.filter(m=>m.nacreneStairLandmark===true&&m.key==='18:1')||[];
+ const sourcePartial=nativeLibrary.length===1&&nativeBack.length===1&&nativeStairs.length===1;
  const covered=(v,m)=>{
   const width=m?.footprint?.[0]??1,height=m?.footprint?.[1]??1;
   if(!m||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>32||height>32||
@@ -1633,14 +1637,25 @@ function nacreneGymDoors(catalog,goal,prior,roles){
   return true;
  };
  const actor=(d,v,key,script,x,y)=>{const m=v&&guideObjectiveMarker(d,v.zone,v.markers||[]);return m?.key===key&&m.script===script&&m.type==='actor'&&m.x===x/32&&m.y===y/32&&m.referenceMapOnly!==true&&m.conditional!==true&&covered(v,m)?m:null;};
- const leader=actor(goal,basement,'19:actor:0',2,5.5,10.5);if(!leader)return null;
+ const leader=actor(goal,basement,'19:actor:0',2,5.5,10.5);if(!leader&&!sourcePartial)return null;
  const f=guideObjectiveMarker(prior,outside.zone,outside.markers||[]),b=guideStoryLandmarkBack(prior,museum.zone,museum.markers||[]);
  const to=(v,t)=>(v.markers||[]).filter(m=>m.type==='warp'&&m.destination?.name===name&&m.destination.zone===t.zone&&(m.destination.matrix??null)===(t.matrix??null));
  if(!f||!b||!covered(outside,f)||!covered(museum,b)||to(outside,museum).length!==1||to(museum,outside).length!==1)return null;
  const entry={view:outside,marker:f,stage:'museum',note:'Museum entrance reference. Enter after defeating N; your position and actual access are unverified.'};
- const result={entry,library:null,stairs:null,basement:{view:basement,marker:leader,back:null}};
+ const result={entry,library:null,stairs:null,basement:leader?{view:basement,marker:leader,back:null}:null};
  const museumActor=actor(roles?.museum,museum,'17:actor:10',10280,15.5,25.5),guideActor=actor(roles?.library,library,'18:actor:1',4,11.5,26.5);
  if(!library||!museumActor||!guideActor)return result;
+ if(sourcePartial){
+  const [n]=nativeLibrary,[back]=nativeBack,[stair]=nativeStairs;
+  const linked=(m,d,v,t)=>m.type==='warp'&&!m.conditional&&!m.oneWay&&m.arrivalKey===d.key&&m.destination?.name===name&&m.destination.zone===t.zone&&JSON.stringify(m.destination.arrival)===JSON.stringify([d.x,d.y])&&covered(v,m)&&v.markers.filter(x=>x.key===m.key||x.type==='warp'&&x.x===m.x&&x.y===m.y).length===1;
+  if(n.x===11.5/32&&n.y===2.5/32&&back.x===8.5/32&&back.y===30.5/32&&JSON.stringify(n.footprint)==='[3,1]'&&JSON.stringify(back.footprint)==='[3,1]'&&linked(n,back,museum,library)&&linked(back,n,library,museum)&&to(museum,library).length===1&&to(library,museum).length===1){
+   result.library={view:museum,marker:n,stage:'library',note:'North door to the Gym library. Solve the bookshelf clues before descending.'};
+   if(stair.type==='warp'&&!stair.conditional&&!stair.oneWay&&stair.x===12.5/32&&stair.y===9.5/32&&covered(library,stair)&&library.markers.filter(m=>m.key===stair.key||m.type==='warp'&&m.x===stair.x&&m.y===stair.y).length===1){
+    result.stairs={view:library,marker:stair,entry:back,stage:'stairs',note:'Original basement stairs reference. Solve the bookshelf puzzle to reveal them; activation and exact walking tiles unverified.'+(leader?'':' Basement artwork is unavailable.')};
+   }
+  }
+  if(!leader)return result;
+ }
  const unit=m=>!m.footprint||Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint[0]===1&&m.footprint[1]===1;
  const pair=(a,z,keys)=>{
   const left=to(a,z),right=to(z,a);
@@ -1651,7 +1666,7 @@ function nacreneGymDoors(catalog,goal,prior,roles){
  };
  const north=pair(museum,library,null);
  if(north&&north[0].y<b.y)result.library={view:museum,marker:north[0],stage:'library',note:'North door to the Gym library. Solve the bookshelf clues before descending.'};
- const stair=pair(library,basement,['18:1','19:0']);
+ const stair=basement&&pair(library,basement,['18:1','19:0']);
  if(stair){
   result.stairs={view:library,marker:stair[0],stage:'stairs',note:'Original basement stairs reference. Use only after the bookshelf puzzle reveals the stairs; actual activation and walking tiles are unverified.'};
   result.basement.back=stair[1];

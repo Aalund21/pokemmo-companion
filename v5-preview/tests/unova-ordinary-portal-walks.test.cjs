@@ -178,3 +178,60 @@ test('Nacrene Museum approach requires the exact reciprocal gate and museum entr
  for(const mutate of [x=>x.d.nativeWarps.records['17:0'].reciprocal=false,x=>x.d.nativeWarps.records['16:10'].height=2,x=>x.town.markers.push({...x.marker,key:'other'}),x=>x.museum.markers[0].destination.arrival=[0,0],x=>x.d.nativeWarps.records['27:1'].anchor=[0,0,2,4]]){const x=make();mutate(x);assert.deepEqual(nacreneMuseumReference(x.d,x.areas),[]);assert.equal(x.marker.nacreneMuseumLandmark,undefined);}
  const blocked=make(),[x,y]=blocked.walk.points[Math.floor(blocked.walk.points.length/2)];blocked.town.markers.push({key:'obstruction',type:'actor',x:x/32,y:y/32});assert.deepEqual(nacreneMuseumReference(blocked.d,blocked.areas)[0].walks,[]);
 });
+
+test('Nacrene west road keeps its separated source lanes, rejects the south adjacency, and scopes the original museum approach',()=>{
+ const {nacrenePinwheelBoundary,nacreneWestReference}=require('../beta-map-catalog.cjs'),{reviewedGuideDirect}=require('../v5-guide-arrival-references.js');
+ function make(){
+  const cell=(x,y)=>({x,y,size:1}),door={key:'16:11',type:'warp',x:36.5/32,y:5.5/32,nacreneMuseumLandmark:true,arrivalKey:'17:0',destination:{name:'Nacrene City',zone:17}};
+  const fake=(key,name,zone)=>({key,type:'adjacent',walkable:false,destination:{name,zone}});
+  const t={zone:16,label:'Outdoor map',kind:'native',matrix:'0',origin:[19,18],w:2,h:1,cells:[cell(0,0),cell(1,0)],markers:[door,fake('wrong-south','Pinwheel Forest',154),fake('wrong-west','Pinwheel Forest',154)]},f={zone:154,label:'Outdoor map',kind:'native',matrix:'0',origin:[18,18],w:2,h:2,cells:[cell(0,0),cell(0,1),cell(1,1)],markers:[fake('wrong-north','Nacrene City',16)]};
+  const names=['Nacrene City','Pinwheel Forest'],zones=[16,154],cells=['0_19_18','0_18_18'],lanes=[10,12,13,14,15],s=lanes.map(y=>[cells[1],y*32+31,cells[0],y*32]),edges=s.flatMap(([a,x,b,y])=>[{source:154,target:16,kind:'boundary',cell:a,tile:x,dest_cell:b,dest_tile:y,reciprocal:true},{source:16,target:154,kind:'boundary',cell:b,tile:y,dest_cell:a,dest_tile:x,reciprocal:true}]);
+  const d={zoneDirectory:names.map((name,i)=>({name,zone:zones[i]})),nativeZoneNavigation:{seams:s,edges},candidateNavigation:{cells:Object.fromEntries(cells.map((c,i)=>[c,{zone:zones[i],model:zones[i],status:'mesh-supported candidate'}])),models:{16:{points:Object.fromEntries(lanes.map(y=>[y*32,0])),edges:[]},154:{points:Object.fromEntries(lanes.map(y=>[y*32+31,0])),edges:[]}}}};
+  const areas=new Map(names.map((name,i)=>[name,{name,views:[i?f:t]}])),rv=new Map([['0,19,18',[{v:t}]],['0,18,18',[{v:f}]]]);return {d,t,f,areas,rv};
+ }
+ const g=make(),rows=nacrenePinwheelBoundary(g.d,g.areas,g.rv),cat={version:'v122',areas:[...g.areas.values()]};assert.equal(rows.length,4);assert.equal(g.t.markers.filter(m=>m.destination?.name==='Pinwheel Forest').length,2);assert.deepEqual(rows.filter(r=>r.v===g.t).map(r=>r.m.hitbox),[[0,10/32,1/32,11/32],[0,12/32,1/32,16/32]]);assert.equal(reviewedGuideDirect(cat,'Nacrene City','Pinwheel Forest').first.m.key,'verified:nacrene-west:13');assert.equal(nacreneWestReference(g.d,rows)[0].walks.length,0);
+ const marker=rows.find(r=>r.m.key==='verified:pinwheel-east:10').m;marker.sourceReference=false;assert.equal(reviewedGuideDirect(cat,'Nacrene City','Pinwheel Forest'),null);
+ for(const mutate of [x=>x.d.nativeZoneNavigation.seams.pop(),x=>x.d.nativeZoneNavigation.edges[0].reciprocal=false,x=>x.d.candidateNavigation.models[16].points[13*32]=1,x=>x.t.markers.push({type:'actor',key:'block',x:.5/32,y:14.5/32}),x=>x.d.nativeWarps={records:{fake:{zone:16,target_zone:154}}},x=>x.rv.get('0,18,18').push({v:x.f})]){const x=make();mutate(x);assert.equal(nacrenePinwheelBoundary(x.d,x.areas,x.rv),null);assert.equal(x.t.markers.filter(m=>m.walkable).length,0);}
+});
+
+test('Pinwheel story portal and Burgh appearance use exact original records, not a fixed NPC or invented arrival',()=>{
+ const {pinwheelStoryReference}=require('../beta-map-catalog.cjs'),{pinwheelStoryArrival}=require('../v5-guide-arrival-references.js');
+ function make(){
+  const cell=(x,y)=>({x,y,size:1}),m={key:'verified:pinwheel-east:13',type:'adjacent',walkable:true,nativeSeam:true,sourceReference:true,x:31.5/32,y:13.5/32},actor={key:'154:actor:1',type:'actor',script:2000,conditional:true,x:14.5/32,y:8.5/32},warp=(key,x,y,h,zone,arrivalKey,arrival)=>({key,type:'warp',x:x/32,y:y/32,conditional:false,footprint:[1,h],arrivalKey,destination:{name:'Pinwheel Forest',zone,arrival:arrival.map(x=>x/32)}});
+  const door=warp('154:0',8.5,12.5,4,155,'155:0',[86.5,73.5]),back=warp('155:0',86.5,73.5,5,154,'154:0',[8.5,12.5]),v={zone:154,label:'Outdoor map',kind:'native',matrix:'0',origin:[18,18],w:2,h:2,cells:[cell(0,0),cell(0,1),cell(1,1)],markers:[m,actor,door]},inner={zone:155,label:'Section 155',kind:'native',w:4,h:3,cells:[cell(2,2)],markers:[back]};
+  const w=(zone,id,target_zone,target_warp,anchor,height)=>({zone,id,target_zone,target_warp,anchor,width:1,height,conditional:false,reciprocal:true});
+  const ids=[...Array.from({length:17},(_,i)=>13*32+31-i),...Array.from({length:5},(_,i)=>(12-i)*32+15)],points=Object.fromEntries(ids.map(i=>[i,0])),edges=ids.slice(1).map((n,i)=>[ids[i],n]);
+  const d={nativeWarps:{records:{'154:0':w(154,0,155,0,[18,18,8,12],4),'155:0':w(155,0,154,0,[2,2,22,9],5)}},nativeEntities:{records:{'154:actor:1':{kind:'actor',sprite:87,script:2000,spawn_flag:548,frame:'87:2',conditional:true,anchor:[18,18,14,8]},'38:actor:4':{kind:'actor',sprite:87,script:2000}}},candidateNavigation:{cells:{'0_18_18':{zone:154,model:19,status:'mesh-supported candidate'}},models:{19:{points,edges}},seams:[]}};
+  return {d,v,inner,door,back,actor,road:[{v,m}],areas:new Map([['Pinwheel Forest',{name:'Pinwheel Forest',views:[v,inner]}]])};
+ }
+ const good=make(),rows=pinwheelStoryReference(good.d,good.areas,good.road);assert.equal(good.door.pinwheelStoryDoor,true);assert.equal(good.back.pinwheelStoryDoor,true);assert.equal(good.actor.pinwheelBurghScene,true);assert.equal(good.actor.referenceCandidate,undefined);assert.equal(rows[0].walks.length,1);assert.equal(rows[0].walks[0].candidateApproach,true);assert.equal(rows[0].walks[0].points.length,22);
+ for(const mutate of [x=>x.d.nativeWarps.records['155:0'].height=4,x=>x.back.destination.arrival=[0,0],x=>x.inner.cells=[],x=>x.d.nativeEntities.records['154:actor:1'].spawn_flag=0,x=>x.d.nativeEntities.records['38:actor:4'].sprite=86,x=>x.v.markers.push({...x.actor})]){const x=make();mutate(x);assert.deepEqual(pinwheelStoryReference(x.d,x.areas,x.road),[]);assert.equal(x.actor.pinwheelBurghScene,undefined);}
+ const goal={region:'Unova',area:'Pinwheel Forest',section:'155',kind:'items',id:'skull',key:'155:actor:26',script:2000,expected:'gift'};assert.equal(pinwheelStoryArrival(goal),true);assert.equal(pinwheelStoryArrival({...goal,key:'155:actor:5'}),false);assert.equal(pinwheelStoryArrival({...goal,section:'154'}),false);
+});
+
+test('Pinwheel bridge gate itinerary stops at the diagnostic bridge without inventing an arrival coordinate',()=>{
+ const {pinwheelBridgeReference}=require('../beta-map-catalog.cjs');
+ function make(){
+  const cell=(x,y)=>({x,y,size:1}),warp=(key,x,y,w,h,dest,zone,arrivalKey,arrival)=>({key,type:'warp',x:x/32,y:y/32,footprint:[w,h],conditional:false,...(arrivalKey?{arrivalKey}:{}),destination:{name:dest,zone,...(arrival?{arrival:arrival.map(x=>x/32)}:{})}});
+  const a=warp('155:1',72.5,23.5,4,1,'Bridge Gate',250,'250:0',[15.5,30.5]),c=warp('250:0',15.5,30.5,3,1,'Pinwheel Forest',155,'155:1',[72.5,23.5]),e=warp('250:1',20.5,25.5,1,2,'Bridge Gate',251,'251:0',[1.5,4.5]),i=warp('251:0',1.5,4.5,1,3,'Bridge Gate',250,'250:1',[20.5,25.5]),j=warp('251:1',12.5,.5,3,1,'Skyarrow Bridge',249);
+  const f={kind:'native',zone:155,cells:[cell(2,0)],markers:[a]},g={kind:'native',zone:250,cells:[cell(0,0)],markers:[c,e]},h={kind:'native',zone:251,cells:[cell(0,0)],markers:[i,j]},b={kind:'diagnostic',zone:249,markers:[]};
+  const w=(zone,id,target_zone,target_warp,anchor,width,height)=>({zone,id,target_zone,target_warp,anchor,width,height,reciprocal:true,conditional:false});
+  const d={nativeWarps:{records:{'155:1':w(155,1,250,0,[2,0,8,23],4,1),'250:0':w(250,0,155,1,[0,0,15,30],3,1),'250:1':w(250,1,251,0,[0,0,20,25],1,2),'251:0':w(251,0,250,1,[0,0,1,4],1,3),'251:1':w(251,1,249,0,[0,0,12,0],3,1),'249:0':w(249,0,251,1,null,1,7)}}};
+  return {d,a,c,e,i,j,b,doors:[a,c,e,i,j],areas:new Map([['Pinwheel Forest',{views:[f]}],['Bridge Gate',{views:[g,h]}],['Skyarrow Bridge',{views:[b]}]])};
+ }
+ const good=make();pinwheelBridgeReference(good.d,good.areas);assert(good.doors.every(m=>m.pinwheelBridgeDoor===true));assert.equal(good.j.destination.arrival,undefined);assert.equal(good.j.arrivalKey,undefined);assert.equal(good.b.markers.length,0);
+ for(const mutate of [x=>x.d.nativeWarps.records['249:0'].anchor=[0,0,0,0],x=>x.d.nativeWarps.records['250:1'].height=3,x=>x.c.destination.arrival=[0,0],x=>x.j.destination.arrival=[0,0],x=>x.b.kind='native']){const x=make();mutate(x);pinwheelBridgeReference(x.d,x.areas);assert(x.doors.every(m=>m.pinwheelBridgeDoor===undefined));}
+});
+
+test('Skyarrow city gate marks only exact native doors between diagnostic surfaces',()=>{
+ const {skyarrowCityGateReference}=require('../beta-map-catalog.cjs');
+ function make(){
+  const m=(key,x,y,w,h,name,zone)=>({key,type:'warp',x:x/32,y:y/32,footprint:[w,h],conditional:false,destination:{name,zone}});
+  const entry=m('252:0',8.5,11.5,3,1,'Skyarrow Bridge',249),exit=m('252:1',1.5,3.5,1,3,'Castelia City',28),gate={kind:'native',zone:252,cells:[{x:0,y:0,size:1}],markers:[entry,exit]},bridge={kind:'diagnostic',zone:249},city={kind:'diagnostic',zone:28};
+  const w=(zone,id,target_zone,target_warp,anchor,width,height)=>({zone,id,target_zone,target_warp,anchor,width,height,reciprocal:true,conditional:false});
+  const d={nativeWarps:{records:{'249:1':w(249,1,252,0,null,1,5),'252:0':w(252,0,249,1,[0,0,8,11],3,1),'252:1':w(252,1,28,9,[0,0,1,3],1,3),'28:9':w(28,9,252,1,null,1,4)}}};
+  return {d,entry,exit,gate,bridge,city,areas:new Map([['Bridge Gate',{views:[gate]}],['Skyarrow Bridge',{views:[bridge]}],['Castelia City',{views:[city]}]])};
+ }
+ const g=make();skyarrowCityGateReference(g.d,g.areas);assert.equal(g.entry.skyarrowCityGateDoor,true);assert.equal(g.exit.skyarrowCityGateDoor,true);assert.equal(g.entry.destination.arrival,undefined);assert.equal(g.exit.destination.arrival,undefined);
+ for(const mutate of [x=>x.d.nativeWarps.records['249:1'].reciprocal=false,x=>x.d.nativeWarps.records['28:9'].anchor=[0,0,0,0],x=>x.exit.destination.arrival=[0,0],x=>x.gate.cells=[],x=>x.bridge.kind='native']){const x=make();mutate(x);skyarrowCityGateReference(x.d,x.areas);assert.equal(x.entry.skyarrowCityGateDoor,undefined);assert.equal(x.exit.skyarrowCityGateDoor,undefined);}
+});

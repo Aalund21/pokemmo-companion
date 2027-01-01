@@ -106,11 +106,12 @@ function unovaDirectRescue(goal){
   goal.kind==='npcs'&&goal.id==='interaction:unova:wellspring-cave:cheren-rescue-dialogue'&&goal.key==='324:actor:0'&&goal.script===2000&&goal.expected==='interaction'||
   goal.kind==='rooms'&&goal.id==='plasma-wellspring-room'&&goal.roomOnly===true);
 }
+function pinwheelStoryArrival(goal){return goal?.region==='Unova'&&goal.area==='Pinwheel Forest'&&goal.section==='155'&&(goal.kind==='items'&&goal.id==='skull'&&goal.key==='155:actor:26'&&goal.script===2000&&goal.expected==='gift'||goal.kind==='rooms'&&goal.id==='plasma-pinwheel-room'&&goal.roomOnly===true);}
 function unovaDirectGoal(source,raw,goal,ref){
  const handoff=unovaDirectHandoff(source,goal?.area);
  if(!handoff||raw!==JSON.stringify([handoff.source,'exits','handoff:'+handoff.destination])||!unovaDirectExit(goal.area,source,ref))return false;
  const key=JSON.stringify([handoff.destination,'items',goal.id]);
- return !!(unovaDirectRescue(goal)||gatePickupRecord(goal.area,key,ref.collectibles)&&directPickupDescriptor(goal.area,key,goal));
+ return !!(unovaDirectRescue(goal)||source==='Nacrene City'&&pinwheelStoryArrival(goal)||gatePickupRecord(goal.area,key,ref.collectibles)&&directPickupDescriptor(goal.area,key,goal));
 }
 // A reviewed direct portal requires explicit unit size and reciprocal source
 // evidence from the generated catalog. Missing proof or another competing
@@ -178,10 +179,31 @@ function reviewedWellspringDoor(catalog,from,to){
   return {area,v,m};
  });if(rows.some(x=>!x)||rows.some(x=>x.v.guideBoundary))return null;const i=from==='Route 3'?0:1;return {first:rows[i],destination:rows[1-i]};
 }
+// A complete original west-road aperture has two independent hitboxes,
+// not the entire shared boundary. Select the primary four-tile lane only
+// when both groups and their exact reciprocal coordinates remain present.
+function reviewedNacreneRoad(catalog,from,to){
+ const names=['Nacrene City','Pinwheel Forest'],zones=[16,154],groups=[[10,10,10],[12,15,13]];
+ if(catalog?.version!=='v122'||!names.includes(from)||!names.includes(to)||from===to)return null;
+ const key=(i,row)=>'verified:'+(i?'pinwheel-east:':'nacrene-west:')+row,point=(i,row)=>[(i?31.5:.5)/32,(row+.5)/32];
+ const rows=names.map((name,i)=>{
+  const areas=(catalog.areas||[]).filter(a=>a.name===name);if(areas.length!==1)return null;
+  const area=areas[0],views=area.views.filter(v=>v.kind==='native'&&v.zone===zones[i]&&v.matrix==='0');
+  if(views.length!==1||views[0].guideBoundary)return null;const v=views[0],matches=area.views.flatMap(w=>(w.markers||[]).filter(m=>m.destination?.name===names[1-i]&&(m.type==='warp'||m.type==='adjacent'&&m.walkable===true)).map(m=>({v:w,m})));
+  if(matches.length!==2||matches.some(x=>x.v!==v))return null;
+  const road=groups.map(([lo,hi,row])=>{
+   const mark=matches.filter(x=>x.m.key===key(i,row)),m=mark[0]?.m,p=point(i,row),back=point(1-i,row);
+   if(mark.length!==1||v.markers.filter(x=>x.key===m.key).length!==1||m.type!=='adjacent'||m.nativeSeam!==true||m.sourceReference!==true||m.nacrenePinwheelLane!==row||m.conditional!==false||m.referenceMapOnly||m.oneWay||m.requires?.length||m.x!==p[0]||m.y!==p[1]||JSON.stringify(m.hitbox)!==JSON.stringify([i?31/32:0,lo/32,i?1:1/32,(hi+1)/32])||m.destination?.zone!==zones[1-i]||m.destination.matrix!=='0'||m.arrivalKey!==key(1-i,row)||JSON.stringify(m.destination.arrival)!==JSON.stringify(back))return null;
+   for(let y=lo;y<=hi;y++){const [px,py]=point(i,y);if(v.cells?.filter(c=>c.size===1&&px>=c.x&&px<c.x+1&&py>=c.y&&py<c.y+1).length!==1||v.markers.some(n=>n!==m&&['actor','interactable','warp'].includes(n.type)&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&px>=n.x-.5/32&&px<n.x+((n.footprint?.[0]||1)-.5)/32&&py>=n.y-.5/32&&py<n.y+((n.footprint?.[1]||1)-.5)/32))return null;}
+   return {area,v,m};
+  });return road.every(Boolean)?road:null;
+ });if(rows.some(x=>!x))return null;
+ const i=names.indexOf(from);return {first:rows[i][1],destination:rows[1-i][1]};
+}
 function reviewedGuideDirect(catalog,from,to){
  const warp=reviewedGuideUnitWarp(catalog,from,to);
  if(warp&&(warp.first.v.guideBoundary||warp.destination.v.guideBoundary))return null;
- return warp||reviewedWellspringDoor(catalog,from,to)||reviewedGuideBoundary(catalog,from,to);
+ return warp||reviewedWellspringDoor(catalog,from,to)||reviewedNacreneRoad(catalog,from,to)||reviewedGuideBoundary(catalog,from,to);
 }
 function unovaGateGoal(source,raw,goal){
  const handoff=unovaGateHandoff(source,goal?.area);
@@ -245,5 +267,5 @@ function uniqueDoorChain(nodes,from,to,edge){
  const result=[];for(let b=to;b!==from;){const row=parent.get(b);if(!row)return null;result.unshift(row);b=row.from}
  return result.length<=8?result:null;
 }
-return Object.freeze({uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
+return Object.freeze({uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
 });

@@ -49,3 +49,17 @@ test('missing north door or ambiguous library/stair evidence never creates a gue
  ]){const g=route(await generatedFixture(mutate));assert(g?.entry);assert.equal(g.stairs,null);assert.equal(g.basement.back,null);}
  const c=await generatedFixture(),bad=structuredClone(c);bad.areas[0].views.find(v=>v.zone===18).cells=[];assert.equal(route(bad).stairs,null);
 });
+
+test('exact source-width library portals may show only the preceding rooms when basement art is absent',async()=>{
+ const setup=d=>{
+  const w=(zone,id,target_zone,target_warp,anchor,width,height)=>({zone,id,target_zone,target_warp,anchor,width,height,conditional:false,reciprocal:true});
+  delete d.nativeWarps.records['17:99'];delete d.nativeWarps.records['18:99'];
+  Object.assign(d.nativeWarps.records,{'17:1':w(17,1,18,0,[0,0,11,2],3,1),'18:0':w(18,0,17,1,[0,0,8,30],3,1),'18:1':w(18,1,19,0,[0,0,12,9],1,1),'19:0':w(19,0,18,1,[0,0,4,19],1,1)});
+  delete d.interiorArtwork.zones[19];
+  const ids=[9*32+11,...Array.from({length:21},(_,i)=>(9+i)*32+10)],points=Object.fromEntries(ids.map(x=>[x,0])),edges=ids.slice(1).map((x,i)=>[ids[i],x]);
+  d.interiorNavigation.zones[18]={cells:{'0_0':18},seams:[]};d.interiorNavigation.models[18]={points,edges};
+ };
+ const c=await generatedFixture(setup),g=route(c);assert(g?.entry);assert.equal(g.library.marker.key,'17:1');assert.equal(g.stairs.marker.key,'18:1');assert.equal(g.stairs.entry.key,'18:0');assert.equal(g.stairs.marker.destination,undefined);assert.equal(g.basement,null);assert.match(g.stairs.note,/Basement artwork is unavailable/);
+ assert.equal(g.stairs.view.referenceWalks.filter(w=>w.candidateApproach===true&&[w.from,w.to].includes('18:0')&&[w.from,w.to].includes('18:1')).length,1);
+ for(const mutate of [d=>d.nativeWarps.records['17:1'].height=2,d=>d.nativeWarps.records['19:0'].reciprocal=false,d=>d.nativeWarps.records['18:1'].anchor=[0,0,13,9]])assert.equal(route(await generatedFixture(d=>{setup(d);mutate(d)})),null);
+});

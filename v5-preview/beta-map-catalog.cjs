@@ -169,7 +169,9 @@ function nuvemaNorthArrival(d,areas){
 // Require the complete aperture, its exact reciprocal boundary records,
 // original model elevations, unambiguous rendered cell ownership and clear
 // endpoint tiles before exposing a candidate map connection.
-function reviewedNorthSouthAperture(d,areas,regionalViews,names,zones,cells,origins,columns){
+function reviewedRoadAperture(d,areas,regionalViews,names,zones,cells,origins,columns,axis="vertical"){
+ if(axis!=='vertical'&&axis!=='horizontal')return null;
+ const tileAt=(i,n)=>axis==='vertical'?(i?992+n:n):n*32+(i?31:0);
  const nav=d.candidateNavigation,native=d.nativeZoneNavigation;
  const views=names.map((name,i)=>areas.get(name)?.views.filter(v=>v.kind==='native'&&v.zone===zones[i]&&v.label==='Outdoor map'&&v.matrix==='0'&&Array.isArray(v.origin)&&v.origin.join()===origins[i].join())||[]);
  if(views.some(v=>v.length!==1)||!Array.isArray(native?.seams)||!Array.isArray(native?.edges)||!nav?.cells||!nav.models)return null;
@@ -181,8 +183,8 @@ function reviewedNorthSouthAperture(d,areas,regionalViews,names,zones,cells,orig
  const pt=(i,tile)=>{const c=nav.cells[cells[i]],m=nav.models[c?.model],level=m?.points?.[tile];return c?.zone===zones[i]&&c.status==='mesh-supported candidate'&&Number.isFinite(level)?level:null;};
  const edges=native.edges.filter(e=>e.kind==='boundary'&&((e.source===zones[0]&&e.target===zones[1])||(e.source===zones[1]&&e.target===zones[0])));
  if(edges.length!==columns.length*2)return null;
- for(const x of columns){const s=matches.filter(a=>a.length===4&&(a[0]===cells[0]&&a[1]===x&&a[2]===cells[1]&&a[3]===992+x||a[0]===cells[1]&&a[1]===992+x&&a[2]===cells[0]&&a[3]===x));if(s.length!==1||pt(0,x)===null||pt(0,x)!==pt(1,992+x))return null;
-  for(const i of [0,1]){const tile=i?992+x:x,targetTile=i?x:992+x;if(edges.filter(e=>e.source===zones[i]&&e.target===zones[1-i]&&e.cell===cells[i]&&e.tile===tile&&e.dest_cell===cells[1-i]&&e.dest_tile===targetTile&&e.reciprocal===true).length!==1)return null;}
+ for(const x of columns){const aTile=tileAt(0,x),bTile=tileAt(1,x),s=matches.filter(a=>a.length===4&&(a[0]===cells[0]&&a[1]===aTile&&a[2]===cells[1]&&a[3]===bTile||a[0]===cells[1]&&a[1]===bTile&&a[2]===cells[0]&&a[3]===aTile));if(s.length!==1||pt(0,aTile)===null||pt(0,aTile)!==pt(1,bTile))return null;
+  for(const i of [0,1]){const tile=tileAt(i,x),targetTile=tileAt(1-i,x);if(edges.filter(e=>e.source===zones[i]&&e.target===zones[1-i]&&e.cell===cells[i]&&e.tile===tile&&e.dest_cell===cells[1-i]&&e.dest_tile===targetTile&&e.reciprocal===true).length!==1)return null;}
  }
  return [r,t];
 }
@@ -191,7 +193,7 @@ function roadEndpointConflicts(v,name,keys){return v.markers.some(m=>keys.includ
 function installRoadMarkers(v,name,zone,markers){v.markers=v.markers.filter(m=>!(m.type==='adjacent'&&m.walkable===false&&m.destination?.name===name&&m.destination.zone===zone));v.markers.push(...markers);}
 function route1AccumulaBoundary(d,areas,regionalViews){
  const names=['Route 1','Accumula Town'],zones=[317,397],cells=['0_24_21','0_24_20'],origins=[[23,21],[24,20]],columns=[21,22,23,24,25];
- const views=reviewedNorthSouthAperture(d,areas,regionalViews,names,zones,cells,origins,columns);if(!views)return null;
+ const views=reviewedRoadAperture(d,areas,regionalViews,names,zones,cells,origins,columns);if(!views)return null;
  const [r,t]=views;
  // The middle lane is a deterministic candidate within the verified five
  // tile aperture, never the player's measured walking or arrival location.
@@ -205,7 +207,7 @@ function route1AccumulaBoundary(d,areas,regionalViews){
 // middle-left lane is only a deterministic map reference, not a player tile.
 function striatonRoute3Boundary(d,areas,regionalViews){
  const names=['Striaton City','Route 3'],zones=[6,321],cells=['0_23_18','0_23_17'],origins=[[23,18],[21,17]],columns=[13,14,15,16];
- const views=reviewedNorthSouthAperture(d,areas,regionalViews,names,zones,cells,origins,columns);if(!views)return null;
+ const views=reviewedRoadAperture(d,areas,regionalViews,names,zones,cells,origins,columns);if(!views)return null;
  const coordinates=[[14.5/32,.5/32],[2+14.5/32,31.5/32]],keys=['verified:striaton-north','verified:route3-south'];
  for(const [i,v] of views.entries())if(roadEndpointConflicts(v,names[1-i],[keys[i]])||columns.some(x=>roadEndpointOccupied(v,(i?2:0)+(x+.5)/32,coordinates[i][1])))return null;
  const markers=coordinates.map(([x,y],i)=>({key:keys[i],type:'adjacent',nativeSeam:true,sourceReference:true,conditional:false,walkable:true,x,y,label:'Original path to '+names[1-i],arrivalKey:keys[1-i],destination:{name:names[1-i],zone:zones[1-i],matrix:'0',arrival:coordinates[1-i]},hitbox:i?[2+13/32,31/32,2+17/32,1]:[13/32,0,17/32,1/32]}));
@@ -235,7 +237,7 @@ function route3TwinsReference(d,road){
 // open five-tile road. Keep separate one-tile hitboxes; never join the gap.
 function route2StriatonBoundary(d,areas,regionalViews){
  const names=['Route 2','Striaton City'],zones=[319,6],cells=['0_24_19','0_24_18'],origins=[[23,19],[23,18]],columns=[16,20];
- const views=reviewedNorthSouthAperture(d,areas,regionalViews,names,zones,cells,origins,columns);if(!views)return null;
+ const views=reviewedRoadAperture(d,areas,regionalViews,names,zones,cells,origins,columns);if(!views)return null;
  const keys=columns.map(x=>['verified:route2-north:'+x,'verified:striaton-south:'+x]);
  const coordinates=columns.map(x=>[[1+(x+.5)/32,.5/32],[1+(x+.5)/32,31.5/32]]);
  for(const [i,v] of views.entries())if(roadEndpointConflicts(v,names[1-i],keys.map(k=>k[i]))||coordinates.some(c=>roadEndpointOccupied(v,...c[i])))return null;
@@ -247,6 +249,88 @@ function route2StriatonBoundary(d,areas,regionalViews){
  for(const [i,v] of views.entries())installRoadMarkers(v,names[1-i],zones[1-i],result.filter(r=>r.v===v).map(r=>r.m));
  striatonSchoolReference(d,areas);
  return result;
+}
+// The west road has a one-tile lane at row 10 and a distinct four-tile
+// aperture at rows 12–15. The missing row 11 and south adjacency are not
+// walkable source seams; keep the clickable groups distinct in Map.
+function nacrenePinwheelBoundary(d,areas,regionalViews){
+ const names=['Nacrene City','Pinwheel Forest'],zones=[16,154],cells=['0_19_18','0_18_18'],origins=[[19,18],[18,18]],lanes=[10,12,13,14,15],groups=[[10,10,10],[12,15,13]];
+ const views=reviewedRoadAperture(d,areas,regionalViews,names,zones,cells,origins,lanes,'horizontal');if(!views)return null;
+ const key=(i,row)=>'verified:'+(i?'pinwheel-east:':'nacrene-west:')+row,coordinate=(i,row)=>[(i?31.5:.5)/32,(row+.5)/32],result=[];
+ for(const [i,v] of views.entries())if(roadEndpointConflicts(v,names[1-i],groups.map(g=>key(i,g[2])))||lanes.some(row=>roadEndpointOccupied(v,...coordinate(i,row))))return null;
+ for(const [lo,hi,row] of groups)for(const [i,v] of views.entries()){
+  const [x,y]=coordinate(i,row),m={key:key(i,row),type:'adjacent',nativeSeam:true,sourceReference:true,nacrenePinwheelLane:row,conditional:false,walkable:true,x,y,label:'Original path to '+names[1-i],arrivalKey:key(1-i,row),destination:{name:names[1-i],zone:zones[1-i],matrix:'0',arrival:coordinate(1-i,row)},hitbox:[i?31/32:0,lo/32,i?1:1/32,(hi+1)/32]};
+  result.push({v,m});
+ }
+ for(const [i,v] of views.entries())installRoadMarkers(v,names[1-i],zones[1-i],result.filter(r=>r.v===v).map(r=>r.m));
+ return result;
+}
+// A candidate from the actual selected Museum door to the main west
+// aperture. This is neither a proven basement exit nor a live player tile.
+function nacreneWestReference(d,road){
+ if(!road)return [];
+ const row=road.find(r=>r.m.key==='verified:nacrene-west:13');if(!row)return [];
+ const {v,m}=row,door=v.markers.filter(n=>n.key==='16:11'&&n.type==='warp'&&n.nacreneMuseumLandmark===true&&n.x===36.5/32&&n.y===5.5/32&&n.arrivalKey==='17:0');if(door.length!==1)return [];
+ const keys=[door[0].key,m.key],walks=referenceWalks(d,v,new Set(keys),[],new Set([door[0].key])).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}));
+ return [{v,walks}];
+}
+// The first original forest scene uses the Burgh sprite also reviewed
+// at Castelia. The portal connects the two original forest map groups;
+// no current encounter, barrier clearance or precise party state inferred.
+function pinwheelStoryReference(d,areas,road){
+ const entry=road?.find(r=>r.m.key==='verified:pinwheel-east:13'),a=areas.get('Pinwheel Forest'),raw=d.nativeWarps?.records||{},entities=d.nativeEntities?.records||{};
+ if(!entry||!a)return [];
+ const {v,m}=entry,inside=a.views.filter(q=>q.kind==='native'&&q.zone===155&&q.matrix==null);
+ if(inside.length!==1)return [];
+ const inner=inside[0],check=(r,zone,id,target,back,anchor,width,height)=>r?.zone===zone&&r.id===id&&r.target_zone===target&&r.target_warp===back&&r.reciprocal===true&&!r.conditional&&r.width===width&&r.height===height&&JSON.stringify(r.anchor)===JSON.stringify(anchor);
+ if(!check(raw['154:0'],154,0,155,0,[18,18,8,12],1,4)||!check(raw['155:0'],155,0,154,0,[2,2,22,9],1,5))return [];
+ const marker=(q,key,x,y,height)=>{const rows=q.markers.filter(n=>n.key===key||n.type==='warp'&&n.x===x/32&&n.y===y/32),n=rows[0];return rows.length===1&&n.key===key&&n.type==='warp'&&!n.conditional&&!n.oneWay&&n.x===x/32&&n.y===y/32&&JSON.stringify(n.footprint)===JSON.stringify([1,height])&&Array.from({length:height},(_,j)=>q.cells.filter(c=>c.size===1&&n.x>=c.x&&n.x<c.x+1&&n.y+j/32>=c.y&&n.y+j/32<c.y+1).length===1).every(Boolean)?n:null;};
+ const door=marker(v,'154:0',8.5,12.5,4),back=marker(inner,'155:0',86.5,73.5,5);
+ if(!door||!back||door.arrivalKey!==back.key||back.arrivalKey!==door.key||door.destination?.name!==a.name||door.destination.zone!==155||back.destination?.name!==a.name||back.destination.zone!==154||JSON.stringify(door.destination.arrival)!==JSON.stringify([back.x,back.y])||JSON.stringify(back.destination.arrival)!==JSON.stringify([door.x,door.y])||v.markers.filter(n=>n.type==='warp'&&n.destination?.zone===155).length!==1||inner.markers.filter(n=>n.type==='warp'&&n.destination?.zone===154).length!==1)return [];
+ door.pinwheelStoryDoor=true;back.pinwheelStoryDoor=true;
+ const e=entities['154:actor:1'],castelia=entities['38:actor:4'],hits=v.markers.filter(n=>n.key==='154:actor:1'),actor=hits[0];
+ if(e?.kind!=='actor'||e.sprite!==87||e.script!==2000||e.spawn_flag!==548||e.frame!=='87:2'||e.conditional!==true||JSON.stringify(e.anchor)!=='[18,18,14,8]'||castelia?.kind!=='actor'||castelia.sprite!==87||castelia.script!==2000||hits.length!==1||actor.type!=='actor'||actor.script!==2000||actor.conditional!==true||actor.x!==14.5/32||actor.y!==8.5/32)return [];
+ actor.pinwheelBurghScene=true;
+ const shadow={...v,markers:v.markers.map(n=>n===actor?{...n,referenceCandidate:true,referenceKind:'interaction',referenceMapOnly:false}:n)},keys=[actor.key,m.key];
+ const walks=referenceWalks(d,shadow,new Set([m.key]),[],new Set([actor.key])).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}));
+ return [{v,walks}];
+}
+// Original forest-to-Skyarrow gate chain. The final bridge is a
+// diagnostic surface with no measured incoming coordinate, so retain the
+// actual door-side reference without manufacturing a bridge landing.
+function pinwheelBridgeReference(d,areas){
+ const forest=areas.get('Pinwheel Forest'),gate=areas.get('Bridge Gate'),bridge=areas.get('Skyarrow Bridge'),raw=d.nativeWarps?.records||{};
+ const find=(a,zone,kind)=>{const rows=a?.views.filter(v=>v.zone===zone&&v.kind===kind&&v.matrix==null)||[];return rows.length===1?rows[0]:null;};
+ const f=find(forest,155,'native'),g=find(gate,250,'native'),h=find(gate,251,'native'),b=bridge?.views.filter(v=>v.zone===249&&v.kind==='diagnostic')||[];
+ if(!f||!g||!h||b.length!==1)return;
+ const check=(r,zone,id,target,back,anchor,width,height)=>r?.zone===zone&&r.id===id&&r.target_zone===target&&r.target_warp===back&&r.reciprocal===true&&!r.conditional&&r.width===width&&r.height===height&&(anchor===null?r.anchor==null:JSON.stringify(r.anchor)===JSON.stringify(anchor));
+ if(!check(raw['155:1'],155,1,250,0,[2,0,8,23],4,1)||!check(raw['250:0'],250,0,155,1,[0,0,15,30],3,1)||!check(raw['250:1'],250,1,251,0,[0,0,20,25],1,2)||!check(raw['251:0'],251,0,250,1,[0,0,1,4],1,3)||!check(raw['251:1'],251,1,249,0,[0,0,12,0],3,1)||!check(raw['249:0'],249,0,251,1,null,1,7))return;
+ const marker=(v,key,x,y,w,h)=>{
+  const rows=v.markers.filter(m=>m.key===key||m.type==='warp'&&m.x===x/32&&m.y===y/32),m=rows[0];
+  if(rows.length!==1||m.key!==key||m.type!=='warp'||m.conditional||m.oneWay||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint)!==JSON.stringify([w,h]))return null;
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length!==1)return null;
+  return m;
+ };
+ const a=marker(f,'155:1',72.5,23.5,4,1),c=marker(g,'250:0',15.5,30.5,3,1),e=marker(g,'250:1',20.5,25.5,1,2),i=marker(h,'251:0',1.5,4.5,1,3),j=marker(h,'251:1',12.5,.5,3,1);
+ const linked=(m,n,name,zone)=>m&&n&&m.arrivalKey===n.key&&m.destination?.name===name&&m.destination.zone===zone&&JSON.stringify(m.destination.arrival)===JSON.stringify([n.x,n.y]);
+ if(!linked(a,c,'Bridge Gate',250)||!linked(c,a,'Pinwheel Forest',155)||!linked(e,i,'Bridge Gate',251)||!linked(i,e,'Bridge Gate',250)||!j||j.destination?.name!=='Skyarrow Bridge'||j.destination.zone!==249||j.destination.arrival!=null||j.arrivalKey!=null)return;
+ if(f.markers.filter(m=>m.type==='warp'&&m.destination?.zone===250).length!==1||g.markers.filter(m=>m.type==='warp'&&m.destination?.zone===155).length!==1||g.markers.filter(m=>m.type==='warp'&&m.destination?.zone===251).length!==1||h.markers.filter(m=>m.type==='warp'&&m.destination?.zone===250).length!==1||h.markers.filter(m=>m.type==='warp'&&m.destination?.zone===249).length!==1)return;
+ for(const m of [a,c,e,i,j])m.pinwheelBridgeDoor=true;
+}
+// The city-side gate has native artwork but both adjacent 3D areas
+// are diagnostic previews. Raw reciprocal records identify the two gate
+// doors; neither supplies an exact bridge or city landing tile.
+function skyarrowCityGateReference(d,areas){
+ const gate=areas.get('Bridge Gate'),bridge=areas.get('Skyarrow Bridge'),city=areas.get('Castelia City'),raw=d.nativeWarps?.records||{},g=gate?.views.filter(v=>v.kind==='native'&&v.zone===252&&v.matrix==null)||[],b=bridge?.views.filter(v=>v.kind==='diagnostic'&&v.zone===249)||[],c=city?.views.filter(v=>v.kind==='diagnostic'&&v.zone===28)||[];
+ if(g.length!==1||b.length!==1||c.length!==1)return;
+ const check=(r,zone,id,target,back,anchor,width,height)=>r?.zone===zone&&r.id===id&&r.target_zone===target&&r.target_warp===back&&r.reciprocal===true&&!r.conditional&&r.width===width&&r.height===height&&(anchor===null?r.anchor==null:JSON.stringify(r.anchor)===JSON.stringify(anchor));
+ if(!check(raw['249:1'],249,1,252,0,null,1,5)||!check(raw['252:0'],252,0,249,1,[0,0,8,11],3,1)||!check(raw['252:1'],252,1,28,9,[0,0,1,3],1,3)||!check(raw['28:9'],28,9,252,1,null,1,4))return;
+ const v=g[0],marker=(key,x,y,w,h,name,zone)=>{const hits=v.markers.filter(m=>m.key===key||m.type==='warp'&&m.x===x/32&&m.y===y/32),m=hits[0];
+  if(hits.length!==1||m.key!==key||m.type!=='warp'||m.conditional||m.oneWay||m.x!==x/32||m.y!==y/32||JSON.stringify(m.footprint)!==JSON.stringify([w,h])||m.destination?.name!==name||m.destination.zone!==zone||m.destination.arrival!=null||m.arrivalKey!=null||v.markers.filter(n=>n.type==='warp'&&n.destination?.zone===zone).length!==1)return null;
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(v.cells.filter(q=>q.size===1&&m.x+i/32>=q.x&&m.x+i/32<q.x+1&&m.y+j/32>=q.y&&m.y+j/32<q.y+1).length!==1)return null;
+  return m;};
+ const entry=marker('252:0',8.5,11.5,3,1,'Skyarrow Bridge',249),exit=marker('252:1',1.5,3.5,1,3,'Castelia City',28);
+ if(entry&&exit){entry.skyarrowCityGateDoor=true;exit.skyarrowCityGateDoor=true;}
 }
 // Only these original Striaton story door pairs can widen a three-tile
 // exit. The source record, named actor(s), exact coordinates and reciprocal
@@ -318,6 +402,22 @@ function nacreneMuseumReference(d,areas){
  if(a.length!==1||b.length!==1||v.markers.filter(x=>x.type==='warp'&&x.destination?.zone===17).length!==1||museum[0].markers.filter(x=>x.type==='warp'&&x.destination?.zone===16).length!==1)return [];
  a[0].nacreneMuseumLandmark=true;const keys=[m.key,a[0].key],walks=referenceWalks(d,v,new Set(keys),[keys],new Set(keys)).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}));
  return [{v,walks}];
+}
+// Native Museum and Library doors retain their exact 3-tile footprints.
+// The basement artwork is absent in the approved archive; the source
+// stair is a conditional story landmark, not a clickable invented room.
+function nacreneGymReference(d,areas){
+ const a=areas.get('Nacrene City'),raw=d.nativeWarps?.records||{},views=[17,18].map(z=>a?.views.filter(v=>v.kind==='native'&&v.zone===z&&v.matrix==null)||[]);
+ if(views.some(x=>x.length!==1))return [];
+ const [museum,library]=views.map(x=>x[0]),check=(r,zone,id,target,back,anchor,width,height)=>r?.zone===zone&&r.id===id&&r.target_zone===target&&r.target_warp===back&&r.reciprocal===true&&!r.conditional&&r.width===width&&r.height===height&&JSON.stringify(r.anchor)===JSON.stringify(anchor);
+ if(!check(raw['17:1'],17,1,18,0,[0,0,11,2],3,1)||!check(raw['18:0'],18,0,17,1,[0,0,8,30],3,1)||!check(raw['18:1'],18,1,19,0,[0,0,12,9],1,1)||!check(raw['19:0'],19,0,18,1,[0,0,4,19],1,1))return [];
+ const marker=(v,key,x,y,footprint)=>{const rows=v.markers.filter(m=>m.key===key||m.type==='warp'&&m.x===x/32&&m.y===y/32),m=rows[0];return rows.length===1&&m.key===key&&m.type==='warp'&&!m.conditional&&!m.oneWay&&m.x===x/32&&m.y===y/32&&(!footprint?!m.footprint||JSON.stringify(m.footprint)==='[1,1]':JSON.stringify(m.footprint)===JSON.stringify(footprint))?m:null;};
+ const n=marker(museum,'17:1',11.5,2.5,[3,1]),back=marker(library,'18:0',8.5,30.5,[3,1]),stair=marker(library,'18:1',12.5,9.5,null);
+ if(!n||!back||!stair||n.arrivalKey!==back.key||back.arrivalKey!==n.key||n.destination?.name!==a.name||n.destination.zone!==18||back.destination?.name!==a.name||back.destination.zone!==17||JSON.stringify(n.destination.arrival)!==JSON.stringify([back.x,back.y])||JSON.stringify(back.destination.arrival)!==JSON.stringify([n.x,n.y])||museum.markers.filter(m=>m.type==='warp'&&m.destination?.zone===18).length!==1||library.markers.filter(m=>m.type==='warp'&&m.destination?.zone===17).length!==1)return [];
+ if(stair.destination&&(stair.destination.name!==a.name||stair.destination.zone!==19||stair.arrivalKey!=='19:0'||JSON.stringify(stair.destination.arrival)!==JSON.stringify([4.5/32,19.5/32])))return [];
+ n.nacreneLibraryDoor=true;back.nacreneLibraryDoor=true;stair.nacreneStairLandmark=true;
+ const keys=[back.key,stair.key],walks=referenceWalks(d,library,new Set(keys),[keys],new Set(keys)).filter(w=>keys.includes(w.from)&&keys.includes(w.to)).map(w=>({...w,candidateApproach:true}));
+ return [{v:library,walks}];
 }
 // The only additional approach options are for the exact original Route 1
 // Bianca/Center scene, not a general relaxation of actor or door proof.
@@ -629,7 +729,8 @@ async function buildCatalog(index){
   a.v.guideBoundary=p;b.v.guideBoundary=q;
   if(!reviewedGates.reviewedGuideBoundary(gateCatalog,a.a.name,b.a.name)){delete a.v.guideBoundary;delete b.v.guideBoundary;}
  }
- boundaryReference();
+ const nacreneRoad=nacrenePinwheelBoundary(d,areas,regionalViews);
+ if(!nacreneRoad)boundaryReference();
  for(const [from,to] of reviewedGates.unovaDirectPairs){
   const direct=reviewedGates.reviewedGuideDirect(gateCatalog,from,to);
   if(direct)for(const r of [direct.first,direct.destination]){
@@ -637,10 +738,12 @@ async function buildCatalog(index){
    gatePortals.get(r.v).add(r.m.key);
   }
  }
- const route1Boundary=route1AccumulaBoundary(d,areas,regionalViews),storyWalks=[...accumulaStoryReferences(d,areas,route1Boundary),...striatonStoryReferences(d,areas),...dreamyardStoryReferences(d,areas),...nacreneMuseumReference(d,areas)];
+ const route1Boundary=route1AccumulaBoundary(d,areas,regionalViews),storyWalks=[...accumulaStoryReferences(d,areas,route1Boundary),...striatonStoryReferences(d,areas),...dreamyardStoryReferences(d,areas),...nacreneMuseumReference(d,areas),...nacreneGymReference(d,areas)];
+ for(const row of nacreneWestReference(d,nacreneRoad)){const earlier=storyWalks.find(x=>x.v===row.v);if(earlier)earlier.walks.push(...row.walks);else storyWalks.push(row);}
+ storyWalks.push(...pinwheelStoryReference(d,areas,nacreneRoad));pinwheelBridgeReference(d,areas);skyarrowCityGateReference(d,areas);
  const route3Boundary=striatonRoute3Boundary(d,areas,regionalViews);storyWalks.push(...striatonRoute3Reference(d,route3Boundary),...route3TwinsReference(d,route3Boundary));
  const ordinary=ordinaryPortalReferences([...areas.values()],d.nativeWarps?.records||{}),extraWalks=[];
- for(const {v,m} of [...(nuvemaNorthArrival(d,areas)||[]),...(route2StriatonBoundary(d,areas,regionalViews)||[]),...(route3Boundary||[])]){
+ for(const {v,m} of [...(nuvemaNorthArrival(d,areas)||[]),...(route2StriatonBoundary(d,areas,regionalViews)||[]),...(route3Boundary||[]),...(nacreneRoad||[])]){
   const row=ordinary.get(v)||{keys:new Set(),pairs:[]};row.keys.add(m.key);ordinary.set(v,row);
  }
  for(const a of areas.values()){
@@ -686,4 +789,4 @@ async function buildCatalog(index){
  return appendBoundedPortalWalks(catalog,extraWalks);
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonRoute3Boundary,striatonRoute3Reference,route3TwinsReference,wellspringStoryDoor,nacreneMuseumReference,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
+module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks,ordinaryPortalReferences,appendBoundedPortalWalks,nuvemaNorthArrival,route1AccumulaBoundary,route2StriatonBoundary,striatonRoute3Boundary,striatonRoute3Reference,route3TwinsReference,wellspringStoryDoor,nacreneMuseumReference,nacreneGymReference,nacrenePinwheelBoundary,nacreneWestReference,pinwheelStoryReference,pinwheelBridgeReference,skyarrowCityGateReference,striatonStoryReferences,dreamyardStoryReferences,accumulaStoryReferences,areaFeatureReferences,hiddenHeightAlias};
