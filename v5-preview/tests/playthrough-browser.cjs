@@ -1257,6 +1257,15 @@ async function sinnohStoryWorkflow(page,origin){
     const arrival={'route-206>route-207':['Eterna City','eterna-city'],'route-207>mt-coronet':['Route 206','route-206'],'mt-coronet>route-208':['Route 207','route-207'],'route-208>hearthome-city':['Mt. Coronet','mt-coronet']}[routePair];
     if(arrival){assert.equal(q.get('arrivalFrom'),arrival[0]);assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:'+arrival[1],'exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);}
    }
+   if(firstHandoff&&routePair==='pastoria-city>route-213'){
+    const q=await early();assert.equal(q.get('goal'),JSON.stringify([area,'exits','handoff:sinnoh:route-213']));assert.equal(q.get('fromGoal'),JSON.stringify([area,'npcs','interaction:sinnoh:pastoria-city:marsh-incident-grunt']));assert.equal(q.get('hasPrior'),'1');
+   }
+   if(firstHandoff&&['veilstone-city>route-214','route-214>valor-lakefront','valor-lakefront>route-213','route-213>pastoria-city'].includes(routePair)){
+    const q=await early();assert.equal(q.get('goal'),JSON.stringify([area,'exits','handoff:sinnoh:'+event.next]));
+    if(routePair==='veilstone-city>route-214'){assert.equal(q.get('originArea'),'Galactic Warehouse');assert.equal(q.get('fromGoal'),JSON.stringify(['sinnoh:galactic-warehouse','items','hm-fly']));assert.equal(q.get('hasPrior'),'1');}
+    const arrival={'route-214>valor-lakefront':['Veilstone City','veilstone-city'],'valor-lakefront>route-213':['Route 214','route-214'],'route-213>pastoria-city':['Valor Lakefront','valor-lakefront']}[routePair];
+    if(arrival){assert.equal(q.get('arrivalFrom'),arrival[0]);assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:'+arrival[1],'exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);}
+   }
    if(firstHandoff&&['route-209>solaceon-town','solaceon-town>solaceon-ruins','solaceon-ruins>solaceon-town','solaceon-town>route-210','route-210>route-215','route-215>veilstone-city'].includes(routePair)){
     const q=await early();assert.equal(q.get('goal'),JSON.stringify([area,'exits','handoff:sinnoh:'+event.next]));
     const prev={'route-209>solaceon-town':['trainers','npc:sinnoh:route-209:rival-barry'],'solaceon-ruins>solaceon-town':['items','hm-defog']}[routePair];
@@ -1299,6 +1308,21 @@ async function sinnohStoryWorkflow(page,origin){
    if(['sinnoh-jupiter-win','eterna-bicycle','sinnoh-fantina-win'].includes(event.id)){
     const q=await early(),prev={'sinnoh-jupiter-win':['Eterna City','T.G. Eterna Building','trainers','npc:sinnoh:eterna-city:gym-leader-gardenia'],'eterna-bicycle':['T.G. Eterna Building','Eterna City','trainers','npc:sinnoh:eterna-city:commander-jupiter'],'sinnoh-fantina-win':['Contest Hall','Hearthome City','npcs','interaction:sinnoh:hearthome-city:fantina-contest']}[event.id];
     assert.equal(q.get('originArea'),prev[0]);assert.equal(q.get('area'),prev[1]);assert.equal(q.get('fromGoal'),JSON.stringify([area,prev[2],prev[3]]));assert.equal(q.get('hasPrior'),'1');
+   }
+   if(event.id==='veilstone-dex-rescue'){
+    const q=await early(),scene=JSON.stringify([area,'rooms','veilstone-dex-grunts-scene']);assert.equal(q.get('goal'),scene);assert.equal(q.get('fromGoal'),event.index===0?JSON.stringify([area,'trainers','npc:sinnoh:veilstone-city:gym-leader-maylene']):scene);assert.equal(q.get('hasPrior'),'1');
+   }
+   if(event.id==='sinnoh-warehouse-fly'){
+    const q=await early();assert.equal(q.get('area'),'Galactic Warehouse');assert.equal(q.get('originArea'),'Veilstone City');assert.equal(q.get('goal'),JSON.stringify(['sinnoh:galactic-warehouse','items','hm-fly']));assert.equal(q.get('fromGoal'),JSON.stringify([area,'rooms','veilstone-dex-grunts-scene']));assert.equal(q.get('hasPrior'),'1');
+   }
+   if(['sinnoh-wake-win','sinnoh-marsh-incident'].includes(event.id)){
+    const q=await early(),previous=event.id==='sinnoh-wake-win'?'npc:sinnoh:pastoria-city:rival-barry':'npc:sinnoh:pastoria-city:gym-leader-crasher-wake';assert.equal(q.get('fromGoal'),JSON.stringify([area,'trainers',previous]));assert.equal(q.get('hasPrior'),'1');
+   }
+   if(event.id==='sinnoh-grunt-chase'){
+    const q=await early();assert.equal(q.get('arrivalFrom'),'Pastoria City');assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:pastoria-city','exits','handoff:sinnoh:route-213']));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);
+   }
+   if(event.id==='sinnoh-pastoria-barry'){
+    const q=await early();assert.equal(q.get('arrivalFrom'),'Route 213');assert.equal(q.get('arrivalGoal'),JSON.stringify(['sinnoh:route-213','exits','handoff:'+area]));assert.equal(q.get('navigationArrival'),'1');assert.equal(q.get('hasPrior'),null);
    }
    if(['sinnoh-defog','sinnoh-maylene-win'].includes(event.id)){
     const q=await early(),p=event.id==='sinnoh-defog'?['Solaceon Town','solaceon-town']:['Route 215','route-215'];
