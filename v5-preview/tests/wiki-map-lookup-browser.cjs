@@ -16,6 +16,24 @@ const ph={unit:1,names:{'26_13':'Safari Zone · Southeast'},groups:{'Safari Zone
 const sections={BPEE:{'26_13':room([0,0,1,1],[])},BPRE:{'3_44':room([0,0,1,1],[]),'1_48':room([0,0,1,1],[])},CPUE:{258:room([0,0,1,1],[hiker,curtis]),259:room([0,0,1,1],[]),350:room([0,0,1,1],[]),347:room([0,0,1,1],[]),348:room([0,0,1,1],[]),349:room([0,0,1,1],[]),209:room([0,0,1,1],[]),293:{...room([0,0,1,1],[]),complete_terrain:false}},IPKE:{95:room([0,0,1,1],[marker('IPKE','95','b3'),marker('IPKE','95','b4')]),96:room([2,1,3,2],[marker('IPKE','96','o1')]),487:room([2,1,3,2],[marker('IPKE','487','o1')]),179:room([0,0,1,1],[])}};
 const rewardRooms=require('../v5-map-story-reference-data.js').additionalRegionalCollectionRooms.filter(x=>x.battleReward);
 for(const s of rewardRooms){const dir={CPUE:pc,BPEE:ph,BPRE:pk}[s.code];dir.names[s.section]=s.label;dir.groups[s.group]=[s.section];sections[s.code][s.section]=room([0,0,1,1],[]);}
+const gymRewardRooms=require('../v5-map-story-reference-data.js').wikiRewardRooms.filter(s=>s.trainer);
+const storyRewardRooms=require('../v5-map-story-reference-data.js').wikiRewardRooms.filter(s=>s.storyRoles);
+for(const s of gymRewardRooms){
+ const dir={CPUE:pc,BPEE:ph,BPRE:pk}[s.code],m=marker(s.code,s.section,s.trainer.key),bounds=s.code==='CPUE'?[0,0,1,1]:[0,0,Math.max(1,m.x+1),Math.max(1,m.z+1)];
+ dir.names[s.section]=s.label;(dir.groups[s.group]??=[]).push(s.section);
+ sections[s.code][s.section]={bounds,complete_terrain:true,cells:[{x:0,z:0,w:bounds[2],h:bounds[3],image:'terrain'}],markers:[m]};
+}
+for(const s of storyRewardRooms){
+ const dir={IPKE:pg,BPEE:ph,BPRE:pk}[s.code],markers=s.storyRoles.map(t=>marker(s.code,s.section,t.key)),bounds=s.code==='IPKE'?[0,0,1,1]:[0,0,Math.max(1,...markers.map(m=>m.x+1)),Math.max(1,...markers.map(m=>m.z+1))];
+ dir.names[s.section]=s.label;(dir.groups[s.group]??=[]).push(s.section);
+ sections[s.code][s.section]={bounds,complete_terrain:true,cells:[{x:0,z:0,w:bounds[2],h:bounds[3],image:'terrain'}],markers};
+}
+const npcSceneRooms=require('../v5-map-story-reference-data.js').wikiNpcSceneRooms;
+for(const s of npcSceneRooms){
+ const dir={IPKE:pg,BPEE:ph,BPRE:pk}[s.code],m=marker(s.code,s.section,s.trainer.key),bounds=s.code==='IPKE'?[0,0,1,1]:[0,0,Math.max(1,m.x+1),Math.max(1,m.z+1)];
+ dir.names[s.section]=s.label;(dir.groups[s.group]??=[]).push(s.section);
+ sections[s.code][s.section]={bounds,complete_terrain:true,cells:[{x:0,z:0,w:bounds[2],h:bounds[3],image:'terrain'}],markers:[m]};
+}
 const unresolvedTrainerRooms=[
  {route:'sinnoh:oreburgh-city',region:'Sinnoh',area:'Oreburgh City',name:'Youngster Darius',id:'npc:sinnoh:oreburgh-city:youngster-darius',code:'CPUE',section:'47',label:'Oreburgh City · Gym',key:'o3',bounds:[0,0,1,1]},
  {route:'johto:violet-city',region:'Johto',area:'Violet City',name:'Bird Keeper Abe',id:'npc:johto:violet-city:bird-keeper-abe',code:'IPKE',section:'135',label:'Violet City · Gym',key:'o1',bounds:[0,0,1,1]},
@@ -36,11 +54,16 @@ const firstVisitFloors=require('../v5-map-story-reference-data.js').additionalRe
 for(const s of firstVisitFloors){ph.names[s.section]=s.label;(ph.groups[s.group]??=[]).push(s.section);sections.BPEE[s.section]=room([0,0,1,1],[]);}
 for(const id of ['124','178'])sections.IPKE[id]=room([0,0,1,1],[]);
 const reviewedGiftRoles=[
+ {route:'johto:route-30',region:'Johto',area:'Route 30',code:'IPKE',section:'127',label:'Route 30 · Apricorn house',marker:'o0',id:'interaction:johto:route-30:apricorn-man',name:'Man in southern house',bounds:[0,0,1,1]},
+ {route:'sinnoh:iron-island',region:'Sinnoh',area:'Iron Island',code:'CPUE',section:'288',label:'Iron Island',marker:'o1',id:'interaction:sinnoh:iron-island:riley-strength',name:'Riley (Strength gift)',bounds:[3,15,4,16]},
+ {route:'johto:new-bark-town',region:'Johto',area:'New Bark Town',code:'IPKE',section:'61',label:'New Bark Town · Professor Elm’s lab 1F',marker:'o2',id:'interaction:johto:new-bark-town:elm-assistant',name:"Elm's assistant",bounds:[0,0,1,1]},
+ {route:'kanto:pewter-city',region:'Kanto',area:'Pewter City',code:'BPRE',section:'6_0',label:'Pewter City · Museum 1F',marker:'object2',id:'interaction:kanto:pewter-city:museum-scientist',name:'Museum scientist',bounds:[0,0,28,11]},
+ {route:'kanto:pewter-city',region:'Kanto',area:'Pewter City',code:'BPRE',section:'3_2',label:'Pewter City',marker:'object6',id:'interaction:kanto:pewter-city:east-exit-npc',name:'NPC at east exit',bounds:[0,0,48,40]},
  {route:'hoenn:littleroot-town',region:'Hoenn',area:'Littleroot Town',code:'BPEE',section:'1_4',label:'Littleroot Town · Professor Birch’s lab',marker:'object2',id:'interaction:hoenn:littleroot-town:rival',name:'Rival',bounds:[0,0,13,13]},
  {route:'sinnoh:sandgem-town',region:'Sinnoh',area:'Sandgem Town',code:'CPUE',section:'422',label:'Sandgem Town · Pokémon Research Lab',marker:'o4',id:'interaction:sinnoh:sandgem-town:oak',name:'Professor Oak',bounds:[0,0,1,1]},
  {route:'johto:route-29',region:'Johto',area:'Route 29',code:'IPKE',section:'33',label:'Route 29',marker:'o6',id:'interaction:johto:route-29:catch-tutorial',name:'Lyra or Ethan',bounds:[18,12,21,13]}
 ];
-for(const s of reviewedGiftRoles){const dir={CPUE:pc,IPKE:pg,BPEE:ph}[s.code],m=marker(s.code,s.section,s.marker),[x,z,x1,z1]=s.bounds;dir.names[s.section]=s.label;dir.groups[s.area]=[s.section];sections[s.code][s.section]={bounds:s.bounds,complete_terrain:true,cells:[{x,z,w:x1-x,h:z1-z,image:'terrain'}],markers:[m]};}
+for(const s of reviewedGiftRoles){const dir={CPUE:pc,IPKE:pg,BPEE:ph,BPRE:pk}[s.code],m=marker(s.code,s.section,s.marker),[x,z,x1,z1]=s.bounds;dir.names[s.section]=s.label;(dir.groups[s.area]??=[]).push(s.section);sections[s.code][s.section]={bounds:s.bounds,complete_terrain:true,cells:[{x,z,w:x1-x,h:z1-z,image:'terrain'}],markers:[m]};}
 const mom=L.records.find(r=>r.area==='Nuvema Town'&&r.id==='xtransceiver'),actor={key:mom.key,type:mom.type,script:mom.script,x:6.5/32,y:5.5/32,sprite:147,sw:16,sh:16,...L.markerAnnotation(mom.area,mom.key,mom.type,{kind:mom.type,script:mom.script,sprite:mom.sprite,anchor:mom.anchor})};
 assert(Q.guideObjectiveMarker(Q.guideObjectiveDescriptor(refs('Nuvema Town','Unova'),JSON.stringify(['unova:nuvema-town','items','xtransceiver'])),'390',[actor]));
 const unova={version:'v122',release,areas:[{name:'Nuvema Town',views:[{label:'Outdoor',kind:'native',zone:389,matrix:'0',w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]},{label:'Section 390',kind:'native',zone:390,w:1,h:1,cells:[{x:0,y:0,id:1,size:1}],markers:[actor]},{label:'Player’s room · 2F',kind:'native',zone:391,w:1,h:1,cells:[{x:0,y:0,id:2,size:1}],markers:[]}]}],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:'Nuvema Town'}],labels:[{name:'Nuvema Town',x:5.5,y:5.5}],access:[]}]};
@@ -50,6 +73,9 @@ const unovaGiftRoles=[
  {area:'Castelia City',route:'unova:castelia-city',id:'interaction:unova:castelia-city:battle-scientist',name:'Scientist (Scope Lens)',item:'scope'}
 ];
 for(const q of unovaGiftRoles){const r=L.records.find(x=>x.area===q.area&&x.id===q.item),zone=Number(r.key.split(':')[0]),m={key:r.key,type:r.type,script:r.script,x:(r.anchor[2]+.5)/32,y:(r.anchor[3]+.5)/32,sprite:r.sprite,sw:16,sh:16,...L.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})};unova.areas.push({name:q.area,views:[{label:'Section '+zone,kind:'native',zone,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[m]}]});}
+const exteriorItems=require('../v5-map-story-reference-data.js').additionalUnovaCollectibleAreas;
+const exterior=exteriorItems[0].view;
+unova.areas.push({name:'Victory Road',views:[{...exterior,label:exteriorItems[0].label,kind:'native',cells:exterior.cells.map((c,i)=>({...c,id:i})),markers:[]}]});
 async function check(browser,origin,password,width){
  const context=await browser.newContext({viewport:{width,height:844},httpCredentials:{username:'beta',password}}),page=await context.newPage(),errors=[];let unavailable=false,wrong=false,duplicate=false,duplicateUnova=false,referenceUnavailable=false;
  page.on('pageerror',e=>errors.push(e.stack));
@@ -96,8 +122,8 @@ async function check(browser,origin,password,width){
   await wiki('kanto:route-25','Kanto Route 25','items','S.S. Ticket');
   assert.equal(new URL(page.url()).searchParams.get('area'),'Route 25');
   await page.waitForFunction(()=>document.querySelector('[data-wiki-map-lookup]')?.textContent.includes('Help Bill restore his normal form in Sea Cottage'));
-  assert.match(await lookup.innerText(),/S\.S\. Ticket.*Help Bill restore his normal form in Sea Cottage.*No individual marker shown/s);
-  assert.equal(await pin.count(),0);await fit();console.log(width,'Story reward retains exact source location without a fake pickup pin');
+  await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/S\.S\. Ticket.*Help Bill restore his normal form in Sea Cottage.*Original reference room only/s);
+  assert.equal(await pin.count(),0);await fit();console.log(width,'Bill’s ticket opens original Sea Cottage, no pickup pin');
   for(const [area,search,item,id] of [['sinnoh:route-206','Sinnoh Route 206','PP Up','pp'],['sinnoh:mt-coronet','Sinnoh Mt. Coronet','Super Repel','3f-super-repel-1'],['hoenn:safari-zone','Hoenn Safari Zone','Nugget','nugget-hidden'],['johto:route-41','Johto Route 41','Stardust','dust-ne']]){
    // Filter by canonical full item name or unique source location to avoid same-name pickups.
    const query=area==='sinnoh:mt-coronet'?'NW rock':area==='hoenn:safari-zone'?'Near hidden PP Up':item;
@@ -120,6 +146,30 @@ async function check(browser,origin,password,width){
    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
    assert.ok((await lookup.innerText()).includes(s.name));
    console.log(width,s.name,'source battle prerequisite room only, no pickup pin');
+  }
+  for(const s of gymRewardRooms){
+   await wiki(s.routeId,s.region+' '+s.area,'items',s.item.name,s.item.id);
+   await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+   assert.ok((await lookup.innerText()).includes(s.item.name));console.log(width,s.item.name,'gym reward room only, no extra pickup');
+  }
+  for(const s of storyRewardRooms.filter(s=>s.item.id!=='ss-ticket')){
+   await wiki(s.routeId,s.region+' '+s.area,'items',s.item.name,s.item.id);
+   await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+   assert.ok((await lookup.innerText()).includes(s.item.name));console.log(width,s.item.name,'story reward room only, no extra pickup');
+  }
+  for(const s of npcSceneRooms){
+   await wiki(s.routeId,s.region+' '+s.area,'npcs',s.npc.name,s.npc.id);
+   await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+   assert.ok((await lookup.innerText()).includes(s.npc.name));console.log(width,s.npc.name,'NPC story/reward room, no new battle');
+  }
+  for(const s of exteriorItems){
+   await wiki(s.routeId,s.region+' '+s.area,'items',s.item.name,s.item.id);
+   await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+   assert.ok((await lookup.innerText()).includes(s.item.name));console.log(width,s.item.name,'original cliff exterior only, no pickup pin');
   }
   for(const s of unresolvedTrainerRooms){
    await wiki(s.route,s.region+' '+s.area,'trainers',s.name);
