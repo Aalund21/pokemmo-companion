@@ -966,6 +966,7 @@ async function loadGuideTargets(region,area,signal){
   if(destination.kind==='rooms'&&['late-rival-scene','winstrate-family-scene'].includes(destination.id))targets.trainerVisitRef=ref;
   if(guideEmbed&&!locationLookup&&region==='Unova'&&area==='Pokémon League'&&ref.routeId==='unova:pokemon-league'&&ref.area===area&&ref.requestedArea===area&&q.get('leagueEntry')==='1'&&q.getAll('leagueEntry').length===1&&!['fromGoal','originArea','arrivalFrom','arrivalGoal','nextExit','departureGoal','approach','room'].some(k=>q.has(k)))targets.unovaLeagueEntry=true;
   if(region==='Sinnoh'&&q.get('leagueEntry')==='1'&&!q.has('fromGoal')&&destination.kind==='trainers'&&destination.id==='npc:sinnoh:pokemon-league:elite-four-aaron')targets.leagueEntry=true;
+  if(guideEmbed&&!locationLookup&&region==='Hoenn'&&area==='Mossdeep City'&&ref.region===region&&ref.area===area&&ref.requestedArea===area&&ref.routeId==='hoenn:mossdeep-city'&&goal===JSON.stringify([ref.routeId,'npcs','interaction:hoenn:mossdeep-city:steven-space-center'])&&destination.section==='14_10'&&destination.key==='object3'&&!targets.hasPrior&&!targets.prior&&q.get('hoennSpaceArrival')==='1'&&['region','area','guide','goal','hoennSpaceArrival'].every(k=>q.getAll(k).length===1)&&!['fromGoal','originArea','arrivalFrom','arrivalGoal','navigationArrival','nextExit','approach','room','leagueEntry','departureGoal','departureArea'].some(k=>q.has(k)))targets.navigationArrival='Mossdeep Space Center (selected entrance)';
   const source=q.get('arrivalFrom'),arrivalKey=q.get('arrivalGoal'),parsed=card.parseGuideObjective(arrivalKey),hoennSouthAlias=region==='Hoenn'&&area==='Route 111'&&ref.routeId==='hoenn:route-111'&&source==='Route 112'&&parsed?.[0]==='hoenn:route-112'&&parsed?.[2]==='handoff:hoenn:route-111-south';
   if(!targets.hasPrior&&!targets.prior&&q.get('navigationArrival')==='1'&&q.getAll('navigationArrival').length===1&&source&&source!==area&&source.length<=160&&parsed?.[1]==='exits'&&(parsed[2]==='handoff:'+ref.routeId||hoennSouthAlias)&&['arrivalFrom','arrivalGoal','region','area','goal'].every(k=>q.getAll(k).length===1)){
    try{
@@ -1093,6 +1094,20 @@ async function openSelectiveRegion(name,target=null){
    if(fortree)guideTargets={...guideTargets,...(fortree.storyArrival?{hoennStoryArrival:fortree}:{portalJourney:fortree})};
    const lilycove=await viewer.planHoennLilycoveCenter({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(lilycove)guideTargets={...guideTargets,portalJourney:lilycove};
+   const pyre=await viewer.planHoennPyreStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(pyre)guideTargets={...guideTargets,portalJourney:pyre};
+   const magma=await viewer.planHoennMagmaStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(magma)guideTargets={...guideTargets,portalJourney:magma};
+   const cableReturn=await viewer.planHoennCableReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(cableReturn)guideTargets={...guideTargets,portalJourney:cableReturn};
+   const aquaReturn=await viewer.planHoennAquaReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(aquaReturn)guideTargets={...guideTargets,portalJourney:aquaReturn};
+   const mossdeep=await viewer.planHoennMossdeepStory({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(mossdeep)guideTargets={...guideTargets,portalJourney:mossdeep};
+   const seafloor=await viewer.planHoennSeafloorReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(seafloor)guideTargets={...guideTargets,portalJourney:seafloor};
+   const sky=await viewer.planHoennSkyReturn({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
+   if(sky)guideTargets={...guideTargets,portalJourney:sky};
   }
   if(guideTargets?.goal?.id==='secret-key-14'&&guideTargets?.prior?.id==='mansion-basement-stairs'){
    const arrival=await viewer.verifyMansionSecretKeyArrival({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});if(arrival)guideTargets={...guideTargets,mansionSecretKeyArrival:arrival};

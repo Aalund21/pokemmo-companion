@@ -1110,6 +1110,8 @@ async function hoennOpeningWorkflow(page,origin){
  await page.getByRole('button',{name:'New Game',exact:true}).click();
  await page.locator('#content').getByRole('button',{name:'Hoenn',exact:true}).click();
  const main=page.locator('#content'),steps=main.getByRole('navigation',{name:'Walkthrough pages'}),status=main.locator('.guide-next');
+ const mapParams=async()=>new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ const selectedArrival=async(name)=>{const q=await mapParams();assert.equal(q.get('arrivalFrom'),name);assert.equal(q.get('navigationArrival'),'1');};
  await main.getByRole('heading',{name:'Current area: Littleroot Town',exact:true}).waitFor();
  const open=async name=>{
   const n=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);
@@ -1155,7 +1157,7 @@ async function hoennOpeningWorkflow(page,origin){
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),50);
  console.log('Hoenn Guide through Winona passed at '+page.viewportSize().width+' px');
  await open('Route 120');await open('Route 121');await open('Lilycove City');await mark(/Register Lilycove/);await open('Route 121');await open('Route 122');await open('Mt. Pyre');await mark(/Clear the Mt. Pyre summit approach/);await mark(/Magma Emblem/);
- await open('Route 122');await open('Lavaridge Town');await open('Route 112');await open('Mt. Chimney');await open('Jagged Pass');await open('Magma Hideout');for(const [title,id] of [["Reach the first lower chamber", "magma-hideout-first-door"], ["Continue to the next southern chamber", "magma-hideout-second-door"], ["Take the door toward Maxie", "magma-hideout-maxie-door"]]){const q=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(q.get('goal'),JSON.stringify(['hoenn:magma-hideout','exits',id]));await mark(new RegExp(title));}await mark(/Reach Maxie/);await mark(/Maxie/);
+ await open('Route 122');await open('Lavaridge Town');await open('Route 112');await selectedArrival('Lavaridge Town');await open('Mt. Chimney');await selectedArrival('Route 112');await open('Jagged Pass');await selectedArrival('Mt. Chimney');await open('Magma Hideout');await selectedArrival('Jagged Pass');for(const [title,id] of [["Reach the first lower chamber", "magma-hideout-first-door"], ["Continue to the next southern chamber", "magma-hideout-second-door"], ["Take the door toward Maxie", "magma-hideout-maxie-door"]]){const q=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;assert.equal(q.get('goal'),JSON.stringify(['hoenn:magma-hideout','exits',id]));await mark(new RegExp(title));}await mark(/Reach Maxie/);await mark(/Maxie/);
  await open('Jagged Pass');await open('Slateport City');await mark(/submarine theft/);await open('Lilycove City');await open('Aqua Hideout');
  const aquaSteps=[["Reach Aqua Hideout B1F", "aqua-hideout-down-1f"], ["Use the left warp panel", "aqua-hideout-left-panel"], ["Take the southeast warp panel", "aqua-hideout-southeast-panel"], ["Descend at the north-central stairs", "aqua-hideout-down-central"], ["Warp across the submarine floor", "aqua-hideout-northeast-panel"], ["Climb the northwest staircase", "aqua-hideout-up-west"], ["Take the next staircase down", "aqua-hideout-down-west"], ["Warp to the submarine dock", "aqua-hideout-dock-panel"]];
  let priorAqua=null;
@@ -1165,8 +1167,8 @@ async function hoennOpeningWorkflow(page,origin){
   await mark(new RegExp(title));priorAqua=id;
  }
  await mark(/Reach Matt/);await mark(/Aqua Admin Matt/);
- await open('Lilycove City');await open('Route 124');await open('Mossdeep City');await mark(/Tate and Liza/);await open('Mossdeep Space Center');await mark(/Space Center battle/);await open('Mossdeep City');
- assert.match(await status.innerText(),/Return to Mossdeep/);await steps.getByRole('button',{name:'Confirm return',exact:true}).click();await mark(/Dive/);
+ await open('Lilycove City');await selectedArrival('Aqua Hideout');await open('Route 124');await selectedArrival('Lilycove City');await open('Mossdeep City');await selectedArrival('Route 124');await mark(/Tate and Liza/);assert.equal((await mapParams()).get('fromGoal'),JSON.stringify(['hoenn:mossdeep-city','trainers','npc:hoenn:mossdeep-city:gym-leader-tate-and-liza']));await open('Mossdeep Space Center');{const q=await mapParams();assert.equal(q.get('hoennSpaceArrival'),'1');assert.equal(q.get('originArea'),null);assert.equal(q.get('hasPrior'),null);}await mark(/Space Center battle/);{const q=await mapParams();assert.equal(q.get('goal'),JSON.stringify(['hoenn:mossdeep-city','exits','hoenn-space-center-return']));assert.equal(q.get('fromGoal'),JSON.stringify(['hoenn:mossdeep-city','npcs','interaction:hoenn:mossdeep-city:steven-space-center']));}await open('Mossdeep City');
+ assert.match(await status.innerText(),/Return to Mossdeep/);await steps.getByRole('button',{name:'Confirm return',exact:true}).click();await selectedArrival('Mossdeep Space Center');await mark(/Dive/);
  await open('Route 127');await open('Route 128');await open('Seafloor Cavern');
  const seafloorSteps=[["Enter the first Seafloor Cavern chamber", "seafloor-enter-room1"], ["Clear the first rock and boulder puzzle", "seafloor-rock-smash-room1"], ["Take the northwest passage from Room 2", "seafloor-strength-room2"], ["Navigate the water currents in Room 6", "seafloor-current-room6"], ["Reach the final boulder chamber", "seafloor-north-room3"], ["Reach Archie in Seafloor Cavern", "hoenn-seafloor-approach"]];
  let priorSea=null;
