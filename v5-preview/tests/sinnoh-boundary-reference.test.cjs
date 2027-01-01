@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),D=require('../v5-map-crossing-reference-data.js'),C=require('../v5-challenge.js'),R=require('./regional-room-appearance-fixtures.cjs');
 const release='d'.repeat(64);
 test('exact early Sinnoh catalog handoffs preserve the logical destination and selected map hint, not a completed move',()=>{
- const refs=D.sinnohBoundaryRefs;assert.equal(Object.keys(refs).length,42);
+ const refs=D.sinnohBoundaryRefs;assert.equal(Object.keys(refs).length,44);
  for(const [k,d] of Object.entries(refs)){
   const [,id]=k.split('|'),ref=R.read(d.area,'Sinnoh'),key=JSON.stringify([d.routeId,'exits',id]),g=Q.guideObjectiveDescriptor(ref,key),src=require('../routes/'+d.routeId.replace(':','-')+'.json'),dest=require('../routes/'+id.replace('handoff:','').replace(':','-')+'.json');
   assert.equal(g.kind,'boundary-reference');assert.equal(g.goal,undefined);assert.equal(g.section,d.section);assert.equal(g.sinnohBoundaryReference,true);
@@ -436,4 +436,57 @@ test('Late Veilstone departure starts on the city map, not the earlier HM Fly wa
  const route=require('../routes/sinnoh-veilstone-city.json'),run={id:'run',startedAt:0,rules:{mode:'story'}},rowanKey=JSON.stringify(['sinnoh:sandgem-town','guide-action','sinnoh-rowan-return']),mark={runId:'run',areaId:'sinnoh:sandgem-town',objective:rowanKey,kind:'story-action',scope:JSON.stringify(['guide-observation-v1','sinnoh:sandgem-town','sinnoh-rowan-return','dialogue-completed',null]),source:'manual-reviewed-observation',evidence:'Observed',at:1};
  assert.equal(C.guideSinnohLateVeilstoneReference(run,route,JSON.stringify([route.id,'exits','handoff:sinnoh:route-214']),[mark],2),true);
  assert.equal(C.guideSinnohLateVeilstoneReference(run,route,JSON.stringify([route.id,'exits','handoff:sinnoh:route-214']),[{...mark,source:'unverified'}],2),false);
+});
+
+test('Valor Lakefront to Route 222 and Sunyshore uses original gate pair, not a false coastal seam',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}},front=R.read('Valor Lakefront','Sinnoh'),road=R.read('Route 222','Sinnoh'),desc=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc(road,'exits','handoff:sinnoh:sunyshore-city'),boundary=desc(front,'exits','handoff:sinnoh:route-222'),plan=targets=>V.planSinnohSunyshoreGate({...options,targets,warpMatcher:Q.guideWarpMarker});
+ const a=await V.planSinnohBoundary({...options,targets:{goal:boundary}});assert.equal(a?.exit,null);assert.equal(a.walk,null);
+ const b=await plan({goal,navigationArrival:'Valor Lakefront'});assert.deepEqual(b?.rooms.map(r=>r.section),['395','398','150']);assert.deepEqual(b.sinnohInteriorArrival.arrival,[832,790]);assert.equal(await plan({goal}),null);
+ const src=require('../routes/sinnoh-route-222.json'),dst=require('../routes/sinnoh-sunyshore-city.json'),key=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,key,1)?.navigationOnly,true);
+ d.sections['150'].markers.find(m=>m.key==='w6').arrival=[9,7];assert.equal(await plan({goal,navigationArrival:'Valor Lakefront'}),null);
+});
+
+test('Vista Lighthouse retains city entrance, unresolved elevator and original Gym rooms separately',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const r=R.read('Vista Lighthouse','Sinnoh'),city=R.read('Sunyshore City','Sinnoh'),desc=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc(r,'npcs','interaction:sinnoh:sunyshore-city:volkner-lighthouse'),gym=desc(city,'trainers','npc:sinnoh:sunyshore-city:gym-leader-volkner'),plan=targets=>V.planSinnohLighthouse({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,navigationArrival:'Route 222'});assert.deepEqual(a?.rooms.map(r=>r.section),['150','516','164']);assert.deepEqual(a.rooms[0].entry,[[832,790]]);assert.ok(a.rooms.every(r=>!r.walk));assert.equal(await plan({goal}),null);
+ const b=await plan({goal:gym,prior:goal,hasPrior:true,originArea:'Vista Lighthouse',originCanonicalArea:'Sunyshore City'});assert.deepEqual(b?.rooms.map(r=>r.section),['164','516','150','154','155','156']);assert.ok(b.rooms.every(r=>!r.walk));
+ d.sections['516'].markers[0].target=164;assert.equal(await plan({goal,navigationArrival:'Route 222'}),null);
+});
+
+test('Volkner victory leads through original reverse Gym rooms to Jasmine, then the source beach cue',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const r=R.read('Sunyshore City','Sinnoh'),desc=(k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),gym=desc('trainers','npc:sinnoh:sunyshore-city:gym-leader-volkner'),gift=desc('items','hm-waterfall'),beach=desc('exits','handoff:sinnoh:route-223'),plan=targets=>V.planSinnohJasmine({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal:gift,prior:gym,hasPrior:true});assert.deepEqual(a?.rooms.map(r=>r.section),['156','155','154','150']);assert.deepEqual(a.sinnohInteriorArrival.arrival,[845,747]);assert.equal(await plan({goal:gift}),null);
+ const b=await plan({goal:beach,prior:gift,hasPrior:true});assert.deepEqual(b?.point,[857,741]);assert.equal(b.walk,null);
+ const src=require('../routes/sinnoh-sunyshore-city.json'),dst=require('../routes/sinnoh-route-223.json'),key=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,key,1)?.navigationOnly,true);
+});
+
+test('Route 223 Waterfall approach exposes original outdoors and three southern Victory Road entrance tiles',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}},road=R.read('Route 223','Sinnoh'),cave=R.read('Victory Road','Sinnoh'),desc=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc(road,'exits','handoff:sinnoh:victory-road'),stairs=desc(cave,'exits','sinnoh-vr-first-stairs'),plan=targets=>V.planSinnohVictoryEntrance({...options,targets,warpMatcher:Q.guideWarpMarker});
+ const a=await plan({goal,navigationArrival:'Sunyshore City'});assert.deepEqual(a?.rooms.map(r=>r.section),['468','172','244']);assert.deepEqual(a.rooms[1].exit,[[850,597],[851,597],[852,597]]);assert.deepEqual(a.rooms[2].entry,[[14,78],[15,78],[16,78]]);assert.ok(a.rooms.every(r=>!r.walk));assert.equal(await plan({goal}),null);
+ const b=await plan({goal:stairs,navigationArrival:'Route 223'});assert.deepEqual(b?.rooms[0].exit,[[4,37]]);assert.equal(await plan({goal:stairs}),null);
+ const src=require('../routes/sinnoh-route-223.json'),dst=require('../routes/sinnoh-victory-road.json'),key=JSON.stringify([src.id,'exits','handoff:'+dst.id]);assert.equal(C.guideMapStepKey(src,{handoff:dst,advisoryHandoff:true}),key);assert.equal(C.guideMapNavigationHint({id:'run',startedAt:0},src,dst,key,1)?.navigationOnly,true);
+ d.sections['244'].markers.find(m=>m.key==='w10').arrival=[852,597];assert.equal(await plan({goal,navigationArrival:'Sunyshore City'}),null);
+});
+
+test('Victory Road actual north exit retains the original north League lobby and Barry scene',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const cave=R.read('Victory Road','Sinnoh'),league=R.read('Pokémon League','Sinnoh'),desc=(r,k,id)=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,k,id])),goal=desc(cave,'exits','handoff:sinnoh:pokemon-league'),prior=desc(cave,'exits','sinnoh-victory-cross'),barry=desc(league,'rooms','league-barry-scene'),plan=targets=>V.planSinnohLeagueApproach({...options,targets,roomMatcher:Q.guideRoomMatch,warpMatcher:Q.guideWarpMarker,appearance:Q.guideRoomAppearance});
+ const a=await plan({goal,prior,hasPrior:true});assert.deepEqual(a?.rooms.map(r=>r.section),['244','172']);assert.deepEqual(a.sinnohInteriorArrival.arrival,[853,582]);assert.equal(await plan({goal}),null);
+ const b=await plan({goal:barry,navigationArrival:'Victory Road'});assert.deepEqual(b?.rooms.map(r=>r.section),['172','175']);assert.deepEqual(b.sinnohInteriorArrival.arrival,[853,582]);assert.equal(await plan({goal:barry}),null);
+ d.sections['172'].markers.find(m=>m.key==='w6').arrival=[34,6];assert.equal(await plan({goal,prior,hasPrior:true}),null);
+});
+
+test('Consecutive Sinnoh League routes use exact fresh attempt or preceding victory through original elevator rooms',{skip:!process.env.SINNOH_SOURCE_METADATA},async()=>{
+ const d=structuredClone(require(process.env.SINNOH_SOURCE_METADATA).regions.CPUE),directory={unit:32,names:d.names,groups:d.groups},options={region:'CPUE',release,directory,client:{section:async(_,id)=>({section:d.sections[id]})}};
+ for(const [id,s] of Object.entries(d.sections))s.markers=s.markers.map(m=>require('../beta-map-content-links.cjs').regionalMarkerAnnotation('CPUE',id,m));
+ const r=R.read('Pokémon League','Sinnoh'),keys=['elite-four-aaron','elite-four-bertha','elite-four-flint','elite-four-lucian','champion-cynthia'],goals=keys.map(id=>Q.guideObjectiveDescriptor(r,JSON.stringify([r.routeId,'trainers','npc:sinnoh:pokemon-league:'+id]))),plan=targets=>V.planSinnohLeagueOpponent({...options,targets,matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker});
+ for(let i=0;i<goals.length;i++){
+  const goal=goals[i],targets=i?{goal,prior:goals[i-1],hasPrior:true}:{goal,leagueEntry:true,hasPrior:true},a=await plan(targets);assert.deepEqual(a?.rooms.map(r=>r.section),[175+i*2,176+i*2,177+i*2].map(String));assert.equal(a.rooms[2].destinationUnverified,true);assert.equal(await plan({goal}),null);if(i>0)assert.equal(await plan({goal,prior:goals[i],hasPrior:true}),null);
+ }
+ d.sections['184'].markers.find(m=>m.key==='w0').arrival=[9,18];assert.equal(await plan({goal:goals[4],prior:goals[3],hasPrior:true}),null);
 });

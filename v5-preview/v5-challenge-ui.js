@@ -795,6 +795,8 @@ function activeGuide(r,run,o,ctx,q,g){
    if(coronetArrival){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
    const northCoronetArrival=r.id==='sinnoh:route-216'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:route-217'])&&arrival?.fromArea==='Mt. Coronet'&&[JSON.stringify(['sinnoh:mt-coronet','exits','handoff:'+r.id]),JSON.stringify(['sinnoh:mt-coronet','exits','sinnoh-north-coronet-cross'])].includes(arrival.key);
    if(northCoronetArrival){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+   if(r.id==='sinnoh:pokemon-league'&&mapGoal===JSON.stringify([r.id,'rooms','league-barry-scene'])&&arrival?.fromArea==='Victory Road'&&arrival.key===JSON.stringify(['sinnoh:victory-road','exits','sinnoh-victory-cross'])){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
+   if(r.id==='sinnoh:valor-lakefront'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:route-222'])&&arrival?.navigationOnly===true&&arrival.fromArea==='Route 214'&&arrival.key===JSON.stringify(['sinnoh:route-214','exits','handoff:'+r.id])){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
    if(r.id==='sinnoh:mt-coronet'&&mapGoal===JSON.stringify([r.id,'rooms','sinnoh-coronet-summit'])&&arrival?.navigationOnly===true&&arrival.fromArea==='Route 207'&&arrival.key===JSON.stringify(['sinnoh:route-207','exits','handoff:'+r.id])){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
    if(r.id==='sinnoh:veilstone-city'&&mapGoal===JSON.stringify([r.id,'exits','handoff:sinnoh:team-galactic-hq'])&&arrival?.navigationOnly===true&&arrival.fromArea==='Galactic Warehouse'&&arrival.key===JSON.stringify(['sinnoh:galactic-warehouse','exits','handoff:'+r.id])){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
    if(r.id==='sinnoh:lake-verity'&&mapGoal===JSON.stringify([r.id,'trainers','npc:sinnoh:lake-verity:commander-mars-area'])&&arrival?.navigationOnly===true&&arrival.fromArea==='Verity Lakefront'&&arrival.key===JSON.stringify(['sinnoh:verity-lakefront','exits','handoff:'+r.id])){mapQuery.delete('hasPrior');mapQuery.set('navigationArrival','1');}
@@ -919,6 +921,12 @@ function activeGuide(r,run,o,ctx,q,g){
  if(r.id==='unova:n-s-castle'&&!hasPrior&&!prior.length&&mapGoal===JSON.stringify([r.id,'exits','castle-main-entrance'])){
   const hint=currentGuideArrivalHint(run,r),league=V5Routes.find(x=>x.id==='unova:pokemon-league');
   if(hint?.unovaCastleArrival===true&&hint.navigationOnly===true&&hint.source===league?.id&&V5LeagueAttempts.guideUnovaCastleArrivalHint(V().drafts.leagueAttemptsV5||[],run,league,r,hint.key,hint.at)){mapQuery.set('arrivalFrom','Pokémon League');mapQuery.set('arrivalGoal',hint.key);mapQuery.set('navigationArrival','1');mapQuery.set('arrivalChain','league-castle');}
+ }
+ // The selected Sunyshore gate is newer than historical city marks;
+ // retain that map reference through the separately named lighthouse alias.
+ if(r.id==='sinnoh:sunyshore-city'&&mapGoal===JSON.stringify([r.id,'npcs','interaction:sinnoh:sunyshore-city:volkner-lighthouse'])&&mapLocation?.area==='Vista Lighthouse'){
+  const arrival=C.guideMapArrivalReference(run,r,V5Routes,V().drafts.storyEvidenceV5||[],currentGuideArrivalHint(run,r));
+  if(arrival?.navigationOnly===true&&arrival.fromArea==='Route 222'&&arrival.key===JSON.stringify(['sinnoh:route-222','exits','handoff:'+r.id])){for(const k of ['fromGoal','hasPrior','originArea'])mapQuery.delete(k);mapQuery.set('arrivalFrom','Route 222');mapQuery.set('arrivalGoal',arrival.key);mapQuery.set('navigationArrival','1');}
  }
  const lateVeilstoneReference=!!mapGoal&&C.guideSinnohLateVeilstoneReference(run,r,mapGoal,V().drafts.storyEvidenceV5||[]);
  if(lateVeilstoneReference){for(const k of ['fromGoal','hasPrior','originArea','arrivalFrom','arrivalGoal','navigationArrival'])mapQuery.delete(k);mapQuery.set('lateVeilstoneReference','1');}
