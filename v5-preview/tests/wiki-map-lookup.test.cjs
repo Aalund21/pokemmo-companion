@@ -412,7 +412,7 @@ test('five shared NPC scenes match complete original gym, tower and dojo room di
  }
 });
 
-test('five Victory Road exterior pickups show the complete original exterior without selecting a ledge, item tile or disputed TM',()=>{
+test('five Victory Road exterior pickups show the complete original exterior without selecting a ledge or item tile; disputed TM remains context only',()=>{
  const D=require('../v5-map-story-reference-data.js'),ref=index('Victory Road','Unova'),specs=D.additionalUnovaCollectibleAreas.filter(s=>s.routeId==='unova:victory-road');assert.equal(specs.length,5);
  for(const s of specs){
   const key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),v={...s.view,kind:'native',label:s.label,markers:[]};
@@ -421,7 +421,7 @@ test('five Victory Road exterior pickups show the complete original exterior wit
   const bad={...ref,collectibles:ref.collectibles.map(i=>i.id===s.item.id?{...i,location:'Wrong location'}:i)};assert.equal(Q.wikiMapDescriptor(bad,key,s.region,s.area),null);
   const disputed={...ref,collectibles:ref.collectibles.map(i=>i.id===s.item.id?{...i,availabilityDisputed:true}:i)};assert.equal(Q.wikiMapDescriptor(disputed,key,s.region,s.area),null);
  }
- assert.equal(Q.wikiMapDescriptor(ref,JSON.stringify([ref.routeId,'items','tm-taunt-2f-6']),'Unova','Victory Road'),null);
+ const key=JSON.stringify([ref.routeId,'items','tm-taunt-2f-6']),taunt=Q.wikiMapDescriptor(ref,key,'Unova','Victory Road');assert.equal(taunt.wikiSourceItemRoomOnly,true);assert.match(taunt.message,/disagree/);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(Q.guideObjectiveMarker(taunt,'214',[]),null);
 });
 
 test('Unova exterior cell shape matches approved original factual map metadata',{skip:!process.env.UNOVA_VICTORY_EXTERIOR_METADATA},()=>{
@@ -469,7 +469,7 @@ test('derived NPC clues can directly open the same canonical reward map, never a
    const mapArea=new URL(href,'https://fixture.invalid').searchParams.get('area');assert.equal(Q.wikiMapRecord(r,goal,r.region,r.name)?.name,i.name);if(Q.wikiMapDescriptor(index(mapArea,r.region),goal,r.region,mapArea))targets++;
   }
  }
- assert.equal(links,351);assert.equal(targets,340);
+ assert.equal(links,351);assert.equal(targets,342);
  const r=routes.find(r=>r.id==='kanto:route-25'),n=A.npcInteractionCards(r).find(n=>n.id==='interaction-derived:kanto:route-25:bill'),i=n.linked[0];
  assert.ok(B.npcLinkedRewardMapHref(routes,r,n,i,'https:'));assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,derived:false},i,'https:'),null);
  assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,linked:[i,i]},i,'https:'),null);
@@ -766,7 +766,7 @@ test('ten original complete Sinnoh trainer building entry floors have exact sour
 });
 
 test('outer Pinwheel and Route 10 source clues and the B4F Lift Key have original context only; no reward or battle mark',()=>{
- const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn');assert.equal(spec.length,3);
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn');assert.equal(spec.length,6);
  for(const s of spec){
   const ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
   if(s.view){const v={...s.view,kind:'native',label:s.label,markers:s.view.anchors};assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);}
@@ -776,7 +776,7 @@ test('outer Pinwheel and Route 10 source clues and the B4F Lift Key have origina
 });
 test('approved original Pinwheel, Route 10 and Rocket Hideout B4F map contexts remain complete and match source geometry',{skip:!process.env.UNOVA_PINWHEEL_ROUTE10_METADATA||!process.env.KANTO_SOURCE_METADATA},()=>{
  const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),orig=JSON.parse(fs.readFileSync(process.env.UNOVA_PINWHEEL_ROUTE10_METADATA,'utf8')),dir=JSON.parse(fs.readFileSync(process.env.KANTO_SOURCE_METADATA,'utf8')).regions.BPRE;
- for(const s of D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn')){
+ for(const s of D.wikiSourceItemRooms.filter(s=>s.contextOnly&&['154','355','1_45'].includes(s.section))){
   if(s.view){const v=orig.find(v=>v.section===s.view.zone);assert.equal(v.partial,false);assert.deepEqual(v.cells,s.view.cells);assert.equal(s.view.w,v.bounds[2]/32);assert.equal(s.view.h,v.bounds[3]/32);}
   else{const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'items',s.item.id]),s.region,s.area),room=dir.sections[s.section];assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.deepEqual(room.markers.filter(m=>m.type==='warp'&&m.target===s.entrySection).map(m=>m.key),s.entryWarps);}
  }
@@ -837,4 +837,17 @@ test('Route 222 fisherman reward and three rotating-trainer center rooms match r
   const doors=room.markers.filter(m=>m.type==='warp'&&String(m.target)===s.entrySection);assert.deepEqual(doors.map(m=>m.key),s.entryWarps);
   for(const door of doors){assert.equal(door.reciprocal,true);const reverse=outside.markers.find(m=>m.key==='w'+door.target_warp);assert.equal(String(reverse.target),s.section);assert.equal(reverse.reciprocal,true);}
  }
+});
+
+test('Opelucid upper house, Route 3 rescue return and Victory Road exterior retain exact original context geometry',{skip:!process.env.UNOVA_OPELUCID_ROUTE3_VICTORY_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),parts=JSON.parse(fs.readFileSync(process.env.UNOVA_OPELUCID_ROUTE3_VICTORY_METADATA,'utf8')),zone=n=>parts.find(x=>x.section===n);
+ const specs=D.wikiSourceItemRooms.filter(s=>['130','321','214'].includes(s.section)&&s.contextOnly);assert.equal(specs.length,3);
+ for(const s of specs){
+  const o=zone(s.view.zone),ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area),v={...s.view,kind:'native',label:s.label,markers:s.view.anchors};
+  assert.equal(o.partial,false);assert.deepEqual(o.cells,s.view.cells);assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,cells:v.cells.slice(1)}],'v122'),null);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  if(s.view.anchors.length)assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:[]}],'v122'),null);
+  for(const a of s.view.anchors){const link=o.links[Number(a.key.split(':')[1])],target=zone(link[4]),back=target.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],a.destination.zone);assert.equal(back[4],o.section);assert.deepEqual(back.slice(5,7),link.slice(0,2));}
+ }
+ const city=zone(120),drayden=city.links.find(x=>x[4]===123),center=city.links.find(x=>x[4]===122),house=city.links.find(x=>x[4]===129);assert.ok(house[0]>drayden[0]&&house[0]===center[0]&&house[1]<center[1]);assert.equal(zone(129).links[1][4],130);
+ const taunt=specs.find(s=>s.section==='214');assert.match(taunt.item.note,/Sources disagree/);
 });
