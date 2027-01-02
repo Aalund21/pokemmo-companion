@@ -469,7 +469,7 @@ test('derived NPC clues can directly open the same canonical reward map, never a
    const mapArea=new URL(href,'https://fixture.invalid').searchParams.get('area');assert.equal(Q.wikiMapRecord(r,goal,r.region,r.name)?.name,i.name);if(Q.wikiMapDescriptor(index(mapArea,r.region),goal,r.region,mapArea))targets++;
   }
  }
- assert.equal(links,351);assert.equal(targets,343);
+ assert.equal(links,351);assert.equal(targets,344);
  const r=routes.find(r=>r.id==='kanto:route-25'),n=A.npcInteractionCards(r).find(n=>n.id==='interaction-derived:kanto:route-25:bill'),i=n.linked[0];
  assert.ok(B.npcLinkedRewardMapHref(routes,r,n,i,'https:'));assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,derived:false},i,'https:'),null);
  assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,linked:[i,i]},i,'https:'),null);
@@ -766,7 +766,7 @@ test('eleven original complete Sinnoh trainer building entry floors have exact s
 });
 
 test('outer Pinwheel and Route 10 source clues and the B4F Lift Key have original context only; no reward or battle mark',()=>{
- const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn');assert.equal(spec.length,10);
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn');assert.equal(spec.length,11);
  for(const s of spec){
   const ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
   if(s.view){const v={...s.view,kind:'native',label:s.label,markers:s.view.anchors};assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);}
@@ -980,4 +980,16 @@ test('Survival Area Barry source context stays outdoors, with current Sunday/oth
  const D=require('../v5-map-wiki-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),dir=JSON.parse(fs.readFileSync(process.env.SINNOH_SOURCE_METADATA,'utf8')).regions.CPUE,s=D.wikiSourceTrainerRooms.find(s=>s.section==='450'),ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),room=dir.sections[s.section];
  assert.equal(d.roomOnly,true);assert.equal(d.section,'450');assert.equal(dir.names['450'],'Survival Area');assert.equal(room.map_type,1);assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),'450');assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);assert.match(s.trainers[0].note,/one-time battle/);
  const stale=structuredClone(ref);stale.trainers.find(x=>x.id===s.trainers[0].id).note='Always available';assert.equal(Q.wikiMapDescriptor(stale,key,s.region,s.area),null);
+});
+
+test('Desert Resort Juniper gift selects only original outdoor context by the reciprocal Relic Castle doorway',()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),s=D.wikiSourceItemRooms.find(x=>x.item.id==='ragecandybar'),ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),v={...s.view,kind:'native',label:s.label,markers:s.view.anchors};
+ assert.equal(d.section,'158');assert.equal(d.roomOnly,true);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(Q.guideObjectiveMarker(d,s.section,v.markers),null);
+ assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,zone:157}],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:[]}],'v122'),null);
+ assert.equal(Q.wikiMapDescriptor({...ref,gifts:ref.gifts.filter(g=>g.id!==s.item.id)},key,s.region,s.area),null);
+});
+test('Desert Resort exterior and Relic Castle reciprocal entrance match approved original geometry',{skip:!process.env.UNOVA_DESERT_RELIC_METADATA},()=>{
+ const [outside,inside]=JSON.parse(fs.readFileSync(process.env.UNOVA_DESERT_RELIC_METADATA,'utf8')),s=require('../v5-map-wiki-reference-data.js').wikiSourceItemRooms.find(x=>x.item.id==='ragecandybar');
+ assert.equal(outside.section,158);assert.equal(inside.section,160);assert.equal(outside.partial,false);assert.deepEqual(outside.cells,s.view.cells);
+ const a=s.view.anchors[0],link=outside.links[Number(a.key.split(':')[1])],back=inside.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],inside.section);assert.equal(back[4],outside.section);assert.deepEqual(back.slice(5,7),link.slice(0,2));assert.deepEqual(link.slice(5,7),back.slice(0,2));
 });
