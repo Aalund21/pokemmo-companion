@@ -440,8 +440,27 @@ function wikiGiftVariantDescriptor(ref,goal){
  if(rows.length!==1||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable||r.availabilityDisputed||r.repeat||r.choiceGroup||!['name','location','kind','quantity'].every(k=>r[k]===i[k])||JSON.stringify(r.requires)!==JSON.stringify(i.requires))return null;
  const links=Object.entries(ref.mapInteractionLinks||{}).filter(([,l])=>l.giftIds?.includes(id));
  if(links.length!==s.members.length||!s.members.every(([sec,key,script,kind])=>links.filter(([k,l])=>k===sec+':'+key&&l.kind===kind&&l.script===script&&l.name===s.label&&l.source===s.linkSource&&JSON.stringify(l.giftIds)===JSON.stringify(s.giftIds)&&!l.npcId&&!l.trainerId&&!l.shopName&&!l.tradeId).length===1))return null;
- const hits=s.members.map(([section,key,script,expected])=>({section,key,script,expected,id,kind:'items',area:s.area,region:s.region}));
+ return wikiGiftVariantSpec(s,variantRef);
+}
+function wikiGiftVariantSpec(s,variantRef){
+ const hits=s.members.map(([section,key,script,expected])=>({section,key,script,expected,id:s.item.id,kind:'items',area:s.area,region:s.region}));
  return {...hits[0],section:null,key:null,script:null,variantRef,variantMembers:hits,wikiGiftVariantOnly:true};
+}
+function wikiGiftNpcVariantSpec(s,gift){
+ return {...gift,id:s.npc.id,kind:'npcs',wikiGiftNpcVariantOnly:true};
+}
+// Source-listed home reward roles use the two reviewed house alternatives.
+// Only the explicitly named Mother may select the original gift actor;
+// an unspecified giver merely opens the player-selected source house map.
+function wikiGiftNpcVariantDescriptor(ref,goal){
+ if(goal?.[1]!=='npcs')return null;
+ const s=wikiGiftNpcVariantRefs[ref.routeId+'|'+goal[2]];
+ if(!s)return null;
+ const n=s.npc,rows=(ref.npcs||[]).filter(x=>x.id===n.id),r=rows[0];
+ if(rows.length!==1||r.derived||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable||r.availabilityDisputed||!['name','location','kind','role','source'].every(k=>r[k]===n[k])||JSON.stringify(r.itemIds)!==JSON.stringify(n.itemIds))return null;
+ const gift=wikiGiftVariantDescriptor(ref,[ref.routeId,'items',s.giftId]);
+ if(!gift||!n.itemIds.includes(s.giftId)||!n.itemIds.every(id=>(ref.gifts||[]).filter(g=>g.id===id&&!g.identityUnknown&&!g.stageUnresolved&&!g.reportedUnavailable&&!g.availabilityDisputed).length===1))return null;
+ return wikiGiftNpcVariantSpec(s,gift);
 }
 // The source groups these scene actors into one trainer record; preserve the
 // original room without choosing a moving or secondary actor as the target.
@@ -480,7 +499,7 @@ function wikiSourceNpcRoomDescriptor(ref,goal){
 }
 function wikiMapDescriptor(ref,raw,region,area){
  if(!wikiMapRecord(ref,raw,region,area))return null;
- const parsed=parseGuideObjective(raw),d=guideObjectiveDescriptor(ref,raw)||wikiOriginalTrainerDescriptor(ref,parsed)||wikiRewardRoomDescriptor(ref,parsed)||wikiNpcSceneRoomDescriptor(ref,parsed)||wikiUnovaScriptDescriptor(ref,parsed)||wikiGroupedGiftRoomDescriptor(ref,parsed)||wikiPairedNpcRoomDescriptor(ref,parsed)||wikiGiftVariantDescriptor(ref,parsed)||wikiReviewedTrainerSceneDescriptor(ref,parsed)||wikiSourceItemRoomDescriptor(ref,parsed)||wikiSourceNpcRoomDescriptor(ref,parsed);
+ const parsed=parseGuideObjective(raw),d=guideObjectiveDescriptor(ref,raw)||wikiOriginalTrainerDescriptor(ref,parsed)||wikiRewardRoomDescriptor(ref,parsed)||wikiNpcSceneRoomDescriptor(ref,parsed)||wikiUnovaScriptDescriptor(ref,parsed)||wikiGroupedGiftRoomDescriptor(ref,parsed)||wikiPairedNpcRoomDescriptor(ref,parsed)||wikiGiftVariantDescriptor(ref,parsed)||wikiGiftNpcVariantDescriptor(ref,parsed)||wikiReviewedTrainerSceneDescriptor(ref,parsed)||wikiSourceItemRoomDescriptor(ref,parsed)||wikiSourceNpcRoomDescriptor(ref,parsed);
  return d&&!(parsed[1]==='npcs'&&(d.sharedMembers||d.sharedGuideTarget))?d:null;
 }
 // Original named story scenes with moving/staged actors. Their recorded
@@ -491,7 +510,7 @@ function wikiMapDescriptor(ref,raw,region,area){
 const regionalGroupedTrainerRooms=Object.freeze({"kanto:mt-moon":{"region":"Kanto","area":"Mt. Moon","room":"rocket-moon-b2f-room","floor":"B2F","trainerIds":["npc:kanto:mt-moon:grunt-3","npc:kanto:mt-moon:grunt-4"],"roleKeys":["1_3:object3","1_3:object4"],"roleIds":["map-battle-role:bpre:1_3:object3","map-battle-role:bpre:1_3:object4"],"roleSource":"https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"},"johto:slowpoke-well":{"region":"Johto","area":"Slowpoke Well","room":"rocket-well-b1f-room","trainerSource":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945","trainerIds":["npc:johto:slowpoke-well:grunt-1","npc:johto:slowpoke-well:grunt-2","npc:johto:slowpoke-well:grunt-3"],"roleKeys":["177:o1","177:o2","177:o3"],"roleIds":["map-battle-role:ipke:177:o1","map-battle-role:ipke:177:o2","map-battle-role:ipke:177:o3"],"roleSource":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/"}});
 const emptyStoryRooms=Object.freeze([]),emptyStoryIndex=Object.freeze({});
 const storyReferenceData=typeof module==='object'&&module.exports?require('./v5-map-story-reference-data.js'):(root.V5MapStoryReferenceData||emptyStoryIndex);
-const {plasmaTrainerRooms=emptyStoryIndex,reviewedTrainerGroupScenes=emptyStoryRooms,reviewedRegionalCollectionRooms=emptyStoryRooms,additionalRegionalCollectionRooms=emptyStoryRooms,wikiTrainerGroupRooms=emptyStoryRooms,wikiRewardRooms=emptyStoryRooms,wikiNpcSceneRooms=emptyStoryRooms,wikiUnovaScriptTrainers=emptyStoryRooms,wikiGroupedGiftRooms=emptyStoryRooms,wikiPairedNpcRooms=emptyStoryRooms,wikiGiftVariantRefs=emptyStoryIndex,wikiReviewedTrainerScenes=emptyStoryRooms,wikiSourceItemRooms=emptyStoryRooms,wikiSourceNpcRooms=emptyStoryRooms,reviewedMmoTrainerAreas=emptyStoryRooms,additionalRegionalTrainerRooms=emptyStoryRooms,reviewedUnovaCollectibleAreas=emptyStoryRooms,additionalUnovaCollectibleAreas=emptyStoryRooms,pairedTrainerRooms=emptyStoryIndex,unovaCollectionRooms=emptyStoryRooms,unovaStoryLandmarks=emptyStoryIndex,reviewedFloorGroups=emptyStoryRooms}=storyReferenceData;
+const {plasmaTrainerRooms=emptyStoryIndex,reviewedTrainerGroupScenes=emptyStoryRooms,reviewedRegionalCollectionRooms=emptyStoryRooms,additionalRegionalCollectionRooms=emptyStoryRooms,wikiTrainerGroupRooms=emptyStoryRooms,wikiRewardRooms=emptyStoryRooms,wikiNpcSceneRooms=emptyStoryRooms,wikiUnovaScriptTrainers=emptyStoryRooms,wikiGroupedGiftRooms=emptyStoryRooms,wikiPairedNpcRooms=emptyStoryRooms,wikiGiftVariantRefs=emptyStoryIndex,wikiGiftNpcVariantRefs=emptyStoryIndex,wikiReviewedTrainerScenes=emptyStoryRooms,wikiSourceItemRooms=emptyStoryRooms,wikiSourceNpcRooms=emptyStoryRooms,reviewedMmoTrainerAreas=emptyStoryRooms,additionalRegionalTrainerRooms=emptyStoryRooms,reviewedUnovaCollectibleAreas=emptyStoryRooms,additionalUnovaCollectibleAreas=emptyStoryRooms,pairedTrainerRooms=emptyStoryIndex,unovaCollectionRooms=emptyStoryRooms,unovaStoryLandmarks=emptyStoryIndex,reviewedFloorGroups=emptyStoryRooms}=storyReferenceData;
 // Held rewards are obtained with the traded/loaned Pokémon, not from
 // a separate pickup. Keep the exact recorded item and trade identities.
 const heldRewardRooms=Object.freeze({
@@ -802,7 +821,7 @@ function unovaGuideRoomIndex(d,views,version){
  if(version!=='v122'||r?.region!=='Unova'||!r.roomOnly||!Array.isArray(views))return null;
  // Exact original view shape for source-listed trainer area/floor references.
  // This is map selection only; never create a destination pin or route.
- const area=reviewedMmoTrainerAreas.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||allUnovaCollectibleAreas.find(s=>s.routeId===r.routeId&&s.room===r.id)||reviewedUnovaSummaryRooms.find(s=>s.routeId===r.routeId&&s.room===r.id)||wikiReviewedTrainerScenes.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceItemRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view);
+ const area=reviewedMmoTrainerAreas.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||allUnovaCollectibleAreas.find(s=>s.routeId===r.routeId&&s.room===r.id)||reviewedUnovaSummaryRooms.find(s=>s.routeId===r.routeId&&s.room===r.id)||wikiReviewedTrainerScenes.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceItemRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceNpcRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view);
  if(area){
   const spec=area.view||reviewedMmoTrainerAreas.find(s=>s.room===area.viewRoom&&s.routeId===area.routeId)?.view;if(!spec||r.section!==String(spec.zone))return null;
   const matches=views.flatMap((v,i)=>v?.zone===spec.zone&&(spec.zoneOnly===true||v.matrix===spec.matrix||spec.matrix===null&&v.matrix==null)?[{v,i}]:[]);
@@ -1414,7 +1433,7 @@ function guideObjectiveDescriptor(ref,raw){
  if(!goal||goal[0]!==ref?.routeId)return null;
  const [,kind,id]=goal,unova=ref.region==='Unova';
  // Do not degrade a known multi-appearance scene into one marker when a link is missing.
- if(wikiGroupedGiftTarget(ref.routeId,kind,id)||wikiPairedNpcTarget(ref.routeId,kind,id)||kind==='items'&&Object.hasOwn(wikiGiftVariantRefs,ref.routeId+'|'+id)||wikiReviewedTrainerSceneTarget(ref.routeId,kind,id)||wikiSourceItemRoomTarget(ref.routeId,kind,id)||wikiSourceNpcRoomTarget(ref.routeId,kind,id))return null;
+ if(wikiGroupedGiftTarget(ref.routeId,kind,id)||wikiPairedNpcTarget(ref.routeId,kind,id)||kind==='items'&&Object.hasOwn(wikiGiftVariantRefs,ref.routeId+'|'+id)||kind==='npcs'&&Object.hasOwn(wikiGiftNpcVariantRefs,ref.routeId+'|'+id)||wikiReviewedTrainerSceneTarget(ref.routeId,kind,id)||wikiSourceItemRoomTarget(ref.routeId,kind,id)||wikiSourceNpcRoomTarget(ref.routeId,kind,id))return null;
  const finale=johtoFinaleRooms.find(r=>r.routeId===ref.routeId&&(kind==='trainers'&&r.trainerId===id||kind==='rooms'&&r.roomId===id));
  if(finale){
   const hits=(ref.trainers||[]).filter(t=>t?.id===finale.trainerId),t=hits[0];
@@ -1805,6 +1824,14 @@ function guideObjectiveMarker(descriptor,section,markers){
  if(descriptor.expected==='unova-story-landmark')return unovaStoryLandmark(descriptor,section,markers);
  if(descriptor.kind==='exits'){const m=guideWarpMarker(descriptor.goal,markers);return m&&descriptor.referenceMapOnly===true?{...m,referenceMapOnly:true}:m;}
  if(descriptor.variantMembers){
+  if(descriptor.wikiGiftNpcVariantOnly===true){
+   const gift=wikiGiftVariantRefs[descriptor.variantRef],s=gift&&wikiGiftNpcVariantRefs[gift.routeId+'|'+descriptor.id];
+   if(!s?.originalActorReference||s.giftId!==gift.item.id||!guideVariantMatch(gift,descriptor.variantMembers,s.giftId))return null;
+   const expected=wikiGiftNpcVariantSpec(s,wikiGiftVariantSpec(gift,descriptor.variantRef));
+   const {variantMembers:actualMembers,...actual}=descriptor,{variantMembers:expectedMembers,...shape}=expected;
+   if(!exactRoomDescriptor(shape,actual))return null;
+   return guideObjectiveMarker(wikiGiftVariantSpec(gift,descriptor.variantRef),section,markers);
+  }
   const scene=Object.hasOwn(guideRegionalSceneRefs,descriptor.variantRef)&&guideRegionalSceneRefs[descriptor.variantRef];
   if(scene){
    if(descriptor.section!==null||descriptor.kind!=='npcs'||descriptor.regionalScene!==descriptor.variantRef||scene.mode!=='alternate'||scene.area!==descriptor.area||scene.region!==descriptor.region||!guideRegionalSceneMatch(scene,descriptor.variantMembers,descriptor.id)||!descriptor.variantRef.endsWith('|'+descriptor.id))return null;

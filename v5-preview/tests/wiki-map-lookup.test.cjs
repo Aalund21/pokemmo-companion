@@ -38,7 +38,7 @@ test('all five regions expose only unique source-listed NPC cards; derived clues
   const d=Q.wikiMapDescriptor(ref,key,r.region,r.name);
   const c=counts[r.region]??={cards:0,targets:0};c.cards++;if(d){c.targets++;assert.equal(d.area,r.name);assert.equal(d.region,r.region);assert.ok(!d.sharedMembers&&!d.sharedGuideTarget);}
  }
- assert.deepEqual(counts,{Unova:{cards:43,targets:41},Kanto:{cards:21,targets:19},Johto:{cards:30,targets:25},Hoenn:{cards:48,targets:43},Sinnoh:{cards:49,targets:43}});assert.equal(derived,317);
+ assert.deepEqual(counts,{Unova:{cards:43,targets:43},Kanto:{cards:21,targets:21},Johto:{cards:30,targets:26},Hoenn:{cards:48,targets:47},Sinnoh:{cards:49,targets:47}});assert.equal(derived,317);
 });
 test('NPC links and map records reject duplicates, collisions, invalid provenance and wrong area',()=>{
  const r=routes.find(r=>r.id==='sinnoh:oreburgh-gate'),n=r.npcs[0],ref=index(r.name,r.region),key=JSON.stringify([r.id,'npcs',n.id]);
@@ -62,7 +62,7 @@ test('NPC shared group references do not select an arbitrary actor; exact rooms 
  assert.ok(Q.guideObjectiveDescriptor(ref,key).sharedMembers);
  assert.ok(Q.wikiMapRecord(ref,key,r.region,r.name));assert.equal(Q.wikiMapDescriptor(ref,key,r.region,r.name),null);
  const town=routes.find(r=>r.id==='unova:nuvema-town'),refs=index(town.name,town.region);
- for(const [id,kind] of [['looker','rooms'],['mother',undefined],['juniper','npcs']]){
+ for(const [id,kind] of [['looker','rooms'],['mother','rooms'],['juniper','npcs']]){
   const k=JSON.stringify([town.id,'npcs','interaction:unova:nuvema-town:'+id]);
   assert.ok(Q.wikiMapRecord(refs,k,town.region,town.name));assert.equal(Q.wikiMapDescriptor(refs,k,town.region,town.name)?.kind,kind);
  }
@@ -676,8 +676,8 @@ test('approved factual winter map and the reciprocal laboratory doorway match th
  }
 });
 
-test('eight named original building and town contexts support source-only service or reward context without promising an actor or pickup',()=>{
- const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,8);
+test('nineteen named original building and town contexts support source-only service or reward context without promising an actor or pickup',()=>{
+ const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,19);
  for(const s of specs){const ref=index(s.area,s.region),t=s.item||s.npc,kind=s.item?'items':'npcs',goal=JSON.stringify([s.routeId,kind,t.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);
   assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.ok(Q.guideRoomMatch(d));assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
   const stale=structuredClone(ref),rows=s.item?(t.kind==='gift'?stale.gifts:stale.rewards):stale.npcs;rows.find(x=>x.id===t.id).location='Unverified other building';assert.equal(Q.wikiMapDescriptor(stale,goal,s.region,s.area),null);assert.equal(Q.guideObjectiveDescriptor(stale,goal),null);
@@ -685,10 +685,63 @@ test('eight named original building and town contexts support source-only servic
 });
 test('original eight public header identities and approved complete maps match the town-entry portals',{skip:!process.env.REGIONAL_SOURCE_BUILDINGS_METADATA||!process.env.HOENN_OPENING_METADATA||!process.env.KANTO_SOURCE_METADATA},()=>{
  const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),header=JSON.parse(fs.readFileSync(process.env.REGIONAL_SOURCE_BUILDINGS_METADATA,'utf8')),dirs={BPEE:JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE,BPRE:JSON.parse(fs.readFileSync(process.env.KANTO_SOURCE_METADATA,'utf8')).regions.BPRE};
- for(const s of [...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms]){
+ for(const s of [...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms.filter(s=>s.headerName)]){
   assert.deepEqual(header.find(h=>h.name===s.headerName),{name:s.headerName,section:s.section,source:s.headerSource});
   const dir=dirs[s.code],room=dir.sections[s.section],ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,s.item?'items':'npcs',(s.item||s.npc).id]),s.region,s.area);
   assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);
   assert.deepEqual(room.markers.filter(m=>m.type==='warp'&&m.target===s.entrySection).map(m=>m.key),s.entryWarps);assert.ok(s.entryWarps.length>=1);
+ }
+});
+
+test('nine source-listed area services and interactions have complete, uniquely named original context maps without a current actor pin',{skip:!process.env.HOENN_OPENING_METADATA||!process.env.KANTO_SOURCE_METADATA||!process.env.SINNOH_SOURCE_METADATA||!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js');
+ const files={BPEE:process.env.HOENN_OPENING_METADATA,BPRE:process.env.KANTO_SOURCE_METADATA,CPUE:process.env.SINNOH_SOURCE_METADATA,IPKE:process.env.JOHTO_SOURCE_METADATA},dirs=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(f,'utf8')).regions[k]]));
+ const spec=D.wikiSourceNpcRooms.filter(s=>s.contextOnly&&s.region!=='Unova');assert.equal(spec.length,9);
+ for(const s of spec){
+  const dir=dirs[s.code],room=dir.sections[s.section],ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'npcs',s.npc.id]),s.region,s.area);
+  assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
+  if(s.entrySection){assert.deepEqual(room.markers.filter(m=>m.type==='warp'&&String(m.target)===s.entrySection).map(m=>m.key),s.entryWarps);assert.ok(s.entryWarps.length);assert.equal(dir.sections[s.entrySection].complete_terrain,true);}
+  else{assert.equal(s.label,s.area);assert.match(s.message,/unverified|not a verified/);}
+  const dup={...dir,names:{...dir.names,'bogus':s.label}};assert.equal(V.guideRoomSection(dup,d,Q.guideRoomMatch),null);
+ }
+});
+
+test('Littleroot Mother and unspecified home reward have two explicit original house choices, without a Guide destination',()=>{
+ const D=require('../v5-map-story-reference-data.js'),ref=index('Littleroot Town','Hoenn');
+ for(const s of Object.values(D.wikiGiftNpcVariantRefs)){
+  const goal=JSON.stringify([ref.routeId,'npcs',s.npc.id]),d=Q.wikiMapDescriptor(ref,goal,ref.region,ref.area);
+  assert.equal(d.wikiGiftNpcVariantOnly,true);assert.equal(d.section,null);assert.deepEqual(d.variantMembers.map(m=>m.section),['1_0','1_2']);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);
+  const stale=structuredClone(ref);stale.npcs.find(n=>n.id===s.npc.id).source='https://invalid.example';assert.equal(Q.wikiMapDescriptor(stale,goal,ref.region,ref.area),null);
+  const missing=structuredClone(ref),g=D.wikiGiftVariantRefs[ref.routeId+'|'+s.giftId];delete missing.mapInteractionLinks[g.members[1][0]+':'+g.members[1][1]];assert.equal(Q.wikiMapDescriptor(missing,goal,ref.region,ref.area),null);
+ }
+});
+test('approved original house variants select only the named Mother source actor, never an unspecified giver',{skip:!process.env.HOENN_OPENING_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),L=require('../beta-map-content-links.cjs'),dir=JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE,ref=index('Littleroot Town','Hoenn');
+ for(const s of Object.values(D.wikiGiftNpcVariantRefs)){
+  const d=Q.wikiMapDescriptor(ref,JSON.stringify([ref.routeId,'npcs',s.npc.id]),ref.region,ref.area);
+  assert.deepEqual(V.guideVariantSections(dir,d),['1_0','1_2']);
+  for(const [section,key] of D.wikiGiftVariantRefs[ref.routeId+'|'+s.giftId].members){
+   const m=dir.sections[section].markers.find(m=>m.key===key),a=L.regionalMarkerAnnotation('BPEE',section,m);
+   assert.equal(!!Q.guideObjectiveMarker(d,section,[a]),s.originalActorReference);
+   assert.equal(Q.guideObjectiveMarker({...d,id:'not-this-npc'},section,[a]),null);
+   assert.equal(Q.guideObjectiveMarker({...d,variantMembers:[...d.variantMembers,d.variantMembers[0]]},section,[a]),null);
+   assert.equal(Q.guideObjectiveMarker(d,section,[{...a,referenceSource:'https://invalid.example'}]),null);
+  }
+ }
+});
+
+test('Unova source-listed home and beach exchange contexts select a unique original native view, never an actor or Guide route',()=>{
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceNpcRooms.filter(s=>s.region==='Unova');assert.equal(spec.length,2);
+ for(const s of spec){
+  const ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'npcs',s.npc.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area),v={...s.view,kind:'native',label:s.label,markers:s.view.anchors};
+  assert.equal(d.roomOnly,true);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:[]}],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,cells:[]}],'v122'),null);assert.equal(Q.guideObjectiveMarker(d,s.section,v.markers),null);
+  const stale=structuredClone(ref);stale.npcs.find(n=>n.id===s.npc.id).source='https://invalid.example';assert.equal(Q.wikiMapDescriptor(stale,goal,s.region,s.area),null);
+ }
+});
+test('approved factual Unova home and beach city views retain exact cells and reciprocal original portal identities',{skip:!process.env.UNOVA_HOME_BEACH_METADATA},()=>{
+ const rows=JSON.parse(fs.readFileSync(process.env.UNOVA_HOME_BEACH_METADATA,'utf8')),D=require('../v5-map-story-reference-data.js');
+ for(const s of D.wikiSourceNpcRooms.filter(s=>s.region==='Unova')){
+  const o=rows.find(r=>r.section===s.view.zone);assert.equal(o.partial,false);assert.deepEqual(s.view.cells,o.cells);
+  const a=s.view.anchors[0],n=Number(a.key.split(':')[1]),l=o.links[n],other=rows.find(x=>x.section===l[4]),k=Number(a.arrivalKey.split(':')[1]),back=other.links[k];assert.equal(a.arrivalKey,l[4]+':'+k);assert.equal(back[4],o.section);assert.deepEqual(back.slice(5,7),l.slice(0,2));assert.ok(l[5]>=back[0]&&l[5]<back[0]+back[2]&&l[6]>=back[1]&&l[6]<back[1]+back[3]);
  }
 });

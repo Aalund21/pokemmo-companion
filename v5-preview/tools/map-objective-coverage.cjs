@@ -2,7 +2,7 @@
 // Offline audit: canonical source-listed records and existing resolver output.
 // A map reference is not an in-game position, accessibility or walking-path verification.
 const fs=require('node:fs'),path=require('node:path');
-const A=require('../v5-route-tools.js'),{objectiveMapAreaTarget,npcLinkedRewardMapHref,compactTrainerRewardMaps}=require('../v5-area-browser.js'),Q=require('../v5-map-npc-card.js'),{createReferenceIndex}=require('../beta-npc-references.cjs');
+const A=require('../v5-route-tools.js'),{objectiveMapAreaTarget,compactNpcRewardMaps,compactTrainerRewardMaps}=require('../v5-area-browser.js'),Q=require('../v5-map-npc-card.js'),{createReferenceIndex}=require('../beta-npc-references.cjs');
 const readRoutes=source=>JSON.parse(source.trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,''));
 const categories=['item','hidden','gift','reward','trainer','npc','derived-npc'];
 const fields=['listed','excluded','sourceOnly','roomOrGroup','nativeReference','wikiMapTarget','wikiOnly','referenceUnavailable'];
@@ -38,8 +38,8 @@ function audit(source){
   // Linked collectible navigation is counted separately from NPC identity.
   for(const n of cards){
    const access=n.derived?derivedRewardMapAccess:explicitRewardMapAccess;
-   let links=0,targets=0;for(const i of n.linked){
-    if(!npcLinkedRewardMapHref(rows,r,n,i,'https:'))continue;
+   let links=0,targets=0;for(const {item:i,mapHref} of compactNpcRewardMaps(rows,r,n,'https:')){
+    if(!mapHref)continue;
     links++;const alias=objectiveMapAreaTarget(r,'items',i.id),mapArea=alias?.area||r.name,ref=alias?lookup(mapArea,r.region):parentRef;
     if(Q.wikiMapDescriptor(ref,i.key,r.region,mapArea))targets++;
    }
