@@ -2067,28 +2067,32 @@ function storyGuideStatus(run,route,history,now=Date.now()){
 function storySequenceEvidence(run,region,routes,history,summary,readiness,now=Date.now()){
  const p=referencePack(),plan=storyReferencePlan(region,routes),areas=new Map(routes.map(r=>[r.id,r])),refs=new Map([...(p?.objectives||[]),...(p?.storyReviewCandidates||[])].map(x=>[x.id,x])),gyms=new Map((summary?.region===region?summary.gyms||[]:[]).map(x=>[x.id,x]));
  const evidence=Array.isArray(history)?history.filter(y=>y&&y.runId===run.id&&Number.isSafeInteger(y.at)&&y.at>=run.startedAt&&y.at<=now&&label(y.evidence)&&['manual-reviewed-observation','reviewed-league-attempt'].includes(y.source)):[];
+ // Build only a call-local exact-area index. Keep all valid evidence rows,
+ // including duplicates, so ambiguity, scope and the visit gate remain intact.
+ const evidenceByArea=new Map();
+ for(const y of evidence){const bucket=evidenceByArea.get(y.areaId)||[];bucket.push(y);evidenceByArea.set(y.areaId,bucket)}
  const observed=new Map(),reviewStatusByArea=new Map();
  for(const row of plan){
-  const x=refs.get(row.id),r=areas.get(row.areaId);
+  const x=refs.get(row.id),r=areas.get(row.areaId),localEvidence=evidenceByArea.get(r?.id)||[];
   let state='needs-evidence';
   if(!r)state='reference-review';
   else if(row.kind==='gym')state=gyms.get(row.id)?.recorded===true?'character-badge-recorded':'needs-evidence';
   else if(row.kind==='review'){
    let statuses=reviewStatusByArea.get(r.id);
-   if(!statuses){statuses=storyGuideStatus(run,r,evidence,now);reviewStatusByArea.set(r.id,statuses)}
+   if(!statuses){statuses=storyGuideStatus(run,r,localEvidence,now);reviewStatusByArea.set(r.id,statuses)}
    state=statuses.find(y=>y.id===row.id)?.state||'reference-review';
   }
   else if(x?.targets.length){
    const exact=x.targets.every(([k,id])=>r[k]?.filter(t=>t?.id===id).length===1&&r[k].some(t=>t.id===id&&!t.repeat&&!t.stageUnresolved&&!t.identityUnknown));
    if(!exact)state='reference-review';
    else{
-    const counts=x.targets.map(([k,id])=>evidence.filter(y=>y.areaId===r.id&&y.objective===JSON.stringify([r.id,k,id])&&y.kind===(k==='items'?'item-collected':'trainer-victory')).length);
+    const counts=x.targets.map(([k,id])=>localEvidence.filter(y=>y.objective===JSON.stringify([r.id,k,id])&&y.kind===(k==='items'?'item-collected':'trainer-victory')).length);
     const done=counts.filter(n=>n===1).length;
     state=counts.some(n=>n>1)?'reference-review':x.kind==='choose-one'?(done===1?'observed':done>1?'reference-review':'needs-evidence'):done===counts.length?'observed':done?'partly-observed':'needs-evidence';
    }
   }else if(x?.classification==='mandatory'){
    const key=JSON.stringify([r.id,'story',x.id]),scope=JSON.stringify([x.kind,[]]);
-   const hits=evidence.filter(y=>y.areaId===r.id&&y.objective===key&&y.kind==='story-action'&&(y.scope===scope||y.scope===undefined));
+   const hits=localEvidence.filter(y=>y.objective===key&&y.kind==='story-action'&&(y.scope===scope||y.scope===undefined));
    state=hits.length===1?'observed':hits.length>1?'reference-review':'needs-evidence';
   }else state='reference-review';
   observed.set(row.id,state);
