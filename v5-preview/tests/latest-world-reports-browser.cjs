@@ -15,10 +15,10 @@ const password='synthetic-latest-feed-test',server=createServer({password}),engi
  try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
   const ctx=await browser.newContext({viewport:{width,height:844},hasTouch:width<500,isMobile:width<500,httpCredentials:{username:'beta',password}});
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(8000);
-  let rows=initial;
+  let rows=initial,checkedAt=now-60000;
   await page.clock.setFixedTime(new Date(now));
   await page.route('**/*',r=>r.request().url()===origin+'/api/discord-world-feed'?
-   r.fulfill({json:{enabled:true,reports:rows,status:Object.fromEntries(['alpha','swarm','pheno','rotation'].map(kind=>[kind,{last:now,configured:true,supported:true}]))}}):
+   r.fulfill({json:{enabled:true,reports:rows,status:Object.fromEntries(['alpha','swarm','pheno','rotation'].map(kind=>[kind,{last:checkedAt,configured:true,supported:true}]))}}):
    r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   await page.goto(origin);await page.waitForFunction(()=>v5ReadState.status==='ready');
   const slot=kind=>page.locator('[data-discord-latest="'+kind+'"]'),refresh=async()=>{
@@ -42,6 +42,19 @@ const password='synthetic-latest-feed-test',server=createServer({password}),engi
   a.equal(await slot('pheno').locator('[data-discord-spot]').first().isVisible(),false);
   a.match(await slot('rotation').innerText(),/Fire/);
   a.equal(await slot('alpha').locator('[data-countdown]').count(),0);
+  // A repeated check of the same feed is not a reason to replace the
+  // interactive report map iframe or collapse the user's open details.
+  const details=slot('alpha').locator('.discord-report-details');await details.locator(':scope > summary').click();
+  await slot('alpha').locator('[data-discord-inline-map] iframe').waitFor();
+  await page.evaluate(()=>{const card=document.querySelector('[data-discord-latest="alpha"]');window.unchangedSightingFrame=card.querySelector('iframe');window.unchangedSightingDocument=window.unchangedSightingFrame.contentWindow;});
+  const diagnostic=page.locator('[data-discord-status-kind="alpha"]').first(),oldStatus=await diagnostic.textContent();
+  checkedAt=now;await refresh();
+  a.notEqual(await diagnostic.textContent(),oldStatus,'new diagnostic timestamp still updates');
+  a.equal(await page.evaluate(()=>{const next=document.querySelector('[data-discord-latest="alpha"] iframe');return next===window.unchangedSightingFrame&&next.contentWindow===window.unchangedSightingDocument}),true,'unchanged feed must retain the active map');
+  a.equal(await details.evaluate(el=>el.open),true,'unchanged feed must retain expanded report details');
+  await details.locator(':scope > summary').click();
+  checkedAt=now-300000;await refresh();a.match(await slot('pheno').innerText(),/Last reported/);
+  checkedAt=now;await refresh();a.match(await slot('pheno').innerText(),/Expiry unknown/);
   rows=[];await refresh();
   a.match(await slot('alpha').innerText(),/Newest Alpha/);a.match(await slot('rotation').innerText(),/Fire/);
   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');

@@ -104,10 +104,10 @@ test('all four approved regional directories preserve their exact named search a
    count++;
   }
  }
- assert.ok(count>=217);
+ assert.equal(count,435);
 });
-test('77 named original room references require exact label, region and group membership',()=>{
- const I=require('../v5-map-interior-references.js'),refs=I.originalNamedRoomReferences;assert.equal(refs.length,77);
+test('218 named original room references require exact label, region and group membership',()=>{
+ const I=require('../v5-map-interior-references.js'),refs=I.originalNamedRoomReferences;assert.equal(refs.length,218);
  assert.equal(new Set(refs.map(r=>r[0]+'|'+r[1])).size,refs.length);
  for(const [region,id,group,header,display] of refs){
   const name=group+' · section '+id,names={[id]:name},groups={[group]:[id]};
@@ -119,12 +119,12 @@ test('77 named original room references require exact label, region and group me
   assert.equal(resolvePlace(names,{name:display},release,region,{[group]:[id],Other:[id]}),null);
   assert.equal(resolvePlace({...names,duplicate:name},{name:display},release,region,groups),null);
   assert.equal(resolvePlace(names,{name:display},release,region==='Kanto'?'Hoenn':'Kanto',groups),null);
-  assert.ok(header&&!/Unused/.test(header));
+  assert.ok(header&&!/unused|unknown|wifi|union|sinjoh|_dp_/i.test(header));
  }
 });
-test('approved terrain and original public headers match the 77 named room identities',{skip:!process.env.REGIONAL_ORIGINAL_ROOM_HEADERS||!process.env.KANTO_SOURCE_METADATA||!process.env.HOENN_OPENING_METADATA},()=>{
+test('approved terrain and original public headers match the 218 named room identities',{skip:!process.env.REGIONAL_ORIGINAL_ROOM_HEADERS||!process.env.KANTO_SOURCE_METADATA||!process.env.HOENN_OPENING_METADATA||!process.env.JOHTO_SOURCE_METADATA||!process.env.SINNOH_SOURCE_METADATA},()=>{
  const fs=require('node:fs'),I=require('../v5-map-interior-references.js');
- const dirs={Kanto:JSON.parse(fs.readFileSync(process.env.KANTO_SOURCE_METADATA,'utf8')).regions.BPRE,Hoenn:JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE};
+ const dirs={Kanto:JSON.parse(fs.readFileSync(process.env.KANTO_SOURCE_METADATA,'utf8')).regions.BPRE,Hoenn:JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE,Johto:JSON.parse(fs.readFileSync(process.env.JOHTO_SOURCE_METADATA,'utf8')).regions.IPKE,Sinnoh:JSON.parse(fs.readFileSync(process.env.SINNOH_SOURCE_METADATA,'utf8')).regions.CPUE};
  const headers=JSON.parse(fs.readFileSync(process.env.REGIONAL_ORIGINAL_ROOM_HEADERS,'utf8'));
  assert.equal(headers.length,I.originalNamedRoomReferences.length);
  for(const [region,id,group,header,display] of I.originalNamedRoomReferences){

@@ -26,17 +26,38 @@
   // immediately rather than retaining one timeout/listener for every tile.
   return Promise.race([result,cancelled]).then(value=>{throwIfAborted(child.signal);return value}).finally(cleanup);
  }
- // A persistent same-origin map iframe is hidden when the player changes
- // tabs. Browsers do not report that through document.visibilityState.
+ // A persistent map iframe can be hidden directly, by its parent card,
+ // or by a closed sighting disclosure. None of those necessarily changes
+ // the child document's visibilityState. Never treat a closed disclosure
+ // as a live map; the first summary itself remains visible.
  function mapFrame(doc){try{return doc?.defaultView?.frameElement||null}catch{return null}}
- function mapVisible(doc){return !doc?.hidden&&mapFrame(doc)?.hidden!==true}
+ function mapVisible(doc){
+  if(doc?.hidden)return false;
+  const frame=mapFrame(doc);if(!frame)return true;
+  if(frame.isConnected===false)return false;
+  for(let node=frame;node;node=node.parentElement){
+   if(node.hidden===true)return false;
+   if(node.tagName==='DETAILS'&&!node.open){
+    const summary=Array.from(node.children||[]).find(el=>el.tagName==='SUMMARY');
+    if(!summary?.contains(frame))return false;
+   }
+  }
+  if(frame.getClientRects&&frame.getClientRects().length===0)return false;
+  const style=frame.ownerDocument?.defaultView?.getComputedStyle?.(frame);
+  return style?.visibility!=='hidden'&&style?.visibility!=='collapse';
+ }
  function observeMapVisibility(doc,callback){
   if(!doc)return ()=>{};
-  doc.addEventListener('visibilitychange',callback);
-  const frame=mapFrame(doc),Observer=doc.defaultView?.MutationObserver;
-  const observer=frame&&Observer?new Observer(callback):null;
-  observer?.observe(frame,{attributes:true,attributeFilter:['hidden']});
-  return ()=>{doc.removeEventListener('visibilitychange',callback);observer?.disconnect()};
+  const frame=mapFrame(doc),owner=frame?.ownerDocument?.defaultView,Observer=owner?.MutationObserver||doc.defaultView?.MutationObserver;
+  let last=mapVisible(doc);
+  // Ancestor classes and style often change for unrelated card updates.
+  // Only a real visibility transition may wake or cancel map work.
+  const notify=()=>{const next=mapVisible(doc);if(next!==last){last=next;callback()}};
+  doc.addEventListener('visibilitychange',notify);
+  const observer=frame&&Observer?new Observer(notify):null;
+  for(let node=frame;node;node=node.parentElement)observer?.observe(node,{attributes:true,attributeFilter:['hidden','open','class','style']});
+  owner?.addEventListener('resize',notify);
+  return ()=>{doc.removeEventListener('visibilitychange',notify);observer?.disconnect();owner?.removeEventListener('resize',notify)};
  }
  // Both native map formats share one bounded release-check lifecycle.
  // The adapters retain their own exact payload validation and rendering.
