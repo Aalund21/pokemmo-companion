@@ -107,7 +107,7 @@ for(const s of regionalSourceBuildings){
 }
 const sourceTrainerRooms=require('../v5-map-story-reference-data.js').wikiSourceTrainerRooms;
 for(const s of sourceTrainerRooms.filter(s=>s.region!=='Unova')){
- const dir=s.region==='Johto'?pg:pc;dir.names[s.section]=s.label;const ids=dir.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections[s.code][s.section]??=room([0,0,1,1],[]);
+ const dir={BPEE:ph,BPRE:pk,CPUE:pc,IPKE:pg}[s.code];dir.names[s.section]=s.label;const ids=dir.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections[s.code][s.section]??=room([0,0,1,1],[]);
 }
 const unovaSourceNpcRooms=require('../v5-map-story-reference-data.js').wikiSourceNpcRooms.filter(s=>s.region==='Unova');
 for(const s of unovaSourceNpcRooms){

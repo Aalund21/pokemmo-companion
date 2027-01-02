@@ -747,7 +747,7 @@ test('approved factual Unova home and beach city views retain exact cells and re
 });
 
 test('nineteen source-listed Sinnoh trainers open eleven original building entrances without selecting an active actor or changing battle stage',()=>{
- const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceTrainerRooms.filter(s=>s.region==='Sinnoh');assert.equal(spec.length,11);assert.equal(spec.reduce((n,s)=>n+s.trainers.length,0),19);
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceTrainerRooms.filter(s=>s.region==='Sinnoh'&&s.entrySection);assert.equal(spec.length,11);assert.equal(spec.reduce((n,s)=>n+s.trainers.length,0),19);
  for(const s of spec){
   const ref=index(s.area,s.region);
   for(const t of s.trainers){
@@ -759,7 +759,7 @@ test('nineteen source-listed Sinnoh trainers open eleven original building entra
 });
 test('eleven original complete Sinnoh trainer building entry floors have exact source labels and existing original doorway references',{skip:!process.env.SINNOH_SOURCE_METADATA},()=>{
  const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),dir=JSON.parse(fs.readFileSync(process.env.SINNOH_SOURCE_METADATA,'utf8')).regions.CPUE;
- for(const s of D.wikiSourceTrainerRooms.filter(s=>s.region==='Sinnoh')){
+ for(const s of D.wikiSourceTrainerRooms.filter(s=>s.region==='Sinnoh'&&s.entrySection)){
   const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),s.region,s.area),room=dir.sections[s.section];
   assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.deepEqual(room.markers.filter(m=>m.type==='warp'&&String(m.target)===s.entrySection).map(m=>m.key),s.entryWarps);assert.ok(s.entryWarps.length);assert.equal(dir.sections[s.entrySection].complete_terrain,true);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
  }
@@ -899,5 +899,38 @@ test('original Route 5 and Village Bridge outdoor views and Eterna center entran
   const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);
   if(s.view){const o=parts.find(x=>x.section===s.view.zone);assert.equal(o.partial,false);assert.deepEqual(o.cells,s.view.cells);assert.ok(o.links.length>=2);}
   else {const room=dir.sections[s.section],door=room.markers.find(x=>x.key==='w0');assert.equal(dir.names[s.section],s.label);assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(door.target,65);assert.equal(door.reciprocal,true);const back=dir.sections['65'].markers.find(x=>x.key==='w'+door.target_warp);assert.equal(back.target,69);assert.equal(back.reciprocal,true);}
+ }
+});
+
+test('fourteen source-listed Johto route trainers use seven contextual outdoor maps without inventing actors or battles',()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),specs=D.wikiSourceTrainerRooms.filter(s=>s.region==='Johto'&&/^Route (32|36|37|38|40|41|42)$/.test(s.area));assert.equal(specs.length,7);assert.equal(specs.reduce((n,s)=>n+s.trainers.length,0),14);
+ for(const s of specs){
+  const ref=index(s.area,s.region);
+  for(const t of s.trainers){const key=JSON.stringify([s.routeId,'trainers',t.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+   const changed=structuredClone(ref);changed.trainers.find(x=>x.id===t.id).name='Changed';assert.equal(Q.wikiMapDescriptor(changed,key,s.region,s.area),null);
+   const duplicates=structuredClone(ref);duplicates.trainers.push(duplicates.trainers.find(x=>x.id===t.id));assert.equal(Q.wikiMapDescriptor(duplicates,key,s.region,s.area),null);
+  }
+ }
+});
+test('seven Johto outdoor trainer references select exact unique original areas, not interior sections',{skip:!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),dir=JSON.parse(fs.readFileSync(process.env.JOHTO_SOURCE_METADATA,'utf8')).regions.IPKE;
+ for(const s of D.wikiSourceTrainerRooms.filter(s=>s.region==='Johto'&&/^Route (32|36|37|38|40|41|42)$/.test(s.area))){
+  const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),room=dir.sections[s.section];
+  assert.equal(dir.names[s.section],s.area);assert.equal(room.map_type,2);assert.equal(room.complete_terrain,true);assert.ok(room.cells.length);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
+  const changed=structuredClone(dir);changed.names[s.section]='Wrong route';assert.equal(V.guideRoomSection(changed,d,Q.guideRoomMatch),null);
+ }
+});
+
+test('Kanto rival and two distinct Rocket records plus paired Sinnoh story battle give original outdoor area context only',()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),specs=D.wikiSourceTrainerRooms.filter(s=>['3_43','3_56','188'].includes(s.section));assert.equal(specs.length,3);assert.equal(specs.reduce((n,s)=>n+s.trainers.length,0),5);
+ for(const s of specs){const ref=index(s.area,s.region);for(const t of s.trainers){
+  const key=JSON.stringify([s.routeId,'trainers',t.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  const changed=structuredClone(ref);changed.trainers.find(x=>x.id===t.id).stageUnresolved=!t.stageUnresolved;assert.equal(Q.wikiMapDescriptor(changed,key,s.region,s.area),null);
+ }}
+});
+test('Kanto and Sinnoh outdoor context maps have exact original area labels and no native actor selected',{skip:!process.env.KANTO_SOURCE_METADATA||!process.env.SINNOH_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),dirs={BPRE:JSON.parse(fs.readFileSync(process.env.KANTO_SOURCE_METADATA,'utf8')).regions.BPRE,CPUE:JSON.parse(fs.readFileSync(process.env.SINNOH_SOURCE_METADATA,'utf8')).regions.CPUE};
+ for(const s of D.wikiSourceTrainerRooms.filter(s=>['3_43','3_56','188'].includes(s.section))){
+  const dir=dirs[s.code],ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),room=dir.sections[s.section];assert.equal(dir.names[s.section],s.area);assert.equal(room.complete_terrain,true);assert.ok(room.cells.length);assert.equal(room.map_type,s.code==='CPUE'?1:2);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
  }
 });
