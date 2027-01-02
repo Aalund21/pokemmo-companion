@@ -1,5 +1,5 @@
 /* Reproduce the qualified Oreburgh Gate report without external provider or real gameplay. */
-const a=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs'),{image}=require('./guide-arrival-expansion-fixtures.cjs');
+const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs'),{image}=require('./guide-arrival-expansion-fixtures.cjs');
 const username='beta',password='synthetic-private-map-test',alphaChannel='123456789012345678',swarmChannel='123456789012345679',alphaWebhook='123456789012345680',swarmWebhook='123456789012345681';
 const alphaId='123456789012345682',swarmId='123456789012345683';
 const discordConfig={token:'synthetic-only',shareMessageLinks:true,guild:'123456789012345677',pairs:[{kind:'alpha',channel:alphaChannel,webhook:alphaWebhook},{kind:'swarm',channel:swarmChannel,webhook:swarmWebhook}]};
@@ -11,7 +11,7 @@ async function discordFetch(url){
 (async()=>{const server=createServer({username,password,discordConfig,discordFetch});let browser;try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const origin='http://127.0.0.1:'+server.address().port,release='a'.repeat(64),region='CPUE';
- browser=await chromium.launch({headless:true});
+ const engine=process.env.V5_INLINE_MAP_ENGINE==='webkit'?webkit:chromium;browser=await engine.launch({headless:true,...(engine===webkit&&process.env.WEBKIT_EXECUTABLE?{executablePath:process.env.WEBKIT_EXECUTABLE}:{})});
  for(const width of [320,390,1280]){
   const ctx=await browser.newContext({viewport:{width,height:844},httpCredentials:{username,password}});try{
    const page=await ctx.newPage(),errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));
@@ -65,6 +65,45 @@ async function discordFetch(url){
    a.equal(await unova.getByLabel('Map section').locator('option').count(),2);
    await unova.getByLabel('Map section').selectOption('1');
    a.equal(await unova.locator('#worldMapStage').isVisible(),false);
+   // Slow script loading must not flash the standalone world-map header
+   // and import menus inside a Guide or report card. Plain embeds remain
+   // ordinary full-map views unless explicitly requested.
+   for(const [id,query,mode] of [['guide','guide=1','guide-embed'],['report','map=1&report=1','sighting-embed']]){
+    let releaseLoading;const loadingGate=new Promise(resolve=>{releaseLoading=resolve});
+    const delayed='**/v5-native-map-landmark-data.js',delay=async r=>{if(r.request().frame().parentFrame())await loadingGate;return r.fallback()};
+    await page.route(delayed,delay);
+    try{
+     await page.evaluate(({id,query})=>{
+      window.testEmbedLoad=new Promise(resolve=>{const f=document.createElement('iframe');f.id='test-loading-'+id;f.addEventListener('load',resolve,{once:true});f.src='./unova-local-review.html?region=Unova&area=Wellspring+Cave'+(query?'&'+query:'');document.body.append(f)});
+     },{id,query});
+     const early=page.frameLocator('#test-loading-'+id),head=early.locator('main > header');
+     await head.waitFor({state:'attached'});
+     a.equal(await head.isVisible(),!mode,id+' header during blocked map script');
+     a.equal(await early.locator('#mapOptions').isVisible(),!mode,id+' loading options during blocked map script');
+     a.equal(await early.locator('#status').innerText(),'Loading map…');
+     if(mode)a.ok((await early.locator('body').getAttribute('class')).includes(mode));
+    }finally{releaseLoading();await page.unroute(delayed,delay)}
+    a.equal(await page.evaluate(()=>Promise.race([window.testEmbedLoad.then(()=>true),new Promise(r=>setTimeout(()=>r(false),15000))])),true,'embedded document finishes loading after release');
+    await page.evaluate(id=>{document.querySelector('#test-loading-'+id).remove();delete window.testEmbedLoad},id);
+   }
+   // Ordinary full-map pages are intentionally not frameable (X-Frame-Options
+   // DENY). Check the standalone page in its own tab, not a plain iframe.
+   const plain=await ctx.newPage();let openStandalone;
+   const standaloneGate=new Promise(resolve=>{openStandalone=resolve});
+   try{
+    await plain.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();if(u.pathname.endsWith('/v5-native-map-landmark-data.js'))await standaloneGate;return r.continue()});
+    await plain.goto(origin+'/unova-local-review.html?region=Unova&area=Wellspring+Cave',{waitUntil:'commit'});
+    await plain.locator('main > header').waitFor({state:'attached'});
+    a.equal(await plain.locator('main > header').isVisible(),true);
+    a.equal(await plain.locator('#mapOptions').isVisible(),true);
+    a.equal(await plain.locator('#status').innerText(),'Loading map…');
+   }finally{openStandalone();await plain.close()}
+   await page.evaluate(()=>{const f=document.createElement('iframe');f.id='missing-guide-area';f.src='./unova-local-review.html?region=Unova&area=No+such+area&guide=1';document.body.append(f)});
+   const missing=page.frameLocator('#missing-guide-area');
+   await missing.getByText('No matching native area map in this release. Open the full area map to retry.',{exact:true}).waitFor();
+   a.equal(await missing.locator('[data-guide-objective-pin],[data-guide-reference-path],#worldMapStage').count(),0);
+   a.equal(await missing.locator('#guideMapFallback').isVisible(),true);
+   await page.evaluate(()=>document.querySelector('#missing-guide-area').remove());
    a.deepEqual(errors,[]);a.deepEqual(external,[]);
    console.log(width+'px: qualified expired Alpha native map, no external navigation, unknown swarm, directions, and Unova viewport passed');
   }finally{await ctx.close()}

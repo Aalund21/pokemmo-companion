@@ -43,22 +43,31 @@ body.map-embed #hostedPlayerMap>.file{margin:0;padding:4px 8px}
 [data-reference-fallback] button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 [data-reference-fallback] select{min-width:0;background:#173040;color:inherit;border:1px solid #486473;border-radius:6px}
 [data-reference-fallback] details{margin:8px 0}
-</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-native-map-landmark-data.js"></script><script src="./v5-map-wiki-reference-data.js"></script><script src="./v5-map-story-reference-data.js"></script><script src="./v5-map-crossing-reference-data.js"></script><script src="./v5-map-wiki-resolver.js"></script><script src="./v5-map-npc-card.js"></script><script src="./v5-raid-reference.js"></script><script src="./v5-map-request.js"></script><script src="./v5-map-interior-references.js"></script><script src="./v5-guide-arrival-references.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
+</style></head><body><script>
 'use strict';
-const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831},'bfc84b260b01e8a3e526a8b11bc7db28fb19817be03903e59852e3cc74980a28':{version:'v110',bytes:65166832},'69808367babb22e30477395347c682da3b39d7c76b52f10d46391acf95348b83':{version:'v115',bytes:65169108},'ed6e3df9638b57eb8903ce60b072792d7168271a304bdf17efc4489fdb48ee28':{version:'v118',bytes:65647312},'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7':{version:'v122',bytes:65971279}});
+// Apply embedded layout before the map shell or external scripts can render.
 const mapEmbed=window.parent!==window&&new URLSearchParams(location.search).get('map')==='1';
 if(mapEmbed)document.body.classList.add('map-embed');
 const sightingEmbed=mapEmbed&&new URLSearchParams(location.search).get('report')==='1';
 if(sightingEmbed)document.body.classList.add('sighting-embed');
 const guideEmbed=window.parent!==window&&new URLSearchParams(location.search).get('guide')==='1';
+if(guideEmbed)document.body.classList.add('guide-embed');
+</script><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Loading map…</p><div id="host"></div></main><script src="./v5-native-map-landmark-data.js"></script><script src="./v5-map-wiki-reference-data.js"></script><script src="./v5-map-story-reference-data.js"></script><script src="./v5-map-crossing-reference-data.js"></script><script src="./v5-map-wiki-resolver.js"></script><script src="./v5-map-npc-card.js"></script><script src="./v5-raid-reference.js"></script><script src="./v5-map-request.js"></script><script src="./v5-map-interior-references.js"></script><script src="./v5-guide-arrival-references.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
+'use strict';
+const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831},'bfc84b260b01e8a3e526a8b11bc7db28fb19817be03903e59852e3cc74980a28':{version:'v110',bytes:65166832},'69808367babb22e30477395347c682da3b39d7c76b52f10d46391acf95348b83':{version:'v115',bytes:65169108},'ed6e3df9638b57eb8903ce60b072792d7168271a304bdf17efc4489fdb48ee28':{version:'v118',bytes:65647312},'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7':{version:'v122',bytes:65971279}});
 const locateQuery=new URLSearchParams(location.search),locationLookup=!guideEmbed&&locateQuery.get('locate')==='1'&&['items','trainers','npcs'].includes(window.V5MapNpcCard?.parseGuideObjective?.(locateQuery.get('goal'))?.[1]);
 if(guideEmbed){
- document.body.classList.add('guide-embed');
  const u=new URL(location.href);u.searchParams.delete('guide');
  const fallback=document.createElement('a');fallback.id='guideMapFallback';fallback.href=u.href;fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.textContent='Open full area map';document.getElementById('status').after(fallback);
 }
 const MAX_BYTES=100*1024*1024;
 const input=document.getElementById('archive'),host=document.getElementById('host'),status=document.getElementById('status'),clear=document.getElementById('clear');
+// The embedded Guide cannot offer hidden archive controls or an unrelated
+// region overview as a substitute for the selected area.
+function guideUnavailable(message='Area map unavailable. Open the full area map to retry.'){
+ clearHostedView();clearSelective();host.replaceChildren();document.getElementById('mapOptions').open=false;status.textContent=message;
+}
+
 // Keep source directions and availability visible for this explicit Wiki
 // lookup, independently of the rest of the map's camera and navigation state.
 let lookupRecord=null,lookupStatus=null;
@@ -140,7 +149,7 @@ async function packTransaction(mode,fn){const db=await openPackDB();try{return a
 })}finally{db.close()}}
 let pendingPack=Promise.resolve();
 function queuePack(fn){const result=pendingPack.then(fn);pendingPack=result.catch(()=>{});return result}
-function promptRegionPack(name,reason=''){document.getElementById('mapOptions').open=true;status.textContent=(reason?reason+' ':'')+'Choose the verified four-region HTML preview (original, boundary v2, NPC review v4 or sprite review v5/v6/v8/v9 or trainer/interaction review v11/v12/v13 or walk trace v14/v15 or named sections v16/v17 or facing review v18/v19 or interior names v20 or item review v21 or transition routing v23 or Surf candidate v24 or elevator reference v25 or interior clearance v26 or aligned interior art v27 or textured props v28 or unified camera v29 or Johto camera v30 or combined navigation and artwork v67 or recovered-section navigator v68 or interior tile trace v69 or accurate trace coordinates v70) once to open '+name+'. It stays on this device.';regionInput.focus()}
+function promptRegionPack(name,reason=''){if(guideEmbed){guideUnavailable();return}document.getElementById('mapOptions').open=true;status.textContent=(reason?reason+' ':'')+'Choose the verified four-region HTML preview (original, boundary v2, NPC review v4 or sprite review v5/v6/v8/v9 or trainer/interaction review v11/v12/v13 or walk trace v14/v15 or named sections v16/v17 or facing review v18/v19 or interior names v20 or item review v21 or transition routing v23 or Surf candidate v24 or elevator reference v25 or interior clearance v26 or aligned interior art v27 or textured props v28 or unified camera v29 or Johto camera v30 or combined navigation and artwork v67 or recovered-section navigator v68 or interior tile trace v69 or accurate trace coordinates v70) once to open '+name+'. It stays on this device.';regionInput.focus()}
 async function readHostedRegionPack(response,fallback=false){
  if(!response.ok||!/^application\/octet-stream(?:\s*;|$)/i.test(response.headers.get('content-type')||'')||!response.body){await response.body?.cancel().catch(()=>{});return null}
  const bytes=19622499,expectedBytes=fallback?15097383:bytes,reader=response.body.getReader(),data=new Uint8Array(expectedBytes);let offset=0;
@@ -1473,7 +1482,7 @@ async function openSelectiveRegion(name,target=null){
  }catch(e){
   if(!live()&&!(next!==null&&sequence===next))return;
   selectiveAttempt=null;
-  if([401,403,429].includes(e.status)){status.textContent='Map access is limited. Please try again later.';return}
+  if([401,403,429].includes(e.status)){if(guideEmbed)guideUnavailable('Map access is limited. Open the full area map to retry later.');else status.textContent='Map access is limited. Please try again later.';return}
   if(sightingEmbed){host.replaceChildren();status.textContent='Native area preview unavailable. Open the full map to retry.';return;}
   showPrivateRegion(name,originalLookupTarget||target);
  }
@@ -1611,7 +1620,7 @@ function beginLoad(message){
  const id=++sequence;controller?.abort();controller=null;input.disabled=true;hosted.disabled=true;clear.disabled=false;
  if(current){current.remove();current=null}host.replaceChildren();status.textContent=message;return id;
 }
-function failed(id,message){if(id!==sequence)return;status.textContent=message;input.disabled=false;hosted.disabled=false;clear.disabled=false;document.getElementById('mapOptions').open=true;}
+function failed(id,message){if(id!==sequence)return;input.disabled=false;hosted.disabled=false;clear.disabled=false;if(guideEmbed){guideUnavailable();return}status.textContent=message;document.getElementById('mapOptions').open=true;}
 async function openBuffer(buffer,id){
  if(id!==sequence)return;
  if(!crypto.subtle||typeof DecompressionStream!=='function')throw Error('This browser cannot open verified ZIPs. Use a current Safari or Chromium browser over HTTPS.');
@@ -1831,6 +1840,11 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  if(id!==sequence)return;
  if(catalog.version!=='v122'||!Array.isArray(catalog.areas)||catalog.areas.length>500)throw Error('Invalid regional catalog');
  const mapIndex=createHostedMapIndex(catalog),resolveConnection=mapIndex.connection;
+ // A refreshed catalog may remove or duplicate the currently displayed floor.
+ // A standalone map can return to its region; embedded area views must not.
+ if((guideEmbed||sightingEmbed)&&restore?.area&&!mapIndex.restore(restore.area)){
+  guideUnavailable('The selected map section is no longer available. Open the full map to retry.');return null;
+ }
  const el=(tag,text,parent)=>{const x=document.createElement(tag);if(text)x.textContent=text;if(parent)parent.append(x);return x};
  const p=el('section','',host);p.id='hostedPlayerMap';if(catalog.release)p.dataset.mapRelease=catalog.release;
  const imageUrl=n=>window.V5UnovaMapRefresh?V5UnovaMapRefresh.imageUrl(catalog,n):'/api/unova-map/v122/image/'+n;
@@ -3562,7 +3576,7 @@ async function readHostedCatalog(response,limit=1024*1024){
 function readUnovaHostedCatalog(response){return readHostedCatalog(response,4*1024*1024)}
 function mountHostedCatalog(catalog,id,client,restore=null,guideTargets=null){
  hostedView=renderHostedCatalog(catalog,id,restore,guideTargets);
- if(catalog.release&&client&&window.V5UnovaMapRefresh){
+ if(hostedView&&catalog.release&&client&&window.V5UnovaMapRefresh){
   hostedWatch=V5UnovaMapRefresh.watch({client,release:catalog.release,doc:document,visible:()=>id===sequence&&!document.hidden&&!selectiveAttempt,onChange(next){
    if(id!==sequence||selectiveAttempt)return;
    const prior=hostedView.selection(),fresh=beginLoad('Opening verified map update…');
@@ -3607,11 +3621,12 @@ async function openHosted(){
    const [catalog,guideTargets]=await Promise.all([getCatalog(),V5MapRequest.withDeadline(request.signal,30000,signal=>loadGuideTargets('Unova',name,signal))]);
    if(!alive()||request.signal.aborted||controller!==request)return;
    controller=null;
+   if(guideEmbed&&(!name||catalog.areas.filter(a=>a.name===name).length!==1)){guideUnavailable('No matching native area map in this release. Open the full area map to retry.');return}
    if(sightingEmbed&&(!name||catalog.areas.filter(a=>a.name===name).length!==1)){host.replaceChildren();status.textContent='No matching native area map in this release.';return;}
    const next=beginLoad('Opening Unova…');
    mountHostedCatalog(catalog,next,client,{mode:'region',entry:name||null},guideTargets);
   }catch{
-   if(alive()&&!request.signal.aborted){controller=null;if(sightingEmbed)host.replaceChildren();status.textContent=sightingEmbed?'Native area preview unavailable. Open the full map to retry.':'Unova is unavailable. Tap to retry or choose another region.'}
+   if(alive()&&!request.signal.aborted){controller=null;if(guideEmbed){guideUnavailable();return}if(sightingEmbed)host.replaceChildren();status.textContent=sightingEmbed?'Native area preview unavailable. Open the full map to retry.':'Unova is unavailable. Tap to retry or choose another region.'}
   }
  }
  function drawResults(){
