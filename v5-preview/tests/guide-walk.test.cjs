@@ -207,3 +207,22 @@ test('Nuvema home reference uses reciprocal single-tile stairs and fixed downsta
  assert.equal(ref(bedroom,[ground,bedroom,bedroom]),null);
  assert.equal(ref(view(392,[])),null);
 });
+
+test('call-local story evidence index preserves region, run, visit context and ambiguous timestamps',()=>{
+ const areas=['kanto:pallet-town','johto:new-bark-town','hoenn:route-101','sinnoh:route-201','unova:nuvema-town'].map(id=>require('../routes/'+id.replace(':','-')+'.json'));
+ const run=C.newRun({id:'index-test',name:'Synthetic evidence',at:500},1000),now=1000;
+ for(const route of areas){
+  const q=C.guideActionOptions(route).find(x=>x.result==='starter-selected');assert.ok(q);
+  const valid={areaId:route.id,runId:run.id,objective:q.key,kind:'story-action',source:'manual-reviewed-observation',scope:q.scope,evidence:'synthetic',at:700};
+  const get=h=>W.storyEvents(route,run,areas,h,now).get(q.id);
+  const status=h=>C.storySequenceEvidence(run,route.region,areas,h,null,null,now).find(x=>x.id===q.id).evidenceState;
+  const h=[valid,{...valid,runId:'other'},{...valid,areaId:'wrong-area'},{...valid,at:now+1},{...valid,at:run.startedAt-1}];
+  assert.equal(status(h),'observed');assert.deepEqual(get(h),{state:'observed',seen:true,at:700,keys:[q.key]});
+  h.push({...valid,at:'701'});assert.equal(status(h),'observed');assert.equal(get(h).at,null);
+  h.pop();h.push({...valid,source:'unrecognized'});assert.equal(status(h),'observed');assert.equal(get(h).at,null);
+  h.pop();h.push({...valid,scope:'wrong-scope'});assert.equal(status(h),'observed');assert.equal(get(h).at,null);
+  h.pop();h.push({...valid});assert.equal(status(h),'reference-review');assert.equal(get(h).at,null);
+  h.pop();delete h[0];assert.equal(status(h),'awaiting-observation');assert.deepEqual(get(h),{state:'awaiting-observation',seen:false,at:null,keys:[q.key]});
+  h[0]=valid;assert.equal(get(h).at,700); // No stale cache across edits or undo.
+ }
+});

@@ -63,12 +63,20 @@ function gate(row,events,visit,abilities){
 function storyEvents(route,run,routes,history,now){
  const rows=C.storySequenceEvidence(run,route.region,routes,history,null,null,now);
  const events=new Map(),refs=new Map([...reference.objectives,...reference.storyReviewCandidates].map(x=>[x.id,x]));
+ // Restrict once by the same run and time window; preserve malformed-but-
+ // comparable timestamps and duplicate records for the original fail-closed
+ // per-objective checks. Never retain this index across calls or edits.
+ const historyByArea=new Map();
+ if(rows.some(row=>refs.has(row.id)))history.forEach(h=>{
+  if(h.runId!==run.id||!(h.at>=run.startedAt&&h.at<=now))return;
+  const items=historyByArea.get(h.areaId)||[];items.push(h);historyByArea.set(h.areaId,items);
+ });
  for(const row of rows){
   const ref=refs.get(row.id);
   if(!ref)continue;
   const keys=ref.targets.length?ref.targets.map(t=>JSON.stringify([row.areaId,...t])):
    [JSON.stringify([row.areaId,row.kind==='review'?'guide-action':'story',row.id])];
-  const hits=history.filter(h=>h.runId===run.id&&h.areaId===row.areaId&&keys.includes(h.objective)&&h.at>=run.startedAt&&h.at<=now);
+  const hits=(historyByArea.get(row.areaId)||[]).filter(h=>keys.includes(h.objective));
   const valid=hits.length===keys.length&&keys.every(k=>hits.filter(h=>h.objective===k&&Number.isSafeInteger(h.at)).length===1);
   events.set(row.id,{state:row.evidenceState,seen:hits.length>0,at:valid?Math.max(...hits.map(h=>h.at)):null,keys});
  }
