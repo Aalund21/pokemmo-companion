@@ -740,6 +740,32 @@ async function simpleGameWorkflow(page,origin){
  assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits.filter(x=>x.stageId==='after-dreamyard').length),1);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.some(x=>x.objective===JSON.stringify(['unova:striaton-city','items','fennel-cgear']))),false);
  // Optional item pickups remain unmarked; the selected handoff must still map the confirmed visit.
+ // Exercise the actual Guide paging with two strictly synthetic reviewed-leg
+ // render results. A local SVG cannot be retained when the objective changes.
+ const localGuideFrame=main.locator('.guide-map-frame');
+ await page.evaluate(()=>{
+  window.testOriginalGuideLeg=window.v5GuideReviewedLeg;
+  window.v5GuideReviewedLeg=(r,t,...rest)=>{
+   if(r.id!=='unova:striaton-city')return window.testOriginalGuideLeg(r,t,...rest);
+   const exit=typeof t==='object'&&t?.exit==='unova:route-3',kind=exit?'exit':'objective';
+   return {note:'Synthetic reviewed '+kind,markup:'<svg data-test-local-guide-leg="'+kind+'" role="img" viewBox="0 0 40 40"><polyline points="'+(exit?'2,2 5,5':'2,2 9,9')+'"/></svg>'};
+  };
+  rerender();
+ });
+ await localGuideFrame.locator('[data-test-local-guide-leg="objective"]').waitFor();
+ const oldLocalSvg=await localGuideFrame.locator('svg').elementHandle();
+ const earlier=steps.getByRole('button',{name:'Previous',exact:true});
+ if(await earlier.isEnabled()){
+  await earlier.click();
+  assert.equal(await oldLocalSvg.evaluate(el=>el.isConnected&&el===document.querySelector('.guide-map-frame svg')),true,'unchanged private leg remains mounted during ordinary paging');
+ }
+ const privateGuideBefore=await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().drafts.storyEvidenceV5]));
+ await findPage(()=>nextArea('Route 3').isVisible());
+ assert.equal(await localGuideFrame.locator('[data-test-local-guide-leg="exit"]').count(),1,'paging to the reviewed exit must replace the stale private objective path');
+ assert.match(await status.innerText(),/Synthetic reviewed exit/);
+ assert.equal(await page.evaluate(()=>JSON.parse(document.querySelector('.guide-play').dataset.guideReportContext).step),'Go to Route 3');
+ assert.equal(await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().drafts.storyEvidenceV5])),privateGuideBefore);
+ await page.evaluate(()=>{window.v5GuideReviewedLeg=window.testOriginalGuideLeg;delete window.testOriginalGuideLeg;rerender()});
  await findPage(()=>nextArea('Route 3').isVisible());
  const departureMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
  assert.equal(departureMap.get('departureGoal'),JSON.stringify(['unova:striaton-city','items','fennel-cgear']));
