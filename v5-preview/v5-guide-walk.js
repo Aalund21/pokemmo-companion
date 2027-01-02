@@ -85,6 +85,7 @@ function storyEvents(route,run,routes,history,now){
 function passages(maps,links,review,allowed,route,exit,routes){
  const by=new Map(maps.map(m=>[m.id,m])),out=[],reserved=new Set(review.passages.map(p=>tile(p.from)));
  const source=m=>m&&belongs(m,route);
+ const crossing=exit?R.directedPortalCoverage(routes,maps,links,T,route.id,exit.id):null;
  // Unscoped atlas connections are intentionally insufficient. Respect recorded
  // direction and revalidate both endpoint revisions and the original evidence.
  for(const l of links){
@@ -97,7 +98,7 @@ function passages(maps,links,review,allowed,route,exit,routes){
   if(!source(a)||!b||!exactPortal(a,p.from)||!exactPortal(b,p.to)||!allowed(p))continue;
   if(p.type==='Exit'){
    if(!exit||exit.id!==p.destination||!belongs(b,exit)||source(b)||!['Exit','Portal'].includes(p.from.kind)||!['Entrance','Portal'].includes(p.to.kind))continue;
-   const edges=R.connections(routes).edges.filter(e=>e.from===route.id&&e.to===exit.id);
+   const {edges}=crossing;
    if(edges.length!==1)continue;
    // Only the existing player-confirmed north handoff has an unknown
    // legacy field list. It still needs a separately reviewed tile pair,
@@ -118,7 +119,7 @@ function passages(maps,links,review,allowed,route,exit,routes){
   out.push({from:p.from,to:p.to,requires:p.requires,guideType:p.type});
  }
  if(exit){
-  const matches=R.portalCoverage(routes,maps,links,T).rows.filter(x=>x.from===route.id&&x.to===exit.id);
+  const matches=crossing.rows;
   if(matches.length===1&&matches[0].confirmed===1)for(const m of matches[0].matches){
    if(!m.reviewed||!m.requirementsMet||m.routeReference?.key!==matches[0].key||!text(m.routeReference?.note))continue;
    const l=links[m.index];

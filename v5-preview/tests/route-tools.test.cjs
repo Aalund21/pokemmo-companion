@@ -1199,3 +1199,28 @@ test('all 24 reviewed Johto Apricorn trees are repeatable, not permanent complet
  assert.equal(marked.repeatableCollected,1);assert.equal(marked.itemObjectivesDone,0);
  const item=harvests.find(r=>r.name==='Route 35').items[0];assert.equal(A.requirementStatus(item,[]).status,'Listed field access missing');assert.equal(A.requirementStatus(item,['Surf']).status,'Listed field access met');
 });
+
+test('directed portal coverage equals exact full audit slice and never caches route, map or evidence changes',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-tile-path.js'),r=(id,connections)=>({id,region:'Unova',name:id,connections});
+ const routes=[r('A',[{name:'B',direction:'east',requires:['Cut']},{name:'C',referenceOnly:true,referenceTargetId:'C'}]),r('B',[{name:'A',direction:'west',requires:[]}]),r('C',[])];
+ const map=(id,title,kind)=>({id,title,region:'Unova',tileGrid:{cols:1,rows:1,cells:['walk'],start:null,end:null,portals:[{col:0,row:0,kind,label:'door'}],revision:'1'}});
+ const a=map('a','A','Exit'),b=map('b','B','Entrance'),maps=[a,b],link={from:T.portalRef(a,a.tileGrid.portals[0]),to:T.portalRef(b,b.tileGrid.portals[0]),requires:['Cut']};
+ const key=A.portalCoverage(routes,maps,[link],T).rows[0].key,confirmed=A.confirmPortalReference(routes,maps,[link],T,key,A.portalPairKey(link),'Synthetic directed evidence',true);
+ const variants=[
+  [routes,maps,[confirmed]],[routes,maps,[confirmed,confirmed]],[routes,maps,[{...confirmed,requires:[]}]],
+  [routes,[a,{...b,tileGrid:{...b.tileGrid,revision:'2'}}],[confirmed]],
+  [routes,[a,b,map('b2','B','Entrance')],[confirmed]],
+  [routes,maps,[{...confirmed,kind:'Fly'}]],
+  [[{...routes[0],connections:[{name:'B',direction:'east',requires:null}]},...routes.slice(1)],maps,[confirmed]],
+  [[{...routes[0],connections:[...routes[0].connections,routes[0].connections[0]]},...routes.slice(1)],maps,[confirmed]],
+  [[{...routes[0],connections:[{name:'B',direction:'north',requires:['Cut']}]},...routes.slice(1)],maps,[confirmed]],
+  [[...routes,r('B',[])],maps,[confirmed]]
+ ];
+ for(const [rs,ms,ls] of variants)for(const [from,to] of [['A','B'],['B','A'],['A','C'],['A',null],['C','A']]){
+  const exact=e=>e.from===from&&e.to===to;
+  assert.deepEqual(A.directedPortalCoverage(rs,ms,ls,T,from,to),{edges:A.connections(rs).edges.filter(exact),rows:A.portalCoverage(rs,ms,ls,T).rows.filter(exact)});
+ }
+ assert.equal(A.directedPortalCoverage(routes,maps,[confirmed],T,'A','B').rows[0].confirmed,1);
+ routes[0].connections[0].direction='north';assert.equal(A.directedPortalCoverage(routes,maps,[confirmed],T,'A','B').rows[0].confirmed,0);
+ routes[0].connections[0].direction='east';assert.equal(A.directedPortalCoverage(routes,maps,[confirmed],T,'A','B').rows[0].confirmed,1);
+});
