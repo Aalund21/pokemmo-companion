@@ -130,7 +130,7 @@ function wikiSourceItemRoomDescriptor(ref,goal){
  const s=wikiSourceItemRoomTarget(ref.routeId,goal[1],goal[2]);
  if(!s||ref.region!==s.region||ref.area!==s.area||ref.requestedArea!==undefined&&ref.requestedArea!==s.area||(ref.source?.revision||ref.source?.url)!==s.source)return null;
  const i=s.item,rows=((i.kind==='gift'?ref.gifts:i.kind==='reward'?ref.rewards:ref.collectibles)||[]).filter(x=>x.id===i.id),r=rows[0];
- if(rows.length!==1||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable||r.availabilityDisputed||r.repeat||r.choiceGroup||!['name','kind','location','floor','quantity','requirementsUnknown','note','source'].every(k=>(r[k]??null)===i[k])||JSON.stringify(r.requires??null)!==JSON.stringify(i.requires)||[...(i.kind==='gift'?[]:ref.gifts||[]),...(i.kind==='reward'?[]:ref.rewards||[]),...(['gift','reward'].includes(i.kind)?ref.collectibles||[]:[]),...(ref.npcs||[]),...(ref.trainers||[])].some(x=>x.id===i.id))return null;
+ if(rows.length!==1||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable||r.availabilityDisputed||(s.dynamicContext===true?(!s.contextOnly||!i.repeat||r.repeat!==i.repeat):!!r.repeat)||r.choiceGroup||!['name','kind','location','floor','quantity','requirementsUnknown','note','source'].every(k=>(r[k]??null)===i[k])||JSON.stringify(r.requires??null)!==JSON.stringify(i.requires)||[...(i.kind==='gift'?[]:ref.gifts||[]),...(i.kind==='reward'?[]:ref.rewards||[]),...(['gift','reward'].includes(i.kind)?ref.collectibles||[]:[]),...(ref.npcs||[]),...(ref.trainers||[])].some(x=>x.id===i.id))return null;
  return wikiRoomSpec(s,'wikiSourceItemRoomOnly');
 }
 function wikiSourceNpcRoomDescriptor(ref,goal){

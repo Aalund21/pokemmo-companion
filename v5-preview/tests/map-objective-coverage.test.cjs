@@ -11,16 +11,16 @@ test('map coverage distinguishes original target references, room/group context,
   assert.equal(counts.referenceUnavailable,0,category);
   for(const field of Object.keys(counts))assert.equal(counts[field],Object.values(r.regions).reduce((sum,c)=>sum+c[category][field],0),category+' '+field);
  }
- assert.deepEqual(r.totals.item,{listed:1085,excluded:9,sourceOnly:20,roomOrGroup:47,nativeReference:1009,wikiMapTarget:1056,wikiOnly:4,referenceUnavailable:0});
+ assert.deepEqual(r.totals.item,{listed:1085,excluded:9,sourceOnly:13,roomOrGroup:54,nativeReference:1009,wikiMapTarget:1063,wikiOnly:11,referenceUnavailable:0});
  assert.deepEqual(r.totals.hidden,{listed:750,excluded:9,sourceOnly:5,roomOrGroup:21,nativeReference:715,wikiMapTarget:736,wikiOnly:6,referenceUnavailable:0});
- assert.deepEqual(r.totals.reward,{listed:28,excluded:0,sourceOnly:4,roomOrGroup:23,nativeReference:1,wikiMapTarget:24,wikiOnly:18,referenceUnavailable:0});
- assert.deepEqual(r.totals.gift,{listed:467,excluded:15,sourceOnly:11,roomOrGroup:54,nativeReference:387,wikiMapTarget:441,wikiOnly:14,referenceUnavailable:0});
+ assert.deepEqual(r.totals.reward,{listed:28,excluded:0,sourceOnly:1,roomOrGroup:26,nativeReference:1,wikiMapTarget:27,wikiOnly:21,referenceUnavailable:0});
+ assert.deepEqual(r.totals.gift,{listed:467,excluded:15,sourceOnly:9,roomOrGroup:56,nativeReference:387,wikiMapTarget:443,wikiOnly:16,referenceUnavailable:0});
  assert.deepEqual(r.totals.trainer,{listed:1969,excluded:0,sourceOnly:27,roomOrGroup:289,nativeReference:1653,wikiMapTarget:1942,wikiOnly:235,referenceUnavailable:0});
  assert.deepEqual(r.totals.npc,{listed:191,excluded:0,sourceOnly:2,roomOrGroup:35,nativeReference:154,wikiMapTarget:184,wikiOnly:26,referenceUnavailable:0});
  assert.equal(r.totals['derived-npc'].nativeReference,3);assert.equal(r.totals['derived-npc'].wikiMapTarget,0);
- assert.deepEqual(r.derivedRewardMapAccess,{rolesWithLink:309,rolesWithMapTarget:304,rewardLinks:351,rewardMapTargets:344});
- assert.deepEqual(r.explicitRewardMapAccess,{rolesWithLink:89,rolesWithMapTarget:87,rewardLinks:114,rewardMapTargets:112});
- assert.deepEqual(r.trainerRewardMapAccess,{rolesWithLink:44,rolesWithMapTarget:43,rewardLinks:49,rewardMapTargets:48});
+ assert.deepEqual(r.derivedRewardMapAccess,{rolesWithLink:309,rolesWithMapTarget:306,rewardLinks:351,rewardMapTargets:348});
+ assert.deepEqual(r.explicitRewardMapAccess,{rolesWithLink:89,rolesWithMapTarget:88,rewardLinks:114,rewardMapTargets:113});
+ assert.deepEqual(r.trainerRewardMapAccess,{rolesWithLink:44,rolesWithMapTarget:44,rewardLinks:49,rewardMapTargets:49});
  for(const id of ['revive','great-guidance','dusk','rare','carbos'])assert.ok(!r.pending.some(x=>x.areaId==='unova:mistralton-cave'&&x.id===id),'reviewed Guidance Chamber alias '+id);
  assert.ok(!r.pending.some(x=>x.areaId==='kanto:route-25'&&x.id==='ss-ticket'));
  assert.equal(r.pending.length,Object.values(r.totals).reduce((sum,x)=>sum+x.excluded+x.sourceOnly,0));

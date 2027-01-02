@@ -703,8 +703,9 @@ function exactUnovaReferenceViewIndex(spec,views,label,anchors=[]){
 }
 function wikiSeasonalRoomIndex(d,views,version,season){
  const r=guideRoomMatch(d);
- if(version!=='v122'||!r?.wikiSourceTrainerRoomOnly||r.region!=='Unova'||r.seasonal!==true||!['Spring','Summer','Autumn','Winter'].includes(season)||!Array.isArray(views))return null;
- const hits=wikiSourceTrainerRooms.filter(s=>s.routeId===r.routeId&&s.room===r.id&&s.seasonalViews),s=hits[0];
+ if(version!=='v122'||!r||r.region!=='Unova'||r.seasonal!==true||!['Spring','Summer','Autumn','Winter'].includes(season)||!Array.isArray(views))return null;
+ const rooms=r.wikiSourceTrainerRoomOnly?wikiSourceTrainerRooms:r.wikiSourceItemRoomOnly?wikiSourceItemRooms.filter(s=>s.dynamicContext===true):[];
+ const hits=rooms.filter(s=>s.routeId===r.routeId&&s.room===r.id&&s.seasonalViews),s=hits[0];
  if(hits.length!==1||String(s.view.zone)!==r.section)return null;
  const spec=season==='Winter'?s.seasonalViews.winter:s.view;
  return spec?exactUnovaReferenceViewIndex(spec,views,s.label):null;

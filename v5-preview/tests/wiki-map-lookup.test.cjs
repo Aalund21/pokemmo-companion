@@ -469,7 +469,7 @@ test('derived NPC clues can directly open the same canonical reward map, never a
    const mapArea=new URL(href,'https://fixture.invalid').searchParams.get('area');assert.equal(Q.wikiMapRecord(r,goal,r.region,r.name)?.name,i.name);if(Q.wikiMapDescriptor(index(mapArea,r.region),goal,r.region,mapArea))targets++;
   }
  }
- assert.equal(links,351);assert.equal(targets,344);
+ assert.equal(links,351);assert.equal(targets,348);
  const r=routes.find(r=>r.id==='kanto:route-25'),n=A.npcInteractionCards(r).find(n=>n.id==='interaction-derived:kanto:route-25:bill'),i=n.linked[0];
  assert.ok(B.npcLinkedRewardMapHref(routes,r,n,i,'https:'));assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,derived:false},i,'https:'),null);
  assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,linked:[i,i]},i,'https:'),null);
@@ -607,7 +607,7 @@ test('source-listed NPCs directly link only their exact canonical rewards withou
    const ref=index(p.get('area'),r.region);if(Q.wikiMapDescriptor(ref,i.key,r.region,p.get('area')))targets++;
   }
  }
- assert.equal(links,114);assert.equal(targets,112);
+ assert.equal(links,114);assert.equal(targets,113);
  const r=routes.find(x=>x.id==='hoenn:rustboro-city'),n=A.npcInteractionCards(r).find(x=>x.name==='Mr. Stone'),i=n.linked.find(x=>x.id==='stone-letter');
  assert.ok(B.npcLinkedRewardMapHref(routes,r,n,i,'https:'));
  assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,source:'https://invalid.example'},i,'https:'),null);
@@ -624,7 +624,7 @@ test('listed trainer prerequisites link to the canonical reward map without mark
   const p=new URL(href,'https://fixture.invalid').searchParams;assert.equal(p.get('goal'),q.key);
   if(Q.wikiMapDescriptor(index(p.get('area'),r.region),q.key,r.region,p.get('area')))targets++;
  }
- assert.equal(links,49);assert.equal(targets,48);
+ assert.equal(links,49);assert.equal(targets,49);
  const r=routes.find(x=>x.id==='hoenn:route-119'),t=r.trainers.find(x=>x.id==='npc:hoenn:route-119:rival-brendan-may'),q=B.compactTrainerRewards(routes,r,t,A)[0];
  assert.ok(B.trainerRewardMapHref(routes,r,t,q,A,'https:'));assert.equal(B.trainerRewardMapHref(routes,r,t,{...q,source:'https://invalid.example'},A,'https:'),null);
  assert.equal(B.trainerRewardMapHref(routes,r,t,{...q,key:JSON.stringify([r.id,'items','not-an-item'])},A,'https:'),null);
@@ -677,7 +677,7 @@ test('approved factual winter map and the reciprocal laboratory doorway match th
 });
 
 test('twenty-eight named original building and town contexts support source-only service or reward context without promising an actor or pickup',()=>{
- const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,28);
+ const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,32);
  for(const s of specs){const ref=index(s.area,s.region),t=s.item||s.npc,kind=s.item?'items':'npcs',goal=JSON.stringify([s.routeId,kind,t.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);
   assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.ok(Q.guideRoomMatch(d));assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
   const stale=structuredClone(ref),rows=s.item?(t.kind==='gift'?stale.gifts:t.kind==='reward'?stale.rewards:stale.collectibles):stale.npcs;rows.find(x=>x.id===t.id).location='Unverified other building';assert.equal(Q.wikiMapDescriptor(stale,goal,s.region,s.area),null);assert.equal(Q.guideObjectiveDescriptor(stale,goal),null);
@@ -766,7 +766,7 @@ test('eleven original complete Sinnoh trainer building entry floors have exact s
 });
 
 test('outer Pinwheel and Route 10 source clues and the B4F Lift Key have original context only; no reward or battle mark',()=>{
- const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn');assert.equal(spec.length,11);
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn'&&!s.dynamicContext);assert.equal(spec.length,11);
  for(const s of spec){
   const ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
   if(s.view){const v={...s.view,kind:'native',label:s.label,markers:s.view.anchors};assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);}
@@ -783,14 +783,14 @@ test('approved original Pinwheel, Route 10 and Rocket Hideout B4F map contexts r
 });
 
 test('source-listed Hoenn dive rewards and low-tide Shoal Salt have original context only, not a pickup pin',()=>{
- const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region==='Hoenn');
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region==='Hoenn'&&!s.dynamicContext);
  assert.deepEqual(spec.map(s=>s.section),['0_50','0_51','24_46']);
  for(const s of spec){const r=index(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(r,key,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);assert.equal(Q.guideObjectiveDescriptor(r,key),null);}
 });
 test('official original Emerald map headers and authorized factual directory verify both underwater routes and low tide entrance',{skip:!process.env.HOENN_DIVE_SHOAL_HEADER_METADATA||!process.env.HOENN_OPENING_METADATA},()=>{
  const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),headers=JSON.parse(fs.readFileSync(process.env.HOENN_DIVE_SHOAL_HEADER_METADATA,'utf8')),dir=JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE;
  for(const h of headers.filter(h=>h.name.startsWith('Underwater_Route'))){const route=h.name.split('Route')[1];assert.equal(V.resolvePlace(dir.names,{name:'Underwater '+route},'test','Hoenn',dir.groups),h.section);}
- for(const s of D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region==='Hoenn')){
+ for(const s of D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region==='Hoenn'&&!s.dynamicContext)){
   assert.deepEqual(headers.find(h=>h.section===s.section),{section:s.section,name:s.headerName,source:s.headerSource});const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'items',s.item.id]),s.region,s.area),room=dir.sections[s.section];
   assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
   if(s.entrySection){assert.deepEqual(room.markers.filter(m=>m.type==='warp'&&m.target===s.entrySection).map(m=>m.key),s.entryWarps);assert.ok(s.entryWarps.length);}
@@ -992,4 +992,36 @@ test('Desert Resort exterior and Relic Castle reciprocal entrance match approved
  const [outside,inside]=JSON.parse(fs.readFileSync(process.env.UNOVA_DESERT_RELIC_METADATA,'utf8')),s=require('../v5-map-wiki-reference-data.js').wikiSourceItemRooms.find(x=>x.item.id==='ragecandybar');
  assert.equal(outside.section,158);assert.equal(inside.section,160);assert.equal(outside.partial,false);assert.deepEqual(outside.cells,s.view.cells);
  const a=s.view.anchors[0],link=outside.links[Number(a.key.split(':')[1])],back=inside.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],inside.section);assert.equal(back[4],outside.section);assert.deepEqual(back.slice(5,7),link.slice(0,2));assert.deepEqual(link.slice(5,7),back.slice(0,2));
+});
+
+test('reviewed dynamic item contexts preserve exact repeat semantics and never mark a reward or Guide objective',()=>{
+ const S=require('../v5-map-wiki-reference-data.js').wikiSourceItemRooms.filter(s=>s.dynamicContext);assert.equal(S.length,12);
+ for(const s of S){
+  const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),kind=s.item.kind==='gift'?'gifts':s.item.kind==='reward'?'rewards':'collectibles';
+  assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.ok(Q.guideRoomMatch(d));
+  assert.equal(Q.guideObjectiveMarker(d,s.section,[{key:'o0',type:'object'}]),null);
+  for(const repeat of [null,'Unknown',s.item.repeat+' changed']){const stale=structuredClone(ref);stale[kind].find(x=>x.id===s.item.id).repeat=repeat;assert.equal(Q.wikiMapDescriptor(stale,key,s.region,s.area),null);}
+  const stale=structuredClone(ref);stale[kind].push(stale[kind].find(x=>x.id===s.item.id));assert.equal(Q.wikiMapDescriptor(stale,key,s.region,s.area),null);
+  if(s.view){const v=x=>({...x,kind:'native',label:s.label,markers:x.anchors}),standard=v(s.view);
+   if(s.seasonalViews){const winter=v(s.seasonalViews.winter);assert.equal(Q.unovaGuideRoomIndex(d,[standard,winter],'v122'),null);
+    assert.equal(Q.wikiSeasonalRoomIndex(d,[winter,standard],'v122','Spring'),1);assert.equal(Q.wikiSeasonalRoomIndex(d,[winter,standard],'v122','Winter'),0);
+    assert.equal(Q.wikiSeasonalRoomIndex(d,[standard],'v122','Winter'),null);assert.equal(Q.wikiSeasonalRoomIndex(d,[winter,{...standard,markers:[]}],'v122','Summer'),null);assert.equal(Q.wikiSeasonalRoomIndex(d,[winter,winter,standard],'v122','Winter'),null);
+    assert.equal(Q.guideObjectiveMarker(d,winter.zone,winter.markers),null);
+   }else assert.equal(Q.unovaGuideRoomIndex(d,[standard],'v122'),0);
+  }
+ }
+});
+test('repeatable Route 221 house and Lilycove motel references match complete original entrances',{skip:!process.env.SINNOH_SOURCE_METADATA||!process.env.HOENN_OPENING_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),dirs={CPUE:JSON.parse(fs.readFileSync(process.env.SINNOH_SOURCE_METADATA,'utf8')).regions.CPUE,BPEE:JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE};
+ for(const s of D.wikiSourceItemRooms.filter(s=>s.dynamicContext&&s.code)){
+  const dir=dirs[s.code],room=dir.sections[s.section],entry=dir.sections[s.entrySection],ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'items',s.item.id]),s.region,s.area);
+  assert.equal(room.complete_terrain,true);assert.equal(entry.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.deepEqual(room.markers.filter(m=>m.type==='warp'&&String(m.target)===s.entrySection).map(m=>m.key),s.entryWarps);
+  assert.ok(entry.markers.some(m=>m.type==='warp'&&String(m.target)===s.section));assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
+ }
+});
+test('both original Driftveil Drawbridge seasonal layouts preserve exact cells and reciprocal portals',{skip:!process.env.UNOVA_DYNAMIC_BRIDGE_METADATA},()=>{
+ const rows=JSON.parse(fs.readFileSync(process.env.UNOVA_DYNAMIC_BRIDGE_METADATA,'utf8')),zone=n=>rows.find(x=>x.section===n),S=require('../v5-map-wiki-reference-data.js').wikiSourceItemRooms.filter(s=>s.dynamicContext&&s.seasonalViews);assert.equal(S.length,7);
+ for(const s of S)for(const v of [s.view,s.seasonalViews.winter]){const o=zone(v.zone);assert.equal(o.partial,false);assert.deepEqual(o.cells,v.cells);
+  for(const a of v.anchors){const link=o.links[Number(a.key.split(':')[1])],dest=zone(link[4]),back=dest.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],a.destination.zone);assert.equal(back[4],v.zone);assert.ok(back[5]>=link[0]&&back[5]<link[0]+link[2]&&back[6]>=link[1]&&back[6]<link[1]+link[3]);assert.ok(link[5]>=back[0]&&link[5]<back[0]+back[2]&&link[6]>=back[1]&&link[6]<back[1]+back[3]);}
+ }
 });
