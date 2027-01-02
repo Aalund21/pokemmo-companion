@@ -135,7 +135,7 @@ for(const s of [...sourceItemRooms.filter(s=>s.contextOnly),...sourceTrainerRoom
  if(!existing){const markers=v.anchors.map(m=>({...m,x:.2,y:.3}));if(nativeArea==='Shopping Mall'){
   const r=L.records.find(x=>x.key==='350:actor:7');Object.assign(markers[0],{...L.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor}),sprite:r.sprite,sw:16,sh:16});
  }
- const row={...v,label:s.label,kind:'native',cells:v.cells.map((c,i)=>({...c,id:i})),markers};if(a)a.views.push(row);else unova.areas.push({name:nativeArea,views:[row]});}
+ const row={...v,label:s.label,kind:'native',cells:v.cells.map((c,i)=>({...c,id:i})),markers};if(a)a.views.push(row);else unova.areas.push({name:nativeArea,views:[row]});} else if(s.contextOnly)for(const anchor of v.anchors){if(!existing.markers.some(m=>m.key===anchor.key))existing.markers.push({...anchor,x:.2,y:.3});}
 }
 const mallWorkerRecord=L.records.find(x=>x.key==='350:actor:7'),mallWorker={key:mallWorkerRecord.key,type:'actor',script:mallWorkerRecord.script,x:.2,y:.3,sprite:mallWorkerRecord.sprite,sw:16,sh:16,...L.markerAnnotation(mallWorkerRecord.area,mallWorkerRecord.key,mallWorkerRecord.type,{kind:mallWorkerRecord.type,script:mallWorkerRecord.script,sprite:mallWorkerRecord.sprite,anchor:mallWorkerRecord.anchor})};
 const mallTrainerActors=[3098,3108,3097,3107].map((script,i)=>({key:'350:actor:'+(20+i),type:'actor',script,x:.25+i*.1,y:.5,sprite:7,sw:16,sh:16}));
