@@ -192,3 +192,33 @@ test('reviewed Guide gate chains require both reciprocal three-tile door pairs',
   c=>{c.areas=c.areas.filter(a=>a.name!=='Route 2')}
  ]){const c=make();mutate(c);assert.equal(gate(c,from,to),null);}
 });
+
+test('repeated source map bodies remain byte-identical, region/alias scoped and private',async t=>{
+ const url=await start(t,{password}),headers={Authorization:auth};
+ const query=(region,area)=>'/api/map-npc-references?'+new URLSearchParams({region,area});
+ const legacy='/api/unova-map/v122/npc-references?area=Shopping+Mall',items='/api/unova-map/collectibles?area=Shopping+Mall';
+ const paths=[query('Kanto','Route 3'),query('Unova','Route 3'),query('Unova','Shopping Mall'),query('Unova','Shopping Mall Nine'),legacy,items];
+ const bodies=await Promise.all(paths.map(async p=>{
+  const r=await fetch(url+p,{headers});assert.equal(r.status,200,p);assert.equal(r.headers.get('cache-control'),'private, no-store');assert.equal(r.headers.get('vary'),'Authorization');
+  const body=await r.text();assert.equal(Number(r.headers.get('content-length')),Buffer.byteLength(body));return body;
+ }));
+ assert.equal(JSON.parse(bodies[0]).region,'Kanto');assert.equal(JSON.parse(bodies[1]).region,'Unova');
+ assert.equal(JSON.parse(bodies[2]).requestedArea,'Shopping Mall');assert.equal(JSON.parse(bodies[3]).requestedArea,'Shopping Mall Nine');
+ assert.equal(bodies[2],bodies[4]);assert.ok(Array.isArray(JSON.parse(bodies[5]).items));assert.notEqual(bodies[5],bodies[4]);
+ for(const [i,p] of paths.entries()){
+  const warm=await fetch(url+p,{headers});assert.equal(warm.status,200);assert.equal(await warm.text(),bodies[i]);
+  const head=await fetch(url+p,{headers,method:'HEAD'});assert.equal(head.status,200);assert.equal(Number(head.headers.get('content-length')),Buffer.byteLength(bodies[i]));assert.equal(await head.text(),'');
+  assert.equal((await fetch(url+p)).status,401);
+ }
+ for(let i=0;i<2;i++){
+  assert.equal((await fetch(url+query('Unova','nonexistent'),{headers})).status,404);
+  assert.equal((await fetch(url+query('Unova 2','Route 3'),{headers})).status,400);
+ }
+ // The same warm reference still consumes the original byte quota each GET;
+ // HEAD remains free, and no unapproved region is exposed by a cache key.
+ const bytes=Buffer.byteLength(bodies[0]),quotaUrl=await start(t,{password,limits:{unauthorizedPerMinute:10,requestsPerMinute:100,bytesPerHour:2*bytes}});
+ assert.equal(await(await fetch(quotaUrl+paths[0],{headers})).text(),bodies[0]);
+ const head=await fetch(quotaUrl+paths[0],{headers,method:'HEAD'});assert.equal(head.status,200);
+ assert.equal(await(await fetch(quotaUrl+paths[0],{headers})).text(),bodies[0]);
+ assert.equal((await fetch(quotaUrl+paths[0],{headers})).status,429);
+});
