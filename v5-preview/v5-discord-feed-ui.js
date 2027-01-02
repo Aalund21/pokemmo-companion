@@ -189,11 +189,14 @@ window.v5CalendarCommunityWindows=()=>{
  const now=Date.now(),newest=latest(),active=(snapshot?.reports||[]).filter(r=>
   ['alpha','swarm','pheno'].includes(r.kind)&&fresh(r.kind)&&Number.isFinite(r.observedAt)&&r.observedAt<=now&&Number.isFinite(r.expiresAt)&&r.expiresAt>now);
  const rows=active.map(r=>[r,true]);
- for(const [kind] of kinds){
-  const r=newest[kind];
-  // Only the latest in each category survives a stale or unknown window that is no longer in the feed.
-  if(r&&!active.some(x=>x.kind===kind&&x.id===r.id&&x.observedAt===r.observedAt))rows.push([r,isCurrent(r)&&r.expiresAt>now]);
- }
+ const append=r=>{
+  if(r&&!rows.some(([x])=>x.kind===r.kind&&x.id===r.id&&x.observedAt===r.observedAt))rows.push([r,isCurrent(r)&&r.expiresAt>now]);
+ };
+ // Public phenomena have no measured expiry. Keep the latest observation
+ // for each distinct type, not just the newest phenomenon as a category.
+ // Unknown windows remain points, never invented calendar durations.
+ for(const [kind] of kinds)append(newest[kind]);
+ for(const r of phenomena())append(r);
  const category={alpha:'Alpha',swarm:'Swarm',pheno:'Phenomenon',rotation:'Rotation'};
  return rows.map(([r,current])=>({name:r.title||r.species||(r.kind==='rotation'?'Reported rotations':r.area),kind:'sighting',at:r.observedAt,
   until:current?r.expiresAt:undefined,community:true,report:r,category:category[r.kind],current}));
@@ -225,7 +228,7 @@ async function refresh(manual=false){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-show-all],[data-discord-done],[data-discord-area],[data-discord-travel],[data-discord-hunt],[data-discord-local-preview]');if(!b)return;if(b.dataset.discordLocalPreview){const target=b.nextElementSibling;if(!target?.classList.contains('discord-local-map'))return;const opened=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!opened));b.textContent=opened?'Preview local map':'Hide local map';target.hidden=opened;if(opened){target.replaceChildren();return}if(displayedReports().some(r=>exactArea(r)?.id===b.dataset.discordLocalPreview))window.v5ShowLocalAreaImage?.(b.dataset.discordLocalPreview,target);return}if(b.hasAttribute('data-discord-show-all')){V().ui.discordShowAllV5=!V().ui.discordShowAllV5;save();rerender();document.querySelector('[data-discord-show-all]')?.focus({preventScroll:true});return}if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=displayedReports().find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();
  const control=document.querySelector('[data-discord-done="'+r.id+'"]'),history=control?.closest('[data-discord-history]');
  if(history)history.open=true;
- control?.focus({preventScroll:!history});return}if(b.dataset.discordHunt){const r=displayedReports().find(x=>x.id===b.dataset.discordHunt&&['alpha','swarm'].includes(x.kind));const a=r&&exactArea(r);if(a)window.v5OpenHuntingTask?.(r.species,a.id);return}if(b.dataset.discordTravel){const r=displayedReports().find(x=>x.id===b.dataset.discordTravel&&['alpha','swarm'].includes(x.kind));if(!r)return;window.V5FlyNavigation?.openSighting?.(r);return}if(b.dataset.discordArea&&displayedReports().some(r=>exactArea(r)?.id===b.dataset.discordArea)){const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:b.dataset.discordArea,returnMode:b.dataset.discordAreaMode==='compact'?'compact':'overview'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')}});
+ control?.focus({preventScroll:!history});return}if(b.dataset.discordHunt){const r=displayedReports().find(x=>x.id===b.dataset.discordHunt&&['alpha','swarm'].includes(x.kind));const a=r&&exactArea(r);if(a)window.v5OpenHuntingTask?.(r.species,a.id);return}if(b.dataset.discordTravel){const r=displayedReports().find(x=>x.id===b.dataset.discordTravel&&V5LatestWorldReports.sightingDestination(x,areas()));if(!r)return;window.V5FlyNavigation?.openSighting?.(r);return}if(b.dataset.discordArea&&displayedReports().some(r=>exactArea(r)?.id===b.dataset.discordArea)){const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:b.dataset.discordArea,returnMode:b.dataset.discordAreaMode==='compact'?'compact':'overview'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')}});
 const style=document.createElement('style');
 style.textContent=`
 .discord-feed-toolbar,.discord-card-labels,.discord-card-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}

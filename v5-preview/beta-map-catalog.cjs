@@ -61,14 +61,24 @@ function referenceWalks(d,v,portalKeys=new Set(),gatePairs=[],candidateEndpoints
  const endpoints=markers.map(m=>({m,starts:approaches(m)})),walks=[];
  for(let i=0;i<endpoints.length;i++){
   const {m,starts}=endpoints[i];if(!starts.length)continue;
+  const targets=endpoints.slice(i+1).filter(({m:target,starts:ends})=>!((m.type==='boundary'||target.type==='boundary')&&![m,target].some(o=>['item','hidden'].includes(o.referenceKind)&&typeof o.itemRefId==='string')||m.type==='warp'&&target.type==='warp'&&!gatePairs.some(pair=>pair.includes(m.key)&&pair.includes(target.key))||!ends.length||ends.some(k=>starts.includes(k))));
+  if(!targets.length)continue;
+  // A first BFS hit is the same earliest queue entry as the old per-target
+  // scan. Visit in identical order, and stop once every eligible target has
+  // a first hit. An unreachable target still exhausts the connected graph.
+  const pending=new Map(),hits=new Map();
+  for(const t of targets)for(const n of t.starts){let list=pending.get(n);if(!list)pending.set(n,list=[]);list.push(t);}
   const prev=new Map(starts.map(k=>[k,k])),queue=starts.slice();
-  for(let h=0;h<queue.length;h++)for(const n of graph.get(queue[h])||[])if(!prev.has(n)){prev.set(n,queue[h]);queue.push(n)}
-  for(const {m:target,starts:ends} of endpoints.slice(i+1)){
-   if((m.type==='boundary'||target.type==='boundary')&&![m,target].some(o=>['item','hidden'].includes(o.referenceKind)&&typeof o.itemRefId==='string')||m.type==='warp'&&target.type==='warp'&&!gatePairs.some(pair=>pair.includes(m.key)&&pair.includes(target.key))||!ends.length||ends.some(k=>starts.includes(k)))continue;
-   const end=queue.find(n=>ends.includes(n));if(end===undefined)continue;
+  for(let h=0;h<queue.length;h++){
+   const n=queue[h];for(const t of pending.get(n)||[])if(!hits.has(t))hits.set(t,n);
+   if(hits.size===targets.length)break;
+   for(const q of graph.get(n)||[])if(!prev.has(q)){prev.set(q,n);queue.push(q);}
+  }
+  for(const t of targets){
+   const end=hits.get(t);if(end===undefined)continue;
    const path=[];for(let n=end;;n=prev.get(n)){const p=points.get(n);path.push([p.x+.5,p.y+.5]);if(n===prev.get(n))break;if(path.length>512)break}
    if(path.length<2||path.length>512)continue;
-   walks.push({from:m.key,to:target.key,points:path.reverse()});
+   walks.push({from:m.key,to:t.m.key,points:path.reverse()});
   }
  }
  return walks;

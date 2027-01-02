@@ -75,12 +75,16 @@ function sightingMapUrl(area){
  return url?url+'&map=1&report=1':'';
 }
 function sightingDestination(report,routes){
- if(!['alpha','swarm'].includes(report?.kind))return null;
+ const pheno=report?.kind==='pheno';
+ // Phenomena have their own source type and only reviewed Unova area-level
+ // destinations. Never use an Alpha/Swarm alias or a provider map ID as a tile.
+ if(pheno?report.region!=='Unova'||!phenomenonTypes.includes(report.phenomenonType):!['alpha','swarm'].includes(report?.kind))return null;
  const area=exactArea(report,routes);
- if(!area||typeof area.id!=='string'||area.referenceOnly===true||!areaMapUrl(area))return null;
+ if(!area||typeof area.id!=='string'||!area.id||routes.filter(a=>a.id===area.id).length!==1||area.referenceOnly===true||!areaMapUrl(area))return null;
  const reportedArea=exactArea({...report,area:report.reportedArea},routes)===area?trim(report.reportedArea,120):trim(report.area,120);
  const alias=areaAlias({...report,area:reportedArea});
  return {id:area.id,region:area.region,area:area.name,reportedArea,...(alias?.[2]?{mapArea:alias[2]}:{}),kind:report.kind,species:trim(report.species,80),approach:trim(report.approach,180),hm:trim(report.hm,160),
+  ...(pheno?{phenomenonType:report.phenomenonType,...(report.publicReport===true?{publicReport:true,...(phenoMapId(report.phenoMapId)?{phenoMapId:report.phenoMapId}:{})}:{})}:{}),
   observedAt:Number.isSafeInteger(report.observedAt)?report.observedAt:null,
   expiresAt:Number.isSafeInteger(report.expiresAt)?report.expiresAt:null};
 }

@@ -99,3 +99,27 @@ test('qualified Oreburgh Gate report uses its own area map, without treating acc
  }
  a.equal(R.sightingMapUrl(null),'');
 });
+
+test('Unova phenomenon directions use a unique exact area and preserve only bounded report facts',()=>{
+ const routes=new Function(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8')+'\nreturn V5Routes')();
+ const cases=[['Dust','Drilbur','Wellspring Cave'],['Grass','Emolga','Lostlorn Forest'],['Shadow','Ducklett','Driftveil Drawbridge'],['Water','Audino','Route 1']];
+ for(const [phenomenonType,species,area] of cases){
+  const report={kind:'pheno',phenomenonType,species,region:'Unova',area,publicReport:true,phenoMapId:'Wu1Lc1l',observedAt:100,expiresAt:null,x:7,y:9,rawPayload:{private:true}};
+  const dest=R.sightingDestination(report,routes);
+  a.ok(dest,area);a.equal(dest.area,area);a.equal(dest.kind,'pheno');a.equal(dest.phenomenonType,phenomenonType);a.equal(dest.expiresAt,null);
+  a.equal(dest.x,undefined);a.equal(dest.rawPayload,undefined);a.equal(dest.mapArea,undefined);
+  a.equal(dest.phenoMapId,'Wu1Lc1l');a.deepEqual(R.sightingDestination(dest,routes),dest);
+  a.equal(R.areaMapUrl({region:dest.region,name:dest.area}),'./unova-local-review.html?'+new URLSearchParams({region:'Unova',area}));
+  a.equal(new URL(R.alphapediaLocationUrl(dest)).searchParams.get('type'),phenomenonType);
+  a.equal(R.sightingDestination({...report,region:'Kanto'},routes),null);
+  a.equal(R.sightingDestination({...report,phenomenonType:'Unknown'},routes),null);
+  a.equal(R.sightingDestination({...report,area:'(unknown)'},routes),null);
+  a.equal(R.sightingDestination({...report,area:area+' north'},routes),null);
+  a.equal(R.sightingDestination(report,[...routes,{id:dest.id,region:'Unova',name:'Conflicting ID'}]),null);
+  a.equal(R.sightingDestination(report,routes.map(r=>r.id===dest.id?{...r,referenceOnly:true}:r)),null);
+  const privateDest=R.sightingDestination({...report,publicReport:false},routes);
+  a.equal(privateDest.phenoMapId,undefined);a.equal(R.alphapediaLocationUrl(privateDest),'');
+  a.equal(R.sightingDestination({...report,phenoMapId:'https://invalid.example/'},routes).phenoMapId,undefined);
+ }
+ a.equal(R.sightingDestination({kind:'pheno',phenomenonType:'Dust',region:'Unova',area:'Guidance Chamber'},routes),null,'no Alpha/Swarm chamber alias for phenomena');
+});

@@ -3692,3 +3692,17 @@ test('Nine Johto historical phone/rematch item bonuses are not collection requir
   assert.equal(A.completion(route,'trainers',trainer,checks).done,false);assert.equal(checks[battle],undefined);assert.equal(JSON.stringify(checks),before);
  }
 });
+
+test('one mesh search preserves first-hit order across several reachable and unreachable targets',()=>{
+ const {referenceWalks}=require('../beta-map-catalog.cjs');
+ const marker=(key,x,y)=>({key,type:'actor',referenceCandidate:true,referenceKind:'item',itemRefId:key,nativeItemName:'Fixture',x:(x+.5)/32,y:(y+.5)/32});
+ const a=marker('a',0,1),b=marker('b',5,1),c=marker('c',3,4),d=marker('d',7,7),points={},edges=[];
+ for(let y=0;y<5;y++)for(let x=0;x<6;x++){const i=y*32+x;points[i]=0;if(x)edges.push([i-1,i]);if(y)edges.push([i-32,i]);}
+ points[230]=0;points[231]=0;edges.push([230,231]);
+ const mesh={interiorNavigation:{zones:{1:{cells:{'0_0':1}}},models:{1:{points,edges}}}},v={kind:'native',zone:1,w:1,h:1,origin:[0,0],cells:[{x:0,y:0,size:1}],markers:[a,b,c,d]};
+ const expected=[{from:'a',to:'b',points:[[1.5,1.5],[2.5,1.5],[3.5,1.5],[4.5,1.5]]},
+  {from:'a',to:'c',points:[[1.5,1.5],[2.5,1.5],[3.5,1.5],[3.5,2.5],[3.5,3.5]]},
+  {from:'b',to:'c',points:[[4.5,1.5],[3.5,1.5],[3.5,2.5],[3.5,3.5]]}];
+ assert.deepEqual(referenceWalks(mesh,v),expected);
+ assert.deepEqual(referenceWalks(mesh,{...v,markers:[a,b,c]}),expected,'early finish must keep the same tied approaches and pair ordering');
+});

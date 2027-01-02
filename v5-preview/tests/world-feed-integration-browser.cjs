@@ -57,6 +57,15 @@ async function run(page,origin){
  await phenomena.getByText('Drilbur',{exact:true}).waitFor();
  assert.match(await phenomena.innerText(),/Dust phenomenon.*Wellspring Cave.*Grass phenomenon.*Lostlorn Forest/s);
  assert.equal(await phenomena.locator('[data-countdown]').count(),0);
+ const dust=phenomena.locator('[data-discord-kind="pheno"]').filter({hasText:'Wellspring Cave'});
+ assert.equal(await dust.locator('[data-discord-native-map]').getAttribute('href'),'./unova-local-review.html?region=Unova&area=Wellspring+Cave');
+ assert.equal(await dust.locator('[data-discord-inline-map] iframe').getAttribute('src'),'./unova-local-review.html?region=Unova&area=Wellspring+Cave&map=1&report=1');
+ assert.equal(await dust.locator('[data-discord-travel]').count(),1);
+ assert.equal(await dust.locator('[data-discord-done]').count(),0);
+ const calPheno=await page.evaluate(()=>v5CalendarCommunityWindows().filter(r=>r.category==='Phenomenon').map(r=>({type:r.report.phenomenonType,area:r.report.area,until:r.until||null})));
+ assert.deepEqual(calPheno.sort((a,b)=>a.type.localeCompare(b.type)),[{type:'Dust',area:'Wellspring Cave',until:null},{type:'Grass',area:'Lostlorn Forest',until:null}]);
+
+
  const secondAlpha=page.locator('[data-discord-report="'+secondAlphaId+'"]');await secondAlpha.waitFor();
  const alphaOrder=()=>page.locator('[data-discord-report]').evaluateAll(xs=>xs.map(x=>x.dataset.discordReport)).then(ids=>ids.filter(id=>[alphaId,secondAlphaId].includes(id)));
  assert.deepEqual(await alphaOrder(),[alphaId,secondAlphaId]);
@@ -203,6 +212,16 @@ async function run(page,origin){
  assert.equal(await page.locator('form[data-fly-approach="plan"] [name="to"]').inputValue(),await page.evaluate(()=>V5PathGraph.key('Unova','Mistralton Cave')));
  assert.equal(await page.locator('[data-sighting-destination-map]').getAttribute('href'),'./unova-local-review.html?region=Unova&area=Guidance+Chamber');
  assert.match(await page.locator('[data-sighting-directions]').innerText(),/Final chamber access is unverified/);
+ await page.evaluate(()=>go('World','Sightings'));
+ await dust.locator('[data-discord-travel]').click();
+ assert.match(await page.locator('[data-sighting-directions]').innerText(),/Dust phenomenon · Drilbur · Wellspring Cave[\s\S]*Expiry unknown; check in game/);
+ assert.equal(await page.locator('[data-sighting-destination-map]').getAttribute('href'),'./unova-local-review.html?region=Unova&area=Wellspring+Cave');
+ const dustPlan=page.locator('form[data-fly-approach="plan"]');
+ await dustPlan.locator('[name="from"]').selectOption(await page.evaluate(()=>V5PathGraph.key('Unova','Route 3')));
+ await dustPlan.getByRole('button',{name:'Compare walking and Fly routes'}).click();
+ await page.getByRole('heading',{name:'Approaches to Wellspring Cave'}).waitFor();
+ assert.ok(await page.locator('[data-sighting-route-map]').count()>0);
+ assert.equal(await page.locator('[data-sighting-route-map]').first().getAttribute('href'),'./unova-local-review.html?region=Unova&area=Wellspring+Cave');
  // Like Alpha, a completed fresh Swarm stays visible below unfinished reports.
  await page.evaluate(()=>go('World','Sightings'));
  const swarmOrder=()=>page.locator('[data-discord-report]').evaluateAll(xs=>xs.map(x=>x.dataset.discordReport)).then(ids=>ids.filter(id=>[swarmId,secondSwarmId].includes(id)));
