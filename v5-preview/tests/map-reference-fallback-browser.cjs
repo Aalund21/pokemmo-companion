@@ -8,6 +8,8 @@ const root=path.join(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,f
   const u=new URL(req.url,'http://localhost'),name=u.pathname.slice(1);
   if(u.pathname==='/map-fixture'){res.setHeader('Content-Type','text/html');return res.end('<style>body{margin:0}iframe{width:100%;height:760px;border:0}</style><iframe src="unova-local-review.html?map=1&amp;region=Johto&amp;area=New+Bark+Town"></iframe>')}
   if(u.pathname==='/guide-fixture'){res.setHeader('Content-Type','text/html');return res.end('<iframe src="unova-local-review.html?guide=1&amp;region=Kanto&amp;area=Pallet+Town"></iframe>')}
+  if(u.pathname==='/guide-unova-fixture'){res.setHeader('Content-Type','text/html');return res.end('<iframe src="unova-local-review.html?guide=1&amp;region=Unova&amp;area=Nuvema+Town"></iframe>')}
+
   if(files.has(name)){res.setHeader('Content-Type',name.endsWith('.html')?'text/html':'text/javascript');return res.end(read(name))}
   res.writeHead(503,{'Content-Type':'application/json'});res.end('{}');
  });
@@ -126,9 +128,15 @@ const root=path.join(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,f
      a.ok(await embedded.evaluate(e=>e.ownerDocument.documentElement.scrollWidth<=e.ownerDocument.defaultView.innerWidth+1));
      await embedded.getByRole('button',{name:'Offline map options',exact:true}).click();
      a.equal(await embed.locator('#mapOptions').isVisible(),true);
-     await page.goto(base+'/guide-fixture');
-     await page.frameLocator('iframe').getByText(/Choose the verified four-region HTML preview/).waitFor();
-     a.equal(await page.frameLocator('iframe').locator('[data-reference-fallback]').count(),0);
+     for(const [fixture,region,area] of [['guide-fixture','Kanto','Pallet+Town'],['guide-unova-fixture','Unova','Nuvema+Town']]){
+      await page.goto(base+'/'+fixture);
+      const guide=page.frameLocator('iframe');
+      await guide.getByText('Area map unavailable. Open the full area map to retry.',{exact:true}).waitFor();
+      a.equal(await guide.locator('[data-reference-fallback],#worldMapStage,[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
+      a.equal(await guide.locator('#mapOptions').evaluate(el=>el.open),false);
+      a.equal(await guide.locator('#mapOptions').isVisible(),false);
+      a.equal(new URL(await guide.locator('#guideMapFallback').getAttribute('href')).search,'?region='+region+'&area='+area);
+     }
      await page.route('**/api/incremental-map/v1/current/BPRE',r=>r.fulfill({status:403,body:'denied'}));
      await page.goto(base+'/unova-local-review.html?region=Kanto');
      await page.getByText('Map access is limited. Please try again later.').waitFor();

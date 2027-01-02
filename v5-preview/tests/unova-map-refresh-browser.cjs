@@ -26,6 +26,7 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
   if(width===390)await page.addInitScript(()=>{delete AbortSignal.any;delete AbortSignal.timeout;delete AbortSignal.prototype.throwIfAborted});
   await page.route(base+'/**',async route=>{
    const u=new URL(route.request().url());requests.push(u.pathname+u.search);
+   if(u.pathname==='/embed-fixture')return route.fulfill({contentType:'text/html',body:'<!doctype html><iframe title="Map" style="width:100%;height:430px;border:0" src="/unova-local-review.html?region=Unova&amp;area=Synthetic%20Town&amp;'+(u.searchParams.get('mode')==='guide'?'guide=1':'map=1&amp;report=1')+'"></iframe>'});
    if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:read('unova-local-review.html')});
    if(['/v5-unova-map-refresh.js','/v5-native-map-landmark-data.js','/v5-map-wiki-reference-data.js','/v5-map-wiki-resolver.js','/v5-map-story-reference-data.js','/v5-map-crossing-reference-data.js','/v5-map-npc-card.js','/v5-map-request.js','/v5-guide-arrival-references.js','/v5-incremental-map-viewer.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:read(u.pathname.slice(1))});
    if(u.pathname==='/api/unova-map/current/catalog')return failCatalog?route.fulfill({status:503,body:'unavailable'}):route.fulfill({json:fixture()});
@@ -130,6 +131,26 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
   await door.click();await host.getByRole('heading',{name:'Synthetic Cave',exact:true}).waitFor();
   assert.equal(await select.inputValue(),'1','must open the unique exact section in the refreshed catalog');
   assert.equal(await select.locator('option:checked').innerText(),'Entrance');
+  // A background release must not substitute an unrelated region preview
+  // for a Guide objective or hide the only map in a sighting card.
+  for(const [mode,conflict] of [['guide','removed'],['report','duplicate']]){
+   release=a;removeFloor=false;duplicateFloor=false;connections=false;reorder=false;
+   await page.goto(base+'/embed-fixture?mode='+mode);
+   const embedded=page.frameLocator('iframe'),section=embedded.getByLabel('Map section');
+   await embedded.locator('#hostedAreaViewport').waitFor({state:'visible'});
+   await section.selectOption('1');
+   assert.equal(await section.locator('option:checked').innerText(),'Inside');
+   release=b;await page.clock.runFor(31000);
+   await embedded.locator('#hostedPlayerMap[data-map-release="'+b+'"]').waitFor();
+   assert.equal(await section.locator('option:checked').innerText(),'Inside','unchanged floor survives refresh');
+   release=c;removeFloor=conflict==='removed';duplicateFloor=conflict==='duplicate';
+   await page.clock.runFor(31000);
+   await Promise.race([embedded.getByText(/selected map section is no longer available/i).waitFor({state:'visible'}),embedded.locator('#hostedPlayerMap[data-map-release="'+c+'"]').waitFor({state:'attached'})]);
+   assert.equal(await embedded.locator('#worldMapStage').count(),0,'no unrelated regional overview in an area embed');
+   await embedded.getByText(/selected map section is no longer available/i).waitFor({state:'visible'});
+   assert.equal(await embedded.locator('#hostedAreaViewport').count(),0);
+   if(mode==='guide')await embedded.getByRole('link',{name:'Open full area map'}).waitFor({state:'visible'});
+  }
   assert.deepEqual(errors,[]);await page.close();console.log('Unova live release, compatible camera restoration, density reset, duplicate-floor rejection, reindexed doorway and oversized legacy fallback passed at '+width+'px');
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
