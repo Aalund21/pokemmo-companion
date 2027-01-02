@@ -495,6 +495,22 @@ function reviewedDragonspiralPartialDoor(catalog,key){
  for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length!==1)return null;
  return {area,v,m,i:area.views.indexOf(v),destination:dest[0]};
 }
+// Shared original native obstacle inventory for mesh construction and display.
+// Unknown blocking coordinates or aperture size cannot establish clear tiles.
+function nativeObstacleFootprints(markers){
+ if(!Array.isArray(markers))return null;
+ const result=[];
+ for(const m of markers){
+  if(!m||typeof m!=='object'||Array.isArray(m)||typeof m.type!=='string')return null;
+  if(!['actor','interactable','warp'].includes(m.type))continue;
+  const x=m.x*32-.5,y=m.y*32-.5;
+  if(!Number.isFinite(m.x)||!Number.isFinite(m.y)||!Number.isSafeInteger(x)||!Number.isSafeInteger(y))return null;
+  const footprint=m.type==='warp'&&m.footprint!==undefined?m.footprint:[1,1];
+  if(!Array.isArray(footprint)||footprint.length!==2||!footprint.every(n=>Number.isSafeInteger(n)&&n>=1&&n<=32))return null;
+  result.push([x,y,...footprint]);
+ }
+ return result;
+}
 function meshSegment(v,prior,goal,wideGymDoor=null){
  if(v?.kind!=='native'||!Number.isSafeInteger(v.w)||!Number.isSafeInteger(v.h)||v.w<1||v.h<1||!goal?.key||!prior?.key||goal.referenceMapOnly===true||prior.referenceMapOnly===true||prior.key===goal.key||!Array.isArray(v.referenceWalks))return null;
  const hits=v.referenceWalks.filter(r=>r?.from===prior.key&&r.to===goal.key||r?.from===goal.key&&r.to===prior.key);
@@ -507,16 +523,12 @@ function meshSegment(v,prior,goal,wideGymDoor=null){
  // A source walk may be cached against a different terrain/marker revision.
  // Check exact original coverage and occupied tiles for every corridor, not
  // only gate routes. This does not certify current PokeMMO collision data.
- if(!Array.isArray(v.cells)||!Array.isArray(v.markers))return null;
- if(!path.every(([x,y])=>v.cells.some(c=>c&&Number.isFinite(c.x)&&Number.isFinite(c.y)&&Number.isFinite(c.size)&&c.size>0&&x/32>=c.x&&y/32>=c.y&&x/32<c.x+c.size&&y/32<c.y+c.size)&&!v.markers.some(m=>{
-  if(!m||!['actor','interactable','warp'].includes(m.type)||!Number.isFinite(m.x)||!Number.isFinite(m.y))return false;
-  const [w,h]=m.type==='warp'&&Array.isArray(m.footprint)?m.footprint:[1,1];
-  if(!Number.isFinite(w)||!Number.isFinite(h)||w<1||h<1)return true;
-  return x>=m.x*32&&x<m.x*32+w&&y>=m.y*32&&y<m.y*32+h;
- })))return null;
+ const obstacles=nativeObstacleFootprints(v.markers);
+ if(!Array.isArray(v.cells)||!obstacles)return null;
+ if(!path.every(([x,y])=>v.cells.some(c=>c&&Number.isFinite(c.x)&&Number.isFinite(c.y)&&Number.isFinite(c.size)&&c.size>0&&x/32>=c.x&&y/32>=c.y&&x/32<c.x+c.size&&y/32<c.y+c.size)&&!obstacles.some(([a,b,w,h])=>x>=a+.5&&x<a+.5+w&&y>=b+.5&&y<b+.5+h)))return null;
  return {points:path.map(p=>p.join(',')).join(' '),label:'Original-map mesh reference walk; exact PokeMMO walking tiles and current position not verified'};
 }
 // Existing gate callers retain the same API and exact source checks.
 const gateMeshSegment=meshSegment;
-return Object.freeze({meshSegment,gateMeshSegment,reviewedUnovaLeagueReturn,reviewedUnovaVictoryDoor,reviewedUnovaVictoryPartialExit,reviewedUnovaVictoryEntrance,reviewedRelicDoor,reviewedRoute4DesertRoad,reviewedDragonspiralPartialDoor,reviewedIcirrusRoad,reviewedTwistDoor,reviewedTwistFirstTunnel,celestialStairReference,reviewedChargestoneDoor,reviewedDriftveilRoad,unovaWideGatePair,uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
+return Object.freeze({nativeObstacleFootprints,meshSegment,gateMeshSegment,reviewedUnovaLeagueReturn,reviewedUnovaVictoryDoor,reviewedUnovaVictoryPartialExit,reviewedUnovaVictoryEntrance,reviewedRelicDoor,reviewedRoute4DesertRoad,reviewedDragonspiralPartialDoor,reviewedIcirrusRoad,reviewedTwistDoor,reviewedTwistFirstTunnel,celestialStairReference,reviewedChargestoneDoor,reviewedDriftveilRoad,unovaWideGatePair,uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
 });

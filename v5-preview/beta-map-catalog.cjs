@@ -10,6 +10,7 @@ const {markerAnnotation}=require('./beta-map-content-links.cjs');
 // processing. Never infer an edge from geometrically close points.
 function referenceWalks(d,v,portalKeys=new Set(),gatePairs=[],candidateEndpoints=new Set()){
  if(v?.kind!=='native'||!Array.isArray(v.cells)||!Array.isArray(v.markers)||!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32)return [];
+ const obstacles=reviewedGates.nativeObstacleFootprints(v.markers);if(!obstacles)return [];
  const markers=[...v.markers,...(v.guideBoundary?[v.guideBoundary]:[])].filter(m=>m.referenceMapOnly!==true&&(m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)||(['warp','boundary'].includes(m.type)||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true)&&portalKeys.has(m.key))&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
  if(markers.length<2||markers.filter(m=>m.type!=='boundary').length>40)return [];
  const index=m=>[m.x*32-.5,m.y*32-.5],coord=(x,y)=>y*v.w*32+x,inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<v.w*32&&y<v.h*32;
@@ -34,11 +35,9 @@ function referenceWalks(d,v,portalKeys=new Set(),gatePairs=[],candidateEndpoints
   }
   byKey.set(key,{map,edges:model.edges});
  }
- for(const m of v.markers){
-  if(!['actor','interactable','warp'].includes(m.type))continue;
-  const [x,y]=index(m);if(!inside(x,y))continue;
-  const footprint=m.type==='warp'&&Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint.every(n=>Number.isInteger(n)&&n>=1&&n<=32)?m.footprint:[1,1];
-  for(let dx=0;dx<footprint[0];dx++)for(let dy=0;dy<footprint[1];dy++)if(inside(x+dx,y+dy))blocked.add(coord(x+dx,y+dy));
+ for(const [x,y,w,h] of obstacles){
+  if(!inside(x,y))continue;
+  for(let dx=0;dx<w;dx++)for(let dy=0;dy<h;dy++)if(inside(x+dx,y+dy))blocked.add(coord(x+dx,y+dy));
  }
  function join(a,b){
   const p=points.get(a),q=points.get(b);

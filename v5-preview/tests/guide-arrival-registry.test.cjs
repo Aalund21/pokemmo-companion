@@ -66,6 +66,12 @@ test('reviewed source mesh validation preserves direction and refuses stale, dia
   {...view,markers:null},{...view,markers:{}},
   {...view,markers:[...view.markers,{key:'block',type:'actor',x:2.5/32,y:.5/32}]},
   {...view,markers:[...view.markers,{key:'block',type:'warp',x:1.5/32,y:.5/32,footprint:[3,1]}]},
+  {...view,markers:[...view.markers,null]},
+  {...view,markers:[...view.markers,{key:'invalid',type:'actor',x:'bad',y:.5/32}]},
+  {...view,markers:[...view.markers,{key:'invalid',type:'actor',x:2/32,y:.5/32}]},
+  {...view,markers:[...view.markers,{key:'invalid',type:'warp',x:5.5/32,y:.5/32,footprint:null}]},
+  {...view,markers:[...view.markers,{key:'invalid',type:'warp',x:5.5/32,y:.5/32,footprint:[1,1,1]}]},
+  {...view,markers:[...view.markers,{key:'invalid',type:'warp',x:5.5/32,y:.5/32,footprint:[1,33]}]},
   {...view,markers:[...view.markers,{key:'invalid',type:'warp',x:5.5/32,y:.5/32,footprint:[]}]}])
   {assert.equal(R.gateMeshSegment(v,start,end),null);assert.equal(R.meshSegment(v,start,end),null,'ordinary corridor must also reject unavailable or occupied source geometry');}
 });
