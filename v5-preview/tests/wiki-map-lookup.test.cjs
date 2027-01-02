@@ -677,7 +677,7 @@ test('approved factual winter map and the reciprocal laboratory doorway match th
 });
 
 test('twenty-eight named original building and town contexts support source-only service or reward context without promising an actor or pickup',()=>{
- const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,32);
+ const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,33);
  for(const s of specs){const ref=index(s.area,s.region),t=s.item||s.npc,kind=s.item?'items':'npcs',goal=JSON.stringify([s.routeId,kind,t.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);
   assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.ok(Q.guideRoomMatch(d));assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
   const stale=structuredClone(ref),rows=s.item?(t.kind==='gift'?stale.gifts:t.kind==='reward'?stale.rewards:stale.collectibles):stale.npcs;rows.find(x=>x.id===t.id).location='Unverified other building';assert.equal(Q.wikiMapDescriptor(stale,goal,s.region,s.area),null);assert.equal(Q.guideObjectiveDescriptor(stale,goal),null);
@@ -784,7 +784,7 @@ test('approved original Pinwheel, Route 10 and Rocket Hideout B4F map contexts r
 
 test('source-listed Hoenn dive rewards and low-tide Shoal Salt have original context only, not a pickup pin',()=>{
  const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region==='Hoenn'&&!s.dynamicContext);
- assert.deepEqual(spec.map(s=>s.section),['0_50','0_51','24_46']);
+ assert.deepEqual(spec.map(s=>s.section),['0_50','0_51','24_46','26_13']);
  for(const s of spec){const r=index(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(r,key,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);assert.equal(Q.guideObjectiveDescriptor(r,key),null);}
 });
 test('official original Emerald map headers and authorized factual directory verify both underwater routes and low tide entrance',{skip:!process.env.HOENN_DIVE_SHOAL_HEADER_METADATA||!process.env.HOENN_OPENING_METADATA},()=>{
@@ -1056,5 +1056,25 @@ test('authorized original directory confirms all shared story group room identit
   assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);
   for(const m of s.members)assert.equal(room.markers.filter(o=>o.key===m.key&&o.script===m.script).length,1);
   assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
+ }
+});
+
+test('historical Safari Figy Berry leads to the original waterfall area, never the original Big Pearl pin',{skip:!process.env.HOENN_OPENING_METADATA||!process.env.HOENN_DIVE_SHOAL_HEADER_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),s=D.wikiSourceItemRooms.find(x=>x.item.id==='figy-berry'),ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),directory=JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE,room=directory.sections[s.section];
+ assert.equal(d.roomOnly,true);assert.equal(V.guideRoomSection(directory,d,Q.guideRoomMatch),'26_13');
+ assert.equal(room.complete_terrain,true);assert.equal(room.markers.filter(m=>m.key==='object3'&&m.nativeItemName==='Big Pearl').length,1);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
+ assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.match(d.message,/historical|Historical/);assert.match(d.message,/not a Figy Berry pin/);
+ const stale=structuredClone(ref);stale.collectibles.find(x=>x.id===s.item.id).source='https://invalid.example';assert.equal(Q.wikiMapDescriptor(stale,key,s.region,s.area),null);
+});
+
+test('anonymous postgame Chargestone grunts open the original lower cave context, not an inferred current actor or battle',{skip:!process.env.UNOVA_CHARGESTONE_POSTGAME_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),L=require('../beta-map-content-links.cjs'),s=D.wikiSourceTrainerRooms.find(x=>x.section==='197'),ref=index(s.area,s.region),[upper,lower]=JSON.parse(fs.readFileSync(process.env.UNOVA_CHARGESTONE_POSTGAME_METADATA,'utf8'));
+ assert.equal(s.trainers.length,2);assert.equal(lower.partial,false);assert.deepEqual(lower.cells,s.view.cells);assert.equal(lower.links.length,1);assert.equal(lower.links[0][4],196);assert.equal(upper.links.filter(x=>x[4]===197).length,1);
+ assert.ok(L.records.some(r=>r.area===s.area&&r.key==='197:actor:0'&&r.script===7125&&r.floor==='B2F'&&r.id==='bright'));
+ const view={...s.view,label:s.label,kind:'native',markers:s.view.anchors.map(a=>({...a}))};
+ for(const t of s.trainers){const key=JSON.stringify([s.routeId,'trainers',t.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);
+  assert.equal(d.roomOnly,true);assert.equal(d.section,'197');assert.equal(Q.unovaGuideRoomIndex(d,[view],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[{...view,markers:view.markers.slice(1)}],'v122'),null);
+  assert.equal(Q.guideObjectiveMarker(d,'197',view.markers),null);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.match(d.message,/current PokeMMO floor.*unverified/);
+  const stale=structuredClone(ref);stale.trainers.find(x=>x.id===t.id).note='Changed';assert.equal(Q.wikiMapDescriptor(stale,key,s.region,s.area),null);
  }
 });
