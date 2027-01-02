@@ -23,16 +23,16 @@ function encodingPreferences(header){
  return ['br','gzip'].map(name=>({name,q:weight(name)})).filter(x=>x.q>0).sort((a,b)=>b.q-a.q).map(x=>x.name);
 }
 function acceptsGzip(header){return encodingPreferences(header).includes('gzip')}
-// Immutable hosted image only: bound cached response buffers and concurrent load bookkeeping.
+// Immutable shipped assets and source-reference bodies only: bound buffers and pending loads.
 // No user data, credentials, denied responses, or untrusted paths are cached.
-function createAssetReader({maxBytes=0,maxEntries=512,read=fs.readFile}={}){
- if(!Number.isSafeInteger(maxBytes)||maxBytes<0||maxBytes>32*1048576||!Number.isSafeInteger(maxEntries)||maxEntries<1||maxEntries>1024)throw Error('Invalid asset cache limits');
+function createAssetReader({maxBytes=0,maxEntries=512,maxEntryBytes=maxBytes,read=fs.readFile}={}){
+ if(!Number.isSafeInteger(maxBytes)||maxBytes<0||maxBytes>32*1048576||!Number.isSafeInteger(maxEntries)||maxEntries<1||maxEntries>1024||!Number.isSafeInteger(maxEntryBytes)||maxEntryBytes<0||maxEntryBytes>maxBytes)throw Error('Invalid asset cache limits');
  const cache=new Map(),pending=new Map();let bytes=0;
  return async file=>{
   if(cache.has(file))return cache.get(file);
   if(pending.has(file))return pending.get(file);
   const load=Promise.resolve().then(()=>read(file)).then(data=>{
-   if(maxBytes&&data.length<=maxBytes&&bytes+data.length<=maxBytes&&cache.size<maxEntries){cache.set(file,data);bytes+=data.length}
+   if(Buffer.isBuffer(data)&&maxBytes&&data.length<=maxEntryBytes&&bytes+data.length<=maxBytes&&cache.size<maxEntries){cache.set(file,data);bytes+=data.length}
    return data;
   });
   if(maxBytes&&pending.size<maxEntries){pending.set(file,load);load.then(()=>pending.delete(file),()=>pending.delete(file))}
@@ -84,6 +84,12 @@ function createUnovaReader(filePath,pin=UNOVA_PIN){
 function createServer({password='',username='beta',precompressed=false,assetCacheBytes=0,revalidateAssets=false,limits=null,now=Date.now,discordConfig=null,discordConfigError=false,discordFetch=fetch,discordStatus=()=>{},unovaArchivePath='',regionPackPath='',regionFallbackPath='',incrementalRoot=null,incrementalRead=null,incrementalAutoActivate=false,incrementalPointerRead=null,unovaAutoActivate=false,unovaPointerRead=null,unovaReleaseRead=null,mapBucketConfig=null,mapFetch=fetch,mapStatus=()=>{},verifyMapOnStart=false,readerLiveEnabled=false,readerDesktopHtml=null}={}){
  if(password&&(typeof password!=='string'||password.length<20||password.length>256||/[\r\n]/.test(password)||typeof username!=='string'||!username||username.includes(':')))throw Error('Beta password must be 20–256 characters; valid username required');
  const expected=password?digest('Basic '+Buffer.from(username+':'+password).toString('base64')):null;
+ // Reuse immutable serialized source bodies across map visits, not player data.
+ // Keep exact requested area aliases and collections separate; never retain misses.
+ const readNpcBody=createAssetReader({maxBytes:expected?2*1048576:0,maxEntries:128,maxEntryBytes:expected?1048576:0,read:async key=>{
+  const [collectibles,region,area]=JSON.parse(key),index=await readNpcReferences(),ref=collectibles?index.collectibles(area):index(area,region);
+  return ref?Buffer.from(JSON.stringify(ref)):null;
+ }});
  const liveBridge=expected&&readerLiveEnabled===true&&Buffer.isBuffer(readerDesktopHtml)&&readerDesktopHtml.length>0&&readerDesktopHtml.length<=8*1024*1024?require('./beta-live-reader-bridge.cjs').createLiveReaderBridge({now}):null;
  const discordFeed=expected&&discordConfig?DiscordFeed.createReader(discordConfig,{fetcher:discordFetch,now,onStatus:discordStatus}):null;
  const readLocalUnova=createUnovaReader(unovaArchivePath),readBucketUnova=MapStorage.createBucketReader(mapBucketConfig,{key:'unova_overview_v122.zip',pin:UNOVA_PIN,fetcher:mapFetch,now,report:mapStatus});
@@ -144,8 +150,8 @@ function createServer({password='',username='beta',precompressed=false,assetCach
   if(!expected)return send(404,'Not found');
   const params=new URL(req.url,'http://localhost').searchParams,area=params.get('area'),collectibles=p==='/api/unova-map/collectibles',region=p==='/api/map-npc-references'?params.get('region'):'Unova';
   if(!area||area.length>100||!Regions.liveRegionByLabel(region)||params.getAll('region').length>1||(p!=='/api/map-npc-references'&&params.has('region')&&params.get('region')!=='Unova'))return send(400,'Invalid region or area');
-  const index=await readNpcReferences(),ref=collectibles?index.collectibles(area):index(area,region);if(!ref)return send(404,'No reviewed references for this area');
-  const data=Buffer.from(JSON.stringify(ref));if(data.length>1024*1024)return send(503,'NPC reference exceeds limit');
+  const data=await readNpcBody(JSON.stringify([collectibles,region,area]));if(!data)return send(404,'No reviewed references for this area');
+  if(data.length>1024*1024)return send(503,'NPC reference exceeds limit');
   const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
   return send(200,data,{'Content-Type':'application/json; charset=utf-8','Content-Length':data.length,'Cache-Control':'private, no-store','Vary':'Authorization'});
  }

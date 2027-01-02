@@ -78,3 +78,21 @@ test('farm preview modules are explicitly shipped, authenticated and served as J
  for(const name of ['buyer-bulk-search.mjs','inventory-wealth-reference.mjs','tests/farm-planning-preview.synthetic.mjs','%66arm-planning-preview.mjs','farm-planning-preview.mjs.gz'])assert.equal((await fetch(url+'/'+name,{headers})).status,404,name);
  }finally{await new Promise(r=>s.close(r))}
 });
+
+test('bounded source body cache retains only successful buffers below both limits',async()=>{
+ const {createAssetReader}=require('../beta-server.cjs'),calls=new Map();
+ const read=createAssetReader({maxBytes:6,maxEntries:2,maxEntryBytes:4,read:async key=>{
+  calls.set(key,(calls.get(key)||0)+1);return key==='unknown'?null:Buffer.from(key);
+ }});
+ await Promise.all([read('abc'),read('abc'),read('abc')]);
+ assert.equal(calls.get('abc'),1);
+ for(let i=0;i<2;i++){
+  assert.equal(await read('unknown'),null);
+  assert.equal((await read('large')).toString(),'large');
+ }
+ assert.equal(calls.get('unknown'),2);assert.equal(calls.get('large'),2);
+ await read('def');await read('def');assert.equal(calls.get('def'),1);
+ await read('x');await read('x');assert.equal(calls.get('x'),2);
+ await read('abc');assert.equal(calls.get('abc'),1);
+ assert.throws(()=>createAssetReader({maxBytes:1,maxEntryBytes:2}));
+});
