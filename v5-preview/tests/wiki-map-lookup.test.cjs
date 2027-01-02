@@ -469,7 +469,7 @@ test('derived NPC clues can directly open the same canonical reward map, never a
    const mapArea=new URL(href,'https://fixture.invalid').searchParams.get('area');assert.equal(Q.wikiMapRecord(r,goal,r.region,r.name)?.name,i.name);if(Q.wikiMapDescriptor(index(mapArea,r.region),goal,r.region,mapArea))targets++;
   }
  }
- assert.equal(links,351);assert.equal(targets,342);
+ assert.equal(links,351);assert.equal(targets,343);
  const r=routes.find(r=>r.id==='kanto:route-25'),n=A.npcInteractionCards(r).find(n=>n.id==='interaction-derived:kanto:route-25:bill'),i=n.linked[0];
  assert.ok(B.npcLinkedRewardMapHref(routes,r,n,i,'https:'));assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,derived:false},i,'https:'),null);
  assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,linked:[i,i]},i,'https:'),null);
@@ -676,8 +676,8 @@ test('approved factual winter map and the reciprocal laboratory doorway match th
  }
 });
 
-test('twenty-four named original building and town contexts support source-only service or reward context without promising an actor or pickup',()=>{
- const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,24);
+test('twenty-eight named original building and town contexts support source-only service or reward context without promising an actor or pickup',()=>{
+ const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,28);
  for(const s of specs){const ref=index(s.area,s.region),t=s.item||s.npc,kind=s.item?'items':'npcs',goal=JSON.stringify([s.routeId,kind,t.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);
   assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.ok(Q.guideRoomMatch(d));assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
   const stale=structuredClone(ref),rows=s.item?(t.kind==='gift'?stale.gifts:t.kind==='reward'?stale.rewards:stale.collectibles):stale.npcs;rows.find(x=>x.id===t.id).location='Unverified other building';assert.equal(Q.wikiMapDescriptor(stale,goal,s.region,s.area),null);assert.equal(Q.guideObjectiveDescriptor(stale,goal),null);
@@ -766,7 +766,7 @@ test('ten original complete Sinnoh trainer building entry floors have exact sour
 });
 
 test('outer Pinwheel and Route 10 source clues and the B4F Lift Key have original context only; no reward or battle mark',()=>{
- const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn');assert.equal(spec.length,6);
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn');assert.equal(spec.length,10);
  for(const s of spec){
   const ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
   if(s.view){const v={...s.view,kind:'native',label:s.label,markers:s.view.anchors};assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);}
@@ -850,4 +850,19 @@ test('Opelucid upper house, Route 3 rescue return and Victory Road exterior reta
  }
  const city=zone(120),drayden=city.links.find(x=>x[4]===123),center=city.links.find(x=>x[4]===122),house=city.links.find(x=>x[4]===129);assert.ok(house[0]>drayden[0]&&house[0]===center[0]&&house[1]<center[1]);assert.equal(zone(129).links[1][4],130);
  const taunt=specs.find(s=>s.section==='214');assert.match(taunt.item.note,/Sources disagree/);
+});
+
+test('Johto held mail, cave floor, paid sale and missing Game Corner interior remain original context only',{skip:!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),dir=JSON.parse(fs.readFileSync(process.env.JOHTO_SOURCE_METADATA,'utf8')).regions.IPKE;
+ const specs=D.wikiSourceItemRooms.filter(s=>s.region==='Johto'&&['mail','lower-cave-north-iron-2','candy','coin'].includes(s.item.id));assert.equal(specs.length,4);
+ for(const s of specs){
+  const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),room=dir.sections[s.section];
+  assert.ok(room.complete_terrain);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
+  if(s.entrySection){const outside=dir.sections[s.entrySection];for(const k of s.entryWarps){const m=room.markers.find(x=>x.key===k);assert.equal(String(m.target),s.entrySection);assert.equal(m.reciprocal,true);const reverse=outside.markers.find(x=>x.key==='w'+m.target_warp);assert.equal(String(reverse.target),s.section);assert.equal(reverse.reciprocal,true);}}
+ }
+ const coin=specs.find(s=>s.item.id==='coin'),door=dir.sections['76'].markers.find(m=>m.key==='w6'),center=dir.sections['76'].markers.find(m=>m.key==='w5');
+ assert.equal(coin.section,'76');assert.equal(door.target,536);assert.equal(door.status,'destination-not-rendered');assert.equal(dir.sections['536'],undefined);assert.ok(door.z<center.z);assert.notEqual(coin.section,'183');
+ assert.deepEqual(index('Route 35','Johto').mapInteractionLinks['101:o0'].giftIds,['hp-up']);
+ const iron=specs.find(s=>s.item.id==='lower-cave-north-iron-2'),ref=index(iron.area,iron.region);assert.equal(Q.wikiMapDescriptor(ref,JSON.stringify([iron.routeId,'items','lower-cave-north-iron-ball-3']),iron.region,iron.area).section,iron.section);
+ assert.match(specs.find(s=>s.item.id==='candy').item.note,/Paid story event/);
 });
