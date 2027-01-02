@@ -50,12 +50,12 @@ function completionSummary(routes,checks){
  return totals;
 }
 function connections(routes){
- const areaKey=(region,name)=>JSON.stringify([String(region),norm(name)]),byArea=new Map(),edges=[],missing=new Map(),byId=new Map(routes.map(r=>[r.id,r]));
- for(const r of routes){const k=areaKey(r.region,r.name),a=byArea.get(k)||[];a.push(r);byArea.set(k,a)}
+ const areaKey=(region,name)=>JSON.stringify([String(region),norm(name)]),byArea=new Map(),edges=[],missing=new Map(),byId=new Map(),idCount=new Map();
+ for(const r of routes){const k=areaKey(r.region,r.name),a=byArea.get(k)||[];a.push(r);byArea.set(k,a);byId.set(r.id,r);idCount.set(r.id,(idCount.get(r.id)||0)+1)}
  for(const r of routes)for(const c of r.connections||[]){
   const region=c.region||r.region,key=areaKey(region,c.name),targets=byArea.get(key)||[],target=c.referenceOnly!==true&&targets.length===1?targets[0]:null;
   // A contextual destination can be inspected, never traversed. Require a unique exact canonical identity.
-  const contextual=c.referenceOnly===true&&typeof c.referenceTargetId==='string'&&region===r.region&&targets.length===1&&targets[0].name===c.name&&targets[0].id===c.referenceTargetId&&targets[0].id!==r.id&&!targets[0].referenceOnly&&routes.filter(x=>x.id===c.referenceTargetId).length===1?targets[0]:null;
+  const contextual=c.referenceOnly===true&&typeof c.referenceTargetId==='string'&&region===r.region&&targets.length===1&&targets[0].name===c.name&&targets[0].id===c.referenceTargetId&&targets[0].id!==r.id&&!targets[0].referenceOnly&&idCount.get(c.referenceTargetId)===1?targets[0]:null;
   const edge={from:r.id,to:target?.id??null,region,name:c.name,direction:c.direction||'Unknown',requires:c.referenceOnly!==true&&Array.isArray(c.requires)?[...new Set(c.requires)]:null,source:c.source||r.source?.revision||r.source?.url||null,status:contextual?'Area context only; not a travel route':c.referenceOnly===true?'Source-only landmark; access unverified':target?'Source-listed':targets.length?'Ambiguous destination':'Destination not in library',...(c.referenceOnly===true?{referenceOnly:true}:{}),...(contextual?{referenceTargetId:contextual.id}:{}),...(c.note?{note:c.note}:{})};
   edges.push(edge);if(!target&&!contextual){const gap=missing.get(key)||{region,name:c.name,status:edge.status,from:[]};gap.from.push({id:r.id,name:r.name,direction:edge.direction});missing.set(key,gap)}
  }
@@ -83,8 +83,11 @@ function travelRequirements(routes){
  return [...values.values()].sort();
 }
 function recordedTravelRequirements(routes,checks={}){
+ const byId=new Map();
+ for(const r of routes){const bucket=byId.get(r.id)||[];bucket.push(r);byId.set(r.id,bucket)}
+ const matchingArea=(id,region)=>(byId.get(id)||[]).filter(r=>r.region===region);
  const complete=(routeId,region,trainerId,name,gymActivityId=null)=>{
-  const matching=routes.filter(r=>r.id===routeId&&r.region===region);
+  const matching=matchingArea(routeId,region);
   if(matching.length!==1)return false;
   const trainers=matching[0].trainers.filter(t=>t.id===trainerId);
   return trainers.length===1&&trainers[0].name===name&&!trainers[0].identityUnknown&&!trainers[0].stageUnresolved&&(!gymActivityId||trainers[0].gymActivityId===gymActivityId)&&checks?.[JSON.stringify([routeId,'trainers',trainerId])]===true;
@@ -95,13 +98,13 @@ function recordedTravelRequirements(routes,checks={}){
  const badgeChecks=gyms.map(([city,slug,name],i)=>complete('kanto:'+city,'Kanto','npc:kanto:'+city+':gym-leader-'+slug,'Gym Leader '+name,'gym:Kanto:'+i));
  if(badgeChecks.slice(0,7).every(Boolean))result.push('Kanto first seven badges');
  if(badgeChecks.every(Boolean))result.push('Kanto eight badges');
- const mansions=routes.filter(r=>r.id==='kanto:pokemon-mansion'&&r.region==='Kanto');
+ const mansions=matchingArea('kanto:pokemon-mansion','Kanto');
  if(mansions.length===1){const keys=mansions[0].items.filter(x=>x.id==='secret-key-14');if(keys.length===1&&keys[0].name==='Secret Key'&&keys[0].floor==='B1F'&&keys[0].kind==='item'&&!keys[0].identityUnknown&&checks?.[JSON.stringify(['kanto:pokemon-mansion','items','secret-key-14'])]===true)result.push('Secret Key acquired');}
- const silph=routes.filter(r=>r.id==='kanto:silph-co'&&r.region==='Kanto');
+ const silph=matchingArea('kanto:silph-co','Kanto');
  if(silph.length===1&&silph[0].trainers.filter(t=>t.id==='npc:kanto:silph-co:11f-boss-giovanni'&&t.floor==='11F').length===1&&complete('kanto:silph-co','Kanto','npc:kanto:silph-co:11f-boss-giovanni','Boss Giovanni'))result.push('Silph Co. Giovanni defeated');
- const lavender=routes.filter(r=>r.id==='kanto:lavender-town'&&r.region==='Kanto');
+ const lavender=matchingArea('kanto:lavender-town','Kanto');
  if(lavender.length===1){const flute=lavender[0].items.filter(x=>x.id==='poke-flute');if(flute.length===1&&flute[0].name==='Poké Flute'&&flute[0].kind==='reward'&&flute[0].location==='Mr. Fuji after completing Pokémon Tower'&&!flute[0].identityUnknown&&checks?.[JSON.stringify(['kanto:lavender-town','items','poke-flute'])]===true)result.push('Mr. Fuji rescued');}
- const route25=routes.filter(r=>r.id==='kanto:route-25'&&r.region==='Kanto');
+ const route25=matchingArea('kanto:route-25','Kanto');
  if(route25.length===1){const tickets=route25[0].items.filter(x=>x.id==='ss-ticket');if(tickets.length===1&&tickets[0].name==='S.S. Ticket'&&tickets[0].kind==='reward'&&tickets[0].location==='Help Bill restore his normal form in Sea Cottage'&&!tickets[0].identityUnknown&&checks?.[JSON.stringify(['kanto:route-25','items','ss-ticket'])]===true)result.push('S.S. Ticket acquired');}
  return result;
 }

@@ -157,3 +157,20 @@ test('alternative requirement sets are kept separate in itinerary analysis',()=>
  const q=P.plan(route,'item:'+item.id,{},context([]));
  assert.equal(q.access.itineraries.length,2);assert.equal(q.access.itineraries[0].status,'unresolved');assert.equal(q.access.itineraries[1],null);
 });
+
+test('each bounded puzzle acquisition review builds one fresh regional graph, preserving every directed access query',()=>{
+ const area=(id,name,connections)=>({id,name,region:'Hoenn',connections});
+ const start=area('s','Start',[{name:'Surf Town',requires:[]},{name:'Dive Town',requires:['Surf']}]),surf=area('a','Surf Town',[{name:'Dive Town',requires:['Surf']}]),dive=area('b','Dive Town',[{name:'Start',requires:['Dive']}]);
+ let builds=0,queries=0;
+ const tools={...Tools,connections(rs){builds++;return Tools.connections(rs)},referencePathFromConnections(g,f,t,o){queries++;return Tools.referencePathFromConnections(g,f,t,o)},referencePath(){throw Error('Rebuilt graph unnecessarily')}};
+ const ctx={tools,routes:[start,surf,dive],snapshot:{byRegion:{Hoenn:[]}},hmEntries:[{region:'Hoenn',ability:'Dive',location:'Dive Town'},{region:'Hoenn',ability:'Surf',location:'Surf Town'}]},fallback={...ctx,tools:{referencePath:Tools.referencePath}};
+ const option=[{ability:'Dive'},{ability:'Surf'}];
+ assert.deepEqual(P.acquisitionApproaches(start,{id:'b',region:'Hoenn'},ctx),P.acquisitionApproaches(start,{id:'b',region:'Hoenn'},fallback));
+ assert.equal(builds,1);assert.equal(queries,4);
+ assert.deepEqual(P.prerequisiteItinerary(start,option,ctx),P.prerequisiteItinerary(start,option,fallback));
+ assert.equal(builds,2);assert.ok(queries>4);
+ dive.connections=[]; // The next independent review must see the changed return.
+ assert.equal(P.prerequisiteItinerary(start,option,ctx).status,'no-complete-source-itinerary');assert.equal(builds,3);
+ assert.equal(P.acquisitionApproaches(start,{id:'b',region:'Kanto'},ctx),null);assert.equal(builds,3);
+ assert.equal(P.acquisitionApproaches(start,{id:'s',region:'Hoenn'},ctx).status,'same-area-reference');assert.equal(builds,3);
+});
