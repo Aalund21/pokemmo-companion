@@ -1011,7 +1011,7 @@ function activeGuide(r,run,o,ctx,q,g){
  const stepMarkup=step?tappable?'<button type="button" class="guide-step-tap" data-guide-step-tap aria-label="'+esc('Mark done: '+step.title)+'"><b>'+esc(step.title)+'</b><span class="guide-step-note">'+esc(step.note)+'</span></button>'+appearance:'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>';
  // Report only public catalog context for the objective the map is showing,
  // not the player, run, private walk review, or iframe URL.
- const reportContext={region:r.region,area:r.name,mapArea:mapLocation?.area||r.name,step:target?.title||(steps.length?'Listed steps complete':'No reviewed steps listed'),status:leg?.markup?'local-reference':'unconfirmed'};
+ const reportContext={region:r.region,area:r.name,mapArea:mapQuery.get('area')||mapLocation?.area||r.name,step:target?.title||(steps.length?'Listed steps complete':'No reviewed steps listed'),status:leg?.markup?'local-reference':'unconfirmed'};
  scheduleGuideFit();
  return '<section class="guide-play" aria-label="Active playthrough" data-guide-report-context="'+esc(JSON.stringify(reportContext))+'"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small data-guide-map-note>'+esc((mapLocation?.crossArea?'Approach '+mapLocation.area+' from '+r.name+'. Follow marked doorways when available; exact walking path unverified.':leg?.note)||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?(r.id==='unova:nuvema-town'&&target.handoff.id==='unova:route-1'?'After leaving Juniper’s lab, follow the dashed reference route when shown. Exact walking tiles not verified.':'Follow the map pin when available; walking path not verified.'):target?(mapQuery.get('approach')==='mom'?'Follow the line to the stairs, then follow the downstairs line to Mom. Reference route; exact walking tiles not verified.':mapQuery.get('approach')==='looker'?'After the ending, start in the upstairs bedroom. Go downstairs for Looker’s story dialogue. Exact walking tiles not verified.':mapQuery.has('approach')?'Follow the dashed reference route to the highlighted building when shown. Exact walking tiles not verified.':starterMapCue?'Use the gift box on the upstairs table. Exact walking path not verified.':'Exact walking path not verified. Use the landmark below.'):''))+'</small></div><section class="guide-step" aria-label="Current step">'+stepMarkup+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
@@ -1119,9 +1119,14 @@ window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{
  const cave=e.target.closest('[data-guide-cave-reference]');
  if(cave&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()&&cave.closest('.guide-play')===document.querySelector('.guide-play')){
-  const iframe=cave.closest('.guide-map-frame')?.querySelector('iframe');if(!iframe)return;
-  const onCave=iframe.getAttribute('src')===cave.dataset.guideCaveReference;
-  iframe.setAttribute('src',onCave?cave.dataset.guideRoadReference:cave.dataset.guideCaveReference);
+  const guide=cave.closest('.guide-play'),iframe=cave.closest('.guide-map-frame')?.querySelector('iframe');if(!iframe)return;
+  const onCave=iframe.getAttribute('src')===cave.dataset.guideCaveReference,next=onCave?cave.dataset.guideRoadReference:cave.dataset.guideCaveReference;
+  const data=JSON.parse(guide.dataset.guideReportContext),note=guide.querySelector('[data-guide-map-note]');
+  data.mapArea=onCave?'Route 6':'Chargestone Cave';data.status='unconfirmed';guide.dataset.guideReportContext=JSON.stringify(data);
+  if(note){delete note.dataset.mapReportStatus;delete note.dataset.mapPresentation;note.textContent='Use the displayed map and step below. Exact walking path unverified.';}
+  iframe.dataset.guideReportPending='1';
+  iframe.addEventListener('load',()=>{if(iframe.getAttribute('src')===next)try{if(iframe.contentWindow.location.href===new URL(next,location.href).href)delete iframe.dataset.guideReportPending;}catch{}},{once:true});
+  iframe.setAttribute('src',next);
   iframe.title=onCave?'Route 6 area map':'Chargestone Cave entrance map';
   cave.textContent=onCave?'View Chargestone entrance':'Back to Route 6 map';return;
  }

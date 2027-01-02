@@ -310,11 +310,12 @@
  const reviewedViewByName=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.key,r]));
  const reviewedViewBySection=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.id,r]));
  const reviewedViewByDisplay=new Map(reviewedMapViews.filter(r=>r.display).map(r=>[r.region+'|'+normalize(r.display),r]));
- function reviewedLabel(names,r){
-  const label=names[r.id];return (label===r.section||r.interior===true&&label===r.named)&&Object.values(names).filter(n=>n===label).length===1;
+ function labelCount(names,label,scope=null){return scope?scope.nameCounts.get(label)||0:Object.values(names).filter(n=>n===label).length}
+ function reviewedLabel(names,r,scope=null){
+  const label=names[r.id];return (label===r.section||r.interior===true&&label===r.named)&&labelCount(names,label,scope)===1;
  }
- function reviewedGroup(names,groups,r){
-  const g=referenceGroup({names,groups},r.id);return g?.name===r.group&&g.ids.includes(r.id)&&groups[r.group].filter(id=>String(id)===r.id).length===1;
+ function reviewedGroup(names,groups,r,scope=null){
+  const g=referenceGroup({names,groups},r.id,scope?.groups);return g?.name===r.group&&g.ids.includes(r.id)&&groups[r.group].filter(id=>String(id)===r.id).length===1;
  }
  function reviewedMapView(names,groups,region,key){
   const r=reviewedViewByName.get(region+'|'+key)||reviewedViewByDisplay.get(region+'|'+key);
@@ -336,9 +337,9 @@
   ['Sinnoh','Route 210',[['362','South section'],['363','North section']]],
   ['Sinnoh','Route 212',[['367','Hearthome side'],['371','Pastoria side']]]
  ]);
- function splitView(region,names,id){
+ function splitView(region,names,id,scope=null){
   const row=splitReferenceViews.find(r=>r[0]===region&&r[2].some(v=>v[0]===id));
-  if(!row||Object.values(names).filter(n=>n===row[1]).length!==row[2].length||row[2].some(v=>names[v[0]]!==row[1]))return null;
+  if(!row||labelCount(names,row[1],scope)!==row[2].length||row[2].some(v=>names[v[0]]!==row[1]))return null;
   const [,suffix]=row[2].find(v=>v[0]===id);
   return {name:row[1]+' · '+suffix,key:normalize(row[1]+' · '+suffix),row};
  }
@@ -361,21 +362,22 @@
   ['0_53',128,'Underwater 127'],['0_54',129,'Underwater'],['0_55',105,'Underwater'],['0_56',125,'Underwater']
  ]);
  const underwaterAliases=route=>['Underwater '+route,'Underwater Route '+route,'Route '+route+' · Underwater'].map(normalize);
- function hoennUnderwaterView(region,names,groups,id){
+ function hoennUnderwaterView(region,names,groups,id,scope=null){
   if(region!=='Hoenn')return null;
   const row=hoennUnderwaterHeaders.find(r=>r[0]===id);if(!row||names[id]!==row[2])return null;
-  const group=referenceGroup({names,groups},id),expected=row[2]==='Underwater'?['0_54','0_55','0_56','24_101']:[id];
+  const group=referenceGroup({names,groups},id,scope?.groups),expected=row[2]==='Underwater'?['0_54','0_55','0_56','24_101']:[id];
   if(!group||group.name!==row[2]||groups[group.name].length!==expected.length||!expected.every(k=>group.ids.includes(k)&&groups[group.name].filter(x=>String(x)===k).length===1))return null;
-  if(row[2]!=='Underwater'&&Object.values(names).filter(n=>n===row[2]).length!==1)return null;
+  if(row[2]!=='Underwater'&&labelCount(names,row[2],scope)!==1)return null;
   if(row[2]==='Underwater'&&(!expected.slice(0,3).every(k=>names[k]==='Underwater')||names['24_101']!=='Underwater · Underwater'))return null;
   const display='Route '+row[1]+' · Underwater';return {display,key:normalize(display)};
  }
+ function validReviewedView(names,groups,reviewed,scope=null){return !!reviewed&&reviewedLabel(names,reviewed,scope)&&(!reviewed.interior||!groups||reviewedGroup(names,groups,reviewed,scope))}
  function displayReferenceSection(region,names,id,groups=null){
   const underwater=hoennUnderwaterView(region,names,groups,id);if(underwater)return underwater.display;
   const split=splitView(region,names,id);
   if(split)return split.name;
   const reviewed=reviewedViewBySection.get(region+'|'+id);
-  return reviewed?.display&&reviewedLabel(names,reviewed)&&(!reviewed.interior||!groups||reviewedGroup(names,groups,reviewed))?reviewed.display:names[id];
+  return reviewed?.display&&validReviewedView(names,groups,reviewed)?reviewed.display:names[id];
  }
  // Original HGSS directory explicitly identifies these disconnected rooms as
  // unused. Keep raw reference data intact but don't offer them as destinations.
@@ -389,12 +391,17 @@
   return [...new Set([...ids,...alternatives])].filter(id=>id===selected||alternatives.includes(id)||discoverableSection(region,names,id));
  }
  function placeRows(region,names,groups=null){
-  return Object.entries(names).filter(([id,name])=>validId(id)&&typeof name==='string'&&name.trim()&&name.length<=200&&discoverableSection(region,names,id))
+  // Build the counts and native membership once per directory read. No
+  // persistent index survives a correction, release change, or new call.
+  const entries=Object.entries(names),nameCounts=new Map();
+  for(const [,name] of entries)nameCounts.set(name,(nameCounts.get(name)||0)+1);
+  const scope={nameCounts,groups:referenceGroupIndex(names,groups)};
+  return entries.filter(([id,name])=>validId(id)&&typeof name==='string'&&name.trim()&&name.length<=200&&discoverableSection(region,names,id))
     .map(([id,name])=>{
-    const underwater=hoennUnderwaterView(region,names,groups,id);if(underwater)return {region,id,name,...underwater};
-    const reviewed=reviewedViewBySection.get(region+'|'+id),split=splitView(region,names,id);
-    const display=displayReferenceSection(region,names,id,groups);
-    const synonym=split||(display!==name?{...reviewed,name:display,key:normalize(display)}:null)||destinations.find(entry=>entry.region===region&&entry.section===name)||(reviewed&&reviewedLabel(names,reviewed)&&(!reviewed.interior||!groups||reviewedGroup(names,groups,reviewed))?reviewed:null);
+    const underwater=hoennUnderwaterView(region,names,groups,id,scope);if(underwater)return {region,id,name,...underwater};
+    const reviewed=reviewedViewBySection.get(region+'|'+id),split=splitView(region,names,id,scope),valid=validReviewedView(names,groups,reviewed,scope);
+    const display=split?.name||(valid&&reviewed.display)||name;
+    const synonym=split||(display!==name?{...reviewed,name:display,key:normalize(display)}:null)||destinations.find(entry=>entry.region===region&&entry.section===name)||(valid?reviewed:null);
     return {region,id,name,key:normalize(name),...(synonym?{synonym}:{}),...(display!==name?{display}:{})};
    });
  }
@@ -461,10 +468,21 @@
   return group&&group.name===groupName&&group.ids.length===1&&discoverableSection(region,names,id)?id:null;
  }
  // Use the verified directory's group membership, never an inferred floor suffix.
- function referenceGroup(directory,id){
+ function referenceGroupIndex(names,groups){
+  if(!dict(groups))return null;
+  const index=new Map();
+  for(const [name,ids] of Object.entries(groups)){
+   if(!Array.isArray(ids))continue;
+   const members=[...new Set(ids.map(String))].filter(k=>own(names,k));
+   const match=name.trim()&&name.length<=100?{name,ids:members.filter(validId)}:null;
+   for(const id of members)index.set(id,index.has(id)?null:match);
+  }
+  return index;
+ }
+ function referenceGroup(directory,id,index=null){
   if(!own(directory.names,id)||!dict(directory.groups))return null;
-  let match=null;
-  for(const [name,ids] of Object.entries(directory.groups)){
+  let match=index?index.get(id)||null:null;
+  if(!index)for(const [name,ids] of Object.entries(directory.groups)){
    if(!Array.isArray(ids)||!ids.some(i=>String(i)===id))continue;
    if(match||!name.trim()||name.length>100)return null;
    match={name,ids:[...new Set(ids.map(String).filter(k=>validId(k)&&own(directory.names,k)))]};
@@ -8027,6 +8045,7 @@
    }
   }
   function renderOverview(component=0,prior=null){
+   for(const k of ['guideReportArea','guideReportSection','guideReportRegion','guideReportStatus'])delete view.dataset[k];
    if(!overviewData||closed)return;
    const comp=overviewData.components[component],cells=comp?.cells;if(!Array.isArray(cells)||!cells.length||cells.length>4096)return;
    const good=cells.filter(c=>dict(c)&&validId(c.id)&&own(directory.names,c.id)&&Number.isFinite(c.x)&&Number.isFinite(c.z)&&(c.w===undefined||Number.isFinite(c.w)&&c.w>0)&&(c.h===undefined||Number.isFinite(c.h)&&c.h>0)&&(!c.image||validRelease(c.image)));
@@ -9674,6 +9693,7 @@
    if(id!==kantoLabId)scriptedLabSelected=false;
    hoennVariantStart=!entry&&!!guideTargets?.hoennVariantJourneys?.[id];if(hoennVariantStart)hoennVariantSelected=id;else if(!entry)hoennVariantSelected=null;
    const serial=++generation;requested=id;controller?.abort();controller=new AbortController();
+   for(const k of ['guideReportArea','guideReportSection','guideReportRegion','guideReportStatus'])delete view.dataset[k];
    const before=selected!==null&&scene?{id:selected,camera:{...scene.camera}}:null;
    // A section takes priority over the rest of a large overview download.
    if(overview){regionCamera={component:overview.component,camera:{...scene.camera}};overview.stream?.dispose()}
@@ -9685,7 +9705,8 @@
     if(closed||serial!==generation)return;
     render(id,p,prior,entry,movingAppearance);
     if(guidePreview){
-     view.hidden=false;view.dataset.guideAreaReady=id;view.dataset.guideAreaRelease=release;guideLayout(true);
+     view.hidden=false;view.dataset.guideAreaReady=id;view.dataset.guideAreaRelease=release;
+     view.dataset.guideReportArea=referenceGroup(directory,id)?.name||label(id);view.dataset.guideReportRegion=regionName;view.dataset.guideReportSection=presentLabel(id)+' [section '+id+']';guideLayout(true);
      // Scene actions below the map can scroll the embedded document.
      // Bring the newly selected reference back into view after a manual
      // transition; a new release mount has no previous selected scene.

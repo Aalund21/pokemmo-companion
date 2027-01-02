@@ -24,16 +24,32 @@ function currentGuideTarget(control){
  const guide=content.querySelector('.guide-play'),note=guide?.querySelector('[data-guide-map-note]'),path=pathFor(control);
  if(!guide||!path?.length||currentModule!=='Adventure'||sub!=='Playthrough')return null;
  try{
-  const data=JSON.parse(guide.dataset.guideReportContext),status=note?.dataset.mapReportStatus||data.status;
+  const data=JSON.parse(guide.dataset.guideReportContext),frame=guide.querySelector('.guide-map-frame iframe');let status=note?.dataset.mapReportStatus||data.status;
+  // Read only the public map context committed by the visible same-origin
+  // renderer. A pending floor or frame change cannot certify the old map.
+  if(frame){
+   status='unconfirmed';
+   if(frame.dataset.guideReportPending!=='1')try{
+    const expected=new URL(frame.src,location.href),actual=new URL(frame.contentWindow.location.href);
+    if(expected.origin===location.origin&&expected.href===actual.href&&expected.pathname.endsWith('/unova-local-review.html')){
+     const visible=[...frame.contentDocument.querySelectorAll('[data-guide-report-area][data-guide-report-section]')].filter(el=>el.getClientRects().length>0&&!el.hidden);
+     const d=visible.length===1?visible[0].dataset:null,area=d?.guideReportArea,section=d?.guideReportSection;
+     if(d?.guideReportRegion===data.region&&typeof area==='string'&&area.trim()&&area.length<=100&&typeof section==='string'&&section.trim()&&section.length<=160&&!/[\x00-\x1f\x7f]/.test(area+section)){
+      data.mapArea=area;data.mapSection=section;
+      if(Object.hasOwn(A.guideStatuses,d.guideReportStatus))status=d.guideReportStatus;
+     }
+    }
+   }catch{} // Blocked, loading, or unavailable frame: retain requested map, unknown section.
+  }
   return A.context({...pageTarget(),kind:'control',path,feature:'guide-map',guide:A.guideContext({...data,status})});
  }catch{return null}
 }
 function openReport(t){
  setMode(false);close();target=A.context(t);owner=state.current;
- const g=target.guide,guidePreview=g?'<p data-v5-guide-report-preview><b>'+esc(g.region+' · '+g.area)+'</b>'+(g.mapArea!==g.area?' · Map: '+esc(g.mapArea):'')+'<br>Guide objective: '+esc(g.step)+'<br>Map presentation: '+esc(A.guideStatuses[g.status])+'</p>':'';
+ const g=target.guide,guidePreview=g?'<p data-v5-guide-report-preview><b>'+esc(g.region+' · '+g.area)+'</b>'+(g.mapArea!==g.area?' · Map: '+esc(g.mapArea):'')+'<br>Map section: '+esc(g.mapSection||'Unknown (not confirmed)')+'<br>Guide objective: '+esc(g.step)+'<br>Map presentation: '+esc(A.guideStatuses[g.status])+'</p>':'';
 
  dialog=document.createElement('dialog');dialog.style.cssText='box-sizing:border-box;width:min(calc(100% - 16px),620px);max-height:88dvh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:16px';
- dialog.innerHTML='<form data-v5-context-feedback><h2>'+(g?'Report map problem':'Report a problem')+'</h2><p><b>'+esc(t.module+' → '+t.page)+'</b> · '+esc(t.kind)+'</p><small>Position: '+esc(t.path.length?t.path.join(' / '):'Entire page')+' · Build '+esc(V5Beta.build)+(g&&revision()?' · Revision '+esc(revision().slice(0,8)):'')+'</small>'+guidePreview+field('component','Feature or section name (optional)',A.features.find(x=>x[0]===t.feature)?.[2]||'','text','maxlength="120"')+select('category','Problem type',A.categories,A.categories[0])+'<label class="vfield"><span>'+(g?'What differed? Include a nearby landmark if you know one.':'What went wrong? What should happen instead?')+'</span><textarea name="description" maxlength="2000" rows="5" required style="box-sizing:border-box;width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--input);border:1px solid var(--border);border-radius:10px;padding:8px"></textarea></label><p class="muted">The build, page, fixed feature identifier (if available), component position, category, and your own explanation are saved in this report.'+(g?' The public Guide objective, area and map presentation above are also saved.':'')+' No screenshots, chat messages, account names, form values or private records are captured automatically. Do not include personal information.</p><label class="check"><input type="checkbox" name="confirmed">I reviewed the information above and want to save this local report.</label><p data-v5-report-error role="alert"></p><div class="flex"><button type="submit" class="primary">Save report</button><button type="submit" value="github">Save &amp; prepare GitHub issue</button><button type="button" data-v5-report-close>Cancel</button></div></form>';
+ dialog.innerHTML='<form data-v5-context-feedback><h2>'+(g?'Report map problem':'Report a problem')+'</h2><p><b>'+esc(t.module+' → '+t.page)+'</b> · '+esc(t.kind)+'</p><small>Position: '+esc(t.path.length?t.path.join(' / '):'Entire page')+' · Build '+esc(V5Beta.build)+(g&&revision()?' · Revision '+esc(revision().slice(0,8)):'')+'</small>'+guidePreview+field('component','Feature or section name (optional)',A.features.find(x=>x[0]===t.feature)?.[2]||'','text','maxlength="120"')+select('category','Problem type',A.categories,A.categories[0])+'<label class="vfield"><span>'+(g?'What differed? Include a nearby landmark if you know one.':'What went wrong? What should happen instead?')+'</span><textarea name="description" maxlength="2000" rows="5" required style="box-sizing:border-box;width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--input);border:1px solid var(--border);border-radius:10px;padding:8px"></textarea></label><p class="muted">The build, page, fixed feature identifier (if available), component position, category, and your own explanation are saved in this report.'+(g?' The public Guide objective, map area, section and presentation above are also saved.':'')+' No screenshots, chat messages, account names, form values or private records are captured automatically. Do not include personal information.</p><label class="check"><input type="checkbox" name="confirmed">I reviewed the information above and want to save this local report.</label><p data-v5-report-error role="alert"></p><div class="flex"><button type="submit" class="primary">Save report</button><button type="submit" value="github">Save &amp; prepare GitHub issue</button><button type="button" data-v5-report-close>Cancel</button></div></form>';
  document.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();close()});dialog.showModal();
 }
 // Explicit local-only tile correction. Do not attach map IDs, map titles, images or account data.
