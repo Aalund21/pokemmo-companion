@@ -123,3 +123,33 @@ test('Unova phenomenon directions use a unique exact area and preserve only boun
  }
  a.equal(R.sightingDestination({kind:'pheno',phenomenonType:'Dust',region:'Unova',area:'Guidance Chamber'},routes),null,'no Alpha/Swarm chamber alias for phenomena');
 });
+
+test('private sighting destinations keep labels and channels local, including untyped phenomena',()=>{
+ const routes=[{id:'unova:route-6',region:'Unova',name:'Route 6'},{id:'johto:route-6',region:'Johto',name:'Route 6'}];
+ for(const kind of ['Alpha','Swarm','Phenomenon']){
+  const r={kind,region:'Unova',area:'Route 6',label:'My private '+kind,observedAt:100,expiresAt:null,channel:8,source:'local player report',publicReport:true,phenoMapId:'Wu1Lc1l',messageUrl:'https://example.invalid'};
+  const target=R.localSightingDestination(r,routes);
+  a.equal(target.id,'unova:route-6');a.equal(target.species,r.label);a.equal(target.channel,8);a.equal(target.privateObservation,true);a.equal(target.publicReport,undefined);a.equal(target.phenoMapId,undefined);a.equal(target.messageUrl,undefined);
+  a.equal(R.alphapediaLocationUrl(target),'');a.deepEqual(R.sightingDestination(target,routes),target);
+  a.equal(R.localSightingDestination({...r,area:'unknown'},routes),null);
+  a.equal(R.localSightingDestination({...r,label:''},routes),null);
+  a.equal(R.localSightingDestination({...r,observedAt:null},routes),null);
+  a.equal(R.localSightingDestination({...r,channel:1000},routes).channel,undefined);
+  a.equal(R.localSightingDestination({...r,expiresAt:99},routes).expiresAt,null);
+  a.equal(R.localSightingDestination({...r,endedAt:101},routes).endedAt,101);
+  if(kind==='Phenomenon')a.equal(R.localSightingDestination({...r,region:'Johto'},routes),null);
+ }
+ a.equal(R.localSightingDestination({kind:'Safari',label:'Fixture',area:'Route 6',region:'Unova',observedAt:100},routes),null);
+});
+
+test('source-listed neighboring maps use exact same-region areas without certifying the crossing',()=>{
+ const routes=[{id:'unova:driftveil-city',region:'Unova',name:'Driftveil City'},{id:'unova:route-6',region:'Unova',name:'Route 6'}];
+ const edge={name:'Driftveil City',direction:'east',requires:null};
+ a.equal(R.connectionMapUrl('Unova',edge,routes),'./unova-local-review.html?region=Unova&area=Driftveil+City');
+ a.equal(R.connectionMapUrl('Kanto',edge,routes),'');
+ a.equal(R.connectionMapUrl('Unova',{...edge,name:'Driftveil City (east)'},routes),'');
+ a.equal(R.connectionMapUrl('Unova',{...edge,referenceOnly:true},routes),'');
+ a.equal(R.connectionMapUrl('Unova',edge,[...routes,{...routes[0],id:'ambiguous'}]),'');
+ a.equal(R.connectionMapUrl('Unova',edge,[...routes,{...routes[0],name:'Unrelated'}]),'');
+ a.equal(R.connectionMapUrl('Unova',edge,routes.map(r=>({...r,referenceOnly:true}))),'');
+});

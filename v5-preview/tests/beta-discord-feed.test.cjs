@@ -358,8 +358,9 @@ test('trusted embed field labels accept optional bold and trailing colon without
 
 test('encounter approach cards omit contextual-only and source-only landmarks across all five-region records',()=>{
  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'../v5-discord-feed-ui.js'),'utf8');
- const api=vm.runInNewContext(src.slice(src.indexOf('function encounterAccess('),src.indexOf('function ageLabel('))+'\n({encounterAccess})',{esc:s=>String(s),L:(_url,label)=>label});
  const routes=JSON.parse(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const R=require('../v5-latest-world-reports.js');
+ const api=vm.runInNewContext(src.slice(src.indexOf('function encounterAccess('),src.indexOf('function ageLabel('))+'\n({encounterAccess})',{esc:s=>String(s),L:(_url,label)=>label,V5LatestWorldReports:R,areas:()=>routes});
  const affected=routes.filter(r=>r.connections?.some(c=>c.referenceOnly===true));
  const refs=affected.flatMap(r=>r.connections.filter(c=>c.referenceOnly===true));
  a.equal(refs.length,16);
@@ -370,6 +371,7 @@ test('encounter approach cards omit contextual-only and source-only landmarks ac
   if(!real.length)a.doesNotMatch(html,/Area approaches/);
   else a.match(html,new RegExp('Area approaches \\('+real.length+'\\)'));
   for(const c of area.connections.filter(c=>c.referenceOnly===true))a.ok(!html.includes('<small>'+c.name+(c.direction?' · '+c.direction:'')),area.name+' '+c.name);
+  a.equal((html.match(/data-discord-connection-map/g)||[]).length,real.filter(c=>R.connectionMapUrl(area.region,c,routes)).length,'only exact real neighboring areas link');
  }
  const html=api.encounterAccess({hm:'Surf'},{connections:[{name:'Bad reference',referenceOnly:true,requires:['Fake gate']},{name:'Real approach',requires:['Surf']}]});
  a.doesNotMatch(html,/Bad reference|Fake gate/);a.match(html,/Real approach · Surf/);

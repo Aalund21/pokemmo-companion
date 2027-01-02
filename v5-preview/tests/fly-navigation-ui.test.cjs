@@ -3,7 +3,7 @@ const test=require('node:test'),fs=require('node:fs'),path=require('node:path');
 function verify({routes,G,R,F,A,uiSource,indexSource}){
  const assert=(x,m)=>{if(!x)throw Error(m)};let count=0;const check=(m,fn)=>{fn();count++};
  const regions=['Kanto','Johto','Hoenn','Sinnoh','Unova'],profiles=[{drafts:{},ui:{},checks:{}},{drafts:{},ui:{},checks:{}}];let active=0,nav=[],alerts=[],events={};
- const globalThis={V5LatestWorldReports:require("../v5-latest-world-reports.js")},document={addEventListener:(k,fn)=>(events[k]??=[]).push(fn)},moduleTabs={Adventure:[]},renderers={'Route library':()=>'<p>Existing library</p>','Map connections':()=>'<p>Existing connections</p>'};
+ const globalThis={V5LatestWorldReports:require("../v5-latest-world-reports.js"),V5CommunityHistoricalReference:require("../v5-community-historical-reference.js")},document={addEventListener:(k,fn)=>(events[k]??=[]).push(fn)},moduleTabs={Adventure:[]},renderers={'Route library':()=>'<p>Existing library</p>','Map connections':()=>'<p>Existing connections</p>'};
  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const select=(n,l,opts,val)=>'<select name="'+n+'">'+opts.map(o=>{let [k,t]=Array.isArray(o)?o:[o,o];return '<option value="'+esc(k)+'" '+(k===val?'selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select>';
  const V=()=>profiles[active],p=V,grid=s=>s,card=(t,b)=>'<h2>'+t+'</h2>'+b,details=(t,b)=>'<details><summary>'+t+'</summary>'+b+'</details>',section=(t,b)=>'<h1>'+t+'</h1>'+b,btn=(a,l)=>'<button>'+l+'</button>',save=()=>{},go=(m,t)=>nav.push([m,t]),rerender=()=>{},alert=x=>alerts.push(x),formData=f=>f.values,V5TilePath={regionalAccess:records=>({status:records}),fieldAbilities:['Fly','Rock Smash']},V5HMReference={entries:[]};
@@ -51,6 +51,17 @@ function verify({routes,G,R,F,A,uiSource,indexSource}){
   assert(panel().includes('data-sighting-route-map')&&panel().includes('Route 3 → Wellspring Cave'),'source-listed route maps');
   assert(!globalThis.V5FlyNavigation.openSighting({...report,area:'unknown'}),'unknown report rejected');
   assert(f.to===key('Unova','Wellspring Cave'),'target unchanged');
+ });
+ check('historical Alpha directions retain the distinct chamber map without a live encounter claim',()=>{
+  const H=globalThis.V5CommunityHistoricalReference,row=H.alpha.find(r=>r.species==='Lucario'&&r.subzone==='Guidance Chamber');
+  assert(globalThis.V5FlyNavigation.openHistoricalAlpha(row),'exact historical row');
+  const f=V().drafts.flyApproachV5;
+  assert(f.to===key('Unova','Mistralton Cave'),'safe parent direction');
+  assert(Object.keys(f.sighting).length===1&&typeof f.sighting.historicalKey==='string','persist exact historical identity only');
+  assert(panel().includes('Historical Alpha Lucario · Guidance Chamber')&&panel().includes('current spawn and exact walking tiles unverified')&&panel().includes('area=Guidance+Chamber'),'actual chamber retained');
+  assert(!panel().includes('Alphapedia source records')&&!panel().includes('Check the current encounter in game'),'no live report claim');
+  assert(!globalThis.V5FlyNavigation.openHistoricalAlpha({...row}),'unreviewed row rejected');
+  assert(globalThis.V5FlyNavigation.openTarget('Unova','Route 6')&&!f.sighting,'ordinary destination clears history');
  });
  check('Fly landing map requires confirmed regional access, departure and exact landing',()=>{
   const f=V().drafts.flyApproachV5;

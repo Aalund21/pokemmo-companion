@@ -25,7 +25,7 @@ document.addEventListener('click',e=>{if(sub!=='Hunting')return;const b=e.target
  const areas=V5Routes.filter(a=>a.id===link.areaId&&a.region===row?.region&&a.name===link.area&&a.referenceOnly!==true);
  if(areas.length!==1)return;
  const area=areas[0],mapArea={region:area.region,name:link.mapArea||area.name},href=V5LatestWorldReports.areaMapUrl(mapArea),url=V5LatestWorldReports.sightingMapUrl(mapArea);
- if(b.hasAttribute('data-historical-alpha-directions')){if(href)window.V5FlyNavigation?.openTarget(area.region,area.name);return}
+ if(b.hasAttribute('data-historical-alpha-directions')){if(href)window.V5FlyNavigation?.openHistoricalAlpha(row);return}
  const preview=b.closest('[data-historical-alpha-row]')?.querySelector('[data-historical-alpha-preview]');if(!preview||!url)return;
  const show=preview.hidden;b.setAttribute('aria-expanded',String(show));b.textContent=show?'Hide area map':'Show area map';preview.hidden=!show;preview.innerHTML=show?'<div class="sighting-inline-map"><iframe loading="lazy" title="'+esc(mapArea.name+' historical area map')+'" src="'+esc(url)+'"></iframe><small>Historical location · exact encounter spot and current availability unverified</small>'+(link.mapArea?'<small>Directions reach '+esc(area.name)+'; final chamber access unverified.</small>':'')+'</div><a href="'+esc(href)+'">Full area map</a>':'';
 });

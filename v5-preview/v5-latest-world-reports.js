@@ -8,6 +8,7 @@ const phenoMapId=s=>typeof s==='string'&&/^[A-Za-z0-9]{5,10}$/.test(s)?s:'';
 function unknownLocation(area){return typeof area==='string'&&/^\(?unknown\)?$/i.test(area.trim())}
 function alphapediaLocationUrl(report){
  const r=report||{},area=trim(r.area,120),region=trim(r.region,30),species=trim(r.species,80);
+ if(r.privateObservation===true)return '';
  // Reuse verified public filters, not a Discord timestamp or an inferred exact spawn.
  if(r.kind==='alpha'||r.kind==='swarm'){
   if(!area||!species||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(region))return '';
@@ -70,23 +71,40 @@ function areaMapUrl(area){
  if(!area||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(area.region)||typeof area.name!=='string'||!area.name.trim())return '';
  return './unova-local-review.html?'+new URLSearchParams({region:area.region,area:area.name});
 }
+// A source-listed neighboring area can open its map even when the crossing
+// has no reviewed access route. Do not infer a connection or floor from it.
+function connectionMapUrl(region,connection,routes){
+ if(!connection||connection.referenceOnly===true||!norm(connection.name)||!Array.isArray(routes))return '';
+ const matches=routes.filter(a=>a.region===region&&norm(a.name)===norm(connection.name));
+ const area=matches[0];
+ return matches.length===1&&area.referenceOnly!==true&&typeof area.id==='string'&&area.id&&routes.filter(a=>a.id===area.id).length===1?areaMapUrl(area):'';
+}
 function sightingMapUrl(area){
  const url=areaMapUrl(area);
  return url?url+'&map=1&report=1':'';
 }
 function sightingDestination(report,routes){
- const pheno=report?.kind==='pheno';
+ const pheno=report?.kind==='pheno',local=report?.privateObservation===true;
+ if(local&&(!trim(report.species,80)||!Number.isSafeInteger(report.observedAt)||report.observedAt<=0))return null;
  // Phenomena have their own source type and only reviewed Unova area-level
  // destinations. Never use an Alpha/Swarm alias or a provider map ID as a tile.
- if(pheno?report.region!=='Unova'||!phenomenonTypes.includes(report.phenomenonType):!['alpha','swarm'].includes(report?.kind))return null;
+ if(pheno?report.region!=='Unova'||!local&&!phenomenonTypes.includes(report.phenomenonType):!['alpha','swarm'].includes(report?.kind))return null;
  const area=exactArea(report,routes);
  if(!area||typeof area.id!=='string'||!area.id||routes.filter(a=>a.id===area.id).length!==1||area.referenceOnly===true||!areaMapUrl(area))return null;
  const reportedArea=exactArea({...report,area:report.reportedArea},routes)===area?trim(report.reportedArea,120):trim(report.area,120);
  const alias=areaAlias({...report,area:reportedArea});
  return {id:area.id,region:area.region,area:area.name,reportedArea,...(alias?.[2]?{mapArea:alias[2]}:{}),kind:report.kind,species:trim(report.species,80),approach:trim(report.approach,180),hm:trim(report.hm,160),
-  ...(pheno?{phenomenonType:report.phenomenonType,...(report.publicReport===true?{publicReport:true,...(phenoMapId(report.phenoMapId)?{phenoMapId:report.phenoMapId}:{})}:{})}:{}),
+  ...(pheno?{...(phenomenonTypes.includes(report.phenomenonType)?{phenomenonType:report.phenomenonType}:{}),...(!local&&report.publicReport===true?{publicReport:true,...(phenoMapId(report.phenoMapId)?{phenoMapId:report.phenoMapId}:{})}:{})}:{}),
+  ...(local?{privateObservation:true,...(Number.isInteger(report.channel)&&report.channel>=1&&report.channel<=999?{channel:report.channel}:{}),...(Number.isSafeInteger(report.endedAt)&&report.endedAt>=report.observedAt?{endedAt:report.endedAt}:{})}:{}),
   observedAt:Number.isSafeInteger(report.observedAt)?report.observedAt:null,
-  expiresAt:Number.isSafeInteger(report.expiresAt)?report.expiresAt:null};
+  expiresAt:Number.isSafeInteger(report.expiresAt)&&(!local||report.expiresAt>=report.observedAt)?report.expiresAt:null};
+}
+// Private, manually confirmed sightings use the same area navigation, but
+// never construct a provider URL from the player's label or channel.
+function localSightingDestination(report,routes){
+ const kind={Alpha:'alpha',Swarm:'swarm',Phenomenon:'pheno'}[report?.kind];
+ if(!kind||!trim(report.label,80)||!Number.isSafeInteger(report.observedAt)||report.observedAt<=0)return null;
+ return sightingDestination({kind,privateObservation:true,species:report.label,region:report.region,area:report.area,channel:report.channel,observedAt:report.observedAt,expiresAt:report.expiresAt,endedAt:report.endedAt,phenomenonType:report.phenomenonType},routes);
 }
 function historyUrl(kind){
  return ['alpha','swarm'].includes(kind)?new URL(kind==='alpha'?'history':'swarm-history',publicSource).href:'';
@@ -156,5 +174,5 @@ function choosePhenomena(rows,prior,now){
  }
  return state;
 }
-return {clean,choose,choosePhenomena,compare,alphapediaLocationUrl,phenoMapId,reportFacts,alphaWindow,exactArea,areaMapUrl,sightingMapUrl,sightingDestination,historyUrl,unknownLocation};
+return {clean,choose,choosePhenomena,compare,alphapediaLocationUrl,phenoMapId,reportFacts,alphaWindow,exactArea,areaMapUrl,connectionMapUrl,sightingMapUrl,sightingDestination,localSightingDestination,historyUrl,unknownLocation};
 });
