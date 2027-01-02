@@ -280,7 +280,7 @@ function clearEmbeddedRetry(){
  const pending=embeddedRetry;embeddedRetry=null;
  if(!pending)return;
  clearTimeout(pending.timer);
- window.removeEventListener('online',pending.wake);document.removeEventListener('visibilitychange',pending.wake);
+ window.removeEventListener('online',pending.wake);pending.stopVisibility?.();
 }
 // Focused native maps may start during a temporary source or network outage.
 // Retry only known temporary conditions, not authorization, rate-limit,
@@ -290,7 +290,7 @@ function retryableEmbeddedMapError(e){
 }
 function retryEmbeddedMap(retry){
  clearEmbeddedRetry();
- const id=sequence,pending={timer:null,wake:null},available=()=>!document.hidden&&navigator.onLine!==false;
+ const id=sequence,pending={timer:null,wake:null,stopVisibility:null},available=()=>V5MapRequest.mapVisible(document)&&navigator.onLine!==false;
  embeddedRetry=pending;
  const active=()=>id===sequence&&embeddedRetry===pending;
  const tick=()=>{if(!active())return;
@@ -301,7 +301,7 @@ function retryEmbeddedMap(retry){
  // to the app or reconnecting. Both wake events share the same retry and
  // are removed before the retry starts or its map is replaced.
  pending.wake=()=>{if(active()&&available()){clearEmbeddedRetry();retry()}};
- window.addEventListener('online',pending.wake);document.addEventListener('visibilitychange',pending.wake);
+ window.addEventListener('online',pending.wake);pending.stopVisibility=V5MapRequest.observeMapVisibility(document,pending.wake);
  pending.timer=setTimeout(tick,30000);
 }
 function clearSelective(){selectiveAttempt?.abort();selectiveAttempt=null;selectiveView?.dispose();selectiveView=null}
@@ -3630,7 +3630,7 @@ function mountHostedCatalog(catalog,id,client,restore=null,guideTargets=null){
  // Keep the original name or exact floor identity while unavailable.
  // A later verified release may restore it; never open a nearby substitute.
  if((hostedView||embedded&&(restore?.entry||restore?.area))&&client&&window.V5UnovaMapRefresh){
-  hostedWatch=V5UnovaMapRefresh.watch({client,release:catalog.release,doc:document,visible:()=>id===sequence&&!document.hidden&&!selectiveAttempt,onChange(next){
+  hostedWatch=V5UnovaMapRefresh.watch({client,release:catalog.release,doc:document,visible:()=>id===sequence&&V5MapRequest.mapVisible(document)&&!selectiveAttempt,onChange(next){
    if(id!==sequence||selectiveAttempt)return;
    const prior=hostedView?.selection()??restore,fresh=beginLoad('Opening verified map update…');
    mountHostedCatalog(next,fresh,client,prior,guideTargets);

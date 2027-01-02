@@ -26,6 +26,50 @@
   // immediately rather than retaining one timeout/listener for every tile.
   return Promise.race([result,cancelled]).then(value=>{throwIfAborted(child.signal);return value}).finally(cleanup);
  }
- const api={withDeadline,throwIfAborted};
+ // A persistent same-origin map iframe is hidden when the player changes
+ // tabs. Browsers do not report that through document.visibilityState.
+ function mapFrame(doc){try{return doc?.defaultView?.frameElement||null}catch{return null}}
+ function mapVisible(doc){return !doc?.hidden&&mapFrame(doc)?.hidden!==true}
+ function observeMapVisibility(doc,callback){
+  if(!doc)return ()=>{};
+  doc.addEventListener('visibilitychange',callback);
+  const frame=mapFrame(doc),Observer=doc.defaultView?.MutationObserver;
+  const observer=frame&&Observer?new Observer(callback):null;
+  observer?.observe(frame,{attributes:true,attributeFilter:['hidden']});
+  return ()=>{doc.removeEventListener('visibilitychange',callback);observer?.disconnect()};
+ }
+ // Both native map formats share one bounded release-check lifecycle.
+ // The adapters retain their own exact payload validation and rendering.
+ function watchMapRelease({release,readRelease,readPayload,onChange,acceptPayload=()=>true,visible=()=>true,doc=null,pollMs=30000,deadlineMs=15000,now=Date.now}){
+  let current=release,closed=false,pending=null,controller=null,last=-Infinity;
+  const available=()=>!closed&&mapVisible(doc)&&visible();
+  function refresh(){
+   if(!available())return Promise.resolve(false);
+   if(pending)return pending;
+   if(now()-last<1000)return Promise.resolve(false);
+   last=now();controller=new AbortController();
+   pending=withDeadline(controller.signal,deadlineMs,async signal=>{
+    const next=await readRelease(signal);if(signal.aborted||!available()||next===current)return false;
+    const payload=await readPayload(next,signal);if(signal.aborted||!available()||!acceptPayload(payload,next))return false;
+    await onChange(next,payload,signal);if(signal.aborted||!available())return false;
+    current=next;return true;
+   }).catch(()=>false).finally(()=>{pending=null;controller=null});
+   return pending;
+  }
+  function visibility(){
+   if(!available()){
+    if(!closed){last=-Infinity;controller?.abort()}
+    return;
+   }
+   // A hide/show can happen before an aborted request finishes its cleanup.
+   // Wait only for that bounded cleanup, then immediately check the release.
+   if(pending&&controller?.signal.aborted){void pending.then(()=>refresh());return}
+   void refresh();
+  }
+  const timer=pollMs>0?setInterval(()=>void refresh(),pollMs):null;
+  const stopVisibility=observeMapVisibility(doc,visibility);
+  return {refresh,dispose(){if(closed)return;closed=true;if(timer!==null)clearInterval(timer);stopVisibility();controller?.abort()}};
+ }
+ const api={withDeadline,throwIfAborted,mapVisible,observeMapVisibility,watchMapRelease};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5MapRequest=api;
 })(globalThis);

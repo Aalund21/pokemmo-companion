@@ -98,6 +98,25 @@ test('tile stream prioritizes the center, deduplicates, drops old backlog on zoo
  const reuse=streamTiles({cache,request:assert.fail,progress(){},stale:assert.fail,paint:id=>painted.push(id)});
  reuse.update(terrain,{...box,x:22,w:6});assert.equal(painted.length,12);reuse.dispose();
 });
+test('hidden terrain aborts in-flight batches, keeps loaded tiles and resumes only the latest camera',async()=>{
+ const calls=[],painted=[],cache=tileCache();
+ const stream=streamTiles({cache,paint:id=>painted.push(id),progress(){},stale:assert.fail,
+  request:(ids,signal)=>new Promise(resolve=>calls.push({ids,signal,finish:()=>resolve(images(ids))}))});
+ stream.update(terrain,box);assert.equal(calls.length,2);
+ calls[0].finish();await tick();assert.equal(painted.length,6);
+ const firstPaint=[...painted],before=calls.length;
+ stream.setVisible(false);assert.ok(calls.slice(1).every(c=>c.signal.aborted));
+ stream.update(terrain,{...box,x:48,w:2});
+ assert.equal(calls.length,before,'hidden camera update never fetches');
+ stream.setVisible(true);await tick();
+ assert.deepEqual(calls.at(-1).ids,['48','49'],'canceled batches release only the latest camera queue');
+ assert.equal(calls.length,before+1);
+ for(const c of calls.slice(1,-1))c.finish();await tick();
+ assert.deepEqual(painted,firstPaint,'canceled results do not paint');
+ calls.at(-1).finish();await tick();assert.deepEqual(painted,[...firstPaint,'48','49']);
+ stream.setVisible(false);stream.setVisible(true);await tick();assert.equal(calls.length,before+1,'loaded exact tiles are retained');
+ stream.dispose();
+});
 test('failed batches are retried deliberately, stale data stops the stream, and cache entries are bounded',async()=>{
  const cache=tileCache(image.length*2);for(const key of ['x','y','z'])cache.set(key,image);
  assert.equal(cache.get('x'),undefined);assert.equal(cache.get('y'),image);cache.set('bad','https://invalid');

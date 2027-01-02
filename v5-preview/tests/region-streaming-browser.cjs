@@ -15,12 +15,16 @@ module.exports=async function testStreaming(browser){
  for(const width of [320,390,1280]){
   const page=await browser.newPage({viewport:{width,height:844},hasTouch:true}),errors=[],requests=[];
   page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(e.message));
-  let hold=false,releaseLoad;
+  let hold=false,releaseLoad,holdTiles=false,tileReplies=[];
   await page.route(base+'/**',async route=>{
    const u=new URL(route.request().url()),p=u.pathname;
+   if(p==='/map-host')return route.fulfill({contentType:'text/html',body:'<iframe id="v5-live-map" style="width:100%;height:600px" src="/unova-local-review.html?region=Kanto&area=Route+3"></iframe>'});
+   if(p==='/map-overview-host')return route.fulfill({contentType:'text/html',body:'<iframe id="v5-live-map" style="width:100%;height:600px" src="/unova-local-review.html?map=1"></iframe>'});
    if(p==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:read(p.slice(1))});
    if(expectedMap.includes(p))return route.fulfill({contentType:'text/javascript',body:read(p.slice(1))});
    if(p.startsWith('/api/'))requests.push(p);
+   if(p==='/api/incremental-map/v1/release')return route.fulfill({json:{schema:1,release,regions:Object.values(codes)}});
+   if(p==='/api/unova-map/current/release')return route.fulfill({json:{release}});
    if(p==='/api/unova-map/current/catalog')return route.fulfill({json:catalog});
    if(p.startsWith('/api/unova-map/current/image/'))return route.fulfill({contentType:'image/png',body:Buffer.from(img.split(',')[1],'base64')});
    if(p==='/api/incremental-map/v1/places')return route.fulfill({json:{schema:1,release,places:names}});
@@ -39,7 +43,8 @@ module.exports=async function testStreaming(browser){
     assert.equal(u.searchParams.get('release'),release);
     const ids=u.searchParams.get('ids').split(',');assert.ok(ids.length<=12);
     const images=Object.fromEntries(ids.map(id=>[id,img]));
-    return route.fulfill({json:{schema:1,region,release,component:0,payload:{component:0,images}}});
+    if(holdTiles)await new Promise(resolve=>tileReplies.push(resolve));
+    return route.fulfill({json:{schema:1,region,release,component:0,payload:{component:0,images}}}).catch(()=>{});
    }
    if(p.includes('/sections/')){
     const sectionId=p.split('/').pop();
@@ -127,6 +132,58 @@ module.exports=async function testStreaming(browser){
   assert.equal(await page.getByLabel('Choose section').locator('option').count(),2);
   assert.equal(await page.getByRole('heading',{name:'Kanto · regional overview'}).count(),1);
   assert.equal(requests.some(p=>p.includes('checkpoint')||p.includes('private-region-pack')),false);
+  // The app deliberately preserves its world-map iframe while another tab
+  // is active; hiding an iframe does not change document.visibilityState.
+  if(width===390){
+   await page.addInitScript(()=>{
+    if(window.parent===window||location.pathname!=='/unova-local-review.html')return;
+    // Drive the actual poll callback explicitly. Browser timer throttling
+    // for hidden iframes must not decide whether the test passes.
+    const nativeInterval=window.setInterval,fetcher=window.fetch;
+    window.mapPollCallbacks=[];window.mapPollReads=[];window.mapTileSignals=[];
+    window.setInterval=(callback,delay,...args)=>{
+     if(delay===30000){window.mapPollCallbacks.push(()=>callback(...args));return nativeInterval(callback,3600000,...args)}
+     return nativeInterval(callback,delay,...args);
+    };
+    window.fetch=(resource,...args)=>{const p=new URL(typeof resource==='string'?resource:resource.url,location.href).pathname;if(p.endsWith('/release'))window.mapPollReads.push(p);if(p.endsWith('/tiles'))window.mapTileSignals.push(args[0]?.signal);return fetcher(resource,...args)};
+   });
+   await page.goto(base+'/map-host');
+   const child=page.frameLocator('#v5-live-map');
+   await child.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
+   for(const region of ['Kanto','Unova']){
+    if(region==='Unova'){
+     await page.evaluate(()=>document.querySelector('#v5-live-map').src='/unova-local-review.html?region=Unova&area=Route+3');
+     await child.getByRole('heading',{name:'Route 3',exact:true}).waitFor();
+    }
+    const frame=page.frames().find(f=>f!==page.mainFrame()&&f.url().includes('/unova-local-review.html'));
+    await frame.waitForFunction(()=>window.mapPollCallbacks?.length>0);
+    const poll=()=>frame.evaluate(()=>{const before=mapPollReads.length;mapPollCallbacks.at(-1)();return mapPollReads.length-before});
+    await page.evaluate(()=>document.querySelector('#v5-live-map').hidden=true);
+    assert.equal(await poll(),0,region+' hidden persistent map must not poll');
+    const path=region==='Kanto'?'/api/incremental-map/v1/release':'/api/unova-map/current/release';
+    const resumed=page.waitForRequest(r=>new URL(r.url()).pathname===path);
+    await page.evaluate(()=>document.querySelector('#v5-live-map').hidden=false);
+    await resumed;
+    assert.equal(await frame.evaluate(()=>mapPollReads.length),1,region+' resumes automatic release checking once');
+    await child.getByRole('heading',{name:region==='Kanto'?'Route 3 · 1':'Route 3',exact:true}).waitFor();
+   }
+   await page.goto(base+'/map-overview-host');
+   const map=page.frameLocator('#v5-live-map');
+   await map.locator('[data-map-mode="world"]').waitFor();
+   holdTiles=true;
+   await map.locator('[data-world-region="Kanto"]').press('Enter');
+   const overviewFrame=page.frames().find(f=>f!==page.mainFrame()&&f.url().includes('/unova-local-review.html'));
+   await overviewFrame.waitForFunction(()=>window.mapTileSignals?.length>0);
+   const started=await overviewFrame.evaluate(()=>mapTileSignals.length);
+   await page.evaluate(async()=>{document.querySelector('#v5-live-map').hidden=true;await new Promise(r=>setTimeout(r,0))});
+   assert.equal(await overviewFrame.evaluate(()=>mapTileSignals.every(s=>s?.aborted)),true,'hidden regional overview cancels pending terrain reads');
+   holdTiles=false;tileReplies.splice(0).forEach(resolve=>resolve());
+   await page.evaluate(()=>document.querySelector('#v5-live-map').hidden=false);
+   await overviewFrame.waitForFunction(n=>mapTileSignals.length>n,started);
+   await overviewFrame.waitForFunction(()=>document.querySelectorAll('svg image[href]').length===30);
+   await map.getByRole('heading',{name:'Kanto · regional overview'}).waitFor();
+
+  }
   assert.deepEqual(errors,[]);await page.close();
   console.log('World search, direct entry, viewport streaming, camera and NPC cards passed at '+width+'px');
  }
