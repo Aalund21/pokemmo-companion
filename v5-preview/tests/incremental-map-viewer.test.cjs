@@ -2078,3 +2078,14 @@ test('original Hoenn underwater labels and searches follow header identity rathe
  assert.equal(resolvePlace(names,{...rows.find(r=>r.id==='0_56'),release},release,'Hoenn',bad),null);
  const corrected={'0_51':'Underwater 126'},correctedGroups={'Underwater 126':['0_51']};assert.equal(resolvePlace(corrected,{name:'Underwater 126'},release,'Hoenn',correctedGroups),'0_51');
 });
+
+test('reviewed multi-section scope checks exact current directory and every label/group pair',()=>{
+ const {reviewedSectionSequence}=require('../v5-incremental-map-viewer.js');
+ const directory={names:{'1':'Town','2':'Town · Store 1F','3':'Other Town'},groups:{Town:[1,'2'], 'Other Town':['3']}};
+ const ids=['1','2','3'],labels=['Town','Town · Store 1F','Other Town'],groups=['Town','Town','Other Town'];
+ assert.equal(reviewedSectionSequence(directory,ids,labels,groups),true);
+ for(const x of [null,{},[],{names:directory.names,groups:{}},{...directory,groups:{...directory.groups,'Other Town':['2','3']}}])assert.equal(reviewedSectionSequence(x,ids,labels,groups),false);
+ for(const [i,l,g] of [[ids.slice(1),labels,groups],[ids,labels.slice(1),groups],[ids,labels,groups.slice(1)],[[],[],[]],[[1,'2','3'],labels,groups],[ids,['Town','Store 1F','Other Town'],groups],[ids,labels,['Town','Other Town','Other Town']]])assert.equal(reviewedSectionSequence(directory,i,l,g),false);
+ directory.names['2']='Town · Changed';assert.equal(reviewedSectionSequence(directory,ids,labels,groups),false);
+ directory.names['2']=labels[1];assert.equal(reviewedSectionSequence(directory,ids,labels,groups),true);
+});
