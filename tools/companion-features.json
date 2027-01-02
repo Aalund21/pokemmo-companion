@@ -118,6 +118,7 @@
     "description": "Clickable map markers, NPC popups, map view",
     "sources": [
       "v5-preview/v5-map-npc-card.js",
+      "v5-preview/v5-map-wiki-resolver.js",
       "v5-preview/v5-native-map-landmark-data.js",
       "v5-preview/v5-map-wiki-reference-data.js",
       "v5-preview/v5-map-story-reference-data.js",
@@ -1164,6 +1165,7 @@
       "v5-preview/v5-locations-ui.js",
       "v5-preview/v5-area-browser.js",
       "v5-preview/v5-map-npc-card.js",
+      "v5-preview/v5-map-wiki-resolver.js",
       "v5-preview/v5-npc-reference-records.js",
       "v5-preview/v5-honey-tree-references.js",
       "v5-preview/v5-map-interior-references.js"

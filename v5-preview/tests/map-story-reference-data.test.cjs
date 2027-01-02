@@ -10,7 +10,7 @@ test('all original story room reference tables move without changing a literal',
 });
 test('actual browser loader order and exact paired trainer/Unova story descriptors match CommonJS',()=>{
  const html=read('unova-local-review.html');a.ok(html.indexOf('src="./v5-map-wiki-reference-data.js"')>=0&&html.indexOf('src="./v5-map-wiki-reference-data.js"')<html.indexOf('src="./v5-map-story-reference-data.js"'));a.ok(html.indexOf('src="./v5-map-story-reference-data.js"')>=0&&html.indexOf('src="./v5-map-story-reference-data.js"')<html.indexOf('src="./v5-map-npc-card.js"'));
- const ctx=vm.createContext({});for(const n of ['v5-native-map-landmark-data.js','v5-map-wiki-reference-data.js','v5-map-story-reference-data.js','v5-map-crossing-reference-data.js','v5-map-npc-card.js'])vm.runInContext(read(n),ctx);
+ const ctx=vm.createContext({});for(const n of ['v5-native-map-landmark-data.js','v5-map-wiki-reference-data.js','v5-map-wiki-resolver.js','v5-map-story-reference-data.js','v5-map-crossing-reference-data.js','v5-map-npc-card.js'])vm.runInContext(read(n),ctx);
  const common=require('../v5-map-npc-card.js');
  for(const [area,region,key] of [['Mossdeep City','Hoenn',['hoenn:mossdeep-city','trainers','npc:hoenn:mossdeep-city:gym-leader-tate-and-liza']],['Dragonspiral Tower','Unova',['unova:dragonspiral-tower','exits','dragonspiral-entry-stair']]]){
   const ref=R.read(area,region),k=JSON.stringify(key),expected=common.guideObjectiveDescriptor(ref,k);
@@ -32,4 +32,20 @@ test('Wiki-only original contexts are isolated data, preserving the aggregate AP
  a.deepEqual(JSON.parse(JSON.stringify(ctx.V5MapStoryReferenceData)),JSON.parse(JSON.stringify(aggregate)));
  const missing=vm.createContext({});vm.runInContext(story,missing);for(const name of Object.keys(wiki))a.equal(Object.keys(missing.V5MapStoryReferenceData[name]).length,0);
  a.deepEqual(JSON.parse(JSON.stringify(missing.V5MapStoryReferenceData.reviewedFloorGroups)),JSON.parse(JSON.stringify(aggregate.reviewedFloorGroups)));
+});
+
+test('Wiki selection is isolated from Guide guards and fails closed if the resolver is unavailable',()=>{
+ const html=read('unova-local-review.html'),name='v5-map-wiki-resolver.js',script='src="./'+name+'"';
+ a.ok(html.indexOf(script)>=0&&html.indexOf(script)<html.indexOf('src="./v5-map-npc-card.js"'));
+ const source=read('v5-map-npc-card.js');a.ok(!source.includes('function wikiRewardRoomDescriptor('));a.ok(!source.includes('function wikiMapDescriptor('));
+ const load=include=>{const ctx=vm.createContext({});for(const file of ['v5-native-map-landmark-data.js','v5-map-wiki-reference-data.js','v5-map-story-reference-data.js','v5-map-crossing-reference-data.js',...(include?[name]:[]),'v5-map-npc-card.js'])vm.runInContext(read(file),ctx);return ctx.V5MapNpcCard;};
+ const browser=load(true),missing=load(false),common=require('../v5-map-npc-card.js'),data=require('../v5-map-story-reference-data.js'),normalize=x=>JSON.parse(JSON.stringify(x));
+ const s=data.wikiSourceItemRooms[0],ref=R.read(s.area,s.region),goal=JSON.stringify([s.routeId,'items',s.item.id]),expected=common.wikiMapDescriptor(ref,goal,s.region,s.area);
+ a.ok(expected?.wikiSourceItemRoomOnly);a.deepEqual(normalize(browser.wikiMapDescriptor(ref,goal,s.region,s.area)),expected);
+ a.equal(missing.wikiMapDescriptor(ref,goal,s.region,s.area),null);a.ok(missing.wikiMapRecord(ref,goal,s.region,s.area));
+ for(const q of [common,browser,missing])a.equal(q.guideObjectiveDescriptor(ref,goal),null);
+ const guideRef=R.read('Mossdeep City','Hoenn'),guideGoal=JSON.stringify(['hoenn:mossdeep-city','trainers','npc:hoenn:mossdeep-city:gym-leader-tate-and-liza']),guide=common.guideObjectiveDescriptor(guideRef,guideGoal);
+ a.ok(guide);a.deepEqual(normalize(missing.guideObjectiveDescriptor(guideRef,guideGoal)),guide);
+ const mall=R.read('Shopping Mall','Unova'),mallGoal=JSON.stringify(['unova:shopping-mall-nine','trainers','npc:unova:shopping-mall-nine:waitress-flo']);
+ a.equal(browser.wikiMapDescriptor(mall,mallGoal,'Unova','Shopping Mall').script,3098);a.equal(missing.wikiMapDescriptor(mall,mallGoal,'Unova','Shopping Mall'),null);
 });

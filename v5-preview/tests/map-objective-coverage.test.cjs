@@ -13,11 +13,11 @@ test('map coverage distinguishes original target references, room/group context,
  }
  assert.deepEqual(r.totals.item,{listed:1085,excluded:9,sourceOnly:22,roomOrGroup:45,nativeReference:1009,wikiMapTarget:1054,wikiOnly:2,referenceUnavailable:0});
  assert.deepEqual(r.totals.hidden,{listed:750,excluded:9,sourceOnly:6,roomOrGroup:20,nativeReference:715,wikiMapTarget:735,wikiOnly:5,referenceUnavailable:0});
- assert.deepEqual(r.totals.reward,{listed:28,excluded:0,sourceOnly:6,roomOrGroup:21,nativeReference:1,wikiMapTarget:22,wikiOnly:16,referenceUnavailable:0});
- assert.deepEqual(r.totals.trainer,{listed:1969,excluded:0,sourceOnly:61,roomOrGroup:255,nativeReference:1653,wikiMapTarget:1908,wikiOnly:201,referenceUnavailable:0});
+ assert.deepEqual(r.totals.reward,{listed:28,excluded:0,sourceOnly:5,roomOrGroup:22,nativeReference:1,wikiMapTarget:23,wikiOnly:17,referenceUnavailable:0});
+ assert.deepEqual(r.totals.trainer,{listed:1969,excluded:0,sourceOnly:56,roomOrGroup:260,nativeReference:1653,wikiMapTarget:1913,wikiOnly:206,referenceUnavailable:0});
  assert.deepEqual(r.totals.npc,{listed:191,excluded:0,sourceOnly:2,roomOrGroup:35,nativeReference:154,wikiMapTarget:184,wikiOnly:26,referenceUnavailable:0});
  assert.equal(r.totals['derived-npc'].nativeReference,3);assert.equal(r.totals['derived-npc'].wikiMapTarget,0);
- assert.deepEqual(r.derivedRewardMapAccess,{rolesWithLink:309,rolesWithMapTarget:299,rewardLinks:351,rewardMapTargets:339});
+ assert.deepEqual(r.derivedRewardMapAccess,{rolesWithLink:309,rolesWithMapTarget:300,rewardLinks:351,rewardMapTargets:340});
  assert.deepEqual(r.explicitRewardMapAccess,{rolesWithLink:89,rolesWithMapTarget:87,rewardLinks:114,rewardMapTargets:112});
  assert.deepEqual(r.trainerRewardMapAccess,{rolesWithLink:44,rolesWithMapTarget:43,rewardLinks:49,rewardMapTargets:48});
  for(const id of ['revive','great-guidance','dusk','rare','carbos'])assert.ok(!r.pending.some(x=>x.areaId==='unova:mistralton-cave'&&x.id===id),'reviewed Guidance Chamber alias '+id);
