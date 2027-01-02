@@ -778,3 +778,31 @@ test('all 157 advisory door records retain exact indexed identity and fail close
   assert.equal(C.guideMapStepKey(stale,target),null,id);
  }
 });
+
+test('shared advisory edge guard preserves null semantics and rejects stale directions or conditions',()=>{
+ const C=require('../v5-challenge.js'),a=byId.get('unova:route-4'),b=byId.get('unova:nimbasa-city'),key=JSON.stringify([a.id,'trainers','npc:unova:route-4:rival-cheren']),target={handoff:b,advisoryHandoff:true};
+ assert.ok(C.guideNimbasaGateDeparture(a,target,key));
+ for(const patch of [{requires:[]},{requires:['Surf']},{direction:'wrong'},{referenceOnly:true},{conditional:true},{oneWay:true}]){
+  const stale={...a,connections:a.connections.map(e=>e.name===b.name?{...e,...patch}:e)};
+  assert.equal(C.guideNimbasaGateDeparture(stale,target,key),null);
+  const reverse={...b,connections:b.connections.map(e=>e.name===a.name?{...e,...patch}:e)};
+  assert.equal(C.guideNimbasaGateDeparture(a,{...target,handoff:reverse},key),null);
+ }
+});
+test('five latest-action arrival cues share exact run, scope, time and latest-observation safeguards',()=>{
+ const C=require('../v5-challenge.js'),cases=[
+  ['guideColdStorageReturnCue','unova:cold-storage','unova:driftveil-city','cold-storage-plasma'],
+  ['guideSkylaDepartureCue','unova:mistralton-city','unova:route-7','mistralton-jet-badge'],
+  ['guideBrycenDepartureCue','unova:icirrus-city','unova:dragonspiral-tower','icirrus-freeze-badge'],
+  ['guideDragonspiralReturnCue','unova:dragonspiral-tower','unova:icirrus-city','dragonspiral-n'],
+  ['guideRelicReturnCue','unova:relic-castle','unova:desert-resort','relic-castle-confrontation']
+ ];
+ for(const [fn,from,to,id] of cases){
+  const a=byId.get(from),b=byId.get(to),action=C.guideActionOptions(a).find(x=>x.id===id),run={id:'test',startedAt:1},target={handoff:b,advisoryHandoff:true},mark={runId:run.id,areaId:a.id,objective:action.key,kind:'story-action',scope:action.scope,source:'manual-reviewed-observation',evidence:'Observed',at:2};
+  assert.equal(C[fn](run,a,target,[mark],3),true,fn);
+  for(const patch of [{runId:'other'},{areaId:'other'},{objective:'other'},{kind:'trainer-victory'},{scope:'other'},{source:'unreviewed'},{evidence:''},{at:0},{at:4},{at:2.5}])assert.ok(!C[fn](run,a,target,[{...mark,...patch}],3),fn);
+  assert.ok(!C[fn](run,a,target,[mark,mark],3),fn);assert.ok(!C[fn](run,a,target,[mark,{...mark,objective:'later',at:3}],3),fn);
+  assert.ok(!C[fn]({...run,storyGuideVisits:[{runId:run.id,at:3}]},a,target,[mark],3),fn);
+  assert.equal(C[fn](run,a,target,[{...mark,runId:'other',at:99},mark],3),true,fn);
+ }
+});
