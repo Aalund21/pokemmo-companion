@@ -746,8 +746,8 @@ test('approved factual Unova home and beach city views retain exact cells and re
  }
 });
 
-test('eighteen source-listed Sinnoh trainers open ten original building entrances without selecting an active actor or changing battle stage',()=>{
- const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceTrainerRooms.filter(s=>s.region==='Sinnoh');assert.equal(spec.length,10);assert.equal(spec.reduce((n,s)=>n+s.trainers.length,0),18);
+test('nineteen source-listed Sinnoh trainers open eleven original building entrances without selecting an active actor or changing battle stage',()=>{
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceTrainerRooms.filter(s=>s.region==='Sinnoh');assert.equal(spec.length,11);assert.equal(spec.reduce((n,s)=>n+s.trainers.length,0),19);
  for(const s of spec){
   const ref=index(s.area,s.region);
   for(const t of s.trainers){
@@ -757,7 +757,7 @@ test('eighteen source-listed Sinnoh trainers open ten original building entrance
   }
  }
 });
-test('ten original complete Sinnoh trainer building entry floors have exact source labels and existing original doorway references',{skip:!process.env.SINNOH_SOURCE_METADATA},()=>{
+test('eleven original complete Sinnoh trainer building entry floors have exact source labels and existing original doorway references',{skip:!process.env.SINNOH_SOURCE_METADATA},()=>{
  const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),dir=JSON.parse(fs.readFileSync(process.env.SINNOH_SOURCE_METADATA,'utf8')).regions.CPUE;
  for(const s of D.wikiSourceTrainerRooms.filter(s=>s.region==='Sinnoh')){
   const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),s.region,s.area),room=dir.sections[s.section];
@@ -881,5 +881,23 @@ test('trade house view anchors match approved reciprocal original doorway geomet
  for(const s of D.wikiSourceTrainerRooms.filter(s=>s.region==='Unova'&&['21','101'].includes(s.section))){
   const o=zone(s.view.zone);assert.equal(o.partial,false);assert.deepEqual(o.cells,s.view.cells);
   for(const a of s.view.anchors){const link=o.links[Number(a.key.split(':')[1])],target=zone(link[4]),back=target.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],a.destination.zone);assert.equal(back[4],o.section);assert.deepEqual(back.slice(5,7),link.slice(0,2));assert.deepEqual(link.slice(5,7),back.slice(0,2));}
+ }
+});
+
+test('Route 5, Village Bridge and Eterna original trainer contexts do not assert actor or battle availability',()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),specs=D.wikiSourceTrainerRooms.filter(s=>['329','255','69'].includes(s.section));assert.equal(specs.length,3);
+ for(const s of specs){
+  const ref=index(s.area,s.region),t=s.trainers[0],key=JSON.stringify([s.routeId,'trainers',t.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);
+  assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  const changed=structuredClone(ref);changed.trainers.find(x=>x.id===t.id).name='Another trainer';assert.equal(Q.wikiMapDescriptor(changed,key,s.region,s.area),null);
+  if(s.view){const v={...s.view,kind:'native',label:s.label,markers:s.view.anchors};assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,cells:v.cells.slice(1)}],'v122'),null);}
+ }
+});
+test('original Route 5 and Village Bridge outdoor views and Eterna center entrance retain approved factual geometry',{skip:!process.env.UNOVA_ROUTE5_BRIDGE_METADATA||!process.env.SINNOH_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),parts=JSON.parse(fs.readFileSync(process.env.UNOVA_ROUTE5_BRIDGE_METADATA,'utf8')),dir=JSON.parse(fs.readFileSync(process.env.SINNOH_SOURCE_METADATA,'utf8')).regions.CPUE;
+ for(const s of D.wikiSourceTrainerRooms.filter(s=>['329','255','69'].includes(s.section))){
+  const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);
+  if(s.view){const o=parts.find(x=>x.section===s.view.zone);assert.equal(o.partial,false);assert.deepEqual(o.cells,s.view.cells);assert.ok(o.links.length>=2);}
+  else {const room=dir.sections[s.section],door=room.markers.find(x=>x.key==='w0');assert.equal(dir.names[s.section],s.label);assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(door.target,65);assert.equal(door.reciprocal,true);const back=dir.sections['65'].markers.find(x=>x.key==='w'+door.target_warp);assert.equal(back.target,69);assert.equal(back.reciprocal,true);}
  }
 });
