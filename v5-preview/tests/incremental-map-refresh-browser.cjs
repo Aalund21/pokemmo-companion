@@ -93,9 +93,15 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),path
    await page.getByText(/No matching native area map in this release/).waitFor();
    assert.equal(await page.evaluate(()=>fixture.sectionRelease),null,'ambiguous name never opens a candidate');
    await page.evaluate(recovered=>{fixture.release=recovered;fixture.ambiguous=false},recovered);
-   await page.clock.runFor(31000);
+   // Poll callbacks can still be resolving when the fake time jumps. Advance
+   // in bounded increments until automatic polling requests the exact release.
+   for(let elapsed=0;elapsed<65000;elapsed+=1000){
+    if(await page.evaluate(recovered=>fixture.sectionRelease===recovered,recovered))break;
+    await page.clock.runFor(1000);
+   }
+   const observed=await page.evaluate(()=>({section:fixture.sectionRelease,directory:fixture.directoryRelease,requests:fixture.requests}));
+   assert.equal(observed.section,recovered,'automatic recovery across two poll intervals: '+JSON.stringify(observed));
    await page.getByRole('heading',{name:'First Town · 1'}).waitFor({timeout:10000});
-   assert.equal(await page.evaluate(()=>fixture.sectionRelease),recovered);
    await page.evaluate(()=>view.dispose());
   }
   assert.deepEqual(errors,[]);
