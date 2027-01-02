@@ -49,6 +49,15 @@ test('regional watcher does not mount a result after disposal even if adapter ig
  const pending=defer();let changes=0;const watcher=V.watchRelease({client:{release:async()=>next,directory:()=>pending.promise},region:'BPRE',release:old,pollMs:0,onChange:()=>{changes++}});
  const r=watcher.refresh();await tick();watcher.dispose();assert.equal(await r,false);pending.resolve({});await tick();assert.equal(changes,0);
 });
+test('regional refresh awaits a deduplicated asynchronous Guide plan and aborts it on disposal',async()=>{
+ for(const disposed of [false,true]){
+  const plan=defer();let calls=0,mounted=0,signal;
+  const watcher=V.watchRelease({client:{release:async()=>next,directory:async()=>({})},region:'BPRE',release:old,pollMs:0,onChange:async(_release,_directory,s)=>{calls++;signal=s;await plan.promise;if(!s.aborted)mounted++}});
+  const first=watcher.refresh();await tick();assert.equal(calls,1);assert.equal(watcher.refresh(),first);assert.equal(mounted,0);
+  if(disposed){watcher.dispose();assert.equal(await first,false);assert.equal(signal.aborted,true);plan.resolve();await tick();assert.equal(mounted,0)}
+  else{plan.resolve();assert.equal(await first,true);assert.equal(mounted,1);watcher.dispose()}
+ }
+});
 test('tile request works without modern AbortSignal helpers and ignores delayed result after dispose',async()=>{
  const methods=[AbortSignal.any,AbortSignal.timeout];delete AbortSignal.any;delete AbortSignal.timeout;
  try{

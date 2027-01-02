@@ -1029,18 +1029,8 @@ async function loadGuideTargets(region,area,signal){
   return targets;
  }catch{await bundledLookupRecord(region,area,signal);return null}
 }
-async function openSelectiveRegion(name,target=null){
- if(!Object.hasOwn(privateRegions,name))return;
- const originalLookupTarget=locationLookup&&locateQuery.get('region')===name&&locateQuery.get('area')===target?.name?target:null;
- controller?.abort();controller=null;packRevision++;cancelHostedRegionPack();
- status.textContent='Opening '+name+'…';
- const viewer=window.V5IncrementalMapViewer;if(!viewer){showPrivateRegion(name,target);return}
- selectiveAttempt?.abort();const attempt=new AbortController();selectiveAttempt=attempt;
- const id=sequence;const live=()=>!attempt.signal.aborted&&selectiveAttempt===attempt&&sequence===id;
- const client=viewer.createClient(fetch);let next=null;
- try{
-  await V5MapRequest.withDeadline(attempt.signal,30000,async signal=>{
-  const [{release,directory},loadedGuideTargets]=await Promise.all([client.start(viewer.codes[name],signal),loadGuideTargets(name,target?.name,signal)]);if(!live()||signal.aborted)return;
+// Plan against the requested immutable release, on first entry and on a compatible refresh.
+async function planSelectiveGuide(name,viewer,client,release,directory,loadedGuideTargets,signal){
   const resolvedGuideTargets=loadedGuideTargets?.goal?.directionalExit?await viewer.resolveGuideDirectionalExit({client,region:viewer.codes[name],release,directory,targets:loadedGuideTargets,signal}):loadedGuideTargets;
   const variantSections=viewer.guideVariantSections(directory,resolvedGuideTargets?.goal);
   let guideTargets=variantSections?{...resolvedGuideTargets,variantSections}:resolvedGuideTargets?.goal?.section&&Object.hasOwn(directory.names,resolvedGuideTargets.goal.section)?resolvedGuideTargets:null;
@@ -1469,12 +1459,33 @@ async function openSelectiveRegion(name,target=null){
    const priorDepartureOrigin=await viewer.verifyRegionalDepartureOrigin({client,region:viewer.codes[name],release,directory,targets:guideTargets,signal});
    if(priorDepartureOrigin)guideTargets={...guideTargets,priorDepartureOrigin};
   }
+  return {guideTargets,variantSections};
+}
+async function openSelectiveRegion(name,target=null){
+ if(!Object.hasOwn(privateRegions,name))return;
+ const requestedName=target?.name;
+ const originalLookupTarget=locationLookup&&locateQuery.get('region')===name&&locateQuery.get('area')===target?.name?target:null;
+ controller?.abort();controller=null;packRevision++;cancelHostedRegionPack();
+ status.textContent='Opening '+name+'…';
+ const viewer=window.V5IncrementalMapViewer;if(!viewer){showPrivateRegion(name,target);return}
+ selectiveAttempt?.abort();const attempt=new AbortController();selectiveAttempt=attempt;
+ const id=sequence;const live=()=>!attempt.signal.aborted&&selectiveAttempt===attempt&&sequence===id;
+ const client=viewer.createClient(fetch);let next=null;
+ try{
+  await V5MapRequest.withDeadline(attempt.signal,30000,async signal=>{
+  const [{release,directory},loadedGuideTargets]=await Promise.all([client.start(viewer.codes[name],signal),loadGuideTargets(name,target?.name,signal)]);if(!live()||signal.aborted)return;
+  let {guideTargets,variantSections}=await planSelectiveGuide(name,viewer,client,release,directory,loadedGuideTargets,signal);
   if(!live()||signal.aborted)return;
   if(guideTargets?.lookupOnly&&variantSections){target={name:target?.name||guideTargets.goal.area,chooseSection:true};}
   else if(guideTargets?.hoennVariantJourneys){const ids=Object.keys(guideTargets.hoennVariantJourneys),id=ids.includes(target?.id)&&target.release===release?target.id:ids[0];target={name:directory.names[id],id,release};}
   else if(guideTargets){const id=variantSections?(variantSections.includes(target?.id)&&target.release===release?target.id:variantSections[0]):guideTargets.kantoBillCerulean&&directory.names['3_3']==='Cerulean City'?'3_3':guideTargets.sinnohVictoryEntranceMaps?.first||guideTargets.sinnohLighthouseMaps?.first||guideTargets.sinnohDistortionMaps?.first||guideTargets.sinnohValorCrisis?.first||guideTargets.portalJourney?.from||guideTargets.priorDepartureOrigin?.section||guideTargets.goal.section;target={name:directory.names[id],id,release};}
   selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
-  selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,guideTargets,onBack:openHosted,onLegacy:()=>showPrivateRegion(name,originalLookupTarget||target),onStatus:message=>{if(sequence===next)status.textContent=message}});
+  selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,guideTargets,
+   refreshGuideTargets:guideEmbed?async({release,directory,signal})=>{
+    const loaded=await loadGuideTargets(name,requestedName,signal);
+    return (await planSelectiveGuide(name,viewer,client,release,directory,loaded,signal)).guideTargets;
+   }:null,
+   onBack:openHosted,onLegacy:()=>showPrivateRegion(name,originalLookupTarget||target),onStatus:message=>{if(sequence===next)status.textContent=message}});
   input.disabled=false;hosted.disabled=false;
   const starter={Kanto:'Pallet Town',Hoenn:'Littleroot Town',Johto:'New Bark Town',Sinnoh:'Twinleaf Town'}[name];
   const found=Object.entries(directory.names).find(([,label])=>label===starter);
@@ -3576,11 +3587,19 @@ async function readHostedCatalog(response,limit=1024*1024){
 // NPC/reference and regional responses retain their stricter default.
 function readUnovaHostedCatalog(response){return readHostedCatalog(response,4*1024*1024)}
 function mountHostedCatalog(catalog,id,client,restore=null,guideTargets=null){
- hostedView=renderHostedCatalog(catalog,id,restore,guideTargets);
- if(hostedView&&catalog.release&&client&&window.V5UnovaMapRefresh){
+ if(id!==sequence)return;
+ const embedded=guideEmbed||sightingEmbed;
+ const waiting=embedded&&restore?.entry&&catalog.areas.filter(a=>a.name===restore.entry).length!==1;
+ if(waiting){
+  guideUnavailable(guideEmbed?'No matching native area map in this release. Open the full area map to retry.':'No matching native area map in this release.');
+  hostedView=null;
+ }else hostedView=renderHostedCatalog(catalog,id,restore,guideTargets);
+ // Keep the original name or exact floor identity while unavailable.
+ // A later verified release may restore it; never open a nearby substitute.
+ if((hostedView||embedded&&(restore?.entry||restore?.area))&&catalog.release&&client&&window.V5UnovaMapRefresh){
   hostedWatch=V5UnovaMapRefresh.watch({client,release:catalog.release,doc:document,visible:()=>id===sequence&&!document.hidden&&!selectiveAttempt,onChange(next){
    if(id!==sequence||selectiveAttempt)return;
-   const prior=hostedView.selection(),fresh=beginLoad('Opening verified map update…');
+   const prior=hostedView?.selection()??restore,fresh=beginLoad('Opening verified map update…');
    mountHostedCatalog(next,fresh,client,prior,guideTargets);
   }});
  }
@@ -3622,8 +3641,8 @@ async function openHosted(){
    const [catalog,guideTargets]=await Promise.all([getCatalog(),V5MapRequest.withDeadline(request.signal,30000,signal=>loadGuideTargets('Unova',name,signal))]);
    if(!alive()||request.signal.aborted||controller!==request)return;
    controller=null;
-   if(guideEmbed&&(!name||catalog.areas.filter(a=>a.name===name).length!==1)){guideUnavailable('No matching native area map in this release. Open the full area map to retry.');return}
-   if(sightingEmbed&&(!name||catalog.areas.filter(a=>a.name===name).length!==1)){host.replaceChildren();status.textContent='No matching native area map in this release.';return;}
+   if(guideEmbed&&!name){guideUnavailable('No matching native area map in this release. Open the full area map to retry.');return}
+   if(sightingEmbed&&!name){guideUnavailable('No matching native area map in this release.');return;}
    const next=beginLoad('Opening Unova…');
    mountHostedCatalog(catalog,next,client,{mode:'region',entry:name||null},guideTargets);
   }catch{

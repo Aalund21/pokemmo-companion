@@ -1026,7 +1026,7 @@
  }
  // A single bounded poll at a time. Keep the current view until a complete new
  // directory is verified; never combine tiles/sections from different releases.
- function watchRelease({client,region,release,onChange,visible=()=>true,pollMs=30000}){
+ function watchRelease({client,region,release,onChange,visible=()=>true,pollMs=30000,deadlineMs=15000}){
   let current=release,closed=false,pending=null,controller=null,lastCheck=0;
   function refresh(){
    if(closed||!visible())return Promise.resolve(false);
@@ -1034,10 +1034,10 @@
    // Deduplicate failed/stale requests as well as periodic polling.
    if(lastCheck&&Date.now()-lastCheck<1000)return Promise.resolve(false);
    lastCheck=Date.now();controller=new AbortController();
-   pending=withDeadline(controller.signal,15000,async signal=>{
+   pending=withDeadline(controller.signal,deadlineMs,async signal=>{
     const next=await client.release(signal);if(closed||signal.aborted||!visible()||next===current)return false;
     const directory=await client.directory(region,next,signal);if(closed||signal.aborted||!visible())return false;
-    onChange(next,directory);current=next;return true;
+    await onChange(next,directory,signal);if(closed||signal.aborted||!visible())return false;current=next;return true;
    }).catch(()=>false).finally(()=>{pending=null;controller=null});
    return pending;
   }
@@ -7537,13 +7537,15 @@
   }catch{return null}
  }
  function mount(options){
-  const {host,regionName,release,directory,client,onBack,onLegacy}=options,doc=host.ownerDocument;
+  const {host,regionName,release,directory,client,onBack,onLegacy,refreshGuideTargets}=options,doc=host.ownerDocument;
   let active,watcher,closed=false;
   const onVisibility=()=>{if(!doc.hidden)void watcher.refresh()};
   function dispose(){if(closed)return;closed=true;doc.removeEventListener('visibilitychange',onVisibility);watcher?.dispose();active?.dispose()}
-  function show(next,nextDirectory,initial){
+  function show(next,nextDirectory,initial,targets=options.guideTargets){
    active?.dispose();
-   active=mountSnapshot({...options,release:next,directory:nextDirectory,initial,onBack:()=>{dispose();onBack()},onLegacy:()=>{dispose();onLegacy()},onStale:()=>void watcher?.refresh()});
+   const entrance=targets?.entranceJourney;
+   if(entrance?.entranceCorridor===true&&entrance.release===next&&entrance.to===targets.goal?.section&&Array.isArray(entrance.rooms)&&entrance.rooms[0]?.section===entrance.from&&own(nextDirectory.names,entrance.from))targets={...targets,portalJourney:entrance};
+   active=mountSnapshot({...options,release:next,directory:nextDirectory,initial,guideTargets:targets,onBack:()=>{dispose();onBack()},onLegacy:()=>{dispose();onLegacy()},onStale:()=>void watcher?.refresh()});
   }
   // A reviewed entrance corridor starts in the first interior chamber, not
   // at the final item. Later manual navigation keeps the same release-bound
@@ -7553,8 +7555,30 @@
    options={...options,target:{name:directory.names[entrance.from],id:entrance.from,release},guideTargets:{...options.guideTargets,portalJourney:entrance}};
   }
   const target=options.target,area=target?.chooseSection&&options.guideTargets?.lookupOnly?null:resolvePlace(directory.names,target,release,regionName,directory.groups);
+  const embedded=doc.body?.classList.contains('guide-embed')||doc.body?.classList.contains('sighting-embed');
+  // Only a name-only initial deep link may be resolved again. An explicit
+  // numeric selection retains its exact original identity across releases.
+  let unresolvedName=embedded&&!area&&typeof target?.name==='string'&&target.id===undefined&&!target.chooseSection?target:null;
   show(release,directory,target?{area,search:area?'':target.name,unresolved:!area}:null);
-  watcher=watchRelease({client,region:codes[regionName],release,visible:()=>!doc.hidden,onChange(next,nextDirectory){if(!closed)show(next,nextDirectory,active.getState())}});
+  watcher=watchRelease({client,region:codes[regionName],release,visible:()=>!doc.hidden,deadlineMs:refreshGuideTargets?30000:15000,async onChange(next,nextDirectory,signal){
+   // Build fresh release-bound walking evidence without changing the selected
+   // floor. Failed planning leaves no old path; exact area identity still
+   // controls restoration, and a later release may recover the same floor.
+   let targets=options.guideTargets;
+   if(refreshGuideTargets){
+    const prior=active.getState(),removed=prior.area&&typeof prior.areaName==='string'&&nextDirectory.names[prior.area]!==prior.areaName;
+    if(removed)targets=null;
+    else try{targets=await refreshGuideTargets({release:next,directory:nextDirectory,signal})}catch{targets=null}
+   }
+   if(closed||signal.aborted||doc.hidden)return;
+   let state=active.getState();
+   if(state.area)unresolvedName=null;
+   else if(unresolvedName){
+    const recovered=resolvePlace(nextDirectory.names,unresolvedName,next,regionName,nextDirectory.groups);
+    if(recovered){state={area:recovered,areaName:nextDirectory.names[recovered],search:'',unresolved:false};unresolvedName=null;}
+   }
+   show(next,nextDirectory,state,targets);
+  }});
   doc.addEventListener('visibilitychange',onVisibility);
   return {dispose,open:(...args)=>active.open(...args),get hasOverview(){return active.hasOverview}};
  }
@@ -9651,7 +9675,7 @@
     if(closed||serial!==generation)return;
     render(id,p,prior,entry,movingAppearance);
     if(guidePreview){
-     view.hidden=false;view.dataset.guideAreaReady=id;guideLayout(true);
+     view.hidden=false;view.dataset.guideAreaReady=id;view.dataset.guideAreaRelease=release;guideLayout(true);
      // Scene actions below the map can scroll the embedded document.
      // Bring the newly selected reference back into view after a manual
      // transition; a new release mount has no previous selected scene.

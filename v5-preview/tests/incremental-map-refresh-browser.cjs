@@ -11,8 +11,8 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),path
     await page.addScriptTag({path:path.join(__dirname,'../v5-incremental-map-viewer.js')});
   await page.evaluate(()=>{
    const api=window.V5IncrementalMapViewer,r=ch=>ch.repeat(64);
-   const fixture=window.fixture={release:r('a'),name:'First Town',failDirectory:false,requests:0,remove:false};
-   const directory=()=>({names:fixture.remove?{'2':'Other Town'}:{'1':fixture.name,'2':'Other Town'},groups:{},unit:1});
+   const fixture=window.fixture={release:r('a'),name:'First Town',failDirectory:false,requests:0,remove:false,ambiguous:false};
+   const directory=()=>({names:fixture.remove?{'2':'Other Town'}:{'1':fixture.name,'2':'Other Town',...(fixture.ambiguous?{'3':fixture.name}:{})},groups:{},unit:1});
    const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json'}});
    const client=api.createClient(async(url)=>{
     fixture.requests++;
@@ -67,6 +67,25 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),path
    await page.clock.runFor(31000);
    await page.waitForFunction(recovered=>fixture.sectionRelease===recovered,recovered);
    await page.getByRole('heading',{name:'First Town · 1'}).waitFor();
+   await page.evaluate(()=>view.dispose());
+  }
+  for(const [mode,ids] of [['guide-embed','789'],['sighting-embed','abc']]){
+   // A name-only initial request can be missing before source delivery.
+   // An ambiguous update must not open either candidate.
+   const [before,ambiguous,recovered]=[...ids].map(x=>('0'+x).repeat(32));
+   await page.evaluate(({mode,before})=>{
+    document.body.className=mode;fixture.remove=true;fixture.ambiguous=false;fixture.name='First Town';fixture.release=before;fixture.sectionRelease=null;
+    window.view=openFixture({name:'First Town'});
+   },{mode,before});
+   await page.getByText(/No matching native area map in this release/).waitFor();
+   await page.evaluate(ambiguous=>{fixture.release=ambiguous;fixture.remove=false;fixture.ambiguous=true},ambiguous);
+   await page.clock.runFor(31000);
+   await page.getByText(/No matching native area map in this release/).waitFor();
+   assert.equal(await page.evaluate(()=>fixture.sectionRelease),null,'ambiguous name never opens a candidate');
+   await page.evaluate(recovered=>{fixture.release=recovered;fixture.ambiguous=false},recovered);
+   await page.clock.runFor(31000);
+   await page.getByRole('heading',{name:'First Town · 1'}).waitFor({timeout:10000});
+   assert.equal(await page.evaluate(()=>fixture.sectionRelease),recovered);
    await page.evaluate(()=>view.dispose());
   }
   assert.deepEqual(errors,[]);
