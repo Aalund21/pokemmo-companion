@@ -866,3 +866,20 @@ test('Johto held mail, cave floor, paid sale and missing Game Corner interior re
  const iron=specs.find(s=>s.item.id==='lower-cave-north-iron-2'),ref=index(iron.area,iron.region);assert.equal(Q.wikiMapDescriptor(ref,JSON.stringify([iron.routeId,'items','lower-cave-north-iron-ball-3']),iron.region,iron.area).section,iron.section);
  assert.match(specs.find(s=>s.item.id==='candy').item.note,/Paid story event/);
 });
+
+test('post-trade trainer house references are contextual only and reject changed records',()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),specs=D.wikiSourceTrainerRooms.filter(s=>s.region==='Unova'&&['21','101'].includes(s.section));assert.equal(specs.length,2);
+ for(const s of specs){
+  const ref=index(s.area,s.region),t=s.trainers[0],key=JSON.stringify([s.routeId,'trainers',t.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),v={...s.view,kind:'native',label:s.label,markers:s.view.anchors};
+  assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(Q.guideObjectiveMarker(d,s.section,v.markers),null);assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:[]}],'v122'),null);
+  const duplicate=structuredClone(ref);duplicate.trainers.push(duplicate.trainers.find(x=>x.id===t.id));assert.equal(Q.wikiMapDescriptor(duplicate,key,s.region,s.area),null);
+  const changed=structuredClone(ref);changed.trainers.find(x=>x.id===t.id)[t.notes?'notes':'note']='changed';assert.equal(Q.wikiMapDescriptor(changed,key,s.region,s.area),null);
+ }
+});
+test('trade house view anchors match approved reciprocal original doorway geometry',{skip:!process.env.UNOVA_TRADE_HOUSE_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),parts=JSON.parse(fs.readFileSync(process.env.UNOVA_TRADE_HOUSE_METADATA,'utf8')),zone=n=>parts.find(x=>x.section===n);
+ for(const s of D.wikiSourceTrainerRooms.filter(s=>s.region==='Unova'&&['21','101'].includes(s.section))){
+  const o=zone(s.view.zone);assert.equal(o.partial,false);assert.deepEqual(o.cells,s.view.cells);
+  for(const a of s.view.anchors){const link=o.links[Number(a.key.split(':')[1])],target=zone(link[4]),back=target.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],a.destination.zone);assert.equal(back[4],o.section);assert.deepEqual(back.slice(5,7),link.slice(0,2));assert.deepEqual(link.slice(5,7),back.slice(0,2));}
+ }
+});

@@ -151,7 +151,7 @@ function wikiSourceTrainerRoomDescriptor(ref,goal){
  const s=wikiSourceTrainerRoomTarget(ref.routeId,goal[1],goal[2]);
  if(!s||ref.region!==s.region||ref.area!==s.area||ref.requestedArea!==undefined&&ref.requestedArea!==s.area||(ref.source?.revision||ref.source?.url)!==s.source)return null;
  const t=s.trainers.find(t=>t.id===goal[2]),rows=(ref.trainers||[]).filter(x=>x.id===t.id),r=rows[0];
- if(rows.length!==1||r.derived||r.identityUnknown||r.reportedUnavailable||r.availabilityDisputed||r.repeat||!['name','floor','location','note','source','stageUnresolved','rematchListed'].every(k=>(r[k]??null)===t[k])||[...(ref.gifts||[]),...(ref.rewards||[]),...(ref.collectibles||[]),...(ref.npcs||[])].some(x=>x.id===t.id))return null;
+ if(rows.length!==1||r.derived||r.identityUnknown||r.reportedUnavailable||r.availabilityDisputed||r.repeat||!['name','floor','location','note','source','stageUnresolved','rematchListed'].every(k=>(r[k]??null)===t[k])||Object.hasOwn(t,'notes')&&(r.notes??null)!==t.notes||[...(ref.gifts||[]),...(ref.rewards||[]),...(ref.collectibles||[]),...(ref.npcs||[])].some(x=>x.id===t.id))return null;
  return wikiRoomSpec(s,'wikiSourceTrainerRoomOnly');
 }
 function wikiMapDescriptor(ref,raw,region,area){
