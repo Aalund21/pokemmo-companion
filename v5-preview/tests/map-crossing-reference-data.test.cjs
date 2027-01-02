@@ -9,8 +9,8 @@ test('all 152 original crossing identities remain byte-for-byte unchanged in the
 test('browser and server resolve all exact crossing descriptors identically; missing data safely suppresses them',()=>{
  const html=read('unova-local-review.html'),script='src="./v5-map-crossing-reference-data.js"';a.ok(html.indexOf(script)>=0&&html.indexOf(script)<html.indexOf('src="./v5-map-npc-card.js"'));
  const ctx=vm.createContext({}),old=vm.createContext({});
- for(const n of ['v5-native-map-landmark-data.js','v5-map-story-reference-data.js','v5-map-crossing-reference-data.js','v5-map-npc-card.js'])vm.runInContext(read(n),ctx);
- for(const n of ['v5-native-map-landmark-data.js','v5-map-story-reference-data.js','v5-map-npc-card.js'])vm.runInContext(read(n),old);
+ for(const n of ['v5-native-map-landmark-data.js','v5-map-wiki-reference-data.js','v5-map-story-reference-data.js','v5-map-crossing-reference-data.js','v5-map-npc-card.js'])vm.runInContext(read(n),ctx);
+ for(const n of ['v5-native-map-landmark-data.js','v5-map-wiki-reference-data.js','v5-map-story-reference-data.js','v5-map-npc-card.js'])vm.runInContext(read(n),old);
  for(const [k,e] of Object.entries(D.guideCrossingRefs)){
   const [routeId,id]=k.split('|'),ref={routeId,region:e.region,area:e.area,requestedArea:e.area,collectibles:[],gifts:[],trainers:[],npcs:[]},key=JSON.stringify([routeId,'exits',id]),expected={...e,kind:'exits',id,key:e.goal.key,expected:'warp'};
   a.deepEqual(Q.guideObjectiveDescriptor(ref,key),expected,k);
