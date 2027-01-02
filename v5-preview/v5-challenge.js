@@ -1584,15 +1584,26 @@ function guideSkyarrowCasteliaHint(run,source,dest,routes,history,via,key,now=Da
 }
 // Selected bridge travel is navigation-only after the recorded lowering
 // scene. It neither marks the crossing nor manufactures access.
+// Shared exact advisory edge guard. Null access stays unknown; never
+// promote it to permission, and do not accept an empty requirements array.
+function guideUnknownAccessEdge(a,b,direction){
+ const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region),e=rows[0];
+ return rows.length===1&&e.direction===direction&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay;
+}
+// A recent manual story action must belong to this run and area, precede
+// no later observation/visit, and retain the exact reviewed action scope.
+function latestReviewedStoryAction(run,route,goal,history,now){
+ const action=guideActionTarget(route,goal),events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id),hits=events.filter(x=>x.objective===goal),m=hits[0];
+ return !!action&&[...events,...visits].every(x=>Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now)&&hits.length===1&&m.areaId===route.id&&m.kind==='story-action'&&m.scope===action.scope&&m.source==='manual-reviewed-observation'&&!!label(m.evidence)&&events.filter(x=>x.at>=m.at).length===1&&!visits.some(x=>x.at>=m.at);
+}
 function guideColdStorageReturnCue(run,route,target,history,now=Date.now()){
  const dest=target?.handoff,key=JSON.stringify(['unova:cold-storage','guide-action','cold-storage-plasma']);
  if(!run?.id||route?.id!=='unova:cold-storage'||route.region!=='Unova'||target?.done||target?.travelHandoff||target?.advisoryHandoff!==true||dest?.id!=='unova:driftveil-city'||dest.region!=='Unova'||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt)return false;
- const action=guideActionTarget(route,key),events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id),marks=events.filter(x=>x.objective===key),m=marks[0];
- return !!action&&[...events,...visits].every(x=>Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now)&&marks.length===1&&m.areaId===route.id&&m.kind==='story-action'&&m.source==='manual-reviewed-observation'&&m.scope===action.scope&&!!label(m.evidence)&&events.filter(x=>x.at>=m.at).length===1&&!visits.some(x=>x.at>=m.at);
+ return latestReviewedStoryAction(run,route,key,history,now);
 }
 function guideDriftveilBridgeHint(run,source,dest,history,key,now=Date.now()){
  if(!run?.id||source?.id!=='unova:route-5'||source.name!=='Route 5'||source.region!=='Unova'||dest?.id!=='unova:driftveil-drawbridge'||dest.name!=='Driftveil Drawbridge'||dest.region!=='Unova'||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id])||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt)return null;
- const edge=(a,b,direction)=>{const h=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region);return h.length===1&&h[0].direction===direction&&h[0].requires===null&&!h[0].referenceOnly&&!h[0].conditional&&!h[0].oneWay;};
+ const edge=guideUnknownAccessEdge;
  if(!edge(source,dest,'west')||!edge(dest,source,'east side'))return null;
  const goal=JSON.stringify([source.id,'guide-action','route5-drawbridge-open']),action=guideActionTarget(source,goal),events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id),rows=events.filter(x=>x.objective===goal),m=rows[0];
  if(!action||[...events,...visits].some(x=>!Number.isSafeInteger(x.at)||x.at<run.startedAt||x.at>now)||rows.length!==1||m.areaId!==source.id||m.kind!=='story-action'||m.source!=='manual-reviewed-observation'||m.scope!==action.scope||!label(m.evidence)||events.filter(x=>x.at>=m.at).length!==1||visits.some(x=>x.at>=m.at))return null;
@@ -1611,7 +1622,7 @@ function guideDriftveilCityHint(run,source,dest,routes,history,via,key,now=Date.
 function guideDriftveilRoadHint(run,source,dest,routes,history,via,key,now=Date.now()){
  if(!run?.id||source?.region!=='Unova'||dest?.region!=='Unova'||!Array.isArray(routes)||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id]))return null;
  const specs=[['unova:driftveil-city','Driftveil City','unova:cold-storage','Cold Storage','south','north approach','cold'],['unova:cold-storage','Cold Storage','unova:driftveil-city','Driftveil City','north approach','south','return'],['unova:driftveil-city','Driftveil City','unova:route-6','Route 6','west','east','route6']],r=specs.find(x=>x[0]===source.id&&x[1]===source.name&&x[2]===dest.id&&x[3]===dest.name);if(!r)return null;
- const edge=(a,b,dir)=>{const x=(a.connections||[]).filter(e=>e.name===b.name&&(e.region||a.region)===a.region);return x.length===1&&x[0].direction===dir&&x[0].requires===null&&!x[0].referenceOnly&&!x[0].conditional&&!x[0].oneWay;};
+ const edge=guideUnknownAccessEdge;
  if(!edge(source,dest,r[4])||!edge(dest,source,r[5]))return null;
  const events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id);
  if([...events,...visits].some(x=>!Number.isSafeInteger(x.at)||x.at<run.startedAt||x.at>now))return null;
@@ -1632,7 +1643,7 @@ function guideDriftveilRoadHint(run,source,dest,routes,history,via,key,now=Date.
 // never the original southern staging actor or an inferred current tile.
 function guideChargestoneExitHint(run,source,dest,history,key,now=Date.now()){
  if(!run?.id||source?.id!=='unova:chargestone-cave'||source.name!=='Chargestone Cave'||source.region!=='Unova'||dest?.id!=='unova:mistralton-city'||dest.name!=='Mistralton City'||dest.region!=='Unova'||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id])||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt)return null;
- const edge=(a,b,dir)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region);return rows.length===1&&rows[0].direction===dir&&rows[0].requires===null&&!rows[0].referenceOnly&&!rows[0].conditional&&!rows[0].oneWay;};
+ const edge=guideUnknownAccessEdge;
  if(!edge(source,dest,'north')||!edge(dest,source,'south'))return null;
  const id='npc:unova:chargestone-cave:n-fourth',trainer=(source.trainers||[]).filter(t=>t.id===id&&t.name==='N'&&!t.rematchListed&&!t.stageUnresolved&&!t.identityUnknown&&!t.reportedUnavailable),goal=JSON.stringify([source.id,'trainers',id]),events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id),hits=events.filter(x=>x.objective===goal),m=hits[0];
  if(trainer.length!==1||[...events,...visits].some(x=>!Number.isSafeInteger(x.at)||x.at<run.startedAt||x.at>now)||hits.length!==1||m.areaId!==source.id||m.kind!=='trainer-victory'||m.source!=='manual-reviewed-observation'||!label(m.evidence)||events.filter(x=>x.at>=m.at).length!==1||visits.some(x=>x.at>=m.at))return null;
@@ -1640,7 +1651,7 @@ function guideChargestoneExitHint(run,source,dest,history,key,now=Date.now()){
 }
 function guideCelestialReturnHint(run,source,dest,history,key,now=Date.now()){
  if(!run?.id||source?.id!=='unova:celestial-tower'||source.name!=='Celestial Tower'||source.region!=='Unova'||dest?.id!=='unova:route-7'||dest.name!=='Route 7'||dest.region!=='Unova'||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id])||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt)return null;
- const edge=(a,b,dir)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region);return rows.length===1&&rows[0].direction===dir&&rows[0].requires===null&&!rows[0].referenceOnly&&!rows[0].conditional&&!rows[0].oneWay;};
+ const edge=guideUnknownAccessEdge;
  if(!edge(source,dest,'tower entrance')||!edge(dest,source,'northwest'))return null;
  const goal=JSON.stringify([source.id,'guide-action','celestial-bell']),action=guideActionTarget(source,goal),events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id),hits=events.filter(x=>x.objective===goal),m=hits[0];
  if(!action||[...events,...visits].some(x=>!Number.isSafeInteger(x.at)||x.at<run.startedAt||x.at>now)||hits.length!==1||m.areaId!==source.id||m.kind!=='story-action'||m.scope!==action.scope||m.source!=='manual-reviewed-observation'||!label(m.evidence)||events.filter(x=>x.at>=m.at).length!==1||visits.some(x=>x.at>=m.at))return null;
@@ -1649,8 +1660,7 @@ function guideCelestialReturnHint(run,source,dest,history,key,now=Date.now()){
 function guideSkylaDepartureCue(run,source,target,history,now=Date.now()){
  const dest=target?.handoff,goal=JSON.stringify(['unova:mistralton-city','guide-action','mistralton-jet-badge']);
  if(!run?.id||source?.id!=='unova:mistralton-city'||source.region!=='Unova'||source.name!=='Mistralton City'||target?.done||target?.travelHandoff||target?.advisoryHandoff!==true||dest?.id!=='unova:route-7'||dest.name!=='Route 7'||dest.region!=='Unova'||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt)return false;
- const action=guideActionTarget(source,goal),events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id),hits=events.filter(x=>x.objective===goal),m=hits[0];
- return !!action&&[...events,...visits].every(x=>Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now)&&hits.length===1&&m.areaId===source.id&&m.kind==='story-action'&&m.scope===action.scope&&m.source==='manual-reviewed-observation'&&!!label(m.evidence)&&events.filter(x=>x.at>=m.at).length===1&&!visits.some(x=>x.at>=m.at);
+ return latestReviewedStoryAction(run,source,goal,history,now);
 }
 function guideTwistDepartureCue(run,source,target,history,now=Date.now()){
  const dest=target?.handoff;if(!run?.id||source?.id!=='unova:twist-mountain'||source.region!=='Unova'||source.name!=='Twist Mountain'||target?.done||target?.travelHandoff||target?.advisoryHandoff!==true||dest?.id!=='unova:icirrus-city'||dest.name!=='Icirrus City'||dest.region!=='Unova'||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt)return false;
@@ -1662,20 +1672,18 @@ function guideTwistDepartureCue(run,source,target,history,now=Date.now()){
 function guideBrycenDepartureCue(run,source,target,history,now=Date.now()){
  const dest=target?.handoff,goal=JSON.stringify(['unova:icirrus-city','guide-action','icirrus-freeze-badge']);
  if(!run?.id||source?.id!=='unova:icirrus-city'||source.region!=='Unova'||source.name!=='Icirrus City'||target?.done||target?.travelHandoff||target?.advisoryHandoff!==true||dest?.id!=='unova:dragonspiral-tower'||dest.name!=='Dragonspiral Tower'||dest.region!=='Unova'||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt)return false;
- const action=guideActionTarget(source,goal),events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id),hits=events.filter(x=>x.objective===goal),m=hits[0];
- return !!action&&[...events,...visits].every(x=>Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now)&&hits.length===1&&m.areaId===source.id&&m.kind==='story-action'&&m.scope===action.scope&&m.source==='manual-reviewed-observation'&&!!label(m.evidence)&&events.filter(x=>x.at>=m.at).length===1&&!visits.some(x=>x.at>=m.at);
+ return latestReviewedStoryAction(run,source,goal,history,now);
 }
 function guideDragonspiralArrivalHint(run,source,dest,history,key,now=Date.now()){
  if(!guideBrycenDepartureCue(run,source,{handoff:dest,advisoryHandoff:true},history,now)||key!==JSON.stringify([source.id,'exits','handoff:'+dest.id]))return null;
- const edge=(a,b,dir)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region);return rows.length===1&&rows[0].direction===dir&&rows[0].requires===null&&!rows[0].referenceOnly&&!rows[0].conditional&&!rows[0].oneWay;};
+ const edge=guideUnknownAccessEdge;
  if(!edge(source,dest,'north')||!edge(dest,source,'south entrance'))return null;
  return {runId:run.id,source:source.id,area:dest.id,key,at:now,navigationOnly:true,dragonspiralArrival:true};
 }
 function guideDragonspiralReturnCue(run,source,target,history,now=Date.now()){
  const dest=target?.handoff,goal=JSON.stringify(['unova:dragonspiral-tower','guide-action','dragonspiral-n']);
  if(!run?.id||source?.id!=='unova:dragonspiral-tower'||source.region!=='Unova'||source.name!=='Dragonspiral Tower'||target?.done||target?.travelHandoff||target?.advisoryHandoff!==true||dest?.id!=='unova:icirrus-city'||dest.name!=='Icirrus City'||dest.region!=='Unova'||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt)return false;
- const action=guideActionTarget(source,goal),events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id),hits=events.filter(x=>x.objective===goal),m=hits[0];
- return !!action&&[...events,...visits].every(x=>Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now)&&hits.length===1&&m.areaId===source.id&&m.kind==='story-action'&&m.scope===action.scope&&m.source==='manual-reviewed-observation'&&!!label(m.evidence)&&events.filter(x=>x.at>=m.at).length===1&&!visits.some(x=>x.at>=m.at);
+ return latestReviewedStoryAction(run,source,goal,history,now);
 }
 // Selected late-story departure references only. The travel transfer to
 // Nimbasa does not establish a Fly landing or actual player location.
@@ -1691,7 +1699,7 @@ function guideRelicApproachCue(run,source,target,routes,history,now=Date.now()){
 function guideLateUnovaRoadCue(run,source,target,routes,history,now=Date.now()){
  const dest=target?.handoff,rows=[['unova:route-8','Route 8','unova:tubeline-bridge','Tubeline Bridge','east','west','route8'],['unova:tubeline-bridge','Tubeline Bridge','unova:route-9','Route 9','east','west','bridge'],['unova:route-9','Route 9','unova:opelucid-city','Opelucid City','east','west','route9'],['unova:opelucid-city','Opelucid City','unova:route-10','Route 10','north','south','opelucid'],['unova:route-10','Route 10','unova:victory-road','Victory Road','north; Badge Check Gates','south entrance','route10']],pair=rows.find(r=>source?.id===r[0]&&source.name===r[1]&&dest?.id===r[2]&&dest.name===r[3]);
  if(!pair||!run?.id||source.region!=='Unova'||dest.region!=='Unova'||target.done||target.travelHandoff||target.advisoryHandoff!==true||!Array.isArray(routes)||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt)return null;
- const edge=(a,b,dir)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region),e=rows[0];return rows.length===1&&e.direction===dir&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay;};if(!edge(source,dest,pair[4])||!edge(dest,source,pair[5]))return null;
+ const edge=guideUnknownAccessEdge;if(!edge(source,dest,pair[4])||!edge(dest,source,pair[5]))return null;
  const gym=pair[6]==='opelucid',race=pair[6]==='route10',origin=routes.filter(r=>r.id===(gym?'unova:opelucid-city':race?'unova:route-10':'unova:route-8')&&r.region==='Unova');if(origin.length!==1)return null;
  const kind=gym?'items':'trainers',id=gym?'master':race?'npc:unova:route-10:rival-cheren':'npc:unova:route-8:rival-bianca',expected=gym?'item-collected':'trainer-victory',goal=JSON.stringify([origin[0].id,kind,id]);if(!Array.isArray(origin[0][kind])||origin[0][kind].filter(x=>x.id===id).length!==1)return null;
  const events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id),hits=events.filter(x=>x.objective===goal),m=hits[0];
@@ -1710,8 +1718,7 @@ function guideRelicCastleArrivalHint(run,source,dest,routes,history,key,now=Date
 function guideRelicReturnCue(run,source,target,history,now=Date.now()){
  const dest=target?.handoff,goal=JSON.stringify(['unova:relic-castle','guide-action','relic-castle-confrontation']);
  if(!run?.id||source?.id!=='unova:relic-castle'||source.region!=='Unova'||source.name!=='Relic Castle'||target?.done||target?.travelHandoff||target?.advisoryHandoff!==true||dest?.id!=='unova:desert-resort'||dest.name!=='Desert Resort'||dest.region!=='Unova'||!Array.isArray(history)||!Number.isSafeInteger(now)||now<run.startedAt)return false;
- const action=guideActionTarget(source,goal),events=history.filter(x=>x?.runId===run.id),visits=(run.storyGuideVisits||[]).filter(x=>x?.runId===run.id),hits=events.filter(x=>x.objective===goal),m=hits[0];
- return !!action&&[...events,...visits].every(x=>Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now)&&hits.length===1&&m.areaId===source.id&&m.kind==='story-action'&&m.scope===action.scope&&m.source==='manual-reviewed-observation'&&!!label(m.evidence)&&events.filter(x=>x.at>=m.at).length===1&&!visits.some(x=>x.at>=m.at);
+ return latestReviewedStoryAction(run,source,goal,history,now);
 }
 function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
  const validTime=x=>Number.isSafeInteger(x?.at)&&x.at>=run.startedAt&&x.at<=now;
@@ -1986,7 +1993,7 @@ function guideMapStepLocation(route,target){
 function guideCasteliaGateDeparture(route,target,priorKey){
  const dest=target?.handoff,scene=guideMapPriorLocation(route,priorKey);
  if(route?.id!=='unova:castelia-city'||route.region!=='Unova'||route.name!=='Castelia City'||!target||target.done||target.action||target.travelHandoff||target.advisoryHandoff!==true||dest?.id!=='unova:route-4'||dest.region!=='Unova'||dest.name!=='Route 4'||priorKey!==JSON.stringify([route.id,'trainers','npc:unova:castelia-city:rival-bianca'])||scene?.area!=='Castelia Gate')return null;
- const edge=(a,b,direction)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region),e=rows[0];return rows.length===1&&e.direction===direction&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay;};
+ const edge=guideUnknownAccessEdge;
  return edge(route,dest,'north')&&edge(dest,route,'south')?{area:scene.area,goal:scene.goal,exit:dest.name}:null;
 }
 // The reviewed Route 4 storyline sends Cheren's player north through
@@ -1996,7 +2003,7 @@ function guideNimbasaGateDeparture(route,target,priorKey){
  if(route?.id!=='unova:route-4'||route.region!=='Unova'||route.name!=='Route 4'||!target||target.done||target.action||target.travelHandoff||target.advisoryHandoff!==true||dest?.id!=='unova:nimbasa-city'||dest.region!=='Unova'||dest.name!=='Nimbasa City'||priorKey!==key)return null;
  const trainers=(route.trainers||[]).filter(t=>t.id==='npc:unova:route-4:rival-cheren'),t=trainers[0];
  if(trainers.length!==1||t.name!=='Rival Cheren'||t.rematchListed!==false||t.identityUnknown||t.stageUnresolved||t.reportedUnavailable)return null;
- const edge=(a,b,direction)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region),e=rows[0];return rows.length===1&&e.direction===direction&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay;};
+ const edge=guideUnknownAccessEdge;
  return edge(route,dest,'north')&&edge(dest,route,'south')?{area:route.name,goal:key,exit:dest.name}:null;
 }
 // The story guide explicitly sends players from Elesa's gym to the
@@ -2007,7 +2014,7 @@ function guideNimbasaWestDeparture(route,target,priorKey){
  if(route?.id!=='unova:nimbasa-city'||route.region!=='Unova'||route.name!=='Nimbasa City'||!target||target.done||target.action||target.travelHandoff||target.advisoryHandoff!==true||dest?.id!=='unova:route-5'||dest.region!=='Unova'||dest.name!=='Route 5'||priorKey!==key||!guideActionTarget(route,key))return null;
  const trainers=(route.trainers||[]).filter(t=>t.id==='npc:unova:nimbasa-city:gym-leader-elesa'),t=trainers[0];
  if(trainers.length!==1||t.name!=='Gym Leader Elesa'||t.identityUnknown||t.stageUnresolved||t.reportedUnavailable)return null;
- const edge=(a,b,direction)=>{const rows=(a.connections||[]).filter(x=>x.name===b.name&&(x.region||a.region)===a.region),e=rows[0];return rows.length===1&&e.direction===direction&&e.requires===null&&!e.referenceOnly&&!e.conditional&&!e.oneWay;};
+ const edge=guideUnknownAccessEdge;
  const goal=guideMapObjectiveKey(route,key);
  return goal===JSON.stringify([route.id,'trainers','npc:unova:nimbasa-city:gym-leader-elesa'])&&edge(route,dest,'west')&&edge(dest,route,'east')?{area:route.name,goal,exit:dest.name}:null;
 }
