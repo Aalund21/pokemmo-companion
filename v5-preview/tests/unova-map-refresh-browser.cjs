@@ -114,6 +114,20 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
   await host.getByRole('dialog',{name:'NPC card'}).waitFor();
   assert.match(await host.getByRole('dialog',{name:'NPC card'}).locator('img').getAttribute('src'),/\/v122\/image\/2$/);
   assert(requests.some(x=>x==='/api/unova-map/v122/catalog'));
+  await host.getByRole('button',{name:'Close NPC card'}).click();
+  // Starting on the pinned fallback must not strand the player there.
+  // An unavailable current catalog must leave the exact selected floor intact.
+  release='7'.repeat(64);await page.clock.runFor(31000);
+  assert.equal(await host.getAttribute('data-map-release'),null);
+  assert.equal(await select.locator('option:checked').innerText(),'Inside');
+  failCatalog=false;await page.clock.runFor(31000);
+  await page.waitForFunction(d=>document.getElementById('hostedPlayerMap')?.dataset.mapRelease===d,release,{timeout:10000});
+  assert.equal(await select.locator('option:checked').innerText(),'Inside','fallback must recover to exact selected floor');
+  await host.getByText('Map landmarks (1)',{exact:true}).click();
+  await host.getByText('Fixture NPC',{exact:true}).click();
+  await host.getByRole('dialog',{name:'NPC card'}).waitFor();
+  assert.match(await host.getByRole('dialog',{name:'NPC card'}).locator('img').getAttribute('src'),new RegExp('release='+release+'$'));
+  await host.getByRole('button',{name:'Close NPC card'}).click();
   // The catalog-local doorway index must be rebuilt when the same exact
   // destination moves to a different list index in a new release.
   release=a;failCatalog=false;removeFloor=false;connections=true;reorder=false;
@@ -163,8 +177,12 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
    const embedded=page.frameLocator('iframe');
    await embedded.getByText(/No matching native area map in this release/).waitFor();
    const count=requests.filter(p=>p.includes('/image/')).length;
+   // The same unavailable message is visible before the asynchronous
+   // refresh. Wait for the old text node to be replaced by the new render.
+   await embedded.locator('#status').evaluate(el=>{window.previousUnavailableText=el.firstChild});
    release=ambiguous;removeArea=false;duplicateFloor=true;
    await page.clock.runFor(31000);
+   await page.waitForFunction(()=>{const win=document.querySelector('iframe')?.contentWindow;return win?.previousUnavailableText&&!win.previousUnavailableText.isConnected&&/No matching native area map in this release/.test(win.document.getElementById('status')?.textContent)});
    await embedded.getByText(/No matching native area map in this release/).waitFor();
    assert.equal(requests.filter(p=>p.includes('/image/')).length,count,'ambiguous initial area must not request either map');
    release=recovered;duplicateFloor=false;
@@ -173,6 +191,21 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
    await embedded.locator('#hostedAreaViewport').waitFor({state:'visible'});
    assert.equal(await embedded.getByLabel('Map section').locator('option:checked').innerText(),'Outdoor');
   }
+  // The pinned fallback may itself lack a requested area. Embedded maps
+  // must recover to a new exact available area without a manual page reload.
+  for(const mode of ['guide','report']){
+   failCatalog=true;removeArea=true;duplicateFloor=false;
+   await page.goto(base+'/embed-fixture?mode='+mode);
+   const embedded=page.frameLocator('iframe');
+   await embedded.getByText(/No matching native area map in this release/).waitFor();
+   const count=requests.filter(p=>p.includes('/image/')).length;
+   release=(mode==='guide'?'8a':'8b').repeat(32);failCatalog=false;removeArea=false;
+   await page.clock.runFor(31000);
+   await embedded.locator('#hostedPlayerMap[data-map-release="'+release+'"]').waitFor({state:'attached',timeout:10000});
+   await embedded.locator('#hostedAreaViewport').waitFor({state:'visible'});
+   assert.equal(await embedded.getByLabel('Map section').locator('option:checked').innerText(),'Outdoor');
+   assert.ok(requests.filter(p=>p.includes('/image/')).slice(count).every(p=>p.endsWith('release='+release)),'fallback recovery never requests stale image IDs');
+  }
   assert.deepEqual(errors,[]);await page.close();console.log('Unova live release, compatible camera restoration, density reset, duplicate-floor rejection, reindexed doorway and oversized legacy fallback passed at '+width+'px');
- }}finally{await browser.close()}
+ }await require('./embedded-map-outage-browser.cjs')(browser)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

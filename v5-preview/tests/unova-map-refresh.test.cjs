@@ -34,3 +34,13 @@ test('watch coalesces calls and cannot replace a disposed view',async()=>{
  const w=watch({release:a,client:{release(s){signal=s;calls++;return new Promise(r=>{resolve=r})},async catalog(){throw Error('must not fetch')}},pollMs:0,onChange(){changes++}});
  const first=w.refresh(),second=w.refresh();assert.equal(first,second);assert.equal(calls,1);w.dispose();assert.equal(signal.aborted,true);resolve(b);assert.equal(await first,false);assert.equal(changes,0);
 });
+test('a pinned fallback watches for an exact available active release without discarding the fallback',async()=>{
+ let clock=0,unavailable=true,next=b,cat=c,changes=[];
+ const w=watch({release:undefined,client:{async release(){return next},async catalog(){if(unavailable)throw Error('not yet available');return catalog(cat)}},now:()=>clock,pollMs:0,onChange:x=>changes.push(x.release)});
+ assert.equal(await w.refresh(),false);assert.deepEqual(changes,[]);
+ unavailable=false;clock=1001;assert.equal(await w.refresh(),false);assert.deepEqual(changes,[]);
+ cat=b;clock=2002;assert.equal(await w.refresh(),true);assert.deepEqual(changes,[b]);
+ clock=3003;assert.equal(await w.refresh(),false);assert.deepEqual(changes,[b]);
+ w.dispose();next=c;clock=4004;assert.equal(await w.refresh(),false);
+ assert.throws(()=>watch({release:null}),/Invalid Unova release/);
+});

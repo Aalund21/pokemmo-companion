@@ -33,7 +33,9 @@
   };
  }
  function watch({client,release,onChange,visible=()=>true,doc=null,pollMs=30000,now=Date.now}){
-  if(!digest(release))throw Error('Invalid Unova release');
+  // An undefined release is the validated, pinned v122 fallback. Poll for
+  // an available current catalog without mixing its image IDs with v122.
+  if(release!==undefined&&!digest(release))throw Error('Invalid Unova release');
   let current=release,closed=false,pending=null,controller=null,last=-Infinity;
   function refresh(){
    if(closed||!visible())return Promise.resolve(false);

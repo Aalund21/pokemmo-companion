@@ -275,7 +275,23 @@ window.addEventListener('message',async e=>{
 });
 // Selective preview is only offered when the authenticated incremental release exists.
 // Missing or unconfigured storage leaves the original regional preview unchanged.
-let selectiveAttempt=null,selectiveView=null;
+let selectiveAttempt=null,selectiveView=null,embeddedRetryTimer=null;
+function clearEmbeddedRetry(){if(embeddedRetryTimer!==null)clearTimeout(embeddedRetryTimer);embeddedRetryTimer=null}
+// Focused native maps may start during a temporary source or network outage.
+// Retry only known temporary conditions, not authorization, rate-limit,
+// invalid data or other online fetch errors. Offline tabs make no retry reads.
+function retryableEmbeddedMapError(e){
+ return [404,503].includes(e?.status)||e?.name==='TimeoutError'||(e?.name==='TypeError'&&navigator.onLine===false);
+}
+function retryEmbeddedMap(retry){
+ clearEmbeddedRetry();
+ const id=sequence;
+ const tick=()=>{embeddedRetryTimer=null;if(id!==sequence)return;
+  if(document.hidden||navigator.onLine===false){embeddedRetryTimer=setTimeout(tick,30000);return}
+  retry();
+ };
+ embeddedRetryTimer=setTimeout(tick,30000);
+}
 function clearSelective(){selectiveAttempt?.abort();selectiveAttempt=null;selectiveView?.dispose();selectiveView=null}
 // Read only the current Guide's exact canonical objective, never a fuzzy
 // search name or caller-provided marker coordinates. A missing reference must
@@ -1463,6 +1479,7 @@ async function planSelectiveGuide(name,viewer,client,release,directory,loadedGui
 }
 async function openSelectiveRegion(name,target=null){
  if(!Object.hasOwn(privateRegions,name))return;
+ clearEmbeddedRetry();
  const requestedName=target?.name;
  const originalLookupTarget=locationLookup&&locateQuery.get('region')===name&&locateQuery.get('area')===target?.name?target:null;
  controller?.abort();controller=null;packRevision++;cancelHostedRegionPack();
@@ -1495,6 +1512,10 @@ async function openSelectiveRegion(name,target=null){
   if(!live()&&!(next!==null&&sequence===next))return;
   selectiveAttempt=null;
   if([401,403,429].includes(e.status)){if(guideEmbed)guideUnavailable('Map access is limited. Open the full area map to retry later.');else status.textContent='Map access is limited. Please try again later.';return}
+  if((guideEmbed||sightingEmbed)&&retryableEmbeddedMapError(e)){
+   if(guideEmbed)guideUnavailable();else{host.replaceChildren();status.textContent='Native area preview unavailable. Open the full map to retry.'}
+   retryEmbeddedMap(()=>void openSelectiveRegion(name,originalLookupTarget||target));return;
+  }
   if(sightingEmbed){host.replaceChildren();status.textContent='Native area preview unavailable. Open the full map to retry.';return;}
   showPrivateRegion(name,originalLookupTarget||target);
  }
@@ -1533,7 +1554,7 @@ forgetPack.onclick=async()=>{
 };
 
 function clearHostedView(){hostedWatch?.dispose();hostedWatch=null;hostedView?.dispose();hostedView=null}
-function closeMap(){clearHostedView();clearSelective();cancelHostedRegionPack();regionalReferenceRequest?.abort();regionalReferenceRequest=null;packRevision++;regionPack=null;packSaved=false;hostedRegionVersion='';regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
+function closeMap(){clearEmbeddedRetry();clearHostedView();clearSelective();cancelHostedRegionPack();regionalReferenceRequest?.abort();regionalReferenceRequest=null;packRevision++;regionPack=null;packSaved=false;hostedRegionVersion='';regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
 clear.addEventListener('click',closeMap);
 function frameBoot(){
  'use strict';
@@ -1628,7 +1649,7 @@ function frameBoot(){
 }
 window.addEventListener('message',e=>{if(!current||e.source!==current.contentWindow||e.data?.type!=='unova-checkpoint-status')return;const {state,message}=e.data;if(typeof message!=='string')return;if(state==='loading'||state==='ready'||state==='error')status.textContent=message;if(state==='ready'||state==='error'){input.disabled=false;hosted.disabled=false;}});
 function beginLoad(message){
- clearHostedView();clearSelective();regionalReferenceRequest?.abort();regionalReferenceRequest=null;
+ clearEmbeddedRetry();clearHostedView();clearSelective();regionalReferenceRequest?.abort();regionalReferenceRequest=null;
  const id=++sequence;controller?.abort();controller=null;input.disabled=true;hosted.disabled=true;clear.disabled=false;
  if(current){current.remove();current=null}host.replaceChildren();status.textContent=message;return id;
 }
@@ -3596,7 +3617,7 @@ function mountHostedCatalog(catalog,id,client,restore=null,guideTargets=null){
  }else hostedView=renderHostedCatalog(catalog,id,restore,guideTargets);
  // Keep the original name or exact floor identity while unavailable.
  // A later verified release may restore it; never open a nearby substitute.
- if((hostedView||embedded&&(restore?.entry||restore?.area))&&catalog.release&&client&&window.V5UnovaMapRefresh){
+ if((hostedView||embedded&&(restore?.entry||restore?.area))&&client&&window.V5UnovaMapRefresh){
   hostedWatch=V5UnovaMapRefresh.watch({client,release:catalog.release,doc:document,visible:()=>id===sequence&&!document.hidden&&!selectiveAttempt,onChange(next){
    if(id!==sequence||selectiveAttempt)return;
    const prior=hostedView?.selection()??restore,fresh=beginLoad('Opening verified map update…');
@@ -3634,6 +3655,7 @@ async function openHosted(){
  }
  async function enterUnova(name){
   if(!alive())return;
+  clearEmbeddedRetry();
   clearSelective();packRevision++;cancelHostedRegionPack();
   const request=new AbortController();controller?.abort();controller=request;
   status.textContent='Opening Unova…';
@@ -3645,8 +3667,12 @@ async function openHosted(){
    if(sightingEmbed&&!name){guideUnavailable('No matching native area map in this release.');return;}
    const next=beginLoad('Opening Unova…');
    mountHostedCatalog(catalog,next,client,{mode:'region',entry:name||null},guideTargets);
-  }catch{
-   if(alive()&&!request.signal.aborted){controller=null;if(guideEmbed){guideUnavailable();return}if(sightingEmbed)host.replaceChildren();status.textContent=sightingEmbed?'Native area preview unavailable. Open the full map to retry.':'Unova is unavailable. Tap to retry or choose another region.'}
+  }catch(e){
+   if(alive()&&!request.signal.aborted){
+    controller=null;
+    if(guideEmbed)guideUnavailable();else{if(sightingEmbed)host.replaceChildren();status.textContent=sightingEmbed?'Native area preview unavailable. Open the full map to retry.':'Unova is unavailable. Tap to retry or choose another region.'}
+    if(name&&(guideEmbed||sightingEmbed)&&retryableEmbeddedMapError(e))retryEmbeddedMap(()=>{void openHosted();void hostedView?.enterUnova(name)});
+   }
   }
  }
  function drawResults(){
