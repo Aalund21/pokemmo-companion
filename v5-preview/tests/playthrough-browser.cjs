@@ -1563,6 +1563,12 @@ async function johtoOpeningWorkflow(page,origin){
  console.log('Johto opening through Champion Lance passed at '+page.viewportSize().width+' px');
 }
 
+// Default local/unsharded operation retains both full playthroughs; CI can
+// select one exact viewport on each existing shard without skipping coverage.
+const allViewports=[{width:390,height:844},{width:1280,height:900}];
+const requestedWidth=process.env.V5_PLAYTHROUGH_WIDTH||'';
+const viewports=requestedWidth?allViewports.filter(v=>String(v.width)===requestedWidth):allViewports;
+if(!viewports.length)throw Error('V5_PLAYTHROUGH_WIDTH must be 390 or 1280');
 const server=createServer(), mapPassword='synthetic-guide-password-123', mapServer=createServer({password:mapPassword});
 (async()=>{
  await new Promise((res,rej)=>{server.once('error',rej);server.listen(0,'127.0.0.1',res)});
@@ -1571,7 +1577,7 @@ const server=createServer(), mapPassword='synthetic-guide-password-123', mapServ
  const mapOrigin='http://127.0.0.1:'+mapServer.address().port;
  const browser=await chromium.launch({headless:true});
  try {
-  for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
+  for(const viewport of viewports){
    const simple=await browser.newPage({viewport,httpCredentials:{username:'beta',password:mapPassword}});
    simple.setDefaultTimeout(10000);
    try{

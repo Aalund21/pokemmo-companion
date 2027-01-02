@@ -95,7 +95,12 @@ concurrency:
 jobs:
   map-tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    # Keep every offline regression, and share the marker browser work
+    # with the existing second job; no additional runner is needed.
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: v5-preview
@@ -109,6 +114,14 @@ jobs:
           for file in beta-server.cjs beta-map-storage.cjs beta-incremental-map-*.cjs beta-unova-map-active.cjs v5-incremental-map-viewer.js v5-unova-map-refresh.js v5-route-library-ui.js v5-route-reward-ui.js v5-league-run-ui.js v5-atlas-ui.js v5-atlas-local-storage.js v5-atlas-transfer.js v5-atlas-farm-access-actions.js v5-atlas-play-actions.js v5-atlas-review-actions.js v5-atlas-navigation-actions.js v5-atlas-terrain-actions.js v5-atlas-private-review-actions.js v5-atlas-expansion-actions.js v5-atlas-import-preparation.js v5-atlas-section-actions.js v5-atlas-evidence-actions.js v5-atlas-click-actions.js v5-atlas-mobile-actions.js v5-atlas-reference-actions.js v5-atlas-marker-actions.js v5-atlas-review-buttons.js v5-atlas-video-review.js v5-atlas-mapping-review-buttons.js v5-atlas-ground-calibration-forms.js v5-atlas-ground-evidence-forms.js v5-atlas-ground-workspace.js v5-atlas-backup-actions.js v5-atlas-image-actions.js v5-atlas-route-view.js v5-atlas-reference-view.js v5-atlas-marker-view.js v5-atlas-encounter-view.js v5-atlas-terrain-view.js v5-atlas-calibration-view.js v5-atlas-reconstruction-view.js v5-map-*.js v5-guide-arrival-references.js v5-native-map-landmark-data.js beta-npc-references.cjs v5-built-in-area-maps.js v5-directional-sketch*.js; do node --check "$file" || exit 1; done
       - name: Run full offline preview regressions (includes private map tests)
         run: node --test --test-concurrency=1 tests/*.test.cjs
+      - name: Install isolated browser test dependency
+        timeout-minutes: 4
+        run: npm install --fetch-retries=2 --fetch-timeout=60000 --prefix "$RUNNER_TEMP/v5-browser" --no-save --package-lock=false playwright@1.56.1
+      - name: Verify map markers at 320px
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+          MAP_MARKER_WIDTH: '320'
+        run: node tests/map-npc-marker-browser.cjs
 
   map-browser:
     runs-on: ubuntu-24.04
@@ -136,5 +149,5 @@ jobs:
           node tests/unova-route1-accumula-browser.cjs
           node tests/temporary-story-npcs-browser.cjs
           node tests/unova-player-view-browser.cjs
-          node tests/map-npc-marker-browser.cjs
+          MAP_MARKER_WIDTH=390 node tests/map-npc-marker-browser.cjs
           node tests/atlas-tile-actions-browser.cjs

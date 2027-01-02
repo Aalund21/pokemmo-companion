@@ -3,10 +3,16 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {chromium}=require('playwright');
 
+// Preserve both viewports for local/default runs; the map gate may distribute
+// the independent viewport suites across its two existing jobs.
+const requestedWidth=process.env.MAP_MARKER_WIDTH||'';
+const widths=requestedWidth?[320,390].filter(w=>String(w)===requestedWidth):[320,390];
+if(!widths.length)throw Error('MAP_MARKER_WIDTH must be 320 or 390');
+
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.MAP_CHROMIUM||undefined,args:['--no-sandbox']});
  try{
-  for(const width of [320,390]){
+  for(const width of widths){
    const page=await browser.newPage({viewport:{width,height:844}});
    try{
     const refs={region:'Unova',area:'Anville Town',requestedArea:'Anville Town',
@@ -3103,6 +3109,6 @@ const {chromium}=require('playwright');
 
    }finally{await page.close()}
   }
-  console.log('Marker-only dialog passed at 320px and 390px.');
+  console.log('Marker-only dialog passed at '+widths.map(w=>w+'px').join(' and ')+'.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

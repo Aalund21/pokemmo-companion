@@ -197,11 +197,22 @@ jobs:
           V5_SMOKE_PARALLEL: '1'
         run: node tests/browser-smoke.cjs
 
-      - name: Run Playthrough mobile and desktop regression
+      # Keep the unsharded run unchanged; split the two independent
+      # viewport runs over existing shards to shorten the release gate.
+      - name: Run Playthrough mobile (both widths when unsharded)
         if: (matrix.shard == 'all' || matrix.shard == '2')
         working-directory: v5-preview
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+          V5_PLAYTHROUGH_WIDTH: ${{ matrix.shard == '2' && '390' || '' }}
+        run: node tests/playthrough-browser.cjs
+
+      - name: Run Playthrough desktop
+        if: matrix.shard == '3'
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+          V5_PLAYTHROUGH_WIDTH: '1280'
         run: node tests/playthrough-browser.cjs
 
       - name: Verify compact area and trainer browser
