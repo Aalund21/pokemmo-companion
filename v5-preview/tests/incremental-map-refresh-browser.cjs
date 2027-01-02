@@ -20,10 +20,11 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),path
     const u=new URL(url,'https://fixture.invalid'),release=u.searchParams.get('release'),region='BPRE';
     if(release!==fixture.release)return json({},409);
     if(!u.pathname.includes('/sections/'))return fixture.failDirectory?json({},503):json({schema:1,release,region,payload:directory()});
-    const sectionId=u.pathname.split('/').pop();
+    const sectionId=u.pathname.split('/').pop();fixture.sectionRelease=release;
     return json({schema:1,region,release,sectionId,payload:{sectionId,region,section:{cells:[],bounds:[0,0,10,10]},images:{}}});
    });
-   window.view=api.mount({host:document.getElementById('host'),regionName:'Kanto',release:fixture.release,directory:directory(),client,onBack:()=>{},onLegacy:()=>{}});
+   window.openFixture=(target=null)=>api.mount({target,host:document.getElementById('host'),regionName:'Kanto',release:fixture.release,directory:directory(),client,onBack:()=>{},onLegacy:()=>{}});
+   window.view=openFixture();
    return window.view.open('1');
   });
   await page.getByRole('heading',{name:'First Town · 1'}).waitFor();
@@ -45,6 +46,29 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),path
   const requests=await page.evaluate(()=>{view.dispose();return fixture.requests});
   await page.clock.runFor(61000);
   assert.equal(await page.evaluate(()=>fixture.requests),requests,'disposed viewer must not poll');
+  for(const [mode,conflict,ids] of [['guide-embed','rename','ef12'],['sighting-embed','remove','3456']]){
+   const [before,after,invalid,recovered]=[...ids].map(id=>id.repeat(64));
+   await page.evaluate(async ({mode,before})=>{
+    document.body.className=mode;fixture.remove=false;fixture.name='First Town';fixture.release=before;
+    window.view=openFixture({name:'First Town',id:'1',release:fixture.release});
+   },{mode,before});
+   await page.getByRole('heading',{name:'First Town · 1'}).waitFor();
+   await page.evaluate(after=>{fixture.release=after},after);
+   await page.clock.runFor(31000);
+   await page.waitForFunction(after=>fixture.sectionRelease===after,after);
+   await page.getByRole('heading',{name:'First Town · 1'}).waitFor();
+   await page.evaluate(({conflict,invalid})=>{fixture.release=invalid;if(conflict==='rename')fixture.name='Unrelated Town';else fixture.remove=true},{conflict,invalid});
+   await page.clock.runFor(31000);
+   await Promise.race([page.getByText(/selected map section is no longer available/i).waitFor(),page.getByRole('heading',{name:'Unrelated Town · 1'}).waitFor(),page.getByText('No matching native area map in this release.').waitFor()]);
+   assert.equal(await page.getByRole('heading',{name:'Unrelated Town · 1'}).count(),0,'do not reuse a section ID with a different name in an embedded map');
+   await page.getByText(/selected map section is no longer available/i).waitFor();
+   assert.equal(await page.evaluate(()=>fixture.sectionRelease),after,'invalid replacement was never requested');
+   await page.evaluate(recovered=>{fixture.release=recovered;fixture.name='First Town';fixture.remove=false},recovered);
+   await page.clock.runFor(31000);
+   await page.waitForFunction(recovered=>fixture.sectionRelease===recovered,recovered);
+   await page.getByRole('heading',{name:'First Town · 1'}).waitFor();
+   await page.evaluate(()=>view.dispose());
+  }
   assert.deepEqual(errors,[]);
   await page.close();console.log('Automatic map refresh passed at '+width+'px');
  }await require('./region-streaming-browser.cjs')(browser)}finally{await browser.close()}

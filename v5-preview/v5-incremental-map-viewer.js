@@ -7746,7 +7746,7 @@
   componentPicker.onchange=()=>renderOverview(Number(componentPicker.value));
   const explore=el('details','');explore.hidden=true;
   const summary=el('summary','Explore this area',explore);summary.style.cssText='cursor:pointer;padding:8px 0;color:#a8e4da';
-  const sightingPreview=doc.body?.classList.contains('sighting-embed');
+  const sightingPreview=doc.body?.classList.contains('sighting-embed'),guidePreview=doc.body?.classList.contains('guide-embed'),embeddedArea=sightingPreview||guidePreview;
   const floors=el('select','',guideTargets?.goal||doc.body?.classList.contains('guide-embed')||sightingPreview?panel:explore);if(sightingPreview)floors.dataset.sightingFloor='';floors.setAttribute('aria-label','Browse sections in this area');floors.style.cssText='font:inherit;max-width:100%;padding:7px;margin-bottom:6px';
   floors.onchange=()=>{if(floors.value)void open(floors.value)};
   const categories=el('div','',explore);categories.style.cssText='display:flex;flex-wrap:wrap;gap:4px';
@@ -7829,7 +7829,7 @@
   for(const [b,name] of [[minus,'Zoom out'],[fit,'Fit map'],[plus,'Zoom in']]){b.setAttribute('aria-label',name);b.style.cssText='min-width:42px;min-height:42px;background:#142a38ef;box-shadow:0 1px 5px #08141e66'}
   // Guide controls belong beside the floor picker, not over the map.
   // A ladder at the upper edge must always remain directly tappable.
-  const dockedGuide=doc.body?.classList.contains('guide-embed')&&guideTargets?.goal&&!guideTargets.lookupOnly;
+  const dockedGuide=guidePreview&&!guideTargets?.lookupOnly;
   const guideControlRow=dockedGuide?doc.createElement('div'):null;
   if(guideControlRow){
    guideControlRow.dataset.guideMapControls='';guideControlRow.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%;margin:0 0 4px';
@@ -7843,18 +7843,32 @@
   if(sightingPreview){view.dataset.sightingView='';for(const node of [toolbar,searchPanel,title,componentPicker,explore,links])node.dataset.sightingHide='';}
   function guidePresentation(found){
    if(!found){summitNextButton.hidden=true;summitPreviousButton.hidden=true;previousExitMap.hidden=true;gymReferenceButton.hidden=true;route210SectionButton.hidden=true;valorReferenceButton.hidden=true;valorAlternateButton.hidden=true;delete view.dataset.guidePreviousRoom;delete view.dataset.guideRoomReference;}
-   if(!guideTargets?.goal||guideTargets.lookupOnly)return;
+   if(!guidePreview&&(!guideTargets?.goal||guideTargets.lookupOnly))return;
+   guideLayout(guidePreview||found);
+  }
+  function guideLayout(focused){
    for(const node of [toolbar,searchPanel,title,componentPicker,explore,links]){
-    if(found)node.dataset.guideHide='';else delete node.dataset.guideHide;
+    if(focused)node.dataset.guideHide='';else delete node.dataset.guideHide;
    }
-   view.style.height=found?'max(240px,calc(100dvh - '+Math.max(76,guideControlRow?Math.ceil(guideControlRow.getBoundingClientRect().height)+34:76)+'px))':'clamp(260px,calc(100dvh - 255px),800px)';
+   // Missing walking evidence must not shrink the area map or expose the
+   // standalone tools. Recalculate after floors and scene controls render.
+   if(guidePreview&&focused){
+    // Use the actual document position, including wrapped scene controls
+    // and any temporary appearance strip. Do not force a minimum taller
+    // than the remaining space in a short mobile Guide iframe.
+    const top=Math.max(0,Math.ceil(view.getBoundingClientRect().top+(doc.defaultView?.scrollY||0)));
+    view.style.height='max(1px,calc(100dvh - '+(top+8)+'px))';
+   }else{
+    const reserved=Math.max(76,guideControlRow?Math.ceil(guideControlRow.getBoundingClientRect().height)+34:76);
+    view.style.height=focused?'max(240px,calc(100dvh - '+reserved+'px))':'clamp(260px,calc(100dvh - 255px),800px)';
+   }
   }
 
   const npc=globalThis.V5MapNpcCard?.mount(panel,response=>readJson(response,1048576),undefined,undefined,regionName);
   const status=el('p','');status.className='muted';status.setAttribute('role','status');
   function setStatus(s){if(onStatus)onStatus(s);else status.textContent=s}
   function cancelOverview(){overview?.stream?.dispose();overview=null}
-  function dispose(){closed=true;generation++;controller?.abort();cancelOverview();npc?.close();closeFeatures();resizeObserver?.disconnect();if(frame)cancelAnimationFrame(frame)}
+  function dispose(){closed=true;generation++;controller?.abort();cancelOverview();npc?.close();closeFeatures();resizeObserver?.disconnect();guideResizeObserver?.disconnect();if(frame)cancelAnimationFrame(frame)}
   function filter(){
    const previous=picker.value,q=search.value.trim();
    // A Wiki lookup with alternate original views must offer only the
@@ -7895,6 +7909,11 @@
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;redraw()})}
   const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;resizeObserver?.observe(svg);
+  const guideResizeObserver=guidePreview&&typeof ResizeObserver==='function'?new ResizeObserver(()=>{
+   if(view.hasAttribute('data-guide-area-ready')&&!view.hidden)guideLayout(true);
+  }):null;
+  if(guideControlRow)guideResizeObserver?.observe(guideControlRow);
+  guideResizeObserver?.observe(appearanceStrip);
   function resetCamera(retry=false){if(scene){scene.camera.zoom=1;redraw(retry)}}
   function move(from,to,ratio){
    if(!scene)return;
@@ -9614,7 +9633,7 @@
     info.textContent='Original outdoor lake entrance reference. Use Fly to '+(lakeGate.mode==='acuityLeave'?'Veilstone':'Celestic')+' only after leaving the actual lake and when available; no travel is inferred.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
-   title.textContent=presentLabel(id)+' · '+id;note.textContent=(s.complete_terrain?'Native terrain reference.':'Some native terrain is incomplete.')+' Movement and access are not certified; full map mode retains advanced route tools.';redraw();
+   title.textContent=presentLabel(id)+' · '+id;note.textContent=(s.complete_terrain?'Native terrain reference.':'Some native terrain is incomplete.')+' Movement and access are not certified; full map mode retains advanced route tools.';if(guidePreview)guideLayout(true);redraw();
   }
   async function open(id,remember=true,prior=null,entry=null){
    if(closed||!own(directory.names,id)||!validId(id))return;
@@ -9631,6 +9650,7 @@
     const [p,movingAppearance]=await Promise.all([withDeadline(controller.signal,35000,signal=>client.section(region,id,release,signal)),moving]);
     if(closed||serial!==generation)return;
     render(id,p,prior,entry,movingAppearance);
+    if(guidePreview){view.hidden=false;view.dataset.guideAreaReady=id;guideLayout(true);}
     if(sightingPreview){view.hidden=false;view.dataset.sightingReady='';}
     if(prior)history.pop();
     else if(remember&&before&&before.id!==id){history.push(before);if(history.length>64)history.shift()}
@@ -9640,7 +9660,7 @@
     if(closed||serial!==generation)return;
     if(e.status===409){setStatus('Map update available. Checking for the new release…');onStale();return}
     requested=selected;
-    if(sightingPreview&&selected===null){view.hidden=true;floors.hidden=true;info.textContent='Native area preview unavailable. Open the full map to retry.';setStatus('Area map unavailable.');return;}
+    if(embeddedArea&&selected===null){showEmbeddedUnavailable('Native area preview unavailable. Open the full map to retry.');return;}
     if(overview)renderOverview(overview.component,regionCamera);
     else if(selected===null&&overviewData?.components.length)renderOverview();
     if(selected===null&&!overview)toggleSearch(true);
@@ -9648,21 +9668,29 @@
     setStatus('Area unavailable.');
    }
   }
+  function showEmbeddedUnavailable(message){
+   for(const node of [view,floors,toolbar,searchPanel,title,componentPicker,explore,links,appearanceStrip,guideControlRow].filter(Boolean))node.hidden=true;
+   // The host's status and full-map retry are visible even when the area is not.
+   info.textContent='';setStatus(message);
+  }
   host.replaceChildren(panel);
   search.value=initial?.search||'';overviewButton.hidden=true;
-  const keepArea=initial?.area&&own(directory.names,initial.area)&&validId(initial.area);
+  // A numeric source section ID may be reused or relabelled in a later release.
+  // Embedded Guide and report cards require the same named target.
+  const changedIdentity=embeddedArea&&typeof initial?.areaName==='string'&&directory.names[initial.area]!==initial.areaName;
+  const keepArea=initial?.area&&own(directory.names,initial.area)&&validId(initial.area)&&!changedIdentity;
   if(keepArea){
    const component=overviewData?.components.findIndex(c=>c.cells?.some(t=>t.id===initial.area));
    if(component>=0){componentPicker.value=String(component);regionCamera={component}}
    title.textContent=presentLabel(initial.area);void open(initial.area);
-  }else if(sightingPreview){
-   view.hidden=true;floors.hidden=true;info.textContent='No matching native area map in this release.';setStatus('Area map unavailable.');
+  }else if(embeddedArea){
+   showEmbeddedUnavailable(initial?.areaName?'The selected map section is no longer available. Open the full map to retry.':'No matching native area map in this release. Open the full map to retry.');
   }else{
    if(overviewData?.components.length)renderOverview(overviewData.components[initial?.component]?initial.component:0);
    else setStatus(regionName+' · '+rows.length+' cataloged sections; choose an area.');
    if(!overview||initial?.unresolved){toggleSearch(true);if(initial?.unresolved)info.textContent=picker.options.length?'Choose a matching section or change your search.':'No matching section in this release. Explore the region or search for another area.'}
   }
-  return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
+  return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested??(changedIdentity?initial.area:null),areaName:requested?directory.names[requested]:changedIdentity?initial.areaName:null,component:overview?.component,search:search.value})};
  }
  const api={partialReferenceJourney,planSinnohLeagueOpponent,planSinnohLeagueApproach,planSinnohVictoryEntrance,planSinnohJasmine,planSinnohLighthouse,planSinnohSunyshoreGate,planSinnohLateVeilstone,planSinnohRowanReturn,planSinnohDistortionExit,planSinnohDistortionMaps,planSinnohSpearGate,planSinnohSummitMaps,planSinnohSummitEntry,planSinnohHqReturn,planSinnohHqGate,planSinnohWarehouseReturn,planSinnohWarehouseEntry,planSinnohAcuityGate,planSinnohSnowRoad,planSinnohCoronetNorth,planSinnohValorCrisis,planSinnohLibraryDeparture,planSinnohIronReturnGym,planSinnohIronBoat,planSinnohCanalaveArrival,planSinnohCelesticRuin,planSinnohRoute210North,planSinnohPastoriaStory,planSinnohPastoriaArrival,planSinnohWarehouseFly,planSinnohVeilstoneRescue,planSinnohVeilstoneArrival,planSinnohSolaceonStory,planSinnohHearthomeStory,planSinnohCoronetSouth,planSinnohCyclingRoad,planSinnohEternaGalactic,planSinnohForestGate,planSinnohWindworksStory,planSinnohMeadowGate,planSinnohRavagedPath,planSinnohOreburghReturn,planSinnohJubilifeSchool,planSinnohOreburghMine,planSinnohLakeGate,planSinnohSandgemStory,planSinnohTwinleafStory,planSinnohBoundary,planHoennVictoryLeague,planHoennSootopolisStory,planHoennPacifidlogCenter,planHoennSkyReturn,planHoennSeafloorReturn,planHoennMossdeepStory,planHoennAquaReturn,planHoennCableReturn,planHoennMagmaStory,planHoennPyreStory,planHoennFortreeStory,planHoennLilycoveCenter,planHoennWeatherStory,planHoennWoodsSouthReturn,planHoennNormanStory,planHoennSurfDeparture,planHoennLavaridgeStory,planHoennRusturfLate,planHoennChimneyArrival,planHoennJaggedDescent,planHoennCableApproach,planHoennMeteorStory,planHoennFieryApproach,planHoennMauvilleStory,planHoennSlateportStory,planHoennRoute110RivalArrival,planHoennGraniteApproach,planHoennGraniteReturn,planHoennBrineyApproach,planHoennDevonDeparture,planHoennDevonReturn,planHoennRusturfStory,planHoennWoodsStory,planHoennHouseVariants,planHoennOpeningBoundary,planHoennOpeningStoryArrival,planHoennFirstGymDeparture,planJohtoBurnedBeasts,planJohtoBurnedReturn,planJohtoMortyApproach,planJohtoTheaterApproach,planJohtoBurnedRivalArrival,planJohtoSudowoodoArrival,planJohtoStoryGateCorridor,planJohtoIlexPuzzleArrival,planJohtoIlexNorthReturn,planJohtoBugsyToSilver,planJohtoSilverToIlex,planJohtoBugsyApproach,planJohtoWellGruntsEntry,planJohtoWellReturn,planJohtoUnionCrossing,planJohtoKurtApproach,planJohtoKurtToWell,planJohtoSproutReturn,planJohtoFalknerApproach,planJohtoElmDeliveryApproach,planJohtoVioletGate,planJohtoVioletTowerArrival,planJohtoEggApproach,planJohtoHouseDeparture,planJohtoMotherReturn,planJohtoStarterOpening,johtoOpeningPair,johtoStarterMachine,planKantoIndigoArrival,kantoIndigoExteriorProof,planKantoRoute23North,kantoRoute23NorthProof,planKantoVictoryFinalApproach,kantoVictoryFinalLadderProof,planKantoVictoryReturnApproach,kantoVictoryLowerDropProof,planKantoVictoryDropApproach,kantoVictoryDropBoulderProof,planKantoVictorySecondApproach,kantoVictorySecondBoulderProof,planKantoVictoryEntrance,kantoVictoryEntranceDoor,kantoVictoryFirstBoulderProof,planKantoRoute23Checks,kantoRoute23CheckProof,planKantoReceptionDeparture,kantoReceptionDoors,kantoReceptionProof,planKantoRoute22LateRival,route22LateRivalProof,planKantoGiovanniDeparture,viridianWestDepartureProof,planKantoViridianGymApproach,kantoViridianGymDoor,viridianGymCityProof,planKantoRoute1NorthReturn,route1NorthReturnProof,planKantoPalletNorthReturn,palletNorthShoreProof,planKantoRoute21Return,route21NorthReturnProof,planKantoBlaineDeparture,blaineReturnLegs,cinnabarNorthShoreProof,planKantoBlaineApproach,kantoBlaineGymDoor,blaineQuizPair,blaineQuizLeg,planKantoMansionReturn,mansionSoutheastExit,mansionReturnPuzzleLeg,mansionBasementStatues,mansionKeyPuzzleLeg,verifyMansionSecretKeyArrival,mansionSecretKeyWalk,mansionBasementLandingWalk,verifyMansionDropApproach,mansionDropApproach,planKantoCinnabarMansionApproach,kantoCinnabarMansionDoor,kantoCinnabarShoreProof,planKantoSeafoamWest,kantoSeafoamWestScope,kantoSeafoamWestDoor,kantoSeafoamWestSurfProof,kantoSeafoamDropReference,planKantoSeafoamEast,kantoSeafoamEastScope,kantoSeafoamBoulderApproach,planKantoSabrinaRoute20Seafoam,kantoSabrinaRoute20Scope,kantoRoute20SeafoamDoor,kantoRoute20SeafoamProof,planKantoSabrinaRoute19Surf,kantoSabrinaRoute19Scope,kantoRoute19SurfProof,planKantoSabrinaFuchsiaSouth,kantoSabrinaFuchsiaScope,kantoFuchsiaSouthCandidates,kantoFuchsiaSouthWalk,planKantoSabrinaCoastForward,kantoSabrinaCoastForwardScope,planKantoSabrinaRoute12South,kantoSabrinaRoute12Scope,kantoSabrinaRoute12SouthWalk,planKantoSabrinaLavenderSouth,kantoSabrinaLavenderScope,kantoSabrinaLavenderSouthWalk,planKantoSabrinaRoute8Return,kantoSabrinaRoute8Scope,kantoRoute8FromTeaGateWalk,planKantoSabrinaDeparture,kantoSabrinaDepartureScope,kantoSaffronReversePuzzle,kantoSaffronGymPuzzle,planKantoSaffronGymArrival,kantoSaffronGymScope,kantoSaffronGymDoor,kantoSaffronGymFirstPad,planKantoSilphExit,kantoSilphExitScope,kantoSilphExitWalk,planKantoSilphPresidentApproach,kantoSilphPresidentScope,kantoSilphPresidentWalk,planKantoSilphGiovanniApproach,kantoSilphGiovanniScope,kantoSilph11FGuardApproach,kantoSilph11FDoorApproach,planKantoSilphBoardroomDeparture,kantoSilphBoardroomDepartureScope,kantoSilphBoardroomWalk,planKantoSilphGaryApproach,kantoSilphGaryApproachScope,kantoSilphGaryEncounter,planKantoSilphRivalApproach,kantoSilphRivalApproachScope,kantoSilph3FGuardApproach,kantoSilph3FDoorApproach,kantoSilph3FPanelApproach,planKantoSilphReturnLift,kantoSilphReturnLiftScope,kantoSilphReturnLiftWalk,planKantoSilphLobbyLift,kantoSilphLobbyLiftScope,kantoSilphLiftDoor,kantoSilphLiftControl,kantoSilphLobbyWalk,kantoSilph5FPanelWalk,planKantoSaffronSilphArrival,kantoSaffronSilphArrivalScope,kantoSaffronSilphStreetWalk,planKantoRoute8TeaDeparture,kantoRoute8TeaDepartureScope,kantoTeaGateWestWalk,planKantoRoute8TeaArrival,kantoRoute8TeaArrivalScope,kantoRoute8TeaRoadWalk,kantoRoute8TeaGuardWalk,planKantoLavenderCoastReturn,kantoLavenderCoastReturnScope,kantoLavenderCoastReturnWalk,planKantoRoute12NorthReturn,kantoRoute12NorthReturnScope,kantoRoute12SouthReturnWalk,kantoRoute12NorthBoundaryWalk,planKantoRoute13NorthReturn,kantoRoute13NorthReturnScope,kantoRoute13NorthReturnWalk,planKantoRoute14EastReturn,kantoRoute14EastReturnScope,kantoRoute14EastReturnWalk,planKantoRoute15EastReturn,kantoRoute15EastReturnScope,kantoRoute15WestEntryWalk,kantoRoute15EastBoundaryWalk,planKantoWardenEastDeparture,kantoWardenEastScope,kantoWardenEastWalk,planKantoSafariWarden,kantoSafariWardenScope,kantoSafariWardenDoor,kantoSafariWardenMarker,planKantoSafariReturn,kantoSafariReturnScope,kantoSafariSurfMarker,kantoSafariHouseDoor,planKantoSafariGoldTeeth,kantoSafariGoldScope,kantoSafariCenterEntry,kantoSafariGoldMarker,planKantoSafariDeparture,kantoSafariDepartureScope,kantoSafariEntranceDoor,kantoSafariFeeProof,kantoSafariFeeWalk,planKantoCoastFuchsiaGym,kantoCoastFuchsiaScope,kantoCoastFuchsiaGymDoor,kantoCoastFuchsiaWalk,planKantoRoute15Approach,kantoRoute15ApproachScope,coastalGatePair,kantoRoute15EastWalk,kantoRoute15WestCandidates,kantoRoute15WestWalk,planKantoRoute14West,kantoRoute14WestScope,kantoRoute14WestCandidates,kantoRoute14WestWalk,planKantoRoute13West,kantoRoute13WestScope,kantoRoute13WestCandidates,kantoRoute13WestWalk,planKantoRoute12SouthDeparture,kantoRoute12SouthScope,kantoRoute12ClearedProof,kantoRoute12SouthCandidates,kantoRoute12SouthWalk,planKantoRoute12Approach,kantoRoute12ApproachScope,route12GatePair,kantoRoute12NorthWalk,kantoRoute12SnorlaxWalk,planKantoFujiSouthDeparture,kantoFujiSouthScope,kantoFujiHouseDepartureWalk,kantoFujiSouthCandidates,kantoFujiSouthWalk,planKantoTowerFujiDeparture,kantoTowerFujiDepartureProof,kantoTowerFujiActor,planKantoTowerFujiHouse,kantoTowerFujiHouseScope,kantoTowerFujiHouseEntry,kantoTowerFujiHouseWalk,planKantoTowerGuardContinuation,kantoTowerGuardContinuationScope,kantoTowerGuardSightProof,kantoTowerGuardContinuationProof,planKantoTowerGuardArrival,kantoTowerGuardScope,kantoTowerFirstGuardProof,kantoTowerFirstGuardWalk,planKantoTowerGhostAscent,kantoTowerGhostAscentScope,kantoTowerGaryDepartureWalk,kantoTowerGhostProof,kantoTowerGhostWalk,planKantoTowerGaryArrival,kantoTowerGaryArrivalScope,kantoTowerGaryTriggerProof,kantoTowerGaryTriggerWalk,planKantoLavenderTowerArrival,kantoLavenderTowerScope,kantoLavenderTowerDoor,kantoLavenderTowerWalk,planKantoRoute8EastReturn,kantoRoute8EastReturnScope,kantoRoute8EastCandidates,kantoRoute8EastReturnWalk,planKantoRoute7EastArrival,kantoRoute7EastArrivalScope,kantoRoute7EastArrivalWalk,planKantoCeladonEastReturn,kantoCeladonEastReturnScope,kantoCeladonEastCandidates,kantoCeladonEastReturnWalk,kantoHideoutB1Landing,kantoHideoutB1ExitPair,kantoHideoutB1ExitWalk,planKantoHideoutScopeDeparture,kantoHideoutScopeDepartureProof,kantoHideoutB4LiftDoors,kantoHideoutScopeReturnWalk,kantoHideoutScopeProof,kantoHideoutGuardProof,kantoHideoutGuardApproach,kantoHideoutAfterGuardsWalk,kantoHideoutLiftControl,kantoHideoutLiftLanding,planKantoHideoutLiftReturn,kantoHideoutLiftReturnProof,kantoHideoutKeyReturnWalk,kantoHideoutLiftDoors,planKantoHideoutPoster,kantoHideoutPosterProof,kantoHideoutPosterWalk,kantoCornerPosterProof,kantoCornerPosterWalk,planKantoCeladonGym,celadonGymDoor,celadonGymLocalWalk,planKantoCeladonTea,celadonTeaDoor,celadonTeaWalk,planKantoCornerGrunt,kantoCornerGruntWalk,planKantoCeladonCorner,kantoCeladonCornerWalk,kantoCeladonCornerDoor,planKantoRoute7Departure,kantoRoute7WestWalk,planKantoRoute8West,kantoRoute8WestWalk,planKantoLavenderWest,kantoLavenderWestWalk,kantoLavenderWestCandidates,planKantoRoute10South,kantoRoute10SouthWalk,planKantoRoute10North,kantoRoute10NorthWalk,planKantoRoute9Cut,kantoRoute9Tree,kantoRoute9TreeWalk,kantoRoute9EastCandidates,planKantoCeruleanEast,kantoCeruleanEastWalk,kantoCeruleanEastCandidates,planKantoRoute5North,kantoRoute5NorthWalk,planKantoRoute6North,kantoRoute6NorthWalk,planKantoSurgeDeparture,kantoSurgeTreeWalk,kantoSurgeNorthCandidates,planKantoShipGym,kantoShipGymTree,kantoShipGymTreeWalk,kantoShipRivalTriggerProof,kantoShipRivalTriggerWalk,planKantoVermilionTicket,kantoVermilionTicketProof,kantoVermilionTicketWalk,planKantoRoute6Departure,kantoRoute6SouthWalk,planKantoRoute5Entrance,kantoRoute5Walk,kantoCeruleanSouthWalk,planKantoBillCerulean,kantoBillCeruleanGymApproach,planKantoBillReturn,kantoBillSouthApproach,kantoBillSouthCandidates,planKantoBillDeparture,kantoBillArrivalEntry,kantoBillWestApproach,kantoBillWestCandidates,planSinnohGymApproach,planKantoLabDeparture,kantoLabDepartureScope,kantoLabNorthApproach,planKantoStarterOpening,kantoOpeningTriggerProof,kantoOpeningTriggerWalk,kantoLabStarterProof,kantoLabRivalProof,kantoRivalScope,regionalDialogueSceneActors,verifyRegionalDepartureOrigin,regionalDepartureOriginProof,guideKantoDropCue,verifyKantoDropArrival,regionalMovingStoryAppearance,codes,createClient,mount,readJson,watchRelease,visibleAreaSections,placeRows,searchPlaces,resolvePlace,markerReferenceArea,johtoFinaleReferenceScope,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,reviewedSectionSequence,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,guideJourneyRoom,resolveGuideDirectionalExit,verifyGuideExitTargets,planGuidePortalConnection,planGuideDoorwayApproach,goldenrodLobbyWhitney,goldenrodLobbyActor,goldenrodGuardAppearance,planRegionalNavigationArrival,planGuideEntranceConnection,guideArrivalCandidate,planGuideArrivalConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection,johtoFinaleDirectory,sharedSinnohSceneScope,individualStorySceneScope,pairedTrainerSceneScope,trainerVisitSceneScope,reviewedRoomBattleScope};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;

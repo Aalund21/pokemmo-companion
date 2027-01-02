@@ -9,6 +9,7 @@ body.guide-embed #hostedAreaViewport[data-scene-preview]{height:calc(100dvh - 82
 body.guide-embed #mapGuideFloor[hidden]~#hostedAreaViewport[data-scene-preview]{height:calc(100dvh - 44px)!important}
 body.guide-embed #hostedAreaViewport[hidden]{display:none}
 body.guide-embed:has(#hostedAreaViewport:not([hidden])) #status,body.guide-embed:has(#hostedAreaViewport:not([hidden])) #guideMapFallback{display:none}
+body.guide-embed:has([data-guide-area-ready]:not([hidden])) #status,body.guide-embed:has([data-guide-area-ready]:not([hidden])) #guideMapFallback{display:none}
 body.guide-embed:has([data-guide-scene-group-preview]:not([hidden])) #status,body.guide-embed:has([data-guide-scene-group-preview]:not([hidden])) #guideMapFallback{display:none}
 body.guide-embed #status,body.guide-embed #guideMapFallback{margin:8px;font-size:13px}
 body.guide-embed #mapGuideFloor[hidden]{display:none}
