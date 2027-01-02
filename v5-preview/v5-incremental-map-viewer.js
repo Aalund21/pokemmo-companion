@@ -1,7 +1,7 @@
 /* Selective map preview. Data stays in the authenticated beta; no upload or game access. */
 (function(root){
  'use strict';
- const {withDeadline,throwIfAborted}=typeof module==='object'&&module.exports?require('./v5-map-request.js'):root.V5MapRequest;
+ const {withDeadline,throwIfAborted,mapVisible,observeMapVisibility,watchMapRelease}=typeof module==='object'&&module.exports?require('./v5-map-request.js'):root.V5MapRequest;
  const prefix='/api/incremental-map/v1',codes=Object.freeze({Kanto:'BPRE',Hoenn:'BPEE',Johto:'IPKE',Sinnoh:'CPUE'});
  const dict=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),own=(x,k)=>dict(x)&&Object.hasOwn(x,k);
  const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(id);
@@ -905,46 +905,57 @@
  }
  // This queue belongs to one release, one region and one component. A camera
  // change replaces the backlog, never a running request for the same tile.
- function streamTiles({request,cache,paint,progress,stale,parallel=2}){
-  const controller=new AbortController(),loaded=new Set(),inflight=new Set(),failed=new Set();
-  let closed=false,active=0,queue=[],first=true;
+ function streamTiles({request,cache,paint,progress,stale,parallel=2,visible=true}){
+  const loaded=new Set(),inflight=new Set(),failed=new Set();
+  let controller=new AbortController(),closed=false,paused=!visible,active=0,queue=[],first=true,last=null;
   const needed=id=>!loaded.has(id)&&!inflight.has(id)&&!failed.has(id);
   function put(id,value){loaded.add(id);paint(id,value)}
   async function send(ids){
+   const epoch=controller;
    active++;for(const id of ids)inflight.add(id);
    try{
-    const images=await withDeadline(controller.signal,30000,signal=>request(ids,signal));
-    if(closed)return;
+    const images=await withDeadline(epoch.signal,30000,signal=>request(ids,signal));
+    if(closed||paused||epoch.signal.aborted)return;
     for(const id of ids){cache.set(id,images[id]);put(id,images[id])}
    }catch(e){
-    if(closed)return;
+    if(closed||epoch.signal.aborted)return;
     if(e.status===409){dispose();stale();return}
     for(const id of ids)failed.add(id);
     if(e.status===429){for(const id of queue)failed.add(id);queue=[]}
    }finally{
     active--;for(const id of ids)inflight.delete(id);
-    if(!closed)pump();
+    // An immediate reveal may happen before canceled batches release their
+    // in-flight IDs. Rebuild only the latest visible queue when they settle.
+    if(!closed&&!paused){if(epoch.signal.aborted&&last)update(last.tiles,last.box);else pump()}
    }
   }
   function pump(){
-   while(!closed&&active<parallel&&queue.length){
+   while(!closed&&!paused&&active<parallel&&queue.length){
     const batch=[];
     // The first six can return in one storage read wave.
     const count=first?6:12;
     while(queue.length&&batch.length<count){const id=queue.shift();if(needed(id))batch.push(id)}
     if(batch.length){first=false;void send(batch)}
    }
-   if(!closed)progress({loaded:loaded.size,pending:inflight.size+queue.length,failed:failed.size});
+   if(!closed&&!paused)progress({loaded:loaded.size,pending:inflight.size+queue.length,failed:failed.size});
   }
   function update(tiles,box,retry=false){
-   if(closed)return;if(retry)failed.clear();
+   if(closed)return;last={tiles,box};if(retry)failed.clear();
+   if(paused)return;
    queue=visibleTiles(tiles,box,id=>!needed(id)).filter(id=>{
     const image=cache.get(id);if(!image)return true;put(id,image);return false;
    });
    pump();
   }
-  function dispose(){closed=true;queue=[];controller.abort()}
-  return {update,dispose};
+  function setVisible(visible){
+   if(closed||paused===!visible)return;
+   paused=!visible;
+   if(paused){queue=[];controller.abort();return}
+   controller=new AbortController();
+   if(last)update(last.tiles,last.box);
+  }
+  function dispose(){closed=true;queue=[];last=null;controller.abort()}
+  return {update,setVisible,dispose};
  }
  // Pick a real occupied cell for each label, even when the same area has gaps.
  function anchorsFor(cells){
@@ -1026,23 +1037,8 @@
  }
  // A single bounded poll at a time. Keep the current view until a complete new
  // directory is verified; never combine tiles/sections from different releases.
- function watchRelease({client,region,release,onChange,visible=()=>true,pollMs=30000,deadlineMs=15000}){
-  let current=release,closed=false,pending=null,controller=null,lastCheck=0;
-  function refresh(){
-   if(closed||!visible())return Promise.resolve(false);
-   if(pending)return pending;
-   // Deduplicate failed/stale requests as well as periodic polling.
-   if(lastCheck&&Date.now()-lastCheck<1000)return Promise.resolve(false);
-   lastCheck=Date.now();controller=new AbortController();
-   pending=withDeadline(controller.signal,deadlineMs,async signal=>{
-    const next=await client.release(signal);if(closed||signal.aborted||!visible()||next===current)return false;
-    const directory=await client.directory(region,next,signal);if(closed||signal.aborted||!visible())return false;
-    await onChange(next,directory,signal);if(closed||signal.aborted||!visible())return false;current=next;return true;
-   }).catch(()=>false).finally(()=>{pending=null;controller=null});
-   return pending;
-  }
-  const timer=pollMs>0?setInterval(()=>void refresh(),pollMs):null;
-  return {refresh,dispose(){closed=true;if(timer!==null)clearInterval(timer);controller?.abort()}};
+ function watchRelease({client,region,release,onChange,visible=()=>true,doc=null,pollMs=30000,deadlineMs=15000}){
+  return watchMapRelease({release,onChange,visible,doc,pollMs,deadlineMs,readRelease:signal=>client.release(signal),readPayload:(next,signal)=>client.directory(region,next,signal)});
  }
  // Original collision metadata only. A line needs exact source markers and
  // supported orthogonal approaches on this same complete section.
@@ -7539,8 +7535,7 @@
  function mount(options){
   const {host,regionName,release,directory,client,onBack,onLegacy,refreshGuideTargets}=options,doc=host.ownerDocument;
   let active,watcher,closed=false;
-  const onVisibility=()=>{if(!doc.hidden)void watcher.refresh()};
-  function dispose(){if(closed)return;closed=true;doc.removeEventListener('visibilitychange',onVisibility);watcher?.dispose();active?.dispose()}
+  function dispose(){if(closed)return;closed=true;watcher?.dispose();active?.dispose()}
   function show(next,nextDirectory,initial,targets=options.guideTargets){
    active?.dispose();
    const entrance=targets?.entranceJourney;
@@ -7560,7 +7555,7 @@
   // numeric selection retains its exact original identity across releases.
   let unresolvedName=embedded&&!area&&typeof target?.name==='string'&&target.id===undefined&&!target.chooseSection?target:null;
   show(release,directory,target?{area,search:area?'':target.name,unresolved:!area}:null);
-  watcher=watchRelease({client,region:codes[regionName],release,visible:()=>!doc.hidden,deadlineMs:refreshGuideTargets?30000:15000,async onChange(next,nextDirectory,signal){
+  watcher=watchRelease({client,region:codes[regionName],release,doc,deadlineMs:refreshGuideTargets?30000:15000,async onChange(next,nextDirectory,signal){
    // Build fresh release-bound walking evidence without changing the selected
    // floor. Failed planning leaves no old path; exact area identity still
    // controls restoration, and a later release may recover the same floor.
@@ -7570,7 +7565,7 @@
     if(removed)targets=null;
     else try{targets=await refreshGuideTargets({release:next,directory:nextDirectory,signal})}catch{targets=null}
    }
-   if(closed||signal.aborted||doc.hidden)return;
+   if(closed||signal.aborted||!mapVisible(doc))return;
    let state=active.getState();
    if(state.area)unresolvedName=null;
    else if(unresolvedName){
@@ -7579,7 +7574,6 @@
    }
    show(next,nextDirectory,state,targets);
   }});
-  doc.addEventListener('visibilitychange',onVisibility);
   return {dispose,open:(...args)=>active.open(...args),get hasOverview(){return active.hasOverview}};
  }
  // Regional PokeMMO feature leads. Exact area names from the community
@@ -7892,7 +7886,7 @@
   const status=el('p','');status.className='muted';status.setAttribute('role','status');
   function setStatus(s){if(onStatus)onStatus(s);else status.textContent=s}
   function cancelOverview(){overview?.stream?.dispose();overview=null}
-  function dispose(){closed=true;generation++;controller?.abort();cancelOverview();npc?.close();closeFeatures();resizeObserver?.disconnect();guideResizeObserver?.disconnect();if(frame)cancelAnimationFrame(frame)}
+  function dispose(){closed=true;generation++;controller?.abort();cancelOverview();stopMapVisibility();npc?.close();closeFeatures();resizeObserver?.disconnect();guideResizeObserver?.disconnect();if(frame)cancelAnimationFrame(frame)}
   function filter(){
    const previous=picker.value,q=search.value.trim();
    // A Wiki lookup with alternate original views must offer only the
@@ -7926,13 +7920,19 @@
    return cameraBox(scene.width,scene.height,Math.max(1,svg.clientWidth),Math.max(1,svg.clientHeight),scene.camera);
   }
   function redraw(retry=false){
-   if(closed||!scene)return;
+   if(closed||!scene||!mapVisible(doc))return;
    const b=box();scene.camera={cx:b.x+b.w/2,cy:b.y+b.h/2,zoom:b.zoom};
    svg.setAttribute('viewBox',[b.x,b.y,b.w,b.h].join(' '));minus.disabled=b.zoom<=1;plus.disabled=b.zoom>=16;
    if(overview){placeLabels(overview,b);overview.stream?.update(overview.tiles,b,retry)}
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;redraw()})}
   const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;resizeObserver?.observe(svg);
+  const stopMapVisibility=observeMapVisibility(doc,()=>{
+   if(closed)return;
+   const visible=mapVisible(doc);
+   if(visible)redraw();
+   overview?.stream?.setVisible(visible);
+  });
   const guideResizeObserver=guidePreview&&typeof ResizeObserver==='function'?new ResizeObserver(()=>{
    if(view.hasAttribute('data-guide-area-ready')&&!view.hidden)guideLayout(true);
   }):null;
@@ -8042,7 +8042,7 @@
    }
    addLabels(state);
    state.stream=streamTiles({
-    cache,parallel:doc.defaultView.navigator.connection?.saveData?1:2,
+    cache,visible:mapVisible(doc),parallel:doc.defaultView.navigator.connection?.saveData?1:2,
     request:(ids,signal)=>client.tiles(region,component,ids,release,signal),
     paint:(id,image)=>{for(const node of state.nodes.get(id))node.setAttribute('href',image)},
     progress:({pending,failed,loaded})=>{

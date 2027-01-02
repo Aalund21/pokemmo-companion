@@ -45,6 +45,27 @@ test('both regional and Unova watchers discard results after view becomes invisi
   assert.equal(await r,false);assert.equal(changes,0);watch.dispose();
  }
 });
+test('both release watchers cancel hidden in-flight reads and immediately refresh on reveal',async()=>{
+ for(const type of ['regional','unova']){
+  const doc=new EventTarget();doc.hidden=false;
+  const pending=defer(),signals=[],mounts=[];
+  let reads=0;
+  const client={release:async()=>next,directory:(_region,_release,signal)=>read(signal),catalog:signal=>read(signal)};
+  function read(signal){signals.push(signal);return ++reads===1?pending.promise:Promise.resolve({release:next,names:{},groups:{}})}
+  const opts={client,release:old,doc,pollMs:0,visible:()=>!doc.hidden,onChange:(...args)=>mounts.push(type==='regional'?args[0]:args[0].release)};
+  const watcher=type==='regional'?V.watchRelease({...opts,region:'BPRE'}):U.watch(opts);
+  const first=watcher.refresh();await tick();assert.equal(reads,1);
+  doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(signals[0].aborted,true,type+' hidden map aborts the active read');
+  doc.hidden=false;doc.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(await first,false);
+  await tick();await tick();
+  assert.equal(reads,2,type+' resumes without waiting a full interval');
+  assert.deepEqual(mounts,[next]);
+  pending.resolve({release:next});await tick();assert.deepEqual(mounts,[next],'late canceled result cannot remount');
+  watcher.dispose();doc.dispatchEvent(new Event('visibilitychange'));await tick();assert.equal(reads,2);
+ }
+});
 test('regional watcher does not mount a result after disposal even if adapter ignores abort',async()=>{
  const pending=defer();let changes=0;const watcher=V.watchRelease({client:{release:async()=>next,directory:()=>pending.promise},region:'BPRE',release:old,pollMs:0,onChange:()=>{changes++}});
  const r=watcher.refresh();await tick();watcher.dispose();assert.equal(await r,false);pending.resolve({});await tick();assert.equal(changes,0);

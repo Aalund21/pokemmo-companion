@@ -1,7 +1,7 @@
 /* Read-only Unova release client. Never mix numeric image IDs across archive releases. */
 (function(root){
  'use strict';
- const {withDeadline,throwIfAborted}=typeof module==='object'&&module.exports?require('./v5-map-request.js'):root.V5MapRequest;
+ const {throwIfAborted,watchMapRelease}=typeof module==='object'&&module.exports?require('./v5-map-request.js'):root.V5MapRequest;
  const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),prefix='/api/unova-map/';
  function imageUrl(catalog,id){
   if(!Number.isSafeInteger(id)||id<0||id>=3000)throw Error('Invalid map image');
@@ -33,25 +33,12 @@
   };
  }
  function watch({client,release,onChange,visible=()=>true,doc=null,pollMs=30000,now=Date.now}){
-  // An undefined release is the validated, pinned v122 fallback. Poll for
-  // an available current catalog without mixing its image IDs with v122.
+  // An undefined release is the validated, pinned v122 fallback. Never
+  // mix image IDs from a candidate catalog and the previously loaded map.
   if(release!==undefined&&!digest(release))throw Error('Invalid Unova release');
-  let current=release,closed=false,pending=null,controller=null,last=-Infinity;
-  function refresh(){
-   if(closed||!visible())return Promise.resolve(false);
-   if(pending)return pending;
-   if(now()-last<1000)return Promise.resolve(false);
-   last=now();controller=new AbortController();
-   pending=withDeadline(controller.signal,20000,async signal=>{
-    const next=await client.release(signal);if(closed||signal.aborted||!visible()||next===current)return false;
-    const catalog=await client.catalog(signal);if(closed||signal.aborted||!visible()||catalog.release!==next)return false;
-    onChange(catalog);current=next;return true;
-   }).catch(()=>false).finally(()=>{pending=null;controller=null});
-   return pending;
-  }
-  const timer=pollMs>0?setInterval(()=>void refresh(),pollMs):null;
-  const visibility=()=>{if(!doc?.hidden)void refresh()};doc?.addEventListener('visibilitychange',visibility);
-  return {refresh,dispose(){closed=true;if(timer!==null)clearInterval(timer);doc?.removeEventListener('visibilitychange',visibility);controller?.abort()}};
+  return watchMapRelease({release,visible,doc,pollMs,now,deadlineMs:20000,
+   readRelease:signal=>client.release(signal),readPayload:(_next,signal)=>client.catalog(signal),
+   acceptPayload:(catalog,next)=>catalog.release===next,onChange:(_next,catalog)=>onChange(catalog)});
  }
  const api={createClient,imageUrl,validate,watch};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5UnovaMapRefresh=api;
