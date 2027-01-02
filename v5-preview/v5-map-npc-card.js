@@ -497,9 +497,22 @@ function wikiSourceNpcRoomDescriptor(ref,goal){
  if(rows.length!==1||r.derived||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable||r.availabilityDisputed||!['name','kind','location','role','source','battleStage'].every(k=>(r[k]??null)===n[k])||JSON.stringify(r.itemIds??null)!==JSON.stringify(n.itemIds)||[...(ref.gifts||[]),...(ref.rewards||[]),...(ref.collectibles||[]),...(ref.trainers||[])].some(x=>x.id===n.id))return null;
  return wikiRoomSpec(s,'wikiSourceNpcRoomOnly');
 }
+// A source-listed trainer inside a specific building can open the
+// independently reviewed original entry room, not a guessed battle tile.
+function wikiSourceTrainerRoomTarget(routeId,kind,id){
+ return kind==='trainers'&&wikiSourceTrainerRooms.find(s=>s.routeId===routeId&&s.trainers.some(t=>t.id===id));
+}
+function wikiSourceTrainerRoomDescriptor(ref,goal){
+ if(!goal)return null;
+ const s=wikiSourceTrainerRoomTarget(ref.routeId,goal[1],goal[2]);
+ if(!s||ref.region!==s.region||ref.area!==s.area||ref.requestedArea!==undefined&&ref.requestedArea!==s.area||(ref.source?.revision||ref.source?.url)!==s.source)return null;
+ const t=s.trainers.find(t=>t.id===goal[2]),rows=(ref.trainers||[]).filter(x=>x.id===t.id),r=rows[0];
+ if(rows.length!==1||r.derived||r.identityUnknown||r.reportedUnavailable||r.availabilityDisputed||r.repeat||!['name','floor','location','note','source','stageUnresolved','rematchListed'].every(k=>(r[k]??null)===t[k])||[...(ref.gifts||[]),...(ref.rewards||[]),...(ref.collectibles||[]),...(ref.npcs||[])].some(x=>x.id===t.id))return null;
+ return wikiRoomSpec(s,'wikiSourceTrainerRoomOnly');
+}
 function wikiMapDescriptor(ref,raw,region,area){
  if(!wikiMapRecord(ref,raw,region,area))return null;
- const parsed=parseGuideObjective(raw),d=guideObjectiveDescriptor(ref,raw)||wikiOriginalTrainerDescriptor(ref,parsed)||wikiRewardRoomDescriptor(ref,parsed)||wikiNpcSceneRoomDescriptor(ref,parsed)||wikiUnovaScriptDescriptor(ref,parsed)||wikiGroupedGiftRoomDescriptor(ref,parsed)||wikiPairedNpcRoomDescriptor(ref,parsed)||wikiGiftVariantDescriptor(ref,parsed)||wikiGiftNpcVariantDescriptor(ref,parsed)||wikiReviewedTrainerSceneDescriptor(ref,parsed)||wikiSourceItemRoomDescriptor(ref,parsed)||wikiSourceNpcRoomDescriptor(ref,parsed);
+ const parsed=parseGuideObjective(raw),d=guideObjectiveDescriptor(ref,raw)||wikiOriginalTrainerDescriptor(ref,parsed)||wikiRewardRoomDescriptor(ref,parsed)||wikiNpcSceneRoomDescriptor(ref,parsed)||wikiUnovaScriptDescriptor(ref,parsed)||wikiGroupedGiftRoomDescriptor(ref,parsed)||wikiPairedNpcRoomDescriptor(ref,parsed)||wikiGiftVariantDescriptor(ref,parsed)||wikiGiftNpcVariantDescriptor(ref,parsed)||wikiReviewedTrainerSceneDescriptor(ref,parsed)||wikiSourceItemRoomDescriptor(ref,parsed)||wikiSourceNpcRoomDescriptor(ref,parsed)||wikiSourceTrainerRoomDescriptor(ref,parsed);
  return d&&!(parsed[1]==='npcs'&&(d.sharedMembers||d.sharedGuideTarget))?d:null;
 }
 // Original named story scenes with moving/staged actors. Their recorded
@@ -510,7 +523,7 @@ function wikiMapDescriptor(ref,raw,region,area){
 const regionalGroupedTrainerRooms=Object.freeze({"kanto:mt-moon":{"region":"Kanto","area":"Mt. Moon","room":"rocket-moon-b2f-room","floor":"B2F","trainerIds":["npc:kanto:mt-moon:grunt-3","npc:kanto:mt-moon:grunt-4"],"roleKeys":["1_3:object3","1_3:object4"],"roleIds":["map-battle-role:bpre:1_3:object3","map-battle-role:bpre:1_3:object4"],"roleSource":"https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"},"johto:slowpoke-well":{"region":"Johto","area":"Slowpoke Well","room":"rocket-well-b1f-room","trainerSource":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945","trainerIds":["npc:johto:slowpoke-well:grunt-1","npc:johto:slowpoke-well:grunt-2","npc:johto:slowpoke-well:grunt-3"],"roleKeys":["177:o1","177:o2","177:o3"],"roleIds":["map-battle-role:ipke:177:o1","map-battle-role:ipke:177:o2","map-battle-role:ipke:177:o3"],"roleSource":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/"}});
 const emptyStoryRooms=Object.freeze([]),emptyStoryIndex=Object.freeze({});
 const storyReferenceData=typeof module==='object'&&module.exports?require('./v5-map-story-reference-data.js'):(root.V5MapStoryReferenceData||emptyStoryIndex);
-const {plasmaTrainerRooms=emptyStoryIndex,reviewedTrainerGroupScenes=emptyStoryRooms,reviewedRegionalCollectionRooms=emptyStoryRooms,additionalRegionalCollectionRooms=emptyStoryRooms,wikiTrainerGroupRooms=emptyStoryRooms,wikiRewardRooms=emptyStoryRooms,wikiNpcSceneRooms=emptyStoryRooms,wikiUnovaScriptTrainers=emptyStoryRooms,wikiGroupedGiftRooms=emptyStoryRooms,wikiPairedNpcRooms=emptyStoryRooms,wikiGiftVariantRefs=emptyStoryIndex,wikiGiftNpcVariantRefs=emptyStoryIndex,wikiReviewedTrainerScenes=emptyStoryRooms,wikiSourceItemRooms=emptyStoryRooms,wikiSourceNpcRooms=emptyStoryRooms,reviewedMmoTrainerAreas=emptyStoryRooms,additionalRegionalTrainerRooms=emptyStoryRooms,reviewedUnovaCollectibleAreas=emptyStoryRooms,additionalUnovaCollectibleAreas=emptyStoryRooms,pairedTrainerRooms=emptyStoryIndex,unovaCollectionRooms=emptyStoryRooms,unovaStoryLandmarks=emptyStoryIndex,reviewedFloorGroups=emptyStoryRooms}=storyReferenceData;
+const {plasmaTrainerRooms=emptyStoryIndex,reviewedTrainerGroupScenes=emptyStoryRooms,reviewedRegionalCollectionRooms=emptyStoryRooms,additionalRegionalCollectionRooms=emptyStoryRooms,wikiTrainerGroupRooms=emptyStoryRooms,wikiRewardRooms=emptyStoryRooms,wikiNpcSceneRooms=emptyStoryRooms,wikiUnovaScriptTrainers=emptyStoryRooms,wikiGroupedGiftRooms=emptyStoryRooms,wikiPairedNpcRooms=emptyStoryRooms,wikiGiftVariantRefs=emptyStoryIndex,wikiGiftNpcVariantRefs=emptyStoryIndex,wikiReviewedTrainerScenes=emptyStoryRooms,wikiSourceItemRooms=emptyStoryRooms,wikiSourceNpcRooms=emptyStoryRooms,wikiSourceTrainerRooms=emptyStoryRooms,reviewedMmoTrainerAreas=emptyStoryRooms,additionalRegionalTrainerRooms=emptyStoryRooms,reviewedUnovaCollectibleAreas=emptyStoryRooms,additionalUnovaCollectibleAreas=emptyStoryRooms,pairedTrainerRooms=emptyStoryIndex,unovaCollectionRooms=emptyStoryRooms,unovaStoryLandmarks=emptyStoryIndex,reviewedFloorGroups=emptyStoryRooms}=storyReferenceData;
 // Held rewards are obtained with the traded/loaned Pokémon, not from
 // a separate pickup. Keep the exact recorded item and trade identities.
 const heldRewardRooms=Object.freeze({
@@ -796,6 +809,7 @@ function guideRoomReference(ref,goal){
 const wikiRoomGroups=Object.freeze({
  wikiSourceItemRoomOnly:wikiSourceItemRooms,
  wikiSourceNpcRoomOnly:wikiSourceNpcRooms,
+ wikiSourceTrainerRoomOnly:wikiSourceTrainerRooms,
  wikiReviewedTrainerSceneOnly:wikiReviewedTrainerScenes,
  wikiPairedNpcOnly:wikiPairedNpcRooms,
  wikiGroupedGiftOnly:wikiGroupedGiftRooms,
@@ -821,7 +835,7 @@ function unovaGuideRoomIndex(d,views,version){
  if(version!=='v122'||r?.region!=='Unova'||!r.roomOnly||!Array.isArray(views))return null;
  // Exact original view shape for source-listed trainer area/floor references.
  // This is map selection only; never create a destination pin or route.
- const area=reviewedMmoTrainerAreas.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||allUnovaCollectibleAreas.find(s=>s.routeId===r.routeId&&s.room===r.id)||reviewedUnovaSummaryRooms.find(s=>s.routeId===r.routeId&&s.room===r.id)||wikiReviewedTrainerScenes.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceItemRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceNpcRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view);
+ const area=reviewedMmoTrainerAreas.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||allUnovaCollectibleAreas.find(s=>s.routeId===r.routeId&&s.room===r.id)||reviewedUnovaSummaryRooms.find(s=>s.routeId===r.routeId&&s.room===r.id)||wikiReviewedTrainerScenes.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceItemRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceNpcRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceTrainerRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view);
  if(area){
   const spec=area.view||reviewedMmoTrainerAreas.find(s=>s.room===area.viewRoom&&s.routeId===area.routeId)?.view;if(!spec||r.section!==String(spec.zone))return null;
   const matches=views.flatMap((v,i)=>v?.zone===spec.zone&&(spec.zoneOnly===true||v.matrix===spec.matrix||spec.matrix===null&&v.matrix==null)?[{v,i}]:[]);
