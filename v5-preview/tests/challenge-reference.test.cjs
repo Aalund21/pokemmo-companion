@@ -760,3 +760,21 @@ test('Castle hallway stages are gated by the initial League, preserve the pendin
  assert(!shown(old).some(s=>s.keys.some(k=>keys.includes(k))));
  assert.equal(shown(old).find(s=>s.title===capture).done,true);
 });
+
+test('all 157 advisory door records retain exact indexed identity and fail closed when stale',()=>{
+ const C=require('../v5-challenge.js'),source=require('node:fs').readFileSync(require.resolve('../v5-challenge.js'),'utf8'),prefix='const guideAdvisoryDoorRules=Object.freeze(';
+ const rows=JSON.parse(source.split(prefix)[1].split(');')[0]),ids=new Set();
+ assert.equal(rows.length,157);
+ for(const row of rows){
+  const id=JSON.stringify([row.sourceId,row.destId,row.region,row.fromName,row.toName]);assert.ok(!ids.has(id));ids.add(id);
+  const a=byId.get(row.sourceId),b=byId.get(row.destId),cable=row.sourceId==='hoenn:route-112'&&row.destId==='hoenn:mt-chimney';
+  const target={handoff:b,advisoryHandoff:true,...(cable?{scriptedHandoff:'hoenn-cable-summit'}:{})};
+  assert.equal(C.guideMapStepKey(a,target),JSON.stringify([row.sourceId,'exits','handoff:'+row.destId]),id);
+  assert.equal(C.guideMapStepKey(a,{...target,done:true}),null,id);
+  assert.equal(C.guideMapStepKey(a,{...target,handoff:{...b,name:'Unreviewed target'}}),null,id);
+  const dup={...a,connections:[...a.connections,a.connections.find(e=>e.name===b.name)]};
+  assert.equal(C.guideMapStepKey(dup,target),null,id);
+  const stale={...a,connections:a.connections.map(e=>e.name===b.name?{...e,conditional:true}:e)};
+  assert.equal(C.guideMapStepKey(stale,target),null,id);
+ }
+});
