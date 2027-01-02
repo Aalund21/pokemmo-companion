@@ -106,8 +106,8 @@ for(const s of regionalSourceBuildings){
  const dir={BPEE:ph,BPRE:pk,CPUE:pc,IPKE:pg}[s.code];dir.names[s.section]=s.label;const ids=dir.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections[s.code][s.section]??=room([0,0,1,1],[]);
 }
 const sourceTrainerRooms=require('../v5-map-story-reference-data.js').wikiSourceTrainerRooms;
-for(const s of sourceTrainerRooms.filter(s=>s.region==='Sinnoh')){
- pc.names[s.section]=s.label;const ids=pc.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections.CPUE[s.section]??=room([0,0,1,1],[]);
+for(const s of sourceTrainerRooms.filter(s=>s.region!=='Unova')){
+ const dir=s.region==='Johto'?pg:pc;dir.names[s.section]=s.label;const ids=dir.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections[s.code][s.section]??=room([0,0,1,1],[]);
 }
 const unovaSourceNpcRooms=require('../v5-map-story-reference-data.js').wikiSourceNpcRooms.filter(s=>s.region==='Unova');
 for(const s of unovaSourceNpcRooms){
@@ -131,9 +131,15 @@ for(const area of [...new Set(exteriorItems.map(s=>s.area))]){
  unova.areas.push({name:area,views:[{...exterior,label:q.label,kind:'native',cells:exterior.cells.map((c,i)=>({...c,id:i})),markers:[]}]});
 }
 for(const s of [...sourceItemRooms.filter(s=>s.contextOnly),...sourceTrainerRooms.filter(s=>s.region==='Unova')]){
- const v=s.view,a=unova.areas.find(a=>a.name===s.area),existing=a?.views.find(m=>m.zone===v.zone);
- if(!existing){const row={...v,label:s.label,kind:'native',cells:v.cells.map((c,i)=>({...c,id:i})),markers:v.anchors.map(m=>({...m,x:.2,y:.3}))};if(a)a.views.push(row);else unova.areas.push({name:s.area,views:[row]});}
+ const v=s.view,nativeArea=s.routeId==='unova:shopping-mall-nine'?'Shopping Mall':s.area,a=unova.areas.find(a=>a.name===nativeArea),existing=a?.views.find(m=>m.zone===v.zone);
+ if(!existing){const markers=v.anchors.map(m=>({...m,x:.2,y:.3}));if(nativeArea==='Shopping Mall'){
+  const r=L.records.find(x=>x.key==='350:actor:7');Object.assign(markers[0],{...L.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor}),sprite:r.sprite,sw:16,sh:16});
+ }
+ const row={...v,label:s.label,kind:'native',cells:v.cells.map((c,i)=>({...c,id:i})),markers};if(a)a.views.push(row);else unova.areas.push({name:nativeArea,views:[row]});}
 }
+const mallWorkerRecord=L.records.find(x=>x.key==='350:actor:7'),mallWorker={key:mallWorkerRecord.key,type:'actor',script:mallWorkerRecord.script,x:.2,y:.3,sprite:mallWorkerRecord.sprite,sw:16,sh:16,...L.markerAnnotation(mallWorkerRecord.area,mallWorkerRecord.key,mallWorkerRecord.type,{kind:mallWorkerRecord.type,script:mallWorkerRecord.script,sprite:mallWorkerRecord.sprite,anchor:mallWorkerRecord.anchor})};
+const mallTrainerActors=[3098,3108,3097,3107].map((script,i)=>({key:'350:actor:'+(20+i),type:'actor',script,x:.25+i*.1,y:.5,sprite:7,sw:16,sh:16}));
+unova.areas.push({name:'Shopping Mall',views:[{zone:350,kind:'native',label:'Mall',w:1,h:1,cells:[{x:0,y:0,size:1,id:0}],markers:[mallWorker,...mallTrainerActors]}]});
 // Synthetic runtime-script fixtures only; these are not measured game zones.
 pc.names['51']='Oreburgh City · Northwest condominium';(pc.groups['Oreburgh City']??=[]).push('51');
 sections.CPUE['51']=room([0,0,1,1],[marker('CPUE','51','o2')]);
@@ -288,12 +294,17 @@ async function check(browser,origin,password,width){
   await trainerMap.click();await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/Fly.*Original reference room only/s);assert.equal(await pin.count(),0);await fit();console.log(width,'trainer prerequisite card opens canonical Fly reward map without progression');
   for(const s of regionalSourceBuildings){
    const t=s.item||s.npc;await wiki(s.routeId,s.region+' '+s.area,s.item?'items':'npcs',t.name,t.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
-   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,t.name,s.area,'source-listed building or exterior context, no actor or pickup pin');
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);if(s.item?.id==='red-under'||s.item?.id==='green-shard-1'){await page.getByRole('heading',{name:new RegExp(s.area+' · Underwater')}).waitFor();}await fit();console.log(width,t.name,s.area,'source-listed building or exterior context, no actor or pickup pin');
   }
   for(const s of sourceTrainerRooms)for(const t of s.trainers){
    await wiki(s.routeId,s.region+' '+s.area,'trainers',t.name,t.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,t.name,s.area,'source-only trainer room or area');
   }
+  for(const [id,name] of [['waitress-flo','Waitress Flo'],['rich-boy-manuel','Rich Boy Manuel'],['waiter-bert','Waiter Bert'],['lady-isabel','Lady Isabel']]){
+   await wiki('unova:shopping-mall-nine','Unova Shopping Mall Nine','trainers',name,'npc:unova:shopping-mall-nine:'+id);await pin.waitFor();assert.match(await lookup.innerText(),/Marked original-map reference/);await fit();console.log(width,name,'Shopping Mall exact original script map reference');
+  }
+  await wiki('unova:shopping-mall-nine','Unova Shopping Mall Nine','items','Thunderstone','thunderstone');await pin.waitFor();assert.match(await lookup.innerText(),/Thunderstone.*Marked original-map reference/s);await fit();console.log(width,'Shopping Mall canonical reward opens the native short-name area');
+  await page.goto(origin+'/unova-local-review.html?region=Unova&area=Shopping+Mall+Nine');await page.getByRole('heading',{name:'Shopping Mall',exact:true}).waitFor();await fit();console.log(width,'Shopping Mall canonical area overview opens the original mall');
   for(const s of unovaSourceNpcRooms){
    await wiki(s.routeId,s.region+' '+s.area,'npcs',s.npc.name,s.npc.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,s.npc.name,s.area,'source-only original Unova home or exterior context');

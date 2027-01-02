@@ -206,6 +206,10 @@ function chamberItemTarget(r,id){
 // canonical item/trainer remains in the parent area; only the map opens
 // on the separately named original room.
 function objectiveMapAreaTarget(r,kind,id){
+ // The canonical PokeMMO mall is published under the original catalog's
+ // short name. Keep its exact canonical record key intact.
+ if(r?.region==='Unova'&&r.id==='unova:shopping-mall-nine'&&r.name==='Shopping Mall Nine'&&['items','trainers','npcs'].includes(kind)&&Array.isArray(r[kind])&&r[kind].filter(x=>x?.id===id).length===1)
+  return {area:'Shopping Mall',goal:JSON.stringify([r.id,kind,id]),crossArea:true};
  if(kind==='items'){const chamber=chamberItemTarget(r,id);if(chamber)return chamber}
  const allowed=r?.id==='unova:nimbasa-city'&&kind==='items'&&['prop','echo'].includes(id)?'Musical Theater':r?.id==='unova:castelia-city'&&kind==='trainers'&&id==='npc:unova:castelia-city:rival-bianca'?'Castelia Gate':null;
  if(!allowed)return null;
@@ -270,10 +274,18 @@ function compactRewardTarget(routes,r,i,A,regions,progress,checks,kind,target){
  }
  return false;
 }
-function compactTrainerRewards(routes,r,t,A,checks={}){
+function compactTrainerRewardBindings(routes,r,t,A,checks={}){
+ if(!r||!t)return [];
  const F=typeof module==='object'&&module.exports?require('./v5-canonical-area-records.js'):V5CanonicalAreaRecords;
- if(F.resolveAreaRecord(routes,JSON.stringify([r.id,'trainers',t.id]))?.kind!=='trainers')return [];
- return A.trainerRewardReferences(r,t.id,checks).map(q=>({...q,exact:!!resolveCompactCollectible(routes,q.key)}));
+ const resolve=F.createAreaRecordResolver(routes);
+ if(resolve(JSON.stringify([r.id,'trainers',t.id]))?.kind!=='trainers')return [];
+ return A.trainerRewardReferences(r,t.id,checks).map(q=>{
+  const record=resolve(q.key),hit=record?.kind==='items'?record:null;
+  return {row:{...q,exact:!!hit},hit};
+ });
+}
+function compactTrainerRewards(routes,r,t,A,checks={}){
+ return compactTrainerRewardBindings(routes,r,t,A,checks).map(({row})=>row);
 }
 const N=typeof module==='object'&&module.exports?require('./v5-npc-reference-records.js'):V5NpcReferenceRecords;
 const H=typeof module==='object'&&module.exports?require('./v5-honey-tree-references.js'):V5HoneyTreeReferences;
@@ -328,12 +340,11 @@ function npcLinkedRewardMapHref(routes,r,n,i,protocol){
 // (for example a fossil choice) reuse the same source prerequisite lookup.
 function compactTrainerRewardMaps(routes,r,t,A,protocol,checks={}){
  if(!r||!t)return [];
- const rows=compactTrainerRewards(routes,r,t,A,checks);
- return rows.map(q=>{
+ const bindings=compactTrainerRewardBindings(routes,r,t,A,checks),rows=bindings.map(b=>b.row);
+ return bindings.map(({row:q,hit})=>{
   let mapHref=null;
   if(q.exact&&typeof q.key==='string'&&typeof q.source==='string'&&q.source.startsWith('https:')&&
    rows.filter(x=>x.exact&&x.key===q.key&&x.name===q.name&&x.source===q.source).length===1&&q.trainers.some(x=>x.id===t.id)){
-   const hit=resolveCompactCollectible(routes,q.key);
    if(hit&&hit.area===r&&hit.record.name===q.name&&!hit.record.availabilityDisputed)mapHref=objectiveMapHref(r,'items',hit.record.id,protocol);
   }
   return {...q,mapHref};

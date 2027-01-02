@@ -213,8 +213,9 @@ async function bundledLookupRecord(region,area,signal){
   if(signal?.aborted||lookupRecord||typeof V5Routes==='undefined')return;
   const matches=V5Routes.filter(r=>r.region===region&&r.name===area);
   if(matches.length===1)showLookupRecord(window.V5MapNpcCard?.wikiMapRecord(matches[0],locateQuery.get('goal'),region,area));
-  else if(matches.length===0&&region==='Unova'&&area==='Guidance Chamber'){
-   const parents=V5Routes.filter(r=>r.region==='Unova'&&r.name==='Mistralton Cave'&&r.id==='unova:mistralton-cave');
+  else if(matches.length===0&&region==='Unova'&&['Guidance Chamber','Shopping Mall'].includes(area)){
+   const [name,id]=area==='Guidance Chamber'?['Mistralton Cave','unova:mistralton-cave']:['Shopping Mall Nine','unova:shopping-mall-nine'];
+   const parents=V5Routes.filter(r=>r.region==='Unova'&&r.name===name&&r.id===id);
    if(parents.length===1)showLookupRecord(window.V5MapNpcCard?.wikiMapRecord({...parents[0],requestedArea:area},locateQuery.get('goal'),region,area));
   }
  }catch{/* Source directions unavailable; no target or walk inferred. */}
@@ -3529,7 +3530,10 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  search.oninput=names;select.onchange=()=>{areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=null;zoom=0;draw()};minus.onclick=()=>stepZoom(1/1.5);plus.onclick=()=>stepZoom(1.5);reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
  if(restore?.entry){
-  const hits=catalog.areas.filter(a=>a.name===restore.entry);
+  let hits=catalog.areas.filter(a=>a.name===restore.entry);
+  // General area links may use PokeMMO's full mall name; the original
+  // catalog retains the short name. Only open its unique exact area.
+  if(!hits.length&&!locationLookup&&!guideEmbed&&restore.entry==='Shopping Mall Nine')hits=catalog.areas.filter(a=>a.name==='Shopping Mall');
   if(hits.length===1){const northJourney=casteliaNorthJourney(),cityGate=skyarrowCityGate(),approach=doorwayApproach(hits[0]);if(northJourney&&northJourney.gate.area===hits[0])choose(northJourney.gym.area,null,null,northJourney.gym.i);else if(cityGate&&cityGate.city.area===hits[0])choose(cityGate.gate.area,null,null,cityGate.gate.i);else if(approach)choose(approach.from.area,null,null,approach.from.i);else choose(hits[0],null,null,guideEntryIndex(hits[0]));}
   else{stage.openRegion();search.value=restore.entry;names();find.click();status.textContent='Choose a matching Unova area or change your search.'}
  }else if(restore){

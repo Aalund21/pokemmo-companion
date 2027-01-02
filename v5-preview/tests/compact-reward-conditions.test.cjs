@@ -82,3 +82,20 @@ test('NPC card reward render uses one exact canonical area pass for multiple lin
   a.ok(duplicate[1].mapHref);
  }finally{F.resolveAreaRecords=original;}
 });
+
+test('trainer and reward links use one canonical area scan, reject duplicate entries and refresh on later renders',()=>{
+ const [r]=ids('kanto:mt-moon','dome'),t=r.trainers.find(x=>x.id==='npc:kanto:mt-moon:super-nerd-miguel');
+ let scans=0,calls=0;const routes=new Proxy(rs,{get(target,key,receiver){
+  if(key==='filter')return (...args)=>{scans++;return Array.prototype.filter.apply(target,args);};
+  return Reflect.get(target,key,receiver);
+ }});
+ const wrapped={...A,trainerRewardReferences(...args){calls++;return A.trainerRewardReferences(...args);}};
+ const rows=C.compactTrainerRewardMaps(routes,r,t,wrapped,'https:');
+ a.equal(scans,1);a.equal(calls,1);a.equal(rows.length,2);a.ok(rows.every(q=>q.exact&&q.mapHref));
+ const raw=rs.map(x=>x===r?{...r,items:[...r.items,r.items.find(i=>i.id==='dome')]}:x);
+ const rejected=C.compactTrainerRewardMaps(raw,r,t,A,'https:');
+ a.equal(rejected.find(q=>JSON.parse(q.key)[2]==='dome').exact,false);a.ok(rejected.every(q=>!q.mapHref),'a different directory area cannot issue a map action');
+ a.equal(C.compactTrainerRewardMaps(routes,r,t,wrapped,'https:').filter(q=>q.mapHref).length,2);
+ const before=calls;const invalid=rs.map(x=>x===r?{...r,trainers:[...r.trainers,t]}:x);
+ a.deepEqual(C.compactTrainerRewardMaps(invalid,r,t,wrapped,'https:'),[]);a.equal(calls,before,'source prerequisites do not run for ambiguous trainer identity');
+});

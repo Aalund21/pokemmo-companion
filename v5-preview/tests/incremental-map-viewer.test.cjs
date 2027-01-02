@@ -2063,3 +2063,18 @@ test('thirty original interior room names give exact search and deep links only 
   const html=fs.readFileSync(p.join(__dirname,'..',file),'utf8');assert(html.indexOf('v5-map-interior-references.js')>=0&&html.indexOf('v5-map-interior-references.js')<html.indexOf(consumer));
  }
 });
+
+test('original Hoenn underwater labels and searches follow header identity rather than the old sequential directory names',()=>{
+ const names={'0_50':'Underwater 124','0_51':'Underwater 125','0_52':'Underwater 126','0_53':'Underwater 127','0_54':'Underwater','0_55':'Underwater','0_56':'Underwater','24_101':'Underwater · Underwater'};
+ const groups={'Underwater 124':['0_50'],'Underwater 125':['0_51'],'Underwater 126':['0_52'],'Underwater 127':['0_53'],'Underwater':['0_54','0_55','0_56','24_101']};
+ const rows=placeRows('Hoenn',names,groups),expected={'0_50':124,'0_51':126,'0_52':127,'0_53':128,'0_54':129,'0_55':105,'0_56':125};
+ for(const [id,route] of Object.entries(expected)){
+  const row=rows.find(row=>row.id===id);assert.equal(row.display,'Route '+route+' · Underwater');
+  assert.deepEqual(searchPlaces(rows,'Underwater '+route).map(r=>r.id),[id]);
+  assert.equal(resolvePlace(names,{name:'Underwater '+route},release,'Hoenn',groups),id);
+  assert.equal(resolvePlace(names,{...row,release},release,'Hoenn',groups),id);
+ }
+ const bad={...groups,'Underwater':['0_54','0_55','24_101']};assert.equal(resolvePlace(names,{name:'Underwater 125'},release,'Hoenn',bad),null);
+ assert.equal(resolvePlace(names,{...rows.find(r=>r.id==='0_56'),release},release,'Hoenn',bad),null);
+ const corrected={'0_51':'Underwater 126'},correctedGroups={'Underwater 126':['0_51']};assert.equal(resolvePlace(corrected,{name:'Underwater 126'},release,'Hoenn',correctedGroups),'0_51');
+});

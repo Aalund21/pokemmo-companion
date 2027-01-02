@@ -309,13 +309,16 @@ function guidanceChamberRow(item,id){
 }
 // Strict identity lookup for a Wiki-selected trainer, item or NPC, including when
 // no native map is available. Never use name/floor fuzzy matching.
+function shoppingMallWikiAlias(ref,goal,region,area){
+ return region==='Unova'&&area==='Shopping Mall'&&ref?.region==='Unova'&&ref.requestedArea===area&&(ref.area||ref.name)==='Shopping Mall Nine'&&goal?.[0]==='unova:shopping-mall-nine'&&(ref.routeId||ref.id)===goal[0];
+}
 function wikiMapRecord(ref,raw,region,area){
  const goal=parseGuideObjective(raw);
  if(!goal||!['items','trainers','npcs'].includes(goal[1])||ref?.region!==region||(ref.routeId||ref.id)!==goal[0])return null;
  const chamber=region==='Unova'&&area==='Guidance Chamber'&&ref.requestedArea===area&&(ref.area||ref.name)==='Mistralton Cave'&&goal[0]==='unova:mistralton-cave'&&goal[1]==='items';
  const theater=region==='Unova'&&area==='Musical Theater'&&ref.requestedArea===area&&(ref.area||ref.name)==='Nimbasa City'&&goal[0]==='unova:nimbasa-city'&&goal[1]==='items'&&['prop','echo'].includes(goal[2]);
  const casteliaGate=region==='Unova'&&area==='Castelia Gate'&&ref.requestedArea===area&&(ref.area||ref.name)==='Castelia City'&&goal[0]==='unova:castelia-city'&&goal[1]==='trainers'&&goal[2]==='npc:unova:castelia-city:rival-bianca';
- if(!chamber&&!theater&&!casteliaGate&&(ref.area||ref.name)!==area)return null;
+ if(!chamber&&!theater&&!casteliaGate&&!shoppingMallWikiAlias(ref,goal,region,area)&&(ref.area||ref.name)!==area)return null;
  if(ref.requestedArea&&ref.requestedArea!==area)return null;
  const rows=goal[1]==='trainers'?ref.trainers:goal[1]==='npcs'?ref.npcs:(Array.isArray(ref.items)?ref.items:[...(ref.collectibles||[]),...(ref.gifts||[]),...(ref.rewards||[])]);
  const hits=Array.isArray(rows)?rows.filter(x=>x?.id===goal[2]):[];
@@ -512,7 +515,7 @@ function wikiSourceTrainerRoomDescriptor(ref,goal){
 }
 function wikiMapDescriptor(ref,raw,region,area){
  if(!wikiMapRecord(ref,raw,region,area))return null;
- const parsed=parseGuideObjective(raw),d=guideObjectiveDescriptor(ref,raw)||wikiOriginalTrainerDescriptor(ref,parsed)||wikiRewardRoomDescriptor(ref,parsed)||wikiNpcSceneRoomDescriptor(ref,parsed)||wikiUnovaScriptDescriptor(ref,parsed)||wikiGroupedGiftRoomDescriptor(ref,parsed)||wikiPairedNpcRoomDescriptor(ref,parsed)||wikiGiftVariantDescriptor(ref,parsed)||wikiGiftNpcVariantDescriptor(ref,parsed)||wikiReviewedTrainerSceneDescriptor(ref,parsed)||wikiSourceItemRoomDescriptor(ref,parsed)||wikiSourceNpcRoomDescriptor(ref,parsed)||wikiSourceTrainerRoomDescriptor(ref,parsed);
+ const parsed=parseGuideObjective(raw),roomRef=shoppingMallWikiAlias(ref,parsed,region,area)?{...ref,requestedArea:ref.area}:ref,d=guideObjectiveDescriptor(ref,raw)||wikiOriginalTrainerDescriptor(ref,parsed)||wikiRewardRoomDescriptor(ref,parsed)||wikiNpcSceneRoomDescriptor(ref,parsed)||wikiUnovaScriptDescriptor(ref,parsed)||wikiGroupedGiftRoomDescriptor(ref,parsed)||wikiPairedNpcRoomDescriptor(ref,parsed)||wikiGiftVariantDescriptor(ref,parsed)||wikiGiftNpcVariantDescriptor(ref,parsed)||wikiReviewedTrainerSceneDescriptor(ref,parsed)||wikiSourceItemRoomDescriptor(ref,parsed)||wikiSourceNpcRoomDescriptor(ref,parsed)||wikiSourceTrainerRoomDescriptor(roomRef,parsed);
  return d&&!(parsed[1]==='npcs'&&(d.sharedMembers||d.sharedGuideTarget))?d:null;
 }
 // Original named story scenes with moving/staged actors. Their recorded
