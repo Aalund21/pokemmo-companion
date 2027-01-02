@@ -127,6 +127,23 @@ try{for(const width of [390,1280]){
    const id=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/BPRE\/sections\/([\d_]+)$/)?.[1];
    if(id&&f.sections[id])return r.fulfill({json:{schema:1,region:code,release,sectionId:id,payload:{region:code,sectionId:id,section:f.sections[id],images:{},sprites:{}}}});return r.continue();
   });
+  // A below-map scene preview scrolls the iframe to reach its button.
+  // Changing the map reference must return the actual map to view.
+  f=fixture(false);
+  const coast=new URL('/unova-local-review.html',origin);
+  coast.search=new URLSearchParams({region:'Kanto',area:'Route 19',guide:'1',goal:JSON.stringify(['kanto:route-19','exits','handoff:kanto:route-20']),arrivalFrom:'Fuchsia City',arrivalGoal:JSON.stringify(['kanto:fuchsia-city','exits','handoff:kanto:route-19']),navigationArrival:'1',arrivalChain:'sabrina-sea-1'});
+  await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>{el.style.height='240px';el.src=url},coast.href);
+  const coastMap=page.frameLocator('iframe'),waterSide=coastMap.getByRole('button',{name:'Preview water-side approach',exact:true});
+  await waterSide.scrollIntoViewIfNeeded();
+  const coastFrame=page.frames().find(fr=>fr.url().includes('unova-local-review.html'));
+  a.ok(await coastFrame.evaluate(()=>scrollY>0),'fixture scrolls down to scene actions');
+  await waterSide.click();
+  await coastMap.getByText(/After using Surf at a valid in-game shoreline, follow the original water-side reference toward Route 20/).waitFor();
+  const top=await coastFrame.evaluate(()=>({scroll:scrollY,top:document.querySelector('[data-guide-area-ready]').getBoundingClientRect().top}));
+  a.ok(top.scroll<=1&&top.top>=0,'Scene preview returns map to view: '+JSON.stringify(top));
+  a.equal(await coastMap.locator('[data-guide-route19-west]').count(),1);
+  if(process.env.V5_PREVIEW_SCROLL_ONLY==='1'){console.log(width,'PASS short Guide manual scene preview returns map into view');continue;}
+  f=fixture(true);
   await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>v5ReadState.status==='ready');
   await page.evaluate(route=>{
    const C=V5Challenge,A=V5StoryEvidence,R=V5RouteTools,ref=[...V5ChallengeReference.objectives,...V5ChallengeReference.storyReviewCandidates];let run=C.newRun({name:'Synthetic tunnel review',id:'synthetic-tunnel',mode:'story',at:Date.now()-60000}),history=[],t=run.startedAt;
@@ -146,7 +163,7 @@ try{for(const width of [390,1280]){
    if(blocked)await m.getByText(/Exact walking path on this floor is unavailable/).waitFor();else await m.getByText(/Passage 2 of 3/).waitFor();
    a.equal(await path(m).count(),blocked?0:1);a.equal(await pin(m).count(),1);
    await m.getByRole('button',{name:'Next guide stair: Underground Path · South entrance',exact:true}).click();await m.getByText(/Passage 3 of 3/).waitFor();a.equal(await path(m).count(),1);
-   await m.getByRole('button',{name:'Next guide exit: Route 6',exact:true}).click();await m.getByRole('heading',{name:'Route 6 · 3_24'}).waitFor();a.equal(await path(m).count(),0);
+   await m.getByRole('button',{name:'Next guide exit: Route 6',exact:true}).click();await m.locator('[data-guide-area-ready="3_24"]').waitFor();a.equal(await m.locator('h2').filter({hasText:/^Route 6 · 3_24$/}).count(),1);a.equal(await path(m).count(),0);
   };
   const before=await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5,V().drafts.storyEvidenceV5,V().routeChecksV5]));await through(m,true);a.equal(await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5,V().drafts.storyEvidenceV5,V().routeChecksV5])),before);
   // No silent route jump: the actual selected Route 6 handoff carries the
@@ -176,7 +193,7 @@ try{for(const width of [390,1280]){
   await m.getByRole('button',{name:'Next guide stair: S.S. Anne · 2F corridor',exact:true}).click();await m.getByText(/Passage 2 of 4/).waitFor();a.equal(await path(m).count(),1);
   await m.getByRole('button',{name:'Next guide stair: S.S. Anne · 1F corridor',exact:true}).click();await m.getByText(/Passage 3 of 4/).waitFor();a.equal(await path(m).count(),1);
   await m.getByRole('button',{name:'Next guide stair: S.S. Anne · Exterior',exact:true}).click();await m.getByText(/Passage 4 of 4/).waitFor();a.equal(await path(m).count(),1);
-  await m.getByRole('button',{name:'Next guide exit: Vermilion City',exact:true}).click();await m.getByRole('heading',{name:'Vermilion City · 3_5'}).waitFor();a.equal(await path(m).count(),0);
+  await m.getByRole('button',{name:'Next guide exit: Vermilion City',exact:true}).click();await m.locator('[data-guide-area-ready="3_5"]').waitFor();a.equal(await m.locator('h2').filter({hasText:/^Vermilion City · 3_5$/}).count(),1);a.equal(await path(m).count(),0);
   await page.locator('[data-playthrough-open-area="kanto:vermilion-city"]').click();await page.getByText(/Next:.*Surge/).waitFor();
   const gymQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(gymQuery.get('arrivalChain'),'ship-return');
   await m.getByText(/Original tree approach shown/).waitFor();a.equal(await path(m).count(),1);a.equal(await m.locator('[data-guide-ship-gym-tree]').count(),1);a.equal(await m.locator('[data-guide-ship-gym-arrival]').count(),1);
@@ -208,7 +225,7 @@ try{for(const width of [390,1280]){
    await m.getByRole('button',{name:'Next guide stair: '+section,exact:true}).click();
    if(i%2===0){await m.getByText(/Exact walking path on this floor is unavailable/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),1);}else{await m.getByText(new RegExp('Passage '+i+' of 5')).waitFor();a.equal(await path(m).count(),1);}
   }
-  await m.getByRole('button',{name:'Next guide exit: Route 10',exact:true}).click();await m.getByRole('heading',{name:'Route 10 · 3_28'}).waitFor();a.equal(await path(m).count(),0);
+  await m.getByRole('button',{name:'Next guide exit: Route 10',exact:true}).click();await m.locator('[data-guide-area-ready="3_28"]').waitFor();a.equal(await m.locator('h2').filter({hasText:/^Route 10 · 3_28$/}).count(),1);a.equal(await path(m).count(),0);
   await page.locator('[data-guide-step-tap]').click();await page.getByText(/Next: Go to Route 10/).waitFor();
   await page.locator('[data-playthrough-open-area="kanto:route-10"]').click();await page.getByText(/Next: Go to Lavender Town/).waitFor();
   const southQuery=new URL(await frame.getAttribute('src'),origin).searchParams;a.equal(southQuery.get('arrivalChain'),'rock-south');
@@ -556,7 +573,7 @@ try{for(const width of [390,1280]){
   f=fixture(false);f.sections['3_5'].markers=f.sections['3_5'].markers.filter(m=>m.key!=='w2');const cityURL=new URL('/unova-local-review.html',origin);cityURL.search=cityQuery;
   await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,cityURL.href);
   const badCity=page.frameLocator('iframe');await badCity.getByText(/Exact ticket-check walking reference unavailable/).waitFor();a.equal(await badCity.locator('[data-guide-vermilion-arrival]').count(),1);a.equal(await badCity.locator('[data-guide-vermilion-ticket]').count(),0);a.equal(await path(badCity).count(),0);
-  f=fixture(false);cityURL.searchParams.delete('arrivalChain');await page.locator('iframe').evaluate((el,url)=>el.src=url,cityURL.href);await badCity.getByRole('heading',{name:'Vermilion City · 3_5'}).waitFor();a.equal(await badCity.locator('[data-guide-vermilion-arrival]').count(),0);a.equal(await path(badCity).count(),0);
+  f=fixture(false);cityURL.searchParams.delete('arrivalChain');await page.locator('iframe').evaluate((el,url)=>el.src=url,cityURL.href);await badCity.locator('[data-guide-area-ready="3_5"]').waitFor();a.equal(await badCity.locator('h2').filter({hasText:/^Vermilion City · 3_5$/}).count(),1);a.equal(await badCity.locator('[data-guide-vermilion-arrival]').count(),0);a.equal(await path(badCity).count(),0);
   f=fixture(false);delete f.sections['3_5'].walkGrid;const missing=new URL('/unova-local-review.html',origin);missing.search=route6Query;
   await page.goto(origin+'/tunnel-host.html');await page.locator('iframe').evaluate((el,url)=>el.src=url,missing.href);
   const bad=page.frameLocator('iframe');await bad.getByText(/Head south through Route 6 to Vermilion City/).waitFor();a.equal(await bad.locator('[data-guide-route6-arrival]').count(),1);a.equal(await path(bad).count(),0);

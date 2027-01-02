@@ -9650,7 +9650,13 @@
     const [p,movingAppearance]=await Promise.all([withDeadline(controller.signal,35000,signal=>client.section(region,id,release,signal)),moving]);
     if(closed||serial!==generation)return;
     render(id,p,prior,entry,movingAppearance);
-    if(guidePreview){view.hidden=false;view.dataset.guideAreaReady=id;guideLayout(true);}
+    if(guidePreview){
+     view.hidden=false;view.dataset.guideAreaReady=id;guideLayout(true);
+     // Scene actions below the map can scroll the embedded document.
+     // Bring the newly selected reference back into view after a manual
+     // transition; a new release mount has no previous selected scene.
+     if(before)doc.defaultView?.scrollTo(0,0);
+    }
     if(sightingPreview){view.hidden=false;view.dataset.sightingReady='';}
     if(prior)history.pop();
     else if(remember&&before&&before.id!==id){history.push(before);if(history.length>64)history.shift()}

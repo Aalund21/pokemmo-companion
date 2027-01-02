@@ -2796,7 +2796,7 @@ const {chromium}=require('playwright');
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
     towerStale=true;
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Pokémon Tower',goal:towerHandoff}));
-    await guideFrame.getByRole('heading',{name:'Pokémon Tower · 1_88',exact:true}).waitFor();
+    await guideFrame.locator('[data-guide-area-ready="1_88"]').waitFor();assert.equal(await guideFrame.getByRole('heading',{name:'Pokémon Tower · 1_88',exact:true,includeHidden:true}).count(),1);
     assert.equal(await guideFrame.locator('[data-guide-objective-pin]').count(),0);
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
     towerStale=false;
@@ -3044,29 +3044,29 @@ const {chromium}=require('playwright');
     await page.locator('body[data-guide-presentation="unavailable"]').waitFor();
     assert.equal(await guideFrame.locator('[data-guide-room-reference]').count(),0);
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Mt. Moon'}));
-    await guideFrame.getByRole('heading',{name:'Mt. Moon · 1F · 1_1',exact:true}).waitFor();
+    await guideFrame.locator('[data-guide-area-ready="1_1"]').waitFor();assert.equal(await guideFrame.getByRole('heading',{name:'Mt. Moon · 1F · 1_1',exact:true,includeHidden:true}).count(),1);
     assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Saffron City'}));
-    await guideFrame.getByRole('heading',{name:'Saffron City · Detailed city map · 3_10',exact:true}).waitFor();
+    await guideFrame.locator('[data-guide-area-ready="3_10"]').waitFor();assert.equal(await guideFrame.getByRole('heading',{name:'Saffron City · Detailed city map · 3_10',exact:true,includeHidden:true}).count(),1);
     const saffronFloors=guideFrame.getByLabel('Browse sections in this area');
     assert.equal(await saffronFloors.locator('option[value="3_10"]').textContent(),'Saffron City · Detailed city map [3_10]');
     assert.equal(await saffronFloors.locator('option[value="3_11"]').textContent(),'Saffron City · Regional outline [3_11]');
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Mt. Ember'}));
-    await guideFrame.getByRole('heading',{name:'Mt. Ember · Exterior · 1_97',exact:true}).waitFor();
+    await guideFrame.locator('[data-guide-area-ready="1_97"]').waitFor();assert.equal(await guideFrame.getByRole('heading',{name:'Mt. Ember · Exterior · 1_97',exact:true,includeHidden:true}).count(),1);
     namedInteriorVariant=true;
     for(const [region,name,id,group,label,display] of namedInteriors){
      await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region,area:name}));
-     await guideFrame.getByRole('heading',{name:display+' · '+id,exact:true}).waitFor();
+     await guideFrame.locator('[data-guide-area-ready="'+id+'"]').waitFor();assert.equal(await guideFrame.getByRole('heading',{name:display+' · '+id,exact:true,includeHidden:true}).count(),1);
      assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
     }
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Johto',area:'Goldenrod City Magnet Train station 2F'}));
-    await guideFrame.getByRole('heading',{name:'Goldenrod City · Magnet Train station 2F · 198',exact:true}).waitFor();
+    await guideFrame.locator('[data-guide-area-ready="198"]').waitFor();assert.equal(await guideFrame.getByRole('heading',{name:'Goldenrod City · Magnet Train station 2F · 198',exact:true,includeHidden:true}).count(),1);
     const goldenrodSections=guideFrame.getByLabel('Browse sections in this area');
     await goldenrodSections.locator('option[value="201"]').waitFor({state:'attached'});assert.equal(await goldenrodSections.locator('option[value="208"],option[value="209"]').count(),0);
     namedInteriorVariant=false;
     for(const [region,name,id,group,label,display] of extraEntryViews){
      await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region,area:name}));
-     await guideFrame.getByRole('heading',{name:display+' · '+id,exact:true}).waitFor();
+     await guideFrame.locator('[data-guide-area-ready="'+id+'"]').waitFor();assert.equal(await guideFrame.getByRole('heading',{name:display+' · '+id,exact:true,includeHidden:true}).count(),1);
      assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
     }
     for(const [name,id,alternate,display] of [['Battle Frontier','26_4','26_14','Battle Frontier · East plaza'],['Lake Verity','312','311','Lake Verity · Low-water reference'],['Lake Valor','315','314','Lake Valor · Drained reference']]){
@@ -3075,7 +3075,7 @@ const {chromium}=require('playwright');
      const options=guideFrame.getByLabel('Browse sections in this area');
      await options.locator('option[value="'+id+'"]').waitFor({state:'attached'});
      await options.selectOption(alternate);
-     await guideFrame.getByRole('heading',{name:display+' · '+alternate,exact:true}).waitFor();
+     await guideFrame.locator('[data-guide-area-ready="'+alternate+'"]').waitFor();assert.equal(await guideFrame.getByRole('heading',{name:display+' · '+alternate,exact:true,includeHidden:true}).count(),1);
      assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
     }
     assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
