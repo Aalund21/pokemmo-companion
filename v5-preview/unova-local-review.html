@@ -2223,6 +2223,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   return a.views.flatMap((v,i)=>{
    const Q=window.V5MapNpcCard,d=guideTargets.goal,marker=Q?.guideObjectiveMarker?.(d,v.zone,v.markers||[]);
    if(!marker)return [];
+   if(d.wikiUnovaScriptOnly===true&&(!guideTargets.lookupOnly||catalog.version!=='v122'||v.kind!=='native'||!Array.isArray(v.cells)||!v.cells.some(c=>marker.x>=c.x&&marker.x<c.x+c.size&&marker.y>=c.y&&marker.y<c.y+c.size)))return [];
    if(marker.guideStoryLandmark){
     if(catalog.version!=='v122'||!Q.guideStoryLandmarkView(d,v))return [];
     if(marker.guideStoryLandmarkDoor){

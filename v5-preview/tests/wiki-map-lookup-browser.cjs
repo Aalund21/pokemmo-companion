@@ -28,6 +28,23 @@ for(const s of storyRewardRooms){
  dir.names[s.section]=s.label;(dir.groups[s.group]??=[]).push(s.section);
  sections[s.code][s.section]={bounds,complete_terrain:true,cells:[{x:0,z:0,w:bounds[2],h:bounds[3],image:'terrain'}],markers};
 }
+const groupedGiftRooms=require('../v5-map-story-reference-data.js').wikiGroupedGiftRooms;
+for(const s of groupedGiftRooms){
+ const dir={IPKE:pg,BPEE:ph}[s.code],markers=s.markers.map(t=>marker(s.code,s.section,t.key)),bounds=s.code==='IPKE'?[0,0,1,1]:[0,0,Math.max(1,...markers.map(m=>m.x+1)),Math.max(1,...markers.map(m=>m.z+1))];
+ dir.names[s.section]=s.label;(dir.groups[s.group]??=[]).push(s.section);
+ sections[s.code][s.section]={bounds,complete_terrain:true,cells:[{x:0,z:0,w:bounds[2],h:bounds[3],image:'terrain'}],markers};
+}
+const giftVariants=Object.values(require('../v5-map-story-reference-data.js').wikiGiftVariantRefs);
+for(const [id,label] of [['1_0','Littleroot Town · Brendan’s house 1F'],['1_2','Littleroot Town · May’s house 1F']]){
+ ph.names[id]=label;(ph.groups['Littleroot Town']??=[]).push(id);
+ const markers=giftVariants.flatMap(s=>s.members.filter(m=>m[0]===id).map(m=>marker('BPEE',id,m[1])));
+ sections.BPEE[id]={bounds:[0,0,12,10],complete_terrain:true,cells:[{x:0,z:0,w:12,h:10,image:'terrain'}],markers};
+}
+const pairedNpcRooms=require('../v5-map-story-reference-data.js').wikiPairedNpcRooms;
+for(const s of pairedNpcRooms){
+ pc.names[s.section]=s.label;(pc.groups[s.group]??=[]).push(s.section);
+ sections.CPUE[s.section]=room([0,0,1,1],s.pairs.flatMap(p=>p.markers.map(m=>marker(s.code,s.section,m.key))));
+}
 const npcSceneRooms=require('../v5-map-story-reference-data.js').wikiNpcSceneRooms;
 for(const s of npcSceneRooms){
  const dir={IPKE:pg,BPEE:ph,BPRE:pk}[s.code],m=marker(s.code,s.section,s.trainer.key),bounds=s.code==='IPKE'?[0,0,1,1]:[0,0,Math.max(1,m.x+1),Math.max(1,m.z+1)];
@@ -74,10 +91,23 @@ const unovaGiftRoles=[
 ];
 for(const q of unovaGiftRoles){const r=L.records.find(x=>x.area===q.area&&x.id===q.item),zone=Number(r.key.split(':')[0]),m={key:r.key,type:r.type,script:r.script,x:(r.anchor[2]+.5)/32,y:(r.anchor[3]+.5)/32,sprite:r.sprite,sw:16,sh:16,...L.markerAnnotation(r.area,r.key,r.type,{kind:r.type,script:r.script,sprite:r.sprite,anchor:r.anchor})};unova.areas.push({name:q.area,views:[{label:'Section '+zone,kind:'native',zone,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[m]}]});}
 const exteriorItems=require('../v5-map-story-reference-data.js').additionalUnovaCollectibleAreas;
-const exterior=exteriorItems[0].view;
-unova.areas.push({name:'Victory Road',views:[{...exterior,label:exteriorItems[0].label,kind:'native',cells:exterior.cells.map((c,i)=>({...c,id:i})),markers:[]}]});
+for(const area of [...new Set(exteriorItems.map(s=>s.area))]){
+ const q=exteriorItems.find(s=>s.area===area),exterior=q.view;
+ unova.areas.push({name:area,views:[{...exterior,label:q.label,kind:'native',cells:exterior.cells.map((c,i)=>({...c,id:i})),markers:[]}]});
+}
+// Synthetic runtime-script fixtures only; these are not measured game zones.
+pc.names['51']='Oreburgh City · Northwest condominium';(pc.groups['Oreburgh City']??=[]).push('51');
+sections.CPUE['51']=room([0,0,1,1],[marker('CPUE','51','o2')]);
+const scriptTrainerFixtures=require('../v5-map-story-reference-data.js').wikiUnovaScriptTrainers.filter(s=>['Lass Kara','Biker Phillip','Parasol Lady Mariah'].includes(s.name));
+for(const [i,s] of scriptTrainerFixtures.entries()){
+ const zone=900+i,m={key:zone+':actor:0',type:'actor',script:s.script,x:.5,y:.5,sprite:7,sw:16,sh:16};
+ unova.areas.push({name:s.area,views:[{label:'Section '+zone,kind:'native',zone,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[m]}]});
+}
+const theaterView={kind:'native',matrix:null,zone:77,label:'Section 77',w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[{key:'77:0',type:'warp',conditional:false,arrivalKey:'62:6',x:.42,y:.64,footprint:[3,1],destination:{name:'Nimbasa City',zone:62,matrix:'0'}}]};
+const gateView={kind:'native',matrix:null,zone:51,label:'Section 51',w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[{key:'51:0',type:'warp',conditional:false,arrivalKey:'32:0',x:.5,y:.1,destination:{name:'Castelia City',zone:32}},{key:'51:1',type:'warp',conditional:false,arrivalKey:'326:1',x:.5,y:.9,destination:{name:'Route 4',zone:326}}]};
+unova.areas.push({name:'Musical Theater',views:[theaterView]},{name:'Castelia Gate',views:[gateView]});
 async function check(browser,origin,password,width){
- const context=await browser.newContext({viewport:{width,height:844},httpCredentials:{username:'beta',password}}),page=await context.newPage(),errors=[];let unavailable=false,wrong=false,duplicate=false,duplicateUnova=false,referenceUnavailable=false;
+ const context=await browser.newContext({viewport:{width,height:844},httpCredentials:{username:'beta',password}}),page=await context.newPage(),errors=[];let unavailable=false,wrong=false,duplicate=false,duplicateUnova=false,duplicateUnovaScript=false,referenceUnavailable=false;
  page.on('pageerror',e=>errors.push(e.stack));
  await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();
   if(u.pathname==='/api/map-npc-references')return unavailable||referenceUnavailable?r.fulfill({status:503,body:'fixture unavailable'}):r.fulfill({json:refs(u.searchParams.get('area'),u.searchParams.get('region'))});
@@ -90,7 +120,7 @@ async function check(browser,origin,password,width){
    let s=sections[m[1]][m[2]];if(duplicate&&m[1]==='CPUE'&&m[2]==='258')s={...s,markers:[...s.markers,hiker]};
    return r.fulfill({json:{schema:1,region:m[1],release,sectionId:m[2],payload:{region:m[1],sectionId:m[2],section:s,images:{terrain:image},sprites:{}}}});
   }
-  if(/\/api\/unova-map\/(?:current|v122)\/catalog$/.test(u.pathname))return r.fulfill({json:duplicateUnova?{...unova,areas:[{...unova.areas[0],views:[...unova.areas[0].views,{...unova.areas[0].views[1],label:'Alternate player house'}]}]}:unova});
+  if(/\/api\/unova-map\/(?:current|v122)\/catalog$/.test(u.pathname))return r.fulfill({json:duplicateUnova?{...unova,areas:[{...unova.areas[0],views:[...unova.areas[0].views,{...unova.areas[0].views[1],label:'Alternate player house'}]}]}:duplicateUnovaScript?{...unova,areas:unova.areas.map(a=>a.name===scriptTrainerFixtures[0].area?{...a,views:[...a.views,{...a.views[0],zone:999,label:'Synthetic duplicate script',markers:a.views[0].markers.map(m=>({...m,key:'999:actor:0'}))}]}:a)}:unova});
   if(/\/api\/unova-map\/(?:current|v122)\/image\//.test(u.pathname))return r.fulfill({contentType:'image/png',body:Buffer.from(image.split(',')[1],'base64')});
   if(u.pathname==='/api/unova-map/current/release')return r.fulfill({json:{release}});
   if(u.pathname.startsWith('/api/')&&unavailable)return r.fulfill({status:503,body:'fixture unavailable'});
@@ -110,6 +140,17 @@ async function check(browser,origin,password,width){
   const href=new URL(await a.getAttribute('href'),origin);assert.equal(href.searchParams.get('locate'),'1');
   await a.click();await page.waitForURL(/locate=1/);return href.href;
  }
+ async function derivedReward(areaId,searchText,npcName,npcId,itemId){
+  await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>v5ReadState.status==='ready');await page.evaluate(()=>go('Adventure','Companion wiki'));
+  await page.getByRole('button',{name:'Find an area',exact:true}).click();const root=page.locator('[data-area-browser]');
+  await root.locator('#ab-search').fill(searchText);await root.locator('[data-ab-action=open][data-ab-value="'+areaId+'"]').click();
+  await root.getByRole('button',{name:'NPCs',exact:true}).click();await root.getByRole('searchbox',{name:'Find NPC or service'}).fill(npcName);
+  const card=root.locator('[data-ab-npc="'+npcId+'"]');await card.locator('summary').click();assert.match(await card.innerText(),/Item-derived lead/);
+  assert.equal(await card.getByRole('link',{name:'Find on map',exact:true}).count(),0);
+  const a=card.getByRole('link',{name:'Find reward on map',exact:true});assert.equal(await a.count(),1);const href=new URL(await a.getAttribute('href'),origin);assert.deepEqual(JSON.parse(href.searchParams.get('goal')),[areaId,'items',itemId]);
+  assert.ok(await a.evaluate(el=>{el.scrollIntoView({block:'center'});const b=el.getBoundingClientRect();return b.height>=44;}),'tappable reward map lookup');
+  await a.click();await page.waitForURL(/locate=1/);
+ }
  try{
   const item=await wiki('sinnoh:oreburgh-gate','Sinnoh Oreburgh Gate','items','rock smash');await pin.waitFor();assert.match(await lookup.innerText(),/HM - Rock Smash.*west entrance.*Marked original-map reference/s);assert.equal(await pin.getAttribute('cx'),'7.5');await fit();
   await page.getByLabel('Browse sections in this area').selectOption('259');await page.getByRole('heading',{name:/Oreburgh Gate · B1F/}).waitFor();assert.equal(await pin.count(),0);assert.match(await lookup.innerText(),/No individual marker shown/);
@@ -124,6 +165,17 @@ async function check(browser,origin,password,width){
   await page.waitForFunction(()=>document.querySelector('[data-wiki-map-lookup]')?.textContent.includes('Help Bill restore his normal form in Sea Cottage'));
   await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/S\.S\. Ticket.*Help Bill restore his normal form in Sea Cottage.*Original reference room only/s);
   assert.equal(await pin.count(),0);await fit();console.log(width,'Bill’s ticket opens original Sea Cottage, no pickup pin');
+  await derivedReward('kanto:route-25','Kanto Route 25','Bill','interaction-derived:kanto:route-25:bill','ss-ticket');
+  await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/S\.S\. Ticket.*Original reference room only/s);assert.equal(await pin.count(),0);await fit();console.log(width,'derived Bill reward opens the same cottage, no NPC pin');
+  await derivedReward('sinnoh:oreburgh-city','Sinnoh Oreburgh City','Northwestern condo NPC','interaction-derived:sinnoh:oreburgh-city:nw','nw-dusk');
+  await pin.waitFor();assert.match(await lookup.innerText(),/Dusk Ball.*Marked original-map reference/s);await fit();console.log(width,'derived clue opens canonical reward marker, not a new NPC');
+  for(const [id,name] of [['prop','Prop Case'],['echo','Echoed Voice']]){
+   const url=await wiki('unova:nimbasa-city','Unova Nimbasa City','items',name,id);
+   assert.equal(new URL(url).searchParams.get('area'),'Musical Theater');await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+   console.log(width,name,'canonical gift opens the separately named Theater');
+  }
+  const biancaGate=await wiki('unova:castelia-city','Unova Castelia City','trainers','Rival Bianca','npc:unova:castelia-city:rival-bianca');
+  assert.equal(new URL(biancaGate).searchParams.get('area'),'Castelia Gate');await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,'Bianca canonical Castelia battle opens separate north Gate room');
   for(const [area,search,item,id] of [['sinnoh:route-206','Sinnoh Route 206','PP Up','pp'],['sinnoh:mt-coronet','Sinnoh Mt. Coronet','Super Repel','3f-super-repel-1'],['hoenn:safari-zone','Hoenn Safari Zone','Nugget','nugget-hidden'],['johto:route-41','Johto Route 41','Stardust','dust-ne']]){
    // Filter by canonical full item name or unique source location to avoid same-name pickups.
    const query=area==='sinnoh:mt-coronet'?'NW rock':area==='hoenn:safari-zone'?'Near hidden PP Up':item;
@@ -169,7 +221,32 @@ async function check(browser,origin,password,width){
    await wiki(s.routeId,s.region+' '+s.area,'items',s.item.name,s.item.id);
    await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
-   assert.ok((await lookup.innerText()).includes(s.item.name));console.log(width,s.item.name,'original cliff exterior only, no pickup pin');
+   assert.ok((await lookup.innerText()).includes(s.item.name));console.log(width,s.item.name,'original area only, no pickup pin');
+  }
+  for(const s of scriptTrainerFixtures){
+   const url=await wiki(s.routeId,'Unova '+s.area,'trainers',s.name,s.id);await pin.waitFor();
+   assert.match(await lookup.innerText(),/Battle stage, roster and current placement are unverified/);assert.match(await lookup.innerText(),/Marked original-map reference/);await fit();
+   console.log(width,s.name,'synthetic unique script reference only, no battle stage inferred');
+   if(width===390&&s===scriptTrainerFixtures[0]){
+    duplicateUnovaScript=true;await page.goto(url);await page.getByLabel('Map section',{exact:true}).waitFor();await page.waitForFunction(()=>document.querySelector('[data-wiki-map-lookup]')?.textContent.includes('No individual marker shown'));assert.equal(await pin.count(),0);duplicateUnovaScript=false;console.log(width,'duplicate script across original views stays unpinned');
+   }
+  }
+  for(const s of pairedNpcRooms){
+   for(const p of s.pairs){
+    await wiki(s.routeId,s.region+' '+s.area,'npcs',p.npc.name,p.npc.id);
+    await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+    console.log(width,p.npc.name,'shared source containment room, not a wild encounter or separate battle');
+   }
+  }
+  for(const s of groupedGiftRooms){
+   const targets=[...s.gifts.map(t=>['items',t]),...s.npcs.map(t=>['npcs',t]),...(s.includeTrainer?[['trainers',s.trainer]]:[])];
+   for(const [kind,t] of targets){
+    await wiki(s.routeId,s.region+' '+s.area,kind,t.name,t.id);
+    await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+    console.log(width,t.name,'original shared story room, no arbitrary actor pin');
+   }
   }
   for(const s of unresolvedTrainerRooms){
    await wiki(s.route,s.region+' '+s.area,'trainers',s.name);
@@ -205,11 +282,19 @@ async function check(browser,origin,password,width){
   if(width===390){
    referenceUnavailable=true;await page.goto(npc);await page.getByRole('heading',{name:/Oreburgh Gate · 1F/}).waitFor();assert.match(await lookup.innerText(),/Hiker.*west entrance.*No individual marker shown/s);assert.equal(await pin.count(),0);await fit();referenceUnavailable=false;
    duplicate=true;await page.goto(npc);await page.getByRole('heading',{name:/Oreburgh Gate · 1F/}).waitFor();assert.equal(await pin.count(),0);await fit();duplicate=false;
-   await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>v5ReadState.status==='ready');await page.evaluate(()=>go('Adventure','Companion wiki'));await page.getByRole('button',{name:'Find an area',exact:true}).click();const root=page.locator('[data-area-browser]');await root.locator('#ab-search').fill('Unova Route 3');await root.locator('[data-ab-action=open][data-ab-value="unova:route-3"]').click();await root.getByRole('button',{name:'NPCs',exact:true}).click();await root.getByRole('searchbox',{name:'Find NPC or service'}).fill('Breeder Adelaide');await root.locator('[data-ab-npc] summary').click();assert.equal(await root.getByRole('link',{name:'Find on map',exact:true}).count(),0);assert.match(await root.locator('[data-ab-npc]').innerText(),/Item-derived lead/);
+   await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>v5ReadState.status==='ready');await page.evaluate(()=>go('Adventure','Companion wiki'));await page.getByRole('button',{name:'Find an area',exact:true}).click();const root=page.locator('[data-area-browser]');await root.locator('#ab-search').fill('Unova Route 3');await root.locator('[data-ab-action=open][data-ab-value="unova:route-3"]').click();await root.getByRole('button',{name:'NPCs',exact:true}).click();await root.getByRole('searchbox',{name:'Find NPC or service'}).fill('Breeder Adelaide');await root.locator('[data-ab-npc] summary').click();assert.equal(await root.getByRole('link',{name:'Find on map',exact:true}).count(),0);assert.match(await root.locator('[data-ab-npc]').innerText(),/Item-derived lead/);assert.equal(await root.getByRole('link',{name:'Find reward on map',exact:true}).count(),0);
    console.log(width,'NPC reference-only fallback, duplicate marker rejection and derived card exclusion');
   }
   await wiki('johto:national-park','Johto National Park','items','Soothe Bell');const choose=page.getByLabel('Choose section',{exact:true});await choose.waitFor();assert.equal(await pin.count(),0);assert.equal(await choose.locator('option').count(),2);
   await choose.selectOption('487');await page.getByRole('button',{name:'Open area',exact:true}).click();await pin.waitFor();assert.match(await lookup.innerText(),/Soothe Bell.*Marked original-map reference/s);await fit();console.log(width,'Ambiguous original states preserve explicit section chooser');
+  for(const s of giftVariants){
+   await wiki(s.routeId,s.region+' '+s.area,'items',s.item.name,s.item.id);
+   const picker=page.getByLabel('Choose section',{exact:true});await picker.waitFor();assert.equal(await pin.count(),0);assert.equal(await picker.locator('option').count(),2);assert.deepEqual((await picker.locator('option').evaluateAll(os=>os.map(o=>o.value))).sort(),['1_0','1_2']);
+   const search=page.getByLabel('Find area or floor',{exact:true});await search.fill('Professor Birch');assert.equal(await picker.locator('option[value="1_4"]').count(),1);await search.fill(s.area);assert.equal(await picker.locator('option').count(),2);
+   await picker.selectOption('1_2');await page.getByRole('button',{name:'Open area',exact:true}).click();await pin.waitFor();
+   assert.match(await lookup.innerText(),/Marked original-map reference/);await fit();
+   console.log(width,s.item.name,'explicit player home variant; no automatic guide destination');
+  }
   const unovaLink=await wiki('unova:nuvema-town','Unova Nuvema Town','items','Xtransceiver');await pin.waitFor();assert.match(await lookup.innerText(),/Xtransceiver.*Marked original-map reference/s);await fit();console.log(width,'Unova exact floor opens selected item');
   if(width===390){
    duplicateUnova=true;await page.goto(unovaLink);

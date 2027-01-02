@@ -202,6 +202,16 @@ function chamberItemTarget(r,id){
  const destination=challengeMap().guideMapStepLocation(r,{keys:[goal],action:{kind:'items',key:goal}});
  return destination?.crossArea===true&&destination.area==='Guidance Chamber'&&destination.goal===goal?destination:null;
 }
+// These source-scoped Guide destinations also serve Wiki lookup. The
+// canonical item/trainer remains in the parent area; only the map opens
+// on the separately named original room.
+function objectiveMapAreaTarget(r,kind,id){
+ if(kind==='items'){const chamber=chamberItemTarget(r,id);if(chamber)return chamber}
+ const allowed=r?.id==='unova:nimbasa-city'&&kind==='items'&&['prop','echo'].includes(id)?'Musical Theater':r?.id==='unova:castelia-city'&&kind==='trainers'&&id==='npc:unova:castelia-city:rival-bianca'?'Castelia Gate':null;
+ if(!allowed)return null;
+ const goal=JSON.stringify([r.id,kind,id]),destination=challengeMap().guideMapStepLocation(r,{keys:[goal],action:{kind,key:goal}});
+ return destination?.crossArea===true&&destination.area===allowed&&destination.goal===goal?destination:null;
+}
 function chamberItemCount(parent){
  const floor=(parent?.items||[]).filter(item=>item.floor==='Guidance Chamber');
  // Only offer the filtered list when all five existing objective identities
@@ -284,10 +294,18 @@ function objectiveMapHref(r,kind,id,protocol){
   const n=hits[0];
   if(n.derived===true||n.identityUnknown||n.stageUnresolved||n.reportedUnavailable===true||typeof n.name!=='string'||!n.name.trim()||typeof n.source!=='string'||!n.source.startsWith('https://')||[...(r.items||[]),...(r.trainers||[])].some(x=>x?.id===id))return null;
  }
- const chamber=kind==='items'?chamberItemTarget(r,id):null;
- return './unova-local-review.html?'+new URLSearchParams({region:r.region,area:chamber?.area||r.name,locate:'1',goal:JSON.stringify([r.id,kind,id])});
+ const destination=objectiveMapAreaTarget(r,kind,id);
+ return './unova-local-review.html?'+new URLSearchParams({region:r.region,area:destination?.area||r.name,locate:'1',goal:JSON.stringify([r.id,kind,id])});
 }
-if(typeof module==='object'&&module.exports){module.exports={encounterRoomContext,chamberItemTarget,chamberItemCount,verifiedEncounterDisplaySpecies,compactNpcReferences,compactNpcReferenceMatches,compactTradeTarget,compactRewardConditions,compactRewardTarget,compactTrainerRewards,resolveCompactCollectible,checkpointReferenceLabel,objectiveMapHref,areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,itemCardState,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
+// A derived clue may open its linked canonical reward map in one tap, but
+// never turns the clue into an independently identified NPC marker.
+function npcLinkedRewardMapHref(routes,r,n,i,protocol){
+ if(!r||n?.derived!==true||typeof n.source!=='string'||!n.source.startsWith('https://')||typeof i?.id!=='string'||i.key!==JSON.stringify([r.id,'items',i.id])||
+  !Array.isArray(n.linked)||n.linked.filter(x=>x?.id===i.id&&x.key===i.key).length!==1||n.linked.filter(x=>x?.id===i.id).length!==1)return null;
+ const hit=resolveCompactCollectible(routes,i.key);
+ return hit&&hit.area.id===r.id&&hit.record.id===i.id&&hit.record.name===i.name&&!hit.record.availabilityDisputed?objectiveMapHref(r,'items',i.id,protocol):null;
+}
+if(typeof module==='object'&&module.exports){module.exports={encounterRoomContext,chamberItemTarget,chamberItemCount,verifiedEncounterDisplaySpecies,compactNpcReferences,compactNpcReferenceMatches,compactTradeTarget,compactRewardConditions,compactRewardTarget,compactTrainerRewards,resolveCompactCollectible,checkpointReferenceLabel,objectiveMapHref,objectiveMapAreaTarget,npcLinkedRewardMapHref,areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,itemCardState,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes),honeySites=H.directory(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20,mapPageSize=6;
 const searchLimit=(u,embedded)=>embedded?(Number.isSafeInteger(u.mapLimit)&&u.mapLimit>=mapPageSize?u.mapLimit:mapPageSize):(u.limit||pageSize);
@@ -434,7 +452,10 @@ function npcResults(r,u){
  refs.trades.filter(t=>t.actorId===n.id).map(t=>tradeReferenceMarkup(r,t,true)).join('')+
  n.linked.map(i=>{
   const hit=resolveCompactCollectible(rs,i.key);
-  if(hit)return '<div class="ab-reward-link"><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.status,A.acquisitionRequirementText(hit.record)].filter(Boolean).join(' · '))+'</small>'+cmd('npc-item','Open collectible',JSON.stringify([n.id,i.id]))+'</div>';
+  if(hit){
+   const mapHref=npcLinkedRewardMapHref(rs,r,n,i,globalThis.location?.protocol);
+   return '<div class="ab-reward-link"><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.status,A.acquisitionRequirementText(hit.record)].filter(Boolean).join(' · '))+'</small>'+cmd('npc-item','Open collectible',JSON.stringify([n.id,i.id]))+(mapHref?'<a class="ab-map-location" data-ab-reward-map="'+esc(i.id)+'" href="'+esc(mapHref)+'">Find reward on map</a>':'')+'</div>';
+  }
   // Preserve the existing source clue without presenting an unresolved reward
   // identity as a current collectible or a confirmed NPC interaction.
   const matches=(r.items||[]).filter(x=>x.id===i.id);
