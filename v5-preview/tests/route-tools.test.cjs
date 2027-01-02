@@ -1224,3 +1224,14 @@ test('directed portal coverage equals exact full audit slice and never caches ro
  routes[0].connections[0].direction='north';assert.equal(A.directedPortalCoverage(routes,maps,[confirmed],T,'A','B').rows[0].confirmed,0);
  routes[0].connections[0].direction='east';assert.equal(A.directedPortalCoverage(routes,maps,[confirmed],T,'A','B').rows[0].confirmed,1);
 });
+
+test('canonical ID index retains global contextual uniqueness and exact region-scoped story marks',()=>{
+ const a=require('node:assert/strict'),from={id:'source',region:'Kanto',name:'Source',connections:[{name:'Target',referenceOnly:true,referenceTargetId:'target'}]},target={id:'target',region:'Kanto',name:'Target',connections:[]},other={...target,region:'Hoenn'};
+ const rows=[from,target];a.equal(A.connections(rows).edges[0].referenceTargetId,'target');a.equal(A.connections(rows).edges[0].to,null);
+ rows.push(other);a.equal(A.connections(rows).edges[0].referenceTargetId,undefined);rows.pop();
+ a.equal(A.connections(rows).edges[0].referenceTargetId,'target');
+ const city=require('../routes/kanto-pewter-city.json'),key=JSON.stringify([city.id,'trainers','npc:kanto:pewter-city:gym-leader-brock']),checks={[key]:true};
+ const regional=[city,{...city,region:'Hoenn'}];a.deepEqual(A.recordedTravelRequirements(regional,checks),['Brock defeated']);
+ regional.push(city);a.deepEqual(A.recordedTravelRequirements(regional,checks),[]);regional.pop();
+ a.deepEqual(A.recordedTravelRequirements(regional,{[key]:false}),[]);
+});

@@ -78,6 +78,15 @@ function acquisitionArea(region,location,routes){
  const rows=exact.length?exact:alias?routes.filter(r=>r?.region===region&&r.id===alias):[];
  return rows.length===1&&routes.filter(r=>r?.id===rows[0].id).length===1?{id:rows[0].id,name:rows[0].name,region,referenceOnly:true}:null;
 }
+// The bounded review may compare many directed chains over the same
+// regional source catalog. Keep its graph local to this synchronous call,
+// and still evaluate every leg with the exact requested access rules.
+function referenceQuery(rows,tools){
+ let graph;
+ return (from,to,options)=>typeof tools.connections==='function'&&typeof tools.referencePathFromConnections==='function'
+  ?tools.referencePathFromConnections(graph??=tools.connections(rows),from,to,options)
+  :tools.referencePath(rows,from,to,options);
+}
 // These are hypothetical area-to-area reference chains. They cannot establish
 // actual player location, walkability, story access, travel time or reversibility.
 function acquisitionApproaches(route,destination,context){
@@ -86,7 +95,7 @@ function acquisitionApproaches(route,destination,context){
  const ids=new Set(rows.map(x=>x.id));
  if(ids.size!==rows.length||!ids.has(route.id)||!ids.has(destination.id)||destination.region!==route.region)return null;
  if(route.id===destination.id)return {status:'same-area-reference',outbound:[],returning:[],routable:false};
- const available=context.snapshot==null?null:context.snapshot.byRegion?.[route.region]||[];
+ const available=context.snapshot==null?null:context.snapshot.byRegion?.[route.region]||[],path=referenceQuery(rows,context.tools);
  const list=(from,to)=>{
   const result=[],seen=new Set();
   function add(q,mode){
@@ -96,8 +105,8 @@ function acquisitionApproaches(route,destination,context){
    const access=new Set((available||[]).map(clean));
    result.push({mode,areas:[from,...q.steps.map(x=>x.to)],names:[rows.find(x=>x.id===from).name,...q.steps.map(x=>rows.find(y=>y.id===x.to).name)],required:q.required.slice(),missing:available===null?null:q.required.filter(x=>!access.has(clean(x))),unknownRequirements:q.unknownRequirements,throughWarnings:q.throughWarnings.map(x=>({area:x.area,note:x.note})),routable:false});
   }
-  if(available!==null)add(context.tools.referencePath(rows,from,to,{available,avoidUnreviewedThrough:true}),'field-filtered-reference');
-  add(context.tools.referencePath(rows,from,to,{available:null}),'unrestricted-reference');
+  if(available!==null)add(path(from,to,{available,avoidUnreviewedThrough:true}),'field-filtered-reference');
+  add(path(from,to,{available:null}),'unrestricted-reference');
   return result;
  };
  return {status:'reference-only',outbound:list(route.id,destination.id),returning:list(destination.id,route.id),routable:false};
@@ -161,14 +170,14 @@ function prerequisiteItinerary(route,option,context){
   if(area)candidates.push({key,name,area,referenceStatus:ref.status||'unverified',badge:ref.badgeName||null});
  }
  if(roots.some(x=>!candidates.some(c=>c.key===clean(x))))return {...base,status:'acquisition-unresolved'};
- const cache=new Map();let searched=0,truncated=false;
+ const cache=new Map(),path=referenceQuery(rows,context.tools);let searched=0,truncated=false;
  function leg(from,to,assumed){
   if(from===to)return {areas:[from],names:[rows.find(x=>x.id===from).name],hops:0};
   const key=JSON.stringify([from,to,[...assumed].sort()]);if(cache.has(key))return cache.get(key);
   if(searched>=48){truncated=true;return null}
   searched++;
   const access=[...available,...candidates.filter(c=>assumed.has(c.key)).map(c=>c.name)];
-  const q=context.tools.referencePath(rows,from,to,{available:access,avoidUnreviewedThrough:true});
+  const q=path(from,to,{available:access,avoidUnreviewedThrough:true});
   const value=q.status==='Source-listed chain'&&!q.unknownRequirements?{areas:[from,...q.steps.map(x=>x.to)],names:[rows.find(x=>x.id===from).name,...q.steps.map(x=>rows.find(y=>y.id===x.to).name)],hops:q.steps.length}:null;
   cache.set(key,value);return value;
  }
