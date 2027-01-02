@@ -78,7 +78,7 @@ const johtoDir={unit:32,names:{900:'New Bark Town',33:'Route 29'},groups:{'New B
 const johtoSections=bad=>({'900':labRoom([0,0,1,1],[bDoor('w0',5,8,33,[650,386])]),'33':labRoom([20,12,21,13],[{...bDoor('w1',650,386,900,[5,8]),...(bad?{conditional:true}:{})},johtoItem])});
 assert.equal(Q.guideObjectiveMarker(Q.guideObjectiveDescriptor(ref,prior),390,[mom]),mom);
 assert.equal(Q.guideObjectiveMarker(Q.guideObjectiveDescriptor(ref,goal),392,[bianca]),bianca);
-function fixture(bad=false){
+function fixture(bad=false,staleRoute=false){
  const door=(key,x,y,zone,matrix,back,bx,by,box)=>({key,type:'warp',x:x/32,y:y/32,label:'Door',arrivalKey:back,destination:{name:'Nuvema Town',zone,matrix,arrival:[bx/32,by/32]},...(box?{hitbox:box.map(v=>v/32)}:{})});
  const home=door('390:0',4.5,10.5,389,'0','389:0',14.5,12.5);
  const outsideHome=door('389:0',14.5,12.5,390,null,'390:0',4.5,10.5,[11,9,18,14]);
@@ -92,12 +92,12 @@ function fixture(bad=false){
  if(bad){outsideHome.conditional=true;south.conditional=true;}
 
  const view=(zone,label,matrix,markers,referenceWalks=[])=>({zone,label,kind:'native',matrix,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers,referenceWalks});
- return {version:'v122',release,areas:[{name:'Nuvema Town',views:[view(389,'Outdoor map','0',[outsideHome,outsideBianca,outsideLab,north]),view(390,'Section 390',null,[home,mom],[{from:mom.key,to:home.key,points:[[5.5,5.5],[5.5,6.5],[5.5,7.5],[5.5,8.5],[5.5,9.5],[5.5,10.5]]}]),view(392,'Bianca’s home',null,[insideBianca,bianca],[{from:insideBianca.key,to:bianca.key,points:[[4.5,10.5],[4.5,9.5],[4.5,8.5],[4.5,7.5],[4.5,6.5]]}]),view(396,'Juniper’s lab',null,[dexExit,juniper],[{from:juniper.key,to:dexExit.key,points:[[4.5,6.5],[4.5,7.5],[4.5,8.5],[4.5,9.5]]}])]},{name:'Route 1',views:[view(317,'Outdoor map','0',[south,routeBianca],[arrivalWalk])]},giantArea()],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:'Nuvema Town'}],labels:[{name:'Nuvema Town',x:5.5,y:5.5}],access:[]}]};
+ return {version:'v122',release,areas:[{name:'Nuvema Town',views:[view(389,'Outdoor map','0',[outsideHome,outsideBianca,outsideLab,north]),view(390,'Section 390',null,[home,mom],[{from:mom.key,to:home.key,points:[[5.5,5.5],[5.5,6.5],[5.5,7.5],[5.5,8.5],[5.5,9.5],[5.5,10.5]]}]),view(392,'Bianca’s home',null,[insideBianca,bianca],[{from:insideBianca.key,to:bianca.key,points:[[4.5,10.5],[4.5,9.5],[4.5,8.5],[4.5,7.5],[4.5,6.5]]}]),view(396,'Juniper’s lab',null,[dexExit,juniper],[{from:juniper.key,to:dexExit.key,points:[[4.5,6.5],[4.5,7.5],[4.5,8.5],[4.5,9.5]]}])]},{name:'Route 1',views:[view(317,'Outdoor map','0',[south,routeBianca,...(staleRoute?[{key:'fixture-stale-route-actor',type:'actor',x:20.5/32,y:20.5/32}]:[])],[arrivalWalk])]},giantArea()],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:'Nuvema Town'}],labels:[{name:'Nuvema Town',x:5.5,y:5.5}],access:[]}]};
 }
 (async()=>{
  const browser=await chromium.launch();
  try{for(const width of [390,1280]){
-  const page=await browser.newPage({viewport:{width,height:844}}),errors=[];let bad=false,eternaMode=false,theaterMode=false,aliasUnavailable=false,theaterOverlap=false,goldMode=false,goldArrivalBad=false,goldWhitneyBad=false,goldWhitneyOverlap=false,goldGuardOverlap=false;page.on('pageerror',e=>errors.push(e.message));
+  const page=await browser.newPage({viewport:{width,height:844}}),errors=[];let bad=false,staleRoute=false,eternaMode=false,theaterMode=false,aliasUnavailable=false,theaterOverlap=false,goldMode=false,goldArrivalBad=false,goldWhitneyBad=false,goldWhitneyOverlap=false,goldGuardOverlap=false;page.on('pageerror',e=>errors.push(e.message));
   await page.route(base+'/**',r=>{const u=new URL(r.request().url());
    if(u.pathname==='/host')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><iframe style="width:100%;height:700px;border:0"></iframe>'});
    if(u.pathname==='/api/unova-map/v122/npc-references'&&theaterMode){if(u.searchParams.get('area')==='Musical Theater'&&aliasUnavailable)return r.fulfill({status:404,body:'not found'});return r.fulfill({json:u.searchParams.get('area')==='Musical Theater'?theaterRef:nimbasaRef});}
@@ -115,7 +115,7 @@ function fixture(bad=false){
    if(labSection&&(eternaMode?eternaSections(bad):labSections)[labSection[1]])return r.fulfill({json:{schema:1,region:'CPUE',release,sectionId:labSection[1],payload:{region:'CPUE',sectionId:labSection[1],section:(eternaMode?eternaSections(bad):labSections)[labSection[1]],images:{terrain:png},sprites:{}}}});
    const section=u.pathname.match(/^\/api\/incremental-map\/v1\/regions\/BPRE\/sections\/([A-Za-z0-9_]+)$/);
    if(section&&billSections[section[1]])return r.fulfill({json:{schema:1,region:'BPRE',release,sectionId:section[1],payload:{region:'BPRE',sectionId:section[1],section:billSections[section[1]],images:{terrain:png},sprites:{BPRE:{[bill.appearanceGraphics]:{src:png,w:16,h:24}}}}}});
-   if(/\/api\/unova-map\/(current|v122)\/catalog$/.test(u.pathname))return r.fulfill({json:theaterMode?theaterDeparture(bad,theaterOverlap):fixture(bad)});
+   if(/\/api\/unova-map\/(current|v122)\/catalog$/.test(u.pathname))return r.fulfill({json:theaterMode?theaterDeparture(bad,theaterOverlap):fixture(bad,staleRoute)});
    if(u.pathname==='/api/unova-map/current/release')return r.fulfill({json:{release}});
    if(/\/api\/unova-map\/(current|v122)\/image\//.test(u.pathname))return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="green"/></svg>'});
    if(/^\/(?:unova-local-review\.html|[\w.-]+\.js)$/.test(u.pathname)){const f=path.join(__dirname,'..',u.pathname.slice(1));if(fs.existsSync(f))return r.fulfill({contentType:u.pathname.endsWith('.js')?'text/javascript':'text/html',body:fs.readFileSync(f)});}
@@ -142,6 +142,12 @@ function fixture(bad=false){
   f=await arrive();await f.locator('[data-guide-objective-pin]').waitFor();await f.locator('#guideReferenceCorridor').waitFor();assert.match(await f.locator('#guideReferenceCorridor').getAttribute('aria-label'),/not verified/);
   bad=true;await page.goto(base+'/host');f=await arrive();await f.locator('[data-guide-objective-pin]').waitFor();assert.equal(await f.locator('#guideReferenceCorridor').count(),0);
   bad=false;console.log(width,'Route 1 reciprocal arrival → original Bianca reference; conditional arrival rejected');
+  // Keep the cached original route but add an occupied tile in a changed
+  // catalog. The objective and source arrival stay accessible, not the line.
+  staleRoute=true;await page.goto(base+'/host');f=await arrive();
+  await f.locator('[data-guide-objective-pin]').waitFor();await f.locator('[data-guide-navigation-arrival]').waitFor();
+  assert.equal(await f.locator('#guideReferenceCorridor').count(),0,'ordinary source walk must not cross a subsequently occupied tile');
+  staleRoute=false;console.log(width,'Route 1 stale source path suppressed; exact arrival and target retained');
   await page.goto(base+'/host');await page.locator('iframe').evaluate((f,url)=>f.src=url,base+'/unova-local-review.html?'+new URLSearchParams({region:'Unova',area:'Giant Chasm',guide:'1',goal:giantKey}));
   f=page.frameLocator('iframe');await f.locator('[data-guide-doorway-approach]').waitFor();assert.equal(await f.getByLabel('Map section').inputValue(),'0');assert.equal(await f.locator('#guideReferenceCorridor').count(),0);
   await f.locator('[data-connection-pin="230:0"]').click();await f.locator('#guideReferenceCorridor[aria-label*="documented room entrance"]').waitFor();assert.equal(await f.getByLabel('Map section').inputValue(),'1');

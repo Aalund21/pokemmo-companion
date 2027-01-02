@@ -51,7 +51,7 @@ test('reviewed source mesh validation preserves direction and refuses stale, dia
  const view={kind:'native',w:1,h:1,zone:99,referenceWalks:[row],cells:[{x:0,y:0,size:1}],markers:[start,end]};
  const direct=R.meshSegment(view,start,end);assert.equal(direct.points,'1.5,0.5 2.5,0.5 3.5,0.5');assert.match(direct.label,/exact PokeMMO walking tiles.*not verified/);
  assert.equal(R.meshSegment(view,end,start).points,'3.5,0.5 2.5,0.5 1.5,0.5');
- assert.deepEqual(R.gateMeshSegment(view,start,end),direct);
+ assert.deepEqual(R.gateMeshSegment(view,start,end),direct);assert.equal(R.gateMeshSegment,R.meshSegment);
  assert.deepEqual(row.points,[[1.5,.5],[2.5,.5],[3.5,.5]],'reverse must not mutate cached source points');
  for(const v of [{...view,w:'1'},{...view,h:0},{...view,kind:'diagram'},{...view,referenceWalks:[row,row]},
   {...view,referenceWalks:[{...row,points:[[1.5,.5],[3.5,.5]]}]},
@@ -67,7 +67,7 @@ test('reviewed source mesh validation preserves direction and refuses stale, dia
   {...view,markers:[...view.markers,{key:'block',type:'actor',x:2.5/32,y:.5/32}]},
   {...view,markers:[...view.markers,{key:'block',type:'warp',x:1.5/32,y:.5/32,footprint:[3,1]}]},
   {...view,markers:[...view.markers,{key:'invalid',type:'warp',x:5.5/32,y:.5/32,footprint:[]}]}])
-  assert.equal(R.gateMeshSegment(v,start,end),null);
+  {assert.equal(R.gateMeshSegment(v,start,end),null);assert.equal(R.meshSegment(v,start,end),null,'ordinary corridor must also reject unavailable or occupied source geometry');}
 });
 test('wide original Gym doorway identity permits only the reviewed footprint and boundary seams',()=>{
  const door={key:'7:0',type:'warp',x:11.5/32,y:43.5/32,footprint:[3,1],striatonGymDoor:true},npc={key:'7:actor:0',type:'actor',x:15.5/32,y:41.5/32};
