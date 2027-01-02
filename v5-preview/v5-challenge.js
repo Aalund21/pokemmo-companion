@@ -2525,7 +2525,7 @@ function sinnohGuideHandoff(route,routes,observed){
  if(field!==null&&(!Array.isArray(field)||field.length)&&!special)return null;
  return {area,advisory:field===null||special,note:note+' Open the next map when you get there.'};
 }
-const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
+const supportsUnovaGuideHandoffs=run=>['story','rush','completion','collector'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  if(!['Unova','Kanto','Johto','Hoenn','Sinnoh'].includes(route.region)||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible')return null;
  // The Hoenn roster is stored on the two-part Ever Grande City. Its
@@ -2844,11 +2844,12 @@ function guideObjectiveNote(entry,kind,fallback=''){
  }
  return parts.join(' · ')||fallback;
 }
-// Full-completion pages are current-visit, run-scoped, one-time checkpoints.
+// Collection pages are current-visit, run-scoped, one-time checkpoints. Collector omits optional battles.
 function guideCompletionSteps(run,route,objectives,tools,used=new Set(),blocked=new Set()){
- if(run.rules.mode!=='completion')return [];
+ const mode=run.rules.mode;
+ if(!['completion','collector'].includes(mode))return [];
  return objectives.rows.flatMap(x=>{
-  if(!['items','trainers'].includes(x.kind)||!x.wanted||used.has(x.key)||!['done','selected'].includes(x.state))return [];
+  if(mode==='collector'&&x.kind!=='items'||!['items','trainers'].includes(x.kind)||!x.wanted||used.has(x.key)||!['done','selected'].includes(x.state))return [];
   const hit=tools.checkpoint([route],x.key),entry=hit?.entry;
   if(!entry||entry.repeat||entry.identityUnknown||entry.stageUnresolved||entry.reportedUnavailable===true||entry.choiceGroup)return [];
   const done=x.state==='done',action=!done&&!blocked.has(x.key)?{kind:x.kind,key:x.key}:null;

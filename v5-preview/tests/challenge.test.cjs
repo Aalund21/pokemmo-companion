@@ -632,7 +632,14 @@ test('early Unova handoffs advance on run evidence and prefer the correct return
  assert.equal(to(completion,r3,cheren,'exit blocked'),undefined);
  assert.equal(to(make('completion',{progression:'strict'}),r3,cheren),undefined);
  assert.equal(to(make('completion',{progression:'return-later'}),r3,cheren),undefined);
- assert.equal(to(make('collector'),r3,cheren),undefined);
+ const collector=make('collector');
+ assert.equal(to(collector,r3,cheren),'unova:wellspring-cave');
+ assert.equal(to(collector,r3,[...cheren,...rescue]),'unova:nacrene-city');
+ assert.equal(to(collector,r3,[],null),undefined);
+ assert.equal(to(collector,r3,cheren,'exit blocked'),undefined);
+ assert.equal(to(collector,unknown,cheren),undefined);
+ assert.equal(to(make('collector',{progression:'strict'}),r3,cheren),undefined);
+ assert.equal(to(make('collector',{progression:'return-later'}),r3,cheren),undefined);
  assert.equal(to(make('story',{progression:'strict'}),r3,cheren),undefined);
  assert.equal(to(run,r3,cheren,'exit blocked'),undefined);
  const locked={...r3,connections:r3.connections.map(x=>x.name==='Wellspring Cave'?{...x,requires:['Surf']}:x)};
@@ -1007,4 +1014,21 @@ test('Route 10 badge-room guide uses only the selected Victory Road handoff afte
 test('temporary castle Zekrom capture maps N’s original scene without inventing a trainer victory',()=>{
  const r={id:'unova:n-s-castle',region:'Unova',name:"N's Castle",trainers:[{id:'npc:unova:n-s-castle:n',name:'N'}]},k=JSON.stringify([r.id,'story','n-castle-story-zekrom']),m=JSON.stringify([r.id,'npcs','interaction:unova:n-s-castle:n-zekrom-story']);
  assert.equal(C.guideMapObjectiveKey(r,k),m);assert.equal(C.guideMapObjectiveKey({...r,trainers:[]},k),null);assert.equal(C.guideMapObjectiveKey(r,JSON.stringify([r.id,'story','unrelated'])),null);assert.equal(C.guideMapStepKey(r,{done:false,keys:[k],action:{kind:'story-capture',key:k}}),m);
+});
+
+test('Collector exposes only eligible optional pickup actions, unlike Story/Rush and Full Completion on the same Route 9',()=>{
+ const fs=require('node:fs'),R=require('../v5-route-tools.js'),Q=require('../v5-map-npc-card.js'),S=fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8'),routes=JSON.parse(S.trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,'')),r=routes.find(x=>x.id==='unova:route-9');
+ // A synthetic allowed optional battle proves mode behavior without promoting any unresolved Route 9 trainer.
+ r.trainers.push({id:'synthetic-optional-battle',name:'Synthetic optional battle',requires:[]});
+ const k=(kind,id)=>JSON.stringify([r.id,kind,id]),fling=k('items','baseball-fling'),lemonade=k('items','mall-lemonade'),hp=k('items','hp-up'),battle=k('trainers','synthetic-optional-battle');
+ const available=mode=>{const run=make(mode);return C.guideCompletionSteps(run,r,C.areaObjectives(run,r,{},R,[]),R);};
+ for(const mode of ['story','rush'])assert.deepEqual(available(mode),[]);
+ assert.deepEqual(available('collector').map(x=>x.action?.key),[fling,lemonade]);
+ assert.deepEqual(available('completion').map(x=>x.action?.key),[battle,fling,lemonade]);
+ const run=make('collector'),checks={[fling]:true},done=C.guideCompletionSteps(run,r,C.areaObjectives(run,r,checks,R,[]),R);
+ assert.equal(done[0].done,true);assert.equal(done[0].action,null);assert.equal(done[1].action.key,lemonade);
+ assert.ok(!done.some(x=>x.keys.includes(hp)||x.keys.includes(battle)));
+ const blocked=C.guideCompletionSteps(run,r,C.areaObjectives(run,r,{},R,[]),R,new Set(),new Set([fling]));assert.equal(blocked[0].action,null);
+ const index=require('../beta-npc-references.cjs').createReferenceIndex(S)('Route 9','Unova');
+ assert.equal(Q.guideObjectiveDescriptor(index,fling).key,'348:actor:8');assert.equal(Q.guideObjectiveDescriptor(index,lemonade).key,'348:interactable:5');
 });

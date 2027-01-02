@@ -874,6 +874,51 @@ async function simpleGameWorkflow(page,origin){
  await markStep(/Bianca/);
  await openNext('Tubeline Bridge');
  await openNext('Route 9');
+ // Compare all existing run modes on the same confirmed late-story segment.
+ // The synthetic allowed trainer demonstrates the distinction without making
+ // any source-unresolved Route 9 trainer eligible in production.
+ const route9Key=(kind,id)=>JSON.stringify(['unova:route-9',kind,id]),route9Snapshot=await snapshot();
+ await page.evaluate(()=>V5Routes.find(r=>r.id==='unova:route-9').trainers.push({id:'test-route9-optional-trainer',name:'Synthetic optional Route 9 trainer',requires:[]}));
+ const setRoute9Mode=mode=>page.evaluate(mode=>{const d=V().drafts.challengeV5;d.run=V5Challenge.updateRules(d.run,{mode});window.v5GuideShowNext();save();rerender()},mode);
+ const route9Map=main.locator('.guide-map-frame iframe'),query9=async()=>new URL(await route9Map.getAttribute('src'),origin).searchParams;
+ for(const mode of ['story','rush']){
+  await setRoute9Mode(mode);await findPage(()=>nextArea('Opelucid City').isVisible());
+  assert.equal((await query9()).get('goal'),null);assert.equal((await query9()).get('nextExit'),'Opelucid City');
+ }
+ await setRoute9Mode('collector');
+ await findPage(async()=>/TM Fling/.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+ assert.equal((await query9()).get('goal'),route9Key('items','baseball-fling'));
+ const beforeRead=await snapshot();await route9Map.waitFor();assert.equal(await snapshot(),beforeRead);
+ await markStep(/TM Fling/);
+ await findPage(async()=>/Lemonade/.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+ assert.equal((await query9()).get('goal'),route9Key('items','mall-lemonade'));
+ await findPage(async()=>/TM Fling/.test(await currentStep.innerText())&&await undo.isVisible());
+ page.once('dialog',d=>d.accept());await undo.click();
+ await findPage(async()=>/TM Fling/.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+ assert.equal((await query9()).get('goal'),route9Key('items','baseball-fling'));
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.some(x=>x.objective===JSON.stringify(['unova:route-9','items','baseball-fling']))),false);
+ const seenCollector=[];const previous9=steps.getByRole('button',{name:'Previous',exact:true}),next9=steps.getByRole('button',{name:'Next',exact:true});
+ for(let i=0;i<80&&await previous9.isEnabled();i++)await previous9.click();
+ for(let i=0;i<80;i++){seenCollector.push(await currentStep.innerText());if(!(await next9.isEnabled()))break;await next9.click()}
+ assert.ok(!seenCollector.some(x=>x.includes('Synthetic optional Route 9 trainer')));
+ assert.ok(!seenCollector.some(x=>/^HP Up/.test(x)));
+ assert.equal(await nextArea('Opelucid City').isVisible(),true);
+ await setRoute9Mode('completion');
+ await findPage(async()=>/Synthetic optional Route 9 trainer/.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+ assert.equal((await query9()).get('goal'),route9Key('trainers','test-route9-optional-trainer'));
+ await markStep(/Synthetic optional Route 9 trainer/);
+ await findPage(async()=>/TM Fling/.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+ assert.equal((await query9()).get('goal'),route9Key('items','baseball-fling'));
+ await findPage(async()=>/Synthetic optional Route 9 trainer/.test(await currentStep.innerText())&&await undo.isVisible());
+ page.once('dialog',d=>d.accept());await undo.click();
+ assert.equal((await query9()).get('goal'),route9Key('trainers','test-route9-optional-trainer'));
+ await page.evaluate(()=>{const r=V5Routes.find(r=>r.id==='unova:route-9');r.trainers=r.trainers.filter(t=>t.id!=='test-route9-optional-trainer');window.v5GuideShowNext();rerender()});
+ const [runAfter9,evidenceAfter9,checksAfter9]=JSON.parse(await snapshot()),[runBefore9,evidenceBefore9,checksBefore9]=JSON.parse(route9Snapshot);
+ assert.deepEqual(runAfter9,runBefore9,'Mode comparison must preserve run state');
+ assert.deepEqual(evidenceAfter9,evidenceBefore9,'Mark and undo must restore run evidence');
+ // Run-scoped undo intentionally keeps the independent character checklist history.
+ assert.deepEqual(checksAfter9,{...checksBefore9,[route9Key('items','baseball-fling')]:true,[route9Key('trainers','test-route9-optional-trainer')]:true},'Only the two explicitly observed synthetic-test checklist marks persist');
+ console.log('Matched Story/Rush, Collector and Full Completion Route 9 pickup & battle selection, mark/undo and handoff at '+page.viewportSize().width+' px');
  await openNext('Opelucid City');
  await markStep(/Drayden house/);
  await markStep(/Legend Badge/);

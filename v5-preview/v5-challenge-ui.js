@@ -180,7 +180,7 @@ function guideSteps(r,run,o,ctx,q,g){
  const finale=['unova:pokemon-league','unova:n-s-castle','unova:nuvema-town','kanto:indigo-plateau','johto:indigo-plateau','hoenn:ever-grande-city','sinnoh:pokemon-league'].includes(r.id)?V5RegionalFinale.status(h,V().drafts.leagueAttemptsV5||[],run,V5Routes,r.region,V5LeagueAttempts):null;
  const options=new Map(C.guideActionOptions(r).map(x=>[x.id,x]));
  const objectives=new Map(o.rows.map(x=>[x.key,x])),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
- const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
+ const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode),collector=run.rules.mode==='collector';
  if(r.id==='unova:pokemon-league')used.add(JSON.stringify([r.id,'trainers','npc:unova:pokemon-league:champion-alder']));
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
@@ -344,6 +344,7 @@ function guideSteps(r,run,o,ctx,q,g){
   const ref=refs.find(x=>x.id===row.id),guide=options.get(row.id);
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
+  if(collector&&(row.classification==='optional'||row.proposedClassification==='optional')&&keys.some(key=>objectives.get(key)?.kind==='trainers'))continue;
   if(superseded(row.id))continue;
   // Older Castle runs already inside the finale do not gain retroactive hallway marks.
   if(row.id.startsWith('castle-main-')||row.id==='castle-throne-door'){
@@ -642,9 +643,9 @@ function guideSteps(r,run,o,ctx,q,g){
   if(row.id==='castle-throne-door'){
    // Before entering the throne room, show the time-limited optional sweep in
    // Full Completion mode. Each pickup is still an exact manual mark.
-   if(run.rules.mode==='completion'&&finale?.rows[1]?.state!=='done'){
+   if((run.rules.mode==='completion'||collector)&&finale?.rows[1]?.state!=='done'){
     for(const item of r.items||[]){
-     const k=JSON.stringify([r.id,'items',item.id]),entry=objectives.get(k);if(!entry||item.repeat||item.identityUnknown||item.stageUnresolved)continue;
+     const k=JSON.stringify([r.id,'items',item.id]),entry=objectives.get(k);if(!entry||item.repeat||item.identityUnknown||item.stageUnresolved||collector&&(!entry.wanted||!['selected','done'].includes(entry.state)))continue;
      used.add(k);const done=entry.state==='done';
      steps.push({title:item.name,note:C.guideObjectiveNote(item,'items'),done,action:done||blocked.has(k)?null:{key:k,kind:'items'},keys:[k]});
     }
@@ -658,7 +659,7 @@ function guideSteps(r,run,o,ctx,q,g){
   steps.push({title:row.id==='nuvema-looker-dialogue'?'Looker · Super Rod':named?.name||guide?.name.replace(/ \(walkthrough only\)$/,'')||row.id.replace(/-/g,' '),note:row.note+(row.id==='nuvema-looker-dialogue'&&!done&&row.evidenceState==='observed'?' This gift was recorded before the finale. Undo that mark and confirm it here.':''),done,action,keys});
  }
  const rescueReturn=C.guideStriatonReturnVisit(run,r,h);if(rescueReturn)steps.push({title:'Return upstairs to Fennel',note:'Return to Fennel after rescuing Munna for the documented C-Gear visit. Confirm your visit here; the gift is not a verified access requirement and is tracked separately.',done:false,keys:[],visit:rescueReturn.id});
- if(run.rules.mode==='completion'){
+ if(run.rules.mode==='completion'||collector){
   const available=access()??[];
   const actionable=C.areaObjectives(ctx.run,r,ctx.checks,R,available);
   steps.push(...C.guideCompletionSteps(run,r,actionable,R,used,blocked));
@@ -937,7 +938,7 @@ function activeGuide(r,run,o,ctx,q,g){
  const url='./unova-local-review.html?'+mapQuery;
  const map=(!lateVeilstoneReference&&!rowanReturnReference&&!ironReturnReference&&!mapLocation?.crossArea&&leg?.markup)||'<iframe title="'+esc((caveReference?'Route 6':advisoryDeparture?.area||mapLocation?.area||r.name)+' area map')+'" src="'+esc(url)+'"></iframe>'+(caveReference?'<button type="button" data-guide-cave-reference="'+esc(caveReference)+'" data-guide-road-reference="'+esc(url)+'">View Chargestone entrance</button>':'');
  const label=target?'Next: '+target.title:steps.length?'Listed steps complete':'No reviewed steps listed';
- // A flexible Full Completion run can page past an unfinished optional stop.
+ // A flexible collection run can page past an unfinished optional stop.
  // Opening a map does not clear any objective or change the highlighted target.
  const optionalKantoOrder=r.id==='kanto:cerulean-city'&&step?.handoff?.id==='kanto:route-24'||r.id==='kanto:pallet-town'&&step?.handoff?.id==='kanto:route-1';
  const exitPrior=prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
@@ -974,7 +975,7 @@ function activeGuide(r,run,o,ctx,q,g){
  const handoffEntry=(selectedUnovaCastle&&V5LeagueAttempts.guideUnovaCastleArrivalHint(V().drafts.leagueAttemptsV5||[],run,r,target.handoff,JSON.stringify([r.id,'exits','handoff:'+target.handoff.id])))||(selectedLateUnovaRoad&&C.guideLateUnovaArrivalHint(run,r,target.handoff,V5Routes,V().drafts.storyEvidenceV5||[],JSON.stringify([r.id,'exits','handoff:'+target.handoff.id])))||(selectedRelicApproach==='desert'&&C.guideRelicCastleArrivalHint(run,r,target.handoff,V5Routes,V().drafts.storyEvidenceV5||[],JSON.stringify([r.id,'exits','handoff:'+target.handoff.id])))||(selectedBrycenDeparture&&C.guideDragonspiralArrivalHint(run,r,target.handoff,V().drafts.storyEvidenceV5||[],JSON.stringify([r.id,'exits','handoff:'+target.handoff.id])))||selectedCelestialReturn||selectedChargestoneExit||selectedBridgeHandoff||selectedDrawbridgeHandoff||selectedDriftveilHandoff||selectedDriftveilRoad||skyarrowArrivalHandoff||indigoHandoff||victoryExitHandoff||route23VictoryHandoff||receptionExitHandoff||giovanniExitHandoff||blaineViridianHandoff||blaineRoute1Handoff||blainePalletHandoff||blaineExitHandoff||mansionKeyExitHandoff||seafoamCinnabarHandoff||seafoamWestHandoff||sabrinaSeaHandoff||sabrinaCoastHandoff||sabrinaLavenderHandoff||sabrinaExitHandoff||silphExitHandoff||silphHandoff||teaHandoff||northReturnHandoff||safariReturnHandoff||safariHandoff||route14Handoff||lavenderHandoff||route10Handoff||route9Handoff||shipHandoff||ceruleanHandoff||(step===target&&step?.handoff&&(!step.advisoryHandoff||advisoryDeparture||billHandoff||(['Johto','Hoenn','Sinnoh'].includes(r.region)&&C.guideMapStepKey(r,step)===JSON.stringify([r.id,'exits','handoff:'+step.handoff.id])))&&!step.travelHandoff?
   C.guideMapArrivalHint(run,r,step.handoff,exitPrior)||C.guideMapArrivalHint(run,r,step.handoff,C.guideMapStepKey(r,step))||
   C.guideMapNavigationHint(run,r,step.handoff,JSON.stringify([r.id,'exits','handoff:'+step.handoff.id])):null);
- const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion'||optionalKantoOrder)?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'"'+(handoffEntry?' data-guide-arrival="'+esc(handoffEntry.key)+'"':'')+'>Open '+esc(step.handoff.name)+'</button>':'';
+ const nextArea=step?.handoff&&(step===target||['completion','collector'].includes(run.rules.mode)||optionalKantoOrder)?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'"'+(handoffEntry?' data-guide-arrival="'+esc(handoffEntry.key)+'"':'')+'>Open '+esc(step.handoff.name)+'</button>':'';
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
  const choiceButtons=step?.choiceActions?.map(x=>'<button type="button" class="primary" aria-label="'+esc(x.label)+'" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,'items',x.key]))+'">'+esc(x.label.replace(' Fossil',''))+'</button>').join(' ')||'';
