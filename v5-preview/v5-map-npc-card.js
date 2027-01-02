@@ -442,9 +442,23 @@ function wikiGiftVariantDescriptor(ref,goal){
  const hits=s.members.map(([section,key,script,expected])=>({section,key,script,expected,id,kind:'items',area:s.area,region:s.region}));
  return {...hits[0],section:null,key:null,script:null,variantRef,variantMembers:hits,wikiGiftVariantOnly:true};
 }
+// The source groups these scene actors into one trainer record; preserve the
+// original room without choosing a moving or secondary actor as the target.
+function wikiReviewedTrainerSceneSpec(s){return {region:s.region,area:s.area,routeId:s.routeId,section:s.section,group:s.group,label:s.label,message:s.message,kind:'rooms',id:s.room,roomOnly:true,wikiReviewedTrainerSceneOnly:true};}
+function wikiReviewedTrainerSceneTarget(routeId,kind,id){return kind==='trainers'&&wikiReviewedTrainerScenes.find(s=>s.routeId===routeId&&s.trainer.id===id);}
+function wikiReviewedTrainerSceneDescriptor(ref,goal){
+ if(!goal)return null;
+ const s=wikiReviewedTrainerSceneTarget(ref.routeId,goal[1],goal[2]);
+ if(!s||ref.region!==s.region||ref.area!==s.area||ref.requestedArea!==undefined&&ref.requestedArea!==s.area||(ref.source?.revision||ref.source?.url)!==s.source)return null;
+ const t=s.trainer,rows=(ref.trainers||[]).filter(x=>x.id===t.id),r=rows[0];
+ if(rows.length!==1||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable||r.availabilityDisputed||r.repeat||!['name','floor','source','rematchListed','note'].every(k=>(r[k]??null)===t[k])||[...(ref.collectibles||[]),...(ref.gifts||[]),...(ref.rewards||[]),...(ref.npcs||[])].some(x=>x.id===t.id))return null;
+ const links=Object.entries(ref.mapInteractionLinks||{}).filter(([,l])=>l.trainerId===t.id);
+ if(links.length!==s.marks.length||!s.marks.every(m=>links.filter(([k,l])=>k===m.address&&l.kind==='interaction'&&l.script===m.script&&l.name===m.name&&l.source===m.source&&(s.region==='Unova'?m.identity===null&&!l.reviewedTrainerIdentity&&l.id===t.id&&(!l.giftIds||Array.isArray(l.giftIds)&&!l.giftIds.length):JSON.stringify(l.reviewedTrainerIdentity)===JSON.stringify(m.identity)&&reviewedTrainerIdentityMatch(ref.trainers,t.id,l.reviewedTrainerIdentity)&&Array.isArray(l.giftIds)&&!l.giftIds.length)&&!l.npcId&&!l.tradeId&&!l.shopName&&!l.trainerSignature&&!l.trainerPhaseId&&!l.sharedGuideTarget&&!l.trainerSequenceId).length===1))return null;
+ return wikiReviewedTrainerSceneSpec(s);
+}
 function wikiMapDescriptor(ref,raw,region,area){
  if(!wikiMapRecord(ref,raw,region,area))return null;
- const parsed=parseGuideObjective(raw),d=guideObjectiveDescriptor(ref,raw)||wikiOriginalTrainerDescriptor(ref,parsed)||wikiRewardRoomDescriptor(ref,parsed)||wikiNpcSceneRoomDescriptor(ref,parsed)||wikiUnovaScriptDescriptor(ref,parsed)||wikiGroupedGiftRoomDescriptor(ref,parsed)||wikiPairedNpcRoomDescriptor(ref,parsed)||wikiGiftVariantDescriptor(ref,parsed);
+ const parsed=parseGuideObjective(raw),d=guideObjectiveDescriptor(ref,raw)||wikiOriginalTrainerDescriptor(ref,parsed)||wikiRewardRoomDescriptor(ref,parsed)||wikiNpcSceneRoomDescriptor(ref,parsed)||wikiUnovaScriptDescriptor(ref,parsed)||wikiGroupedGiftRoomDescriptor(ref,parsed)||wikiPairedNpcRoomDescriptor(ref,parsed)||wikiGiftVariantDescriptor(ref,parsed)||wikiReviewedTrainerSceneDescriptor(ref,parsed);
  return d&&!(parsed[1]==='npcs'&&(d.sharedMembers||d.sharedGuideTarget))?d:null;
 }
 // Original named story scenes with moving/staged actors. Their recorded
@@ -455,7 +469,7 @@ function wikiMapDescriptor(ref,raw,region,area){
 const regionalGroupedTrainerRooms=Object.freeze({"kanto:mt-moon":{"region":"Kanto","area":"Mt. Moon","room":"rocket-moon-b2f-room","floor":"B2F","trainerIds":["npc:kanto:mt-moon:grunt-3","npc:kanto:mt-moon:grunt-4"],"roleKeys":["1_3:object3","1_3:object4"],"roleIds":["map-battle-role:bpre:1_3:object3","map-battle-role:bpre:1_3:object4"],"roleSource":"https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"},"johto:slowpoke-well":{"region":"Johto","area":"Slowpoke Well","room":"rocket-well-b1f-room","trainerSource":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945","trainerIds":["npc:johto:slowpoke-well:grunt-1","npc:johto:slowpoke-well:grunt-2","npc:johto:slowpoke-well:grunt-3"],"roleKeys":["177:o1","177:o2","177:o3"],"roleIds":["map-battle-role:ipke:177:o1","map-battle-role:ipke:177:o2","map-battle-role:ipke:177:o3"],"roleSource":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/"}});
 const emptyStoryRooms=Object.freeze([]),emptyStoryIndex=Object.freeze({});
 const storyReferenceData=typeof module==='object'&&module.exports?require('./v5-map-story-reference-data.js'):(root.V5MapStoryReferenceData||emptyStoryIndex);
-const {plasmaTrainerRooms=emptyStoryIndex,reviewedTrainerGroupScenes=emptyStoryRooms,reviewedRegionalCollectionRooms=emptyStoryRooms,additionalRegionalCollectionRooms=emptyStoryRooms,wikiTrainerGroupRooms=emptyStoryRooms,wikiRewardRooms=emptyStoryRooms,wikiNpcSceneRooms=emptyStoryRooms,wikiUnovaScriptTrainers=emptyStoryRooms,wikiGroupedGiftRooms=emptyStoryRooms,wikiPairedNpcRooms=emptyStoryRooms,wikiGiftVariantRefs=emptyStoryIndex,reviewedMmoTrainerAreas=emptyStoryRooms,additionalRegionalTrainerRooms=emptyStoryRooms,reviewedUnovaCollectibleAreas=emptyStoryRooms,additionalUnovaCollectibleAreas=emptyStoryRooms,pairedTrainerRooms=emptyStoryIndex,unovaCollectionRooms=emptyStoryRooms,unovaStoryLandmarks=emptyStoryIndex,reviewedFloorGroups=emptyStoryRooms}=storyReferenceData;
+const {plasmaTrainerRooms=emptyStoryIndex,reviewedTrainerGroupScenes=emptyStoryRooms,reviewedRegionalCollectionRooms=emptyStoryRooms,additionalRegionalCollectionRooms=emptyStoryRooms,wikiTrainerGroupRooms=emptyStoryRooms,wikiRewardRooms=emptyStoryRooms,wikiNpcSceneRooms=emptyStoryRooms,wikiUnovaScriptTrainers=emptyStoryRooms,wikiGroupedGiftRooms=emptyStoryRooms,wikiPairedNpcRooms=emptyStoryRooms,wikiGiftVariantRefs=emptyStoryIndex,wikiReviewedTrainerScenes=emptyStoryRooms,reviewedMmoTrainerAreas=emptyStoryRooms,additionalRegionalTrainerRooms=emptyStoryRooms,reviewedUnovaCollectibleAreas=emptyStoryRooms,additionalUnovaCollectibleAreas=emptyStoryRooms,pairedTrainerRooms=emptyStoryIndex,unovaCollectionRooms=emptyStoryRooms,unovaStoryLandmarks=emptyStoryIndex,reviewedFloorGroups=emptyStoryRooms}=storyReferenceData;
 // Held rewards are obtained with the traded/loaned Pokémon, not from
 // a separate pickup. Keep the exact recorded item and trade identities.
 const heldRewardRooms=Object.freeze({
@@ -738,6 +752,7 @@ function guideRoomReference(ref,goal){
 }
 function guideRoomMatch(d){
  if(d?.kind!=='rooms')return null;
+ if(d.wikiReviewedTrainerSceneOnly===true){const s=wikiReviewedTrainerScenes.find(x=>x.routeId===d.routeId&&x.room===d.id),r=s&&wikiReviewedTrainerSceneSpec(s);return r&&Object.keys(r).length===Object.keys(d).length&&Object.keys(r).every(k=>r[k]===d[k])?r:null;}
  if(d.wikiPairedNpcOnly===true){const s=wikiPairedNpcRooms.find(x=>x.routeId===d.routeId&&x.room===d.id),r=s&&wikiPairedNpcRoomSpec(s);return r&&Object.keys(r).length===Object.keys(d).length&&Object.keys(r).every(k=>r[k]===d[k])?r:null;}
  if(d.wikiGroupedGiftOnly===true){const s=wikiGroupedGiftRooms.find(x=>x.routeId===d.routeId&&x.room===d.id),r=s&&wikiGroupedGiftRoomSpec(s);return r&&Object.keys(r).length===Object.keys(d).length&&Object.keys(r).every(k=>r[k]===d[k])?r:null;}
  if(d.wikiNpcSceneOnly===true){const s=wikiNpcSceneRooms.find(x=>x.routeId===d.routeId&&x.room===d.id),r=s&&wikiNpcSceneRoomSpec(s);return r&&Object.keys(r).length===Object.keys(d).length&&Object.keys(r).every(k=>r[k]===d[k])?r:null;}
@@ -755,12 +770,12 @@ function unovaGuideRoomIndex(d,views,version){
  if(version!=='v122'||r?.region!=='Unova'||!r.roomOnly||!Array.isArray(views))return null;
  // Exact original view shape for source-listed trainer area/floor references.
  // This is map selection only; never create a destination pin or route.
- const area=reviewedMmoTrainerAreas.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||allUnovaCollectibleAreas.find(s=>s.routeId===r.routeId&&s.room===r.id)||reviewedUnovaSummaryRooms.find(s=>s.routeId===r.routeId&&s.room===r.id);
+ const area=reviewedMmoTrainerAreas.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||allUnovaCollectibleAreas.find(s=>s.routeId===r.routeId&&s.room===r.id)||reviewedUnovaSummaryRooms.find(s=>s.routeId===r.routeId&&s.room===r.id)||wikiReviewedTrainerScenes.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view);
  if(area){
   const spec=area.view||reviewedMmoTrainerAreas.find(s=>s.room===area.viewRoom&&s.routeId===area.routeId)?.view;if(!spec||r.section!==String(spec.zone))return null;
-  const matches=views.flatMap((v,i)=>v?.zone===spec.zone&&(v.matrix===spec.matrix||spec.matrix===null&&v.matrix==null)?[{v,i}]:[]);
+  const matches=views.flatMap((v,i)=>v?.zone===spec.zone&&(spec.zoneOnly===true||v.matrix===spec.matrix||spec.matrix===null&&v.matrix==null)?[{v,i}]:[]);
   if(matches.length!==1)return null;const {v,i}=matches[0];
-  if(v.kind!=='native'||v.label!==area.label||v.w!==spec.w||v.h!==spec.h||!Array.isArray(v.cells)||v.cells.length!==spec.cells.length)return null;
+  if(v.kind!=='native'||spec.zoneOnly!==true&&v.label!==area.label||v.w!==spec.w||v.h!==spec.h||!Array.isArray(v.cells)||v.cells.length!==spec.cells.length)return null;
   const cells=v.cells.map(c=>({x:c.x,y:c.y,size:c.size})).sort((a,b)=>a.x-b.x||a.y-b.y);
   if(!cells.every((c,j)=>c.x===spec.cells[j].x&&c.y===spec.cells[j].y&&c.size===spec.cells[j].size))return null;
   if(![...spec.anchors,...(area.anchors||[])].every(a=>{const hits=(v.markers||[]).filter(m=>m.key===a.key);return hits.length===1&&Object.keys(a).every(k=>k==='destination'?hits[0].destination?.name===a.destination.name&&hits[0].destination?.zone===a.destination.zone:hits[0][k]===a[k]);}))return null;
@@ -1366,7 +1381,7 @@ function guideObjectiveDescriptor(ref,raw){
  if(!goal||goal[0]!==ref?.routeId)return null;
  const [,kind,id]=goal,unova=ref.region==='Unova';
  // Do not degrade a known multi-appearance scene into one marker when a link is missing.
- if(wikiGroupedGiftTarget(ref.routeId,kind,id)||wikiPairedNpcTarget(ref.routeId,kind,id)||kind==='items'&&Object.hasOwn(wikiGiftVariantRefs,ref.routeId+'|'+id))return null;
+ if(wikiGroupedGiftTarget(ref.routeId,kind,id)||wikiPairedNpcTarget(ref.routeId,kind,id)||kind==='items'&&Object.hasOwn(wikiGiftVariantRefs,ref.routeId+'|'+id)||wikiReviewedTrainerSceneTarget(ref.routeId,kind,id))return null;
  const finale=johtoFinaleRooms.find(r=>r.routeId===ref.routeId&&(kind==='trainers'&&r.trainerId===id||kind==='rooms'&&r.roomId===id));
  if(finale){
   const hits=(ref.trainers||[]).filter(t=>t?.id===finale.trainerId),t=hits[0];
