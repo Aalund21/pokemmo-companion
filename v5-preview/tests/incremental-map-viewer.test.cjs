@@ -216,6 +216,16 @@ test('reference walk requires a known original complete grid, unique adjacent ap
  assert.equal(guideReferenceWalk({...section,complete_terrain:false},1,first,last),null);
  assert.equal(guideReferenceWalk({...section,walkGrid:'bad'},1,first,last),null);
  assert.equal(guideReferenceWalk({...section,markers:[first,last,{type:'object',x:2,z:1}]},1,first,last),null);
+ // A complete walk grid does not establish actor/aperture occupancy when
+ // the marker inventory is absent, corrupt, or missing a blocking coordinate.
+ for(const markers of [undefined,null,{},[first,last,null],[first,last,{type:'actor',x:'2',z:1}],
+  [first,last,{type:'warp',x:4,z:0,footprint:[0,2]}],[first,last,{type:'warp',x:4,z:0,footprint:null}],
+  [first,last,{type:'warp',x:4,z:0,footprint:[3]}],[first,last,{type:'warp',x:4,z:0,footprint:[1,33]}]])
+  assert.equal(guideReferenceWalk({...section,markers},1,first,last),null);
+ // An ordinary one-tile warp or valid marker outside the section bounds
+ // does not invalidate an otherwise exact, clear original corridor.
+ assert.deepEqual(guideReferenceWalk({...section,markers:[first,last,{type:'warp',x:4,z:0},{type:'actor',x:100,z:100}]},1,first,last),[[1.5,1.5],[2.5,1.5],[3.5,1.5]]);
+
  assert.equal(guideReferenceWalk({...section,walkGrid:Buffer.from(bytes.map((b,i)=>i===7?2:b)).toString('base64')},1,first,last),null);
  assert.equal(guideReferenceWalk({...section,walkGrid:Buffer.from(bytes.map((b,i)=>i===0?1:b)).toString('base64')},1,first,last),null);
  const multi={...section,walkGrid:Buffer.from(bytes.map((b,i)=>i===0?1:b)).toString('base64')};

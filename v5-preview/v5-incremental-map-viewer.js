@@ -1058,7 +1058,7 @@
   return referenceWalkBetween(section,unit,first,last,portalEndpoints,true);
  }
  function referenceWalkBetween(section,unit,first,last,portalEndpoints,pickupEndpoints,terminalTile=false,initialTile=false){
-  if(!section?.complete_terrain||![1,32].includes(unit)||!first||!last||first.key===last.key||!Array.isArray(section.bounds)||section.bounds.length!==4||section.bounds.some(n=>!Number.isSafeInteger(n))||typeof section.walkGrid!=='string'||section.walkGrid.length>350000||(section.walkGridUnit||1)!==unit)return null;
+  if(!section?.complete_terrain||![1,32].includes(unit)||!first||!last||first.key===last.key||!Array.isArray(section.bounds)||section.bounds.length!==4||section.bounds.some(n=>!Number.isSafeInteger(n))||!Array.isArray(section.markers)||typeof section.walkGrid!=='string'||section.walkGrid.length>350000||(section.walkGridUnit||1)!==unit)return null;
   const [x,z,x1,z1]=section.bounds,w=(x1-x)*unit,h=(z1-z)*unit;
   if(w<=0||h<=0||w*h>262144)return null;
   let grid;try{grid=Uint8Array.from(atob(section.walkGrid),c=>c.charCodeAt(0))}catch{return null}
@@ -1066,12 +1066,16 @@
   const pos=m=>Number.isSafeInteger(m?.x)&&Number.isSafeInteger(m?.z)?[m.x-x*unit,m.z-z*unit]:null;
   const inside=p=>p&&p[0]>=0&&p[1]>=0&&p[0]<w&&p[1]<h,idx=p=>p[1]*w+p[0];
   const a=pos(first),b=pos(last);if(!inside(a)||!inside(b)||idx(a)===idx(b))return null;
-  for(const m of section.markers||[]){
+  for(const m of section.markers){
+   // Missing or malformed blocking-marker data cannot establish clear tiles.
+   if(!m||typeof m!=='object'||Array.isArray(m)||typeof m.type!=='string')return null;
    if(!['object','actor','background','interactable','warp'].includes(m.type))continue;
-   const p=pos(m);if(!inside(p))continue;
+   const p=pos(m);if(!p)return null;
+   if(!inside(p))continue;
    // Block all known actors, interactions and warp footprints, regardless
    // of current visibility or story state (conservative original reference).
-   const f=m.type==='warp'&&Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint.every(n=>Number.isSafeInteger(n)&&n>0&&n<=32)?m.footprint:[1,1];
+   const f=m.type==='warp'&&m.footprint!==undefined?m.footprint:[1,1];
+   if(!Array.isArray(f)||f.length!==2||!f.every(n=>Number.isSafeInteger(n)&&n>0&&n<=32))return null;
    for(let dz=0;dz<f[1];dz++)for(let dx=0;dx<f[0];dx++){const q=[p[0]+dx,p[1]+dz];if(inside(q))grid[idx(q)]=0}
   }
   if(!initialTile)grid[idx(a)]=0;if(!terminalTile)grid[idx(b)]=0;

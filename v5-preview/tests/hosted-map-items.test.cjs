@@ -1289,6 +1289,20 @@ test('Unova mesh references require exact adjacent edges and source-linked nativ
  const expected=[{from:'a',to:'b',points:[[1.5,1.5],[2.5,1.5],[2.5,2.5],[3.5,2.5]]}];
  assert.deepEqual(referenceWalks(d,v),expected);
  assert.deepEqual(referenceWalks(d,{...v,markers:[a,b,{type:'actor',key:'blocking',x:2.5/32,y:1.5/32}]}),[]);
+ // Unknown occupied tiles must not be dropped by mesh production and then
+ // treated as clear by the Guide. Neither layer may fabricate this corridor.
+ const R=require('../v5-guide-arrival-references.js');
+ for(const marker of [null,{type:'actor',key:'invalid',x:'unknown',y:1.5/32},
+  {type:'actor',key:'invalid',x:2/32,y:1.5/32},
+  {type:'warp',key:'invalid',x:4.5/32,y:1.5/32,footprint:null},
+  {type:'warp',key:'invalid',x:4.5/32,y:1.5/32,footprint:[0,2]},
+  {type:'warp',key:'invalid',x:4.5/32,y:1.5/32,footprint:[1,33]}]){
+  const stale={...v,markers:[a,b,marker],referenceWalks:expected};
+  assert.deepEqual(referenceWalks(d,stale),[]);
+  assert.equal(R.meshSegment(stale,a,b),null);
+ }
+ assert.deepEqual(R.meshSegment({...v,referenceWalks:expected},a,b)?.points,'1.5,1.5 2.5,1.5 2.5,2.5 3.5,2.5');
+
  assert.deepEqual(referenceWalks(d,{...v,markers:[{...a,referenceCandidate:false},b]}),[]);
  assert.deepEqual(referenceWalks(d,{...v,markers:[a,{...b,x:.5/32,y:1.5/32}]}),[]);
  assert.deepEqual(referenceWalks(d,{...v,kind:'diagnostic'}),[]);
