@@ -456,7 +456,7 @@ test('ten preexisting Unova script identities are Wiki-only and require one actu
   assert.equal(Q.wikiMapDescriptor({...ref,scriptLinks:{...ref.scriptLinks,'9999':s.id}},key,'Unova',s.area),null);
   const stale={...ref,trainers:ref.trainers.map(t=>t.id===s.id?{...t,name:'Wrong name'}:t)};assert.equal(Q.wikiMapDescriptor(stale,key,'Unova',s.area),null);
  }
- const route=index('Route 9','Unova');assert.equal(Q.wikiMapDescriptor(route,JSON.stringify([route.routeId,'trainers','npc:unova:route-9:hooligans-jim-cas']),'Unova','Route 9'),null);
+ const route=index('Route 9','Unova'),pair=Q.wikiMapDescriptor(route,JSON.stringify([route.routeId,'trainers','npc:unova:route-9:hooligans-jim-cas']),'Unova','Route 9');assert.equal(pair.wikiSourceTrainerRoomOnly,true);assert.equal(pair.seasonal,true);assert.equal(Q.guideObjectiveMarker(pair,348,[{type:'actor',script:1,key:'348:actor:1'}]),null);
 });
 
 test('derived NPC clues can directly open the same canonical reward map, never a new NPC marker',()=>{
@@ -951,4 +951,27 @@ test('Marvelous Bridge eastern gate exact complete original view and reciprocal 
  const D=require('../v5-map-wiki-reference-data.js'),s=D.wikiSourceTrainerRooms.find(x=>x.section==='380'),parts=JSON.parse(fs.readFileSync(process.env.UNOVA_MARVELOUS_EAST_GATE_METADATA,'utf8')),zone=n=>parts.find(x=>x.section===n),gate=zone(380),bridge=zone(263),winter=zone(303);
  assert.equal(gate.partial,false);assert.deepEqual(gate.cells,s.view.cells);assert.ok(bridge.links[1][0]>bridge.links[0][0]);assert.equal(bridge.links[0][4],384);assert.equal(bridge.links[1][4],380);assert.ok(!winter.links.some(x=>x[4]===380));
  for(const a of s.view.anchors){const link=gate.links[Number(a.key.split(':')[1])],target=zone(link[4]),back=target.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],a.destination.zone);assert.equal(back[4],380);assert.deepEqual(back.slice(5,7),link.slice(0,2));assert.ok(link[5]>=back[0]&&link[5]<back[0]+back[2]&&link[6]>=back[1]&&link[6]<back[1]+back[3]);}
+});
+
+test('seasonal Tubeline and Route 9 trainer contexts select only the exact reviewed layout and no actor',()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),specs=D.wikiSourceTrainerRooms.filter(s=>s.seasonalViews);assert.equal(specs.length,2);assert.equal(specs.reduce((n,s)=>n+s.trainers.length,0),3);
+ const v=s=>({...s,kind:'native',label:'Original reference layout',markers:s.anchors});
+ for(const s of specs){
+  const ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),standard=v(s.view),winter=v(s.seasonalViews.winter);
+  assert.equal(d.roomOnly,true);assert.equal(d.seasonal,true);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);
+  for(const season of ['Spring','Summer','Autumn'])assert.equal(Q.wikiSeasonalRoomIndex(d,[winter,standard],'v122',season),1);
+  assert.equal(Q.wikiSeasonalRoomIndex(d,[winter,standard],'v122','Winter'),0);assert.equal(Q.unovaGuideRoomIndex(d,[winter,standard],'v122'),null);
+  assert.equal(Q.wikiSeasonalRoomIndex(d,[standard],'v122','Winter'),null);assert.equal(Q.wikiSeasonalRoomIndex(d,[winter],'v122','Spring'),null);
+  assert.equal(Q.wikiSeasonalRoomIndex(d,[winter,winter,standard],'v122','Winter'),null);assert.equal(Q.wikiSeasonalRoomIndex(d,[standard,{...winter,markers:[]}],'v122','Winter'),null);
+  assert.equal(Q.wikiSeasonalRoomIndex(d,[standard,{...winter,cells:winter.cells.slice(1)}],'v122','Winter'),null);
+  assert.equal(Q.wikiSeasonalRoomIndex(d,[standard,winter],'v122','Unknown'),null);assert.equal(Q.wikiSeasonalRoomIndex({...d,seasonal:false},[standard,winter],'v122','Winter'),null);
+  assert.equal(Q.guideObjectiveMarker(d,standard.zone,standard.markers),null);assert.equal(Q.guideObjectiveMarker(d,winter.zone,winter.markers),null);
+ }
+});
+test('Tubeline and Route 9 both original seasonal views have exact approved cell shapes and reciprocal destination anchors',{skip:!process.env.UNOVA_LATE_ROAD_SEASON_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),parts=JSON.parse(fs.readFileSync(process.env.UNOVA_LATE_ROAD_SEASON_METADATA,'utf8')),zone=n=>parts.find(x=>x.section===n);
+ for(const s of D.wikiSourceTrainerRooms.filter(s=>s.seasonalViews))for(const v of [s.view,s.seasonalViews.winter]){
+  const o=zone(v.zone);assert.equal(o.partial,false);assert.deepEqual(o.cells,v.cells);
+  for(const a of v.anchors){const link=o.links[Number(a.key.split(':')[1])],dest=zone(link[4]),back=dest.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],a.destination.zone);assert.equal(back[4],v.zone);assert.ok(back[5]>=link[0]&&back[5]<link[0]+link[2]&&back[6]>=link[1]&&back[6]<link[1]+link[3]);assert.ok(link[5]>=back[0]&&link[5]<back[0]+back[2]&&link[6]>=back[1]&&link[6]<back[1]+back[3]);}
+ }
 });

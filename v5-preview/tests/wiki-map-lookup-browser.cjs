@@ -141,6 +141,11 @@ for(const s of [...sourceItemRooms.filter(s=>s.contextOnly),...sourceTrainerRoom
 const crossGate=unova.areas.find(a=>a.name==='Bridge Gate'),eastGate=crossGate.views.find(v=>v.zone===380);
 crossGate.views.unshift({...eastGate,zone:384,label:'Section 384',markers:[]});
 unova.areas.push({name:'Marvelous Bridge',views:[{...eastGate,zone:263,label:'Outdoor map',markers:[]} ]});
+// Both original reviewed seasonal layouts, independent of any actual trainer placement.
+for(const s of sourceTrainerRooms.filter(x=>x.seasonalViews)){
+ const area=unova.areas.find(a=>a.name===s.area),v=s.seasonalViews.winter;area.views.push({...v,label:'Reviewed winter '+v.zone,kind:'native',cells:v.cells.map((c,i)=>({...c,id:i})),markers:v.anchors.map(m=>({...m,x:.2,y:.3}))});
+ const standard=area.views.find(x=>x.zone===s.view.zone);standard.label='Reviewed standard '+s.view.zone;
+}
 const mallWorkerRecord=L.records.find(x=>x.key==='350:actor:7'),mallWorker={key:mallWorkerRecord.key,type:'actor',script:mallWorkerRecord.script,x:.2,y:.3,sprite:mallWorkerRecord.sprite,sw:16,sh:16,...L.markerAnnotation(mallWorkerRecord.area,mallWorkerRecord.key,mallWorkerRecord.type,{kind:mallWorkerRecord.type,script:mallWorkerRecord.script,sprite:mallWorkerRecord.sprite,anchor:mallWorkerRecord.anchor})};
 const mallTrainerActors=[3098,3108,3097,3107].map((script,i)=>({key:'350:actor:'+(20+i),type:'actor',script,x:.25+i*.1,y:.5,sprite:7,sw:16,sh:16}));
 unova.areas.push({name:'Shopping Mall',views:[{zone:350,kind:'native',label:'Mall',w:1,h:1,cells:[{x:0,y:0,size:1,id:0}],markers:[mallWorker,...mallTrainerActors]}]});
@@ -150,14 +155,16 @@ sections.CPUE['51']=room([0,0,1,1],[marker('CPUE','51','o2')]);
 const scriptTrainerFixtures=require('../v5-map-story-reference-data.js').wikiUnovaScriptTrainers.filter(s=>['Lass Kara','Biker Phillip','Parasol Lady Mariah'].includes(s.name));
 for(const [i,s] of scriptTrainerFixtures.entries()){
  const zone=900+i,m={key:zone+':actor:0',type:'actor',script:s.script,x:.5,y:.5,sprite:7,sw:16,sh:16};
- unova.areas.push({name:s.area,views:[{label:'Section '+zone,kind:'native',zone,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[m]}]});
+ const row={label:'Section '+zone,kind:'native',zone,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[m]},existing=unova.areas.find(a=>a.name===s.area);if(existing)existing.views.push(row);else unova.areas.push({name:s.area,views:[row]});
 }
 const theaterView={kind:'native',matrix:null,zone:77,label:'Section 77',w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[{key:'77:0',type:'warp',conditional:false,arrivalKey:'62:6',x:.42,y:.64,footprint:[3,1],destination:{name:'Nimbasa City',zone:62,matrix:'0'}}]};
 const gateView={kind:'native',matrix:null,zone:51,label:'Section 51',w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[{key:'51:0',type:'warp',conditional:false,arrivalKey:'32:0',x:.5,y:.1,destination:{name:'Castelia City',zone:32}},{key:'51:1',type:'warp',conditional:false,arrivalKey:'326:1',x:.5,y:.9,destination:{name:'Route 4',zone:326}}]};
 unova.areas.push({name:'Musical Theater',views:[theaterView]},{name:'Castelia Gate',views:[gateView]});
 async function check(browser,origin,password,width){
- const context=await browser.newContext({viewport:{width,height:844},httpCredentials:{username:'beta',password}}),page=await context.newPage(),errors=[];let unavailable=false,wrong=false,duplicate=false,duplicateUnova=false,duplicateUnovaScript=false,referenceUnavailable=false,wrongCrossGate=false;
+ const context=await browser.newContext({viewport:{width,height:844},httpCredentials:{username:'beta',password}}),page=await context.newPage(),errors=[];let unavailable=false,wrong=false,duplicate=false,duplicateUnova=false,duplicateUnovaScript=false,referenceUnavailable=false,wrongCrossGate=false,missingWinter=false;
  page.on('pageerror',e=>errors.push(e.stack));
+ // Advance test time normally, offset only the original-map lookup date used by the season estimate.
+ await context.addInitScript(()=>{try{const season=sessionStorage.getItem('wiki-fixture-season');if(!season||new URLSearchParams(location.search).get('locate')!=='1')return;const actual=Date.now.bind(Date),offset=Date.UTC(season==='winter'?2026:2027,season==='winter'?11:0,2,12)-actual();Date.now=()=>actual()+offset;}catch{}});
  await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();
   if(u.pathname==='/api/map-npc-references')return unavailable||referenceUnavailable?r.fulfill({status:503,body:'fixture unavailable'}):r.fulfill({json:refs(u.searchParams.get('area'),u.searchParams.get('region'))});
   if(u.pathname==='/api/unova-map/v122/npc-references')return r.fulfill({json:refs(u.searchParams.get('area'),'Unova')});
@@ -169,7 +176,7 @@ async function check(browser,origin,password,width){
    let s=sections[m[1]][m[2]];if(duplicate&&m[1]==='CPUE'&&m[2]==='258')s={...s,markers:[...s.markers,hiker]};
    return r.fulfill({json:{schema:1,region:m[1],release,sectionId:m[2],payload:{region:m[1],sectionId:m[2],section:s,images:{terrain:image},sprites:{}}}});
   }
-  if(/\/api\/unova-map\/(?:current|v122)\/catalog$/.test(u.pathname))return r.fulfill({json:duplicateUnova?{...unova,areas:[{...unova.areas[0],views:[...unova.areas[0].views,{...unova.areas[0].views[1],label:'Alternate player house'}]}]}:duplicateUnovaScript?{...unova,areas:unova.areas.map(a=>a.name===scriptTrainerFixtures[0].area?{...a,views:[...a.views,{...a.views[0],zone:999,label:'Synthetic duplicate script',markers:a.views[0].markers.map(m=>({...m,key:'999:actor:0'}))}]}:a)}:wrongCrossGate?{...unova,areas:unova.areas.map(a=>a.name==='Bridge Gate'?{...a,views:a.views.filter(v=>v.zone!==380)}:a)}:unova});
+  if(/\/api\/unova-map\/(?:current|v122)\/catalog$/.test(u.pathname))return r.fulfill({json:duplicateUnova?{...unova,areas:[{...unova.areas[0],views:[...unova.areas[0].views,{...unova.areas[0].views[1],label:'Alternate player house'}]}]}:duplicateUnovaScript?{...unova,areas:unova.areas.map(a=>a.name===scriptTrainerFixtures[0].area?{...a,views:[...a.views,{...a.views[0],zone:999,label:'Synthetic duplicate script',markers:a.views[0].markers.map(m=>({...m,key:'999:actor:0'}))}]}:a)}:wrongCrossGate?{...unova,areas:unova.areas.map(a=>a.name==='Bridge Gate'?{...a,views:a.views.filter(v=>v.zone!==380)}:a)}:missingWinter?{...unova,areas:unova.areas.map(a=>({...a,views:a.views.filter(v=>![302,308].includes(v.zone))}))}:unova});
   if(/\/api\/unova-map\/(?:current|v122)\/image\//.test(u.pathname))return r.fulfill({contentType:'image/png',body:Buffer.from(image.split(',')[1],'base64')});
   if(u.pathname==='/api/unova-map/current/release')return r.fulfill({json:{release}});
   if(u.pathname.startsWith('/api/')&&unavailable)return r.fulfill({status:503,body:'fixture unavailable'});
@@ -301,8 +308,17 @@ async function check(browser,origin,password,width){
    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);if(s.item?.id==='red-under'||s.item?.id==='green-shard-1'){await page.getByRole('heading',{name:new RegExp(s.area+' · Underwater')}).waitFor();}await fit();console.log(width,t.name,s.area,'source-listed building or exterior context, no actor or pickup pin');
   }
   for(const s of sourceTrainerRooms)for(const t of s.trainers){
+   if(s.seasonalViews)await page.evaluate(()=>sessionStorage.setItem('wiki-fixture-season','standard'));
    const href=await wiki(s.routeId,s.region+' '+s.area,'trainers',t.name,t.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,t.name,s.area,'source-only trainer room or area');
+   if(s.seasonalViews){
+    const selected=page.locator('select[aria-label="Map section"]').locator('option:checked');
+    assert.equal(await selected.textContent(),'Reviewed standard '+s.view.zone);
+    try{await page.evaluate(()=>sessionStorage.setItem('wiki-fixture-season','winter'));await page.goto(href);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.equal(await selected.textContent(),'Reviewed winter '+s.seasonalViews.winter.zone);await fit();assert.equal(await pin.count(),0);
+     missingWinter=true;await page.goto(href);await page.getByRole('heading',{name:s.area,exact:true}).waitFor();assert.equal(await page.locator('[data-wiki-location-room]').count(),0);assert.equal(await pin.count(),0);await fit();
+    }finally{missingWinter=false;await page.evaluate(()=>sessionStorage.removeItem('wiki-fixture-season'))}
+    console.log(width,s.area,'reviewed seasonal layout selection; missing winter does not invent a target');
+   }
    if(s.mapArea){await page.getByRole('heading',{name:s.mapArea,exact:true}).waitFor();assert.equal(await page.locator('select[aria-label="Map section"]').locator('option:checked').textContent(),'Section 380');
     wrongCrossGate=true;try{await page.goto(href);await page.getByRole('heading',{name:s.area,exact:true}).waitFor();assert.equal(await page.locator('[data-wiki-location-room]').count(),0);assert.equal(await pin.count(),0);await fit();}finally{wrongCrossGate=false}
     console.log(width,'Marvelous Bridge canonical trainer opens exact east gate; missing gate cannot select west or a fake pin');

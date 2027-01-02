@@ -2865,6 +2865,11 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(!guideLayer)return;
   guideLayer.replaceChildren();guideLayer.removeAttribute('data-guide-bridge-preview');guideLayer.removeAttribute('data-guide-castelia-preview');guideLayer.removeAttribute('data-guide-room-reference');guideLayer.removeAttribute('data-wiki-location-room');guideLayer.removeAttribute('data-guide-previous-room');guideLayer.removeAttribute('data-guide-driftveil-gym-lift');guideLayer.removeAttribute('data-guide-skyla-town-return');guideLayer.removeAttribute('data-guide-twist-seasonal');guideLayer.removeAttribute('data-guide-icirrus-winter-reference');guideLayer.removeAttribute('data-guide-dragonspiral-room-select');guideLayer.removeAttribute('data-guide-dragonspiral-descent-select');guideLayer.removeAttribute('data-guide-late-road-winter');guideLayer.removeAttribute('data-guide-late-road-preview');guideLayer.removeAttribute('data-guide-unova-victory-exterior');guideLayer.removeAttribute('data-guide-unova-league-lobby');
   if(failures)return;
+  if(locationLookup&&guideTargets?.lookupOnly&&guideTargets.goal?.seasonal===true){
+   const i=area?.name===guideFrom?window.V5MapNpcCard?.wikiSeasonalRoomIndex?.(guideTargets.goal,area.views,catalog.version,stage.season()):null;
+   if(Number.isInteger(i)&&area.views[i]===v){guideLayer.dataset.guideRoomReference='';guideLayer.dataset.wikiLocationRoom='';return guideTargets.goal.message;}
+   return 'Exact original layout for the estimated season is unavailable on this map; use the source directions.';
+  }
   if(locationLookup&&guideTargets?.lookupOnly&&guideTargets.goal?.mapArea){
    const room=window.V5MapNpcCard?.wikiCrossAreaRoom?.(guideTargets.goal,catalog.areas,catalog.version,guideFrom);
    if(room?.area===area&&room.area.views[room.index]===v){guideLayer.dataset.guideRoomReference='';guideLayer.dataset.wikiLocationRoom='';return guideTargets.goal.message;}
@@ -3541,7 +3546,9 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   // catalog retains the short name. Only open its unique exact area.
   if(!hits.length&&!locationLookup&&!guideEmbed&&restore.entry==='Shopping Mall Nine')hits=catalog.areas.filter(a=>a.name==='Shopping Mall');
   const crossWiki=locationLookup&&guideTargets?.lookupOnly?window.V5MapNpcCard?.wikiCrossAreaRoom?.(guideTargets.goal,catalog.areas,catalog.version,restore.entry):null;
+  const seasonalWiki=locationLookup&&guideTargets?.lookupOnly&&guideTargets.goal?.seasonal===true&&hits.length===1?window.V5MapNpcCard?.wikiSeasonalRoomIndex?.(guideTargets.goal,hits[0].views,catalog.version,stage.season()):null;
   if(crossWiki)choose(crossWiki.area,null,null,crossWiki.index);
+  else if(Number.isInteger(seasonalWiki))choose(hits[0],null,null,seasonalWiki);
   else if(hits.length===1){const northJourney=casteliaNorthJourney(),cityGate=skyarrowCityGate(),approach=doorwayApproach(hits[0]);if(northJourney&&northJourney.gate.area===hits[0])choose(northJourney.gym.area,null,null,northJourney.gym.i);else if(cityGate&&cityGate.city.area===hits[0])choose(cityGate.gate.area,null,null,cityGate.gate.i);else if(approach)choose(approach.from.area,null,null,approach.from.i);else choose(hits[0],null,null,guideEntryIndex(hits[0]));}
   else{stage.openRegion();search.value=restore.entry;names();find.click();status.textContent='Choose a matching Unova area or change your search.'}
  }else if(restore){

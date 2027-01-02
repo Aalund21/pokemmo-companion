@@ -335,7 +335,7 @@ function wikiMapRecord(ref,raw,region,area){
 // battle stage, roster and progress are unresolved. Never use this for Guide.
 // Shared shape for an independently validated original-room reference. The
 // flag selects its evidence registry, not an active actor or Guide objective.
-function wikiRoomSpec(s,flag){return {region:s.region,area:s.area,routeId:s.routeId,section:s.section,group:s.group,label:s.label,message:s.message,kind:'rooms',id:s.room,roomOnly:true,...(s.mapArea?{mapArea:s.mapArea}:{}),[flag]:true};}
+function wikiRoomSpec(s,flag){return {region:s.region,area:s.area,routeId:s.routeId,section:s.section,group:s.group,label:s.label,message:s.message,kind:'rooms',id:s.room,roomOnly:true,...(s.mapArea?{mapArea:s.mapArea}:{}),...(s.seasonalViews?{seasonal:true}:{}),[flag]:true};}
 function exactRoomDescriptor(expected,actual){
  return expected&&Object.keys(expected).length===Object.keys(actual).length&&Object.keys(expected).every(k=>Object.hasOwn(actual,k)&&actual[k]===expected[k])?expected:null;
 }
@@ -690,22 +690,34 @@ function wikiCrossAreaRoom(d,areas,version,canonical){
  const index=unovaGuideRoomIndex(r,matches[0].views,version);
  return Number.isInteger(index)?{area:matches[0],index}:null;
 }
+// Exact reviewed map selection; this does not locate an actor or make a walk.
+function exactUnovaReferenceViewIndex(spec,views,label,anchors=[]){
+  const matches=views.flatMap((v,i)=>v?.zone===spec.zone&&(spec.zoneOnly===true||v.matrix===spec.matrix||spec.matrix===null&&v.matrix==null)?[{v,i}]:[]);
+  if(matches.length!==1)return null;const {v,i}=matches[0];
+  if(v.kind!=='native'||spec.zoneOnly!==true&&spec.labelIndependent!==true&&v.label!==label||v.w!==spec.w||v.h!==spec.h||!Array.isArray(v.cells)||v.cells.length!==spec.cells.length)return null;
+  const cells=v.cells.map(c=>({x:c.x,y:c.y,size:c.size})).sort((a,b)=>a.x-b.x||a.y-b.y);
+  if(!cells.every((c,j)=>c.x===spec.cells[j].x&&c.y===spec.cells[j].y&&c.size===spec.cells[j].size))return null;
+  if(![...spec.anchors,...(anchors||[])].every(a=>{const hits=(v.markers||[]).filter(m=>m.key===a.key);return hits.length===1&&Object.keys(a).every(k=>k==='destination'?hits[0].destination?.name===a.destination.name&&hits[0].destination?.zone===a.destination.zone:hits[0][k]===a[k]);}))return null;
+  if(spec.requiredPortal){const p=spec.requiredPortal,hits=(v.markers||[]).filter(m=>m.type==='warp'&&m.x===p.x&&m.y===p.y&&m.destination?.name===p.name&&m.destination?.zone===p.zone);if(hits.length!==1)return null;}
+  return i;
+}
+function wikiSeasonalRoomIndex(d,views,version,season){
+ const r=guideRoomMatch(d);
+ if(version!=='v122'||!r?.wikiSourceTrainerRoomOnly||r.region!=='Unova'||r.seasonal!==true||!['Spring','Summer','Autumn','Winter'].includes(season)||!Array.isArray(views))return null;
+ const hits=wikiSourceTrainerRooms.filter(s=>s.routeId===r.routeId&&s.room===r.id&&s.seasonalViews),s=hits[0];
+ if(hits.length!==1||String(s.view.zone)!==r.section)return null;
+ const spec=season==='Winter'?s.seasonalViews.winter:s.view;
+ return spec?exactUnovaReferenceViewIndex(spec,views,s.label):null;
+}
 function unovaGuideRoomIndex(d,views,version){
  const r=guideRoomMatch(d);
- if(version!=='v122'||r?.region!=='Unova'||!r.roomOnly||!Array.isArray(views))return null;
+ if(version!=='v122'||r?.region!=='Unova'||!r.roomOnly||r.seasonal===true||!Array.isArray(views))return null;
  // Exact original view shape for source-listed trainer area/floor references.
  // This is map selection only; never create a destination pin or route.
  const area=reviewedMmoTrainerAreas.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||allUnovaCollectibleAreas.find(s=>s.routeId===r.routeId&&s.room===r.id)||reviewedUnovaSummaryRooms.find(s=>s.routeId===r.routeId&&s.room===r.id)||wikiReviewedTrainerScenes.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceItemRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceNpcRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view)||wikiSourceTrainerRooms.find(s=>s.region==='Unova'&&s.routeId===r.routeId&&s.room===r.id&&s.view);
  if(area){
   const spec=area.view||reviewedMmoTrainerAreas.find(s=>s.room===area.viewRoom&&s.routeId===area.routeId)?.view;if(!spec||r.section!==String(spec.zone))return null;
-  const matches=views.flatMap((v,i)=>v?.zone===spec.zone&&(spec.zoneOnly===true||v.matrix===spec.matrix||spec.matrix===null&&v.matrix==null)?[{v,i}]:[]);
-  if(matches.length!==1)return null;const {v,i}=matches[0];
-  if(v.kind!=='native'||spec.zoneOnly!==true&&spec.labelIndependent!==true&&v.label!==area.label||v.w!==spec.w||v.h!==spec.h||!Array.isArray(v.cells)||v.cells.length!==spec.cells.length)return null;
-  const cells=v.cells.map(c=>({x:c.x,y:c.y,size:c.size})).sort((a,b)=>a.x-b.x||a.y-b.y);
-  if(!cells.every((c,j)=>c.x===spec.cells[j].x&&c.y===spec.cells[j].y&&c.size===spec.cells[j].size))return null;
-  if(![...spec.anchors,...(area.anchors||[])].every(a=>{const hits=(v.markers||[]).filter(m=>m.key===a.key);return hits.length===1&&Object.keys(a).every(k=>k==='destination'?hits[0].destination?.name===a.destination.name&&hits[0].destination?.zone===a.destination.zone:hits[0][k]===a[k]);}))return null;
-  if(spec.requiredPortal){const p=spec.requiredPortal,hits=(v.markers||[]).filter(m=>m.type==='warp'&&m.x===p.x&&m.y===p.y&&m.destination?.name===p.name&&m.destination?.zone===p.zone);if(hits.length!==1)return null;}
-  return i;
+  return exactUnovaReferenceViewIndex(spec,views,area.label,area.anchors);
  }
  const scoped=Object.hasOwn(plasmaTrainerRooms,r.routeId)?plasmaTrainerRooms[r.routeId].filter(x=>x.room===r.id):[];
  const orbs=r.routeId==='unova:marvelous-bridge'&&r.id==='shadow-triad-orbs';
@@ -2094,6 +2106,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,chargestoneBattleReference,guideWarpMarker,guideRoomMatch,wikiCrossAreaRoom,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,movingStoryAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nimbasaRescueSceneActors,coldStorageSceneActors,relicCastleSceneActors,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
-else root.V5MapNpcCard={chargestoneBattleReference,mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,wikiCrossAreaRoom,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,movingStoryAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nimbasaRescueSceneActors,coldStorageSceneActors,relicCastleSceneActors,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,referenceObjectGroupKey,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,chargestoneBattleReference,guideWarpMarker,guideRoomMatch,wikiCrossAreaRoom,wikiSeasonalRoomIndex,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,movingStoryAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nimbasaRescueSceneActors,coldStorageSceneActors,relicCastleSceneActors,nacreneGymDoors,trainerSignatureMatch,reviewedTrainerIdentityMatch,guideSameInteraction,johtoFinaleActorRecords,johtoFinaleMapReference,johtoFinaleTrainerIdentity,johtoFinaleCardSlot,sharedSinnohScene,sharedSinnohSceneCandidate,individualStoryScene,individualStorySceneReference,individualStorySceneCandidate,pairedTrainerScene,pairedTrainerSceneCandidate,trainerVisitScene,trainerVisitSceneCandidate,reviewedRoomBattleContext,reviewedRoomBattleCandidate};
+else root.V5MapNpcCard={chargestoneBattleReference,mount,itemKind,referenceObjectGroupKey,fieldObstacleReference,nativeSignReference,nativeServiceReference,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,wikiMapRecord,wikiMapDescriptor,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,wikiCrossAreaRoom,wikiSeasonalRoomIndex,unovaGuideRoomIndex,unovaRoomAppearanceRefs,unovaRoomAppearanceActors,movingStoryAppearance,regionalRoomAppearanceRefs,regionalRoomAppearanceActors,temporaryStoryActorPlacements,roomAppearanceRefs,guideRoomAppearance,guideRoomAlternateAppearance,guideStoryStagingActors,guidePsyduckGroupMarkers,guideRegionalSceneGroupMarkers,guidePsyduckCynthiaMarker,guideRoomTrigger,guideStoryLandmarkView,guideStoryLandmarkBack,nimbasaRescueSceneActors,coldStorageSceneActors,relicCastleSceneActors,nacreneGymDoors,trainerSignatureMatch,guideSameInteraction,johtoFinaleMapReference,johtoFinaleCardSlot,sharedSinnohScene,individualStoryScene,pairedTrainerScene,trainerVisitScene,reviewedRoomBattleContext};
 })(globalThis);
