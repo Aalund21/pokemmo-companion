@@ -495,5 +495,31 @@ function reviewedDragonspiralPartialDoor(catalog,key){
  for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(v.cells.filter(c=>c.size===1&&m.x+i/32>=c.x&&m.x+i/32<c.x+1&&m.y+j/32>=c.y&&m.y+j/32<c.y+1).length!==1)return null;
  return {area,v,m,i:area.views.indexOf(v),destination:dest[0]};
 }
-return Object.freeze({reviewedUnovaLeagueReturn,reviewedUnovaVictoryDoor,reviewedUnovaVictoryPartialExit,reviewedUnovaVictoryEntrance,reviewedRelicDoor,reviewedRoute4DesertRoad,reviewedDragonspiralPartialDoor,reviewedIcirrusRoad,reviewedTwistDoor,reviewedTwistFirstTunnel,celestialStairReference,reviewedChargestoneDoor,reviewedDriftveilRoad,unovaWideGatePair,uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
+function meshSegment(v,prior,goal,wideGymDoor=null){
+ if(v?.kind!=='native'||!Number.isSafeInteger(v.w)||!Number.isSafeInteger(v.h)||v.w<1||v.h<1||!goal?.key||!prior?.key||goal.referenceMapOnly===true||prior.referenceMapOnly===true||prior.key===goal.key||!Array.isArray(v.referenceWalks))return null;
+ const hits=v.referenceWalks.filter(r=>r?.from===prior.key&&r.to===goal.key||r?.from===goal.key&&r.to===prior.key);
+ if(hits.length!==1)return null;
+ const ref=hits[0];if(!Array.isArray(ref.points)||ref.points.length<2||ref.points.length>512)return null;
+ const path=ref.from===prior.key?ref.points:[...ref.points].reverse();
+ if(!path.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isFinite(x)&&x%1===.5)&&p[0]>=0&&p[0]<v.w*32&&p[1]>=0&&p[1]<v.h*32))return null;
+ const near=(p,m)=>m===wideGymDoor&&(v.zone===7&&m.key==='7:0'&&m.striatonGymDoor===true||v.zone===18&&m.key==='18:0'&&m.nacreneLibraryDoor===true&&m.x===8.5/32&&m.y===30.5/32||v.zone===326&&v.matrix==='0'&&m.key==='326:1'&&m.route4CherenGate===true&&m.x===45.5/32&&m.y===119.5/32)&&JSON.stringify(m.footprint)==='[3,1]'?[0,1,2].some(dx=>Math.abs(p[0]-m.x*32-dx)+Math.abs(p[1]-m.y*32)===1):Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===(m.type==='boundary'||m.type==='adjacent'&&m.walkable===true&&m.nativeSeam===true?0:1);
+ if(!near(path[0],prior)||!near(path.at(-1),goal)||!path.slice(1).every((p,i)=>Math.abs(p[0]-path[i][0])+Math.abs(p[1]-path[i][1])===1))return null;
+ return {points:path.map(p=>p.join(',')).join(' '),label:'Original-map mesh reference walk; exact PokeMMO walking tiles and current position not verified'};
+}
+// A gate mesh may be cached with a different terrain or marker revision.
+// Reject any tile not covered by this exact native view or now occupied.
+function gateMeshSegment(v,prior,goal,wideGymDoor=null){
+ const ref=meshSegment(v,prior,goal,wideGymDoor);if(!ref||!Array.isArray(v.cells)||!Array.isArray(v.markers))return null;
+ if(!ref.points.split(' ').every(pair=>{
+  const [x,y]=pair.split(',').map(Number);
+  return v.cells.some(c=>c&&Number.isFinite(c.x)&&Number.isFinite(c.y)&&Number.isFinite(c.size)&&c.size>0&&x/32>=c.x&&y/32>=c.y&&x/32<c.x+c.size&&y/32<c.y+c.size)&&!v.markers.some(m=>{
+   if(!m||!['actor','interactable','warp'].includes(m.type)||!Number.isFinite(m.x)||!Number.isFinite(m.y))return false;
+   const [w,h]=m.type==='warp'&&Array.isArray(m.footprint)?m.footprint:[1,1];
+   if(!Number.isFinite(w)||!Number.isFinite(h)||w<1||h<1)return true;
+   return x>=m.x*32&&x<m.x*32+w&&y>=m.y*32&&y<m.y*32+h;
+  });
+ }))return null;
+ return ref;
+}
+return Object.freeze({meshSegment,gateMeshSegment,reviewedUnovaLeagueReturn,reviewedUnovaVictoryDoor,reviewedUnovaVictoryPartialExit,reviewedUnovaVictoryEntrance,reviewedRelicDoor,reviewedRoute4DesertRoad,reviewedDragonspiralPartialDoor,reviewedIcirrusRoad,reviewedTwistDoor,reviewedTwistFirstTunnel,celestialStairReference,reviewedChargestoneDoor,reviewedDriftveilRoad,unovaWideGatePair,uniqueDoorChain,rows,destination,candidate,unovaGateHandoff,unovaGateRoutePair,unovaHandoff,unovaRoutePair,unovaDirectHandoff,unovaDirectZonePair,unovaDirectRoutePair,unovaDirectExit,unovaDirectDeparture,unovaDirectRescue,pinwheelStoryArrival,unovaDirectGoal,reviewedGuideDirect,reviewedGuideBoundary,unovaDirectPairs,gatePickupRecord,unovaGateGoal,unovaGateDeparture,reviewedGuideGate,unovaGates});
 });

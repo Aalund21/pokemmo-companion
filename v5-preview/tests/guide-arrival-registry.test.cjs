@@ -44,3 +44,40 @@ test('both browser entry points load registry before the consumer, and missing m
  const [kind,id]=r.goals[0],goal={region:r.region,area:r.toArea,section:r.to,kind,id};
  assert.equal(context.V5IncrementalMapViewer.guideArrivalCandidate(r.region,r.fromArea,r.id,goal),null);
 });
+
+test('reviewed source mesh validation preserves direction and refuses stale, diagonal or malformed paths',()=>{
+ const start={key:'a',type:'actor',x:.5/32,y:.5/32},end={key:'b',type:'actor',x:4.5/32,y:.5/32};
+ const row={from:'a',to:'b',points:[[1.5,.5],[2.5,.5],[3.5,.5]]};
+ const view={kind:'native',w:1,h:1,zone:99,referenceWalks:[row],cells:[{x:0,y:0,size:1}],markers:[start,end]};
+ const direct=R.meshSegment(view,start,end);assert.equal(direct.points,'1.5,0.5 2.5,0.5 3.5,0.5');assert.match(direct.label,/exact PokeMMO walking tiles.*not verified/);
+ assert.equal(R.meshSegment(view,end,start).points,'3.5,0.5 2.5,0.5 1.5,0.5');
+ assert.deepEqual(R.gateMeshSegment(view,start,end),direct);
+ assert.deepEqual(row.points,[[1.5,.5],[2.5,.5],[3.5,.5]],'reverse must not mutate cached source points');
+ for(const v of [{...view,w:'1'},{...view,h:0},{...view,kind:'diagram'},{...view,referenceWalks:[row,row]},
+  {...view,referenceWalks:[{...row,points:[[1.5,.5],[3.5,.5]]}]},
+  {...view,referenceWalks:[{...row,points:[[1.5,.5],[2.5,1.5],[3.5,.5]]}]},
+  {...view,referenceWalks:[{...row,points:[[1.5,.5],[2,.5],[3.5,.5]]}]},
+  {...view,referenceWalks:[{...row,points:[[0.5,.5],[1.5,.5],[2.5,.5],[3.5,.5]]}]}])
+  assert.equal(R.meshSegment(v,start,end),null);
+ assert.equal(R.meshSegment(view,{...start,referenceMapOnly:true},end),null);
+ assert.equal(R.meshSegment(view,start,{...end,referenceMapOnly:true}),null);
+ assert.equal(R.meshSegment(view,start,start),null);
+ for(const v of [{...view,cells:null},{...view,cells:{}},{...view,cells:[]},{...view,cells:[{x:0,y:0,size:'1'}]},
+  {...view,markers:null},{...view,markers:{}},
+  {...view,markers:[...view.markers,{key:'block',type:'actor',x:2.5/32,y:.5/32}]},
+  {...view,markers:[...view.markers,{key:'block',type:'warp',x:1.5/32,y:.5/32,footprint:[3,1]}]},
+  {...view,markers:[...view.markers,{key:'invalid',type:'warp',x:5.5/32,y:.5/32,footprint:[]}]}])
+  assert.equal(R.gateMeshSegment(v,start,end),null);
+});
+test('wide original Gym doorway identity permits only the reviewed footprint and boundary seams',()=>{
+ const door={key:'7:0',type:'warp',x:11.5/32,y:43.5/32,footprint:[3,1],striatonGymDoor:true},npc={key:'7:actor:0',type:'actor',x:15.5/32,y:41.5/32};
+ const view={kind:'native',zone:7,w:1,h:2,cells:[{x:0,y:1,size:1}],markers:[door,npc],referenceWalks:[{from:door.key,to:npc.key,points:[[13.5,42.5],[14.5,42.5],[15.5,42.5]]}]};
+ assert.equal(R.meshSegment(view,door,npc),null);
+ assert.equal(R.gateMeshSegment(view,door,npc,door).points,'13.5,42.5 14.5,42.5 15.5,42.5');
+ assert.equal(R.gateMeshSegment({...view,zone:8},door,npc,door),null);
+ assert.equal(R.gateMeshSegment(view,{...door,striatonGymDoor:false},npc,door),null);
+ const seam={key:'seam',type:'adjacent',walkable:true,nativeSeam:true,x:.5/32,y:.5/32},end={key:'end',type:'actor',x:3.5/32,y:.5/32};
+ const v={kind:'native',w:1,h:1,markers:[seam,end],cells:[{x:0,y:0,size:1}],referenceWalks:[{from:seam.key,to:end.key,points:[[.5,.5],[1.5,.5],[2.5,.5]]}]};
+ assert.equal(R.gateMeshSegment(v,seam,end).points,'0.5,0.5 1.5,0.5 2.5,0.5');
+ assert.equal(R.gateMeshSegment(v,{...seam,nativeSeam:false},end),null);
+});
