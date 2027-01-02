@@ -38,7 +38,7 @@ test('all five regions expose only unique source-listed NPC cards; derived clues
   const d=Q.wikiMapDescriptor(ref,key,r.region,r.name);
   const c=counts[r.region]??={cards:0,targets:0};c.cards++;if(d){c.targets++;assert.equal(d.area,r.name);assert.equal(d.region,r.region);assert.ok(!d.sharedMembers&&!d.sharedGuideTarget);}
  }
- assert.deepEqual(counts,{Unova:{cards:43,targets:41},Kanto:{cards:21,targets:17},Johto:{cards:30,targets:25},Hoenn:{cards:48,targets:42},Sinnoh:{cards:49,targets:43}});assert.equal(derived,317);
+ assert.deepEqual(counts,{Unova:{cards:43,targets:41},Kanto:{cards:21,targets:19},Johto:{cards:30,targets:25},Hoenn:{cards:48,targets:43},Sinnoh:{cards:49,targets:43}});assert.equal(derived,317);
 });
 test('NPC links and map records reject duplicates, collisions, invalid provenance and wrong area',()=>{
  const r=routes.find(r=>r.id==='sinnoh:oreburgh-gate'),n=r.npcs[0],ref=index(r.name,r.region),key=JSON.stringify([r.id,'npcs',n.id]);
@@ -95,7 +95,7 @@ test('unlinked story and battle rewards retain their canonical source details wi
   assert.ok(expected,key);assert.deepEqual(Q.wikiMapRecord(ref,key,r.region,r.name),expected,key);
   if(ref.rewards.some(x=>x.id===i.id)){
    sourceOnly++;assert.equal(ref.gifts.some(x=>x.id===i.id),false);assert.equal(ref.collectibles.some(x=>x.id===i.id),false);
-   if((ref.battleRewardLinks.some(x=>x.id===i.id)||require('../v5-map-story-reference-data.js').wikiRewardRooms.some(s=>s.routeId===r.id&&s.item.id===i.id))&&Q.wikiMapDescriptor(ref,key,r.region,r.name)){const d=Q.wikiMapDescriptor(ref,key,r.region,r.name);assert.equal(d.kind,'rooms');assert.equal(Q.guideObjectiveMarker(d,d.section,[]),null);}else assert.equal(Q.wikiMapDescriptor(ref,key,r.region,r.name),null,key);
+   if((ref.battleRewardLinks.some(x=>x.id===i.id)||require('../v5-map-story-reference-data.js').wikiRewardRooms.some(s=>s.routeId===r.id&&s.item.id===i.id)||require('../v5-map-story-reference-data.js').wikiSourceItemRooms.some(s=>s.routeId===r.id&&s.item.id===i.id))&&Q.wikiMapDescriptor(ref,key,r.region,r.name)){const d=Q.wikiMapDescriptor(ref,key,r.region,r.name);assert.equal(d.kind,'rooms');assert.equal(Q.guideObjectiveMarker(d,d.section,[]),null);}else assert.equal(Q.wikiMapDescriptor(ref,key,r.region,r.name),null,key);
    assert.equal(Q.wikiMapRecord({...ref,rewards:[...ref.rewards,i]},key,r.region,r.name),null,key);
    assert.equal(Q.wikiMapRecord({...ref,rewards:ref.rewards.map(x=>x.id===i.id?{...x,identityUnknown:true}:x)},key,r.region,r.name),null,key);
   }
@@ -345,7 +345,7 @@ test('seven source-listed gym TM rewards open original gym rooms, never new batt
   const moved={...ref,trainers:ref.trainers.map(t=>t.id===s.trainer.id?{...t,source:'https://example.invalid/stale'}:t)};assert.equal(Q.wikiMapDescriptor(moved,key,s.region,s.area),null);
   const links={...ref.mapInteractionLinks};delete links[s.section+':'+s.trainer.key];assert.equal(Q.wikiMapDescriptor({...ref,mapInteractionLinks:links},key,s.region,s.area),null);
  }
- const soot=index('Sootopolis City','Hoenn'),key=JSON.stringify([soot.routeId,'items','water-pulse']);assert.equal(Q.wikiMapDescriptor(soot,key,'Hoenn','Sootopolis City'),null);
+ const soot=index('Sootopolis City','Hoenn'),key=JSON.stringify([soot.routeId,'items','water-pulse']),context=Q.wikiMapDescriptor(soot,key,'Hoenn','Sootopolis City');assert.equal(context.wikiSourceItemRoomOnly,true);assert.match(context.message,/disagrees on the leader/);assert.equal(context.section,'15_0');assert.equal(Q.guideObjectiveDescriptor(soot,key),null);assert.equal(Q.guideObjectiveMarker(context,context.section,[]),null);
 });
 test('seven gym reward room directories and original leader anchors are source-matched',{skip:!process.env.KANTO_SOURCE_METADATA||!process.env.HOENN_OPENING_METADATA||!process.env.SINNOH_SOURCE_METADATA},()=>{
  const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),L=require('../beta-map-content-links.cjs'),files={BPRE:process.env.KANTO_SOURCE_METADATA,BPEE:process.env.HOENN_OPENING_METADATA,CPUE:process.env.SINNOH_SOURCE_METADATA},data=Object.fromEntries(Object.entries(files).map(([code,f])=>[code,JSON.parse(fs.readFileSync(f,'utf8')).regions[code]]));
@@ -469,7 +469,7 @@ test('derived NPC clues can directly open the same canonical reward map, never a
    const mapArea=new URL(href,'https://fixture.invalid').searchParams.get('area');assert.equal(Q.wikiMapRecord(r,goal,r.region,r.name)?.name,i.name);if(Q.wikiMapDescriptor(index(mapArea,r.region),goal,r.region,mapArea))targets++;
   }
  }
- assert.equal(links,351);assert.equal(targets,331);
+ assert.equal(links,351);assert.equal(targets,336);
  const r=routes.find(r=>r.id==='kanto:route-25'),n=A.npcInteractionCards(r).find(n=>n.id==='interaction-derived:kanto:route-25:bill'),i=n.linked[0];
  assert.ok(B.npcLinkedRewardMapHref(routes,r,n,i,'https:'));assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,derived:false},i,'https:'),null);
  assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,linked:[i,i]},i,'https:'),null);
@@ -630,4 +630,65 @@ test('listed trainer prerequisites link to the canonical reward map without mark
  assert.equal(B.trainerRewardMapHref(routes,r,t,{...q,key:JSON.stringify([r.id,'items','not-an-item'])},A,'https:'),null);
  assert.equal(B.trainerRewardMapHref(routes,r,{...t,id:'fake-trainer'},q,A,'https:'),null);
  assert.equal(B.trainerRewardMapHref(routes,r,t,q,A,'file:'),null);
+});
+
+test('all eight original Wiki room registries share one exact own-field descriptor validator',()=>{
+ const D=require('../v5-map-story-reference-data.js'),cases=[
+  [D.wikiTrainerGroupRooms[0],'trainers',D.wikiTrainerGroupRooms[0].trainerId,'wikiTrainerGroupOnly'],
+  [D.wikiRewardRooms[0],'items',D.wikiRewardRooms[0].item.id,'wikiRewardRoomOnly'],
+  [D.wikiNpcSceneRooms[0],'npcs',D.wikiNpcSceneRooms[0].npc.id,'wikiNpcSceneOnly'],
+  [D.wikiGroupedGiftRooms[0],'items',D.wikiGroupedGiftRooms[0].gifts[0].id,'wikiGroupedGiftOnly'],
+  [D.wikiPairedNpcRooms[0],'npcs',D.wikiPairedNpcRooms[0].pairs[0].npc.id,'wikiPairedNpcOnly'],
+  [D.wikiReviewedTrainerScenes[0],'trainers',D.wikiReviewedTrainerScenes[0].trainer.id,'wikiReviewedTrainerSceneOnly'],
+  [D.wikiSourceItemRooms[0],'items',D.wikiSourceItemRooms[0].item.id,'wikiSourceItemRoomOnly'],
+  [D.wikiSourceNpcRooms[0],'npcs',D.wikiSourceNpcRooms[0].npc.id,'wikiSourceNpcRoomOnly']
+ ];
+ for(const [s,kind,id,flag] of cases){
+  const d=Q.wikiMapDescriptor(index(s.area,s.region),JSON.stringify([s.routeId,kind,id]),s.region,s.area);
+  assert.equal(d[flag],true);assert.deepEqual(Q.guideRoomMatch(d),d);
+  const inherited=Object.assign(Object.create({section:d.section}),d);delete inherited.section;inherited.unrelated=true;
+  assert.equal(Q.guideRoomMatch(inherited),null);
+  const extra=cases.find(x=>x[3]!==flag)[3];assert.equal(Q.guideRoomMatch({...d,[extra]:true}),null);
+  const withoutOwnFlag=Object.create(d);assert.equal(Q.guideRoomMatch(withoutOwnFlag),null);
+  assert.equal(Q.guideRoomMatch({...d,label:'Wrong original room'}),null);
+ }
+});
+
+test('three Icirrus winter-only clues and the source-listed laboratory item open only the independently reviewed original room',()=>{
+ const D=require('../v5-map-story-reference-data.js'),specs=D.wikiSourceItemRooms.filter(s=>s.region==='Unova');assert.equal(specs.length,4);
+ for(const s of specs){
+  const ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);
+  assert.equal(d.wikiSourceItemRoomOnly,true);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);
+  const markers=s.view.requiredPortal?[{key:'test-exit',type:'warp',x:s.view.requiredPortal.x,y:s.view.requiredPortal.y,destination:{name:s.view.requiredPortal.name,zone:s.view.requiredPortal.zone}}]:[];
+  const v={...s.view,label:s.label,kind:'native',markers};
+  assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,cells:[]}],'v122'),null);
+  if(s.view.requiredPortal){assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:[]}],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:[...markers,...markers]}],'v122'),null);}
+  else{assert.match(d.message,/winter/i);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,zone:113,matrix:'0'}],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,matrix:'0'}],'v122'),null);}
+  const stale=structuredClone(ref);stale.collectibles.find(r=>r.id===s.item.id).location='Wrong room';assert.equal(Q.wikiMapDescriptor(stale,goal,s.region,s.area),null);assert.equal(Q.guideObjectiveDescriptor(stale,goal),null);
+  assert.equal(Q.guideObjectiveMarker(d,s.section,markers),null);
+ }
+});
+test('approved factual winter map and the reciprocal laboratory doorway match the source room evidence',{skip:!process.env.UNOVA_WINTER_LAB_METADATA},()=>{
+ const orig=JSON.parse(fs.readFileSync(process.env.UNOVA_WINTER_LAB_METADATA,'utf8')),D=require('../v5-map-story-reference-data.js');
+ for(const s of D.wikiSourceItemRooms.filter(s=>s.region==='Unova')){const o=orig.find(x=>x.section===s.view.zone);assert.equal(o.partial,false);assert.deepEqual(o.cells,s.view.cells);
+  if(s.view.requiredPortal){const p=s.view.requiredPortal,l=o.links[0],outer=orig.find(x=>x.section===p.zone);assert.equal(outer.partial,true);assert.deepEqual([l[4],(l[0]+.5)/32,(l[1]+.5)/32],[p.zone,p.x,p.y]);assert.deepEqual(outer.links[0].slice(0,7),[l[5],l[6],3,1,o.section,l[0],l[1]]);}
+  else{assert.equal(o.section,292);assert.equal(s.view.matrix,'175');}
+ }
+});
+
+test('eight named original building and town contexts support source-only service or reward context without promising an actor or pickup',()=>{
+ const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,8);
+ for(const s of specs){const ref=index(s.area,s.region),t=s.item||s.npc,kind=s.item?'items':'npcs',goal=JSON.stringify([s.routeId,kind,t.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);
+  assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.ok(Q.guideRoomMatch(d));assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  const stale=structuredClone(ref),rows=s.item?(t.kind==='gift'?stale.gifts:stale.rewards):stale.npcs;rows.find(x=>x.id===t.id).location='Unverified other building';assert.equal(Q.wikiMapDescriptor(stale,goal,s.region,s.area),null);assert.equal(Q.guideObjectiveDescriptor(stale,goal),null);
+ }
+});
+test('original eight public header identities and approved complete maps match the town-entry portals',{skip:!process.env.REGIONAL_SOURCE_BUILDINGS_METADATA||!process.env.HOENN_OPENING_METADATA||!process.env.KANTO_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),header=JSON.parse(fs.readFileSync(process.env.REGIONAL_SOURCE_BUILDINGS_METADATA,'utf8')),dirs={BPEE:JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE,BPRE:JSON.parse(fs.readFileSync(process.env.KANTO_SOURCE_METADATA,'utf8')).regions.BPRE};
+ for(const s of [...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms]){
+  assert.deepEqual(header.find(h=>h.name===s.headerName),{name:s.headerName,section:s.section,source:s.headerSource});
+  const dir=dirs[s.code],room=dir.sections[s.section],ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,s.item?'items':'npcs',(s.item||s.npc).id]),s.region,s.area);
+  assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);
+  assert.deepEqual(room.markers.filter(m=>m.type==='warp'&&m.target===s.entrySection).map(m=>m.key),s.entryWarps);assert.ok(s.entryWarps.length>=1);
+ }
 });

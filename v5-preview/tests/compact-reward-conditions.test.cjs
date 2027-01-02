@@ -49,3 +49,11 @@ test('46 compact trainer cards return to all 51 exact source-linked rewards, not
  const changed={...r,trainers:[...r.trainers,t]};
  a.deepEqual(C.compactTrainerRewards(rs.map(x=>x===r?changed:x),changed,t,A),[]);
 });
+
+test('a multi-reward trainer card resolves canonical prerequisite rows just once',()=>{
+ const [r]=ids('kanto:mt-moon','dome'),t=r.trainers.find(x=>x.id==='npc:kanto:mt-moon:super-nerd-miguel');a.ok(t);
+ let calls=0;const wrapped={...A,trainerRewardReferences(...args){calls++;return A.trainerRewardReferences(...args);}};
+ const cards=C.compactTrainerRewardMaps(rs,r,t,wrapped,'https:');
+ a.equal(calls,1);a.equal(cards.length,2);a.ok(cards.every(c=>c.mapHref));
+ for(const q of cards)a.equal(C.trainerRewardMapHref(rs,r,t,q,A,'https:'),q.mapHref);
+});

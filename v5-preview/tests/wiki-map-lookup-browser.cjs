@@ -94,6 +94,17 @@ for(const s of reviewedTrainerScenes.filter(s=>s.region==='Unova')){
  const v={...s.view,label:s.view.zoneOnly?'Outdoor map':s.label,matrix:'0',kind:'native',cells:s.view.cells.map((c,i)=>({...c,id:i})),markers:s.view.anchors.map(m=>({...m}))};
  const prior=unova.areas.find(a=>a.name===s.area);if(prior){prior.views=prior.views.filter(x=>x.zone!==v.zone);prior.views.push(v);}else unova.areas.push({name:s.area,views:[v]});
 }
+const sourceItemRooms=require('../v5-map-story-reference-data.js').wikiSourceItemRooms.filter(s=>s.region==='Unova');
+for(const area of [...new Set(sourceItemRooms.map(s=>s.area))]){
+ const s=sourceItemRooms.find(s=>s.area===area),v=s.view,markers=v.requiredPortal?[{key:'source-exit',type:'warp',x:v.requiredPortal.x,y:v.requiredPortal.y,destination:{name:v.requiredPortal.name,zone:v.requiredPortal.zone}}]:[];
+ const view={...v,label:s.label,kind:'native',cells:v.cells.map((c,i)=>({...c,id:i})),markers};
+ const other={...view,zone:area==='Icirrus City'?113:239,matrix:area==='Icirrus City'?'0':null,label:'Other original view',markers:[]};
+ const a=unova.areas.find(a=>a.name===area);if(a){a.views.push(view);}else unova.areas.push({name:area,views:[other,view]});
+}
+const regionalSourceBuildings=[...require('../v5-map-story-reference-data.js').wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...require('../v5-map-story-reference-data.js').wikiSourceNpcRooms];
+for(const s of regionalSourceBuildings){
+ const dir={BPEE:ph,BPRE:pk}[s.code];dir.names[s.section]=s.label;const ids=dir.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections[s.code][s.section]??=room([0,0,1,1],[]);
+}
 const unovaGiftRoles=[
  {area:'Route 1',route:'unova:route-1',id:'interaction:unova:route-1:juniper',name:'Professor Juniper',item:'juniper-pokeball'},
  {area:'Striaton City',route:'unova:striaton-city',id:'interaction:unova:striaton-city:gym-guide',name:'Gym guide',item:'gym-water'},
@@ -257,6 +268,14 @@ async function check(browser,origin,password,width){
   var trainerMap=trainerRewardRoot.locator('[data-ab-trainer-reward-map]');await trainerMap.waitFor();
   assert.deepEqual(JSON.parse(new URL(await trainerMap.getAttribute('href'),origin).searchParams.get('goal')),['hoenn:route-119','items','fly']);
   await trainerMap.click();await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/Fly.*Original reference room only/s);assert.equal(await pin.count(),0);await fit();console.log(width,'trainer prerequisite card opens canonical Fly reward map without progression');
+  for(const s of regionalSourceBuildings){
+   const t=s.item||s.npc;await wiki(s.routeId,s.region+' '+s.area,s.item?'items':'npcs',t.name,t.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,t.name,'source-listed building entrance, no actor or pickup pin');
+  }
+  for(const s of sourceItemRooms){
+   await wiki(s.routeId,s.region+' '+s.area,'items',s.item.name,s.item.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,s.item.name,'source-only winter or laboratory room, no item pin');
+  }
   for(const s of reviewedTrainerScenes){
    await wiki(s.routeId,s.region+' '+s.area,'trainers',s.trainer.name,s.trainer.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
    console.log(width,s.trainer.name,'one original group room, no primary actor or extra battle inferred');
