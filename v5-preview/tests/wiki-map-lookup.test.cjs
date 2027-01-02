@@ -934,3 +934,21 @@ test('Kanto and Sinnoh outdoor context maps have exact original area labels and 
   const dir=dirs[s.code],ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),room=dir.sections[s.section];assert.equal(dir.names[s.section],s.area);assert.equal(room.complete_terrain,true);assert.ok(room.cells.length);assert.equal(room.map_type,s.code==='CPUE'?1:2);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
  }
 });
+
+test('Marvelous Bridge Glinda opens only the exact eastern original gate, never a current trainer pin or a broad gate alias',()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),s=D.wikiSourceTrainerRooms.find(x=>x.section==='380'),ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);
+ assert.equal(d.roomOnly,true);assert.equal(d.mapArea,'Bridge Gate');assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.deepEqual(Q.guideRoomMatch(d),d);
+ const east={...s.view,kind:'native',label:s.label,markers:s.view.anchors},west={...east,zone:384,markers:[]},gates={name:'Bridge Gate',views:[west,east]},bridge={name:'Marvelous Bridge',views:[{...east,zone:263,markers:[]}]};
+ assert.deepEqual(Q.wikiCrossAreaRoom(d,[bridge,gates],'v122','Marvelous Bridge'),{area:gates,index:1});
+ assert.equal(Q.wikiCrossAreaRoom(d,[bridge,gates],'v122','Bridge Gate'),null);assert.equal(Q.wikiCrossAreaRoom(d,[bridge,gates,gates],'v122','Marvelous Bridge'),null);
+ assert.equal(Q.wikiCrossAreaRoom(d,[bridge,{...gates,views:[west]}],'v122','Marvelous Bridge'),null);assert.equal(Q.wikiCrossAreaRoom(d,[bridge,{...gates,views:[east,east]}],'v122','Marvelous Bridge'),null);
+ assert.equal(Q.wikiCrossAreaRoom(d,[bridge,{...gates,views:[{...east,markers:[]}]}],'v122','Marvelous Bridge'),null);
+ assert.equal(Q.wikiCrossAreaRoom({...d,mapArea:'Route 15'},[bridge,gates],'v122','Marvelous Bridge'),null);
+ assert.equal(Q.wikiCrossAreaRoom(d,[bridge,gates],'v121','Marvelous Bridge'),null);
+ assert.equal(Q.guideObjectiveMarker(d,s.section,east.markers),null);
+});
+test('Marvelous Bridge eastern gate exact complete original view and reciprocal bridge/Route 15 links match approved factual metadata',{skip:!process.env.UNOVA_MARVELOUS_EAST_GATE_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),s=D.wikiSourceTrainerRooms.find(x=>x.section==='380'),parts=JSON.parse(fs.readFileSync(process.env.UNOVA_MARVELOUS_EAST_GATE_METADATA,'utf8')),zone=n=>parts.find(x=>x.section===n),gate=zone(380),bridge=zone(263),winter=zone(303);
+ assert.equal(gate.partial,false);assert.deepEqual(gate.cells,s.view.cells);assert.ok(bridge.links[1][0]>bridge.links[0][0]);assert.equal(bridge.links[0][4],384);assert.equal(bridge.links[1][4],380);assert.ok(!winter.links.some(x=>x[4]===380));
+ for(const a of s.view.anchors){const link=gate.links[Number(a.key.split(':')[1])],target=zone(link[4]),back=target.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],a.destination.zone);assert.equal(back[4],380);assert.deepEqual(back.slice(5,7),link.slice(0,2));assert.ok(link[5]>=back[0]&&link[5]<back[0]+back[2]&&link[6]>=back[1]&&link[6]<back[1]+back[3]);}
+});
