@@ -44,3 +44,13 @@ test('the one-step private map index supports scoped, variant-safe revalidation,
  assert.equal(identity.status,200);assert.notEqual(identity.headers.get('etag'),etag);assert.deepEqual(await identity.json(),x);
  const head=await fetch(path,{headers,method:'HEAD'});assert.equal(head.headers.get('content-length'),res.headers.get('content-length'));assert.equal(await head.text(),'');
 });
+
+test('global search summary preserves exact names and groups, not terrain or markers',async()=>{
+ const f=fixture(),codes=['BPRE','BPEE','IPKE','CPUE'],calls=[];
+ const directories=Object.fromEntries(codes.map((code,i)=>[code,{names:{[i]:code},groups:{[code]:[String(i)]},overview:{private:'not in search'},markers:[{x:3,z:4}],unit:32}]));
+ const api=createMapApi(f.root,f.read,{verifiedReader:{async directory(code){calls.push(code);return directories[code]}}});
+ const [a,b]=await Promise.all([api(prefix+'/places',''),api(prefix+'/places','')]);
+ assert.equal(a.status,200);assert.equal(a.etag,b.etag);assert.equal(calls.length,4);
+ const x=JSON.parse(a.data);assert.deepEqual(x,{schema:1,release:await open(api),places:Object.fromEntries(codes.map(code=>[code,directories[code].names])),groups:Object.fromEntries(codes.map(code=>[code,directories[code].groups]))});
+ assert.equal((await api(prefix+'/places','extra=1')).status,400);
+});

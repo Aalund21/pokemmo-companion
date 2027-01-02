@@ -51,6 +51,88 @@ test('a region opens with one authenticated request and the search result is bou
  await assert.rejects(c.places(),/Invalid place/);
  await assert.rejects(c.start('../'),/Invalid region/);assert.equal(paths.length,4);
 });
+test('cross-region search uses release-bound group metadata for corrected underwater destinations',async()=>{
+ const names={'0_50':'Underwater 124','0_51':'Underwater 125','0_52':'Underwater 126','0_53':'Underwater 127','0_54':'Underwater','0_55':'Underwater','0_56':'Underwater','24_101':'Underwater · Underwater'};
+ const groups={'Underwater 124':['0_50'],'Underwater 125':['0_51'],'Underwater 126':['0_52'],'Underwater 127':['0_53'],Underwater:['0_54','0_55','0_56','24_101']};
+ const places=Object.fromEntries(regions.map(r=>[r,r==='BPEE'?names:dir.names]));
+ const placeGroups=Object.fromEntries(regions.map(r=>[r,r==='BPEE'?groups:{}]));
+ const response={schema:1,release,places,groups:placeGroups};
+ const c=createClient(async()=>json(response)),rows=await c.places();
+ for(const [route,id] of [[124,'0_50'],[126,'0_51'],[127,'0_52'],[128,'0_53'],[129,'0_54'],[105,'0_55'],[125,'0_56']]){
+  const matches=searchPlaces(rows,'underwater '+route+' Hoenn');
+  assert.deepEqual(matches.map(x=>x.id),[id]);
+  assert.equal(matches[0].display,'Route '+route+' · Underwater');
+  assert.equal(resolvePlace(names,matches[0],release,'Hoenn',groups),id);
+  assert.equal(resolvePlace(names,matches[0],release,'Hoenn',{}),null);
+  assert.equal(resolvePlace(names,matches[0],'b'.repeat(64),'Hoenn',groups),null);
+ }
+ for(const malformed of [null,{BPEE:groups},{...placeGroups,BPEE:[]}])
+  await assert.rejects(createClient(async()=>json({...response,groups:malformed})).places(),/Invalid place groups/);
+ const old=await createClient(async()=>json({schema:1,release,places})).places();
+ assert.equal(searchPlaces(old,'underwater 126 Hoenn').length,0);
+ assert.equal(searchPlaces(old,'underwater 129 Hoenn').length,0);
+ const conflicting={...groups,Other:['0_51']};
+ const conflict=await createClient(async()=>json({...response,groups:{...placeGroups,BPEE:conflicting}})).places();
+ assert.equal(searchPlaces(conflict,'underwater 126 Hoenn').length,0);
+ assert.equal(searchPlaces(conflict,'underwater 127 Hoenn')[0].id,'0_52');
+});
+test('global map search opens the seven original Hoenn underwater identities from the approved directory',{skip:!process.env.HOENN_OPENING_METADATA},async()=>{
+ const data=JSON.parse(require('node:fs').readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE;
+ const places=Object.fromEntries(regions.map(r=>[r,r==='BPEE'?data.names:dir.names]));
+ const groups=Object.fromEntries(regions.map(r=>[r,r==='BPEE'?data.groups:{}]));
+ const rows=await createClient(async()=>json({schema:1,release,places,groups})).places();
+ for(const [id,route] of [['0_50',124],['0_51',126],['0_52',127],['0_53',128],['0_54',129],['0_55',105],['0_56',125]]){
+  const hits=searchPlaces(rows,'underwater '+route+' Hoenn');
+  assert.deepEqual(hits.map(r=>r.id),route===128?[id,'24_26']:[id]);assert.equal(resolvePlace(data.names,hits[0],release,'Hoenn',data.groups),id);
+ }
+});
+test('all four approved regional directories preserve their exact named search aliases in the global index',{skip:!['KANTO_SOURCE_METADATA','HOENN_OPENING_METADATA','JOHTO_SOURCE_METADATA','SINNOH_SOURCE_METADATA'].every(k=>process.env[k])},async()=>{
+ const fs=require('node:fs'),sources={BPRE:'KANTO_SOURCE_METADATA',BPEE:'HOENN_OPENING_METADATA',IPKE:'JOHTO_SOURCE_METADATA',CPUE:'SINNOH_SOURCE_METADATA'};
+ const directories=Object.fromEntries(Object.entries(sources).map(([code,key])=>[code,JSON.parse(fs.readFileSync(process.env[key],'utf8')).regions[code]]));
+ const places=Object.fromEntries(Object.entries(directories).map(([code,d])=>[code,d.names]));
+ const groups=Object.fromEntries(Object.entries(directories).map(([code,d])=>[code,d.groups]));
+ const rows=await createClient(async()=>json({schema:1,release,places,groups})).places();let count=0;
+ for(const [region,code] of Object.entries(codes)){
+  const d=directories[code],named=placeRows(region,d.names,d.groups).filter(r=>r.display);
+  assert.ok(named.length>30);
+  for(const r of named){
+   const hit=rows.find(x=>x.region===region&&x.id===r.id);
+   assert.deepEqual(hit,{...r,release});
+   assert.equal(resolvePlace(d.names,hit,release,region,d.groups),r.id);
+   assert.equal(resolvePlace(d.names,{name:r.display},release,region,d.groups),r.id);
+   assert.ok(searchPlaces(rows,r.display+' '+region).some(x=>x.region===region&&x.id===r.id),r.display);
+   count++;
+  }
+ }
+ assert.ok(count>=217);
+});
+test('77 named original room references require exact label, region and group membership',()=>{
+ const I=require('../v5-map-interior-references.js'),refs=I.originalNamedRoomReferences;assert.equal(refs.length,77);
+ assert.equal(new Set(refs.map(r=>r[0]+'|'+r[1])).size,refs.length);
+ for(const [region,id,group,header,display] of refs){
+  const name=group+' · section '+id,names={[id]:name},groups={[group]:[id]};
+  const row=placeRows(region,names,groups)[0];assert.equal(row.display,display);
+  assert.equal(resolvePlace(names,{name:display},release,region,groups),id);
+  assert.equal(resolvePlace(names,{...row,release},release,region,groups),id);
+  assert.equal(resolvePlace(names,{name:display},release,region,{Other:[id]}),null);
+  assert.equal(resolvePlace(names,{...row,release},release,region,{Other:[id]}),null);
+  assert.equal(resolvePlace(names,{name:display},release,region,{[group]:[id],Other:[id]}),null);
+  assert.equal(resolvePlace({...names,duplicate:name},{name:display},release,region,groups),null);
+  assert.equal(resolvePlace(names,{name:display},release,region==='Kanto'?'Hoenn':'Kanto',groups),null);
+  assert.ok(header&&!/Unused/.test(header));
+ }
+});
+test('approved terrain and original public headers match the 77 named room identities',{skip:!process.env.REGIONAL_ORIGINAL_ROOM_HEADERS||!process.env.KANTO_SOURCE_METADATA||!process.env.HOENN_OPENING_METADATA},()=>{
+ const fs=require('node:fs'),I=require('../v5-map-interior-references.js');
+ const dirs={Kanto:JSON.parse(fs.readFileSync(process.env.KANTO_SOURCE_METADATA,'utf8')).regions.BPRE,Hoenn:JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE};
+ const headers=JSON.parse(fs.readFileSync(process.env.REGIONAL_ORIGINAL_ROOM_HEADERS,'utf8'));
+ assert.equal(headers.length,I.originalNamedRoomReferences.length);
+ for(const [region,id,group,header,display] of I.originalNamedRoomReferences){
+  const d=dirs[region],r=d.sections[id],source=headers.find(x=>x.region===region&&x.id===id);
+  assert.equal(source?.header,header);assert.equal(r?.complete_terrain,true);assert.ok(r.cells.length);
+  assert.equal(d.names[id],group+' · section '+id);assert.equal(resolvePlace(d.names,{name:display},release,region,d.groups),id);
+ }
+});
 test('a pre-upgrade server can supply the pinned directory, but auth and quota failures do not fall back',async()=>{
  const seq=[json({},404),json({schema:1,release,regions}),json({schema:1,release,region:'BPRE',payload:dir}),json({},401),json({},429)];
  const c=createClient(async()=>seq.shift());
