@@ -11,10 +11,10 @@ test('map coverage distinguishes original target references, room/group context,
   assert.equal(counts.referenceUnavailable,0,category);
   for(const field of Object.keys(counts))assert.equal(counts[field],Object.values(r.regions).reduce((sum,c)=>sum+c[category][field],0),category+' '+field);
  }
- assert.deepEqual(r.totals.item,{listed:1085,excluded:9,sourceOnly:23,roomOrGroup:44,nativeReference:1009,wikiMapTarget:1053,wikiOnly:1,referenceUnavailable:0});
- assert.deepEqual(r.totals.hidden,{listed:750,excluded:9,sourceOnly:8,roomOrGroup:18,nativeReference:715,wikiMapTarget:733,wikiOnly:3,referenceUnavailable:0});
+ assert.deepEqual(r.totals.item,{listed:1085,excluded:9,sourceOnly:22,roomOrGroup:45,nativeReference:1009,wikiMapTarget:1054,wikiOnly:2,referenceUnavailable:0});
+ assert.deepEqual(r.totals.hidden,{listed:750,excluded:9,sourceOnly:6,roomOrGroup:20,nativeReference:715,wikiMapTarget:735,wikiOnly:5,referenceUnavailable:0});
  assert.deepEqual(r.totals.reward,{listed:28,excluded:0,sourceOnly:6,roomOrGroup:21,nativeReference:1,wikiMapTarget:22,wikiOnly:16,referenceUnavailable:0});
- assert.deepEqual(r.totals.trainer,{listed:1969,excluded:0,sourceOnly:69,roomOrGroup:251,nativeReference:1649,wikiMapTarget:1900,wikiOnly:197,referenceUnavailable:0});
+ assert.deepEqual(r.totals.trainer,{listed:1969,excluded:0,sourceOnly:61,roomOrGroup:255,nativeReference:1653,wikiMapTarget:1908,wikiOnly:201,referenceUnavailable:0});
  assert.deepEqual(r.totals.npc,{listed:191,excluded:0,sourceOnly:2,roomOrGroup:35,nativeReference:154,wikiMapTarget:184,wikiOnly:26,referenceUnavailable:0});
  assert.equal(r.totals['derived-npc'].nativeReference,3);assert.equal(r.totals['derived-npc'].wikiMapTarget,0);
  assert.deepEqual(r.derivedRewardMapAccess,{rolesWithLink:309,rolesWithMapTarget:299,rewardLinks:351,rewardMapTargets:339});

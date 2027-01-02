@@ -19,23 +19,25 @@ const V5CanonicalAreaRecords=(()=>{
   let a;try{a=JSON.parse(key);}catch{return null;}
   return Array.isArray(a)&&a.length===3&&validId(a[0])&&Object.hasOwn(kinds,a[1])&&validId(a[2])&&JSON.stringify(a)===key?a:null;
  }
- // Multiple links on a card share one operation-local canonical area scan.
- // Rebuild for each call so imported, changed or duplicated records cannot
- // leave a stale successful resolution in a later render.
+ // A resolver is scoped to one synchronous card render or activation.
+ // Resolve the trainer first, then reuse its exact area entries for rewards.
+ // Never retain this closure across renders or imported-data changes.
+ function createAreaRecordResolver(routes){
+  const areas=new Map();
+  return key=>{
+   const a=parseAreaKey(key);if(!a||!Array.isArray(routes))return null;
+   if(!areas.has(a[0])){
+    const hits=routes.filter(r=>r?.id===a[0]),area=hits[0];
+    areas.set(a[0],hits.length===1?{area,entries:new Map(areaEntries(area).map(e=>[JSON.stringify([e.kind,e.record.id]),e]))}:null);
+   }
+   const hit=areas.get(a[0]),entry=hit?.entries.get(JSON.stringify([a[1],a[2]]));
+   return entry?{area:hit.area,...entry}:null;
+  };
+ }
  function resolveAreaRecords(routes,keys){
   if(!Array.isArray(keys)||!keys.length)return [];
   if(keys.length===1)return [resolveAreaRecord(routes,keys[0])];
-  const areas=new Map(),entries=new Map();
-  if(Array.isArray(routes))for(const area of routes){
-   if(!validId(area?.id))continue;
-   areas.set(area.id,areas.has(area.id)?null:area);
-  }
-  return keys.map(key=>{
-   const a=parseAreaKey(key),area=a&&areas.get(a[0]);if(!area)return null;
-   if(!entries.has(area.id))entries.set(area.id,new Map(areaEntries(area).map(e=>[JSON.stringify([e.kind,e.record.id]),e])));
-   const entry=entries.get(area.id).get(JSON.stringify([a[1],a[2]]));
-   return entry?{area,...entry}:null;
-  });
+  return keys.map(createAreaRecordResolver(routes));
  }
  function resolveAreaRecord(routes,key){
   const a=parseAreaKey(key);if(!Array.isArray(routes)||!a)return null;
@@ -43,6 +45,6 @@ const V5CanonicalAreaRecords=(()=>{
   const area=hits[0],entry=areaEntries(area).find(x=>x.kind===a[1]&&x.record.id===a[2]);
   return entry?{area,...entry}:null;
  }
- return {kinds,validArea,idCounts,areaEntries,resolveAreaRecord,resolveAreaRecords};
+ return {kinds,validArea,idCounts,areaEntries,resolveAreaRecord,resolveAreaRecords,createAreaRecordResolver};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5CanonicalAreaRecords;

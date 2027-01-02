@@ -676,16 +676,16 @@ test('approved factual winter map and the reciprocal laboratory doorway match th
  }
 });
 
-test('twenty named original building and town contexts support source-only service or reward context without promising an actor or pickup',()=>{
- const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,20);
+test('twenty-three named original building and town contexts support source-only service or reward context without promising an actor or pickup',()=>{
+ const D=require('../v5-map-story-reference-data.js'),specs=[...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...D.wikiSourceNpcRooms];assert.equal(specs.length,23);
  for(const s of specs){const ref=index(s.area,s.region),t=s.item||s.npc,kind=s.item?'items':'npcs',goal=JSON.stringify([s.routeId,kind,t.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);
   assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.ok(Q.guideRoomMatch(d));assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
-  const stale=structuredClone(ref),rows=s.item?(t.kind==='gift'?stale.gifts:stale.rewards):stale.npcs;rows.find(x=>x.id===t.id).location='Unverified other building';assert.equal(Q.wikiMapDescriptor(stale,goal,s.region,s.area),null);assert.equal(Q.guideObjectiveDescriptor(stale,goal),null);
+  const stale=structuredClone(ref),rows=s.item?(t.kind==='gift'?stale.gifts:t.kind==='reward'?stale.rewards:stale.collectibles):stale.npcs;rows.find(x=>x.id===t.id).location='Unverified other building';assert.equal(Q.wikiMapDescriptor(stale,goal,s.region,s.area),null);assert.equal(Q.guideObjectiveDescriptor(stale,goal),null);
  }
 });
 test('original eight public header identities and approved complete maps match the town-entry portals',{skip:!process.env.REGIONAL_SOURCE_BUILDINGS_METADATA||!process.env.HOENN_OPENING_METADATA||!process.env.KANTO_SOURCE_METADATA},()=>{
  const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),header=JSON.parse(fs.readFileSync(process.env.REGIONAL_SOURCE_BUILDINGS_METADATA,'utf8')),dirs={BPEE:JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE,BPRE:JSON.parse(fs.readFileSync(process.env.KANTO_SOURCE_METADATA,'utf8')).regions.BPRE};
- for(const s of [...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'&&s.headerName),...D.wikiSourceNpcRooms.filter(s=>s.headerName)]){
+ for(const s of [...D.wikiSourceItemRooms.filter(s=>s.region!=='Unova'&&s.headerName&&!s.contextOnly),...D.wikiSourceNpcRooms.filter(s=>s.headerName)]){
   assert.deepEqual(header.find(h=>h.name===s.headerName),{name:s.headerName,section:s.section,source:s.headerSource});
   const dir=dirs[s.code],room=dir.sections[s.section],ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,s.item?'items':'npcs',(s.item||s.npc).id]),s.region,s.area);
   assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);
@@ -746,8 +746,8 @@ test('approved factual Unova home and beach city views retain exact cells and re
  }
 });
 
-test('twelve source-listed Sinnoh trainers open six original building entrances without selecting an active actor or changing battle stage',()=>{
- const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceTrainerRooms.filter(s=>s.region==='Sinnoh');assert.equal(spec.length,6);assert.equal(spec.reduce((n,s)=>n+s.trainers.length,0),12);
+test('thirteen source-listed Sinnoh trainers open seven original building entrances without selecting an active actor or changing battle stage',()=>{
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceTrainerRooms.filter(s=>s.region==='Sinnoh');assert.equal(spec.length,7);assert.equal(spec.reduce((n,s)=>n+s.trainers.length,0),13);
  for(const s of spec){
   const ref=index(s.area,s.region);
   for(const t of s.trainers){
@@ -757,7 +757,7 @@ test('twelve source-listed Sinnoh trainers open six original building entrances 
   }
  }
 });
-test('six original complete Sinnoh trainer building entry floors have exact source labels and existing original doorway references',{skip:!process.env.SINNOH_SOURCE_METADATA},()=>{
+test('seven original complete Sinnoh trainer building entry floors have exact source labels and existing original doorway references',{skip:!process.env.SINNOH_SOURCE_METADATA},()=>{
  const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),dir=JSON.parse(fs.readFileSync(process.env.SINNOH_SOURCE_METADATA,'utf8')).regions.CPUE;
  for(const s of D.wikiSourceTrainerRooms.filter(s=>s.region==='Sinnoh')){
   const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),s.region,s.area),room=dir.sections[s.section];
@@ -766,7 +766,7 @@ test('six original complete Sinnoh trainer building entry floors have exact sour
 });
 
 test('outer Pinwheel and Route 10 source clues and the B4F Lift Key have original context only; no reward or battle mark',()=>{
- const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly);assert.equal(spec.length,3);
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn');assert.equal(spec.length,3);
  for(const s of spec){
   const ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
   if(s.view){const v={...s.view,kind:'native',label:s.label,markers:s.view.anchors};assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);}
@@ -776,8 +776,53 @@ test('outer Pinwheel and Route 10 source clues and the B4F Lift Key have origina
 });
 test('approved original Pinwheel, Route 10 and Rocket Hideout B4F map contexts remain complete and match source geometry',{skip:!process.env.UNOVA_PINWHEEL_ROUTE10_METADATA||!process.env.KANTO_SOURCE_METADATA},()=>{
  const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),orig=JSON.parse(fs.readFileSync(process.env.UNOVA_PINWHEEL_ROUTE10_METADATA,'utf8')),dir=JSON.parse(fs.readFileSync(process.env.KANTO_SOURCE_METADATA,'utf8')).regions.BPRE;
- for(const s of D.wikiSourceItemRooms.filter(s=>s.contextOnly)){
+ for(const s of D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region!=='Hoenn')){
   if(s.view){const v=orig.find(v=>v.section===s.view.zone);assert.equal(v.partial,false);assert.deepEqual(v.cells,s.view.cells);assert.equal(s.view.w,v.bounds[2]/32);assert.equal(s.view.h,v.bounds[3]/32);}
   else{const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'items',s.item.id]),s.region,s.area),room=dir.sections[s.section];assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.deepEqual(room.markers.filter(m=>m.type==='warp'&&m.target===s.entrySection).map(m=>m.key),s.entryWarps);}
+ }
+});
+
+test('source-listed Hoenn dive rewards and low-tide Shoal Salt have original context only, not a pickup pin',()=>{
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region==='Hoenn');
+ assert.deepEqual(spec.map(s=>s.section),['0_50','0_51','24_46']);
+ for(const s of spec){const r=index(s.area,s.region),key=JSON.stringify([s.routeId,'items',s.item.id]),d=Q.wikiMapDescriptor(r,key,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);assert.equal(Q.guideObjectiveDescriptor(r,key),null);}
+});
+test('official original Emerald map headers and authorized factual directory verify both underwater routes and low tide entrance',{skip:!process.env.HOENN_DIVE_SHOAL_HEADER_METADATA||!process.env.HOENN_OPENING_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),headers=JSON.parse(fs.readFileSync(process.env.HOENN_DIVE_SHOAL_HEADER_METADATA,'utf8')),dir=JSON.parse(fs.readFileSync(process.env.HOENN_OPENING_METADATA,'utf8')).regions.BPEE;
+ for(const h of headers.filter(h=>h.name.startsWith('Underwater_Route'))){const route=h.name.split('Route')[1];assert.equal(V.resolvePlace(dir.names,{name:'Underwater '+route},'test','Hoenn',dir.groups),h.section);}
+ for(const s of D.wikiSourceItemRooms.filter(s=>s.contextOnly&&s.region==='Hoenn')){
+  assert.deepEqual(headers.find(h=>h.section===s.section),{section:s.section,name:s.headerName,source:s.headerSource});const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'items',s.item.id]),s.region,s.area),room=dir.sections[s.section];
+  assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
+  if(s.entrySection){assert.deepEqual(room.markers.filter(m=>m.type==='warp'&&m.target===s.entrySection).map(m=>m.key),s.entryWarps);assert.ok(s.entryWarps.length);}
+ }
+});
+
+test('Shopping Mall canonical cards use the native short-name catalog alias, retaining exact reward and trainer identities',()=>{
+ const r=routes.find(r=>r.id==='unova:shopping-mall-nine'),ref=index('Shopping Mall','Unova');assert.equal(ref.area,'Shopping Mall Nine');
+ for(const [kind,id] of [['items','thunderstone'],['items','pp-up'],['trainers','npc:unova:shopping-mall-nine:waitress-flo']]){
+  const q=new URL(objectiveMapHref(r,kind,id,'https:'),'https://fixture.invalid').searchParams,key=q.get('goal');assert.equal(q.get('area'),'Shopping Mall');assert.deepEqual(JSON.parse(key),[r.id,kind,id]);assert.ok(Q.wikiMapRecord(ref,key,'Unova','Shopping Mall'));
+  const d=Q.wikiMapDescriptor(ref,key,'Unova','Shopping Mall');assert.ok(d);assert.equal(d.area,'Shopping Mall Nine');
+  assert.equal(Q.wikiMapRecord({...ref,requestedArea:'Other'},key,'Unova','Shopping Mall'),null);
+  assert.equal(Q.wikiMapRecord({...ref,area:'Undella Town'},key,'Unova','Shopping Mall'),null);
+ }
+ const worker=JSON.stringify([r.id,'npcs','interaction:unova:shopping-mall-nine:worker-thunderstone']);assert.equal(Q.wikiMapRecord(ref,worker,'Unova','Shopping Mall').name,'Worker (Thunderstone)');
+ for(const [id,script] of [['waitress-flo',3098],['rich-boy-manuel',3108],['waiter-bert',3097],['lady-isabel',3107]]){
+  const k=JSON.stringify([r.id,'trainers','npc:unova:shopping-mall-nine:'+id]),d=Q.wikiMapDescriptor(ref,k,'Unova','Shopping Mall');assert.equal(d.script,script);assert.equal(d.expected,'native-trainer');
+  const m={key:'350:actor:0',script,type:'actor'};assert.equal(Q.guideObjectiveMarker(d,'350',[m]),m);assert.equal(Q.guideObjectiveMarker(d,'350',[m,{...m,key:'350:actor:1'}]),null);
+ }
+});
+test('four original villa and regional floor trainer contexts are source-only, not a new battle phase',()=>{
+ const D=require('../v5-map-story-reference-data.js'),spec=D.wikiSourceTrainerRooms.filter(s=>['414','417','224','308'].includes(s.section)),count=spec.reduce((n,s)=>n+s.trainers.length,0);assert.equal(count,4);
+ for(const s of spec){const ref=index(s.area,s.region);for(const t of s.trainers){
+  const key=JSON.stringify([s.routeId,'trainers',t.id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area);assert.equal(d.roomOnly,true);assert.equal(d.section,s.section);assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);assert.equal(Q.guideObjectiveDescriptor(ref,key),null);
+  const changed=structuredClone(ref);changed.trainers.find(x=>x.id===t.id).name='Other trainer';assert.equal(Q.wikiMapDescriptor(changed,key,s.region,s.area),null);
+  if(s.view){const v={...s.view,label:s.label,kind:'native',markers:s.view.anchors};assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:[]}],'v122'),null);}
+ }}
+});
+test('original villa and mall native view shapes and regional floors match approved facts',{skip:!process.env.UNOVA_MALL_VILLA_METADATA||!process.env.JOHTO_SOURCE_METADATA||!process.env.SINNOH_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),orig=JSON.parse(fs.readFileSync(process.env.UNOVA_MALL_VILLA_METADATA,'utf8')),dirs={IPKE:JSON.parse(fs.readFileSync(process.env.JOHTO_SOURCE_METADATA,'utf8')).regions.IPKE,CPUE:JSON.parse(fs.readFileSync(process.env.SINNOH_SOURCE_METADATA,'utf8')).regions.CPUE};
+ for(const s of D.wikiSourceTrainerRooms.filter(s=>['414','417','224','308'].includes(s.section))){
+  if(s.view){const v=orig.find(v=>v.section===s.view.zone);assert.equal(v.partial,false);assert.deepEqual(v.cells,s.view.cells);}
+  else{const dir=dirs[s.code],room=dir.sections[s.section],ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),s.region,s.area);assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);assert.deepEqual(room.markers.filter(m=>m.type==='warp'&&String(m.target)===s.entrySection).map(m=>m.key),s.entryWarps);}
  }
 });

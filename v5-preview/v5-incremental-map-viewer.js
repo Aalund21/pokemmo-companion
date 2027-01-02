@@ -351,7 +351,26 @@
   }
   return null;
  }
+ // Original Emerald header indices distinguish seven Underwater routes.
+ // The older map pack labels 0_51–0_53 one route too early and groups
+ // 0_54–0_56 under a generic label. Correct presentation only after exact
+ // native section/group checks; retain raw IDs and marker scope.
+ const hoennUnderwaterHeaders=Object.freeze([
+  ['0_50',124,'Underwater 124'],['0_51',126,'Underwater 125'],['0_52',127,'Underwater 126'],
+  ['0_53',128,'Underwater 127'],['0_54',129,'Underwater'],['0_55',105,'Underwater'],['0_56',125,'Underwater']
+ ]);
+ const underwaterAliases=route=>['Underwater '+route,'Underwater Route '+route,'Route '+route+' · Underwater'].map(normalize);
+ function hoennUnderwaterView(region,names,groups,id){
+  if(region!=='Hoenn')return null;
+  const row=hoennUnderwaterHeaders.find(r=>r[0]===id);if(!row||names[id]!==row[2])return null;
+  const group=referenceGroup({names,groups},id),expected=row[2]==='Underwater'?['0_54','0_55','0_56','24_101']:[id];
+  if(!group||group.name!==row[2]||groups[group.name].length!==expected.length||!expected.every(k=>group.ids.includes(k)&&groups[group.name].filter(x=>String(x)===k).length===1))return null;
+  if(row[2]!=='Underwater'&&Object.values(names).filter(n=>n===row[2]).length!==1)return null;
+  if(row[2]==='Underwater'&&(!expected.slice(0,3).every(k=>names[k]==='Underwater')||names['24_101']!=='Underwater · Underwater'))return null;
+  const display='Route '+row[1]+' · Underwater';return {display,key:normalize(display)};
+ }
  function displayReferenceSection(region,names,id,groups=null){
+  const underwater=hoennUnderwaterView(region,names,groups,id);if(underwater)return underwater.display;
   const split=splitView(region,names,id);
   if(split)return split.name;
   const reviewed=reviewedViewBySection.get(region+'|'+id);
@@ -371,6 +390,7 @@
  function placeRows(region,names,groups=null){
   return Object.entries(names).filter(([id,name])=>validId(id)&&typeof name==='string'&&name.trim()&&name.length<=200&&discoverableSection(region,names,id))
     .map(([id,name])=>{
+    const underwater=hoennUnderwaterView(region,names,groups,id);if(underwater)return {region,id,name,...underwater};
     const reviewed=reviewedViewBySection.get(region+'|'+id),split=splitView(region,names,id);
     const display=displayReferenceSection(region,names,id,groups);
     const synonym=split||(display!==name?{...reviewed,name:display,key:normalize(display)}:null)||destinations.find(entry=>entry.region===region&&entry.section===name)||(reviewed&&reviewedLabel(names,reviewed)&&(!reviewed.interior||!groups||reviewedGroup(names,groups,reviewed))?reviewed:null);
@@ -401,10 +421,21 @@
   if(target.id!==undefined){
    // A search hit is tied to one section in one particular release.
    if(target.release!==release||!validId(target.id)||!own(names,target.id)||names[target.id]!==target.name)return null;
+   const u=region==='Hoenn'&&hoennUnderwaterHeaders.find(row=>row[0]===target.id);
+   if(u&&target.display==='Route '+u[1]+' · Underwater'&&!hoennUnderwaterView(region,names,groups,target.id))return null;
    const r=reviewedViewBySection.get(region+'|'+target.id);
    return r?.interior&&(names[target.id]===r.section||names[target.id]===r.named)&&(!reviewedLabel(names,r)||!reviewedGroup(names,groups,r))?null:target.id;
   }
   const key=normalize(target.name);if(!key)return null;
+  if(region==='Hoenn'){
+   const u=hoennUnderwaterHeaders.find(row=>underwaterAliases(row[1]).includes(key));
+   if(u){
+    if(hoennUnderwaterView(region,names,groups,u[0]))return u[0];
+    // A subsequently corrected directory may use the proper native name.
+    const label=names[u[0]],g=referenceGroup({names,groups},u[0]);
+    return typeof label==='string'&&underwaterAliases(u[1]).includes(normalize(label))&&g&&Object.values(names).filter(n=>n===label).length===1?u[0]:null;
+   }
+  }
   const interior=reviewedViewByName.get(region+'|'+key)||reviewedViewByDisplay.get(region+'|'+key);
   if(interior?.interior)return reviewedMapView(names,groups,region,key);
   const matches=Object.keys(names).filter(id=>validId(id)&&discoverableSection(region,names,id)&&typeof names[id]==='string'&&normalize(names[id])===key);
