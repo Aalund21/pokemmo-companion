@@ -36,3 +36,11 @@ test('navigation click validates current context before opening exact existing r
  a.deepEqual(calls,[c.id,JSON.stringify([r.id,'trainers',r.trainers[0].id])]);
  state.ui.routeLibraryV5.id='unova:route-1';click(['area',c.id,null]);a.equal(calls.length,2);
 });
+test('League reference generator preserves runtime and emits exact reviewed source packs',()=>{
+ const fs=require('node:fs'),{render,sourcePacks}=require('../tools/sync-league-reference.cjs'),text=fs.readFileSync(require.resolve('../v5-league-reference.js'),'utf8'),packs=sourcePacks();
+ a.equal(render(text,packs),text);a.deepEqual(packs,{hoenn:h,unova:u});
+ a.equal(JSON.stringify(R.lookup(h.place.approachAreaId)),JSON.stringify(h));
+ a.equal(JSON.stringify(R.lookup(u.areas.castle)),JSON.stringify(u));
+ a.throws(()=>render(text.replace('// BEGIN GENERATED LEAGUE PACKS','// missing'),packs),/one generated/);
+ a.ok(Math.max(...text.split('\n').map(l=>l.length))<2000);
+});

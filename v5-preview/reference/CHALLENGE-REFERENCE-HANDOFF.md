@@ -24,3 +24,10 @@ The new challenge module separately preserves area/run identity and scoped excep
 Other follow-ups once challenge UI is wired: at phone and desktop widths, change profiles and modes, confirm an objective away from its marker, reroute only from newly confirmed position, and verify challenge exceptions and evidence don't cross characters. Exercise delayed or duplicate evidence; an observed shiny or an event reward should not silently count as a qualifying local catch.
 
 Blockers: Exact cave-mouth tiles, ordinary trainer avoidability/sight lines, the current Dreamyard Musharna and Valley Windworks Drifloon conditions, and current species pools/rates remain unverified. Need suitable public evidence or explicitly authorized redacted official reference material. No raw player files, media, game interaction, or live monitoring are needed for this batch.
+
+For the read-only first-story League reference, edit the authoritative
+`reference/hoenn-first-story-league.json` or
+`reference/unova-first-story-league.json`, then run
+`node v5-preview/tools/sync-league-reference.cjs` from the repository root.
+The generator updates only the delimited data block; `--check` verifies it.
+The Guide and gym roster generators use the same non-mutating check contract.
