@@ -126,7 +126,12 @@ test('strict progression requires reviewed coverage even with an empty encounter
   assert.equal(C.areaGate(waiver,byId.get('sinnoh:great-marsh'),empty).allowed,false);
 });
 
-test('offline browser reference mirror matches reviewed JSON', () => { assert.deepEqual(require('../v5-challenge-reference.js'), R); });
+test('offline browser reference mirror matches reviewed JSON and deterministic record-wise generator', () => {
+ const fs=require('node:fs'),generator=require('../tools/sync-challenge-reference.cjs');
+ assert.deepEqual(require('../v5-challenge-reference.js'),R);
+ assert.equal(fs.readFileSync(require.resolve('../v5-challenge-reference.js'),'utf8'),generator.render(R));
+ assert.equal(generator.render(R),generator.render(JSON.parse(JSON.stringify(R))));
+});
 
 test('Johto prototype walkthrough connects guide milestones without creating verified gates', () => {
  const edges=R.storySequence, ids=new Map([...R.objectives,...R.storyReviewCandidates,...R.gymMilestones].map(x=>[x.id,x]));

@@ -975,3 +975,9 @@ test('Tubeline and Route 9 both original seasonal views have exact approved cell
   for(const a of v.anchors){const link=o.links[Number(a.key.split(':')[1])],dest=zone(link[4]),back=dest.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],a.destination.zone);assert.equal(back[4],v.zone);assert.ok(back[5]>=link[0]&&back[5]<link[0]+link[2]&&back[6]>=link[1]&&back[6]<link[1]+link[3]);assert.ok(link[5]>=back[0]&&link[5]<back[0]+back[2]&&link[6]>=back[1]&&link[6]<back[1]+back[3]);}
  }
 });
+
+test('Survival Area Barry source context stays outdoors, with current Sunday/other rematch schedule unverified',{skip:!process.env.SINNOH_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-wiki-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),dir=JSON.parse(fs.readFileSync(process.env.SINNOH_SOURCE_METADATA,'utf8')).regions.CPUE,s=D.wikiSourceTrainerRooms.find(s=>s.section==='450'),ref=index(s.area,s.region),key=JSON.stringify([s.routeId,'trainers',s.trainers[0].id]),d=Q.wikiMapDescriptor(ref,key,s.region,s.area),room=dir.sections[s.section];
+ assert.equal(d.roomOnly,true);assert.equal(d.section,'450');assert.equal(dir.names['450'],'Survival Area');assert.equal(room.map_type,1);assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),'450');assert.equal(Q.guideObjectiveDescriptor(ref,key),null);assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);assert.match(s.trainers[0].note,/one-time battle/);
+ const stale=structuredClone(ref);stale.trainers.find(x=>x.id===s.trainers[0].id).note='Always available';assert.equal(Q.wikiMapDescriptor(stale,key,s.region,s.area),null);
+});

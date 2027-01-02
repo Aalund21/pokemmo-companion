@@ -4,6 +4,10 @@
 
 [Issue #5](https://github.com/Aalund21/pokemmo-companion/issues/5) is the coordination thread. Before each batch, check open issues, PRs and comments, the development handoff, and the recent v5-development commits. The primary development conversation owns the runtime model, planner integration and all merges. This sidecar is reviewed reference data and test input, not an automatic seed of per-character classifications or permission to run a game account.
 
+## Updating the browser reference mirror
+
+Edit `reference/challenge-reference.json` as the single reviewed source. From the repository root, run `node v5-preview/tools/sync-challenge-reference.cjs` to regenerate the browser mirror, then `node v5-preview/tools/sync-challenge-reference.cjs --check` and the challenge-reference tests. Each record now occupies a stable line; do not manually edit the generated mirror.
+
 ## Apply conservatively
 
 - `objectives`: A classification describes the documented regional story, not whether a tile is safe or a gate is presently unlocked. Targets use canonical `[kind, checkpointId]` within `areaId`. No targets means no reviewed canonical association in this batch; don't bind a trainer by name or complete it merely upon arrival. `choose-one` describes one required decision, not two required items. `battle-all` means distinct victories. A temporary story catch is not permanent ownership or a separate catch by that character in another area.
