@@ -275,8 +275,13 @@ window.addEventListener('message',async e=>{
 });
 // Selective preview is only offered when the authenticated incremental release exists.
 // Missing or unconfigured storage leaves the original regional preview unchanged.
-let selectiveAttempt=null,selectiveView=null,embeddedRetryTimer=null;
-function clearEmbeddedRetry(){if(embeddedRetryTimer!==null)clearTimeout(embeddedRetryTimer);embeddedRetryTimer=null}
+let selectiveAttempt=null,selectiveView=null,embeddedRetry=null;
+function clearEmbeddedRetry(){
+ const pending=embeddedRetry;embeddedRetry=null;
+ if(!pending)return;
+ clearTimeout(pending.timer);
+ window.removeEventListener('online',pending.wake);document.removeEventListener('visibilitychange',pending.wake);
+}
 // Focused native maps may start during a temporary source or network outage.
 // Retry only known temporary conditions, not authorization, rate-limit,
 // invalid data or other online fetch errors. Offline tabs make no retry reads.
@@ -285,12 +290,19 @@ function retryableEmbeddedMapError(e){
 }
 function retryEmbeddedMap(retry){
  clearEmbeddedRetry();
- const id=sequence;
- const tick=()=>{embeddedRetryTimer=null;if(id!==sequence)return;
-  if(document.hidden||navigator.onLine===false){embeddedRetryTimer=setTimeout(tick,30000);return}
-  retry();
+ const id=sequence,pending={timer:null,wake:null},available=()=>!document.hidden&&navigator.onLine!==false;
+ embeddedRetry=pending;
+ const active=()=>id===sequence&&embeddedRetry===pending;
+ const tick=()=>{if(!active())return;
+  if(!available()){pending.timer=setTimeout(tick,30000);return}
+  clearEmbeddedRetry();retry();
  };
- embeddedRetryTimer=setTimeout(tick,30000);
+ // The player should not wait another polling interval after returning
+ // to the app or reconnecting. Both wake events share the same retry and
+ // are removed before the retry starts or its map is replaced.
+ pending.wake=()=>{if(active()&&available()){clearEmbeddedRetry();retry()}};
+ window.addEventListener('online',pending.wake);document.addEventListener('visibilitychange',pending.wake);
+ pending.timer=setTimeout(tick,30000);
 }
 function clearSelective(){selectiveAttempt?.abort();selectiveAttempt=null;selectiveView?.dispose();selectiveView=null}
 // Read only the current Guide's exact canonical objective, never a fuzzy
@@ -3670,7 +3682,16 @@ async function openHosted(){
   }catch(e){
    if(alive()&&!request.signal.aborted){
     controller=null;
-    if(guideEmbed)guideUnavailable();else{if(sightingEmbed)host.replaceChildren();status.textContent=sightingEmbed?'Native area preview unavailable. Open the full map to retry.':'Unova is unavailable. Tap to retry or choose another region.'}
+    if(guideEmbed)guideUnavailable();
+    else if(sightingEmbed){host.replaceChildren();status.textContent='Native area preview unavailable. Open the full map to retry.'}
+    else if([401,403,429].includes(e?.status))status.textContent='Unova map access is limited. Try again later.';
+    else{
+     status.textContent='Unova map unavailable. ';
+     const retry=el('button','Retry '+(name||'Unova map'),status);retry.type='button';
+     // Retry the requested area, not the regional overview. A new map or
+     // search selection clears this status action through the normal flow.
+     retry.onclick=()=>{if(alive())void enterUnova(name)};
+    }
     if(name&&(guideEmbed||sightingEmbed)&&retryableEmbeddedMapError(e))retryEmbeddedMap(()=>{void openHosted();void hostedView?.enterUnova(name)});
    }
   }

@@ -33,6 +33,26 @@ async function testEmbeddedOutage(browser){
    return r.fulfill({status:503,json:{}});
   });
   const count=()=>calls.filter(p=>p.startsWith('/api/incremental-map/')||p.startsWith('/api/unova-map/')).length;
+  // Standalone direct area links must offer a retry for that same area,
+  // not make the player return to the region overview and find it again.
+  for(const failed of [503,'online-error']){
+   outage=failed;await page.goto(base+'/unova-local-review.html?region=Unova&area=Fixture+Town');
+   const retry=page.getByRole('button',{name:'Retry Fixture Town',exact:true});
+   await retry.waitFor({timeout:10000});const before=count();
+   await page.clock.runFor(31000);assert.equal(count(),before,'standalone recovery waits for an explicit retry');
+   outage=0;await retry.click();
+   await page.locator('#hostedAreaViewport').waitFor({timeout:10000});
+   await page.getByRole('heading',{name:'Fixture Town',exact:true}).waitFor();
+   assert.ok(count()>before);assert.equal(await retry.count(),0);
+  }
+  outage=503;await page.goto(base+'/unova-local-review.html?region=Unova&area=Fixture+Town');
+  await page.getByRole('button',{name:'Retry Fixture Town',exact:true}).waitFor();
+  await page.locator('#mapOptions').evaluate(e=>e.open=true);
+  await page.getByRole('button',{name:'Open hosted map',exact:true}).click();
+  assert.equal(await page.getByRole('button',{name:'Retry Fixture Town',exact:true}).count(),0,'leaving the requested map clears the retry');
+  outage=403;await page.goto(base+'/unova-local-review.html?region=Unova&area=Fixture+Town');
+  await page.getByText(/Unova map access is limited/).waitFor({timeout:10000});
+  assert.equal(await page.getByRole('button',{name:'Retry Fixture Town',exact:true}).count(),0);
   for(const [region,mode] of [['Unova','guide'],['Kanto','guide'],['Unova','report'],['Kanto','report']]){
    outage=503;const before=calls.length;
    await page.goto(base+'/fixture?region='+region+'&mode='+mode);
@@ -45,11 +65,11 @@ async function testEmbeddedOutage(browser){
    // unsuccessful retry keeps the panel empty until the source returns.
    await inner.locator('body').evaluate(()=>Object.defineProperty(document,'hidden',{configurable:true,value:true}));
    await page.clock.runFor(31000);assert.equal(count(),initial);
-   await inner.locator('body').evaluate(()=>Object.defineProperty(document,'hidden',{configurable:true,value:false}));
-   // The first unavailable message is already visible. Wait for the
-   // *second* failed attempt to replace it before restoring the source.
+   // The first unavailable message is already visible. Wake the pending
+   // map immediately on return to the app, then wait for the second attempt
+   // to replace the prior message before restoring the source.
    await status.evaluate(el=>{window.previousOutageText=el.firstChild});
-   await page.clock.runFor(31000);
+   await inner.locator('body').evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));document.dispatchEvent(new Event('visibilitychange'))});
    await page.waitForFunction(()=>{const win=document.querySelector('iframe')?.contentWindow;return win?.previousOutageText&&!win.previousOutageText.isConnected&&/Area map unavailable|Native area preview unavailable/i.test(win.document.getElementById('status')?.textContent)});
    await inner.getByText(/Area map unavailable|Native area preview unavailable/i).waitFor();
    assert.ok(count()>initial);assert.equal(await inner.locator('#worldMapStage').count(),0);
@@ -74,9 +94,9 @@ async function testEmbeddedOutage(browser){
    const failed=count();assert.ok(failed>before);
    if(outageKind==='offline'){
     await page.clock.runFor(61000);assert.equal(count(),failed,'no requests while the device remains offline');
-    await inner.locator('body').evaluate(()=>Object.defineProperty(navigator,'onLine',{configurable:true,value:true}));
-   }
-   outage=0;await page.clock.runFor(31000);
+    outage=0;
+    await inner.locator('body').evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,value:true});window.dispatchEvent(new Event('online'));window.dispatchEvent(new Event('online'))});
+   }else{outage=0;await page.clock.runFor(31000);}
    if(region==='Unova')await inner.locator('#hostedAreaViewport').waitFor({timeout:10000});
    else await inner.getByRole('heading',{name:'Fixture Town · 1',includeHidden:true}).waitFor({state:'attached',timeout:10000});
    assert.ok(count()>failed,'offline or timed-out focused source recovers when available');
@@ -91,7 +111,9 @@ async function testEmbeddedOutage(browser){
    outage=code;await page.goto(base+'/fixture?region='+region+'&mode=guide');
    const inner=page.frameLocator('iframe');
    await inner.getByText(/Area map unavailable|Map access is limited/i).waitFor();
-   const before=count();outage=0;await page.clock.runFor(61000);
+   const before=count();outage=0;
+   await inner.locator('body').evaluate(()=>{window.dispatchEvent(new Event('online'));document.dispatchEvent(new Event('visibilitychange'))});
+   await page.clock.runFor(61000);
    assert.equal(count(),before,'permission and unclassified online errors must not be automatically retried');
   }
   assert.deepEqual(errors,[]);await page.close();console.log('Focused Guide/report service, offline and timeout recovery and permission safeguards passed at '+width+'px');
