@@ -95,7 +95,7 @@ for(const s of reviewedTrainerScenes.filter(s=>s.region==='Unova')){
  const prior=unova.areas.find(a=>a.name===s.area);if(prior){prior.views=prior.views.filter(x=>x.zone!==v.zone);prior.views.push(v);}else unova.areas.push({name:s.area,views:[v]});
 }
 const sourceItemRooms=require('../v5-map-story-reference-data.js').wikiSourceItemRooms.filter(s=>s.region==='Unova');
-for(const area of [...new Set(sourceItemRooms.map(s=>s.area))]){
+for(const area of [...new Set(sourceItemRooms.filter(s=>!s.contextOnly).map(s=>s.area))]){
  const s=sourceItemRooms.find(s=>s.area===area),v=s.view,markers=v.requiredPortal?[{key:'source-exit',type:'warp',x:v.requiredPortal.x,y:v.requiredPortal.y,destination:{name:v.requiredPortal.name,zone:v.requiredPortal.zone}}]:[];
  const view={...v,label:s.label,kind:'native',cells:v.cells.map((c,i)=>({...c,id:i})),markers};
  const other={...view,zone:area==='Icirrus City'?113:239,matrix:area==='Icirrus City'?'0':null,label:'Other original view',markers:[]};
@@ -104,6 +104,10 @@ for(const area of [...new Set(sourceItemRooms.map(s=>s.area))]){
 const regionalSourceBuildings=[...require('../v5-map-story-reference-data.js').wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...require('../v5-map-story-reference-data.js').wikiSourceNpcRooms.filter(s=>s.region!=='Unova')];
 for(const s of regionalSourceBuildings){
  const dir={BPEE:ph,BPRE:pk,CPUE:pc,IPKE:pg}[s.code];dir.names[s.section]=s.label;const ids=dir.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections[s.code][s.section]??=room([0,0,1,1],[]);
+}
+const sourceTrainerRooms=require('../v5-map-story-reference-data.js').wikiSourceTrainerRooms;
+for(const s of sourceTrainerRooms.filter(s=>s.region==='Sinnoh')){
+ pc.names[s.section]=s.label;const ids=pc.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections.CPUE[s.section]??=room([0,0,1,1],[]);
 }
 const unovaSourceNpcRooms=require('../v5-map-story-reference-data.js').wikiSourceNpcRooms.filter(s=>s.region==='Unova');
 for(const s of unovaSourceNpcRooms){
@@ -125,6 +129,10 @@ const exteriorItems=require('../v5-map-story-reference-data.js').additionalUnova
 for(const area of [...new Set(exteriorItems.map(s=>s.area))]){
  const q=exteriorItems.find(s=>s.area===area),exterior=q.view;
  unova.areas.push({name:area,views:[{...exterior,label:q.label,kind:'native',cells:exterior.cells.map((c,i)=>({...c,id:i})),markers:[]}]});
+}
+for(const s of [...sourceItemRooms.filter(s=>s.contextOnly),...sourceTrainerRooms.filter(s=>s.region==='Unova')]){
+ const v=s.view,a=unova.areas.find(a=>a.name===s.area),existing=a?.views.find(m=>m.zone===v.zone);
+ if(!existing){const row={...v,label:s.label,kind:'native',cells:v.cells.map((c,i)=>({...c,id:i})),markers:v.anchors.map(m=>({...m,x:.2,y:.3}))};if(a)a.views.push(row);else unova.areas.push({name:s.area,views:[row]});}
 }
 // Synthetic runtime-script fixtures only; these are not measured game zones.
 pc.names['51']='Oreburgh City · Northwest condominium';(pc.groups['Oreburgh City']??=[]).push('51');
@@ -282,13 +290,17 @@ async function check(browser,origin,password,width){
    const t=s.item||s.npc;await wiki(s.routeId,s.region+' '+s.area,s.item?'items':'npcs',t.name,t.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,t.name,s.area,'source-listed building or exterior context, no actor or pickup pin');
   }
+  for(const s of sourceTrainerRooms)for(const t of s.trainers){
+   await wiki(s.routeId,s.region+' '+s.area,'trainers',t.name,t.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,t.name,s.area,'source-only trainer room or area');
+  }
   for(const s of unovaSourceNpcRooms){
    await wiki(s.routeId,s.region+' '+s.area,'npcs',s.npc.name,s.npc.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,s.npc.name,s.area,'source-only original Unova home or exterior context');
   }
   for(const s of sourceItemRooms){
    await wiki(s.routeId,s.region+' '+s.area,'items',s.item.name,s.item.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
-   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,s.item.name,'source-only winter or laboratory room, no item pin');
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,s.item.name,'source-only original room or area, no item pin');
   }
   for(const s of reviewedTrainerScenes){
    await wiki(s.routeId,s.region+' '+s.area,'trainers',s.trainer.name,s.trainer.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
