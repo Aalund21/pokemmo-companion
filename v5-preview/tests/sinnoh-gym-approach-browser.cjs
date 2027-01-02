@@ -38,6 +38,18 @@ const password='synthetic-sinnoh-gym-approach',server=createServer({password});
     await pin(m).waitFor();a.match(await pin(m).getAttribute('aria-label'),/Next room · Hearthome City · Gym entrance/);a.equal(await path(m).count(),walk?1:0);
     await m.getByRole('button',{name:'Open Hearthome City · Gym entrance',exact:true}).press('Enter');
     await m.getByText(/Hearthome Gym entrance. Solve the gym puzzle/).waitFor();a.equal(await path(m).count(),0);a.equal(await pin(m).count(),0);
+    if(mode===null){
+     await page.locator('iframe').evaluate(frame=>{frame.style.width='320px';frame.style.height='200px'});
+     await page.waitForFunction(()=>document.querySelector('iframe').contentWindow.innerHeight===200);
+     const frame=page.frames().find(fr=>fr.url().includes('unova-local-review.html'));
+     await frame.waitForFunction(()=>{const el=document.querySelector('[data-guide-area-ready]');return el&&el.getBoundingClientRect().bottom<=innerHeight+2});
+     const dimensions=await m.locator('[data-guide-area-ready]').evaluate(el=>({map:el.clientHeight,bottom:el.getBoundingClientRect().bottom,viewport:innerHeight,controls:document.querySelector('[data-guide-map-controls]').getBoundingClientRect().height}));
+     a.ok(dimensions.map>=80&&dimensions.bottom<=dimensions.viewport+2,'Resized Guide with special controls must keep the map visible: '+JSON.stringify(dimensions));
+     await page.locator('iframe').evaluate(frame=>{frame.style.width='100%';frame.style.height='90vh'});
+     await frame.waitForFunction(()=>{const el=document.querySelector('[data-guide-area-ready]');return innerHeight>600&&el.clientHeight>400&&el.getBoundingClientRect().bottom<=innerHeight+2});
+     a.equal(await m.getByRole('button',{name:'Gym reference',exact:true}).isVisible(),true);
+
+    }
     await m.getByRole('button',{name:'Gym reference',exact:true}).click();await pin(m).waitFor();a.equal(await path(m).count(),0);
     a.equal(await m.getByRole('button',{name:'Gym reference',exact:true}).isVisible(),false);
    };

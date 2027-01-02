@@ -65,6 +65,25 @@ async function discordFetch(url){
    a.equal(await unova.getByLabel('Map section').locator('option').count(),2);
    await unova.getByLabel('Map section').selectOption('1');
    a.equal(await unova.locator('#worldMapStage').isVisible(),false);
+   // A source-only Guide area still needs a full, uncluttered map even
+   // when there is no verified goal marker or walking line.
+   await page.evaluate(()=>{const f=document.createElement('iframe');f.id='source-only-guide';f.src='./unova-local-review.html?region=Sinnoh&area=Oreburgh+Gate&guide=1';f.style.cssText='display:block;width:100%;height:300px;border:0';document.body.append(f);f.scrollIntoView()});
+   const sourceGuide=page.frameLocator('#source-only-guide');
+   const terrain=sourceGuide.getByRole('group',{name:'Map viewport, drag to pan or pinch to zoom'});
+   await sourceGuide.getByLabel('Browse sections in this area').waitFor();
+   await terrain.waitFor();
+   a.equal(await sourceGuide.getByRole('button',{name:'↑ World map',exact:true}).isVisible(),false,'Guide should not display the standalone map toolbar');
+   a.ok(await terrain.evaluate(el=>el.clientHeight>=innerHeight-100),'Source-only Guide uses most of its short map panel');
+   a.equal(await sourceGuide.locator('[data-guide-objective-pin],[data-guide-reference-path]').count(),0);
+   a.equal(await sourceGuide.getByLabel('Browse sections in this area').locator('option').count(),2);
+   await sourceGuide.getByLabel('Browse sections in this area').selectOption('259');
+   await sourceGuide.locator('[data-guide-area-ready="259"]').waitFor();
+   a.equal(await sourceGuide.getByRole('button',{name:'↑ World map',exact:true}).isVisible(),false,'Floor changes retain focused Guide layout');
+   await page.evaluate(()=>{document.querySelector('#source-only-guide').style.height='200px'});
+   await page.waitForFunction(()=>document.querySelector('#source-only-guide').contentWindow.innerHeight===200);
+   const compact=await terrain.evaluate(el=>({height:el.clientHeight,bottom:el.getBoundingClientRect().bottom,top:el.getBoundingClientRect().top,viewport:innerHeight,controls:document.querySelector('[data-guide-map-controls]')?.getBoundingClientRect().height}));
+   a.ok(compact.height>=120&&compact.bottom<=compact.viewport+2,'Short Guide panel keeps the full map viewport visible: '+JSON.stringify(compact));
+   await page.evaluate(()=>document.querySelector('#source-only-guide').remove());
    // Slow script loading must not flash the standalone world-map header
    // and import menus inside a Guide or report card. Plain embeds remain
    // ordinary full-map views unless explicitly requested.

@@ -226,7 +226,7 @@ function fixture(bad=false,staleRoute=false){
   const guard=f.locator('[data-guide-temporary-story-npc][aria-label*="Rocket guard"]');await guard.waitFor({state:'attached'});assert.equal(await guard.locator('image').count(),1);
   assert.equal(await f.locator('[data-guide-temporary-story-npc][aria-label*="Whitney"]').count(),0);assert.equal(await f.getByRole('button',{name:'Inspect o5',exact:true}).count(),0);
   assert.equal(await f.locator('[data-guide-reference-path]').count(),0,'visual guard must not create a walking path through story gate');
-  await f.locator('[data-native-exit]').nth(1).click();await f.getByRole('heading',{name:'Radio Tower · 2F · 186'}).waitFor();
+  await f.locator('[data-native-exit]').nth(1).click();await f.locator('[data-guide-area-ready="186"]').waitFor();assert.equal(await f.locator('h2').filter({hasText:/^Radio Tower · 2F · 186$/}).count(),1);assert.equal(await f.getByRole('heading',{name:'Radio Tower · 2F · 186'}).count(),0);
   f=await openTakeover('johto-radio-return-up-1');await f.locator('[data-guide-objective-pin]').waitFor();assert.equal(await f.locator('[data-guide-temporary-story-npc][aria-label*="Rocket guard"]').count(),0);
   goldGuardOverlap=true;f=await openTakeover('johto-radio-first-up-1');await f.locator('[data-guide-objective-pin]').waitFor();assert.equal(await f.locator('[data-guide-temporary-story-npc][aria-label*="Rocket guard"]').count(),0);goldGuardOverlap=false;
   console.log(width,'Radio Tower temporary guard appears only at first takeover stair; native stair click remains available; raw Map unchanged');
