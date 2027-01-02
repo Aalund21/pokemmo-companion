@@ -30,8 +30,8 @@ function createMapApi(root,read,{maxConcurrent=4,maxBytes=8*1048576,verifiedRead
     const {names,groups,unit,overview}=d;
     result={region,payload:{names,groups,unit,overview}};
    }else{
-    const rows=await Promise.all(regionCodes.map(async code=>[code,(await reader.directory(code)).names]));
-    result={places:Object.fromEntries(rows)};
+    const rows=await Promise.all(regionCodes.map(async code=>[code,await reader.directory(code)]));
+    result={places:Object.fromEntries(rows.map(([code,d])=>[code,d.names])),groups:Object.fromEntries(rows.map(([code,d])=>[code,d.groups]))};
    }
    const data=Buffer.from(JSON.stringify({schema:1,release,...result}));
    if(data.length>Math.min(maxBytes,2*1048576))throw Error('Map index too large');

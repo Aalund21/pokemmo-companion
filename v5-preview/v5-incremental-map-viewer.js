@@ -38,6 +38,7 @@
  const interiorViews=interiorReferences?.interiorViews||[];
  const reviewedMapViews=Object.freeze([
   ...interiorViews,
+  ...(interiorReferences?.originalNamedRoomViews||[]),
   ["Kanto","Mt. Moon","1_1","Mt. Moon","Mt. Moon · 1F"],
   ["Kanto","Diglett's Cave","1_37","Diglett’s Cave","Diglett’s Cave · B1F"],
   ["Kanto","Rock Tunnel","1_81","Rock Tunnel","Rock Tunnel · 1F"],
@@ -1007,10 +1008,19 @@
    async places(signal){
     const x=await request('/places',signal);
     if(x?.schema!==1||!validRelease(x.release)||!dict(x.places)||Object.keys(x.places).length!==4)throw Error('Invalid place index');
+    // The same release-pinned group membership is needed for global search
+    // as for a regional map. Older names-only responses remain usable.
+    const groupIndex=x.groups;
+    if(groupIndex!==undefined&&(!dict(groupIndex)||Object.keys(groupIndex).length!==4||!Object.values(codes).every(code=>dict(groupIndex[code])&&Object.keys(groupIndex[code]).length<=10000)))throw Error('Invalid place groups');
     const rows=[];
     for(const [region,code] of Object.entries(codes)){
      const names=x.places[code];if(!dict(names)||Object.keys(names).length>10000)throw Error('Invalid place names');
-     for(const row of placeRows(region,names))rows.push({...row,release:x.release});
+     for(const row of placeRows(region,names,groupIndex?.[code])){
+      // Do not offer an outdated underwater label as the wrong route when
+      // the exact original membership cannot be established.
+      if(region==='Hoenn'&&hoennUnderwaterHeaders.some(([id,,label])=>id===row.id&&label===row.name)&&!row.display)continue;
+      rows.push({...row,release:x.release});
+     }
     }
     return rows;
    },

@@ -8,9 +8,12 @@ const img='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAA
 const cells=Array.from({length:30},(_,i)=>({id:i<15?'1':'2',x:i%6,z:Math.floor(i/6),image:(i+1).toString(16).padStart(64,'0')}));
 const codes={Kanto:'BPRE',Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'};
 const names={BPRE:{1:'Route 3',2:'Test Town',3:'Cave',4:'Cave',5:'Route 3 · Gate 1F'},IPKE:{1:'Route 30',2:'Test Town'},BPEE:{1:'Route 102',2:'Test Town'},CPUE:{1:'Route 202',2:'Test Town'}};
+Object.assign(names.BPRE,{'5_0':'Viridian City · section 5_0'});
+Object.assign(names.BPEE,{'24_26':'Underwater 128 · section 24_26','0_50':'Underwater 124','0_51':'Underwater 125','0_52':'Underwater 126','0_53':'Underwater 127','0_54':'Underwater','0_55':'Underwater','0_56':'Underwater','24_101':'Underwater · Underwater'});
+const groups={BPRE:{'Route 3':[1,'5'],'Viridian City':['5_0']},IPKE:{},CPUE:{},BPEE:{'Underwater 128':['24_26'],'Underwater 124':['0_50'],'Underwater 125':['0_51'],'Underwater 126':['0_52'],'Underwater 127':['0_53'],Underwater:['0_54','0_55','0_56','24_101']}};
 const catalog={version:'v122',release,regional:[{matrix:'0',labels:[],access:[],cells:[{id:2,x:3,y:4,name:'Far Away'}]}],
  areas:[{name:'Route 3',views:[{zone:1,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],label:'Outside'}]}]};
-const expectedMap=['/v5-native-map-landmark-data.js','/v5-map-wiki-reference-data.js','/v5-map-wiki-resolver.js','/v5-map-story-reference-data.js','/v5-map-crossing-reference-data.js','/v5-map-npc-card.js','/v5-map-request.js','/v5-guide-arrival-references.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js'];
+const expectedMap=['/v5-map-interior-references.js','/v5-native-map-landmark-data.js','/v5-map-wiki-reference-data.js','/v5-map-wiki-resolver.js','/v5-map-story-reference-data.js','/v5-map-crossing-reference-data.js','/v5-map-npc-card.js','/v5-map-request.js','/v5-guide-arrival-references.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js'];
 module.exports=async function testStreaming(browser){
  for(const width of [320,390,1280]){
   const page=await browser.newPage({viewport:{width,height:844},hasTouch:true}),errors=[],requests=[];
@@ -27,7 +30,7 @@ module.exports=async function testStreaming(browser){
    if(p==='/api/unova-map/current/release')return route.fulfill({json:{release}});
    if(p==='/api/unova-map/current/catalog')return route.fulfill({json:catalog});
    if(p.startsWith('/api/unova-map/current/image/'))return route.fulfill({contentType:'image/png',body:Buffer.from(img.split(',')[1],'base64')});
-   if(p==='/api/incremental-map/v1/places')return route.fulfill({json:{schema:1,release,places:names}});
+   if(p==='/api/incremental-map/v1/places')return route.fulfill({json:{schema:1,release,places:names,groups}});
    if(p==='/api/map-npc-references'){
     assert.equal(u.searchParams.get('region'),'Kanto');assert.equal(u.searchParams.get('area'),'Route 3');
     return route.fulfill({json:{region:'Kanto',area:'Route 3',requestedArea:'Route 3',trainers:[{id:'t',name:'Lass Test',team:[{species:'Fixture',level:9}]}],npcs:[],shops:[],trades:[],gifts:[],randomRewards:[]}});
@@ -36,7 +39,7 @@ module.exports=async function testStreaming(browser){
    if(start){
     const region=start[1];
     if(hold&&region==='IPKE')await new Promise(r=>{releaseLoad=r});
-    return route.fulfill({json:{schema:1,release,region,payload:{unit:1,names:names[region],groups:region==='BPRE'?{'Route 3':[1,'5']}:{},overview:{schema:1,unit:1,components:[{name:'Main',cells}]}}}}).catch(()=>{});
+    return route.fulfill({json:{schema:1,release,region,payload:{unit:1,names:names[region],groups:groups[region],overview:{schema:1,unit:1,components:[{name:'Main',cells}]}}}}).catch(()=>{});
    }
    const region=p.split('/')[5];
    if(p.endsWith('/tiles')){
@@ -117,6 +120,25 @@ module.exports=async function testStreaming(browser){
   await page.getByRole('button',{name:/Route 3\s*Kanto/}).click();
   await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
   assert.equal(requests.filter(p=>p.endsWith('/tiles')).length,3,'direct entry skipped overview terrain');
+  // The global search must open the corrected native underwater section,
+  // not the different room carrying its old route label.
+  await button('↑ World map').click();await world.waitFor();
+  await button('Search all regions').click();
+  await page.getByRole('searchbox').fill('Underwater 126 Hoenn');
+  const corrected=page.getByRole('button',{name:/Route 126 · Underwater\s*Hoenn/});
+  await corrected.waitFor();assert.equal(await corrected.count(),1);
+  await corrected.click();
+  await page.getByRole('heading',{name:'Route 126 · Underwater · 0_51'}).waitFor();
+  assert.ok(requests.includes('/api/incremental-map/v1/regions/BPEE/sections/0_51'));
+  assert.equal(requests.includes('/api/incremental-map/v1/regions/BPEE/sections/0_52'),false);
+  await button('↑ World map').click();await world.waitFor();await button('Search all regions').click();
+  await page.getByRole('searchbox').fill('Seafloor Cavern underwater entrance');
+  await page.getByRole('button',{name:/Seafloor Cavern · Underwater entrance\s*Hoenn/}).click();
+  await page.getByRole('heading',{name:'Seafloor Cavern · Underwater entrance · 24_26'}).waitFor();
+  await button('↑ World map').click();await world.waitFor();await button('Search all regions').click();
+  await page.getByRole('searchbox').fill('Viridian City Original house');
+  await page.getByRole('button',{name:/Viridian City · Original house\s*Kanto/}).click();
+  await page.getByRole('heading',{name:'Viridian City · Original house · 5_0'}).waitFor();
   requests.length=0;
   for(const [name,code] of Object.entries(codes)){
    await page.goto(url+'?'+new URLSearchParams({region:name,area:names[code][1]}));
