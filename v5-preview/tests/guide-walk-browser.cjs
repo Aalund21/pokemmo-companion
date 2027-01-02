@@ -60,6 +60,19 @@ async function check(page,origin){
   assert.match(await label.innerText(),i?/2F/:/1F/);
   assert.equal(await frame.locator('svg image').evaluate(async e=>{const im=new Image();im.src=e.getAttribute('href');await im.decode();return im.naturalWidth}),160);
  }
+ // Merely reading another reference page must keep the selected private
+ // route segment and its exact SVG mounted; no stale replacement or reset.
+ await picker.selectOption('1');
+ const mounted=await frame.locator('svg').elementHandle();
+ const pages=page.locator('.guide-pages'),next=pages.getByRole('button',{name:'Next',exact:true}),prev=pages.getByRole('button',{name:'Previous',exact:true});
+ assert.equal(await next.isEnabled(),true);
+ await next.click();
+ assert.equal(await picker.inputValue(),'1');
+ assert.equal(await mounted.evaluate(el=>el.isConnected&&el===document.querySelector('.guide-map-frame svg')),true);
+ await prev.click();
+ assert.equal(await picker.inputValue(),'1');
+ assert.equal(await mounted.evaluate(el=>el.isConnected&&el===document.querySelector('.guide-map-frame svg')),true);
+ assert.match(await label.innerText(),/2F/);
  assert.equal(await snapshot(),before);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.locator('[data-guide-clear-review]').evaluate(e=>e.click());

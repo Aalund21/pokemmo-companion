@@ -691,6 +691,31 @@ function guideSteps(r,run,o,ctx,q,g){
  if(next)steps.push({title:'Go to '+next.area.name,note:next.note,done:false,action:null,keys:[],handoff:next.area,advisoryHandoff:next.advisory,travelHandoff:next.travel,scriptedHandoff:next.scriptedHandoff});
  return steps;
 }
+// Reserve the actual space above the fixed phone navigation. Keep the
+// full-width map large unless the clock, current note and page controls
+// need room; long instructions scroll inside their existing step card.
+let guideFitFrame=0;
+function scheduleGuideFit(){
+ if(guideFitFrame||typeof requestAnimationFrame!=='function')return;
+ guideFitFrame=requestAnimationFrame(()=>{
+  guideFitFrame=0;const guide=document.querySelector('.guide-play'),nav=document.querySelector('#nav');
+  if(!guide||!nav)return;
+  const clear=()=>{delete guide.dataset.guideFit;for(const key of ['--guide-available','--guide-map-cap','--guide-step-min'])guide.style.removeProperty(key)};
+  if(innerWidth>600){clear();return}
+  const height=Math.min(innerHeight,window.visualViewport?.height||innerHeight),top=guide.getBoundingClientRect().top+scrollY;
+  const available=Math.floor(height-top-nav.getBoundingClientRect().height-4),style=getComputedStyle(guide),minimum=height<700?48:64;
+  const fixed=['header','.guide-next','.guide-pages'].reduce((sum,s)=>sum+(guide.querySelector(s)?.getBoundingClientRect().height||0),0)
+   +4*(parseFloat(style.rowGap)||0)+(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);
+  const mapCap=Math.floor(available-fixed-minimum);
+  if(mapCap<112){clear();return} // On unusually short screens keep the ordinary document scroll.
+  guide.dataset.guideFit='1';guide.style.setProperty('--guide-available',available+'px');
+  guide.style.setProperty('--guide-map-cap',mapCap+'px');guide.style.setProperty('--guide-step-min',minimum+'px');
+ });
+}
+if(typeof window!=='undefined'){
+ window.addEventListener('resize',scheduleGuideFit);
+ window.visualViewport?.addEventListener('resize',scheduleGuideFit);
+}
 function activeGuide(r,run,o,ctx,q,g){
  const scope=JSON.stringify([state.current,run.id,r.id]);
  if(guideScope!==scope){guideScope=scope;guidePage=null}
@@ -987,6 +1012,7 @@ function activeGuide(r,run,o,ctx,q,g){
  // Report only public catalog context for the objective the map is showing,
  // not the player, run, private walk review, or iframe URL.
  const reportContext={region:r.region,area:r.name,mapArea:mapLocation?.area||r.name,step:target?.title||(steps.length?'Listed steps complete':'No reviewed steps listed'),status:leg?.markup?'local-reference':'unconfirmed'};
+ scheduleGuideFit();
  return '<section class="guide-play" aria-label="Active playthrough" data-guide-report-context="'+esc(JSON.stringify(reportContext))+'"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small data-guide-map-note>'+esc((mapLocation?.crossArea?'Approach '+mapLocation.area+' from '+r.name+'. Follow marked doorways when available; exact walking path unverified.':leg?.note)||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?(r.id==='unova:nuvema-town'&&target.handoff.id==='unova:route-1'?'After leaving Juniper’s lab, follow the dashed reference route when shown. Exact walking tiles not verified.':'Follow the map pin when available; walking path not verified.'):target?(mapQuery.get('approach')==='mom'?'Follow the line to the stairs, then follow the downstairs line to Mom. Reference route; exact walking tiles not verified.':mapQuery.get('approach')==='looker'?'After the ending, start in the upstairs bedroom. Go downstairs for Looker’s story dialogue. Exact walking tiles not verified.':mapQuery.has('approach')?'Follow the dashed reference route to the highlighted building when shown. Exact walking tiles not verified.':starterMapCue?'Use the gift box on the upstairs table. Exact walking path not verified.':'Exact walking path not verified. Use the landmark below.'):''))+'</small></div><section class="guide-step" aria-label="Current step">'+stepMarkup+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
 // A rendered dashed reference or destination pin is not gameplay telemetry.
@@ -1087,6 +1113,7 @@ window.addEventListener('message',e=>{
  note.dataset.mapReportStatus=e.data.state;
  if(e.data.state==='unavailable'&&!note.dataset.mapPresentation)return;
  note.dataset.mapPresentation=e.data.state;note.textContent=guidePresentationNotes[e.data.state];
+ scheduleGuideFit();
 });
 window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{
@@ -1166,10 +1193,19 @@ document.addEventListener('click',e=>{
  // Map remains mounted while merely paging references. A scoped actionable
  // return handoff may deliberately select a different route; update only
  // when the map URL or rendering mode actually changes.
- const oldMap=old.querySelector('.guide-map-frame'),newMap=next.content.querySelector('.guide-map-frame');
+ const newGuide=next.content.querySelector('.guide-play');
+ const oldMap=old.querySelector('.guide-map-frame'),newMap=newGuide.querySelector('.guide-map-frame');
  const oldFrame=oldMap?.querySelector('iframe'),newFrame=newMap?.querySelector('iframe');
- const changed=oldFrame&&newFrame?oldFrame.getAttribute('src')!==newFrame.getAttribute('src'):Boolean(oldFrame)!==Boolean(newFrame);
- if(changed&&oldMap&&newMap){oldMap.replaceWith(newMap);old.querySelector('.guide-next').replaceWith(next.content.querySelector('.guide-next'));old.dataset.guideReportContext=next.content.querySelector('.guide-play').dataset.guideReportContext;}
+ const changed=oldFrame&&newFrame?oldFrame.getAttribute('src')!==newFrame.getAttribute('src'):Boolean(oldFrame)!==Boolean(newFrame)||(!oldFrame&&!newFrame&&oldMap.innerHTML!==newMap.innerHTML);
+ // Private reviewed legs render SVG, not an iframe. A different leg must
+ // replace its path even if both maps have the same rendering mode.
+ const oldNext=old.querySelector('.guide-next'),newNext=newGuide.querySelector('.guide-next');
+ if(changed){oldMap.replaceWith(newMap);oldNext.replaceWith(newNext)}
+ else if(!oldFrame&&!newFrame&&oldNext.innerHTML!==newNext.innerHTML)oldNext.replaceWith(newNext);
+ else if(oldFrame&&newFrame){const title=oldNext.querySelector('b'),updated=newNext.querySelector('b');if(title.textContent!==updated.textContent)title.replaceWith(updated)}
+ // Keep the live map's presentation message when the iframe stays mounted,
+ // but always identify the current map objective for problem reports.
+ old.dataset.guideReportContext=newGuide.dataset.guideReportContext;
  for(const selector of ['.guide-step','.guide-pages'])old.querySelector(selector).replaceWith(next.content.querySelector(selector));
  const buttons=old.querySelectorAll('[data-guide-page]');
  (buttons[focus].disabled?buttons[1-focus]:buttons[focus]).focus({preventScroll:true});
