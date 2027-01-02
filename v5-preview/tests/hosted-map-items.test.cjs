@@ -1030,6 +1030,7 @@ test('browser-global map NPC card exposes exact Guide objective helpers',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
  const sandbox=vm.createContext({});
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../v5-native-map-landmark-data.js'),'utf8'),sandbox);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../v5-map-wiki-reference-data.js'),'utf8'),sandbox);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../v5-map-story-reference-data.js'),'utf8'),sandbox);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../v5-map-crossing-reference-data.js'),'utf8'),sandbox);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../v5-map-npc-card.js'),'utf8'),sandbox);

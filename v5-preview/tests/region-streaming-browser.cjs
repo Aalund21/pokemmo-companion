@@ -10,7 +10,7 @@ const codes={Kanto:'BPRE',Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'};
 const names={BPRE:{1:'Route 3',2:'Test Town',3:'Cave',4:'Cave',5:'Route 3 · Gate 1F'},IPKE:{1:'Route 30',2:'Test Town'},BPEE:{1:'Route 102',2:'Test Town'},CPUE:{1:'Route 202',2:'Test Town'}};
 const catalog={version:'v122',release,regional:[{matrix:'0',labels:[],access:[],cells:[{id:2,x:3,y:4,name:'Far Away'}]}],
  areas:[{name:'Route 3',views:[{zone:1,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],label:'Outside'}]}]};
-const expectedMap=['/v5-native-map-landmark-data.js','/v5-map-story-reference-data.js','/v5-map-crossing-reference-data.js','/v5-map-npc-card.js','/v5-map-request.js','/v5-guide-arrival-references.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js'];
+const expectedMap=['/v5-native-map-landmark-data.js','/v5-map-wiki-reference-data.js','/v5-map-story-reference-data.js','/v5-map-crossing-reference-data.js','/v5-map-npc-card.js','/v5-map-request.js','/v5-guide-arrival-references.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js'];
 module.exports=async function testStreaming(browser){
  for(const width of [320,390,1280]){
   const page=await browser.newPage({viewport:{width,height:844},hasTouch:true}),errors=[],requests=[];

@@ -3,7 +3,7 @@ const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:p
 let pw;try{pw=require('playwright')}catch{pw=require('playwright-core')}
 const root=path.join(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file));
 (async()=>{
- const files=new Set(['unova-local-review.html','v5-native-map-landmark-data.js','v5-map-story-reference-data.js','v5-map-crossing-reference-data.js','v5-map-npc-card.js','v5-raid-reference.js','v5-map-request.js','v5-guide-arrival-references.js','v5-incremental-map-viewer.js','v5-unova-map-refresh.js','v5-route-data.js','v5-directional-sketch-data.js','v5-honey-tree-references.js','v5-directional-sketch.js','v5-map-reference-fallback.js']);
+ const files=new Set(['unova-local-review.html','v5-native-map-landmark-data.js','v5-map-wiki-reference-data.js','v5-map-story-reference-data.js','v5-map-crossing-reference-data.js','v5-map-npc-card.js','v5-raid-reference.js','v5-map-request.js','v5-guide-arrival-references.js','v5-incremental-map-viewer.js','v5-unova-map-refresh.js','v5-route-data.js','v5-directional-sketch-data.js','v5-honey-tree-references.js','v5-directional-sketch.js','v5-map-reference-fallback.js']);
  const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost'),name=u.pathname.slice(1);
   if(u.pathname==='/map-fixture'){res.setHeader('Content-Type','text/html');return res.end('<style>body{margin:0}iframe{width:100%;height:760px;border:0}</style><iframe src="unova-local-review.html?map=1&amp;region=Johto&amp;area=New+Bark+Town"></iframe>')}
