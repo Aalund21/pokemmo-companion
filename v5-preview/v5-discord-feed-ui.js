@@ -145,7 +145,16 @@ function rotation(r){
   '<dl class="discord-rotation-list">'+r.sections.filter(s=>sub!=='Overview'||s.name!=='Legendary Roamers').map(s=>'<div><dt>'+esc(s.name)+'</dt><dd>'+esc(s.undiscovered?'Undiscovered':s.value)+'</dd></div>').join('')+'</dl>'+
   (active?'<small>Estimated next rotation '+clockMarkup(r.expiresAt)+'</small>':'')+reportLink(r)+'</article>';
 }
-function paintSignature(){return JSON.stringify([reportRevision,kinds.map(([kind])=>status(kind)),(snapshot?.reports||[]).map(r=>[r.id,fresh(r.kind),Number.isFinite(r.expiresAt)&&r.expiresAt<=Date.now(),r.nextAlphaWindow?.to<=Date.now()])])}
+// A feed check may update diagnostic timestamps without changing a
+// report, its active/expired state, or the user's completion. Keep that
+// distinct from a card repaint so open map iframes retain their camera.
+function paintSignature(){return JSON.stringify([reportRevision,opt(),snapshot?.enabled,error,(snapshot?.reports||[]).map(r=>[r.id,fresh(r.kind),Number.isFinite(r.expiresAt)&&r.expiresAt<=Date.now(),r.nextAlphaWindow?.to<=Date.now()])])}
+function refreshFeedDiagnostics(){
+ for(const el of document.querySelectorAll('[data-discord-status-kind]')){
+  const kind=el.dataset.discordStatusKind;
+  if(kinds.some(([k])=>k===kind))el.textContent=status(kind);
+ }
+}
 function queueRefresh(){
  if(refreshQueued||busy||snapshot?.enabled===false||!opt()||!relevant()||document.hidden||Date.now()-lastAttempt<120000)return;
  refreshQueued=true;queueMicrotask(()=>{refreshQueued=false;refresh()});
@@ -172,7 +181,7 @@ function reportGroup(rows,kind,title,newest){
  const wrap=body=>'<section class="discord-kind-group" data-discord-group="'+kind+'"><h3>'+title+'</h3>'+body+(historyLink?'<small class="discord-history-link">'+L(historyLink,'Alphapedia history')+'</small>':'')+localReportTools(kind)+'</section>';
  if(kind==='pheno'){
   const byType=phenomena(),selected=byType.length?byType:newest?[newest]:[];
-  return wrap(selected.length?featured(selected.map(r=>row(r,true)).join('')):'<p class="discord-empty"><b>No phenomenon report loaded</b><small>'+esc(status(kind))+'</small>'+L(source+'pheno-list','View Alphapedia Phenomena')+'</p>');
+  return wrap(selected.length?featured(selected.map(r=>row(r,true)).join('')):'<p class="discord-empty"><b>No phenomenon report loaded</b><small data-discord-status-kind="'+kind+'">'+esc(status(kind))+'</small>'+L(source+'pheno-list','View Alphapedia Phenomena')+'</p>');
  }
  if(kind==='rotation')return wrap((newest?featured(rotation(newest)):'<p class="discord-empty">No community rotation report loaded.</p>')+(window.v5LocalRotationDetails?.()||''));
  if(overview)return wrap(newest?featured(row(newest,true)):'<p class="discord-empty">No community sighting loaded.</p>');
@@ -187,7 +196,7 @@ function reportGroup(rows,kind,title,newest){
   (history.length?'<details data-discord-history="'+kind+'"><summary>'+(kind==='alpha'?'Past or stale completed reports':'Completed / past estimated windows')+' ('+history.length+')</summary>'+history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'')+swarmNote);
 }
 window.v5CalendarCommunityWindows=()=>{
- queueRefresh();lastPaint=paintSignature();
+ queueRefresh();
  if(!opt())return [];
  const now=Date.now(),newest=latest(),active=(snapshot?.reports||[]).filter(r=>
   ['alpha','swarm','pheno'].includes(r.kind)&&fresh(r.kind)&&Number.isFinite(r.observedAt)&&r.observedAt<=now&&Number.isFinite(r.expiresAt)&&r.expiresAt>now);
@@ -216,7 +225,7 @@ function panel(){
  const extras=['alpha','swarm'].some(kind=>rows.filter(r=>r.kind===kind).length>1);
  return card('Community world reports','<div class="discord-feed-toolbar"><small>'+L(source,'Alphapedia')+' · Community reports, not verified spawns</small><button type="button" data-discord-refresh'+(busy?' disabled':'')+'>'+(busy?'Refreshing…':'Refresh now')+'</button>'+(extras||all?'<button type="button" data-discord-show-all aria-pressed="'+all+'">'+(all?'Show latest reports':'All reports')+'</button>':'')+'</div>'+
   '<details class="discord-feed-settings" data-vdetails="discord-feed-settings"'+(V().ui['detail:discord-feed-settings']?' open':'')+'><summary>Feed details</summary><small data-discord-refresh-status role="status" aria-live="polite">'+esc(busy?'Checking feed…':refreshCompletedAt?'Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+rows.length+' accepted reports in snapshot'):'Not checked yet')+'</small>'+
-  '<ul>'+kinds.map(([kind,title])=>'<li><b>'+title+':</b> '+esc(status(kind))+'</li>').join('')+'</ul><button type="button" data-discord-toggle>'+ (opt()?'Disable':'Enable')+' refresh</button></details>'+
+  '<ul>'+kinds.map(([kind,title])=>'<li><b>'+title+':</b> <span data-discord-status-kind="'+kind+'">'+esc(status(kind))+'</span></li>').join('')+'</ul><button type="button" data-discord-toggle>'+ (opt()?'Disable':'Enable')+' refresh</button></details>'+
   (error?'<small class="danger">'+esc(error)+'</small>':'')+'<div class="discord-groups">'+kinds.map(([kind,title])=>reportGroup(rows,kind,title,recent[kind])).join('')+'</div>');
 }
 async function refresh(manual=false){
@@ -226,7 +235,7 @@ async function refresh(manual=false){
  for(const el of document.querySelectorAll('[data-discord-refresh-status]'))el.textContent='Checking feed…';
  try{const res=await fetch('/api/discord-world-feed',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(40000)});if(!res.ok)throw Error(res.status===401?'Beta authentication required':res.status===404?'Feed route not available in this build':'Feed endpoint unavailable');const x=await res.json();if(!Array.isArray(x.reports)||!x.status)throw Error('Invalid feed response');const signature=JSON.stringify(x.reports);if(signature!==reportFingerprint){reportRevision++;reportFingerprint=signature}snapshot=x;error='';latest()}
  catch(e){error=(e?.message==='Beta authentication required'||e?.message==='Feed route not available in this build'?e.message:'Discord feed unavailable')+'; any cached reports are stale.'}
- finally{busy=false;refreshCompletedAt=Date.now();for(const b of document.querySelectorAll('[data-discord-refresh]')){b.disabled=false;b.textContent='Refresh now'}for(const el of document.querySelectorAll('[data-discord-refresh-status]'))el.textContent='Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+(snapshot?.reports||[]).length+' accepted reports in snapshot');if(relevant()&&!calendarDialogOpen()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))rerender()}
+ finally{busy=false;refreshCompletedAt=Date.now();for(const b of document.querySelectorAll('[data-discord-refresh]')){b.disabled=false;b.textContent='Refresh now'}for(const el of document.querySelectorAll('[data-discord-refresh-status]'))el.textContent='Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+(snapshot?.reports||[]).length+' accepted reports in snapshot');refreshFeedDiagnostics();if(relevant()&&!calendarDialogOpen()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&lastPaint!==paintSignature())rerender()}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-show-all],[data-discord-done],[data-discord-area],[data-discord-travel],[data-discord-local-travel],[data-discord-hunt],[data-discord-local-preview]');if(!b)return;if(b.dataset.discordLocalPreview){const target=b.nextElementSibling;if(!target?.classList.contains('discord-local-map'))return;const opened=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!opened));b.textContent=opened?'Preview local map':'Hide local map';target.hidden=opened;if(opened){target.replaceChildren();return}if(displayedReports().some(r=>exactArea(r)?.id===b.dataset.discordLocalPreview))window.v5ShowLocalAreaImage?.(b.dataset.discordLocalPreview,target);return}if(b.hasAttribute('data-discord-show-all')){V().ui.discordShowAllV5=!V().ui.discordShowAllV5;save();rerender();document.querySelector('[data-discord-show-all]')?.focus({preventScroll:true});return}if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=displayedReports().find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();
  const control=document.querySelector('[data-discord-done="'+r.id+'"]'),history=control?.closest('[data-discord-history]');
@@ -271,7 +280,7 @@ html[data-theme=light] .discord-timing-chip[data-discord-timing=window]{backgrou
 document.head.append(style);
 const dashboard=renderers.Overview;if(typeof dashboard==='function')renderers.Overview=()=>panel()+dashboard();
 V5VisibleTicker.add(120000,()=>refresh());
-V5VisibleTicker.add(15000,()=>{if(!snapshot||!relevant()||calendarDialogOpen()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender();else for(const el of document.querySelectorAll('[data-discord-age]'))el.textContent=ageLabel(Number(el.dataset.discordAge))});
+V5VisibleTicker.add(15000,()=>{if(!snapshot||!relevant()||calendarDialogOpen()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender();else{refreshFeedDiagnostics();for(const el of document.querySelectorAll('[data-discord-age]'))el.textContent=ageLabel(Number(el.dataset.discordAge))}});
 
 rerender();
 })();

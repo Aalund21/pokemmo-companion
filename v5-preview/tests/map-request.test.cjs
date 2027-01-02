@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const {withDeadline,throwIfAborted}=require('../v5-map-request.js');
+const {withDeadline,throwIfAborted,mapVisible,observeMapVisibility}=require('../v5-map-request.js');
 const V=require('../v5-incremental-map-viewer.js'),U=require('../v5-unova-map-refresh.js');
 const old='a'.repeat(64),next='b'.repeat(64),tick=()=>new Promise(r=>setImmediate(r));
 const defer=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j});return {promise,resolve,reject}};
@@ -65,6 +65,25 @@ test('both release watchers cancel hidden in-flight reads and immediately refres
   pending.resolve({release:next});await tick();assert.deepEqual(mounts,[next],'late canceled result cannot remount');
   watcher.dispose();doc.dispatchEvent(new Event('visibilitychange'));await tick();assert.equal(reads,2);
  }
+});
+test('ancestor visibility and disclosure state gate map work without waking on unrelated changes',()=>{
+ const doc=new EventTarget();doc.hidden=false;
+ const owner=new EventTarget();let shown=true,visibility='visible',observer,disconnected=false;
+ owner.getComputedStyle=()=>({visibility});
+ owner.MutationObserver=class{constructor(fn){this.fn=fn;this.nodes=[];observer=this}observe(node,opts){this.nodes.push([node,opts])}disconnect(){disconnected=true}};
+ const disclosure={tagName:'DETAILS',open:true,children:[],parentElement:null},card={parentElement:disclosure,hidden:false};
+ const frame={parentElement:card,hidden:false,isConnected:true,ownerDocument:{defaultView:owner},getClientRects:()=>shown?[{}]:[]};
+ doc.defaultView={frameElement:frame};
+ let calls=0;const stop=observeMapVisibility(doc,()=>calls++);
+ assert.equal(mapVisible(doc),true);assert.equal(observer.nodes.length,3);
+ disclosure.open=false;assert.equal(mapVisible(doc),false);observer.fn();assert.equal(calls,1);
+ observer.fn();assert.equal(calls,1);disclosure.open=true;observer.fn();assert.equal(calls,2);
+ card.hidden=true;assert.equal(mapVisible(doc),false);observer.fn();assert.equal(calls,3);
+ card.hidden=false;shown=false;observer.fn();assert.equal(calls,3);shown=true;owner.dispatchEvent(new Event('resize'));assert.equal(calls,4);
+ visibility='hidden';observer.fn();assert.equal(calls,5);visibility='visible';observer.fn();assert.equal(calls,6);
+ frame.hidden=true;observer.fn();assert.equal(calls,7);frame.hidden=false;observer.fn();assert.equal(calls,8);
+ doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(calls,9);
+ stop();assert.equal(disconnected,true);doc.hidden=false;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(calls,9);
 });
 test('regional watcher does not mount a result after disposal even if adapter ignores abort',async()=>{
  const pending=defer();let changes=0;const watcher=V.watchRelease({client:{release:async()=>next,directory:()=>pending.promise},region:'BPRE',release:old,pollMs:0,onChange:()=>{changes++}});
