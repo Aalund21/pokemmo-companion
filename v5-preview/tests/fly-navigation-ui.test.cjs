@@ -41,6 +41,17 @@ function verify({routes,G,R,F,A,uiSource,indexSource}){
   assert(f.to===key('Johto','Ilex Forest'),'invalid report did not alter target');
   assert(globalThis.V5FlyNavigation.openTarget('Johto','Goldenrod City')&&!f.sighting,'ordinary target clears sighting');
  });
+ check('exact phenomenon destinations use the same area planner with unknown expiry and a correctly labelled source',()=>{
+  const report={kind:'pheno',phenomenonType:'Dust',species:'Drilbur',region:'Unova',area:'Wellspring Cave',publicReport:true,expiresAt:null};
+  assert(globalThis.V5FlyNavigation.openSighting(report),'exact phenomenon destination');
+  const f=V().drafts.flyApproachV5;
+  assert(f.region==='Unova'&&f.from===''&&f.planned===false,'cross-region origin cleared');
+  assert(panel().includes('Dust phenomenon · Drilbur · Wellspring Cave')&&panel().includes('Expiry unknown; check in game.')&&panel().includes('Open encounter area map'),'phenomenon shown correctly');
+  submit('plan',{from:key('Unova','Route 3'),to:key('Unova','Wellspring Cave'),departure:'unknown'});
+  assert(panel().includes('data-sighting-route-map')&&panel().includes('Route 3 → Wellspring Cave'),'source-listed route maps');
+  assert(!globalThis.V5FlyNavigation.openSighting({...report,area:'unknown'}),'unknown report rejected');
+  assert(f.to===key('Unova','Wellspring Cave'),'target unchanged');
+ });
  check('Fly landing map requires confirmed regional access, departure and exact landing',()=>{
   const f=V().drafts.flyApproachV5;
   globalThis.V5FlyNavigation.openTarget('Johto','Ilex Forest');
