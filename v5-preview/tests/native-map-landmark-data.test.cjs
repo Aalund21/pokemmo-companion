@@ -2,8 +2,8 @@
 const a=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),path=require('node:path');
 const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
 const keys=['nativeSinnohSigns','nativeSignRoles','nativeGbaSigns','nativeGbaServices','nativeJohtoSigns'];
-test('landmark extraction preserves all original source identity tables byte for byte',()=>{
- const file=read('v5-native-map-landmark-data.js'),lines=keys.map(k=>file.match(new RegExp('^const '+k+'=Object\\.freeze\\(.*\\);$','m'))?.[0]);
+test('landmark extraction preserves all original source identity tables apart from formatting',()=>{
+ const file=read('v5-native-map-landmark-data.js'),lines=keys.map(k=>file.match(new RegExp('^const '+k+'=Object\\.freeze\\([\\s\\S]*?\\);$','m'))?.[0]?.replace(/\n[ \t]*/g,''));
  a.ok(lines.every(Boolean));
  a.equal(crypto.createHash('sha256').update(lines.join('\n')).digest('hex'),'7a9a444ea7c94a614c67cacc1de1c54ced8de5c9f1eee9f266a93939e8456492');
  const data=require('../v5-native-map-landmark-data.js');a.deepEqual(Object.keys(data),keys);a.ok(keys.every(k=>Object.isFrozen(data[k])));
