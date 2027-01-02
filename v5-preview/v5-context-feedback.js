@@ -38,7 +38,8 @@ function context(input){
 const guideStatuses=Object.freeze({walk:'Original-map reference line',partial:'Partial reference line',pin:'Destination pin only','doorway-walk':'Reference line to next doorway','doorway-pin':'Next doorway only','navigation-arrival':'Previous area arrival only','gate-arrival':'Gate arrival reference','cave-arrival':'Cave arrival reference','gym-door':'Gym doorway reference',boundary:'Original map boundary reference','same-interaction':'Same interaction reference',landmark:'Story landmark only',scene:'NPC appearance only',room:'Room reference only',trigger:'Original trigger only',unavailable:'No line or marker',unconfirmed:'Map presentation not confirmed','local-reference':'Local reviewed map reference'});
 function guideContext(input){
  if(!input||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(input.region)||!label(input.area,100)||!label(input.mapArea,100)||!label(input.step,200)||!Object.hasOwn(guideStatuses,input.status))throw Error('Choose the current Guide map step');
- return {region:input.region,area:input.area.trim(),mapArea:input.mapArea.trim(),step:input.step.trim(),status:input.status};
+ if(input.mapSection!==undefined&&!label(input.mapSection,160))throw Error('Invalid public map section');
+ return {region:input.region,area:input.area.trim(),mapArea:input.mapArea.trim(),step:input.step.trim(),status:input.status,...(input.mapSection===undefined?{}:{mapSection:input.mapSection.trim()})};
 }
 function revision(value){return typeof value==='string'&&/^[a-f0-9]{40}$/.test(value)?value:null}
 function create(input,history=[],now=Date.now()){
@@ -68,7 +69,7 @@ function githubDraft(row,{title,summary}={}){
   '- Target: '+t.kind,
   ...(t.feature?['- Feature: '+t.feature]:[]),
   ...(t.path.length?['- Position: '+t.path.join(' / ')]:[]),
-  ...(t.guide?['- Region: '+t.guide.region,'- Area: '+quote(t.guide.area),'- Map area: '+quote(t.guide.mapArea),'- Guide objective: '+quote(t.guide.step),'- Map presentation: '+guideStatuses[t.guide.status]]:[]),
+  ...(t.guide?['- Region: '+t.guide.region,'- Area: '+quote(t.guide.area),'- Map area: '+quote(t.guide.mapArea),'- Map section: '+(t.guide.mapSection?quote(t.guide.mapSection):'Unknown (not confirmed)'),'- Guide objective: '+quote(t.guide.step),'- Map presentation: '+guideStatuses[t.guide.status]]:[]),
   '- Category: '+report.category,
   '', '### What happened and what should happen instead?', '',
   ...summary.trim().split(/\r?\n/).map(x=>'> '+quote(x))

@@ -81,5 +81,10 @@ test('Guide report retains only reviewed public map context and distinguishes ro
  assert.throws(()=>A.context({...target,module:'Settings'}));
  assert.equal(A.context({...base.target,guide}).guide,undefined);
  const draft=A.githubDraft(row,{title:'Waterfall reference',summary:'The ladder is near the pool'});assert.match(draft.body,/Guide objective: Cross the underground waterfalls/);assert.match(draft.body,/Map presentation: Room reference only/);assert.match(draft.body,/Region: Hoenn/);assert.doesNotMatch(draft.body,/secret|Timer continued/);
+ assert.match(draft.body,/Map section: Unknown \(not confirmed\)/);
+ const withSection=A.create({...base,target:{...target,guide:{...guide,mapArea:'Seafloor Cavern',mapSection:'Room 6 [section 24_33]'}}},[],now)[0];
+ assert.equal(A.exportReport(withSection).report.target.guide.mapSection,'Room 6 [section 24_33]');
+ const shown=A.githubDraft(withSection,{title:'Map issue',summary:'The exit is misplaced.'});assert.match(shown.body,/Map area: Seafloor Cavern/);assert.match(shown.body,/Map section: Room 6/);assert.match(shown.body,/Guide objective: Cross the underground waterfalls/);
+ for(const mapSection of ['',null,'bad\nsection','x'.repeat(161)])assert.throws(()=>A.guideContext({...guide,mapSection}));
  const old=A.create(base,[],now)[0];assert.equal(A.exportReport(old).report.target.guide,undefined);
 });

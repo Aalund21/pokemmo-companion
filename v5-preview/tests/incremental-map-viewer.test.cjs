@@ -133,6 +133,18 @@ test('approved terrain and original public headers match the 77 named room ident
   assert.equal(d.names[id],group+' · section '+id);assert.equal(resolvePlace(d.names,{name:display},release,region,d.groups),id);
  }
 });
+test('place search indexes are operation-local and reject changed, duplicate or invalid group membership',()=>{
+ const id='5_0',name='Viridian City · section 5_0',display='Viridian City · Original house',names={[id]:name},groups={'Viridian City':[id]};
+ const row=()=>placeRows('Kanto',names,groups).find(r=>r.id===id);
+ assert.equal(row().display,display);
+ groups.Other=[id];assert.equal(row().display,undefined);
+ delete groups.Other;names.other=name;assert.equal(row().display,undefined);
+ delete names.other;groups['Viridian City'].push(id);assert.equal(row().display,undefined);
+ groups['Viridian City'].pop();groups[' ']=[id];assert.equal(row().display,undefined);
+ delete groups[' '];assert.equal(row().display,display);
+ names[id]='Renamed room';assert.equal(row().display,undefined);assert.equal(row().name,'Renamed room');
+ names[id]=name;assert.equal(row().display,display);
+});
 test('a pre-upgrade server can supply the pinned directory, but auth and quota failures do not fall back',async()=>{
  const seq=[json({},404),json({schema:1,release,regions}),json({schema:1,release,region:'BPRE',payload:dir}),json({},401),json({},429)];
  const c=createClient(async()=>seq.shift());

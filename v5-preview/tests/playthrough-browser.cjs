@@ -611,7 +611,7 @@ async function simpleGameWorkflow(page,origin){
  const reportBefore=await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5,V().drafts.storyEvidenceV5,V().drafts.contextFeedbackV5]));
  await reportBar.getByRole('button',{name:'Report map problem',exact:true}).click();
  const walkReport=page.locator('dialog[open] [data-v5-context-feedback]');await walkReport.waitFor();
- assert.match(await walkReport.locator('[data-v5-guide-report-preview]').innerText(),/Unova · Nuvema Town[\s\S]+Original-map reference line/);
+ assert.match(await walkReport.locator('[data-v5-guide-report-preview]').innerText(),/Unova · Nuvema Town[\s\S]+Map section: Outdoor map[\s\S]+Original-map reference line/);
  await walkReport.getByRole('button',{name:'Cancel',exact:true}).click();
  assert.equal(await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5,V().drafts.storyEvidenceV5,V().drafts.contextFeedbackV5])),reportBefore);
  assert(await page.evaluate(()=>window.guideReportFrame===document.querySelector('.guide-map-frame iframe')));
@@ -632,7 +632,21 @@ async function simpleGameWorkflow(page,origin){
  await exitPin.waitFor({state:'detached'});
  await corridor.waitFor({state:'detached'});
  await status.locator('[data-map-presentation="unavailable"]').waitFor();
- await section.selectOption({label:'Outdoor map'});
+ await reportBar.getByRole('button',{name:'Report map problem',exact:true}).click();
+ const roomReport=page.locator('dialog[open] [data-v5-context-feedback]');await roomReport.waitFor();
+ assert.match(await roomReport.locator('[data-v5-guide-report-preview]').innerText(),/Map section: Player’s room · 2F[\s\S]+No line or marker/);
+ await roomReport.getByRole('button',{name:'Cancel',exact:true}).click();
+ // A new floor selection synchronously invalidates the preceding reference.
+ // Hold the report click in the same event turn before the async map render.
+ await page.evaluate(()=>{
+  const f=document.querySelector('.guide-map-frame iframe'),s=f.contentDocument.querySelector('[aria-label="Map section"]');
+  s.value=[...s.options].find(o=>o.textContent==='Outdoor map').value;
+  s.dispatchEvent(new f.contentWindow.Event('change',{bubbles:true}));
+  document.querySelector('[data-v5-report-guide]').click();
+ });
+ const pendingReport=page.locator('dialog[open] [data-v5-context-feedback]');await pendingReport.waitFor();
+ assert.match(await pendingReport.locator('[data-v5-guide-report-preview]').innerText(),/Map section: Unknown \(not confirmed\)[\s\S]+Map presentation not confirmed/);
+ await pendingReport.getByRole('button',{name:'Cancel',exact:true}).click();
  await exitPin.waitFor();
  await corridor.waitFor();
  await status.locator('[data-map-presentation="walk"]').waitFor();
@@ -1277,12 +1291,12 @@ async function hoennOpeningWorkflow(page,origin){
    },id==='hoenn-vr-waterfall-room'?'room':'unconfirmed');
    const form=page.locator('dialog[open] [data-v5-context-feedback]');await form.waitFor();
    const preview=await form.locator('[data-v5-guide-report-preview]').innerText();
-   assert.match(preview,/Hoenn · Victory Road/);assert.match(preview,new RegExp(title));assert.match(preview,id==='hoenn-vr-waterfall-room'?/Room reference only/:/Map presentation not confirmed/);
+   assert.match(preview,/Hoenn · Victory Road/);assert.match(preview,new RegExp(title));assert.match(preview,/Map section: Unknown \(not confirmed\)/);assert.match(preview,/Map presentation not confirmed/);
    if(id==='hoenn-vr-waterfall-room'){
     await form.locator('textarea[name="description"]').fill('The ladder is beside the pool.');
     await form.locator('input[name="confirmed"]').check();await form.getByRole('button',{name:'Save report',exact:true}).click();
     await form.waitFor({state:'detached'});
-    const result=await page.evaluate(()=>V().drafts.contextFeedbackV5.at(-1));assert.equal(result.target.feature,'guide-map');assert.deepEqual(result.target.guide,{region:'Hoenn',area:'Victory Road',mapArea:'Victory Road',step:title,status:'room'});assert.equal(result.description,'The ladder is beside the pool.');assert.equal(await page.evaluate(()=>V().drafts.contextFeedbackV5.length),n+1);
+    const result=await page.evaluate(()=>V().drafts.contextFeedbackV5.at(-1));assert.equal(result.target.feature,'guide-map');assert.deepEqual(result.target.guide,{region:'Hoenn',area:'Victory Road',mapArea:'Victory Road',step:title,status:'unconfirmed'});assert.equal(result.description,'The ladder is beside the pool.');assert.equal(await page.evaluate(()=>V().drafts.contextFeedbackV5.length),n+1);
    }else{await form.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(await page.evaluate(()=>V().drafts.contextFeedbackV5.length),n);}
    assert.equal(await snapshot(),before);assert(await page.evaluate(()=>window.guideReportFrame===document.querySelector('.guide-map-frame iframe')));
   }
