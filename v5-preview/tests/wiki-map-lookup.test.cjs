@@ -38,7 +38,7 @@ test('all five regions expose only unique source-listed NPC cards; derived clues
   const d=Q.wikiMapDescriptor(ref,key,r.region,r.name);
   const c=counts[r.region]??={cards:0,targets:0};c.cards++;if(d){c.targets++;assert.equal(d.area,r.name);assert.equal(d.region,r.region);assert.ok(!d.sharedMembers&&!d.sharedGuideTarget);}
  }
- assert.deepEqual(counts,{Unova:{cards:43,targets:43},Kanto:{cards:21,targets:21},Johto:{cards:30,targets:26},Hoenn:{cards:48,targets:47},Sinnoh:{cards:49,targets:47}});assert.equal(derived,317);
+ assert.deepEqual(counts,{Unova:{cards:43,targets:43},Kanto:{cards:21,targets:21},Johto:{cards:30,targets:29},Hoenn:{cards:48,targets:48},Sinnoh:{cards:49,targets:48}});assert.equal(derived,317);
 });
 test('NPC links and map records reject duplicates, collisions, invalid provenance and wrong area',()=>{
  const r=routes.find(r=>r.id==='sinnoh:oreburgh-gate'),n=r.npcs[0],ref=index(r.name,r.region),key=JSON.stringify([r.id,'npcs',n.id]);
@@ -60,7 +60,7 @@ test('NPC links and map records reject duplicates, collisions, invalid provenanc
 test('NPC shared group references do not select an arbitrary actor; exact rooms and source-only directions remain available',()=>{
  const r=routes.find(r=>r.id==='sinnoh:route-210'),n=r.npcs.find(n=>/psyduck-roadblock/.test(n.id)),ref=index(r.name,r.region),key=JSON.stringify([r.id,'npcs',n.id]);
  assert.ok(Q.guideObjectiveDescriptor(ref,key).sharedMembers);
- assert.ok(Q.wikiMapRecord(ref,key,r.region,r.name));assert.equal(Q.wikiMapDescriptor(ref,key,r.region,r.name),null);
+ assert.ok(Q.wikiMapRecord(ref,key,r.region,r.name));const group=Q.wikiMapDescriptor(ref,key,r.region,r.name);assert.equal(group.wikiSharedNpcSceneOnly,true);assert.equal(group.roomOnly,true);assert.equal(Q.guideObjectiveMarker(group,group.section,[]),null);
  const town=routes.find(r=>r.id==='unova:nuvema-town'),refs=index(town.name,town.region);
  for(const [id,kind] of [['looker','rooms'],['mother','rooms'],['juniper','npcs']]){
   const k=JSON.stringify([town.id,'npcs','interaction:unova:nuvema-town:'+id]);
@@ -1023,5 +1023,38 @@ test('both original Driftveil Drawbridge seasonal layouts preserve exact cells a
  const rows=JSON.parse(fs.readFileSync(process.env.UNOVA_DYNAMIC_BRIDGE_METADATA,'utf8')),zone=n=>rows.find(x=>x.section===n),S=require('../v5-map-wiki-reference-data.js').wikiSourceItemRooms.filter(s=>s.dynamicContext&&s.seasonalViews);assert.equal(S.length,7);
  for(const s of S)for(const v of [s.view,s.seasonalViews.winter]){const o=zone(v.zone);assert.equal(o.partial,false);assert.deepEqual(o.cells,v.cells);
   for(const a of v.anchors){const link=o.links[Number(a.key.split(':')[1])],dest=zone(link[4]),back=dest.links[Number(a.arrivalKey.split(':')[1])];assert.equal(link[4],a.destination.zone);assert.equal(back[4],v.zone);assert.ok(back[5]>=link[0]&&back[5]<link[0]+link[2]&&back[6]>=link[1]&&back[6]<link[1]+link[3]);assert.ok(link[5]>=back[0]&&link[5]<back[0]+back[2]&&link[6]>=back[1]&&link[6]<back[1]+back[3]);}
+ }
+});
+
+test('five exact shared story NPC groups open one original Wiki room without choosing an actor',()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js');
+ assert.equal(D.wikiSharedNpcSceneRooms.length,5);
+ for(const s of D.wikiSharedNpcSceneRooms){
+  const ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'npcs',s.npc.id]),guide=Q.guideObjectiveDescriptor(ref,goal),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);
+  assert.equal(guide.sharedMembers.length,s.members.length);assert.equal(guide.kind,'npcs');
+  assert.equal(d.wikiSharedNpcSceneOnly,true);assert.equal(d.kind,'rooms');assert.equal(d.section,s.section);assert.equal(d.roomOnly,true);assert.equal(d.sharedMembers,undefined);
+  assert.ok(Q.guideRoomMatch(d));assert.equal(Q.guideObjectiveMarker(d,s.section,[]),null);
+  const names=Object.fromEntries((s.pairLabelSections||s.section).split('|').map(id=>[id,s.label])),directory={names,groups:{[s.group]:Object.keys(names)}};
+  assert.equal(V.guideRoomSection(directory,d,Q.guideRoomMatch),s.section);
+  assert.equal(V.guideRoomSection({...directory,names:{...names,other:s.label}},d,Q.guideRoomMatch),null);
+  assert.equal(V.guideRoomSection({...directory,groups:{Other:Object.keys(names)}},d,Q.guideRoomMatch),null);
+  for(const change of [
+   ref=>{delete ref.mapInteractionLinks[s.members[0].address]},
+   ref=>{ref.mapInteractionLinks[s.members[0].address].source='https://invalid.example'},
+   ref=>{ref.mapInteractionLinks[s.members[0].address].script=999},
+   ref=>{ref.mapInteractionLinks[s.members[0].address].giftIds=['not-an-item']},
+   ref=>{ref.mapInteractionLinks[s.members[0].address].trainerId='other-trainer'},
+   ref=>{ref.npcs.find(x=>x.id===s.npc.id).role='Changed role'},
+   ref=>{ref.npcs.push(ref.npcs.find(x=>x.id===s.npc.id))},
+   ref=>{ref.source={revision:'https://invalid.example'}},
+  ]){const stale=structuredClone(ref);change(stale);assert.equal(Q.wikiMapDescriptor(stale,goal,s.region,s.area),null,s.npc.name)}
+ }
+});
+test('authorized original directory confirms all shared story group room identities and native member keys',{skip:!process.env.HOENN_OPENING_METADATA||!process.env.SINNOH_SOURCE_METADATA||!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),files={BPEE:process.env.HOENN_OPENING_METADATA,CPUE:process.env.SINNOH_SOURCE_METADATA,IPKE:process.env.JOHTO_SOURCE_METADATA},dirs=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.parse(fs.readFileSync(f,'utf8')).regions[k]]));
+ for(const s of D.wikiSharedNpcSceneRooms){const dir=dirs[s.code],r=index(s.area,s.region),d=Q.wikiMapDescriptor(r,JSON.stringify([s.routeId,'npcs',s.npc.id]),s.region,s.area),room=dir.sections[s.section];
+  assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);
+  for(const m of s.members)assert.equal(room.markers.filter(o=>o.key===m.key&&o.script===m.script).length,1);
+  assert.equal(Q.guideObjectiveMarker(d,s.section,room.markers),null);
  }
 });

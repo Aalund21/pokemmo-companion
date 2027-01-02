@@ -101,6 +101,11 @@ for(const area of [...new Set(sourceItemRooms.filter(s=>!s.contextOnly).map(s=>s
  const other={...view,zone:area==='Icirrus City'?113:239,matrix:area==='Icirrus City'?'0':null,label:'Other original view',markers:[]};
  const a=unova.areas.find(a=>a.name===area);if(a){a.views.push(view);}else unova.areas.push({name:area,views:[other,view]});
 }
+const sharedNpcScenes=require('../v5-map-story-reference-data.js').wikiSharedNpcSceneRooms;
+for(const s of sharedNpcScenes){
+ const dir={BPEE:ph,CPUE:pc,IPKE:pg}[s.code],ids=dir.groups[s.group]??=[];
+ for(const id of (s.pairLabelSections||s.section).split('|')){dir.names[id]=s.label;if(!ids.includes(id))ids.push(id);sections[s.code][id]??=room([0,0,1,1],[])}
+}
 const regionalSourceBuildings=[...require('../v5-map-story-reference-data.js').wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...require('../v5-map-story-reference-data.js').wikiSourceNpcRooms.filter(s=>s.region!=='Unova')];
 for(const s of regionalSourceBuildings){
  const dir={BPEE:ph,BPRE:pk,CPUE:pc,IPKE:pg}[s.code];dir.names[s.section]=s.label;const ids=dir.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections[s.code][s.section]??=room([0,0,1,1],[]);
@@ -306,6 +311,15 @@ async function check(browser,origin,password,width){
   for(const s of regionalSourceBuildings){
    const t=s.item||s.npc;await wiki(s.routeId,s.region+' '+s.area,s.item?'items':'npcs',t.name,t.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
    assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);if(s.item?.id==='red-under'||s.item?.id==='green-shard-1'){await page.getByRole('heading',{name:new RegExp(s.area+' · Underwater')}).waitFor();}await fit();console.log(width,t.name,s.area,'source-listed building or exterior context, no actor or pickup pin');
+  }
+  for(const s of sharedNpcScenes){
+   await wiki(s.routeId,s.region+' '+s.area,'npcs',s.npc.name,s.npc.id);
+   await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);
+   assert.equal(await pin.count(),0);await fit();
+   const picked=page.getByLabel('Browse sections in this area').locator('option:checked');
+   if(await picked.count())assert.equal(await picked.getAttribute('value'),s.section);
+   console.log(width,s.npc.name,'exact group scene room only, no individual actor');
   }
   for(const s of sourceTrainerRooms)for(const t of s.trainers){
    if(s.seasonalViews)await page.evaluate(()=>sessionStorage.setItem('wiki-fixture-season','standard'));

@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 function createWikiMapResolver(data,deps){
- const {wikiTrainerGroupRooms=Object.freeze([]),wikiRewardRooms=Object.freeze([]),wikiNpcSceneRooms=Object.freeze([]),wikiUnovaScriptTrainers=Object.freeze([]),wikiGiftVariantRefs=Object.freeze({}),wikiGiftNpcVariantRefs=Object.freeze({}),wikiSourceTrainerRooms=Object.freeze([])}=data;
+ const {wikiSharedNpcSceneRooms=Object.freeze([]),wikiTrainerGroupRooms=Object.freeze([]),wikiRewardRooms=Object.freeze([]),wikiNpcSceneRooms=Object.freeze([]),wikiUnovaScriptTrainers=Object.freeze([]),wikiGiftVariantRefs=Object.freeze({}),wikiGiftNpcVariantRefs=Object.freeze({}),wikiSourceTrainerRooms=Object.freeze([])}=data;
  const {parseGuideObjective,shoppingMallWikiAlias,wikiMapRecord,guideObjectiveDescriptor,trainerSignatureMatch,reviewedTrainerIdentityMatch,wikiRoomSpec,wikiGroupedGiftTarget,wikiPairedNpcTarget,wikiGiftVariantSpec,wikiGiftNpcVariantSpec,wikiReviewedTrainerSceneTarget,wikiSourceItemRoomTarget,wikiSourceNpcRoomTarget}=deps;
 // The existing original script registry identifies these ten single trainers.
 // Resolve only against one actual native actor in the selected map. Their
@@ -154,9 +154,23 @@ function wikiSourceTrainerRoomDescriptor(ref,goal){
  if(rows.length!==1||r.derived||r.identityUnknown||r.reportedUnavailable||r.availabilityDisputed||r.repeat||!['name','floor','location','note','source','stageUnresolved','rematchListed'].every(k=>(r[k]??null)===t[k])||Object.hasOwn(t,'notes')&&(r.notes??null)!==t.notes||[...(ref.gifts||[]),...(ref.rewards||[]),...(ref.collectibles||[]),...(ref.npcs||[])].some(x=>x.id===t.id))return null;
  return wikiRoomSpec(s,'wikiSourceTrainerRoomOnly');
 }
+// A same-scene source group can open its independently named original
+// area without selecting an arbitrary member. Keep strict original group
+// membership and NPC identity; never turn it into an individual map pin.
+function wikiSharedNpcSceneDescriptor(ref,goal,s){
+ if(!s||ref.region!==s.region||ref.area!==s.area||ref.requestedArea!==undefined&&ref.requestedArea!==s.area||(ref.source?.revision||ref.source?.url)!==s.source)return null;
+ const n=s.npc,rows=(ref.npcs||[]).filter(x=>x.id===n.id),r=rows[0];
+ if(rows.length!==1||r.derived||r.identityUnknown||r.stageUnresolved||r.reportedUnavailable||r.availabilityDisputed||!['name','kind','location','role','source','battleStage'].every(k=>(r[k]??null)===n[k])||JSON.stringify(r.itemIds??null)!==JSON.stringify(n.itemIds))return null;
+ const d=guideObjectiveDescriptor(ref,JSON.stringify(goal)),links=Object.entries(ref.mapInteractionLinks||{}).filter(([,l])=>l?.npcId===n.id);
+ if(d?.kind!=='npcs'||d.id!==n.id||d.section!==s.section||d.regionalScene!==s.regionalScene||d.key!==null||d.script!==null||d.variantMembers||d.sharedGuideTarget||!Array.isArray(d.sharedMembers)||d.sharedMembers.length!==s.members.length||links.length!==s.members.length)return null;
+ if(!s.members.every(m=>d.sharedMembers.filter(h=>h.section===s.section&&h.key===m.key&&h.script===m.script&&h.id===n.id&&h.expected==='interaction'&&!h.sharedGuideTarget).length===1&&links.filter(([k,l])=>k===m.address&&l.kind==='interaction'&&l.name===n.name&&l.source===m.source&&l.script===m.script&&Array.isArray(l.giftIds)&&!l.giftIds.length&&!l.trainerId&&!l.tradeId&&!l.shopName&&!l.sharedGuideTarget&&!l.trainerPhaseId&&!l.trainerSequenceId).length===1))return null;
+ return wikiRoomSpec(s,'wikiSharedNpcSceneOnly');
+}
 function wikiMapDescriptor(ref,raw,region,area){
  if(!wikiMapRecord(ref,raw,region,area))return null;
- const parsed=parseGuideObjective(raw),roomRef=shoppingMallWikiAlias(ref,parsed,region,area)?{...ref,requestedArea:ref.area}:ref,d=guideObjectiveDescriptor(ref,raw)||wikiOriginalTrainerDescriptor(ref,parsed)||wikiRewardRoomDescriptor(ref,parsed)||wikiNpcSceneRoomDescriptor(ref,parsed)||wikiUnovaScriptDescriptor(ref,parsed)||wikiGroupedGiftRoomDescriptor(ref,parsed)||wikiPairedNpcRoomDescriptor(ref,parsed)||wikiGiftVariantDescriptor(ref,parsed)||wikiGiftNpcVariantDescriptor(ref,parsed)||wikiReviewedTrainerSceneDescriptor(ref,parsed)||wikiSourceItemRoomDescriptor(ref,parsed)||wikiSourceNpcRoomDescriptor(ref,parsed)||wikiSourceTrainerRoomDescriptor(roomRef,parsed);
+ const parsed=parseGuideObjective(raw),shared=parsed?.[1]==='npcs'?wikiSharedNpcSceneRooms.filter(s=>s.routeId===ref.routeId&&s.npc.id===parsed[2]):[];
+ if(shared.length)return shared.length===1?wikiSharedNpcSceneDescriptor(ref,parsed,shared[0]):null;
+ const roomRef=shoppingMallWikiAlias(ref,parsed,region,area)?{...ref,requestedArea:ref.area}:ref,d=guideObjectiveDescriptor(ref,raw)||wikiOriginalTrainerDescriptor(ref,parsed)||wikiRewardRoomDescriptor(ref,parsed)||wikiNpcSceneRoomDescriptor(ref,parsed)||wikiUnovaScriptDescriptor(ref,parsed)||wikiGroupedGiftRoomDescriptor(ref,parsed)||wikiPairedNpcRoomDescriptor(ref,parsed)||wikiGiftVariantDescriptor(ref,parsed)||wikiGiftNpcVariantDescriptor(ref,parsed)||wikiReviewedTrainerSceneDescriptor(ref,parsed)||wikiSourceItemRoomDescriptor(ref,parsed)||wikiSourceNpcRoomDescriptor(ref,parsed)||wikiSourceTrainerRoomDescriptor(roomRef,parsed);
  return d&&!(parsed[1]==='npcs'&&(d.sharedMembers||d.sharedGuideTarget))?d:null;
 }
  return Object.freeze({wikiMapDescriptor});
