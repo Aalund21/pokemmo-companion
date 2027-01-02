@@ -19,7 +19,10 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),path
     if(url.endsWith('/release'))return json({schema:1,release:fixture.release,regions:Object.values(api.codes)});
     const u=new URL(url,'https://fixture.invalid'),release=u.searchParams.get('release'),region='BPRE';
     if(release!==fixture.release)return json({},409);
-    if(!u.pathname.includes('/sections/'))return fixture.failDirectory?json({},503):json({schema:1,release,region,payload:directory()});
+    if(!u.pathname.includes('/sections/')){
+     if(fixture.holdDirectory){await new Promise(resolve=>{fixture.finishDirectory=resolve});fixture.finishDirectory=null;}
+     fixture.directoryRelease=release;return fixture.failDirectory?json({},503):json({schema:1,release,region,payload:directory()})
+    }
     const sectionId=u.pathname.split('/').pop();fixture.sectionRelease=release;
     return json({schema:1,region,release,sectionId,payload:{sectionId,region,section:{cells:[],bounds:[0,0,10,10]},images:{}}});
    });
@@ -78,8 +81,15 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),path
     window.view=openFixture({name:'First Town'});
    },{mode,before});
    await page.getByText(/No matching native area map in this release/).waitFor();
-   await page.evaluate(ambiguous=>{fixture.release=ambiguous;fixture.remove=false;fixture.ambiguous=true},ambiguous);
+   await page.evaluate(ambiguous=>{window.previousMapPanel=document.getElementById('host').firstElementChild;fixture.release=ambiguous;fixture.remove=false;fixture.ambiguous=true;fixture.holdDirectory=true},ambiguous);
    await page.clock.runFor(31000);
+   // The same unavailable message is already visible before this refresh.
+   // Wait for the actual ambiguous directory to replace the previous panel,
+   // not merely for that stale message, before changing the mocked release.
+   await page.waitForFunction(()=>typeof fixture.finishDirectory==='function');
+   assert.equal(await page.evaluate(()=>window.previousMapPanel.isConnected),true,'old unavailable panel stays until the directory resolves');
+   await page.evaluate(()=>{fixture.holdDirectory=false;fixture.finishDirectory()});
+   await page.waitForFunction(ambiguous=>fixture.directoryRelease===ambiguous&&!window.previousMapPanel.isConnected,ambiguous);
    await page.getByText(/No matching native area map in this release/).waitFor();
    assert.equal(await page.evaluate(()=>fixture.sectionRelease),null,'ambiguous name never opens a candidate');
    await page.evaluate(recovered=>{fixture.release=recovered;fixture.ambiguous=false},recovered);
