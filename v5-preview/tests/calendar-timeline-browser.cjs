@@ -122,6 +122,14 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
    a.match(await dialog.innerText(),detail);a.doesNotMatch(await dialog.innerText(),/Not a timeline entry/);
    await tapBackdrop(page,dialog,width);
   }
+  await cal.getByRole('button',{name:/Fixture Phenomenon/}).click();
+  a.equal(await dialog.locator('[data-cal-native-map]').getAttribute('href'),'./unova-local-review.html?region=Unova&area=Route+2');
+  await dialog.getByRole('button',{name:'Directions',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  const privateDirection=page.locator('[data-sighting-directions]');
+  a.match(await privateDirection.innerText(),/Phenomenon · Fixture Phenomenon · Route 2[\s\S]*Your local observation[\s\S]*Channel: 3/);
+  a.equal(await privateDirection.locator('a[href^="https://alpha.pokemmotools.org/"]').count(),0);
+  await page.evaluate(()=>go('Dashboard','Overview'));
   const grass=cal.getByRole('button',{name:/Fixture Grass Report/});
   a.equal(await grass.locator('.calendar-point').count(),1,'second phenomenon type with unknown expiry remains a point');
   await grass.click();

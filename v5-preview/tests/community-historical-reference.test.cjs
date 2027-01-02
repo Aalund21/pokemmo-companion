@@ -31,3 +31,19 @@ test('four exact historical subzone aliases preserve destination, separate Guida
  }
  a.equal(R.resolveAlphaArea(R.alpha.find(x=>x.locationConflict),routes).status,'source-conflict');
 });
+
+test('historical directions preserve exact maps for all 268 matched rows and reject conflicting identities',()=>{
+ const routes=JSON.parse(require('node:fs').readFileSync(require.resolve('../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const destinations=R.alpha.map(row=>R.historicalDestination(row,routes));
+ a.equal(destinations.filter(Boolean).length,268);a.equal(destinations.filter(x=>!x).length,10);
+ for(const target of destinations.filter(Boolean)){
+  a.deepEqual(R.historicalDestination(target.historicalKey,routes),target);
+  a.equal(target.positionVerified,false);a.equal(target.navigationVerified,false);a.equal(target.observedAt,undefined);a.equal(target.expiresAt,undefined);
+ }
+ const chamber=destinations.find(x=>x?.mapArea==='Guidance Chamber');a.equal(chamber.area,'Mistralton Cave');a.equal(chamber.species,'Lucario');
+ a.equal(R.historicalDestination(chamber.historicalKey,[...routes,{id:chamber.id,region:'Unova',name:'Conflicting ID'}]),null);
+ a.equal(R.historicalDestination(chamber.historicalKey,routes.map(r=>r.id===chamber.id?{...r,referenceOnly:true}:r)),null);
+ a.equal(R.historicalDestination(chamber.historicalKey,routes.filter(r=>r.id!==chamber.id)),null);
+ a.equal(R.historicalDestination('nonexistent',routes),null);
+ a.equal(R.historicalDestination({...R.alpha[0]},routes),null);
+});

@@ -1,7 +1,8 @@
 /* Real browser workflow, entirely synthetic; no game or private data. */
 'use strict';
 const assert=require('node:assert/strict');
-const {chromium}=require('playwright');
+const {chromium,webkit}=require('playwright');
+const engine=process.env.V5_HUNT_TEST_ENGINE||'chromium';
 const {createServer}=require('../beta-server.cjs');
 const server=createServer();
 (async()=>{
@@ -9,7 +10,7 @@ const server=createServer();
  try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
-  browser=await chromium.launch({headless:true});
+  browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='webkit'&&process.env.WEBKIT_EXECUTABLE?{executablePath:process.env.WEBKIT_EXECUTABLE}:{})});
   for(const config of [{viewport:{width:390,height:844},isMobile:true,hasTouch:true},{viewport:{width:1280,height:900}}]){
    const ctx=await browser.newContext(config);
    const page=await ctx.newPage(), external=[],errors=[];
@@ -51,6 +52,15 @@ const server=createServer();
    await historical.locator('[data-historical-alpha-directions]').click();
    await page.locator('form[data-fly-approach="plan"]').waitFor();
    assert.equal(await page.locator('form[data-fly-approach="plan"] select[name="to"]').inputValue(),await page.evaluate(()=>V5PathGraph.key('Unova','Mistralton Cave')));
+   const historicalDirection=page.locator('[data-sighting-directions]');
+   assert.match(await historicalDirection.innerText(),/Historical Alpha Lucario · Guidance Chamber[\s\S]*current spawn and exact walking tiles unverified[\s\S]*Final chamber access is unverified/);
+   assert.equal(await historicalDirection.locator('[data-sighting-destination-map]').getAttribute('href'),'./unova-local-review.html?region=Unova&area=Guidance+Chamber');
+   assert.equal(await historicalDirection.locator('a[href^="https://alpha.pokemmotools.org/"]').count(),0);
+   assert.equal(await page.evaluate(()=>Object.keys(V().drafts.flyApproachV5.sighting).join(',')),'historicalKey');
+   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready',null,{timeout:60000});
+   await page.evaluate(()=>go('Adventure','Walking & Fly'));
+   assert.equal(await historicalDirection.locator('[data-sighting-destination-map]').getAttribute('href'),'./unova-local-review.html?region=Unova&area=Guidance+Chamber');
+
 
 
    assert.equal(await page.evaluate(()=>JSON.stringify(V5HuntJournal.load(localStorage,state.current))),historyBefore);
@@ -295,7 +305,7 @@ const server=createServer();
    assert.match(await page.locator('#content').innerText(),/Synthetic Meadow/);
    assert.deepEqual(errors,[]);
    assert.deepEqual(external,[]);
-   console.log('PASS: Hunt journal '+config.viewport.width+'×'+config.viewport.height);
+   console.log('PASS: Hunt journal '+engine+' '+config.viewport.width+'×'+config.viewport.height);
    await ctx.close();
   }
  }finally{

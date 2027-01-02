@@ -356,5 +356,19 @@ function alphaAreaIndex(routes){
  for(const row of alpha){const link=index?resolveIndexed(row,index):{status:'unknown-record',areaId:null};if(!link.areaId){unresolved.push({row,link});continue}const list=byArea.get(link.areaId)||[];list.push({row,link});byArea.set(link.areaId,list)}
  return {byArea,unresolved,matched:alpha.length-unresolved.length,total:alpha.length};
 }
-const api={source,alpha,payouts,searchAlpha,payoutReference,resolveAlphaArea,alphaAreaIndex};if(typeof module==='object'&&module.exports)module.exports=api;else root.V5CommunityHistoricalReference=api;
+// A stored historical direction refers to a source row, never a live spawn.
+// Re-resolve the exact row and canonical map against the current catalog.
+const historicalKey=row=>JSON.stringify([row.region,row.zone,row.subzone,row.species]);
+function historicalDestination(record,routes){
+ const key=typeof record==='string'?record:alpha.includes(record)?historicalKey(record):null;
+ if(!key||key.length>300||!Array.isArray(routes))return null;
+ const hits=alpha.filter(row=>historicalKey(row)===key),row=hits[0];
+ if(hits.length!==1)return null;
+ const link=resolveAlphaArea(row,routes);
+ if(!link.areaId)return null;
+ const areas=routes.filter(a=>a.id===link.areaId),area=areas[0];
+ if(areas.length!==1||area.referenceOnly===true||area.region!==row.region||area.name!==link.area)return null;
+ return {kind:'alpha',historicalKey:key,id:area.id,region:area.region,area:area.name,...(link.mapArea?{mapArea:link.mapArea}:{}),species:row.species,reportedArea:row.subzone||row.zone,approach:row.access||'',positionVerified:false,navigationVerified:false};
+}
+const api={source,alpha,payouts,searchAlpha,payoutReference,resolveAlphaArea,alphaAreaIndex,historicalDestination};if(typeof module==='object'&&module.exports)module.exports=api;else root.V5CommunityHistoricalReference=api;
 })(globalThis);

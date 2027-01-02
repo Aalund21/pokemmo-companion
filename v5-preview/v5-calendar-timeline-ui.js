@@ -177,7 +177,7 @@ function sightingDetails(e){
   (r.moves?.length?'<p><b>Reported moves:</b> '+esc(r.moves.join(', '))+'</p>':'')+
   (nextAlpha?'<p><b>Reported next Alpha window:</b> '+esc(timeText(nextAlpha.from)+' – '+timeText(nextAlpha.to))+' · Estimate only</p>':'')+
   (r.notes?'<p>'+esc(r.notes)+'</p>':'')+'</details>':'';
- const encounter=typeof V5Routes!=='undefined'?globalThis.V5LatestWorldReports?.sightingDestination({...r,kind:type},V5Routes):null;
+ const encounter=typeof V5Routes!=='undefined'?(e.community?globalThis.V5LatestWorldReports?.sightingDestination({...r,kind:type},V5Routes):globalThis.V5LatestWorldReports?.localSightingDestination(r,V5Routes)):null;
  const route=typeof V5Routes!=='undefined'?globalThis.V5LatestWorldReports?.exactArea({...r,kind:type},V5Routes):null;
  const areaId=!encounter?.mapArea&&route&&typeof window.v5ShowLocalAreaImage==='function'?route.id:null;
  const encounterActions=encounter?'<div class="calendar-manage-actions"><a data-cal-native-map href="'+esc(globalThis.V5LatestWorldReports.areaMapUrl({region:encounter.region,name:encounter.mapArea||encounter.area}))+'">Open area map</a><button data-cal-sighting-directions type="button">Directions</button></div><small>Reported area only; exact encounter tile unverified.</small>'+(encounter.mapArea?'<small>Directions reach '+esc(encounter.area)+'; final chamber access is unverified.</small>':''):'';

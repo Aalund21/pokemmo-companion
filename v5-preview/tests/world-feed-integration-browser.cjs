@@ -100,8 +100,9 @@ async function run(page,origin){
  const ironAccess=swarm.locator('.discord-access');
  assert.match(await ironAccess.textContent(),/Canalave City · ship transport/);
  assert.match(await ironAccess.textContent(),/exact unlock unknown/i);
- assert.equal(await ironAccess.locator('a').isVisible(),false);
- assert.match(await ironAccess.locator('a').getAttribute('href'),/Iron_Island$/);
+ assert.equal(await ironAccess.locator('a[href^="https://"]').isVisible(),false);
+ assert.match(await ironAccess.locator('a[href^="https://"]').getAttribute('href'),/Iron_Island$/);
+ assert.equal(await ironAccess.locator('[data-discord-connection-map]').filter({hasText:'Canalave City'}).getAttribute('href'),'./unova-local-review.html?region=Sinnoh&area=Canalave+City');
  assert.match(await secondSwarm.locator('[data-discord-hm]').innerText(),/Not reported/);
  assert.match(await swarm.innerText(),/Iron Island/);
  assert.equal(await alpha.locator('[data-countdown]').count(),1);
@@ -185,6 +186,7 @@ async function run(page,origin){
  await page.getByRole('heading',{name:'Approaches to Iron Island'}).waitFor();
  assert.match(await page.locator('#content').innerText(),/Area-level references only; not exact tile directions/);
  assert.match(await page.locator('.sighting-source-approaches').innerText(),/Canalave City · ship transport[\s\S]*exact unlock unknown/);
+ assert.equal(await page.locator('[data-sighting-connection-map]').filter({hasText:'Canalave City'}).getAttribute('href'),'./unova-local-review.html?region=Sinnoh&area=Canalave+City');
  assert.equal(await page.locator('[data-sighting-route-map]').count(),0,'Unknown ship access must not be shown as a verified route');
  await page.evaluate(()=>go('World','Sightings'));
  await swarm.locator('[data-discord-travel]').click();
