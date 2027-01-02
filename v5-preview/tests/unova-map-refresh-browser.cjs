@@ -2,10 +2,10 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
-const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=false,reorder=false}={})=>{
+const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=false,reorder=false,removeArea=false}={})=>{
  const floors=[{label:'Outdoor',kind:'native',zone:1,matrix:'0',w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]}];
  if(!removeFloor)floors.push({label:'Inside',kind:'native',zone:2,w:1,h:1,cells:[{x:0,y:0,id:1,size:1}],markers:[{key:'npc',type:'actor',x:.5,y:.5,sprite:2,sw:16,sh:16,label:'Fixture NPC'}]});
- const areas=[{name:'Synthetic Town',views:floors}];
+ const areas=removeArea?[{name:'Unrelated Town',views:floors}]:[{name:'Synthetic Town',views:floors}];
  if(duplicateFloor)areas.push({name:'Synthetic Town',views:[{...floors[1],label:'Competing Inside'}]});
  if(connections){
   floors[1].markers.push({key:'cave-portal',type:'warp',x:.75,y:.75,label:'Cave entrance',destination:{name:'Synthetic Cave',zone:5,matrix:'0'}});
@@ -20,8 +20,8 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
  const browser=await chromium.launch();
  try{for(const width of [390,1280]){
   const page=await browser.newPage({viewport:{width,height:844}}),base='http://127.0.0.1:9875',errors=[],requests=[];
-  const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64),d='d'.repeat(64),e='e'.repeat(64);let release=a,failCatalog=false,removeFloor=false,duplicateFloor=false,connections=false,reorder=false,highDensity=false,holdImage=null;
-  const fixture=()=>makeCatalog(release,{removeFloor,duplicateFloor,connections,reorder});
+  const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64),d='d'.repeat(64),e='e'.repeat(64);let release=a,failCatalog=false,removeFloor=false,duplicateFloor=false,connections=false,reorder=false,highDensity=false,holdImage=null,removeArea=false;
+  const fixture=()=>makeCatalog(release,{removeFloor,duplicateFloor,connections,reorder,removeArea});
   page.on('pageerror',e=>errors.push(e.message));await page.clock.install();
   if(width===390)await page.addInitScript(()=>{delete AbortSignal.any;delete AbortSignal.timeout;delete AbortSignal.prototype.throwIfAborted});
   await page.route(base+'/**',async route=>{
@@ -150,6 +150,28 @@ const makeCatalog=(release,{removeFloor=false,duplicateFloor=false,connections=f
    await embedded.getByText(/selected map section is no longer available/i).waitFor({state:'visible'});
    assert.equal(await embedded.locator('#hostedAreaViewport').count(),0);
    if(mode==='guide')await embedded.getByRole('link',{name:'Open full area map'}).waitFor({state:'visible'});
+   release=(mode==='guide'?'ab':'cd').repeat(32);removeFloor=false;duplicateFloor=false;
+   await page.clock.runFor(31000);
+   await embedded.locator('#hostedPlayerMap[data-map-release="'+release+'"]').waitFor({state:'attached'});
+   await embedded.locator('#hostedAreaViewport').waitFor({state:'visible'});
+   assert.equal(await section.locator('option:checked').innerText(),'Inside','exact previous floor recovers without substituting another floor');
+  }
+  for(const [mode,digests] of [['guide','123'],['report','456']]){
+   const [before,ambiguous,recovered]=[...digests].map(x=>('0'+x).repeat(32));
+   release=before;removeArea=true;removeFloor=false;duplicateFloor=false;connections=false;reorder=false;
+   await page.goto(base+'/embed-fixture?mode='+mode);
+   const embedded=page.frameLocator('iframe');
+   await embedded.getByText(/No matching native area map in this release/).waitFor();
+   const count=requests.filter(p=>p.includes('/image/')).length;
+   release=ambiguous;removeArea=false;duplicateFloor=true;
+   await page.clock.runFor(31000);
+   await embedded.getByText(/No matching native area map in this release/).waitFor();
+   assert.equal(requests.filter(p=>p.includes('/image/')).length,count,'ambiguous initial area must not request either map');
+   release=recovered;duplicateFloor=false;
+   await page.clock.runFor(31000);
+   await embedded.locator('#hostedPlayerMap[data-map-release="'+recovered+'"]').waitFor({state:'attached',timeout:10000});
+   await embedded.locator('#hostedAreaViewport').waitFor({state:'visible'});
+   assert.equal(await embedded.getByLabel('Map section').locator('option:checked').innerText(),'Outdoor');
   }
   assert.deepEqual(errors,[]);await page.close();console.log('Unova live release, compatible camera restoration, density reset, duplicate-floor rejection, reindexed doorway and oversized legacy fallback passed at '+width+'px');
  }}finally{await browser.close()}
