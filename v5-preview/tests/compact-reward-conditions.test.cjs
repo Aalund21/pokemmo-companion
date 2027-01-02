@@ -57,3 +57,28 @@ test('a multi-reward trainer card resolves canonical prerequisite rows just once
  a.equal(calls,1);a.equal(cards.length,2);a.ok(cards.every(c=>c.mapHref));
  for(const q of cards)a.equal(C.trainerRewardMapHref(rs,r,t,q,A,'https:'),q.mapHref);
 });
+
+test('batch canonical resolution is exact, operation-local, and scans each multi-link area once',()=>{
+ const F=require('../v5-canonical-area-records.js'),r=rs.find(x=>x.id==='hoenn:littleroot-town');
+ let areaReads=0;const copy={...r,get items(){areaReads++;return r.items;}},routes=rs.map(x=>x===r?copy:x);
+ const keys=['mom-amulet','mom-shoes','home-ticket'].map(id=>JSON.stringify([r.id,'items',id]));
+ const hit=F.resolveAreaRecords(routes,[...keys,keys[0]+' ',null]);
+ a.equal(hit.slice(0,3).every(x=>x?.area===copy),true);a.deepEqual(hit.slice(3),[null,null]);a.equal(areaReads,1);
+ const duplicate={...r,items:[...r.items,r.items.find(i=>i.id==='mom-amulet')]};
+ a.deepEqual(F.resolveAreaRecords(rs.map(x=>x===r?duplicate:x),keys).map(x=>x?.record.id??null),[null,'mom-shoes','home-ticket']);
+ a.deepEqual(F.resolveAreaRecords([...rs,r],keys),[null,null,null]);
+ a.deepEqual(F.resolveAreaRecords(routes,keys).map(x=>x.record.id),['mom-amulet','mom-shoes','home-ticket']);
+});
+test('NPC card reward render uses one exact canonical area pass for multiple linked items',()=>{
+ const r=rs.find(x=>x.id==='hoenn:littleroot-town'),n=A.npcInteractionCards(r).find(x=>x.name==='Mother');
+ let calls=0;const F=require('../v5-canonical-area-records.js'),original=F.resolveAreaRecords;
+ F.resolveAreaRecords=(...args)=>{calls++;return original(...args);};
+ try{
+  const rows=C.compactNpcRewardMaps(rs,r,n,'https:');a.equal(calls,1);a.equal(rows.length,2);
+  a.ok(rows.every(x=>x.hit?.record.name===x.item.name&&x.mapHref));
+  for(const x of rows)a.equal(C.npcLinkedRewardMapHref(rs,r,n,x.item,'https:'),x.mapHref);
+  const duplicate=C.compactNpcRewardMaps(rs,r,{...n,linked:[...n.linked,n.linked[0]]},'https:');
+  a.equal(duplicate[0].mapHref,null);a.equal(duplicate[2].mapHref,null);
+  a.ok(duplicate[1].mapHref);
+ }finally{F.resolveAreaRecords=original;}
+});

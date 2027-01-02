@@ -101,9 +101,19 @@ for(const area of [...new Set(sourceItemRooms.map(s=>s.area))]){
  const other={...view,zone:area==='Icirrus City'?113:239,matrix:area==='Icirrus City'?'0':null,label:'Other original view',markers:[]};
  const a=unova.areas.find(a=>a.name===area);if(a){a.views.push(view);}else unova.areas.push({name:area,views:[other,view]});
 }
-const regionalSourceBuildings=[...require('../v5-map-story-reference-data.js').wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...require('../v5-map-story-reference-data.js').wikiSourceNpcRooms];
+const regionalSourceBuildings=[...require('../v5-map-story-reference-data.js').wikiSourceItemRooms.filter(s=>s.region!=='Unova'),...require('../v5-map-story-reference-data.js').wikiSourceNpcRooms.filter(s=>s.region!=='Unova')];
 for(const s of regionalSourceBuildings){
- const dir={BPEE:ph,BPRE:pk}[s.code];dir.names[s.section]=s.label;const ids=dir.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections[s.code][s.section]??=room([0,0,1,1],[]);
+ const dir={BPEE:ph,BPRE:pk,CPUE:pc,IPKE:pg}[s.code];dir.names[s.section]=s.label;const ids=dir.groups[s.group]??=[];if(!ids.includes(s.section))ids.push(s.section);sections[s.code][s.section]??=room([0,0,1,1],[]);
+}
+const unovaSourceNpcRooms=require('../v5-map-story-reference-data.js').wikiSourceNpcRooms.filter(s=>s.region==='Unova');
+for(const s of unovaSourceNpcRooms){
+ const v=s.view,area=unova.areas.find(a=>a.name===s.area),existing=area?.views.find(m=>m.zone===v.zone);
+ const anchors=v.anchors.map(a=>({...a,x:.1,y:.2}));
+ if(existing)existing.markers.push(...anchors);
+ else{
+  const row={...v,label:s.label,kind:'native',markers:anchors,cells:v.cells.map((c,i)=>({...c,id:i}))};
+  if(area)area.views.push(row);else unova.areas.push({name:s.area,views:[row]});
+ }
 }
 const unovaGiftRoles=[
  {area:'Route 1',route:'unova:route-1',id:'interaction:unova:route-1:juniper',name:'Professor Juniper',item:'juniper-pokeball'},
@@ -270,7 +280,11 @@ async function check(browser,origin,password,width){
   await trainerMap.click();await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/Fly.*Original reference room only/s);assert.equal(await pin.count(),0);await fit();console.log(width,'trainer prerequisite card opens canonical Fly reward map without progression');
   for(const s of regionalSourceBuildings){
    const t=s.item||s.npc;await wiki(s.routeId,s.region+' '+s.area,s.item?'items':'npcs',t.name,t.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
-   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,t.name,'source-listed building entrance, no actor or pickup pin');
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,t.name,s.area,'source-listed building or exterior context, no actor or pickup pin');
+  }
+  for(const s of unovaSourceNpcRooms){
+   await wiki(s.routeId,s.region+' '+s.area,'npcs',s.npc.name,s.npc.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
+   assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();console.log(width,s.npc.name,s.area,'source-only original Unova home or exterior context');
   }
   for(const s of sourceItemRooms){
    await wiki(s.routeId,s.region+' '+s.area,'items',s.item.name,s.item.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});
@@ -343,6 +357,14 @@ async function check(browser,origin,password,width){
    await picker.selectOption('1_2');await page.getByRole('button',{name:'Open area',exact:true}).click();await pin.waitFor();
    assert.match(await lookup.innerText(),/Marked original-map reference/);await fit();
    console.log(width,s.item.name,'explicit player home variant; no automatic guide destination');
+  }
+  for(const s of Object.values(require('../v5-map-story-reference-data.js').wikiGiftNpcVariantRefs)){
+   await wiki(s.routeId,'Hoenn Littleroot Town','npcs',s.npc.name,s.npc.id);
+   const picker=page.getByLabel('Choose section',{exact:true});await picker.waitFor();assert.equal(await pin.count(),0);
+   assert.deepEqual((await picker.locator('option').evaluateAll(os=>os.map(o=>o.value))).sort(),['1_0','1_2']);
+   await picker.selectOption('1_2');await page.getByRole('button',{name:'Open area',exact:true}).click();
+   await page.getByRole('heading',{name:/May’s house 1F/}).waitFor();if(s.originalActorReference){await pin.waitFor();assert.match(await lookup.innerText(),/Marked original-map reference/);}else{assert.equal(await pin.count(),0);assert.match(await lookup.innerText(),/No individual marker shown/);}await fit();
+   console.log(width,s.npc.name,'explicit home context, named original actor only');
   }
   const unovaLink=await wiki('unova:nuvema-town','Unova Nuvema Town','items','Xtransceiver');await pin.waitFor();assert.match(await lookup.innerText(),/Xtransceiver.*Marked original-map reference/s);await fit();console.log(width,'Unova exact floor opens selected item');
   if(width===390){

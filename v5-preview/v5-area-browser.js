@@ -299,16 +299,28 @@ function objectiveMapHref(r,kind,id,protocol){
 }
 // A canonical NPC or item-derived clue may open its linked reward map in
 // one tap. The reward identity never creates a new NPC marker or battle.
-function npcLinkedRewardMapHref(routes,r,n,i,protocol){
- if(!r||!n||typeof n.source!=='string'||!n.source.startsWith('https://')||typeof i?.id!=='string'||i.key!==JSON.stringify([r.id,'items',i.id])||
-  !Array.isArray(n.linked)||n.linked.filter(x=>x?.id===i.id&&x.key===i.key).length!==1||n.linked.filter(x=>x?.id===i.id).length!==1)return null;
- if(n.derived!==true){
-  const rows=(r.npcs||[]).filter(x=>x?.id===n.id),actor=rows[0];
-  if(rows.length!==1||actor.derived===true||actor.identityUnknown||actor.stageUnresolved||actor.reportedUnavailable||actor.availabilityDisputed||actor.name!==n.name||actor.source!==n.source||actor.location!==(n.location||'')||actor.role!==(n.role||'')||actor.kind!==n.kind||
-   !Array.isArray(actor.itemIds)||actor.itemIds.filter(id=>id===i.id).length!==1||!n.linked.every(x=>actor.itemIds.includes(x.id))||[...(r.items||[]),...(r.trainers||[])].some(x=>x.id===n.id))return null;
+function compactNpcRewardMaps(routes,r,n,protocol){
+ if(!Array.isArray(n?.linked))return [];
+ const F=typeof module==='object'&&module.exports?require('./v5-canonical-area-records.js'):V5CanonicalAreaRecords;
+ const hits=F.resolveAreaRecords(routes,n.linked.map(i=>i?.key)),counts=new Map();
+ for(const i of n.linked)counts.set(i?.id,(counts.get(i?.id)||0)+1);
+ let eligible=!!r&&typeof n.source==='string'&&n.source.startsWith('https://');
+ let actor=null;
+ if(eligible&&n.derived!==true){
+  const rows=(r.npcs||[]).filter(x=>x?.id===n.id);actor=rows[0];
+  eligible=rows.length===1&&!actor.derived&&!actor.identityUnknown&&!actor.stageUnresolved&&!actor.reportedUnavailable&&!actor.availabilityDisputed&&actor.name===n.name&&actor.source===n.source&&actor.location===(n.location||'')&&actor.role===(n.role||'')&&actor.kind===n.kind&&
+   Array.isArray(actor.itemIds)&&n.linked.every(x=>actor.itemIds.includes(x?.id))&&![...(r.items||[]),...(r.trainers||[])].some(x=>x.id===n.id);
  }
- const hit=resolveCompactCollectible(routes,i.key);
- return hit&&hit.area.id===r.id&&hit.record.id===i.id&&hit.record.name===i.name&&!hit.record.availabilityDisputed?objectiveMapHref(r,'items',i.id,protocol):null;
+ return n.linked.map((item,index)=>{
+  const record=hits[index],hit=record?.kind==='items'?record:null;
+  const valid=eligible&&typeof item?.id==='string'&&item.key===JSON.stringify([r.id,'items',item.id])&&counts.get(item.id)===1&&
+   (n.derived===true||actor.itemIds.filter(id=>id===item.id).length===1)&&hit&&hit.area.id===r.id&&hit.record.id===item.id&&hit.record.name===item.name&&!hit.record.availabilityDisputed;
+  return {item,hit,mapHref:valid?objectiveMapHref(r,'items',item.id,protocol):null};
+ });
+}
+function npcLinkedRewardMapHref(routes,r,n,i,protocol){
+ const matches=compactNpcRewardMaps(routes,r,n,protocol).filter(x=>x.item?.id===i?.id&&x.item?.key===i?.key&&x.item?.name===i?.name);
+ return matches.length===1?matches[0].mapHref:null;
 }
 // A listed trainer prerequisite may link to its exact canonical reward
 // without treating the battle as completed or the reward as collected.
@@ -332,7 +344,7 @@ function trainerRewardMapHref(routes,r,t,q,A,protocol){
  const matches=compactTrainerRewardMaps(routes,r,t,A,protocol).filter(x=>x.exact&&x.key===q.key&&x.name===q.name&&x.source===q.source);
  return matches.length===1?matches[0].mapHref:null;
 }
-if(typeof module==='object'&&module.exports){module.exports={encounterRoomContext,chamberItemTarget,chamberItemCount,verifiedEncounterDisplaySpecies,compactNpcReferences,compactNpcReferenceMatches,compactTradeTarget,compactRewardConditions,compactRewardTarget,compactTrainerRewards,compactTrainerRewardMaps,resolveCompactCollectible,checkpointReferenceLabel,objectiveMapHref,objectiveMapAreaTarget,npcLinkedRewardMapHref,trainerRewardMapHref,areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,itemCardState,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
+if(typeof module==='object'&&module.exports){module.exports={encounterRoomContext,chamberItemTarget,chamberItemCount,verifiedEncounterDisplaySpecies,compactNpcReferences,compactNpcReferenceMatches,compactTradeTarget,compactRewardConditions,compactRewardTarget,compactTrainerRewards,compactTrainerRewardMaps,resolveCompactCollectible,checkpointReferenceLabel,objectiveMapHref,objectiveMapAreaTarget,npcLinkedRewardMapHref,compactNpcRewardMaps,trainerRewardMapHref,areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,itemCardState,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes),honeySites=H.directory(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20,mapPageSize=6;
 const searchLimit=(u,embedded)=>embedded?(Number.isSafeInteger(u.mapLimit)&&u.mapLimit>=mapPageSize?u.mapLimit:mapPageSize):(u.limit||pageSize);
@@ -477,10 +489,8 @@ function npcResults(r,u){
  (n.derived?'<small>Item-derived lead; individual NPC identity not verified.</small>':'')+
  (n.source?L(n.source,'Source'):'')+(!n.derived?objectiveMapLink(r,'npcs',n.id):'')+
  refs.trades.filter(t=>t.actorId===n.id).map(t=>tradeReferenceMarkup(r,t,true)).join('')+
- n.linked.map(i=>{
-  const hit=resolveCompactCollectible(rs,i.key);
+ compactNpcRewardMaps(rs,r,n,globalThis.location?.protocol).map(({item:i,hit,mapHref})=>{
   if(hit){
-   const mapHref=npcLinkedRewardMapHref(rs,r,n,i,globalThis.location?.protocol);
    return '<div class="ab-reward-link"><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.status,A.acquisitionRequirementText(hit.record)].filter(Boolean).join(' · '))+'</small>'+cmd('npc-item','Open collectible',JSON.stringify([n.id,i.id]))+(mapHref?'<a class="ab-map-location" data-ab-reward-map="'+esc(i.id)+'" href="'+esc(mapHref)+'">Find reward on map</a>':'')+'</div>';
   }
   // Preserve the existing source clue without presenting an unresolved reward
