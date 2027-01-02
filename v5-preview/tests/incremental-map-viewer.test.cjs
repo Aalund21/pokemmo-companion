@@ -2089,3 +2089,14 @@ test('reviewed multi-section scope checks exact current directory and every labe
  directory.names['2']='Town · Changed';assert.equal(reviewedSectionSequence(directory,ids,labels,groups),false);
  directory.names['2']=labels[1];assert.equal(reviewedSectionSequence(directory,ids,labels,groups),true);
 });
+
+test('ordered original room sequences never imply a complete walking route',()=>{
+ const {partialReferenceJourney}=require('../v5-incremental-map-viewer.js');
+ const rooms=[{section:'390',walkSupported:true},{section:'391',walkSupported:false}];
+ const result=partialReferenceJourney(release,'390','391',rooms);
+ assert.deepEqual(result,{release,from:'390',to:'391',rooms,ordered:true,partial:true,sourceLeg:false,destinationLeg:false});
+ assert.equal(result.rooms,rooms);
+ const sameRoom=[{section:'249',sourceObjective:true,walkSupported:false}];
+ assert.deepEqual(partialReferenceJourney(release,'249','249',sameRoom),{release,from:'249',to:'249',rooms:sameRoom,ordered:true,partial:true,sourceLeg:false,destinationLeg:false});
+ assert.equal(rooms[0].walkSupported,true);
+});
