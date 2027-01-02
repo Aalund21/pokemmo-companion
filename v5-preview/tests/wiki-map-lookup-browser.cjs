@@ -40,6 +40,12 @@ for(const [id,label] of [['1_0','Littleroot Town · Brendan’s house 1F'],['1_2
  const markers=giftVariants.flatMap(s=>s.members.filter(m=>m[0]===id).map(m=>marker('BPEE',id,m[1])));
  sections.BPEE[id]={bounds:[0,0,12,10],complete_terrain:true,cells:[{x:0,z:0,w:12,h:10,image:'terrain'}],markers};
 }
+const reviewedTrainerScenes=require('../v5-map-story-reference-data.js').wikiReviewedTrainerScenes;
+for(const s of reviewedTrainerScenes.filter(s=>s.region!=='Unova')){
+ const dir={IPKE:pg,BPEE:ph}[s.code],markers=s.marks.map(m=>marker(s.code,s.section,m.key)),bounds=s.code==='IPKE'?[0,0,2,1]:[0,0,Math.max(1,...markers.map(m=>m.x+1)),Math.max(1,...markers.map(m=>m.z+1))];
+ dir.names[s.section]=s.label;(dir.groups[s.group]??=[]).push(s.section);
+ sections[s.code][s.section]={bounds,complete_terrain:true,cells:[{x:0,z:0,w:bounds[2],h:bounds[3],image:'terrain'}],markers};
+}
 const pairedNpcRooms=require('../v5-map-story-reference-data.js').wikiPairedNpcRooms;
 for(const s of pairedNpcRooms){
  pc.names[s.section]=s.label;(pc.groups[s.group]??=[]).push(s.section);
@@ -84,6 +90,10 @@ for(const s of reviewedGiftRoles){const dir={CPUE:pc,IPKE:pg,BPEE:ph,BPRE:pk}[s.
 const mom=L.records.find(r=>r.area==='Nuvema Town'&&r.id==='xtransceiver'),actor={key:mom.key,type:mom.type,script:mom.script,x:6.5/32,y:5.5/32,sprite:147,sw:16,sh:16,...L.markerAnnotation(mom.area,mom.key,mom.type,{kind:mom.type,script:mom.script,sprite:mom.sprite,anchor:mom.anchor})};
 assert(Q.guideObjectiveMarker(Q.guideObjectiveDescriptor(refs('Nuvema Town','Unova'),JSON.stringify(['unova:nuvema-town','items','xtransceiver'])),'390',[actor]));
 const unova={version:'v122',release,areas:[{name:'Nuvema Town',views:[{label:'Outdoor',kind:'native',zone:389,matrix:'0',w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]},{label:'Section 390',kind:'native',zone:390,w:1,h:1,cells:[{x:0,y:0,id:1,size:1}],markers:[actor]},{label:'Player’s room · 2F',kind:'native',zone:391,w:1,h:1,cells:[{x:0,y:0,id:2,size:1}],markers:[]}]}],regional:[{matrix:'0',season:'Standard',cells:[{x:5,y:5,id:0,size:1,name:'Nuvema Town'}],labels:[{name:'Nuvema Town',x:5.5,y:5.5}],access:[]}]};
+for(const s of reviewedTrainerScenes.filter(s=>s.region==='Unova')){
+ const v={...s.view,label:s.view.zoneOnly?'Outdoor map':s.label,matrix:'0',kind:'native',cells:s.view.cells.map((c,i)=>({...c,id:i})),markers:s.view.anchors.map(m=>({...m}))};
+ const prior=unova.areas.find(a=>a.name===s.area);if(prior){prior.views=prior.views.filter(x=>x.zone!==v.zone);prior.views.push(v);}else unova.areas.push({name:s.area,views:[v]});
+}
 const unovaGiftRoles=[
  {area:'Route 1',route:'unova:route-1',id:'interaction:unova:route-1:juniper',name:'Professor Juniper',item:'juniper-pokeball'},
  {area:'Striaton City',route:'unova:striaton-city',id:'interaction:unova:striaton-city:gym-guide',name:'Gym guide',item:'gym-water'},
@@ -230,6 +240,26 @@ async function check(browser,origin,password,width){
    if(width===390&&s===scriptTrainerFixtures[0]){
     duplicateUnovaScript=true;await page.goto(url);await page.getByLabel('Map section',{exact:true}).waitFor();await page.waitForFunction(()=>document.querySelector('[data-wiki-map-lookup]')?.textContent.includes('No individual marker shown'));assert.equal(await pin.count(),0);duplicateUnovaScript=false;console.log(width,'duplicate script across original views stays unpinned');
    }
+  }
+  await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>v5ReadState.status==='ready');await page.evaluate(()=>go('Adventure','Companion wiki'));
+  await page.getByRole('button',{name:'Find an area',exact:true}).click();
+  var rewardRoot=page.locator('[data-area-browser]');await rewardRoot.locator('#ab-search').fill('Hoenn Rustboro City');await rewardRoot.locator('[data-ab-action=open][data-ab-value="hoenn:rustboro-city"]').click();
+  await rewardRoot.getByRole('button',{name:'NPCs',exact:true}).click();await rewardRoot.getByRole('searchbox',{name:'Find NPC or service'}).fill('Mr. Stone');
+  var stone=rewardRoot.locator('[data-ab-npc="interaction:hoenn:rustboro-city:mr-stone"]');await stone.locator('summary').click();
+  var stoneReward=stone.locator('[data-ab-reward-map="stone-letter"]');await stoneReward.waitFor();
+  assert.deepEqual(JSON.parse(new URL(await stoneReward.getAttribute('href'),origin).searchParams.get('goal')),['hoenn:rustboro-city','items','stone-letter']);
+  await stoneReward.click();await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/Letter.*Original reference room only/s);assert.equal(await pin.count(),0);await fit();console.log(width,'explicit Mr. Stone card opens exact Letter reward map directly');
+  await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>v5ReadState.status==='ready');await page.evaluate(()=>go('Adventure','Companion wiki'));
+  await page.getByRole('button',{name:'Find an area',exact:true}).click();
+  var trainerRewardRoot=page.locator('[data-area-browser]');await trainerRewardRoot.locator('#ab-search').fill('Hoenn Route 119');await trainerRewardRoot.locator('[data-ab-action=open][data-ab-value="hoenn:route-119"]').click();
+  await trainerRewardRoot.getByRole('button',{name:'Trainers',exact:true}).click();await trainerRewardRoot.getByRole('searchbox',{name:'Find trainer'}).fill('Rival Brendan');await trainerRewardRoot.locator('[data-ab-trainer-results] [data-ab-action=trainer][data-ab-value="npc:hoenn:route-119:rival-brendan-may"]').click();
+  await trainerRewardRoot.locator('[data-ab-trainer-rewards] summary').click();
+  var trainerMap=trainerRewardRoot.locator('[data-ab-trainer-reward-map]');await trainerMap.waitFor();
+  assert.deepEqual(JSON.parse(new URL(await trainerMap.getAttribute('href'),origin).searchParams.get('goal')),['hoenn:route-119','items','fly']);
+  await trainerMap.click();await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/Fly.*Original reference room only/s);assert.equal(await pin.count(),0);await fit();console.log(width,'trainer prerequisite card opens canonical Fly reward map without progression');
+  for(const s of reviewedTrainerScenes){
+   await wiki(s.routeId,s.region+' '+s.area,'trainers',s.trainer.name,s.trainer.id);await page.locator('[data-wiki-location-room]').waitFor({state:'attached'});assert.match(await lookup.innerText(),/Original reference room only/);assert.equal(await pin.count(),0);await fit();
+   console.log(width,s.trainer.name,'one original group room, no primary actor or extra battle inferred');
   }
   for(const s of pairedNpcRooms){
    for(const p of s.pairs){

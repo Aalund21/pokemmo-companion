@@ -297,15 +297,30 @@ function objectiveMapHref(r,kind,id,protocol){
  const destination=objectiveMapAreaTarget(r,kind,id);
  return './unova-local-review.html?'+new URLSearchParams({region:r.region,area:destination?.area||r.name,locate:'1',goal:JSON.stringify([r.id,kind,id])});
 }
-// A derived clue may open its linked canonical reward map in one tap, but
-// never turns the clue into an independently identified NPC marker.
+// A canonical NPC or item-derived clue may open its linked reward map in
+// one tap. The reward identity never creates a new NPC marker or battle.
 function npcLinkedRewardMapHref(routes,r,n,i,protocol){
- if(!r||n?.derived!==true||typeof n.source!=='string'||!n.source.startsWith('https://')||typeof i?.id!=='string'||i.key!==JSON.stringify([r.id,'items',i.id])||
+ if(!r||!n||typeof n.source!=='string'||!n.source.startsWith('https://')||typeof i?.id!=='string'||i.key!==JSON.stringify([r.id,'items',i.id])||
   !Array.isArray(n.linked)||n.linked.filter(x=>x?.id===i.id&&x.key===i.key).length!==1||n.linked.filter(x=>x?.id===i.id).length!==1)return null;
+ if(n.derived!==true){
+  const rows=(r.npcs||[]).filter(x=>x?.id===n.id),actor=rows[0];
+  if(rows.length!==1||actor.derived===true||actor.identityUnknown||actor.stageUnresolved||actor.reportedUnavailable||actor.availabilityDisputed||actor.name!==n.name||actor.source!==n.source||actor.location!==(n.location||'')||actor.role!==(n.role||'')||actor.kind!==n.kind||
+   !Array.isArray(actor.itemIds)||actor.itemIds.filter(id=>id===i.id).length!==1||!n.linked.every(x=>actor.itemIds.includes(x.id))||[...(r.items||[]),...(r.trainers||[])].some(x=>x.id===n.id))return null;
+ }
  const hit=resolveCompactCollectible(routes,i.key);
  return hit&&hit.area.id===r.id&&hit.record.id===i.id&&hit.record.name===i.name&&!hit.record.availabilityDisputed?objectiveMapHref(r,'items',i.id,protocol):null;
 }
-if(typeof module==='object'&&module.exports){module.exports={encounterRoomContext,chamberItemTarget,chamberItemCount,verifiedEncounterDisplaySpecies,compactNpcReferences,compactNpcReferenceMatches,compactTradeTarget,compactRewardConditions,compactRewardTarget,compactTrainerRewards,resolveCompactCollectible,checkpointReferenceLabel,objectiveMapHref,objectiveMapAreaTarget,npcLinkedRewardMapHref,areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,itemCardState,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
+// A listed trainer prerequisite may link to its exact canonical reward
+// without treating the battle as completed or the reward as collected.
+function trainerRewardMapHref(routes,r,t,q,A,protocol){
+ if(!r||!t||!q?.exact||typeof q.key!=='string'||typeof q.source!=='string'||!q.source.startsWith('https://'))return null;
+ const hit=resolveCompactCollectible(routes,q.key);
+ if(!hit||hit.area!==r||hit.record.name!==q.name||hit.record.availabilityDisputed)return null;
+ const matches=compactTrainerRewards(routes,r,t,A).filter(x=>x.exact&&x.key===q.key&&x.name===q.name&&x.source===q.source);
+ if(matches.length!==1||!matches[0].trainers.some(x=>x.id===t.id))return null;
+ return objectiveMapHref(r,'items',hit.record.id,protocol);
+}
+if(typeof module==='object'&&module.exports){module.exports={encounterRoomContext,chamberItemTarget,chamberItemCount,verifiedEncounterDisplaySpecies,compactNpcReferences,compactNpcReferenceMatches,compactTradeTarget,compactRewardConditions,compactRewardTarget,compactTrainerRewards,resolveCompactCollectible,checkpointReferenceLabel,objectiveMapHref,objectiveMapAreaTarget,npcLinkedRewardMapHref,trainerRewardMapHref,areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,itemCardState,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes),honeySites=H.directory(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20,mapPageSize=6;
 const searchLimit=(u,embedded)=>embedded?(Number.isSafeInteger(u.mapLimit)&&u.mapLimit>=mapPageSize?u.mapLimit:mapPageSize):(u.limit||pageSize);
@@ -713,8 +728,8 @@ function rosterGrid(team,lookup,expand){
 function trainerRewardMarkup(r,t){
  const rows=compactTrainerRewards(rs,r,t,A,V().routeChecksV5||{});
  if(!rows.length)return '';
- return '<details data-ab-trainer-rewards><summary>Related battle rewards ('+rows.length+')</summary>'+rows.map(q=>'<div class="ab-reward-link"><b>'+esc(q.name)+'</b><small>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated')+'</small><small>'+esc(q.note)+'</small>'+L(q.source,'Source')+
-  (q.exact?cmd('trainer-reward','Open reward',JSON.stringify([t.id,q.key])):'<small>Exact item reference unresolved; source only.</small>')+'</div>').join('')+'<small>A listed battle or checklist mark does not confirm collection or a rematch payout.</small></details>';
+ return '<details data-ab-trainer-rewards><summary>Related battle rewards ('+rows.length+')</summary>'+rows.map(q=>{const href=trainerRewardMapHref(rs,r,t,q,A,globalThis.location?.protocol);return '<div class="ab-reward-link"><b>'+esc(q.name)+'</b><small>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated')+'</small><small>'+esc(q.note)+'</small>'+L(q.source,'Source')+
+  (q.exact?cmd('trainer-reward','Open reward',JSON.stringify([t.id,q.key])):'<small>Exact item reference unresolved; source only.</small>')+(href?'<a class="ab-map-location" data-ab-trainer-reward-map="'+esc(q.key)+'" href="'+esc(href)+'">Find reward on map</a>':'')+'</div>'}).join('')+'<small>A listed battle or checklist mark does not confirm collection or a rematch payout.</small></details>';
 }
 function trainerScreen(u,r,t){
  const stages=A.battleStages(t),stage=stages.find(s=>s.id===u.stage)||stages[0],battle=A.selectBattleStage(t,stage.id),rows=A.trainerRosterSections(t,stage.id),wanted=A.battleStarter(V().drafts.regionalStartersV5||{},r.region,battle);

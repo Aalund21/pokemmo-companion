@@ -557,3 +557,77 @@ test('approved original mother and father gift variants retain actual sections a
   }
  }
 });
+
+test('source-listed Ariana partner and repeated interviewer pair open one original room and are never downgraded to a single Guide actor',()=>{
+ const D=require('../v5-map-story-reference-data.js');
+ assert.deepEqual(D.wikiReviewedTrainerScenes.filter(s=>s.region!=='Unova').map(s=>s.marks.length),[2,6]);
+ for(const s of D.wikiReviewedTrainerScenes.filter(s=>s.region!=='Unova')){
+  const ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'trainers',s.trainer.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);
+  assert.equal(d.wikiReviewedTrainerSceneOnly,true);assert.equal(d.section,s.section);assert.equal(d.roomOnly,true);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);
+  const changed=structuredClone(ref);delete changed.mapInteractionLinks[s.marks[0].address];
+  assert.equal(Q.wikiMapDescriptor(changed,goal,s.region,s.area),null);assert.equal(Q.guideObjectiveDescriptor(changed,goal),null);assert.equal(Q.guideRoomMatch({...d,section:'999'}),null);
+ }
+});
+test('all eight Ariana and interviewer original actors match the complete approved room and source identity',{skip:!process.env.HOENN_OPENING_METADATA||!process.env.JOHTO_SOURCE_METADATA},()=>{
+ const D=require('../v5-map-story-reference-data.js'),V=require('../v5-incremental-map-viewer.js'),L=require('../beta-map-content-links.cjs');
+ const files={IPKE:process.env.JOHTO_SOURCE_METADATA,BPEE:process.env.HOENN_OPENING_METADATA},data=Object.fromEntries(Object.entries(files).map(([code,f])=>[code,JSON.parse(fs.readFileSync(f,'utf8')).regions[code]]));
+ for(const s of D.wikiReviewedTrainerScenes.filter(s=>s.region!=='Unova')){
+  const ref=index(s.area,s.region),d=Q.wikiMapDescriptor(ref,JSON.stringify([s.routeId,'trainers',s.trainer.id]),s.region,s.area),dir=data[s.code],room=dir.sections[s.section];
+  assert.equal(room.complete_terrain,true);assert.equal(V.guideRoomSection(dir,d,Q.guideRoomMatch),s.section);
+  for(const m of s.marks){const hits=room.markers.filter(x=>x.key===m.key);assert.equal(hits.length,1);const a=L.regionalMarkerAnnotation(s.code,s.section,hits[0]);assert.deepEqual([a.script,a.x,a.z,a.graphics],[m.script,m.x,m.z,m.graphics]);assert.equal(a.referenceTrainer,true);assert.equal(a.referenceLabel,m.name);assert.equal(a.referenceSource,m.source);}
+ }
+});
+
+test('Unova grouped twins and version-dependent Elmer require an exact unique original view and both source actor identities',()=>{
+ const D=require('../v5-map-story-reference-data.js');const specs=D.wikiReviewedTrainerScenes.filter(s=>s.region==='Unova');assert.equal(specs.length,2);
+ for(const s of specs){
+  const ref=index(s.area,s.region),goal=JSON.stringify([s.routeId,'trainers',s.trainer.id]),d=Q.wikiMapDescriptor(ref,goal,s.region,s.area);
+  assert.equal(d.wikiReviewedTrainerSceneOnly,true);assert.equal(Q.guideObjectiveDescriptor(ref,goal),null);
+  const v={...s.view,label:s.view.zoneOnly?'Outdoor map':s.label,matrix:'0',kind:'native',markers:s.view.anchors.map(m=>({...m}))};
+  assert.equal(Q.unovaGuideRoomIndex(d,[v],'v122'),0);assert.equal(Q.unovaGuideRoomIndex(d,[v,{...v,matrix:'1'}],'v122'),s.view.zoneOnly?null:0);
+  assert.equal(Q.unovaGuideRoomIndex(d,[v,v],'v122'),null);
+  assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:v.markers.slice(1)}],'v122'),null);
+  assert.equal(Q.unovaGuideRoomIndex(d,[{...v,markers:[...v.markers,v.markers[0]]}],'v122'),null);
+  assert.equal(Q.unovaGuideRoomIndex(d,[{...v,cells:v.cells.slice(1)}],'v122'),null);
+  const changed=structuredClone(ref);delete changed.mapInteractionLinks[s.marks[0].address];assert.equal(Q.wikiMapDescriptor(changed,goal,s.region,s.area),null);assert.equal(Q.guideObjectiveDescriptor(changed,goal),null);
+ }
+});
+test('approved original Route 3 and Route 7 factual cell shapes match the two grouped trainer map views',{skip:!process.env.UNOVA_REVIEWED_TRAINER_GROUP_METADATA},()=>{
+ const source=JSON.parse(fs.readFileSync(process.env.UNOVA_REVIEWED_TRAINER_GROUP_METADATA,'utf8')),D=require('../v5-map-story-reference-data.js');
+ for(const s of D.wikiReviewedTrainerScenes.filter(s=>s.region==='Unova')){
+  const o=source.find(x=>x.section===s.view.zone);assert.equal(o.partial,false);assert.deepEqual(s.view.cells,o.cells);assert.equal(s.view.w,o.bounds[2]/32);assert.equal(s.view.h,o.bounds[3]/32);
+ }
+});
+
+test('source-listed NPCs directly link only their exact canonical rewards without inflating NPC map identities',()=>{
+ const A=require('../v5-route-tools.js'),B=require('../v5-area-browser.js');let links=0,targets=0;
+ for(const r of routes)for(const n of A.npcInteractionCards(r).filter(n=>!n.derived)){
+  for(const i of n.linked){const href=B.npcLinkedRewardMapHref(routes,r,n,i,'https:');if(!href)continue;links++;
+   const p=new URL(href,'https://fixture.invalid').searchParams;assert.deepEqual(JSON.parse(p.get('goal')),[r.id,'items',i.id]);
+   const ref=index(p.get('area'),r.region);if(Q.wikiMapDescriptor(ref,i.key,r.region,p.get('area')))targets++;
+  }
+ }
+ assert.equal(links,114);assert.equal(targets,112);
+ const r=routes.find(x=>x.id==='hoenn:rustboro-city'),n=A.npcInteractionCards(r).find(x=>x.name==='Mr. Stone'),i=n.linked.find(x=>x.id==='stone-letter');
+ assert.ok(B.npcLinkedRewardMapHref(routes,r,n,i,'https:'));
+ assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,source:'https://invalid.example'},i,'https:'),null);
+ assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,id:'fake-role'},i,'https:'),null);
+ assert.equal(B.npcLinkedRewardMapHref(routes,r,{...n,linked:[...n.linked,{id:'devon-exp'}]},i,'https:'),null);
+ const cloned={...r,npcs:[...r.npcs,r.npcs.find(x=>x.id===n.id)]},all=routes.map(x=>x.id===r.id?cloned:x);
+ assert.equal(B.npcLinkedRewardMapHref(all,cloned,n,i,'https:'),null);
+});
+
+test('listed trainer prerequisites link to the canonical reward map without marking progress',()=>{
+ const A=require('../v5-route-tools.js'),B=require('../v5-area-browser.js');let links=0,targets=0;
+ for(const r of routes)for(const t of r.trainers)for(const q of B.compactTrainerRewards(routes,r,t,A)){
+  const href=B.trainerRewardMapHref(routes,r,t,q,A,'https:');if(!href)continue;links++;
+  const p=new URL(href,'https://fixture.invalid').searchParams;assert.equal(p.get('goal'),q.key);
+  if(Q.wikiMapDescriptor(index(p.get('area'),r.region),q.key,r.region,p.get('area')))targets++;
+ }
+ assert.equal(links,49);assert.equal(targets,47);
+ const r=routes.find(x=>x.id==='hoenn:route-119'),t=r.trainers.find(x=>x.id==='npc:hoenn:route-119:rival-brendan-may'),q=B.compactTrainerRewards(routes,r,t,A)[0];
+ assert.ok(B.trainerRewardMapHref(routes,r,t,q,A,'https:'));assert.equal(B.trainerRewardMapHref(routes,r,t,{...q,source:'https://invalid.example'},A,'https:'),null);
+ assert.equal(B.trainerRewardMapHref(routes,r,t,{...q,key:JSON.stringify([r.id,'items','not-an-item'])},A,'https:'),null);
+ assert.equal(B.trainerRewardMapHref(routes,r,{...t,id:'fake-trainer'},q,A,'https:'),null);
+ assert.equal(B.trainerRewardMapHref(routes,r,t,q,A,'file:'),null);
+});
