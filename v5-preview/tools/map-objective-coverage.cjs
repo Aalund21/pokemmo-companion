@@ -2,7 +2,7 @@
 // Offline audit: canonical source-listed records and existing resolver output.
 // A map reference is not an in-game position, accessibility or walking-path verification.
 const fs=require('node:fs'),path=require('node:path');
-const A=require('../v5-route-tools.js'),{objectiveMapAreaTarget,npcLinkedRewardMapHref,compactTrainerRewards,trainerRewardMapHref}=require('../v5-area-browser.js'),Q=require('../v5-map-npc-card.js'),{createReferenceIndex}=require('../beta-npc-references.cjs');
+const A=require('../v5-route-tools.js'),{objectiveMapAreaTarget,npcLinkedRewardMapHref,compactTrainerRewardMaps}=require('../v5-area-browser.js'),Q=require('../v5-map-npc-card.js'),{createReferenceIndex}=require('../beta-npc-references.cjs');
 const readRoutes=source=>JSON.parse(source.trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,''));
 const categories=['item','hidden','gift','reward','trainer','npc','derived-npc'];
 const fields=['listed','excluded','sourceOnly','roomOrGroup','nativeReference','wikiMapTarget','wikiOnly','referenceUnavailable'];
@@ -47,8 +47,8 @@ function audit(source){
    access.rewardLinks+=links;access.rewardMapTargets+=targets;
   }
   for(const t of r.trainers||[]){
-   let links=0,targets=0;for(const q of compactTrainerRewards(rows,r,t,A)){
-    const href=trainerRewardMapHref(rows,r,t,q,A,'https:');if(!href)continue;links++;
+   let links=0,targets=0;for(const q of compactTrainerRewardMaps(rows,r,t,A,'https:')){
+    const href=q.mapHref;if(!href)continue;links++;
     const p=new URL(href,'https://fixture.invalid').searchParams,ref=p.get('area')===r.name?parentRef:lookup(p.get('area'),r.region);
     if(Q.wikiMapDescriptor(ref,q.key,r.region,p.get('area')))targets++;
    }

@@ -312,15 +312,27 @@ function npcLinkedRewardMapHref(routes,r,n,i,protocol){
 }
 // A listed trainer prerequisite may link to its exact canonical reward
 // without treating the battle as completed or the reward as collected.
-function trainerRewardMapHref(routes,r,t,q,A,protocol){
- if(!r||!t||!q?.exact||typeof q.key!=='string'||typeof q.source!=='string'||!q.source.startsWith('https://'))return null;
- const hit=resolveCompactCollectible(routes,q.key);
- if(!hit||hit.area!==r||hit.record.name!==q.name||hit.record.availabilityDisputed)return null;
- const matches=compactTrainerRewards(routes,r,t,A).filter(x=>x.exact&&x.key===q.key&&x.name===q.name&&x.source===q.source);
- if(matches.length!==1||!matches[0].trainers.some(x=>x.id===t.id))return null;
- return objectiveMapHref(r,'items',hit.record.id,protocol);
+// Build canonical reward links once for a trainer card. Multiple rewards
+// (for example a fossil choice) reuse the same source prerequisite lookup.
+function compactTrainerRewardMaps(routes,r,t,A,protocol,checks={}){
+ if(!r||!t)return [];
+ const rows=compactTrainerRewards(routes,r,t,A,checks);
+ return rows.map(q=>{
+  let mapHref=null;
+  if(q.exact&&typeof q.key==='string'&&typeof q.source==='string'&&q.source.startsWith('https:')&&
+   rows.filter(x=>x.exact&&x.key===q.key&&x.name===q.name&&x.source===q.source).length===1&&q.trainers.some(x=>x.id===t.id)){
+   const hit=resolveCompactCollectible(routes,q.key);
+   if(hit&&hit.area===r&&hit.record.name===q.name&&!hit.record.availabilityDisputed)mapHref=objectiveMapHref(r,'items',hit.record.id,protocol);
+  }
+  return {...q,mapHref};
+ });
 }
-if(typeof module==='object'&&module.exports){module.exports={encounterRoomContext,chamberItemTarget,chamberItemCount,verifiedEncounterDisplaySpecies,compactNpcReferences,compactNpcReferenceMatches,compactTradeTarget,compactRewardConditions,compactRewardTarget,compactTrainerRewards,resolveCompactCollectible,checkpointReferenceLabel,objectiveMapHref,objectiveMapAreaTarget,npcLinkedRewardMapHref,trainerRewardMapHref,areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,itemCardState,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
+function trainerRewardMapHref(routes,r,t,q,A,protocol){
+ if(!r||!t||!q?.exact||typeof q.key!=='string'||typeof q.source!=='string'||!q.source.startsWith('https:'))return null;
+ const matches=compactTrainerRewardMaps(routes,r,t,A,protocol).filter(x=>x.exact&&x.key===q.key&&x.name===q.name&&x.source===q.source);
+ return matches.length===1?matches[0].mapHref:null;
+}
+if(typeof module==='object'&&module.exports){module.exports={encounterRoomContext,chamberItemTarget,chamberItemCount,verifiedEncounterDisplaySpecies,compactNpcReferences,compactNpcReferenceMatches,compactTradeTarget,compactRewardConditions,compactRewardTarget,compactTrainerRewards,compactTrainerRewardMaps,resolveCompactCollectible,checkpointReferenceLabel,objectiveMapHref,objectiveMapAreaTarget,npcLinkedRewardMapHref,trainerRewardMapHref,areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,itemCardState,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes),honeySites=H.directory(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20,mapPageSize=6;
 const searchLimit=(u,embedded)=>embedded?(Number.isSafeInteger(u.mapLimit)&&u.mapLimit>=mapPageSize?u.mapLimit:mapPageSize):(u.limit||pageSize);
@@ -726,9 +738,9 @@ function rosterGrid(team,lookup,expand){
   }).join('')+'</ul>':'<small class="ab-missing">Moves not recorded</small>')+'</article>').join('')+'</div>';
 }
 function trainerRewardMarkup(r,t){
- const rows=compactTrainerRewards(rs,r,t,A,V().routeChecksV5||{});
+ const rows=compactTrainerRewardMaps(rs,r,t,A,globalThis.location?.protocol,V().routeChecksV5||{});
  if(!rows.length)return '';
- return '<details data-ab-trainer-rewards><summary>Related battle rewards ('+rows.length+')</summary>'+rows.map(q=>{const href=trainerRewardMapHref(rs,r,t,q,A,globalThis.location?.protocol);return '<div class="ab-reward-link"><b>'+esc(q.name)+'</b><small>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated')+'</small><small>'+esc(q.note)+'</small>'+L(q.source,'Source')+
+ return '<details data-ab-trainer-rewards><summary>Related battle rewards ('+rows.length+')</summary>'+rows.map(q=>{const href=q.mapHref;return '<div class="ab-reward-link"><b>'+esc(q.name)+'</b><small>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated')+'</small><small>'+esc(q.note)+'</small>'+L(q.source,'Source')+
   (q.exact?cmd('trainer-reward','Open reward',JSON.stringify([t.id,q.key])):'<small>Exact item reference unresolved; source only.</small>')+(href?'<a class="ab-map-location" data-ab-trainer-reward-map="'+esc(q.key)+'" href="'+esc(href)+'">Find reward on map</a>':'')+'</div>'}).join('')+'<small>A listed battle or checklist mark does not confirm collection or a rematch payout.</small></details>';
 }
 function trainerScreen(u,r,t){
